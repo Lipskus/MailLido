@@ -22,7 +22,7 @@ MailLido replaces the Sekaro product direction. No legacy data migration, legacy
 
 ## Interface direction
 
-- MailLido is the selected name. The initial logo concept uses an envelope/M mark, emerald accents and dark graphite. Production SVG assets and small-size testing remain work to do.
+- MailLido is the selected name. The initial logo concept uses an envelope/M mark, emerald accents and dark graphite. Production SVG/PNG assets and a small-size visual review are available in [the brand package](../assets/brand/README.md); see [P0 designs](design/README.md) for screen specifications. Interactive testing remains implementation work.
 - A dense desktop workspace, a dark sidebar and light content surfaces; provide a dark theme as well.
 - Use consistent typography, tables, filters, drawers and contextual actions across modules.
 - Long names, translations, validation messages and narrow viewports must not hide essential controls.
@@ -64,3 +64,4 @@ The first production release includes the six core modules, settings, SMTP/IMAP,
 Optional S3-compatible attachment storage, remote S3/SFTP backup destinations, Graph/Gmail provider integrations, POP support and S/MIME are follow-on work, not silent promises of initial feature parity. Their priority and scope must be confirmed before implementation.
 
 AI assistance, hosted SaaS billing, a visual automation builder, mobile native apps, Elasticsearch and Kubernetes are outside the initial release. Basic follow-up and task rules are in scope; an AI provider is not required to operate MailLido.
+

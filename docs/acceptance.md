@@ -1,6 +1,6 @@
 # Testing and release acceptance
 
-Status: planned gates for the first production release. No test results are claimed by this document.
+Status: planned gates for the first production release. No application test results are claimed by this document. P0 static asset evidence is recorded in [design/review.md](design/review.md).
 
 Use pytest for backend/domain/integration behavior and Playwright for browser workflows. Run integration tests against PostgreSQL and Redis, not database substitutes that hide locking differences. Add focused frontend checks where they protect component behavior.
 
@@ -47,3 +47,4 @@ Default CI uses a mail sink or simulated providers. External-provider checks use
 Store actual results with the tested commit, environment, commands/scenarios, pass/fail outcome and known limitations. Include provider-specific checks and restore evidence. Redact secrets and personal message content from logs and screenshots.
 
 Release requires relevant CI checks, browser workflow evidence and a successful recovery exercise. Documentation-only changes require link/consistency checks, not a fabricated application test run.
+

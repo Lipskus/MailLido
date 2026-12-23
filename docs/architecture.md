@@ -93,9 +93,10 @@ CI will run static checks, meaningful tests and container builds. Publish versio
 These are engineering checkpoints, not blockers to the accepted stack:
 
 - Exact supported runtime/dependency versions and package managers: P1.
-- Initial roles and mailbox visibility matrix: P1.
+- Initial roles and mailbox visibility matrix: specified in [P0](design/roles.md); server enforcement and verification in P1.
 - SMTP/IMAP provider and authentication support matrix: P2.
 - Detailed public-service database grants and outage behavior: P2, before real sends.
 - Attachment quotas, retention periods and deletion policy: P3/P5.
-- Production logo assets and component specifications: P0/P1.
+- Production logo assets and component specifications: [P0 package](design/README.md) prepared; component implementation and browser verification in P1.
 - Backup destination priorities and later integration scope: P8 and post-release planning.
+

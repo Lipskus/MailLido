@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** documentation baseline only. No application milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
+**Current state:** P0 screen/identity package prepared for review. No application implementation milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -10,19 +10,21 @@ The target is the first production release of MailLido, not an in-place Sekaro u
 
 P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8.
 
-P2 includes restricted public unsubscribe infrastructure before real campaign sending in P4. Controlled test recipients may be used for integration checks. Product development beyond the documentation is not performed by this planning commit.
+P2 includes restricted public unsubscribe infrastructure before real campaign sending in P4. Controlled test recipients may be used for integration checks. P0 supplies design artifacts and specifications; application development starts in P1.
 
 ## P0 — Product and interface specification
 
 Dependencies: accepted stack and product direction.
 
-- [ ] Convert the approved visual direction into MailLido screen specifications for Today, Contacts, Campaigns, Conversations, Sales, Reports and Settings.
-- [ ] Produce production logo assets: light/dark lockups, standalone icon, SVG and favicon.
-- [ ] Define navigation, table density, typography, spacing, drawers and responsive behavior.
-- [ ] Specify mailbox setup/testing, multilingual campaign preview, archive/trash/restore and empty/error/loading states.
-- [ ] Resolve the initial roles and access scenarios with P1.
+- [x] Convert the approved visual direction into MailLido screen specifications for Today, Contacts, Campaigns, Conversations, Sales, Reports and Settings.
+- [x] Produce production logo assets: light/dark lockups, standalone icon, SVG and favicon.
+- [x] Define navigation, table density, typography, spacing, drawers and responsive behavior.
+- [x] Specify mailbox setup/testing, multilingual campaign preview, archive/trash/restore and empty/error/loading states.
+- [x] Specify initial roles and access scenarios for P1 enforcement.
 
 **Exit gate:** a reviewable screen set covers every core workflow, including long labels and narrow layouts; the user-facing terminology is consistent. A generated logo concept alone is not a production asset package.
+
+**Evidence:** [34 PNG concepts and design contracts](design/README.md), [brand masters](../assets/brand/README.md), [review and verification](design/review.md). These checklist items record delivered specifications/assets, not implemented application behavior. Product review of the new screens and subsequent interactive verification are still pending.
 
 ## P1 — Repository, application foundation and CI
 
@@ -146,4 +148,5 @@ The items below are explicitly deferred and require prioritization, not automati
 
 For each milestone, record the implementation commit/PR, completed checklist items, acceptance evidence and remaining defects in this file. Keep unfinished items unchecked. Passing unit tests alone does not close an integration or deployment gate.
 
-**Next action:** P0 screen specifications and production identity assets, followed by P1 foundation. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
+**Next action:** review the P0 gallery, then implement the P1 foundation and verify the shared components in a browser. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
+

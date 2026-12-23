@@ -1,0 +1,244 @@
+{
+  "mockup_count": 34,
+  "svg_count": 11,
+  "mockups": [
+    {
+      "file": "docs/design/mockups/01-today.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1902342,
+      "sha256": "41a5f38c15ced3e9ef82a091a85cc8199d6e7547dff5c62ccc288064319fe32f"
+    },
+    {
+      "file": "docs/design/mockups/02-contacts.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1771539,
+      "sha256": "3d93367e0300953ceeb07e0012fe295561a31f0f1f70eb4aa0390430118bc77c"
+    },
+    {
+      "file": "docs/design/mockups/03-contact-detail.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1856041,
+      "sha256": "a5e72a0ba433c0df06fa23c3b130185da4e3dcf001887fceedaeb32c73d96e2a"
+    },
+    {
+      "file": "docs/design/mockups/04-contact-import.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1807037,
+      "sha256": "792f9199701c25888e276f9e13888bc6e32451a13b1892c9bd9081968c814c4e"
+    },
+    {
+      "file": "docs/design/mockups/05-campaigns.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1798846,
+      "sha256": "b0929ccb38028fa2a24481d615c92fa5e389ed574988bb475565f03044e9ddc9"
+    },
+    {
+      "file": "docs/design/mockups/06-campaign-audience.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1822154,
+      "sha256": "779e617aaec39a38c022c209fe854452261f8ee671bc2c7ab5e58697b73d76d4"
+    },
+    {
+      "file": "docs/design/mockups/07-campaign-editor.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1838984,
+      "sha256": "d5bcca48bd6af19415b7624e70f489cd21252fd1fd06647856cc58e70c58cac6"
+    },
+    {
+      "file": "docs/design/mockups/08-campaign-schedule.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1793526,
+      "sha256": "a7e75c69069d20be2e9dfc1ca8c29539d0c598f5733d73edc0668dcf8515e3a5"
+    },
+    {
+      "file": "docs/design/mockups/09-campaign-preflight.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1833172,
+      "sha256": "9275231cb97a51e7eb719de1d4ed5901f6b87c18b1e3b6de08cec991e9f73c3d"
+    },
+    {
+      "file": "docs/design/mockups/10-campaign-detail.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1765861,
+      "sha256": "2620b40e4d45f535b0286a63b2f15911014c0d022519a241fec37449817334b7"
+    },
+    {
+      "file": "docs/design/mockups/11-conversations.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1903329,
+      "sha256": "cf0ed338cd25b316cfb45dfd24c97b1c1f929e8f6632702ba960b1c57a76adee"
+    },
+    {
+      "file": "docs/design/mockups/12-conversations-trash.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1820559,
+      "sha256": "c7bf198eb2932b49ee12297a929642af6ac6267e24701acc97bdc7f66954d1b6"
+    },
+    {
+      "file": "docs/design/mockups/13-sales.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1842661,
+      "sha256": "ed1aa7eb45bd76686e34484b675bab707e6800e977467787f81a3a6110db78ba"
+    },
+    {
+      "file": "docs/design/mockups/14-deal-detail.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1749679,
+      "sha256": "56486060e8410ab3954f1f0651bc3e96be0d291590f68ad33e15557323fbaee9"
+    },
+    {
+      "file": "docs/design/mockups/15-reports.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1764061,
+      "sha256": "650a025ee28f1dfc22b3b9f9704e8564d1902ba8eb097c492580f8b37a3d5c65"
+    },
+    {
+      "file": "docs/design/mockups/16-settings-mailboxes.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1747792,
+      "sha256": "faf01163dc8ab703a3f64e742500a79fd020bfe4a45c33118cfa9648c14b5c7f"
+    },
+    {
+      "file": "docs/design/mockups/17-mailbox-wizard.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1799947,
+      "sha256": "faafbdc6c4288fa15ca9ace29fb6fab272dddae6882eea0913e89e4c3694b158"
+    },
+    {
+      "file": "docs/design/mockups/18-sender-footers.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1757939,
+      "sha256": "1bb5ca61cf79726dc659cdcb804095916b9bc409de1c23bc043ad63dbc871e22"
+    },
+    {
+      "file": "docs/design/mockups/19-team.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1796017,
+      "sha256": "7316ecdf083fbb32d28ca3018d3af0aae9fb752b14abf8a54fe62928aa640a49"
+    },
+    {
+      "file": "docs/design/mockups/20-public-services.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1674921,
+      "sha256": "b14b1de8817866fd28aae2063c247efc485b22f2ac421a1fa8f279505f917a9f"
+    },
+    {
+      "file": "docs/design/mockups/21-backups.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1821160,
+      "sha256": "60271f63ffabf8d57dc746147bae2eab1c27c24fc84c365c0c23ca09de83b0f1"
+    },
+    {
+      "file": "docs/design/mockups/22-login.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 797340,
+      "sha256": "c62f83eef46d09615b1bf93d45d543b2febd5cbcac277ff8bb5e6fdd5d464ee9"
+    },
+    {
+      "file": "docs/design/mockups/23-onboarding.png",
+      "width": 1671,
+      "height": 941,
+      "bytes": 1861324,
+      "sha256": "44114cb070db090f2618ae9bf94eeceec3e33bc6526fb774dd4508299fb2867d"
+    },
+    {
+      "file": "docs/design/mockups/24-unsubscribe.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 821337,
+      "sha256": "b812e1594742904736e1c4b2580a0fd605e99c97ce201eba448654cc57971898"
+    },
+    {
+      "file": "docs/design/mockups/25-dark-inbox.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1883173,
+      "sha256": "88eb4a00d117ed01b8141c54dedeee2dede5f46ac10931cce8ee6391b010c1fc"
+    },
+    {
+      "file": "docs/design/mockups/26-mobile-conversation.png",
+      "width": 889,
+      "height": 1769,
+      "bytes": 1385811,
+      "sha256": "6a3c3073d3ad89080e5c0a7deca789bc8b4470a4e9d9e72efeada5695181b9e9"
+    },
+    {
+      "file": "docs/design/mockups/27-general-settings.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1753404,
+      "sha256": "21ddfd888eae06c6a1389b4244092c30fe50e1f6d3a114ac680d7e9396fa852d"
+    },
+    {
+      "file": "docs/design/mockups/28-suppression.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1782210,
+      "sha256": "d848ca6d712bcc90983824dc2947b76641bcd233cc4a21b23d8148f8f4947a8f"
+    },
+    {
+      "file": "docs/design/mockups/29-audit.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1746221,
+      "sha256": "d554af472e09575c0124be33cac71a57c2c201b04ae6871c66d91493ca1d7a10"
+    },
+    {
+      "file": "docs/design/mockups/30-companies.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1876996,
+      "sha256": "11618062ae3cf5247f09fea6727b1725014d1f1001c5c6b1058627fa00098f27"
+    },
+    {
+      "file": "docs/design/mockups/31-groups.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1779559,
+      "sha256": "9cfb3a2fa3cee6d64c26e4ab5b656c81bc62ffe7b3857eba640eccf7fa1e7f10"
+    },
+    {
+      "file": "docs/design/mockups/32-tasks.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1776386,
+      "sha256": "c8db05101e41331824eb33f9c0281bada72d5cc3589db8552bfbb926ad5d64aa"
+    },
+    {
+      "file": "docs/design/mockups/33-custom-fields.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1727190,
+      "sha256": "41e4232ee161563151ee36c282b3d24c96aee59c9e5ac26a31c9db080423a9b0"
+    },
+    {
+      "file": "docs/design/mockups/34-interface-states.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 1739344,
+      "sha256": "ef3c90243abf65c85b6406b2913218a7b6b4941f1a1e375d2e53ee5c2c2fc7fb"
+    }
+  ]
+}
