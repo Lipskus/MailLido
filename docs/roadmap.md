@@ -1,0 +1,149 @@
+# Implementation roadmap
+
+Baseline: 2026-12-24.
+
+**Current state:** documentation baseline only. No application milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
+
+The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
+
+## Sequence
+
+P0 → P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8.
+
+P2 includes restricted public unsubscribe infrastructure before real campaign sending in P4. Controlled test recipients may be used for integration checks. Product development beyond the documentation is not performed by this planning commit.
+
+## P0 — Product and interface specification
+
+Dependencies: accepted stack and product direction.
+
+- [ ] Convert the approved visual direction into MailLido screen specifications for Today, Contacts, Campaigns, Conversations, Sales, Reports and Settings.
+- [ ] Produce production logo assets: light/dark lockups, standalone icon, SVG and favicon.
+- [ ] Define navigation, table density, typography, spacing, drawers and responsive behavior.
+- [ ] Specify mailbox setup/testing, multilingual campaign preview, archive/trash/restore and empty/error/loading states.
+- [ ] Resolve the initial roles and access scenarios with P1.
+
+**Exit gate:** a reviewable screen set covers every core workflow, including long labels and narrow layouts; the user-facing terminology is consistent. A generated logo concept alone is not a production asset package.
+
+## P1 — Repository, application foundation and CI
+
+Dependencies: P0 component and navigation direction.
+
+- [ ] Create frontend/, backend/, deploy/ and test structure with pinned supported dependencies and lockfiles.
+- [ ] Bootstrap React/Vite, Django/DRF, PostgreSQL, Celery and Redis.
+- [ ] Add local Compose environment, development mail sink and isolated test configuration.
+- [ ] Implement application authentication, CSRF/session configuration, organization context and object-level permissions.
+- [ ] Implement application shell, themes, translation infrastructure, shared components and API error handling.
+- [ ] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds.
+- [ ] Document local setup and the initial role/permission matrix.
+
+**Exit gate:** a fresh checkout starts from documented steps; an authenticated user reaches the shell; unauthorized requests fail; worker smoke job succeeds; CI passes. Test runs cannot send to arbitrary real recipients.
+
+## P2 — Mailboxes and public recipient controls
+
+Dependencies: P1.
+
+- [ ] Implement SMTP/IMAP adapters, credential storage, capability reporting and provider/authentication matrix.
+- [ ] Build mailbox wizard with separate inbound/outbound checks, explicit test-message action and retest after saving.
+- [ ] Persist last-test timestamps, sync status and meaningful failure reasons.
+- [ ] Implement the restricted public service, public base URL configuration, durable suppression and unsubscribe flow.
+- [ ] Implement health checks for public reachability; distinguish optional tracking readiness from unsubscribe readiness.
+- [ ] Test invalid credentials, certificate failures, timeouts, expired tokens and recovery.
+- [ ] Confirm an initial real-provider authentication path without exposing secrets in logs.
+
+**Exit gate:** saved but untested mailboxes never appear ready. Test messages reach only designated accounts. Unsubscribe survives worker delay/restart and prevents a subsequent send. Public database permissions cannot read unrelated private data.
+
+## P3 — Contacts, audience and languages
+
+Dependencies: P1; integrates with P2 suppression.
+
+- [ ] Implement contacts, companies, groups/tags, validated custom fields and standardized language.
+- [ ] Add CSV import preview, mapping, duplicate policy, row-level errors, resumable processing and export.
+- [ ] Add contact detail/history, search, server-side filters and bulk actions.
+- [ ] Implement localized sender identities/signatures and footer variants.
+- [ ] Define suppression-aware import, contact deletion and retention behavior.
+
+**Exit gate:** repeat imports follow the documented duplicate policy, invalid rows are explained, suppressed addresses stay suppressed after re-import, and language segmentation works.
+
+## P4 — Campaigns and reliable sending
+
+Dependencies: P2 + P3.
+
+- [ ] Build audience selection, Tiptap composition, personalization and HTML/plain-text rendering.
+- [ ] Implement fixed/per-contact language modes, explicit fallback rules and full-message previews.
+- [ ] Add sequence steps, sending windows, time zones, mailbox limits and preflight validation.
+- [ ] Implement durable send intents/outbox, atomic claims, attempt ledger, recovery and rate limiting.
+- [ ] Add test sends, start/pause/resume/cancel and clear recipient-level status.
+- [ ] Handle known transient/permanent failures and unknown SMTP outcomes separately.
+- [ ] Add stop conditions for replies, opt-outs, bounces and disabled mailboxes.
+- [ ] Snapshot approved content and recipient-language resolution.
+
+**Exit gate:** a small controlled campaign sends correct localized content within limits. Duplicate task delivery, worker crashes and Redis restart do not trigger blind duplicate sends. Missing required translations or unavailable unsubscribe service block launch.
+
+## P5 — Conversations and daily work
+
+Dependencies: P2 + P4.
+
+- [ ] Implement incremental IMAP sync, MIME parsing, threading, attachment controls and HTML sanitization.
+- [ ] Add shared inbox views, assignment, read/unread, reply composer and conflict handling.
+- [ ] Implement archive, restore, trash and confirmed permanent deletion with explicit remote-mailbox semantics.
+- [ ] Stop pending follow-ups on matching replies; distinguish out-of-office messages.
+- [ ] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
+
+**Exit gate:** contact → campaign → reply → assigned conversation works end to end. Sync replays do not duplicate messages. Archive/restore behaves predictably and does not silently delete remote mail. Matching replies cancel eligible follow-ups before submission.
+
+## P6 — Sales and basic rules
+
+Dependencies: P3 + P5.
+
+- [ ] Implement opportunities, stages, owner, value/currency, expected close date and won/lost outcomes.
+- [ ] Add tasks, reminders and activity history linked to contact and conversation.
+- [ ] Convert an interested reply into an opportunity without copying contact data.
+- [ ] Add explicit basic rules for follow-up tasks and campaign stop behavior; expose their effects in history.
+- [ ] Verify permissions for ownership changes and bulk operations.
+
+**Exit gate:** a team member can take an opportunity from reply to won/lost with an auditable history. Repeated events do not create duplicate deals/tasks unintentionally.
+
+## P7 — Reports and optional tracking
+
+Dependencies: P4 + P5 + P6; public infrastructure from P2.
+
+- [ ] Implement event-based campaign/mailbox reports and sales pipeline summaries.
+- [ ] Define denominators and time windows for every metric.
+- [ ] Add optional click/open tracking, safe stored-destination redirects and health status.
+- [ ] Distinguish accepted, delivered-with-evidence, bounced, replied and unsubscribed.
+- [ ] Label open/click data as approximate; expose tracking-disabled state rather than misleading zeroes.
+- [ ] Add report filters and export.
+
+**Exit gate:** fixture event histories reproduce report totals; duplicate events do not inflate counts; no tracking resources are inserted when tracking is disabled.
+
+## P8 — Deployment, recovery and first production release
+
+Dependencies: P0–P7 exit gates.
+
+- [ ] Finish production Compose packaging, versioned images and non-destructive installation/update commands.
+- [ ] Document private panel/API and public endpoint routing with TLS, including NetBird/Cloudflare deployment examples.
+- [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
+- [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
+- [ ] Test restoration on a clean host, migration failure recovery and safe update procedures.
+- [ ] Add retention configuration, storage limits and job/mailbox health diagnostics.
+- [ ] Complete the acceptance matrix, accessibility/layout review and provider interoperability checks.
+- [ ] Publish a release with honest feature scope, known limitations and recovery instructions.
+
+**Exit gate:** a clean host can install, complete a controlled campaign/reply/sales workflow, back up, restore and update using documented procedures. No critical acceptance failure remains. Release version is assigned when those gates pass; the planning baseline is not version 1.0.
+
+## Post-release queue
+
+The items below are explicitly deferred and require prioritization, not automatic inclusion in the first release:
+
+1. Optional S3-compatible attachment storage and remote S3/SFTP backup destinations.
+2. Dedicated Microsoft Graph and Gmail API adapters; broaden OAuth/provider support.
+3. POP support where still needed, with documented limitations versus IMAP.
+4. S/MIME interoperability using established libraries and a defined certificate-management workflow.
+5. More advanced reporting, webhooks and rules based on observed team needs.
+6. Optional AI assistance only with explicit data boundaries and an application that remains usable without it.
+
+## Progress recording
+
+For each milestone, record the implementation commit/PR, completed checklist items, acceptance evidence and remaining defects in this file. Keep unfinished items unchecked. Passing unit tests alone does not close an integration or deployment gate.
+
+**Next action:** P0 screen specifications and production identity assets, followed by P1 foundation. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
