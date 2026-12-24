@@ -16,3 +16,9 @@ i18n.on("languageChanged", (language) => {
 });
 export const t = (key: string): string => String(i18n.t(key));
 export default i18n;
+
+export const formatDateTime = (value: string): string =>
+  new Date(value).toLocaleString(
+    i18n.resolvedLanguage === "en" ? "en-GB" : "pl-PL",
+    { dateStyle: "medium", timeStyle: "short" },
+  );

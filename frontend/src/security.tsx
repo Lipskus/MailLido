@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { t } from "./i18n";
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -271,7 +272,7 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
           {sessions.data?.map((s) => (
             <li key={s.id}>
               <span>
-                {new Date(s.created_at).toLocaleString()}{" "}
+                {formatDateTime(s.created_at)}{" "}
                 {s.current ? t("— bieżąca sesja") : ""}
               </span>
               <Button

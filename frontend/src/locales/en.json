@@ -796,5 +796,8 @@
   "Wyczyść filtry": "Clear filters",
   "Domyślna strefa kampanii": "Default campaign timezone",
   "Domyślna waluta szans": "Default opportunity currency",
-  "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.": "Defaults apply to new drafts and opportunities. Existing records keep their settings."
+  "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.": "Defaults apply to new drafts and opportunities. Existing records keep their settings.",
+  "Ostatnie kampanie": "Recent campaigns",
+  "Wszystkie kampanie": "All campaigns",
+  "Zacznij od szkicu kampanii. Wysyłka wymaga osobnego zatwierdzenia.": "Start with a campaign draft. Sending requires separate confirmation."
 }

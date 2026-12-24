@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { Drawer, EmptyState } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -374,7 +375,7 @@ export function Mailboxes({ role }: { role: string }) {
                   <p>{status(result)}</p>
                   {result?.checked_at && (
                     <time dateTime={result.checked_at}>
-                      {new Date(result.checked_at).toLocaleString()}
+                      {formatDateTime(result.checked_at)}
                     </time>
                   )}
                   {editable && (

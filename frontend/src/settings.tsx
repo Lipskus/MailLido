@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -69,7 +70,7 @@ function Audit() {
               )
               .map((e) => (
                 <tr key={e.id}>
-                  <td>{new Date(e.created_at).toLocaleString()}</td>
+                  <td>{formatDateTime(e.created_at)}</td>
                   <td>{e.actor__username || t("System")}</td>
                   <td>{e.action}</td>
                   <td>{e.target_id || "—"}</td>

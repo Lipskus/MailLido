@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -206,8 +207,7 @@ export default function Storage({ role }: { role: string }) {
                     ? "Opóźniony sygnał"
                     : "Brak sygnału",
               )}
-              {item.checked_at &&
-                ` · ${new Date(item.checked_at).toLocaleString()}`}
+              {item.checked_at && ` · ${formatDateTime(item.checked_at)}`}
             </span>
           </li>
         ))}

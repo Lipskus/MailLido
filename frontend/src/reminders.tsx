@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -84,7 +85,7 @@ export function Reminders() {
           {query.data?.results.map((item) => (
             <article key={item.id}>
               <strong>{item.title}</strong>
-              <p>{new Date(item.due_at).toLocaleString()}</p>
+              <p>{formatDateTime(item.due_at)}</p>
               <button
                 disabled={busy}
                 className="text-button"

@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -756,7 +757,7 @@ ${forwarded.text}`
             >
               <strong>{thread.subject || t("Bez tematu")}</strong>
               <span>
-                {new Date(thread.updated_at).toLocaleString()}
+                {formatDateTime(thread.updated_at)}
                 {thread.unread ? ` · ${t("Nieprzeczytane")}` : ""}
               </span>
             </button>
@@ -963,7 +964,7 @@ ${forwarded.text}`
                   )}
                   <p>
                     <time dateTime={item.received_at}>
-                      {new Date(item.received_at).toLocaleString()}
+                      {formatDateTime(item.received_at)}
                     </time>{" "}
                     · {t(item.direction === "inbound" ? "Odebrana" : "Wysłana")}
                     {item.automatic ? ` · ${t("Odpowiedź automatyczna")}` : ""}

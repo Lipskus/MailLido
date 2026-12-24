@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -328,7 +329,7 @@ export function ContactRecord({
       {history.data?.notes.map((item) => (
         <article key={item.id}>
           <strong>{item.author__username ?? t("Usunięty użytkownik")}</strong>
-          <time>{new Date(item.created_at).toLocaleString()}</time>
+          <time>{formatDateTime(item.created_at)}</time>
           <p className="message-text">{item.text}</p>
         </article>
       ))}
@@ -358,13 +359,13 @@ export function ContactRecord({
         {history.data?.tasks.map((item) => (
           <li key={item.id}>
             <span>{item.title}</span>
-            <time>{new Date(item.due_at).toLocaleString()}</time>
+            <time>{formatDateTime(item.due_at)}</time>
           </li>
         ))}
         {history.data?.changes.map((item, i) => (
           <li key={i}>
             <span>{t("Zmiana kontaktu")}</span>
-            <time>{new Date(item.created_at).toLocaleString()}</time>
+            <time>{formatDateTime(item.created_at)}</time>
           </li>
         ))}
       </ul>

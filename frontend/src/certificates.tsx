@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -137,7 +138,7 @@ export default function Certificates() {
           )}
           {item.expires_at && (
             <p>
-              {t("Ważny do")}: {new Date(item.expires_at).toLocaleString()}
+              {t("Ważny do")}: {formatDateTime(item.expires_at)}
             </p>
           )}
           {item.issuer && (

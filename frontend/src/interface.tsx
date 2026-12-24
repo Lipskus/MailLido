@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, type ReactNode } from "react";
+import { Component, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X, Inbox, RefreshCw } from "lucide-react";
 import { t } from "./i18n";
@@ -75,12 +75,16 @@ export function Drawer({
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const trigger = document.activeElement as HTMLElement;
-    dialog.current?.showModal();
+    const element = dialog.current;
+    element?.showModal();
     return () => {
-      dialog.current?.close();
-      trigger?.focus();
+      element?.close();
+      queueMicrotask(() => {
+        if (trigger?.isConnected && !document.querySelector("dialog[open]"))
+          trigger.focus();
+      });
     };
   }, []);
   return (

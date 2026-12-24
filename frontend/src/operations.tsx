@@ -1,3 +1,4 @@
+import { formatDateTime } from "./i18n";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -220,7 +221,7 @@ export function Outbox({ role }: { role: string }) {
                 <td>
                   {e.subject}
                   <br />
-                  <small>{new Date(e.created_at).toLocaleString()}</small>
+                  <small>{formatDateTime(e.created_at)}</small>
                 </td>
                 <td>
                   {t(`outbox.${e.state}`)}

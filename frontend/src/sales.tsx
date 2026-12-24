@@ -52,7 +52,7 @@ const currencies = [
   "JPY",
 ];
 export default function Sales({ role }: { role: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const source = new URLSearchParams(location.hash.split("?")[1] || "").get(
     "thread",
   );
@@ -302,7 +302,8 @@ export default function Sales({ role }: { role: string }) {
                     >
                       <strong>{d.title}</strong>
                       <span>
-                        {Number(d.value).toLocaleString()} {d.currency}
+                        {Number(d.value).toLocaleString(i18n.language)}{" "}
+                        {d.currency}
                       </span>
                       <small>{d.expected_close || t("Bez terminu")}</small>
                     </button>
@@ -469,7 +470,9 @@ export default function Sales({ role }: { role: string }) {
               {detail.data?.history?.map((h, i) => (
                 <li key={i}>
                   <span>{t(h.action)}</span>
-                  <time>{new Date(h.created_at).toLocaleString()}</time>
+                  <time>
+                    {new Date(h.created_at).toLocaleString(i18n.language)}
+                  </time>
                 </li>
               ))}
             </ul>
@@ -495,7 +498,7 @@ type Overview = {
   send_attention_count: number;
 };
 export function Today({ role }: { role: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [linked, setLinked] = useState(() => {
     const params = new URLSearchParams(location.hash.split("?")[1] || "");
     return params.get("thread")
@@ -526,6 +529,18 @@ export function Today({ role }: { role: string }) {
       const deal = await api<Deal>(`/sales/opportunities/${linked!.id}/`);
       return { title: deal.title, members: null };
     },
+  });
+  const campaigns = useQuery({
+    queryKey: ["today-campaigns"],
+    queryFn: () =>
+      api<{
+        results: {
+          id: string;
+          name: string;
+          state: string;
+          audience_count: number;
+        }[];
+      }>("/campaigns/"),
   });
   const [taskOffset, setTaskOffset] = useState(0);
   const [includeCompleted, setIncludeCompleted] = useState(false);
@@ -643,21 +658,66 @@ export function Today({ role }: { role: string }) {
               </article>
             ))}
           </div>
-          <section className="panel security-panel today-conversations">
-            <h2>{t("Rozmowy bez odpowiedzi")}</h2>
-            {overview.data.unanswered.length === 0 && (
-              <p>{t("Brak rozmów oczekujących na odpowiedź.")}</p>
-            )}
-            <ul className="session-list">
-              {overview.data.unanswered.map((th) => (
-                <li key={th.id}>
-                  <a href={`#conversations?thread=${th.id}`}>
-                    {th.subject || t("Bez tematu")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="today-left">
+            <section className="panel security-panel today-conversations">
+              <h2>{t("Rozmowy bez odpowiedzi")}</h2>
+              {overview.data.unanswered.length === 0 && (
+                <p>{t("Brak rozmów oczekujących na odpowiedź.")}</p>
+              )}
+              <ul className="session-list">
+                {overview.data.unanswered.map((th) => (
+                  <li key={th.id}>
+                    <a href={`#conversations?thread=${th.id}`}>
+                      {th.subject || t("Bez tematu")}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="panel today-campaigns">
+              <div className="section-heading">
+                <h2>{t("Ostatnie kampanie")}</h2>
+                <a className="text-button" href="#campaigns">
+                  {t("Wszystkie kampanie")}
+                </a>
+              </div>
+              {campaigns.isPending && <p role="status">{t("Ładowanie…")}</p>}
+              {campaigns.isError && (
+                <p role="alert">{t("Nie można pobrać kampanii.")}</p>
+              )}
+              {campaigns.data?.results.length === 0 && (
+                <p>
+                  {t(
+                    "Zacznij od szkicu kampanii. Wysyłka wymaga osobnego zatwierdzenia.",
+                  )}
+                </p>
+              )}
+              <ul className="session-list">
+                {campaigns.data?.results.slice(0, 5).map((c) => (
+                  <li key={c.id}>
+                    <a href={`#campaigns?q=${encodeURIComponent(c.name)}`}>
+                      <strong>{c.name}</strong>
+                      <small>
+                        {t(
+                          (
+                            {
+                              draft: "Szkic",
+                              prepared: "Przygotowana",
+                              running: "Wysyłanie",
+                              paused: "Wstrzymana",
+                              completed: "Zakończona",
+                              cancelled: "Anulowana",
+                            } as Record<string, string>
+                          )[c.state] || c.state,
+                        )}{" "}
+                        · {t("Odbiorcy")}: {c.audience_count}
+                      </small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </>
       )}
       <section className="panel security-panel today-tasks">
@@ -682,7 +742,9 @@ export function Today({ role }: { role: string }) {
                 <strong>{task.title}</strong>{" "}
                 {task.completed_at && <span>{t("Zakończone")}</span>}
                 <br />
-                <time>{new Date(task.due_at).toLocaleString()}</time>
+                <time>
+                  {new Date(task.due_at).toLocaleString(i18n.language)}
+                </time>
               </span>
               {role !== "viewer" && (
                 <div className="member-actions">
