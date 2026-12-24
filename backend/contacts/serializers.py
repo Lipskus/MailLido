@@ -1,0 +1,85 @@
+import math
+
+from rest_framework import serializers
+
+from .models import CustomField
+
+LANGUAGES = [
+    "pl",
+    "en",
+    "de",
+    "tr",
+    "ru",
+    "lt",
+    "lv",
+    "it",
+    "fr",
+    "es",
+    "uk",
+    "nl",
+    "cs",
+    "sk",
+    "pt",
+]
+
+
+class ContactInput(serializers.Serializer):
+    email = serializers.EmailField()
+    name = serializers.CharField(max_length=160, required=False, allow_blank=True, default="")
+    company = serializers.CharField(max_length=160, required=False, allow_blank=True, default="")
+    language = serializers.ChoiceField(choices=LANGUAGES, default="en")
+    tags = serializers.ListField(
+        child=serializers.CharField(max_length=40), max_length=30, default=list
+    )
+    custom = serializers.DictField(default=dict)
+    state = serializers.ChoiceField(choices=["active", "archived", "trash"], default="active")
+
+    def validate_email(self, value):
+        return value.strip().casefold()
+
+    def validate_custom(self, value):
+        if len(value) > 50:
+            raise serializers.ValidationError("Too many fields")
+        definitions = {field.key: field.kind for field in CustomField.objects.all()}
+        for key, item in value.items():
+            kind = definitions.get(key)
+            valid = (
+                (kind == "text" and isinstance(item, str) and len(item) <= 2000)
+                or (
+                    kind == "number"
+                    and type(item) in {int, float}
+                    and abs(item) <= 1e15
+                    and math.isfinite(item)
+                )
+                or (kind == "boolean" and type(item) is bool)
+            )
+            if not valid:
+                raise serializers.ValidationError("Unknown field or incompatible value")
+        return value
+
+
+class ContactOutput(serializers.Serializer):
+    id = serializers.UUIDField()
+    email = serializers.EmailField()
+    name = serializers.CharField()
+    company = serializers.CharField()
+    language = serializers.CharField()
+    tags = serializers.ListField(child=serializers.CharField())
+    custom = serializers.DictField()
+    state = serializers.CharField()
+    suppressed = serializers.BooleanField()
+
+
+class ImportInput(serializers.Serializer):
+    csv = serializers.CharField(max_length=500000, trim_whitespace=False)
+    mapping = serializers.DictField(
+        child=serializers.CharField(max_length=160), required=False, default=dict
+    )
+    duplicate_policy = serializers.ChoiceField(choices=["skip", "update"], default="skip")
+    request_key = serializers.UUIDField(required=False)
+
+
+class CustomFieldInput(serializers.Serializer):
+    key = serializers.SlugField(max_length=40)
+    label = serializers.CharField(max_length=80)
+    kind = serializers.ChoiceField(choices=["text", "number", "boolean"])

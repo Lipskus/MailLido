@@ -82,6 +82,62 @@ test("login, settings, theme and logout against the private API", async ({
   ).toBeVisible();
   await expect(mailbox.getByText("Wymaga sprawdzenia")).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Kontakty", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Dodaj kontakt", exact: true })
+    .click();
+  const contactEmail = `browser-${Date.now()}@example.test`;
+  await page.getByLabel("E-mail kontaktu").fill(contactEmail);
+  await page.getByLabel("Nazwa kontaktu").fill("Browser contact");
+  await page.getByLabel("Preferowany język").selectOption("de");
+  await page
+    .getByRole("button", { name: "Zapisz kontakt", exact: true })
+    .click();
+  await page.getByLabel("Szukaj kontaktów").fill(contactEmail);
+  let contactRow = page.getByRole("row").filter({ hasText: contactEmail });
+  await expect(contactRow).toContainText("DE");
+  await contactRow
+    .getByRole("button", { name: "Archiwizuj", exact: true })
+    .click();
+  await expect(contactRow).toHaveCount(0);
+  await page.getByLabel("Widok kontaktów").selectOption("archived");
+  contactRow = page.getByRole("row").filter({ hasText: contactEmail });
+  await contactRow
+    .getByRole("button", { name: "Przywróć", exact: true })
+    .click();
+  await page.getByLabel("Widok kontaktów").selectOption("active");
+  await expect(contactRow).toBeVisible();
+  await page.getByText("Import kontaktów z CSV", { exact: true }).click();
+  await page
+    .getByLabel("Plik CSV")
+    .setInputFiles({
+      name: "contacts.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        `email,name,language\nimport-${Date.now()}@example.test,Imported,pl\n`,
+      ),
+    });
+  await page
+    .getByRole("button", { name: "Sprawdź import", exact: true })
+    .click();
+  await expect(
+    page.getByText("Poprawne wiersze: 1; Błędy: 0", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Zatwierdź import", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Dodano: 1" }),
+  ).toBeVisible();
+  for (const width of [320, 390, 1024, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByLabel("Język interfejsu").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),

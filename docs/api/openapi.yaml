@@ -92,6 +92,200 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/contacts/:
+    get:
+      operationId: contacts_list
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactPage'
+          description: ''
+    post:
+      operationId: contacts_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactOutput'
+          description: ''
+  /api/v1/contacts/{contact_id}/:
+    get:
+      operationId: contacts_retrieve
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactOutput'
+          description: ''
+    patch:
+      operationId: contacts_partial_update
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedContactInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedContactInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedContactInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactOutput'
+          description: ''
+    delete:
+      operationId: contacts_destroy
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/contacts/export/:
+    get:
+      operationId: contacts_export_retrieve
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/contacts/fields/:
+    get:
+      operationId: contacts_fields_list
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomFieldInput'
+          description: ''
+    post:
+      operationId: contacts_fields_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomFieldInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CustomFieldInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CustomFieldInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldInput'
+          description: ''
+  /api/v1/contacts/import/{operation}/:
+    post:
+      operationId: contacts_import_create
+      parameters:
+      - in: path
+        name: operation
+        schema:
+          type: string
+        required: true
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
   /api/v1/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -761,6 +955,146 @@ components:
       required:
       - code
       - status
+    ContactInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          default: ''
+          maxLength: 160
+        company:
+          type: string
+          default: ''
+          maxLength: 160
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 30
+        custom:
+          type: object
+          additionalProperties: {}
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          default: active
+      required:
+      - email
+    ContactOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        company:
+          type: string
+        language:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        custom:
+          type: object
+          additionalProperties: {}
+        state:
+          type: string
+        suppressed:
+          type: boolean
+      required:
+      - company
+      - custom
+      - email
+      - id
+      - language
+      - name
+      - state
+      - suppressed
+      - tags
+    ContactPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactOutput'
+        count:
+          type: integer
+      required:
+      - count
+      - results
+    CustomFieldInput:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        label:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+      required:
+      - key
+      - kind
+      - label
+    DuplicatePolicyEnum:
+      enum:
+      - skip
+      - update
+      type: string
+      description: |-
+        * `skip` - skip
+        * `update` - update
+    ImportInput:
+      type: object
+      properties:
+        csv:
+          type: string
+          maxLength: 500000
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 160
+        duplicate_policy:
+          allOf:
+          - $ref: '#/components/schemas/DuplicatePolicyEnum'
+          default: skip
+        request_key:
+          type: string
+          format: uuid
+      required:
+      - csv
+    ImportResult:
+      type: object
+      properties:
+        rows:
+          type: array
+          items: {}
+        errors:
+          type: array
+          items: {}
+        created:
+          type: integer
+        updated:
+          type: integer
+        skipped:
+          type: integer
     Invitation:
       type: object
       properties:
@@ -801,6 +1135,50 @@ components:
       required:
       - expires_at
       - token
+    KindEnum:
+      enum:
+      - text
+      - number
+      - boolean
+      type: string
+      description: |-
+        * `text` - text
+        * `number` - number
+        * `boolean` - boolean
+    LanguageEnum:
+      enum:
+      - pl
+      - en
+      - de
+      - tr
+      - ru
+      - lt
+      - lv
+      - it
+      - fr
+      - es
+      - uk
+      - nl
+      - cs
+      - sk
+      - pt
+      type: string
+      description: |-
+        * `pl` - pl
+        * `en` - en
+        * `de` - de
+        * `tr` - tr
+        * `ru` - ru
+        * `lt` - lt
+        * `lv` - lv
+        * `it` - it
+        * `fr` - fr
+        * `es` - es
+        * `uk` - uk
+        * `nl` - nl
+        * `cs` - cs
+        * `sk` - sk
+        * `pt` - pt
     MFAEnrollment:
       type: object
       properties:
@@ -863,6 +1241,37 @@ components:
       - id
       - role
       - username
+    PatchedContactInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          default: ''
+          maxLength: 160
+        company:
+          type: string
+          default: ''
+          maxLength: 160
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 30
+        custom:
+          type: object
+          additionalProperties: {}
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          default: active
     PatchedMembershipEdit:
       type: object
       properties:
@@ -943,6 +1352,16 @@ components:
       oneOf:
       - $ref: '#/components/schemas/Session'
       - $ref: '#/components/schemas/PendingSession'
+    StateEnum:
+      enum:
+      - active
+      - archived
+      - trash
+      type: string
+      description: |-
+        * `active` - active
+        * `archived` - archived
+        * `trash` - trash
     TlsEnum:
       enum:
       - implicit

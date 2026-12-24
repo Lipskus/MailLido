@@ -68,6 +68,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_list"];
+        put?: never;
+        post: operations["contacts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["contacts_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["contacts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/contacts/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/fields/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_fields_list"];
+        put?: never;
+        post: operations["contacts_fields_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/import/{operation}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailboxes/": {
         parameters: {
             query?: never;
@@ -393,6 +473,69 @@ export interface components {
             status: string;
             code: string;
         };
+        ContactInput: {
+            /** Format: email */
+            email: string;
+            /** @default  */
+            name: string;
+            /** @default  */
+            company: string;
+            /** @default en */
+            language: components["schemas"]["LanguageEnum"];
+            tags?: string[];
+            custom?: {
+                [key: string]: unknown;
+            };
+            /** @default active */
+            state: components["schemas"]["StateEnum"];
+        };
+        ContactOutput: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            name: string;
+            company: string;
+            language: string;
+            tags: string[];
+            custom: {
+                [key: string]: unknown;
+            };
+            state: string;
+            suppressed: boolean;
+        };
+        ContactPage: {
+            results: components["schemas"]["ContactOutput"][];
+            count: number;
+        };
+        CustomFieldInput: {
+            key: string;
+            label: string;
+            kind: components["schemas"]["KindEnum"];
+        };
+        /**
+         * @description * `skip` - skip
+         *     * `update` - update
+         * @enum {string}
+         */
+        DuplicatePolicyEnum: "skip" | "update";
+        ImportInput: {
+            csv: string;
+            mapping?: {
+                [key: string]: string;
+            };
+            /** @default skip */
+            duplicate_policy: components["schemas"]["DuplicatePolicyEnum"];
+            /** Format: uuid */
+            request_key?: string;
+        };
+        ImportResult: {
+            rows?: unknown[];
+            errors?: unknown[];
+            created?: number;
+            updated?: number;
+            skipped?: number;
+        };
         Invitation: {
             /** Format: email */
             email: string;
@@ -408,6 +551,32 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        /**
+         * @description * `text` - text
+         *     * `number` - number
+         *     * `boolean` - boolean
+         * @enum {string}
+         */
+        KindEnum: "text" | "number" | "boolean";
+        /**
+         * @description * `pl` - pl
+         *     * `en` - en
+         *     * `de` - de
+         *     * `tr` - tr
+         *     * `ru` - ru
+         *     * `lt` - lt
+         *     * `lv` - lv
+         *     * `it` - it
+         *     * `fr` - fr
+         *     * `es` - es
+         *     * `uk` - uk
+         *     * `nl` - nl
+         *     * `cs` - cs
+         *     * `sk` - sk
+         *     * `pt` - pt
+         * @enum {string}
+         */
+        LanguageEnum: "pl" | "en" | "de" | "tr" | "ru" | "lt" | "lv" | "it" | "fr" | "es" | "uk" | "nl" | "cs" | "sk" | "pt";
         MFAEnrollment: {
             secret: string;
             uri: string;
@@ -432,6 +601,22 @@ export interface components {
             username: string;
             role: string;
             active: boolean;
+        };
+        PatchedContactInput: {
+            /** Format: email */
+            email?: string;
+            /** @default  */
+            name: string;
+            /** @default  */
+            company: string;
+            /** @default en */
+            language: components["schemas"]["LanguageEnum"];
+            tags?: string[];
+            custom?: {
+                [key: string]: unknown;
+            };
+            /** @default active */
+            state: components["schemas"]["StateEnum"];
         };
         PatchedMembershipEdit: {
             role?: components["schemas"]["RoleEnum"];
@@ -469,6 +654,13 @@ export interface components {
             current: boolean;
         };
         SessionState: components["schemas"]["Session"] | components["schemas"]["PendingSession"];
+        /**
+         * @description * `active` - active
+         *     * `archived` - archived
+         *     * `trash` - trash
+         * @enum {string}
+         */
+        StateEnum: "active" | "archived" | "trash";
         /**
          * @description * `implicit` - implicit
          *     * `starttls` - starttls
@@ -585,6 +777,208 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    contacts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactPage"];
+                };
+            };
+        };
+    };
+    contacts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactInput"];
+                "multipart/form-data": components["schemas"]["ContactInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOutput"];
+                };
+            };
+        };
+    };
+    contacts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOutput"];
+                };
+            };
+        };
+    };
+    contacts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contacts_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedContactInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedContactInput"];
+                "multipart/form-data": components["schemas"]["PatchedContactInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactOutput"];
+                };
+            };
+        };
+    };
+    contacts_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    contacts_fields_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldInput"][];
+                };
+            };
+        };
+    };
+    contacts_fields_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomFieldInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomFieldInput"];
+                "multipart/form-data": components["schemas"]["CustomFieldInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldInput"];
+                };
+            };
+        };
+    };
+    contacts_import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ImportInput"];
+                "multipart/form-data": components["schemas"]["ImportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
             };
         };
     };

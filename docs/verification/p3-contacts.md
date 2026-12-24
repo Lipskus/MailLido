@@ -1,0 +1,13 @@
+# P3 contacts implementation
+
+Date: 2026-12-24. P3 is in progress, not accepted as complete.
+
+Implemented: private contacts with normalized email identities, standard language codes, names/company text, tags and typed custom field definitions; search/language/state filters; archive/trash/restore and permanent contact deletion; CSV preview, explicit column mapping in the API, duplicate policy, row validation and idempotent application; CSV export with spreadsheet formula neutralization. The UI supports creation, filters, state actions and imports using standard headers. Mapping controls and custom-field editing in the UI remain pending.
+
+Imports are bounded to 1000 rows and 500000 text characters; invalid rows block the whole apply operation, avoiding hidden partial success. An idempotency key and payload digest make retries return the existing result. This is bounded atomic retry, not a resumable multi-million-row importer. Export refuses more than 10000 rows rather than silently truncating; use filters for larger datasets.
+
+A minimal recipient identity survives contact deletion so existing suppression cannot be erased by re-importing the same case-normalized address. This is retained personal data in the private zone, not anonymized deletion. Retention and legal erasure procedures remain P8 work. The UI reports recorded opt-out state; absence of an opt-out is not a claim of consent.
+
+Tests cover preview-before-write, invalid rows, duplicate updates/retries, typed custom fields, viewer denial, archival state preservation, formula-safe export and suppression after delete/re-import. The browser test creates a contact, archives/restores it and applies a CSV import. Current local checks pass; remote evidence for this slice is pending.
+
+Remaining: full company records, group/tag management, contact detail/history and bulk UI, localized sender signatures/footers, mapping/custom fields UI and retention-aware cleanup.

@@ -8,6 +8,7 @@
 | python (public-service) | Ruff, PostgreSQL readiness and private-package/route exclusion tests, independent Docker build |
 | frontend | OpenAPI validation, generated TypeScript drift, formatting, PL/EN key parity, TypeScript/Vite build, real Chromium workflow against Django |
 | containers | Separate Compose stacks/databases, real Redis task, public-to-private DB denial, loopback-only ports, discard-only SMTP fixture |
+| recipient-integration | Actual core mTLS client, separate public processes/database, durable recipient confirmation, reconciliation/replay and public outage sending gate |
 | installer | Strict config validation, private access/secret separation, topology and role-rendering tests |
 
 Browser tests cover mandatory MFA enrollment, recovery-code login, workspace edits, language/theme changes, mobile navigation, session revocation and malformed API responses. Layout checks use widths 320–1920 CSS pixels. Test identities belong only to an isolated development database. The seed command refuses production settings.

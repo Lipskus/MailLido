@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "accounts",
     "mailboxes",
     "recipient_control",
+    "contacts",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -122,7 +123,7 @@ CORE_ENCRYPTION_KEYS = list(filter(None, os.environ.get("CORE_ENCRYPTION_KEYS", 
 if ENVIRONMENT == "production" and not CORE_ENCRYPTION_KEYS:
     raise ImproperlyConfigured("CORE_ENCRYPTION_KEYS is required independently of the database")
 SESSION_COOKIE_AGE = 8 * 60 * 60
-DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1048576
 
 CELERY_RESULT_BACKEND = os.environ.get("CORE_RESULT_BACKEND")
 

@@ -4,9 +4,15 @@ from rest_framework.permissions import IsAuthenticated
 
 from accounts import identity_views as identity
 from accounts import views
+from contacts import views as contacts
 from mailboxes import views as mailboxes
 
 urlpatterns = [
+    path("api/v1/contacts/", contacts.collection),
+    path("api/v1/contacts/export/", contacts.export_contacts),
+    path("api/v1/contacts/fields/", contacts.custom_fields),
+    path("api/v1/contacts/import/<str:operation>/", contacts.import_contacts),
+    path("api/v1/contacts/<uuid:contact_id>/", contacts.detail),
     path("api/v1/mailboxes/", mailboxes.collection),
     path("api/v1/mailboxes/draft/test/<str:protocol>/", mailboxes.draft_test),
     path("api/v1/mailboxes/<uuid:mailbox_id>/", mailboxes.update),

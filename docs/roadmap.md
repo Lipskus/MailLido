@@ -99,6 +99,10 @@ Dependencies: P1; integrates with P2 suppression.
 
 **Exit gate:** repeat imports follow the documented duplicate policy, invalid rows are explained, suppressed addresses stay suppressed after re-import, and language segmentation works.
 
+### P3 progress
+
+The contacts API, import/export and first working UI are implemented. [Evidence and remaining work](verification/p3-contacts.md). No P3 completion claim is made until the remaining workflows pass.
+
 ## P4 — Campaigns and reliable sending
 
 Dependencies: P2 + P3.

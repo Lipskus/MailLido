@@ -1,0 +1,164 @@
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
+
+from accounts.models import Organization
+from accounts.permissions import membership_for, require_workspace_admin
+from accounts.security import audit
+from recipient_control.models import Suppression
+
+from .models import Contact, CustomField
+from .serializers import ContactInput, ContactOutput, CustomFieldInput, ImportInput
+from .services import apply_import, describe, export_csv, parse_import, save_contact
+
+
+def writable(request):
+    if membership_for(request.user).role == "viewer":
+        raise PermissionDenied("Read-only role")
+
+
+def filtered(request):
+    state = request.query_params.get("state", "active")
+    if state not in {"active", "archived", "trash"}:
+        raise ValidationError("Invalid state")
+    query = (
+        Contact.objects.select_related("identity")
+        .filter(state=state)
+        .annotate(suppressed=Exists(Suppression.objects.filter(recipient_key=OuterRef("pk"))))
+    )
+    if language := request.query_params.get("language"):
+        query = query.filter(language=language)
+    if search := request.query_params.get("q"):
+        query = query.filter(
+            Q(name__icontains=search[:200])
+            | Q(company__icontains=search[:200])
+            | Q(identity__email__icontains=search[:200])
+        )
+    return query.order_by("name", "pk")
+
+
+@extend_schema(
+    methods=["GET"],
+    operation_id="contacts_list",
+    responses=inline_serializer(
+        "ContactPage", {"results": ContactOutput(many=True), "count": serializers.IntegerField()}
+    ),
+)
+@extend_schema(methods=["POST"], request=ContactInput, responses={201: ContactOutput})
+@api_view(["GET", "POST"])
+def collection(request):
+    if request.method == "GET":
+        try:
+            offset = int(request.query_params.get("offset", 0))
+            if offset < 0:
+                raise ValueError
+        except ValueError:
+            raise ValidationError("Invalid offset") from None
+        query = filtered(request)
+        return Response(
+            {"results": [describe(c) for c in query[offset : offset + 100]], "count": query.count()}
+        )
+    writable(request)
+    serializer = ContactInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=1)
+        contact, action = save_contact(serializer.validated_data)
+        audit(request.user, "contact." + action, contact.pk)
+    return Response(describe(contact), status=201 if action == "created" else 200)
+
+
+@extend_schema(request=ContactInput, responses=ContactOutput)
+@api_view(["GET", "PATCH", "DELETE"])
+def detail(request, contact_id):
+    contact = get_object_or_404(Contact.objects.select_related("identity"), pk=contact_id)
+    if request.method == "GET":
+        return Response(describe(contact))
+    writable(request)
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=1)
+        contact = get_object_or_404(
+            Contact.objects.select_related("identity").select_for_update(), pk=contact_id
+        )
+        if request.method == "DELETE":
+            if contact.state != "trash":
+                raise ValidationError("Move the contact to trash before permanent deletion")
+            key = contact.pk
+            contact.delete()
+            audit(request.user, "contact.deleted", key)
+            # Keep minimal private recipient identity for suppression-safe re-import.
+            return Response(status=204)
+        serializer = ContactInput(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if "email" in data and data.pop("email") != contact.identity.email:
+            raise ValidationError("Email identity cannot be changed; create another contact")
+        for key, value in data.items():
+            setattr(contact, key, value)
+        contact.save()
+        audit(request.user, "contact.updated", contact.pk)
+    return Response(describe(contact))
+
+
+@extend_schema(
+    request=ImportInput,
+    responses=inline_serializer(
+        "ImportResult",
+        {
+            "rows": serializers.ListField(required=False),
+            "errors": serializers.ListField(required=False),
+            "created": serializers.IntegerField(required=False),
+            "updated": serializers.IntegerField(required=False),
+            "skipped": serializers.IntegerField(required=False),
+        },
+    ),
+)
+@api_view(["POST"])
+def import_contacts(request, operation):
+    writable(request)
+    serializer = ImportInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    if operation == "preview":
+        rows, errors = parse_import(serializer.validated_data)
+        return Response({"rows": rows, "errors": errors})
+    if operation != "apply":
+        return Response(status=404)
+    result = apply_import(serializer.validated_data)
+    audit(request.user, "contacts.imported", serializer.validated_data["request_key"])
+    return Response(result)
+
+
+@extend_schema(responses={(200, "text/csv"): str})
+@api_view(["GET"])
+def export_contacts(request):
+    query = filtered(request)
+    if query.count() > 10000:
+        raise ValidationError("Export supports 10000 rows; narrow the filters first")
+    response = HttpResponse(export_csv(query), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="contacts.csv"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@extend_schema(methods=["GET"], responses=CustomFieldInput(many=True))
+@extend_schema(methods=["POST"], request=CustomFieldInput, responses={201: CustomFieldInput})
+@api_view(["GET", "POST"])
+def custom_fields(request):
+    if request.method == "GET":
+        return Response(list(CustomField.objects.values("key", "label", "kind")))
+    require_workspace_admin(membership_for(request.user))
+    serializer = CustomFieldInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    field, created = CustomField.objects.get_or_create(
+        key=serializer.validated_data["key"], defaults=serializer.validated_data
+    )
+    if not created:
+        raise ValidationError("Field already exists")
+    audit(request.user, "contact_field.created", field.pk)
+    return Response(serializer.validated_data, status=201)

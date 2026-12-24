@@ -1,3 +1,4 @@
+import { Contacts } from "./contacts";
 import { Mailboxes } from "./mailboxes";
 import i18n, { t } from "./i18n";
 import { useTranslation } from "react-i18next";
@@ -360,7 +361,9 @@ function Shell({
               {error}
             </p>
           )}
-          {current.id === "mailboxes" ? (
+          {current.id === "contacts" ? (
+            <Contacts role={session.role} />
+          ) : current.id === "mailboxes" ? (
             <Mailboxes role={session.role} />
           ) : current.id === "settings" ? (
             <>

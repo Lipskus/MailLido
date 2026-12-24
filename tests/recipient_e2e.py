@@ -1,0 +1,90 @@
+"""Real core client -> mTLS control -> isolated public database -> recipient POST."""
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import uuid
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"backend"))
+os.environ["DJANGO_SETTINGS_MODULE"]="config.test_settings"
+import django
+django.setup()
+from django.core.management import call_command
+from recipient_control.client import PublicClient
+from recipient_control.models import Suppression, SyncState
+from recipient_control.services import create_link, initialize, marketing_allowed, provision, reconcile
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1",0))
+        return sock.getsockname()[1]
+
+def wait_for(port, process):
+    for _ in range(100):
+        if process.poll() is not None:
+            raise AssertionError("Integration process exited")
+        try:
+            with socket.create_connection(("127.0.0.1",port),timeout=.1):
+                return
+        except OSError:
+            time.sleep(.05)
+    raise AssertionError("Integration process startup timed out")
+
+call_command("migrate",verbosity=0)
+with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
+    folder=Path(temporary)
+    def openssl(*args):
+        subprocess.run(["openssl",*args],cwd=folder,check=True,capture_output=True)
+    openssl("req","-x509","-newkey","rsa:2048","-nodes","-keyout","ca.key","-out","ca.pem","-days","1","-subj","/CN=integration CA")
+    for name in ("server","client"):
+        openssl("req","-newkey","rsa:2048","-nodes","-keyout",name+".key","-out",name+".csr","-subj","/CN="+name)
+        (folder/(name+".ext")).write_text("subjectAltName=IP:127.0.0.1\nextendedKeyUsage="+("serverAuth" if name=="server" else "clientAuth")+"\n")
+        openssl("x509","-req","-in",name+".csr","-CA","ca.pem","-CAkey","ca.key","-CAcreateserial","-out",name+".pem","-days","1","-extfile",name+".ext")
+    control_port, public_port=free_port(),free_port()
+    env=dict(os.environ,PUBLIC_CONTROL_CERT=str(folder/"server.pem"),PUBLIC_CONTROL_KEY=str(folder/"server.key"),PUBLIC_CONTROL_CLIENT_CA=str(folder/"ca.pem"))
+    env.pop("DJANGO_SETTINGS_MODULE",None)
+    args=[str(ROOT/"public-service/.venv/bin/python"),str(ROOT/"tests/recipient_runtime.py"),str(ROOT/"public-service"),str(folder/"public.sqlite3")]
+    subprocess.run([*args,"migrate","unused"],env=env,check=True)
+    processes=[]
+    try:
+        for mode,port in (("control",control_port),("recipient",public_port)):
+            process=subprocess.Popen([*args,mode,f"127.0.0.1:{port}"],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            processes.append(process)
+            wait_for(port,process)
+        client=PublicClient(f"https://127.0.0.1:{control_port}",str(folder/"ca.pem"),str(folder/"client.pem"),str(folder/"client.key"))
+        initialize(client)
+        link=create_link(uuid.uuid4())
+        token=provision(client,link)
+        assert marketing_allowed(client,link)
+        url=f"http://127.0.0.1:{public_port}/u/{link.handle}/{token}/"
+        with urllib.request.urlopen(url,timeout=3) as response:
+            assert response.status==200
+        assert marketing_allowed(client,link)
+        with urllib.request.urlopen(urllib.request.Request(url,data=b"List-Unsubscribe=One-Click",method="POST"),timeout=3) as response:
+            assert response.status==200
+        reconcile(client)
+        assert Suppression.objects.filter(recipient_key=link.recipient_key).exists()
+        assert not marketing_allowed(client,link)
+        reconcile(client)
+        assert SyncState.objects.get().cursor==1
+        second=create_link(uuid.uuid4())
+        provision(client,second)
+        processes[0].terminate()
+        processes[0].wait(timeout=10)
+        assert not marketing_allowed(client,second)
+        assert SyncState.objects.get().paused
+        # Recipient confirmation survives the control-process outage.
+        with urllib.request.urlopen(urllib.request.Request(url,data=b"confirm=yes",method="POST"),timeout=3) as response:
+            assert response.status==200
+        print("PASS: real mTLS provisioning, independent confirmation, durable suppression, replay and outage gate")
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=10)
