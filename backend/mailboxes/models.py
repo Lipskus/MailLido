@@ -9,6 +9,9 @@ from accounts.models import Organization
 class Mailbox(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    signing_ciphertext = models.TextField(blank=True)
+    signing_expires = models.DateTimeField(null=True)
+    signing_address = models.EmailField(blank=True)
     name = models.CharField(max_length=160)
     active = models.BooleanField(default=False)
     daily_limit = models.PositiveSmallIntegerField(default=20)

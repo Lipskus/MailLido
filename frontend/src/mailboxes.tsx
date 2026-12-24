@@ -30,6 +30,8 @@ type Mailbox = {
   name: string;
   email: string;
   active: boolean;
+  signing_expires: string | null;
+  signing_status: string;
   tests: Result[];
   sync: { folder: string; status: string; checked_at: string | null }[];
 };
@@ -462,6 +464,18 @@ export function Mailboxes({ role }: { role: string }) {
           <div>
             <h2>{mailbox.name}</h2>
             <p>{mailbox.email}</p>
+            <small className="signing-state">
+              S/MIME ·{" "}
+              {t(
+                mailbox.signing_status === "configured"
+                  ? "Podpis skonfigurowany"
+                  : mailbox.signing_status === "invalid"
+                    ? "Sprawdź certyfikat"
+                    : "Wyłączone",
+              )}
+              {mailbox.signing_expires &&
+                " · " + formatDateTime(mailbox.signing_expires)}
+            </small>
             {mailbox.sync?.map((s) => (
               <small key={s.folder}>
                 {s.folder} ·{" "}

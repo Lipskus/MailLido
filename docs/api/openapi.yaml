@@ -4071,6 +4071,12 @@ components:
           format: email
         active:
           type: boolean
+        signing_expires:
+          type: string
+          format: date-time
+          nullable: true
+        signing_status:
+          type: string
         configuration_version:
           type: integer
         tests:
@@ -4089,6 +4095,8 @@ components:
       - email
       - id
       - name
+      - signing_expires
+      - signing_status
       - sync
       - tests
     MailboxAssignee:

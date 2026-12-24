@@ -939,5 +939,7 @@
   "Brak potwierdzenia": "No confirmation",
   "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.": "Dates reflect completed operations. They do not confirm current backup availability or a recovery drill on another host.",
   "Napisz wiadomość": "Write message",
-  "Okno wysyłki": "Sending window"
+  "Okno wysyłki": "Sending window",
+  "Podpis skonfigurowany": "Signing configured",
+  "Wyłączone": "Disabled"
 }

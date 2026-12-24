@@ -26,6 +26,8 @@ class MailboxSerializer(serializers.Serializer):
     name = serializers.CharField()
     email = serializers.EmailField()
     active = serializers.BooleanField()
+    signing_expires = serializers.DateTimeField(allow_null=True)
+    signing_status = serializers.CharField()
     configuration_version = serializers.IntegerField()
     tests = serializers.ListField(child=serializers.DictField())
     sync = serializers.ListField(child=serializers.DictField())

@@ -1920,6 +1920,9 @@ export interface components {
             /** Format: email */
             email: string;
             active: boolean;
+            /** Format: date-time */
+            signing_expires: string | null;
+            signing_status: string;
             configuration_version: number;
             tests: {
                 [key: string]: unknown;

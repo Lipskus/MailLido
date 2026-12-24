@@ -142,6 +142,7 @@ def submit(
     cc=None,
     bcc=None,
     attachments=None,
+    signing_ciphertext="",
 ):
     """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
     from email.message import EmailMessage
@@ -173,6 +174,13 @@ def submit(
         message.add_attachment(
             item["data"], maintype="application", subtype="octet-stream", filename=item["name"]
         )
+    if signing_ciphertext:
+        from .signing import sign
+
+        try:
+            message = sign(message, sender, signing_ciphertext)
+        except Exception:
+            return {"state": "failed", "code": "signing_unavailable"}
     client = None
     submitting = False
     try:

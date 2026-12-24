@@ -311,6 +311,7 @@ def deliver(intent_id, edge=None, transport=submit):
                 cc=intent.cc,
                 bcc=intent.bcc,
                 attachments=files,
+                signing_ciphertext=mailbox.signing_ciphertext,
             )
         except Exception:
             result = {"state": "unknown", "code": "interrupted_submission"}
