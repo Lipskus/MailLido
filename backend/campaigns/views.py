@@ -11,7 +11,7 @@ from accounts.security import audit
 from contacts.models import Contact
 from mailboxes.access import require_mailbox, visible_mailboxes
 
-from .models import Campaign
+from .models import Campaign, SenderSignature
 from .serializers import CampaignInput, CampaignOutput, CampaignPage
 from .services import content, prepare
 
@@ -91,18 +91,42 @@ def preview(request, campaign_id):
                         "sender_name": item.sender_name,
                         "unsubscribe_required": bool(item.unsubscribe_url),
                         "prepared": True,
+                        "state": item.state,
+                        "created_at": item.created_at,
+                        "thread_id": item.conversation_thread_id
+                        if item.conversation_thread_id
+                        and item.conversation_thread.mailbox_id == campaign.mailbox_id
+                        else None,
+                        "attempt": {
+                            "state": item.sendattempt.state,
+                            "started_at": item.sendattempt.started_at,
+                            "finished_at": item.sendattempt.finished_at,
+                        }
+                        if hasattr(item, "sendattempt")
+                        else None,
+                        "events": [
+                            {"kind": e.kind, "at": e.created_at}
+                            for e in sorted(
+                                item.recipientevent_set.all(), key=lambda row: row.created_at
+                            )
+                        ],
                     }
-                    for item in campaign.sendintent_set.order_by("recipient", "step")
+                    for item in campaign.sendintent_set.select_related(
+                        "sendattempt", "conversation_thread"
+                    )
+                    .prefetch_related("recipientevent_set")
+                    .order_by("recipient", "step")
                 ]
             }
         )
+    signatures = {s.language: s for s in SenderSignature.objects.filter(mailbox=campaign.mailbox)}
     messages = []
     for contact in campaign.audience.select_related("identity"):
         messages.append(
             {
                 "step": 0,
                 "recipient": contact.identity.email,
-                **content(campaign, contact),
+                **content(campaign, contact, signatures=signatures),
                 "unsubscribe_required": campaign.purpose == "marketing",
             }
         )
@@ -112,7 +136,7 @@ def preview(request, campaign_id):
                     "step": index,
                     "delay_days": step["delay_days"],
                     "recipient": contact.identity.email,
-                    **content(campaign, contact, step["variants"]),
+                    **content(campaign, contact, step["variants"], signatures=signatures),
                     "unsubscribe_required": campaign.purpose == "marketing",
                 }
             )

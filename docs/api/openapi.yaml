@@ -434,7 +434,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CompanyOutput'
+                $ref: '#/components/schemas/CompanyDetail'
           description: ''
     patch:
       operationId: companies_partial_update
@@ -3028,6 +3028,51 @@ components:
       - blocked
       - contacts_deleted
       - threads_deleted
+    CompanyDetail:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
+        industry:
+          type: string
+          default: ''
+          maxLength: 160
+        notes:
+          type: string
+          default: ''
+          maxLength: 10000
+        revision:
+          type: integer
+          minimum: 1
+        id:
+          type: string
+          format: uuid
+        contacts:
+          type: integer
+        deals:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        tasks:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - contacts
+      - deals
+      - id
+      - name
+      - tasks
     CompanyInput:
       type: object
       properties:
@@ -4487,6 +4532,11 @@ components:
         clicks:
           type: integer
           nullable: true
+        recent_events:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         campaigns:
           type: array
           items:
@@ -4520,6 +4570,7 @@ components:
       - opens
       - pipeline
       - pipeline_scope
+      - recent_events
       - rejected
       - replied_intents
       - reply_denominator

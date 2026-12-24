@@ -1491,6 +1491,24 @@ export interface components {
             contacts_deleted: number;
             blocked: number;
         };
+        CompanyDetail: {
+            name: string;
+            website?: string;
+            /** @default  */
+            industry: string;
+            /** @default  */
+            notes: string;
+            revision?: number;
+            /** Format: uuid */
+            id: string;
+            contacts: number;
+            deals: {
+                [key: string]: unknown;
+            }[];
+            tasks: {
+                [key: string]: unknown;
+            }[];
+        };
         CompanyInput: {
             name: string;
             website?: string;
@@ -2096,6 +2114,9 @@ export interface components {
             tracked_intents: number;
             opens: number | null;
             clicks: number | null;
+            recent_events: {
+                [key: string]: unknown;
+            }[];
             campaigns: {
                 [key: string]: unknown;
             }[];
@@ -2820,7 +2841,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CompanyOutput"];
+                    "application/json": components["schemas"]["CompanyDetail"];
                 };
             };
         };

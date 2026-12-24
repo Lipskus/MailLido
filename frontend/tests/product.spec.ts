@@ -271,6 +271,8 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
         page.locator(".group-desk .session-list li").first(),
       ).toBeVisible();
     if (name === "30-companies")
+      await expect(page.locator(".company-context")).toBeVisible();
+    if (name === "30-companies")
       await expect(
         page.locator(".companies-page .inspector a").first(),
       ).toBeVisible();
@@ -388,7 +390,9 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .getByLabel("Etykieta pola", { exact: true })
     .first()
     .fill("Priorytet");
-  await library.getByLabel("Typ pola", { exact: true }).selectOption("choice");
+  await library
+    .getByRole("combobox", { name: "Typ pola", exact: true })
+    .selectOption("choice");
   await library
     .getByLabel("Opcje, każda w osobnym wierszu")
     .fill("Wysoki\nNiski");

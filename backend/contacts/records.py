@@ -37,6 +37,11 @@ class CompanyOutput(CompanyInput):
     contacts = serializers.IntegerField()
 
 
+class CompanyDetail(CompanyOutput):
+    deals = serializers.ListField(child=serializers.DictField())
+    tasks = serializers.ListField(child=serializers.DictField())
+
+
 def describe_company(company):
     return {
         "id": company.pk,
@@ -78,14 +83,27 @@ def companies(request):
     return Response([describe_company(company) for company in query[start : start + 100]])
 
 
-@extend_schema(methods=["GET"], responses=CompanyOutput)
+@extend_schema(methods=["GET"], responses=CompanyDetail)
 @extend_schema(methods=["PATCH"], request=CompanyInput, responses=CompanyOutput)
 @extend_schema(methods=["DELETE"], request=None, responses={204: None})
 @api_view(["GET", "PATCH", "DELETE"])
 def company(request, company_id):
     item = get_object_or_404(Company, pk=company_id)
     if request.method == "GET":
-        return Response(describe_company(item))
+        result = describe_company(item)
+        result["deals"] = list(
+            Opportunity.objects.filter(contact__company_record=item)
+            .exclude(stage__in=["won", "lost"])
+            .order_by("-updated_at", "pk")
+            .values("id", "title", "value", "currency", "stage")[:10]
+        )
+        result["tasks"] = list(
+            task_scope(request.user)
+            .filter(contact__company_record=item, completed_at__isnull=True)
+            .order_by("due_at", "pk")
+            .values("id", "title", "due_at")[:10]
+        )
+        return Response(result)
     writable(request)
     with transaction.atomic():
         Organization.objects.select_for_update().get(pk=1)

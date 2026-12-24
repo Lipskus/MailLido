@@ -21,7 +21,20 @@ type Report = {
   bounced_intents: number;
   reply_rate: number | null;
   currently_unsubscribed_contacts: number;
+  recent_events: {
+    id: number;
+    created_at: string;
+    kind: string;
+    intent__campaign_id: string;
+    intent__campaign__name: string;
+    intent__campaign__kind: string;
+    intent__contact_id: string;
+    intent__contact__name: string;
+    intent__step: number;
+  }[];
   campaigns: {
+    replied: number;
+    bounced: number;
     intent__campaign_id: string;
     intent__campaign__name: string;
     attempts: number;
@@ -152,6 +165,9 @@ export default function Reports({ canExport }: { canExport: boolean }) {
                             "Kampanie",
                             "Liczba prób",
                             "Przyjęte przez SMTP",
+                            "Odpowiedzi",
+                            "Zwrotki błędów",
+                            "Wskaźnik odpowiedzi",
                             "Błędy i odrzucenia",
                             "Wynik nieznany",
                           ].map((label) => (
@@ -177,6 +193,11 @@ export default function Reports({ canExport }: { canExport: boolean }) {
                             </td>
                             <td>{row.attempts}</td>
                             <td>{row.accepted}</td>
+                            <td>{row.replied}</td>
+                            <td>{row.bounced}</td>
+                            <td>
+                              {((100 * row.replied) / row.attempts).toFixed(1)}%
+                            </td>
                             <td>{row.failed}</td>
                             <td>{row.unknown}</td>
                           </tr>
@@ -186,6 +207,54 @@ export default function Reports({ canExport }: { canExport: boolean }) {
                   </div>
                 ) : (
                   <p>{t("Brak prób wysyłki kampanii w tym okresie.")}</p>
+                )}
+                <h2>{t("Ostatnie zdarzenia")}</h2>
+                {!reports.data.recent_events.length ? (
+                  <p>{t("Brak zdarzeń odbiorców w tym okresie.")}</p>
+                ) : (
+                  <ul className="event-stream">
+                    {reports.data.recent_events.map((event) => (
+                      <li key={event.id}>
+                        <time>
+                          {new Date(event.created_at)
+                            .toISOString()
+                            .slice(0, 16)
+                            .replace("T", " ")}{" "}
+                          UTC
+                        </time>
+                        <b>
+                          {t(
+                            event.kind === "replied"
+                              ? "Odpowiedź"
+                              : event.kind === "bounced"
+                                ? "Zwrotka"
+                                : event.kind,
+                          )}
+                        </b>{" "}
+                        ·{" "}
+                        <a
+                          href={"#contacts?contact=" + event.intent__contact_id}
+                        >
+                          {event.intent__contact__name || t("Karta kontaktu")}
+                        </a>
+                        {event.intent__campaign__kind === "campaign" && (
+                          <p>
+                            <a
+                              href={
+                                "#campaigns?campaign=" +
+                                event.intent__campaign_id +
+                                "&q=" +
+                                encodeURIComponent(event.intent__campaign__name)
+                              }
+                            >
+                              {event.intent__campaign__name}
+                            </a>{" "}
+                            · {t("Krok")} {event.intent__step + 1}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 )}
                 <h2>{t("Wyniki skrzynek")}</h2>
                 {reports.data.mailboxes.map((row, i) => (

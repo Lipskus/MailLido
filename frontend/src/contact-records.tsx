@@ -544,6 +544,14 @@ export function Companies({
   const [companyId, inspectCompany] = useState("");
   const active =
     companies.data?.find((c) => c.id === companyId) ?? companies.data?.[0];
+  const related = useQuery({
+    queryKey: ["company-context", active?.id],
+    enabled: !!active,
+    queryFn: () =>
+      api<{ deals: History["opportunities"]; tasks: History["tasks"] }>(
+        "/companies/" + active!.id + "/",
+      ),
+  });
   const members = useQuery({
     queryKey: ["company-people", active?.id],
     enabled: !!active,
@@ -722,6 +730,37 @@ export function Companies({
                 {person.name || person.email}
               </a>
             ))}
+            {related.isError && (
+              <p role="alert">{t("Nie można pobrać firm.")}</p>
+            )}
+            {related.data && (
+              <div className="company-context">
+                <h3>{t("Otwarte szanse")}</h3>
+                {related.data.deals.map((deal) => (
+                  <a
+                    className="linked-deal"
+                    key={deal.id}
+                    href={"#sales?deal=" + deal.id}
+                  >
+                    {deal.title} ↗
+                    <small>
+                      {deal.stage} · {deal.value} {deal.currency}
+                    </small>
+                  </a>
+                ))}
+                {!related.data.deals.length && <p>{t("Brak wpisów")}</p>}
+                <h3>{t("Zadania")}</h3>
+                {related.data.tasks.map((task) => (
+                  <article className="next-action" key={task.id}>
+                    <b>{task.title}</b>
+                    <p>{formatDateTime(task.due_at)}</p>
+                  </article>
+                ))}
+                {!related.data.tasks.length && (
+                  <p>{t("Brak otwartych zadań")}</p>
+                )}
+              </div>
+            )}
             <button className="text-button" onClick={() => onSelect(active.id)}>
               {t("Pokaż kontakty firmy")} →
             </button>
@@ -880,6 +919,7 @@ export function CustomFields({ role }: { role: string }) {
           <label>
             {t("Typ pola")}
             <select
+              aria-label={t("Typ pola")}
               disabled={!!field.revision}
               value={field.kind}
               onChange={(e) => edit({ ...field, kind: e.target.value })}

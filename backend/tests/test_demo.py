@@ -9,6 +9,7 @@ from campaigns.models import Campaign, DeliveryControl, SendIntent
 from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Message
 from mailboxes.models import Mailbox
+from sales.models import Task
 
 pytestmark = pytest.mark.django_db
 
@@ -144,6 +145,26 @@ def test_dashboard_separates_recipients_from_message_progress(owner, client):
         )
     row = client.get("/api/v1/today/").json()["campaign_rows"][0]
     assert (row["audience_size"], row["accepted_count"], row["intent_count"]) == (4, 1, 2)
+
+
+def test_company_detail_excludes_closed_deals_and_completed_tasks(owner, client):
+    seed(owner)
+    client.force_login(owner)
+    task = Task.objects.select_related("contact", "opportunity").first()
+    deal = task.opportunity
+    deal.stage = "proposal"
+    deal.save()
+    path = f"/api/v1/companies/{task.contact.company_record_id}/"
+    data = client.get(path).json()
+    assert str(deal.pk) in [v["id"] for v in data["deals"]]
+    assert str(task.pk) in [v["id"] for v in data["tasks"]]
+    deal.stage = "lost"
+    deal.save()
+    task.completed_at = task.due_at
+    task.save()
+    data = client.get(path).json()
+    assert str(deal.pk) not in [v["id"] for v in data["deals"]]
+    assert str(task.pk) not in [v["id"] for v in data["tasks"]]
 
 
 def test_team_summary_counts_only_assigned_mailboxes(owner, client):

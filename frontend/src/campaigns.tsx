@@ -26,6 +26,15 @@ type Preview = {
   html: string;
   unsubscribe_required: boolean;
   prepared?: boolean;
+  state?: string;
+  thread_id?: string | null;
+  created_at?: string;
+  attempt?: {
+    state: string;
+    started_at: string;
+    finished_at: string | null;
+  } | null;
+  events?: { kind: string; at: string }[];
 };
 function validZone(zone: string) {
   try {
@@ -377,7 +386,13 @@ export default function Campaigns({ role }: { role: string }) {
   });
   const [showPeople, show] = useState(false);
   const recipients = useQuery({
-    queryKey: ["campaign-people", current?.id, current?.state],
+    queryKey: [
+      "campaign-people",
+      current?.id,
+      current?.state,
+      snapshot.data?.revision,
+    ],
+    refetchInterval: showPeople && current?.state === "running" ? 30000 : false,
     enabled: !!current && showPeople && !open,
     queryFn: () =>
       api<{ messages: Preview[] }>(`/campaigns/${current!.id}/preview/`),
@@ -1283,6 +1298,52 @@ export default function Campaigns({ role }: { role: string }) {
                         {m.recipient} · {m.step + 1} ·{" "}
                         {m.language.toUpperCase()}
                       </summary>
+                      {m.state && (
+                        <span className="stage">
+                          {t(stateNames[m.state] || m.state)}
+                        </span>
+                      )}
+                      {m.prepared && (
+                        <ul className="event-stream">
+                          {m.created_at && (
+                            <li>
+                              {t("Przygotowana")} ·{" "}
+                              {new Date(m.created_at).toLocaleString()}
+                            </li>
+                          )}
+                          {m.attempt && (
+                            <li>
+                              {t(
+                                stateNames[m.attempt.state] || m.attempt.state,
+                              )}{" "}
+                              ·{" "}
+                              {new Date(
+                                m.attempt.finished_at ?? m.attempt.started_at,
+                              ).toLocaleString()}
+                            </li>
+                          )}
+                          {m.events?.map((e, i) => (
+                            <li key={i}>
+                              {t(
+                                e.kind === "replied"
+                                  ? "Odpowiedź"
+                                  : e.kind === "bounced"
+                                    ? "Zwrotka"
+                                    : e.kind,
+                              )}{" "}
+                              · {new Date(e.at).toLocaleString()}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {m.thread_id && (
+                        <a
+                          className="text-button"
+                          href={"#conversations?thread=" + m.thread_id}
+                        >
+                          {t("Rozmowy")} →
+                        </a>
+                      )}
                       <b>{m.subject}</b>
                       <p>{m.text}</p>
                     </details>

@@ -237,6 +237,11 @@ def test_campaign_reply_assignment_task_and_won_journey(setup):
     assert SendIntent.objects.get(pk=followup.pk).state == "replied"
     assert deliver(followup.pk, transport=transport) == "not_claimed"
     assert transport.call_count == 1
+    rows = client.get(f"/api/v1/campaigns/{campaign.pk}/preview/").json()["messages"]
+    assert rows[0]["attempt"]["state"] == "accepted"
+    assert rows[0]["thread_id"] == str(inbound.thread_id)
+    assert [event["kind"] for event in rows[0]["events"]] == ["replied"]
+    assert rows[1]["state"] == "replied" and rows[1]["attempt"] is None
     today = client.get("/api/v1/today/").json()
     assert str(inbound.thread_id) in {item["id"] for item in today["unanswered"]}
     thread_url = f"/api/v1/conversations/{inbound.thread_id}/"

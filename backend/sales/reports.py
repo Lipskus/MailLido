@@ -104,12 +104,33 @@ def report(request):
         "clicks": observed.filter(kind="click").values("intent_id").distinct().count()
         if tracking_enabled
         else None,
+        "recent_events": list(
+            events.filter(created_at__gte=lower)
+            .order_by("-created_at", "-id")
+            .values(
+                "id",
+                "kind",
+                "created_at",
+                "intent__contact_id",
+                "intent__contact__name",
+                "intent__campaign_id",
+                "intent__campaign__name",
+                "intent__campaign__kind",
+                "intent__step",
+            )[:30]
+        ),
         "campaigns": list(
             attempts.filter(intent__campaign__kind="campaign")
             .values("intent__campaign_id", "intent__campaign__name")
             .annotate(
                 attempts=Count("id"),
                 accepted=Count("id", filter=Q(state="accepted")),
+                replied=Count(
+                    "id", filter=Q(intent_id__in=events.filter(kind="replied").values("intent_id"))
+                ),
+                bounced=Count(
+                    "id", filter=Q(intent_id__in=events.filter(kind="bounced").values("intent_id"))
+                ),
                 unknown=Count("id", filter=Q(state="unknown")),
                 failed=Count("id", filter=Q(state__in=["failed", "rejected"])),
             )
