@@ -63,6 +63,16 @@ python installer/maintenance.py plan-update --directory /srv/maillido/core --rel
 
 `plan-update` verifies the manifest and all image attestations before inspecting the database/attachment size and free scratch/backup capacity. It does not pause services or change images. The actual update pre-downloads required images before backing up/stopping writers. Both paths reject downgrade, stale installation phase, an existing backup/snapshot and insufficient capacity. External recovery keys and public-before-core coordination remain operator responsibilities.
 
+## Scheduled encrypted snapshots
+
+Use a maintenance window. This interrupts the selected service and **leaves core delivery paused** for operator review. Do not use this schedule where unattended resumption is required. Use an existing operator-only directory outside the installation, with sufficient free space for the encrypted output and private temporary storage. Keep the age identity offline. Replace the recipient placeholder with the public key.
+
+```cron
+15 2 * * * /usr/bin/python3 /opt/maillido/installer/maintenance.py scheduled-backup --directory /srv/maillido/core --backup-directory /secure/backups/core --age-recipient age1REPLACE
+```
+
+Schedule the public role separately with its own directory and key. The CLI takes the operator lock, checks the installation phase, bundle drift, running services and encryption key before stopping writers. A successful snapshot restarts the existing services without recreating containers or migrating. Monitor exit status, archive space, service readiness and delivery status. If interrupted, inspect the recorded phase before using the verified resume workflow. Archives are never automatically deleted. Configure retention independently and run transfer only after successful completion.
+
 ## Scheduled transfer of the latest completed backup
 
 Mount a dedicated remote POSIX filesystem (for example NFS over a private network) separately on each host. Restrict the mount to the operator; it must support hard links and fsync. Use separate storage credentials for core and public. Configure retention and immutable snapshots at the destination. The application receives no credentials or paths. Example root crontab on the core host:

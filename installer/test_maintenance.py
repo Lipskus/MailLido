@@ -29,6 +29,24 @@ class MaintenanceTests(unittest.TestCase):
         self.assertNotEqual((self.path/"secrets/database").read_bytes(),(self.path/"secrets/django").read_bytes())
         self.assertNotIn(key.decode().strip(),(self.path/"state.json").read_text())
 
+    def test_schedule_fails_closed_before_and_after_stop(self):
+        from maintenance import scheduled_backup
+        from unittest.mock import Mock
+        directory = Path(self.temporary.name)
+        with self.assertRaises(ConfigurationError):
+            scheduled_backup(self.path,directory,"age1fixture")
+        save_state(self.path,{"phase":"running_sending_paused","files":fingerprint(self.path)})
+        with patch("maintenance.compose") as compose, patch("maintenance.command"), patch("maintenance.backup") as backup:
+            compose.return_value = Mock(stdout=b"api")
+            with self.assertRaises(ConfigurationError):
+                scheduled_backup(self.path,directory,"age1fixture")
+            backup.assert_not_called()
+            compose.return_value = Mock(stdout=b"api database worker scheduler gateway certificate-agent".replace(b" ",b"\n"))
+            backup.side_effect = ConfigurationError("dump failed")
+            with self.assertRaisesRegex(ConfigurationError,"dump failed"):
+                scheduled_backup(self.path,directory,"age1fixture")
+            self.assertTrue(all(call.args[1]=="ps" for call in compose.call_args_list))
+
     def test_drift_is_rejected(self):
         (self.path/"nginx.conf").write_text("changed")
         with self.assertRaises(ConfigurationError):check_drift(self.path)

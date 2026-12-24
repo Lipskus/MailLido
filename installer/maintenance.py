@@ -181,6 +181,37 @@ def backup(path,destination,recipient):
     return {"backup":str(destination),"role":role,"writers":"stopped","secrets":"excluded; keep recovery keys separately"}
 
 
+def scheduled_backup(path, directory, recipient):
+    """Run under the bundle lock. Never re-enable application delivery."""
+    import uuid
+    from datetime import datetime, timezone
+
+    state = check_drift(path)
+    require(state["phase"] == "running_sending_paused", "Installation is not ready")
+    require(directory.is_absolute() and directory.is_dir() and directory.resolve() == directory,
+            "Choose an existing absolute backup directory without symlinks")
+    require(not directory.is_relative_to(path), "Keep backups outside the installation")
+    role = read_json(path/"installation.json")["role"]
+    services = ["api","gateway","scheduler","worker"] if role=="core" else ["api","gateway","control"]
+    if "certificate-agent" in read_json(path/"compose.json")["services"]:
+        services.append("certificate-agent")
+    running = compose(path,"ps","--services","--status","running").stdout.decode().splitlines()
+    require(set(services + ["database"]).issubset(running), "Missing running services")
+    require(recipient.startswith("age1") and len(recipient)<200, "Expected an age key")
+    # Check recipient syntax and destination writability before interrupting writers.
+    with tempfile.TemporaryFile(dir=directory) as probe, open(os.devnull, "rb") as source:
+        command(["age","-r",recipient],source=source,output=probe)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    destination = directory / f"maillido-{role}-{stamp}-{uuid.uuid4().hex}.age"
+    backup(path, destination, recipient)
+    state = check_drift(path)
+    require(state["phase"]=="backed_up_sending_paused", "Incomplete backup")
+    compose(path,"up","-d","--no-recreate","--no-deps","--wait",*services)
+    compose(path,"exec","-T","api","python","manage.py","check","--database","default")
+    phase(path,state,"running_sending_paused")
+    return {"backup":str(destination),"role":role,"services":"restarted","delivery":"paused" if role=="core" else "not_applicable"}
+
+
 def extract_backup(archive, destination):
     import tarfile
     allowed={"database.dump","attachments.tar","installation.json","release.json","compose.json","nginx.conf"}
@@ -379,12 +410,13 @@ def wizard():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates","enable-sending","resume","check-releases","plan-update"])
+    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","scheduled-backup","restore","update","enroll-certificates","enable-sending","resume","check-releases","plan-update"])
     parser.add_argument("--config",type=Path);parser.add_argument("--release",type=Path)
     parser.add_argument("--policy",type=Path,default=ROOT/"deploy/release-trust.json")
     parser.add_argument("--role",choices=["core","public"])
     parser.add_argument("--certificate-config",type=Path)
     parser.add_argument("--directory",type=Path,required=True)
+    parser.add_argument("--backup-directory",type=Path)
     parser.add_argument("--backup",type=Path);parser.add_argument("--age-recipient");parser.add_argument("--age-identity",type=Path)
     args=parser.parse_args()
     try:
@@ -428,6 +460,9 @@ def main():
                 elif args.operation=="doctor":result=doctor(path)
                 elif args.operation=="apply":result=apply(path,read_json(args.policy))
                 elif args.operation=="resume":result=resume(path,read_json(args.policy))
+                elif args.operation=="scheduled-backup":
+                    require(args.backup_directory and args.age_recipient, "Supply --backup-directory and --age-recipient")
+                    result=scheduled_backup(path,args.backup_directory,args.age_recipient)
                 elif args.operation=="restore":
                     require(args.backup and args.age_identity,"Restore requires --backup and --age-identity")
                     result=restore(path,args.backup.resolve(),args.age_identity.resolve(),read_json(args.policy))

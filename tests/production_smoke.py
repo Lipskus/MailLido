@@ -84,8 +84,11 @@ with tempfile.TemporaryDirectory(prefix="maillido-production-ci-") as temporary:
         identity=work/"age-identity"
         run(["age-keygen","-o",str(identity)])
         recipient=run(["age-keygen","-y",str(identity)]).stdout.decode().strip()
-        destination=work/"core-backup.age"
-        maintenance.backup(core,destination,recipient)
+        maintenance.save_state(core,{"phase":"running_sending_paused","files":maintenance.fingerprint(core)})
+        result=maintenance.scheduled_backup(core,work,recipient)
+        destination=Path(result["backup"])
+        assert maintenance.check_drift(core)["phase"]=="running_sending_paused"
+        inside(core,setup+"from campaigns.models import DeliveryControl;assert DeliveryControl.objects.get(pk=1).paused")
         assert destination.read_bytes().startswith(b"age-encryption.org/")
         compose(core,"run","--rm","--no-deps","-T","api","python","manage.py","shell","-c","from accounts.models import ServiceHeartbeat;assert ServiceHeartbeat.objects.filter(component='recovery-backup').exists()")
         compose(core,"down","--volumes")
