@@ -286,3 +286,7 @@ The interface implementation passed all eight jobs in [CI 51575021296](https://g
 ### Cross-module rebuild — b65768c
 
 [34 reference pairs, verification scope, remaining work and WSL update](verification/rebuild-audit.md) · [CI for application source](https://github.com/Lipskus/MailLido/actions/runs/51592985121). Includes full contact and deal records, import repair, delivery events, first-run diagnostics, mailbox signing and off-site archive transfer. Apply migrations before restarting workers. Browser coverage is not visual or production sign-off.
+
+### Contact groups, recipient history and visual QA
+
+Manual membership, scope-specific exclusion rows, campaign filters, dedicated recipient history, earliest time estimate, .ics meeting export, scheduled encrypted snapshots and four additional error states are implemented. Apply contacts 0009 before starting the new application. See the [current visual and functional audit](verification/rebuild-audit.md). Browser evidence now measures all 34 original references. External provider acceptance and visual parity remain open.
