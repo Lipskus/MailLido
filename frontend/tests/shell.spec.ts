@@ -254,8 +254,10 @@ test("login, settings, theme and logout against the private API", async ({
     .click();
   await page.getByLabel("Widok kontaktów").selectOption("active");
   await expect(contactRow).toBeVisible();
-  await page.getByRole("button", { name: "Import CSV", exact: true }).click();
-  await page.getByLabel("Plik CSV").setInputFiles({
+  await page
+    .getByRole("button", { name: "Import CSV / XLSX", exact: true })
+    .click();
+  await page.getByLabel("Plik CSV / XLSX").setInputFiles({
     name: "contacts.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
@@ -285,7 +287,7 @@ test("login, settings, theme and logout against the private API", async ({
   ).toBeVisible();
   for (const mode of ["resume", "cancel"]) {
     const stamp = Date.now();
-    await page.getByLabel("Plik CSV").setInputFiles({
+    await page.getByLabel("Plik CSV / XLSX").setInputFiles({
       name: `${mode}.csv`,
       mimeType: "text/csv",
       buffer: Buffer.from(

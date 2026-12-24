@@ -834,5 +834,22 @@
   "Wyniki kampanii": "Wyniki kampanii",
   "Błędy i odrzucenia": "Błędy i odrzucenia",
   "Brak prób wysyłki kampanii w tym okresie.": "Brak prób wysyłki kampanii w tym okresie.",
-  "Wersja": "Wersja"
+  "Wersja": "Wersja",
+  "Import CSV / XLSX": "Import CSV / XLSX",
+  "Plik CSV / XLSX": "Plik CSV / XLSX",
+  "Import kontaktów z CSV / XLSX": "Import kontaktów z CSV / XLSX",
+  "Uzupełnij tylko puste pola": "Uzupełnij tylko puste pola",
+  "Dopasowanie po adresie e-mail. Tagi, pola własne i blokady pozostają bez zmian.": "Dopasowanie po adresie e-mail. Tagi, pola własne i blokady pozostają bez zmian.",
+  "Aktualizacja": "Aktualizacja",
+  "Segmenty": "Segmenty",
+  "Nowy segment": "Nowy segment",
+  "Nazwa segmentu": "Nazwa segmentu",
+  "Zapisz segment": "Zapisz segment",
+  "Usuń segment": "Usuń segment",
+  "Usunąć segment bez usuwania kontaktów?": "Usunąć segment bez usuwania kontaktów?",
+  "Tagi": "Tagi",
+  "Czas spotkania (min)": "Czas spotkania (min)",
+  "Miejsce": "Miejsce",
+  "Poprzedni miesiąc": "Poprzedni miesiąc",
+  "Następny miesiąc": "Następny miesiąc"
 }

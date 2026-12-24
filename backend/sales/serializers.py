@@ -29,6 +29,8 @@ class TaskOutput(serializers.Serializer):
     opportunity_id = serializers.UUIDField(allow_null=True)
     thread_id = serializers.UUIDField(allow_null=True)
     due_at = serializers.DateTimeField()
+    duration_minutes = serializers.IntegerField()
+    location = serializers.CharField(allow_blank=True)
     completed_at = serializers.DateTimeField(allow_null=True)
     revision = serializers.IntegerField()
 

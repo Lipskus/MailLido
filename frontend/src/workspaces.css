@@ -632,3 +632,66 @@
     grid-template-columns: minmax(200px, 26%) minmax(0, 1fr);
   }
 }
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 3px;
+}
+.days button,
+.month .desk-cap button {
+  min-height: 40px;
+  min-width: 0;
+  border-radius: 6px;
+  background: var(--subtle);
+}
+.days small {
+  display: block;
+  font-weight: 700;
+  color: var(--action);
+}
+.days button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+.month .desk-cap button {
+  width: 40px;
+  font-size: 20px;
+}
+.workspace .group-desk .group-list {
+  display: flex;
+  flex-direction: column;
+}
+.group-desk summary {
+  cursor: pointer;
+  color: var(--action);
+  font-weight: 600;
+}
+.import-grid > section h2:not(:first-child) {
+  margin-top: 22px;
+}
+.import-grid fieldset {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .import-grid:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(230px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .import-grid > section {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .import-grid > details {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 959px) {
+  .month {
+    order: -1;
+  }
+}

@@ -82,3 +82,11 @@ class ImportSession(models.Model):
     state = models.CharField(max_length=10, default="pending")
     result = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Segment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=80, unique=True)
+    tag = models.CharField(max_length=40, blank=True)
+    language = models.CharField(max_length=8, blank=True)
+    company = models.CharField(max_length=160, blank=True)

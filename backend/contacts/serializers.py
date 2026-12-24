@@ -82,7 +82,7 @@ class ImportInput(serializers.Serializer):
     mapping = serializers.DictField(
         child=serializers.CharField(max_length=160), required=False, default=dict
     )
-    duplicate_policy = serializers.ChoiceField(choices=["skip", "update"], default="skip")
+    duplicate_policy = serializers.ChoiceField(choices=["skip", "update", "merge"], default="skip")
     request_key = serializers.UUIDField(required=False)
 
 

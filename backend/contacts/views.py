@@ -14,8 +14,15 @@ from accounts.permissions import membership_for, require_export, require_workspa
 from accounts.security import audit
 from recipient_control.models import Suppression
 
-from .models import Contact, CustomField
-from .serializers import ContactEdit, ContactInput, ContactOutput, CustomFieldInput, ImportInput
+from .models import Contact, CustomField, Segment
+from .serializers import (
+    LANGUAGES,
+    ContactEdit,
+    ContactInput,
+    ContactOutput,
+    CustomFieldInput,
+    ImportInput,
+)
 from .services import (
     apply_import,
     company_reference,
@@ -44,7 +51,17 @@ def filtered(request):
         query = query.filter(Q(suppressed=True) | Q(identity__outboundblock__active=True))
     if language := request.query_params.get("language"):
         query = query.filter(language=language)
-    if tag := request.query_params.get("tag"):
+    tag = request.query_params.get("tag")
+    if segment_id := request.query_params.get("segment"):
+        segment = get_object_or_404(Segment, pk=serializers.UUIDField().run_validation(segment_id))
+        if segment.language:
+            query = query.filter(language=segment.language)
+        if segment.company:
+            query = query.filter(company__icontains=segment.company)
+        if tag and segment.tag and tag != segment.tag:
+            query = query.none()
+        tag = segment.tag or tag
+    if tag:
         # Portable JSON membership for the bounded current page is not sufficient.
         # PostgreSQL and SQLite both support exact element lookup through JSON containment only on PostgreSQL.
         from django.db import connection
@@ -77,6 +94,7 @@ def filtered(request):
     operation_id="contacts_list",
     parameters=[
         OpenApiParameter("offset", int, description="Zero-based offset"),
+        OpenApiParameter("segment", str),
         OpenApiParameter("limit", int, description="Page size from 1 to 100; defaults to 100"),
     ],
     responses=inline_serializer(
@@ -197,6 +215,26 @@ def import_contacts(request, operation):
         return Response({"headers": headers})
     if operation == "preview":
         rows, errors = parse_import(serializer.validated_data)
+        existing = {
+            c.identity.email: c
+            for c in Contact.objects.select_related("identity").filter(
+                identity__email__in=[r["email"] for r in rows]
+            )
+        }
+        policy = serializer.validated_data["duplicate_policy"]
+        for row in rows:
+            prior = existing.get(row["email"])
+            if prior:
+                row["changes"] = {
+                    k: {"before": getattr(prior, k), "after": v}
+                    for k, v in row.items()
+                    if k != "email"
+                    and getattr(prior, k) != v
+                    and (policy == "update" or (policy == "merge" and v and not getattr(prior, k)))
+                }
+                row["outcome"] = "updated" if row["changes"] else "skipped"
+            else:
+                row["outcome"] = "created"
         return Response({"rows": rows, "errors": errors})
     if operation != "apply":
         return Response(status=404)
@@ -234,3 +272,42 @@ def custom_fields(request):
         raise ValidationError("Field already exists")
     audit(request.user, "contact_field.created", field.pk)
     return Response(serializer.validated_data, status=201)
+
+
+class SegmentData(serializers.ModelSerializer):
+    language = serializers.ChoiceField(choices=LANGUAGES, required=False, allow_blank=True)
+
+    class Meta:
+        model = Segment
+        fields = ["id", "name", "language", "tag", "company"]
+
+    def validate(self, data):
+        if not any(data.get(k) for k in ("language", "tag", "company")):
+            raise ValidationError("Choose at least one rule")
+        return data
+
+
+@extend_schema(methods=["GET"], responses=SegmentData(many=True))
+@extend_schema(methods=["POST"], request=SegmentData, responses={201: SegmentData})
+@api_view(["GET", "POST"])
+def segments(request):
+    if request.method == "GET":
+        return Response(SegmentData(Segment.objects.order_by("name"), many=True).data)
+    writable(request)
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=1)
+        serializer = SegmentData(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        row = serializer.save()
+        audit(request.user, "segment.created", row.pk)
+        return Response(serializer.data, status=201)
+
+
+@extend_schema(responses={204: None})
+@api_view(["DELETE"])
+def remove_segment(request, segment_id):
+    writable(request)
+    with transaction.atomic():
+        get_object_or_404(Segment, pk=segment_id).delete()
+        audit(request.user, "segment.deleted", segment_id)
+    return Response(status=204)

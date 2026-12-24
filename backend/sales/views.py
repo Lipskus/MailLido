@@ -74,6 +74,8 @@ def task_description(task):
             "opportunity_id",
             "thread_id",
             "due_at",
+            "duration_minutes",
+            "location",
             "completed_at",
             "revision",
         ]
@@ -274,7 +276,12 @@ def opportunity(request, opportunity_id):
     return Response(describe(deal, request.user))
 
 
-class TaskInput(serializers.Serializer):
+class MeetingFields(serializers.Serializer):
+    duration_minutes = serializers.IntegerField(min_value=0, max_value=1440, required=False)
+    location = serializers.CharField(max_length=200, allow_blank=True, required=False)
+
+
+class TaskInput(MeetingFields):
     request_key = serializers.UUIDField()
     title = serializers.CharField(max_length=200)
     owner_id = serializers.IntegerField(min_value=1, required=False)
@@ -284,7 +291,7 @@ class TaskInput(serializers.Serializer):
     due_at = serializers.DateTimeField()
 
 
-class TaskChange(serializers.Serializer):
+class TaskChange(MeetingFields):
     revision = serializers.IntegerField(min_value=1)
     title = serializers.CharField(max_length=200, required=False)
     owner_id = serializers.IntegerField(min_value=1, required=False)
@@ -358,6 +365,8 @@ def tasks(request):
             opportunity=deal,
             thread=thread,
             due_at=data["due_at"],
+            duration_minutes=data.get("duration_minutes", 0),
+            location=data.get("location", ""),
         )
         Activity.objects.create(
             opportunity=deal, task=task, actor=request.user, action="task.created"

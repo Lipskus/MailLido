@@ -16,14 +16,19 @@ export async function api<T>(
     const result = await api<{ csrfToken: string }>("/auth/csrf/");
     csrfToken = result.csrfToken;
   }
+  const multipart = body instanceof FormData;
   const response = await fetch(`/api/v1${path}`, {
     method,
     credentials: "same-origin",
     headers: {
-      "Content-Type": "application/json",
+      ...(multipart ? {} : { "Content-Type": "application/json" }),
       ...(method !== "GET" ? { "X-CSRFToken": csrfToken } : {}),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: multipart
+      ? body
+      : body === undefined
+        ? undefined
+        : JSON.stringify(body),
   });
   if (!response.ok) {
     if (response.status === 403) {

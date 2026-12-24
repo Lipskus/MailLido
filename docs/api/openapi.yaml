@@ -565,6 +565,10 @@ paths:
         schema:
           type: integer
         description: Zero-based offset
+      - in: query
+        name: segment
+        schema:
+          type: string
       tags:
       - contacts
       security:
@@ -860,6 +864,90 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImportResult'
           description: ''
+  /api/v1/contacts/import/xlsx/:
+    post:
+      operationId: contacts_import_xlsx_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkbookInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkbookInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkbookInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkbookText'
+          description: ''
+  /api/v1/contacts/segments/:
+    get:
+      operationId: contacts_segments_list
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SegmentData'
+          description: ''
+    post:
+      operationId: contacts_segments_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentData'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SegmentData'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SegmentData'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentData'
+          description: ''
+  /api/v1/contacts/segments/{segment_id}/:
+    delete:
+      operationId: contacts_segments_destroy
+      parameters:
+      - in: path
+        name: segment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/contacts/tags/:
     get:
       operationId: contacts_tags_retrieve
@@ -3462,10 +3550,12 @@ components:
       enum:
       - skip
       - update
+      - merge
       type: string
       description: |-
         * `skip` - skip
         * `update` - update
+        * `merge` - merge
     EditableConnection:
       type: object
       properties:
@@ -4069,6 +4159,13 @@ components:
     PatchedTaskChange:
       type: object
       properties:
+        duration_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+        location:
+          type: string
+          maxLength: 200
         revision:
           type: integer
           minimum: 1
@@ -4339,6 +4436,29 @@ components:
         * `admin` - admin
         * `member` - member
         * `viewer` - viewer
+    SegmentData:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        language:
+          oneOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        tag:
+          type: string
+          maxLength: 40
+        company:
+          type: string
+          maxLength: 160
+      required:
+      - id
+      - name
     Session:
       type: object
       properties:
@@ -4642,6 +4762,13 @@ components:
     TaskInput:
       type: object
       properties:
+        duration_minutes:
+          type: integer
+          maximum: 1440
+          minimum: 0
+        location:
+          type: string
+          maxLength: 200
         request_key:
           type: string
           format: uuid
@@ -4692,6 +4819,10 @@ components:
         due_at:
           type: string
           format: date-time
+        duration_minutes:
+          type: integer
+        location:
+          type: string
         completed_at:
           type: string
           format: date-time
@@ -4702,7 +4833,9 @@ components:
       - completed_at
       - contact_id
       - due_at
+      - duration_minutes
       - id
+      - location
       - opportunity_id
       - owner_id
       - revision
@@ -4899,6 +5032,21 @@ components:
           type: integer
       required:
       - member_id
+    WorkbookInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    WorkbookText:
+      type: object
+      properties:
+        csv:
+          type: string
+      required:
+      - csv
     Workspace:
       type: object
       properties:

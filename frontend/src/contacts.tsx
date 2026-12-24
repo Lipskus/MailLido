@@ -23,7 +23,10 @@ type ImportSession = {
   result: { created: number; updated: number; skipped: number };
 };
 type Preview = {
-  rows: Record<string, unknown>[];
+  rows: (Record<string, unknown> & {
+    outcome: string;
+    changes?: Record<string, { before: string; after: string }>;
+  })[];
   errors: { row: number; fields: Record<string, string[]> }[];
 };
 const languages = [
@@ -78,13 +81,29 @@ export function Contacts({
     queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
   });
 
+  const [rule, setRule] = useState("");
+  const rules = useQuery({
+    queryKey: ["segments"],
+    enabled: section === "groups",
+    queryFn: () =>
+      api<
+        {
+          id: string;
+          name: string;
+          language: string;
+          company: string;
+          tag: string;
+        }[]
+      >("/contacts/segments/"),
+  });
+  const activeRule = rules.data?.find((r) => r.id === rule);
   const previewTag = hoveredTag || tags.data?.tags[0] || "";
   const group = useQuery({
-    queryKey: ["group-preview", previewTag],
-    enabled: section === "groups" && !!previewTag,
+    queryKey: ["group-preview", previewTag, rule],
+    enabled: section === "groups" && !!(previewTag || rule),
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(
-        `/contacts/?${new URLSearchParams({ tag: previewTag, limit: "10" })}`,
+        `/contacts/?${new URLSearchParams({ tag: rule ? "" : previewTag, segment: rule, limit: "10" })}`,
       ),
   });
   const [form, setForm] = useState({
@@ -222,7 +241,7 @@ export function Contacts({
           { id: "companies", label: "Firmy" },
           { id: "groups", label: "Grupy" },
           { id: "suppression", label: "Wykluczenia" },
-          ...(writable ? [{ id: "import", label: "Import CSV" }] : []),
+          ...(writable ? [{ id: "import", label: "Import CSV / XLSX" }] : []),
         ]}
       />
       {section === "companies" && (
@@ -246,13 +265,82 @@ export function Contacts({
           </p>
           <div className="group-desk">
             <div className="group-list">
+              <h3>{t("Segmenty")}</h3>
+              {rules.data?.map((r) => (
+                <button
+                  key={r.id}
+                  className="group-button"
+                  aria-pressed={rule === r.id}
+                  onClick={() => setRule(r.id)}
+                >
+                  {r.name} →
+                </button>
+              ))}
+              {writable && (
+                <details>
+                  <summary>{t("Nowy segment")}</summary>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const el = e.currentTarget;
+                      const data = Object.fromEntries(new FormData(el));
+                      void action(async () => {
+                        const added = await api<{ id: string }>(
+                          "/contacts/segments/",
+                          "POST",
+                          data,
+                        );
+                        await rules.refetch();
+                        setRule(added.id);
+                        el.reset();
+                      });
+                    }}
+                  >
+                    <label>
+                      {t("Nazwa segmentu")}
+                      <input name="name" required maxLength={80} />
+                    </label>
+                    <label>
+                      {t("Firma")}
+                      <input name="company" maxLength={160} />
+                    </label>
+                    <label>
+                      {t("Język")}
+                      <select name="language">
+                        <option value="">{t("Wszystkie języki")}</option>
+                        {languages.map((l) => (
+                          <option key={l}>{l}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {t("Filtr tagów")}
+                      <select name="tag">
+                        <option value="">{t("Wszystkie tagi")}</option>
+                        {tags.data?.tags.map((tag) => (
+                          <option key={tag}>{tag}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button disabled={busy} className="primary">
+                      {t("Zapisz segment")}
+                    </button>
+                  </form>
+                </details>
+              )}
+              <h3>{t("Tagi")}</h3>
               {tags.data?.tags.map((value) => (
                 <button
                   className="group-button"
                   key={value}
-                  aria-pressed={value === previewTag}
-                  onFocus={() => peek(value)}
-                  onMouseEnter={() => peek(value)}
+                  aria-pressed={!rule && value === previewTag}
+                  onFocus={() => {
+                    setRule("");
+                    peek(value);
+                  }}
+                  onMouseEnter={() => {
+                    if (!rule) peek(value);
+                  }}
                   onClick={() => {
                     setLanguage("");
                     setState("active");
@@ -272,8 +360,52 @@ export function Contacts({
             {group.data && (
               <section>
                 <h3>
-                  {previewTag} · {group.data.count}
+                  {activeRule?.name || previewTag} · {group.data.count}
                 </h3>
+                {activeRule && (
+                  <div className="member-actions">
+                    <b>
+                      {[
+                        activeRule.company,
+                        activeRule.language.toUpperCase(),
+                        activeRule.tag,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </b>
+                    {writable && (
+                      <>
+                        <a
+                          className="text-button"
+                          href={"#campaigns?new=1&segment=" + activeRule.id}
+                        >
+                          {t("Nowa kampania")} →
+                        </a>
+                        <button
+                          disabled={busy}
+                          className="text-button"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                t("Usunąć segment bez usuwania kontaktów?"),
+                              )
+                            )
+                              void action(async () => {
+                                await api(
+                                  "/contacts/segments/" + rule + "/",
+                                  "DELETE",
+                                );
+                                setRule("");
+                                await rules.refetch();
+                              });
+                          }}
+                        >
+                          {t("Usuń segment")}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
                 <ul className="session-list">
                   {group.data.results.map((person) => (
                     <li key={person.id}>
@@ -821,12 +953,34 @@ export function Contacts({
           </section>
         )}
       </div>
-      <div hidden={section !== "import"}>
+      <div className="import-grid" hidden={section !== "import"}>
         {writable && (
           <section
             className="panel security-panel"
             aria-label={t("Niedokończone importy")}
           >
+            <h2>{t("Duplikaty")}</h2>
+            <p>
+              {t(
+                "Dopasowanie po adresie e-mail. Tagi, pola własne i blokady pozostają bez zmian.",
+              )}
+            </p>
+            {preview && (
+              <dl>
+                {Object.entries({
+                  created: "Dodano",
+                  updated: "Zaktualizowano",
+                  skipped: "Pominięto",
+                }).map(([key, label]) => (
+                  <div className="result-line" key={key}>
+                    <dt>{t(label)}</dt>
+                    <dd>
+                      {preview.rows.filter((r) => r.outcome === key).length}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <h2>{t("Niedokończone importy")}</h2>
             <p>
               {t(
@@ -866,22 +1020,25 @@ export function Contacts({
         )}
         {writable && (
           <details className="panel security-panel" open>
-            <summary>{t("Import kontaktów z CSV")}</summary>
+            <summary>{t("Import kontaktów z CSV / XLSX")}</summary>
             <ol className="milestones">
-              {["Plik CSV", "Mapowanie kolumn", "Podgląd", "Import CSV"].map(
-                (label, i) => (
-                  <li
-                    key={label}
-                    aria-current={
-                      i === (preview ? 2 : headers.length ? 1 : 0)
-                        ? "step"
-                        : undefined
-                    }
-                  >
-                    {i + 1}. {t(label)}
-                  </li>
-                ),
-              )}
+              {[
+                "Plik CSV / XLSX",
+                "Mapowanie kolumn",
+                "Podgląd",
+                "Import CSV / XLSX",
+              ].map((label, i) => (
+                <li
+                  key={label}
+                  aria-current={
+                    i === (preview ? 2 : headers.length ? 1 : 0)
+                      ? "step"
+                      : undefined
+                  }
+                >
+                  {i + 1}. {t(label)}
+                </li>
+              ))}
             </ol>
             <fieldset disabled={busy}>
               <p>
@@ -890,13 +1047,17 @@ export function Contacts({
                 )}
               </p>
               <label>
-                {t("Plik CSV")}
+                {t("Plik CSV / XLSX")}
                 <input
                   type="file"
-                  accept=".csv,text/csv"
+                  accept=".csv,.xlsx,text/csv"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setCsv("");
+                    setHeaders([]);
+                    setPreview(undefined);
+                    setMapping({});
                     if (file.size > 500000) {
                       setMessage(t("Plik jest zbyt duży."));
                       return;
@@ -906,13 +1067,23 @@ export function Contacts({
                       setHeaders([]);
                       setMapping({});
                       setImportKey(crypto.randomUUID());
-                      const text = await file.text();
-                      setCsv(text);
+                      const form = new FormData();
+                      form.append("file", file);
+                      const text = file.name.toLowerCase().endsWith(".xlsx")
+                        ? (
+                            await api<{ csv: string }>(
+                              "/contacts/import/xlsx/",
+                              "POST",
+                              form,
+                            )
+                          ).csv
+                        : await file.text();
                       const result = await api<{ headers: string[] }>(
                         "/contacts/import/columns/",
                         "POST",
                         { csv: text },
                       );
+                      setCsv(text);
                       setHeaders(result.headers);
                       setMapping(
                         Object.fromEntries(
@@ -966,6 +1137,9 @@ export function Contacts({
                   }}
                 >
                   <option value="skip">{t("Pomiń istniejące")}</option>
+                  <option value="merge">
+                    {t("Uzupełnij tylko puste pola")}
+                  </option>
                   <option value="update">{t("Aktualizuj istniejące")}</option>
                 </select>
               </label>
@@ -996,6 +1170,7 @@ export function Contacts({
                             "Nazwa kontaktu",
                             "Firma",
                             "Język",
+                            "Działania",
                           ].map((k) => (
                             <th key={k}>{t(k)}</th>
                           ))}
@@ -1009,6 +1184,25 @@ export function Contacts({
                                 <td key={k}>{String(row[k] ?? "—")}</td>
                               ),
                             )}
+                            <td>
+                              <b>
+                                {t(
+                                  row.outcome === "created"
+                                    ? "Nowy kontakt"
+                                    : row.outcome === "updated"
+                                      ? "Aktualizacja"
+                                      : "Pominięto",
+                                )}
+                              </b>
+                              {Object.entries(row.changes ?? {}).map(
+                                ([key, change]) => (
+                                  <div key={key}>
+                                    {key}: {change.before || "—"} →{" "}
+                                    {change.after || "—"}
+                                  </div>
+                                ),
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

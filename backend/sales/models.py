@@ -40,6 +40,8 @@ class Task(models.Model):
     opportunity = models.ForeignKey(Opportunity, null=True, on_delete=models.PROTECT)
     thread = models.ForeignKey("conversations.Thread", null=True, on_delete=models.PROTECT)
     due_at = models.DateTimeField(db_index=True)
+    duration_minutes = models.PositiveSmallIntegerField(default=0)
+    location = models.CharField(max_length=200, blank=True)
     completed_at = models.DateTimeField(null=True)
     revision = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)

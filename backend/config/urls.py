@@ -7,7 +7,7 @@ from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
 from campaigns import operations, test_sending
 from campaigns import views as campaigns
-from contacts import import_sessions
+from contacts import import_sessions, workbooks
 from contacts import records as contact_records
 from contacts import views as contacts
 from conversations import drafts, files
@@ -35,6 +35,8 @@ urlpatterns = [
     path("api/v1/system/diagnostics/", operations_admin.diagnostics),
     path("api/v1/companies/", contact_records.companies),
     path("api/v1/companies/<uuid:company_id>/", contact_records.company),
+    path("api/v1/contacts/segments/", contacts.segments),
+    path("api/v1/contacts/segments/<uuid:segment_id>/", contacts.remove_segment),
     path("api/v1/contacts/tags/", contact_records.tags),
     path("api/v1/contacts/bulk/", contact_records.bulk),
     path("api/v1/contacts/<uuid:contact_id>/history/", contact_records.history),
@@ -72,6 +74,7 @@ urlpatterns = [
     path("api/v1/contacts/", contacts.collection),
     path("api/v1/contacts/export/", contacts.export_contacts),
     path("api/v1/contacts/fields/", contacts.custom_fields),
+    path("api/v1/contacts/import/xlsx/", workbooks.workbook),
     path("api/v1/contacts/import/<str:operation>/", contacts.import_contacts),
     path("api/v1/contacts/<uuid:contact_id>/", contacts.detail),
     path("api/v1/mailboxes/", mailboxes.collection),

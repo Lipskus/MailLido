@@ -328,3 +328,84 @@ def test_bounded_contact_pages_do_not_skip_or_repeat_rows(member_client):
     assert len(member_client.get(endpoint).json()["results"]) == 31
     for query in ({"limit": 0}, {"limit": 101}, {"limit": "bad"}, {"offset": -1}):
         assert member_client.get(endpoint, query).status_code == 400
+
+
+def test_xlsx_merge_preserves_existing_identity_and_omitted_fields(member_client):
+    import io
+    from zipfile import ZipFile
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    def upload(extra=""):
+        out = io.BytesIO()
+        with ZipFile(out, "w") as book:
+            book.writestr(
+                "xl/workbook.xml",
+                '<workbook xmlns:r="urn:rel"><sheets><sheet r:id="r1"/></sheets></workbook>',
+            )
+            book.writestr(
+                "xl/_rels/workbook.xml.rels",
+                '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+            )
+            book.writestr(
+                "xl/sharedStrings.xml", "<sst><si><t>email</t></si><si><t>name</t></si></sst>"
+            )
+            book.writestr(
+                "xl/worksheets/sheet1.xml",
+                f'<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>ONE@example.test</t></is></c><c r="B2" t="str">{extra}<v>Ala</v></c></row></sheetData></worksheet>',
+            )
+        return member_client.post(
+            "/api/v1/contacts/import/xlsx/",
+            {"file": SimpleUploadedFile("sheet.xlsx", out.getvalue())},
+        )
+
+    person = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="one@example.test"),
+        language="pl",
+        tags=["VIP"],
+        custom={"a": 1},
+        company="Old",
+    )
+    assert upload("<f>1+1</f>").status_code == 400
+    data = {
+        "csv": upload().json()["csv"],
+        "duplicate_policy": "merge",
+        "request_key": str(uuid.uuid4()),
+    }
+    preview = post(member_client, "/api/v1/contacts/import/preview/", data).json()
+    assert preview["rows"][0]["changes"] == {"name": {"before": "", "after": "Ala"}}
+    assert post(member_client, "/api/v1/contacts/import/apply/", data).json()["updated"] == 1
+    person.refresh_from_db()
+    assert (person.name, person.language, person.tags, person.custom, person.company) == (
+        "Ala",
+        "pl",
+        ["VIP"],
+        {"a": 1},
+        "Old",
+    )
+    data.update(csv=data["csv"].replace("Ala", "Bob"), request_key=str(uuid.uuid4()))
+    assert post(member_client, "/api/v1/contacts/import/apply/", data).json()["skipped"] == 1
+    Membership.objects.update(role="viewer")
+    assert upload().status_code == 403
+
+
+def test_segment_recomputes_membership_without_changing_contacts(member_client):
+    client = member_client
+    endpoint = "/api/v1/contacts/segments/"
+    data = {"name": "Partners", "tag": "VIP", "language": "de", "company": "Berlin"}
+    identifier = post(client, endpoint, data).json()["id"]
+    person = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="a@example.test"),
+        company="Berlin Office",
+        tags=["VIP"],
+        language="de",
+    )
+    url = "/api/v1/contacts/?segment=" + identifier
+    assert client.get(url).json()["count"] == 1
+    person.language = "pl"
+    person.save()
+    assert client.get(url).json()["count"] == 0
+    assert post(client, endpoint, {"name": "Empty"}).status_code == 400
+    Membership.objects.update(role="viewer")
+    assert client.delete(endpoint + identifier + "/").status_code == 403
+    assert Contact.objects.get().tags == ["VIP"]

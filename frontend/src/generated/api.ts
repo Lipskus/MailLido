@@ -404,6 +404,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts/import/xlsx/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_import_xlsx_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/segments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_segments_list"];
+        put?: never;
+        post: operations["contacts_segments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/segments/{segment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["contacts_segments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/tags/": {
         parameters: {
             query?: never;
@@ -1646,9 +1694,10 @@ export interface components {
         /**
          * @description * `skip` - skip
          *     * `update` - update
+         *     * `merge` - merge
          * @enum {string}
          */
-        DuplicatePolicyEnum: "skip" | "update";
+        DuplicatePolicyEnum: "skip" | "update" | "merge";
         EditableConnection: {
             host: string;
             port: number;
@@ -1914,6 +1963,8 @@ export interface components {
             lost_reason?: string;
         };
         PatchedTaskChange: {
+            duration_minutes?: number;
+            location?: string;
             revision?: number;
             title?: string;
             owner_id?: number;
@@ -2026,6 +2077,14 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "admin" | "member" | "viewer";
+        SegmentData: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            language?: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
+            tag?: string;
+            company?: string;
+        };
         Session: {
             can_export: boolean;
             mfa_enrolled: boolean;
@@ -2148,6 +2207,8 @@ export interface components {
          */
         TargetEnum: "core" | "public";
         TaskInput: {
+            duration_minutes?: number;
+            location?: string;
             /** Format: uuid */
             request_key: string;
             title: string;
@@ -2174,6 +2235,8 @@ export interface components {
             thread_id: string | null;
             /** Format: date-time */
             due_at: string;
+            duration_minutes: number;
+            location: string;
             /** Format: date-time */
             completed_at: string | null;
             revision: number;
@@ -2256,6 +2319,13 @@ export interface components {
         };
         TransferOwnership: {
             member_id: number;
+        };
+        WorkbookInput: {
+            /** Format: uri */
+            file: string;
+        };
+        WorkbookText: {
+            csv: string;
         };
         Workspace: {
             name: string;
@@ -2826,6 +2896,7 @@ export interface operations {
                 limit?: number;
                 /** @description Zero-based offset */
                 offset?: number;
+                segment?: string;
             };
             header?: never;
             path?: never;
@@ -3121,6 +3192,95 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportResult"];
                 };
+            };
+        };
+    };
+    contacts_import_xlsx_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkbookInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkbookInput"];
+                "multipart/form-data": components["schemas"]["WorkbookInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbookText"];
+                };
+            };
+        };
+    };
+    contacts_segments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentData"][];
+                };
+            };
+        };
+    };
+    contacts_segments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentData"];
+                "application/x-www-form-urlencoded": components["schemas"]["SegmentData"];
+                "multipart/form-data": components["schemas"]["SegmentData"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentData"];
+                };
+            };
+        };
+    };
+    contacts_segments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

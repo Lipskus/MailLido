@@ -21,6 +21,8 @@ type Deal = {
   history?: { action: string; created_at: string; changes: unknown }[];
 };
 type Task = {
+  duration_minutes: number;
+  location: string;
   owner_id: number;
   thread_id: string | null;
   contact_id: string | null;
@@ -570,7 +572,16 @@ export function Today({ role }: { role: string }) {
       return { title: deal.title, members: null };
     },
   });
-  const [agenda, expand] = useState(false);
+  const [agenda, expand] = useState(location.hash === "#today?agenda=1");
+  const [month, setMonth] = useState(() => new Date());
+  const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+  const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+  const keyDay = (d: Date) =>
+    [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0"),
+    ].join("-");
   const [ownerFilter, owner] = useState("");
   const [dateFilter, date] = useState("");
   const [taskOffset, setTaskOffset] = useState(0);
@@ -615,6 +626,36 @@ export function Today({ role }: { role: string }) {
       taskParams.set("before", day.toISOString());
     }
   }
+  const calendar = useQuery({
+    queryKey: [
+      "calendar",
+      monthStart.toISOString(),
+      ownerFilter,
+      includeCompleted,
+    ],
+    enabled: agenda,
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        after: monthStart.toISOString(),
+        before: monthEnd.toISOString(),
+        completed: includeCompleted ? "all" : "open",
+      });
+      if (ownerFilter) params.set("owner", ownerFilter);
+      const days: Record<string, number> = {};
+      for (let offset = 0; offset < 1000000; offset += 100) {
+        params.set("offset", String(offset));
+        const page = await api<{ count: number; results: Task[] }>(
+          `/tasks/?${params}`,
+        );
+        for (const task of page.results) {
+          const day = keyDay(new Date(task.due_at));
+          days[day] = (days[day] || 0) + 1;
+        }
+        if (offset + 100 >= page.count) break;
+      }
+      return days;
+    },
+  });
   const tasks = useQuery({
     queryKey: ["tasks", taskParams.toString()],
     queryFn: () =>
@@ -625,7 +666,11 @@ export function Today({ role }: { role: string }) {
     setError("");
     try {
       await fn();
-      await Promise.all([overview.refetch(), tasks.refetch()]);
+      await Promise.all([
+        overview.refetch(),
+        tasks.refetch(),
+        agenda && calendar.refetch(),
+      ]);
     } catch {
       setError(
         t(
@@ -651,6 +696,8 @@ export function Today({ role }: { role: string }) {
           : {}),
         title: f.get("title"),
         ...(f.get("owner") ? { owner_id: Number(f.get("owner")) } : {}),
+        duration_minutes: Number(f.get("duration")),
+        location: String(f.get("location") || ""),
         due_at: new Date(String(f.get("due"))).toISOString(),
       });
       form.reset();
@@ -667,6 +714,8 @@ export function Today({ role }: { role: string }) {
         revision: editing!.revision,
         title: f.get("title"),
         owner_id: Number(f.get("owner")),
+        duration_minutes: Number(f.get("duration")),
+        location: String(f.get("location") || ""),
         due_at: new Date(String(f.get("due"))).toISOString(),
       });
       setEditing(undefined);
@@ -690,6 +739,11 @@ export function Today({ role }: { role: string }) {
               aria-expanded={agenda}
               onClick={() => {
                 setTaskOffset(0);
+                history.replaceState(
+                  null,
+                  "",
+                  agenda ? "#today" : "#today?agenda=1",
+                );
                 expand(!agenda);
               }}
             >
@@ -769,6 +823,10 @@ export function Today({ role }: { role: string }) {
                 </time>
                 <strong>
                   {task.title}
+                  {task.duration_minutes > 0 && (
+                    <small> · {task.duration_minutes} min</small>
+                  )}
+                  {task.location && <small> · {task.location}</small>}
                   {agenda && (
                     <small>
                       {" "}
@@ -890,6 +948,26 @@ export function Today({ role }: { role: string }) {
                     .slice(0, 16)}
                 />
               </label>
+              <div className="mailbox-grid">
+                <label>
+                  {t("Czas spotkania (min)")}
+                  <input
+                    type="number"
+                    name="duration"
+                    min="0"
+                    max="1440"
+                    defaultValue={editing.duration_minutes}
+                  />
+                </label>
+                <label>
+                  {t("Miejsce")}
+                  <input
+                    name="location"
+                    maxLength={200}
+                    defaultValue={editing.location}
+                  />
+                </label>
+              </div>
               <label>
                 {t("Opiekun zadania")}
                 <select
@@ -978,8 +1056,29 @@ export function Today({ role }: { role: string }) {
                 </label>
                 <label>
                   {t("Termin zadania")}
-                  <input type="datetime-local" name="due" required />
+                  <input
+                    type="datetime-local"
+                    name="due"
+                    required
+                    defaultValue={dateFilter ? dateFilter + "T09:00" : ""}
+                  />
                 </label>
+                <div className="mailbox-grid">
+                  <label>
+                    {t("Czas spotkania (min)")}
+                    <input
+                      type="number"
+                      name="duration"
+                      min="0"
+                      max="1440"
+                      defaultValue={0}
+                    />
+                  </label>
+                  <label>
+                    {t("Miejsce")}
+                    <input name="location" maxLength={200} defaultValue={""} />
+                  </label>
+                </div>
                 <label>
                   {t("Opiekun nowego zadania")}
                   <select
@@ -1008,7 +1107,79 @@ export function Today({ role }: { role: string }) {
             </details>
           )}
         </section>
-        {overview.data && <Updates data={overview.data} />}
+        {agenda ? (
+          <section className="desk-block month">
+            <div className="desk-cap">
+              <button
+                aria-label={t("Poprzedni miesiąc")}
+                onClick={() =>
+                  setMonth(
+                    new Date(month.getFullYear(), month.getMonth() - 1, 1),
+                  )
+                }
+              >
+                ‹
+              </button>
+              <h2>
+                {month.toLocaleDateString(i18n.language, {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </h2>
+              <button
+                aria-label={t("Następny miesiąc")}
+                onClick={() => setMonth(monthEnd)}
+              >
+                ›
+              </button>
+            </div>
+            <div className="days">
+              {Array.from({ length: 7 }, (_, i) => (
+                <b key={i}>
+                  {new Date(2024, 0, i + 1).toLocaleDateString(i18n.language, {
+                    weekday: "short",
+                  })}
+                </b>
+              ))}
+              {Array.from({ length: (monthStart.getDay() + 6) % 7 }, (_, i) => (
+                <span key={"pad" + i} />
+              ))}
+              {Array.from(
+                {
+                  length: new Date(
+                    month.getFullYear(),
+                    month.getMonth() + 1,
+                    0,
+                  ).getDate(),
+                },
+                (_, i) => {
+                  const k = keyDay(
+                    new Date(month.getFullYear(), month.getMonth(), i + 1),
+                  );
+                  return (
+                    <button
+                      key={k}
+                      aria-label={k + " · " + (calendar.data?.[k] ?? 0)}
+                      aria-pressed={dateFilter === k}
+                      onClick={() => {
+                        setTaskOffset(0);
+                        date(dateFilter === k ? "" : k);
+                      }}
+                    >
+                      {i + 1}
+                      <small>{calendar.data?.[k] || ""}</small>
+                    </button>
+                  );
+                },
+              )}
+            </div>
+            {calendar.isError && (
+              <p role="alert">{t("Nie można pobrać zadań.")}</p>
+            )}
+          </section>
+        ) : (
+          overview.data && <Updates data={overview.data} />
+        )}
       </div>
     </section>
   );

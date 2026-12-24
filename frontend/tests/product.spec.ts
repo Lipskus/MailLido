@@ -117,7 +117,11 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.goto("/#today");
   await page.getByRole("button", { name: /^Zadania →/ }).click();
   await expect(page.locator(".planner input[type=date]")).toBeVisible();
+  await expect(page.locator(".days button").first()).toBeVisible();
   await capture("32-agenda");
+  await page.locator(".days button").first().click();
+  await expect(page.locator(".planner input[type=date]")).toHaveValue(/-01$/);
+  await page.locator(".days button").first().click();
   await page.getByRole("button", { name: /^Dzisiaj →/ }).click();
   const demo = await page.request.get("/api/v1/system/demo/");
   expect((await demo.json()).active).toBe(true);
@@ -231,7 +235,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     ["Firmy", "30-companies"],
     ["Grupy", "31-groups"],
     ["Wykluczenia", "28-exclusions"],
-    ["Import CSV", "04-import"],
+    ["Import CSV / XLSX", "04-import"],
   ]) {
     await page
       .locator(".section-tabs")
@@ -245,9 +249,20 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       await expect(
         page.locator(".companies-page .inspector a").first(),
       ).toBeVisible();
+    if (name === "31-groups") {
+      await page.getByText("Nowy segment", { exact: true }).click();
+      await page.getByLabel("Nazwa segmentu").fill("DACH");
+      await page
+        .locator(".group-list select[name=language]")
+        .selectOption("de");
+      await page.getByRole("button", { name: "Zapisz segment" }).click();
+      await expect(
+        page.locator(".group-desk h3").filter({ hasText: "DACH" }),
+      ).toBeVisible();
+    }
     await capture(name);
   }
-  await page.getByLabel("Plik CSV", { exact: true }).setInputFiles({
+  await page.getByLabel("Plik CSV / XLSX", { exact: true }).setInputFiles({
     name: "sample.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(

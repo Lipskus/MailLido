@@ -57,6 +57,13 @@ def save_contact(data, duplicate_policy="skip"):
             return contact, "skipped"
         # Import cannot silently restore trashed/archived records.
         data.pop("state", None)
+        # Old staged batches also contain serializer defaults for unmapped fields.
+        data.pop("tags", None)
+        data.pop("custom", None)
+        if duplicate_policy == "merge":
+            data = {k: v for k, v in data.items() if v and not getattr(contact, k)}
+        if not data or all(getattr(contact, k) == v for k, v in data.items()):
+            return contact, "skipped"
         company_reference(data)
         for key, value in data.items():
             setattr(contact, key, value)
@@ -97,7 +104,7 @@ def parse_import(data):
         if not serializer.is_valid():
             errors.append({"row": number, "fields": serializer.errors})
             continue
-        value = serializer.validated_data
+        value = {k: serializer.validated_data[k] for k in mapping}
         if value["email"] in seen:
             errors.append({"row": number, "fields": {"email": ["Duplicate within this file"]}})
             continue

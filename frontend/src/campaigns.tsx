@@ -59,7 +59,8 @@ export default function Campaigns({ role }: { role: string }) {
     queryFn: () => api<{ timezone: string }>("/workspace/"),
   });
   const [open, setOpen] = useState(
-    role !== "viewer" && location.hash === "#campaigns?new=1",
+    role !== "viewer" &&
+      new URLSearchParams(location.hash.split("?")[1]).get("new") === "1",
   );
   const [inspected, inspect] = useState(
     new URLSearchParams(location.hash.split("?")[1] || "").get("campaign") ||
@@ -75,7 +76,15 @@ export default function Campaigns({ role }: { role: string }) {
     id: string;
     revision: number;
   } | null>(null);
-  const [segment, setSegment] = useState("");
+  const [segment, setSegment] = useState(() => {
+    const id = new URLSearchParams(location.hash.split("?")[1]).get("segment");
+    return id ? "rule:" + id : "";
+  });
+  const segments = useQuery({
+    queryKey: ["segments"],
+    enabled: open,
+    queryFn: () => api<{ id: string; name: string }[]>("/contacts/segments/"),
+  });
   const tags = useQuery({
     queryKey: ["contact-tags"],
     queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
@@ -133,7 +142,7 @@ export default function Campaigns({ role }: { role: string }) {
         }[];
         count: number;
       }>(
-        `/contacts/?${new URLSearchParams({ q: audienceQuery, tag: segment, offset: String(audienceOffset) })}`,
+        `/contacts/?${new URLSearchParams({ q: audienceQuery, tag: segment.startsWith("tag:") ? segment.slice(4) : "", segment: segment.startsWith("rule:") ? segment.slice(5) : "", offset: String(audienceOffset) })}`,
       ),
   });
   const variant = variants[language] || { subject: "", text: "" };
@@ -505,8 +514,15 @@ export default function Campaigns({ role }: { role: string }) {
                       }}
                     >
                       <option value="">{t("Wszystkie tagi")}</option>
+                      {segments.data?.map((r) => (
+                        <option key={r.id} value={"rule:" + r.id}>
+                          {r.name}
+                        </option>
+                      ))}
                       {tags.data?.tags.map((tag) => (
-                        <option key={tag}>{tag}</option>
+                        <option key={tag} value={"tag:" + tag}>
+                          {tag}
+                        </option>
                       ))}
                     </select>
                   </label>

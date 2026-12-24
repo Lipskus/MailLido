@@ -834,5 +834,22 @@
   "Wyniki kampanii": "Campaign results",
   "Błędy i odrzucenia": "Failures and rejections",
   "Brak prób wysyłki kampanii w tym okresie.": "No campaign sends attempted in this period.",
-  "Wersja": "Revision"
+  "Wersja": "Revision",
+  "Import CSV / XLSX": "CSV / XLSX import",
+  "Plik CSV / XLSX": "CSV / XLSX file",
+  "Import kontaktów z CSV / XLSX": "Import contacts from CSV / XLSX",
+  "Uzupełnij tylko puste pola": "Fill empty fields only",
+  "Dopasowanie po adresie e-mail. Tagi, pola własne i blokady pozostają bez zmian.": "Match by email. Tags, custom fields and blocks are preserved.",
+  "Aktualizacja": "Update",
+  "Segmenty": "Segments",
+  "Nowy segment": "New segment",
+  "Nazwa segmentu": "Segment name",
+  "Zapisz segment": "Save segment",
+  "Usuń segment": "Delete segment",
+  "Usunąć segment bez usuwania kontaktów?": "Delete this segment and keep its contacts?",
+  "Tagi": "Tags",
+  "Czas spotkania (min)": "Meeting duration (min)",
+  "Miejsce": "Location",
+  "Poprzedni miesiąc": "Previous month",
+  "Następny miesiąc": "Next month"
 }

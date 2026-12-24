@@ -318,3 +318,29 @@ def test_task_owner_edit_rechecks_grants_and_inactive_members(setup):
         ).status_code
         == 404
     )
+
+
+def test_meeting_duration_and_location_are_thread_scoped(setup):
+    client, member, contact, mailbox, thread = setup
+    grant = MailboxGrant.objects.create(mailbox=mailbox, user=member.user, can_send=True)
+    data = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Demo",
+        "duration_minutes": 45,
+        "location": "Room 4",
+        "due_at": timezone.now().isoformat(),
+        "thread_id": str(thread.pk),
+    }
+    result = post(client, "/api/v1/tasks/", data)
+    assert result.status_code == 201 and result.json()["duration_minutes"] == 45
+    assert client.get("/api/v1/tasks/").json()["results"][0]["location"] == "Room 4"
+    assert (
+        client.patch(
+            "/api/v1/tasks/" + result.json()["id"] + "/",
+            {"revision": 1, "duration_minutes": -1},
+            content_type="application/json",
+        ).status_code
+        == 400
+    )
+    grant.delete()
+    assert client.get("/api/v1/tasks/").json()["count"] == 0
