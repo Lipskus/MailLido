@@ -15,3 +15,5 @@ Reports use attempts whose start timestamp falls within an inclusive UTC date wi
 Unsubscribe count is the current public-opt-out state of distinct contacts in the attempted cohort, explicitly not a historic event count. Pipeline summaries are current shared sales records, independent of date/mailbox filters, grouped by stage and currency; currencies are never added together. Reports and CSV exports apply mailbox scope; exports additionally require the explicit export capability. Optional tracking is still disabled and not implemented. Opens/clicks are unavailable, never misleading zeroes.
 
 Local tests cover idempotent creation/rules, revision conflicts, won/lost validation, assignment, Viewer denial, hidden source conversations/tasks, report scope, duplicate reply events, dates and unavailable delivery/tracking. Browser tests cover creation, won outcome, task completion and report labels. This slice does not close all P6/P7 acceptance gates.
+
+The checkpoint passed all six jobs in [GitHub CI 51488901510](https://github.com/Lipskus/MailLido/actions/runs/51488901510), including the expanded browser workflow and PostgreSQL permission/event tests.

@@ -96,3 +96,14 @@ class RecipientEvent(models.Model):
                 fields=["intent", "kind", "source_id"], name="one_recipient_event_source"
             )
         ]
+
+
+class DeliveryControl(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    paused = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(id=1), name="one_delivery_control")
+        ]

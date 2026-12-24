@@ -3,6 +3,10 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from .secrets import load_secret_files
+
+load_secret_files()
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENVIRONMENT = os.environ.get("MAILLIDO_ENV", "production")
 if ENVIRONMENT not in {"development", "production", "test"}:
@@ -172,3 +176,7 @@ CELERY_BEAT_SCHEDULE["recover-outbound-history"] = {
     "task": "conversations.tasks.recover_outbound_history",
     "schedule": 60.0,
 }
+
+CORE_SENDING_ENABLED = (
+    os.environ.get("CORE_SENDING_ENABLED", "0" if ENVIRONMENT == "production" else "1") == "1"
+)

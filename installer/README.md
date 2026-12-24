@@ -16,3 +16,14 @@ Choices are independent: single/two hosts, VPN/NetBird/Cloudflare Access for pri
 Render writes new directories only, mode 0700, with 0600 manifests. It refuses to overwrite an existing output directory. Public output contains no core host, core key reference or DNS API credential reference. Management-only material belongs to the certificate executor. Named secret references are configuration identifiers, not raw credentials or arbitrary filesystem paths.
 
 Tests run in GitHub Actions on every push and pull request. Successful validation does not mean production readiness: every generated manifest declares `apply_supported: false` and `readiness: not_verified` until an actual installer/doctor exists.
+
+
+## Host operations (P8, acceptance in progress)
+
+`python installer/maintenance.py --help` exposes `wizard`, `render`, `secrets`, `doctor`, `apply`, `backup`, `restore` and `update`. Every operation requires `--directory`; wizard uses it as the configuration output filename, other operations use an installation directory. `render` additionally requires `--config`, `--release` and `--role core|public`. It verifies the release through GitHub CLI before writing anything. Current repository policy deliberately denies release application until first-release attestation evidence is recorded.
+
+No production credentials belong in the repository. `secrets` generates only missing database, Django and core encryption material and never rotates an existing key. Supply TLS leaf/chain/key and mTLS CA/client/server material in the named role-specific `secrets/` files before `doctor`/`apply`. Protect the installation parent (0700); Docker mounts each declared file only into its intended process. Keep a separate encrypted recovery copy of encryption keys.
+
+`backup --backup PATH.age --age-recipient age1...` pauses/stops writers and leaves them stopped. `restore --backup PATH.age --age-identity IDENTITY_FILE` is restricted to a clean database/store, the same installation/role and the exact backed-up release. It does not overwrite live data. `update --release release.json --backup PATH.age --age-recipient age1...` verifies the newer release and backs up before replacing images. Migrations never automatically downgrade; failure leaves the recorded phase and paused writers for recovery.
+
+Managed TLS expects supplied certificate material until the ACME executor is accepted. Existing proxy/tunnel mode accepts only loopback HTTP origins; HTTPS must already terminate at the trusted host proxy. Firewall, VPN, Cloudflare Access policies and external IPv4/IPv6 exposure still require real deployment verification. Do not treat generated Compose as proof of that configuration.

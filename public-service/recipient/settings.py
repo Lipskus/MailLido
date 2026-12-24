@@ -2,6 +2,10 @@ import os
 
 from django.core.exceptions import ImproperlyConfigured
 
+from .secrets import load_secret_files
+
+load_secret_files()
+
 DEBUG = False
 SECRET_KEY = os.environ.get("PUBLIC_SECRET_KEY", "")
 if len(SECRET_KEY) < 50:

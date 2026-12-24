@@ -1,0 +1,297 @@
+"""Host-local MailLido installation and recovery. No web process/Docker socket bridge."""
+import argparse
+import base64
+import fcntl
+import hashlib
+import json
+import os
+import secrets
+import shutil
+import ssl
+import subprocess
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+from configurator import ConfigurationError, require, validate, write_private
+from production import render_production
+from releases import verify
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_json(path):
+    path = Path(path)
+    require(path.is_file() and path.stat().st_size <= 1024*1024, "Missing or oversized configuration")
+    return json.loads(path.read_text())
+
+
+def command(args, *, output=None, source=None):
+    result = subprocess.run(args, stdin=source, stdout=output or subprocess.PIPE, stderr=subprocess.PIPE, timeout=900)
+    require(result.returncode == 0, f"{args[0]} operation failed; installation remains paused")
+    return result
+
+
+def compose(path, *args, **kwargs):
+    return command(["docker","compose","-f",str(path/"compose.json"),*args], **kwargs)
+
+
+def fingerprint(path):
+    return {name:hashlib.sha256((path/name).read_bytes()).hexdigest() for name in ("compose.json","nginx.conf","release.json","installation.json")}
+
+
+def save_state(path, state):
+    temporary=path/".state.pending"
+    with open(temporary,"w",opener=lambda p,f:os.open(p,f,0o600)) as stream:
+        json.dump(state,stream,indent=2);stream.flush();os.fsync(stream.fileno())
+    os.replace(temporary,path/"state.json")
+
+
+@contextmanager
+def lock(path):
+    with open(path/"operator.lock","a",opener=lambda p,f:os.open(p,f,0o600)) as stream:
+        try:fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise ConfigurationError("Another operator action is running") from None
+        yield
+
+
+def check_drift(path):
+    state=read_json(path/"state.json")
+    require(state["files"] == fingerprint(path), "Bundle drift detected; review and render a new verified bundle")
+    return state
+
+
+def provision_secrets(path):
+    """Only generate missing application secrets. Never replace keys on retry."""
+    installation=read_json(path/"installation.json")
+    names=["database","django"]+(["encryption"] if installation["role"]=="core" else [])
+    for name in names:
+        target=path/"secrets"/name
+        if target.exists():continue
+        value=base64.urlsafe_b64encode(secrets.token_bytes(32)).decode() if name=="encryption" else secrets.token_urlsafe(48)
+        # Parent mode 0700 protects these readable single-file Docker bind mounts.
+        with open(target,"x",opener=lambda p,f:os.open(p,f,0o444)) as stream:stream.write(value+"\n")
+    return {"generated_or_preserved":names,"additional_material":"Supply zone-specific TLS and mTLS files; encryption-key recovery copy must be stored separately"}
+
+
+def doctor(path):
+    state=check_drift(path)
+    config=read_json(path/"compose.json")
+    missing=[]
+    for name in config["secrets"]:
+        target=path/"secrets"/name
+        if not target.is_file() or target.is_symlink() or not 1<=target.stat().st_size<=65536:missing.append(name)
+    installation=read_json(path/"installation.json")
+    if not missing and "tls-cert" in config["secrets"]:
+        context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        try:context.load_cert_chain(path/"secrets/tls-cert",path/"secrets/tls-key")
+        except (ssl.SSLError,OSError):raise ConfigurationError("Supplied certificate/key pair is invalid") from None
+        command(["openssl","x509","-in",str(path/"secrets/tls-cert"),"-noout","-checkhost",installation["hostname"],"-checkend","3600"])
+    return {"role":installation["role"],"phase":state["phase"],"missing_secret_files":missing,"docker_available":bool(shutil.which("docker")),"public_reachability":"not_verified","certificate_chain_trust":"operator_verification_required","sending":"disabled_until_explicit_operator_enablement"}
+
+
+def phase(path,state,value):
+    state["phase"]=value;save_state(path,state)
+
+
+def apply(path,policy):
+    state=check_drift(path)
+    verify(path/"release.json",policy)
+    require(not doctor(path)["missing_secret_files"],"Supply all required secret files before apply")
+    compose(path,"config","--quiet")
+    require(state["phase"] in {"rendered","pulling","migrating","starting","restored_sending_paused","update_prepared"}, "Use the update workflow with a backup for an existing running installation")
+    if state["phase"] == "rendered":
+        existing=command(["docker","volume","ls","--filter","label=com.docker.compose.project="+read_json(path/"compose.json")["name"],"--format","{{.Name}}"])
+        require(not existing.stdout.strip(), "Existing installation volumes require the recovery/update workflow")
+    phase(path,state,"pulling")
+    compose(path,"pull")
+    role=read_json(path/"installation.json")["role"]
+    # Stop writers before migrations. This also applies when resuming interrupted apply.
+    compose(path,"stop",*( ["gateway","scheduler","worker","api"] if role=="core" else ["gateway","api","control"] ))
+    phase(path,state,"migrating")
+    compose(path,"up","-d","--wait","database",*( ["broker"] if role=="core" else [] ))
+    compose(path,"run","--rm","--no-deps","api","python","manage.py","migrate","--noinput")
+    if role=="core":compose(path,"run","--rm","--no-deps","api","python","manage.py","pause_delivery")
+    phase(path,state,"starting")
+    compose(path,"up","-d","--wait")
+    # A running container is not sufficient; use Django's database readiness function.
+    code=f"import os;os.environ.setdefault('DJANGO_SETTINGS_MODULE',{'config.settings' if role=='core' else 'recipient.settings'!r});import django;django.setup();from django.db import connection;connection.ensure_connection();assert connection.is_usable()"
+    compose(path,"exec","-T","api","python","-c",code)
+    phase(path,state,"running_sending_paused")
+    return {"phase":state["phase"],"external_ingress_and_public_handshake":"require_operator_acceptance"}
+
+
+def stop_writers(path):
+    role=read_json(path/"installation.json")["role"]
+    if role=="core":
+        compose(path,"exec","-T","api","python","manage.py","pause_delivery")
+        compose(path,"stop","scheduler","worker","gateway","api")
+    else:compose(path,"stop","gateway","api","control")
+    return role
+
+
+def backup(path,destination,recipient):
+    import tarfile
+    check_drift(path)
+    require(recipient.startswith("age1") and len(recipient)<200,"Supply an age recipient public key")
+    require(not destination.exists(),"Backup destination exists")
+    require(shutil.which("age"),"Install the maintained age tool before backup")
+    role=stop_writers(path)
+    with tempfile.TemporaryDirectory(prefix="maillido-backup-") as temporary:
+        work=Path(temporary)
+        with open(work/"database.dump","wb") as stream:
+            compose(path,"exec","-T","database","pg_dump","-U",f"maillido_{role}","-d",f"maillido_{role}","-Fc",output=stream)
+        if role=="core":
+            code="import sys,tarfile; t=tarfile.open(fileobj=sys.stdout.buffer,mode='w|');t.add('/var/lib/maillido/attachments',arcname='attachments');t.close()"
+            with open(work/"attachments.tar","wb") as stream:compose(path,"run","--rm","--no-deps","-T","api","python","-c",code,output=stream)
+        for name in ["installation.json","release.json","compose.json","nginx.conf"]:shutil.copyfile(path/name,work/name)
+        archive=work/"backup.tar"
+        with tarfile.open(archive,"w") as tar:
+            for item in work.iterdir():
+                if item!=archive:tar.add(item,arcname=item.name,recursive=False)
+        try:
+            with open(destination,"xb",opener=lambda p,f:os.open(p,f,0o600)) as target, open(archive,"rb") as source:
+                command(["age","-r",recipient],source=source,output=target)
+        except Exception:
+            destination.unlink(missing_ok=True);raise
+    return {"backup":str(destination),"role":role,"writers":"stopped","secrets":"excluded; keep recovery keys separately"}
+
+
+def extract_backup(archive, destination):
+    import tarfile
+    allowed={"database.dump","attachments.tar","installation.json","release.json","compose.json","nginx.conf"}
+    seen=set()
+    with tarfile.open(archive,"r:") as tar:
+        for member in tar:
+            require(member.name in allowed and member.name not in seen and member.isfile(), "Unexpected backup archive entry")
+            seen.add(member.name)
+            require(member.size <= shutil.disk_usage(destination).free, "Insufficient recovery disk space")
+            with tar.extractfile(member) as source, open(destination/member.name,"xb") as target:
+                shutil.copyfileobj(source,target)
+    require({"database.dump","installation.json","release.json"} <= seen, "Incomplete backup archive")
+
+
+def restore(path, archive, identity, policy):
+    import tarfile
+    from pathlib import PurePosixPath
+    state=check_drift(path)
+    require(state["phase"] in {"rendered","restore_failed"}, "Restore only into a clean installation")
+    verify(path/"release.json",policy)
+    require(not doctor(path)["missing_secret_files"], "Supply recovery secrets before restore")
+    require(shutil.which("age"), "Install the maintained age tool")
+    installed=read_json(path/"installation.json")
+    role=installed["role"]
+    with tempfile.TemporaryDirectory(prefix="maillido-restore-") as temporary:
+        work=Path(temporary)
+        decrypted=work/"decrypted.tar"
+        with open(archive,"rb") as source, open(decrypted,"xb") as target:
+            command(["age","--decrypt","--identity",str(identity)],source=source,output=target)
+        extract_backup(decrypted,work)
+        saved=read_json(work/"installation.json")
+        require(saved["role"]==role and saved["installation_id"]==installed["installation_id"], "Backup belongs to another installation/role")
+        require(read_json(work/"release.json")==read_json(path/"release.json"), "Restore with the exact backed-up release before upgrading")
+        if role=="core":
+            require((work/"attachments.tar").is_file(), "Attachment backup missing")
+            with tarfile.open(work/"attachments.tar") as attachments:
+                count=0
+                for item in attachments:
+                    count+=1
+                    name=PurePosixPath(item.name)
+                    require(count<=100000 and not name.is_absolute() and ".." not in name.parts and name.parts[0]=="attachments" and (item.isdir() or item.isfile()), "Unsafe attachment archive entry")
+        compose(path,"stop")
+        compose(path,"up","-d","--wait","database")
+        query="SELECT count(*) FROM information_schema.tables WHERE table_schema='public'"
+        empty=compose(path,"exec","-T","database","psql","-U",f"maillido_{role}","-d",f"maillido_{role}","-Atc",query)
+        require(empty.stdout.strip()==b"0", "Restore refuses a nonempty database")
+        phase(path,state,"restore_failed")
+        if role=="core":
+            check="from pathlib import Path; p=Path('/var/lib/maillido/attachments'); assert not any(p.iterdir()), 'Attachment store is not empty'"
+            compose(path,"run","--rm","--no-deps","-T","api","python","-c",check)
+        with open(work/"database.dump","rb") as source:
+            compose(path,"exec","-T","database","pg_restore","--exit-on-error","--no-owner","--no-acl","-U",f"maillido_{role}","-d",f"maillido_{role}",source=source)
+        if role=="core":
+            # Python's data filter rejects links/path escape again inside the container.
+            code="import sys,tarfile; t=tarfile.open(fileobj=sys.stdin.buffer,mode='r|');t.extractall('/var/lib/maillido',filter='data');t.close()"
+            with open(work/"attachments.tar","rb") as source:compose(path,"run","--rm","--no-deps","-T","api","python","-c",code,source=source)
+        compose(path,"run","--rm","--no-deps","api","python","manage.py","pause_delivery" if role=="core" else "mark_restored")
+        phase(path,state,"restored_sending_paused")
+    return {"phase":state["phase"],"next":"Apply the same verified release, verify ingress and reconcile public generation before any send resume"}
+
+
+def update(path, release_path, policy, destination, recipient):
+    state=check_drift(path)
+    require(state["phase"]=="running_sending_paused", "Update requires a healthy installed phase")
+    target=verify(release_path,policy)
+    from releases import version
+    current=read_json(path/"release.json")
+    require(version(target["version"])>version(current["version"]), "Downgrades and same-version updates are refused")
+    backup(path,destination,recipient)
+    rollback=path/("previous-"+current["version"])
+    require(not rollback.exists(), "Previous update snapshot already exists")
+    rollback.mkdir(mode=0o700)
+    for name in ("compose.json","release.json","state.json"):shutil.copyfile(path/name,rollback/name)
+    config=read_json(path/"compose.json");role=read_json(path/"installation.json")["role"]
+    for name in (["api","worker","scheduler"] if role=="core" else ["api","control"]):config["services"][name]["image"]=target["images"][role]
+    if role=="core":config["services"]["gateway"]["image"]=target["images"]["web"]
+    (path/"compose.json").write_text(json.dumps(config,indent=2)+"\n")
+    shutil.copyfile(release_path,path/"release.json")
+    state["files"]=fingerprint(path)
+    state["backup"]=str(destination)
+    phase(path,state,"update_prepared")
+    return apply(path,policy)
+
+
+def wizard():
+    topology=input("Topology [two_hosts/single_host] (two_hosts): ").strip() or "two_hosts"
+    result={"schema_version":1,"installation_id":input("Installation ID (maillido): ").strip() or "maillido","topology":topology}
+    for role in ["core","public"]:
+        host=input(f"{role} host reference: ").strip()
+        hostname=input(f"{role} HTTPS hostname: ").strip()
+        bind=input(f"{role} bind IP (private/VPN for core): ").strip()
+        access=input(f"{role} access ({'vpn/netbird/cloudflare_access' if role=='core' else 'https/cloudflare_tunnel'}): ").strip()
+        gateway=input(f"{role} gateway [managed/existing]: ").strip()
+        method=input(f"{role} TLS [dns_cloudflare/http01/custom/external]: ").strip()
+        result[role]={"host":host,"hostname":hostname,"bind":bind,"access":access,"gateway":gateway,"tls":{"method":method,"credential_ref":input("DNS credential reference (name only): ").strip() if method=="dns_cloudflare" else None,"certificate_ref":input("Certificate reference: ").strip() if method=="custom" else None,"key_ref":input("Private key reference: ").strip() if method=="custom" else None}}
+    result["control"]={"hostname":input("Public control mTLS hostname: ").strip(),"bind":input("Public control private/VPN bind IP: ").strip()}
+    return validate(result)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update"])
+    parser.add_argument("--config",type=Path);parser.add_argument("--release",type=Path)
+    parser.add_argument("--policy",type=Path,default=ROOT/"deploy/release-trust.json")
+    parser.add_argument("--role",choices=["core","public"])
+    parser.add_argument("--directory",type=Path,required=True)
+    parser.add_argument("--backup",type=Path);parser.add_argument("--age-recipient");parser.add_argument("--age-identity",type=Path)
+    args=parser.parse_args()
+    try:
+        path=args.directory.resolve()
+        if args.operation=="wizard":
+            require(not path.exists(),"Configuration destination exists");write_private(path,wizard());result={"configuration":str(path)}
+        elif args.operation=="render":
+            require(args.config and args.release and args.role,"Render requires --config, --release and --role")
+            manifest=verify(args.release,read_json(args.policy))
+            result=render_production(read_json(args.config),manifest,args.role,path)
+            save_state(path,{"phase":"rendered","files":fingerprint(path)})
+        else:
+            require(path.is_dir() and not path.is_symlink(),"Installation directory missing")
+            with lock(path):
+                if args.operation=="secrets":check_drift(path);result=provision_secrets(path)
+                elif args.operation=="doctor":result=doctor(path)
+                elif args.operation=="apply":result=apply(path,read_json(args.policy))
+                elif args.operation=="restore":
+                    require(args.backup and args.age_identity,"Restore requires --backup and --age-identity")
+                    result=restore(path,args.backup.resolve(),args.age_identity.resolve(),read_json(args.policy))
+                elif args.operation=="update":
+                    require(args.release and args.backup and args.age_recipient,"Update requires --release, --backup and --age-recipient")
+                    result=update(path,args.release.resolve(),read_json(args.policy),args.backup.resolve(),args.age_recipient)
+                else:
+                    require(args.backup and args.age_recipient,"Backup requires --backup and --age-recipient")
+                    result=backup(path,args.backup.resolve(),args.age_recipient)
+        print(json.dumps(result,indent=2))
+    except (ConfigurationError,ValueError,OSError,TypeError,subprocess.TimeoutExpired):
+        parser.exit(2,"Operation stopped. Check the configuration, required tools and phase record; no secret diagnostics are printed.\n")
+
+
+if __name__=="__main__":main()

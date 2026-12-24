@@ -23,7 +23,7 @@ def exact_keys(value, keys, label):
 
 
 def validate(config):
-    exact_keys(config, {"schema_version", "installation_id", "topology", "core", "public"}, "installation")
+    exact_keys(config, {"schema_version", "installation_id", "topology", "core", "public"} | ({"control"} if "control" in config else set()), "installation")
     require(type(config["schema_version"]) is int and config["schema_version"] == 1, "Unsupported schema version")
     require(isinstance(config["installation_id"], str) and re.fullmatch(r"[a-z][a-z0-9-]{2,39}", config["installation_id"]), "Invalid installation ID")
     require(config["topology"] in {"single_host", "two_hosts"}, "Unsupported topology")
@@ -68,6 +68,12 @@ def validate(config):
         require(config["core"]["host"] != config["public"]["host"], "Two-host profile needs two distinct host references")
     else:
         require(config["core"]["host"] == config["public"]["host"], "Single-host profile needs one host reference")
+    if "control" in config:
+        exact_keys(config["control"], {"hostname", "bind"}, "control")
+        hostname = config["control"]["hostname"]
+        require(isinstance(hostname, str) and len(hostname) <= 253 and all(re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", part) for part in hostname.split('.')) and '.' in hostname, "Invalid control hostname")
+        address = ipaddress.ip_address(config["control"]["bind"])
+        require(not address.is_unspecified and not address.is_multicast and (address.is_private or address.is_loopback or address in ipaddress.ip_network("100.64.0.0/10")), "Control listener must bind to a private/VPN address")
     return config
 
 

@@ -187,6 +187,10 @@ Dependencies: P0–P7 exit gates.
 
 **Exit gate:** a clean host can install, complete a controlled campaign/reply/sales workflow, back up, restore and update using documented procedures. No critical acceptance failure remains. Release version is assigned when those gates pass; the planning baseline is not version 1.0.
 
+### P8 progress
+
+Production role bundles, host maintenance/recovery tooling and a draft-only release workflow are implemented for verification. [Current boundaries and remaining acceptance gates](verification/p8-installation-progress.md).
+
 ## Post-release queue
 
 The items below are explicitly deferred and require prioritization, not automatic inclusion in the first release:

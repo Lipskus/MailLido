@@ -1,0 +1,101 @@
+name: Draft verified release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Require exact version tag and successful CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -c 'import os,re; assert re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+",os.environ["GITHUB_REF_NAME"])'
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success&event=push" --jq '.workflow_runs | length' > /tmp/ci-count
+          test "$(cat /tmp/ci-count)" -gt 0
+  images:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      matrix:
+        include:
+          - role: core
+            context: backend
+          - role: public
+            context: public-service
+          - role: web
+            context: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        id: build
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/lipskus/maillido-${{ matrix.role }}:${{ github.ref_name }}
+          provenance: mode=max
+          sbom: true
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-name: ghcr.io/lipskus/maillido-${{ matrix.role }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - name: Record immutable image reference
+        env:
+          ROLE: ${{ matrix.role }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python -c 'import json,os,pathlib; role=os.environ["ROLE"]; pathlib.Path(role+".json").write_text(json.dumps({role:"ghcr.io/lipskus/maillido-"+role+"@"+os.environ["DIGEST"]}))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: digest-${{ matrix.role }}
+          path: ${{ matrix.role }}.json
+          retention-days: 7
+  draft:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: digest-*
+          path: image-digests
+          merge-multiple: true
+      - name: Assemble manifest and host tools
+        run: |
+          python installer/build_release.py
+          tar -czf maillido-operator.tar.gz installer deploy LICENSE docs/releases-and-updates.md docs/security-boundaries.md
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: |
+            release.json
+            maillido-operator.tar.gz
+      - name: Create draft only; production acceptance remains a separate decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file docs/release-checklist.md release.json maillido-operator.tar.gz

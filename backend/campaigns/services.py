@@ -172,9 +172,23 @@ def prepare(campaign_id, user, edge=None):
 
 
 def deliver(intent_id, edge=None, transport=submit):
+    from django.conf import settings
+
+    from .models import DeliveryControl
+
+    if (
+        not settings.CORE_SENDING_ENABLED
+        or DeliveryControl.objects.filter(pk=1, paused=True).exists()
+    ):
+        return "paused"
+
     target = SendIntent.objects.values("campaign_id", "contact_id").get(pk=intent_id)
     with transaction.atomic():
-        # Shared lock order: campaign -> mailbox -> contact -> intent.
+        control, _ = DeliveryControl.objects.get_or_create(pk=1, defaults={"paused": False})
+        control = DeliveryControl.objects.select_for_update().get(pk=control.pk)
+        if control.paused:
+            return "paused"
+        # Shared claim lock order: delivery control -> campaign -> mailbox -> contact -> intent.
         campaign = Campaign.objects.select_for_update().get(pk=target["campaign_id"])
         mailbox = Mailbox.objects.select_for_update().get(pk=campaign.mailbox_id)
         contact = Contact.objects.select_for_update().get(pk=target["contact_id"])

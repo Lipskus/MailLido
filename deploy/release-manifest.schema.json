@@ -42,7 +42,8 @@
       "type": "object",
       "required": [
         "core",
-        "public"
+        "public",
+        "web"
       ],
       "minProperties": 2,
       "additionalProperties": {
