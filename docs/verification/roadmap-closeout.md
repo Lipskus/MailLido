@@ -1,6 +1,6 @@
 # Roadmap implementation audit — 2026-12-24
 
-This audit separates implemented behavior from live release acceptance. Earlier milestone snapshots remain historical evidence; their old “not implemented” lists are superseded here. The implementation checkpoint `51f9ddf3aeb9bc744feaf514c0a3e30562f0720a` passed all seven jobs in [CI 51557562249](https://github.com/Lipskus/MailLido/actions/runs/51557562249). The follow-up public-restore and campaign-test browser scenarios require their own passing run.
+This audit separates implemented behavior from live release acceptance. Earlier milestone snapshots remain historical evidence; their old “not implemented” lists are superseded here. The implementation checkpoint `51f9ddf3aeb9bc744feaf514c0a3e30562f0720a` passed all seven jobs in [CI 51557562249](https://github.com/Lipskus/MailLido/actions/runs/51557562249). The follow-up public-restore and campaign-test browser scenarios passed all seven jobs for `119653b53f81260076ace46d9522ac4728d11ca2` in [CI 51558678860](https://github.com/Lipskus/MailLido/actions/runs/51558678860).
 
 ## Remaining implementation addressed
 
