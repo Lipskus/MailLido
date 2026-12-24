@@ -24,6 +24,17 @@ test("login, settings, theme and logout against the private API", async ({
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Nowy kod MFA", { exact: true })).toHaveCount(0);
+  await page
+    .getByLabel("Aktualne hasło", { exact: true })
+    .fill("browser-test-password-only");
+  await page
+    .getByRole("button", { name: "Potwierdź tożsamość", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Tożsamość potwierdzona na 5 minut." }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Włącz MFA", exact: true }).click();
   await page
     .getByRole("button", { name: "Anuluj konfigurację", exact: true })

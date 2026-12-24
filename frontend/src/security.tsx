@@ -192,7 +192,7 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
     try {
       await api("/auth/reauthenticate/", "POST", {
         password: data.get("password"),
-        token: data.get("token"),
+        token: data.get("token") || "",
       });
       setStatus(t("Tożsamość potwierdzona na 5 minut."));
       form.reset();
