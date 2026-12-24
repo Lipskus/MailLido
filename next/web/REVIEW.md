@@ -1,6 +1,6 @@
 # Browser review register
 
-The approved art defines visual intent. No route is signed off as a pixel match. The browser captures use the quadrant IDs below; comparison is visual, not a screenshot equality claim. Desktop: 1672 × 941 (full scroll captured); mobile reply: 390 × 844. Every route is also checked at 390 CSS px. Polish is the current implementation language. English, full keyboard and role scenarios, complete dark and narrow layouts and acceptance goldens are still pending.
+The approved art defines visual intent. No route is signed off as a pixel match. The browser captures use the quadrant IDs below; comparison is visual, not a screenshot equality claim. Desktop: 1672 × 941 (full scroll captured); mobile reply: 390 × 844. The browser job also probes 320, 390, 768, 1024, 1440 and 1920 CSS px and saves a second full-page phone capture. The 390 px link in evidence/index.html opens it. evidence/views.json records the source SHA, dimensions and controls. These checks detect page overflow, not exact visual parity or hidden controls. Polish is the current implementation language. English, full keyboard and role scenarios, complete dark and narrow layouts and acceptance goldens are still pending.
 
 | ID | Route | Art / quadrant | Disposition |
 |---|---|---|---|
@@ -72,13 +72,13 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 - 03: Review blockers, thread actions, status totals and trash controls differ.
 - 04: Pipeline stages, reporting detail and inbox permissions need refinement.
 - 05: Validate provider-specific errors, grants and settings persistence.
-- 06: Host actions simulated. Auth illustration reused; retain shell separation.
+- 06: Host actions simulated. Onboarding uses the harbor illustration. Review asset crop at intermediate widths.
 - 07: Mobile keyboard not represented; device and zoom review required.
-- 08: Company profile, segment expressions and calendar details incomplete.
+- 08: Company profiles and per-task calendar dates implemented; nested segment expressions and calendar recurrence pending.
 - 09: Representative states only. Consent is simulated.
 - 10: Plain text only. Merge preview and template version operations are partial.
 - 11: Invitation, affiliation and MFA flows use synthetic data.
 - 12: No real scans or host access. Owner and SMTP decisions are simulated.
 - 13: No host mutation, ACME or signed release verification.
 - 14: Illustrated placeholders; no account or recipient identifiers required.
-- 15: Throttle and import repair are synthetic. Calendar sync not implemented.
+- 15: Throttle is synthetic; CSV/XLSX mapping and repair run in the browser. Calendar sync not implemented.

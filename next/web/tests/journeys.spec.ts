@@ -187,3 +187,63 @@ test("TLS check invalidates when demo token changes", async ({ page: p }) => {
   await expect(verify).toBeDisabled();
   await expect(p.getByText(/Symulacja zakończona/)).toHaveCount(0);
 });
+
+test("CSV mapping and correction survive reload; skip duplicate and keep source columns", async ({
+  page: p,
+}) => {
+  await p.goto("/import");
+  await p.getByLabel("Wybierz plik").setInputFiles({
+    name: "lista.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      'Name;Company;Email;Kod\n"Jan; Test";Acme;a@example.org;Q1\nEwa Test;Beta;blad;Q2\nEwa Kopia;Beta;a@example.org;Q3',
+    ),
+  });
+  await expect(p.getByText("lista.csv")).toBeVisible();
+  await click(p, "Dalej: podgląd");
+  await click(p, "Dalej: import");
+  await click(p, "Popraw błędy");
+  await p.getByLabel("Adres 3").fill("ewa@example.org");
+  await p.reload();
+  await expect(p.getByLabel("Adres 3")).toHaveValue("ewa@example.org");
+  await p.getByLabel("Pomiń 4").check();
+  await click(p, "Wznów import");
+  await expect(p.locator("main")).not.toContainText("Ewa Kopia");
+  await click(p, "Ewa Test");
+  await expect(p.locator("main")).toContainText("ewa@example.org");
+  expect(await p.evaluate(() => JSON.stringify(sessionStorage))).toContain(
+    "Q2",
+  );
+});
+
+test("XLSX reads the first sheet; malformed replacement cannot submit stale rows", async ({
+  page: p,
+}) => {
+  await p.goto("/import");
+  const input = p.getByLabel("Wybierz plik");
+  const file = {
+    name: "lista.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  };
+  const { execFileSync } = await import("node:child_process");
+  const buffer = execFileSync("python3", [
+    "-c",
+    `
+import io,zipfile,sys
+out=io.BytesIO()
+with zipfile.ZipFile(out,"w") as z:
+ z.writestr("xl/workbook.xml",'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Kontakty" sheetId="1" r:id="rId1"/></sheets></workbook>')
+ z.writestr("xl/_rels/workbook.xml.rels",'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+ z.writestr("xl/worksheets/sheet1.xml",'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Email</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>xlsx@example.org</t></is></c></row></sheetData></worksheet>')
+sys.stdout.buffer.write(out.getvalue())
+`,
+  ]);
+  await input.setInputFiles({ ...file, buffer });
+  await expect(p.getByText("xlsx@example.org")).toBeVisible();
+  await input.setInputFiles({ ...file, buffer: Buffer.from("broken") });
+  await expect(p.getByText(/Nie udało się odczytać/)).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "Dalej: podgląd" }),
+  ).toBeDisabled();
+});

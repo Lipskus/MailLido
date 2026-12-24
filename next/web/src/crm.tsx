@@ -1,3 +1,4 @@
+import { ImportContacts } from "./importer";
 import { useState } from "react";
 import {
   useApp,
@@ -57,6 +58,10 @@ export function CRM() {
     n = m.contactNames[i],
     f = m.companies[i],
     ids = m.contactNames.map((_, j) => j).filter((j) => !m.merged || j !== 7);
+  const address = (j: number) => m.values["email" + j] || email(j);
+  const affiliates = m.values["orgs" + i]
+    ? (JSON.parse(m.values["orgs" + i]) as string[])
+    : Array.from(new Set([f, ...(i === 0 ? m.affiliations : [])]));
   const notes = m.contactNotes[i] ?? [],
     [org, G] = useState("Wszystkie"),
     [blocked, Z] = useState("Wszystkie"),
@@ -82,7 +87,11 @@ export function CRM() {
         p(
           {
             contactNames: [...m.contactNames, r["Imię i nazwisko"]],
-            companies: [...m.companies, r.Firma],
+            companies: [
+              ...m.companies.slice(0, m.contactNames.length),
+              r.Firma,
+              ...m.companies.slice(m.contactNames.length),
+            ],
             languages: [...m.languages, r.Język],
             person: m.contactNames.length,
           },
@@ -326,7 +335,7 @@ export function CRM() {
               lines={[
                 "Nazwa|" + company,
                 "Kontakty|" + related.length,
-                "Adres|" + (first === undefined ? "—" : email(first)),
+                "Adres|" + (first === undefined ? "—" : address(first)),
               ]}
             />
             <DetailList
@@ -608,10 +617,10 @@ export function CRM() {
               <Link to={41}>Firmy</Link>
             </Entry>
             <Box title="Dane kontaktowe">
-              <p>{m.values["email" + i] || email(i)}</p>
+              <p>{address(i)}</p>
               <Link
                 on={() =>
-                  ask("Zmień główny adres", { Adres: email(i) }, (r) =>
+                  ask("Zmień główny adres", { Adres: address(i) }, (r) =>
                     p(
                       { values: { ...m.values, ["email" + i]: r.Adres } },
                       "Zmieniono adres",
@@ -692,130 +701,7 @@ export function CRM() {
         </div>
       </>
     );
-  if (id === 4 || id === 59)
-    return (
-      <>
-        <Heading actions={<B to={2}>Anuluj import</B>}>
-          {titles[id - 1]}
-        </Heading>
-        {id === 4 ? (
-          <>
-            <Tabs
-              items={["1　Plik i mapowanie", "2　Podgląd", "3　Import"]}
-              value={tab}
-              on={T}
-            />
-            <Side
-              rail={
-                <Box tone="tint" title="Ustawienia importu">
-                  <Field
-                    label="Duplikaty"
-                    options={[
-                      "Pytaj przed scaleniem",
-                      "Pomiń",
-                      "Uzupełnij puste",
-                    ]}
-                  />
-                  <Toggle
-                    label="Dodaj do segmentu"
-                    value={matches}
-                    on={() => M(!matches)}
-                  />
-                </Box>
-              }
-            >
-              <Box tone="tint" title={q || "partnerzy.csv"}>
-                <input
-                  aria-label="Wybierz plik"
-                  type="file"
-                  accept=".csv,.xlsx"
-                  onChange={(e) => Q(e.target.files?.[0]?.name || "")}
-                />{" "}
-                Demo · podgląd na przykładowych danych
-              </Box>
-              {tab === 0 ? (
-                <Table
-                  head="Kolumna w pliku|Przykład|Pole w MailLido"
-                  rows={[
-                    "Firma",
-                    "Imię i nazwisko",
-                    "E-mail",
-                    "Telefon",
-                    "Stanowisko",
-                    "Kraj",
-                  ].map((l, j) => [
-                    l,
-                    [f, n, email(i), "+48 000 000 001", roles[i], "PL"][j],
-                    <Field
-                      label={l}
-                      init={j < 4 ? l : "Nieprzypisane"}
-                      options={[
-                        "Nieprzypisane",
-                        "Firma",
-                        "Imię i nazwisko",
-                        "E-mail",
-                        "Telefon",
-                        "Stanowisko",
-                        "Kraj",
-                      ]}
-                    />,
-                  ])}
-                />
-              ) : (
-                <Table
-                  head="Osoba|Firma"
-                  rows={ids.map((j) => [names[j], firms[j]])}
-                />
-              )}
-              <B primary on={() => (tab < 2 ? T(tab + 1) : go(59))}>
-                {["Dalej: podgląd", "Dalej: import", "Rozpocznij import"][tab]}
-              </B>
-            </Side>
-          </>
-        ) : (
-          <>
-            <Note>
-              1 236 poprawnych wierszy · 12 do poprawy. Symulacja importu.
-            </Note>
-            <Table
-              head="Wiersz|Błąd|Poprawne dane"
-              rows={Array.from({ length: 12 }, (_, j) => [
-                7 + j * 9,
-                "Nieprawidłowy adres",
-                <Field
-                  label={"Adres " + (j + 1)}
-                  init={"kontakt" + j + "@demo.example"}
-                />,
-              ])}
-            />
-            <Row>
-              <B
-                on={() =>
-                  csv(
-                    "bledy",
-                    Array.from({ length: 12 }, (_, j) => [
-                      String(7 + j * 9),
-                      "Nieprawidłowy adres",
-                    ]),
-                  )
-                }
-              >
-                Pobierz błędy
-              </B>
-              <B
-                primary
-                on={() => {
-                  p({ imported: 1248 }, "Zaimportowano 1 248 wierszy demo");
-                  go(2);
-                }}
-              >
-                Wznów import
-              </B>
-            </Row>
-          </>
-        )}
-      </>
-    );
+  if (id === 4 || id === 59) return <ImportContacts />;
   if (id === 31)
     return (
       <>
@@ -916,13 +802,17 @@ export function CRM() {
         <Table
           head="Pole|Rekord A|Rekord B|Po scaleniu"
           rows={["Osoba", "Firma", "Adres"].map((l, j) => {
-            const a = [n, f, email(i)][j],
+            const a = [n, f, address(i)][j],
               b = [n, f + " Sp. z o.o.", "kontakt@demo.example"][j];
             return [
               l,
               a,
               b,
-              <Field label={l} options={a === b ? [a] : [a, b]} />,
+              <Field
+                k={"merge" + i + l}
+                label={l}
+                options={a === b ? [a] : [a, b]}
+              />,
             ];
           })}
         />
@@ -936,11 +826,12 @@ export function CRM() {
                 p(
                   {
                     companies: m.companies.map((x, j) =>
-                      j === i ? m.values["40Firma"] || x : x,
+                      j === i ? m.values["merge" + i + "Firma"] || x : x,
                     ),
                     values: {
                       ...m.values,
-                      ["email" + i]: m.values["40Adres"] || email(i),
+                      ["email" + i]:
+                        m.values["merge" + i + "Adres"] || address(i),
                     },
                   },
                   "Scalono duplikat",
@@ -964,7 +855,14 @@ export function CRM() {
               add
               on={() =>
                 ask("Dodaj firmę", { Firma: "" }, (r) =>
-                  p({ affiliations: [...m.affiliations, r.Firma] }),
+                  p({
+                    values: {
+                      ...m.values,
+                      ["orgs" + i]: JSON.stringify([
+                        ...new Set([...affiliates, r.Firma]),
+                      ]),
+                    },
+                  }),
                 )
               }
             >
@@ -974,19 +872,35 @@ export function CRM() {
         >
           Powiązania z firmami
         </Heading>
-        <Person i={i} />
+        <div className="two">
+          <Box title={n}>
+            <Row>
+              <Avatar i={i} big={!i} />
+              <strong>{roles[i]}</strong>
+              {address(i)}
+            </Row>
+          </Box>
+          <Box tone="tint" title="Firma główna">
+            <h2>{f}</h2>
+            <p>Wybierz firmę główną na liście powiązań.</p>
+          </Box>
+        </div>
+        <h2>Powiązane firmy</h2>
         <Table
           head="Firma|Rola|Główna"
-          rows={m.affiliations.map((x, j) => [
+          rows={affiliates.map((x, j) => [
             x,
             roles[j],
             <input
               aria-label={x}
               type="radio"
-              checked={m.primary === j}
+              checked={f === x}
               onChange={() =>
                 p({
-                  primary: j,
+                  values: {
+                    ...m.values,
+                    ["orgs" + i]: JSON.stringify(affiliates),
+                  },
                   companies: m.companies.map((y, k) => (k === i ? x : y)),
                 })
               }
@@ -1029,9 +943,14 @@ export function CRM() {
               />
               <Field
                 label="Typ pola"
+                k={"fieldType" + tab}
                 options={["Lista wyboru", "Tekst", "Liczba", "Data"]}
               />
-              <Field label="Opcje" init="Wysoki, Średni, Niski" />
+              <Field
+                k={"fieldOptions" + tab}
+                label="Opcje"
+                init="Wysoki, Średni, Niski"
+              />
               <B primary on={() => notify("Zapisano zmiany")}>
                 Zapisz zmiany
               </B>
@@ -1039,10 +958,11 @@ export function CRM() {
           }
         >
           <Table
-            head="Pole|Użycie|Akcja"
+            head="Pole|Typ|Użycie|Akcja"
             rows={m.fieldNames.map((x, j) => [
               x,
-              284 - j * 13,
+              m.values["fieldType" + j] || "Lista wyboru",
+              Math.max(0, 284 - j * 13),
               <Link on={() => T(j)}>Edytuj</Link>,
             ])}
           />
@@ -1056,12 +976,21 @@ export function CRM() {
           <B
             add
             on={() =>
-              ask("Nowe wykluczenie", { "Numer kontaktu 1–8": "" }, (r) => {
-                const j = Number(Object.values(r)[0]) - 1;
-                if (j >= 0 && j < 8 && !m.blocks.includes(j))
-                  p({ blocks: [...m.blocks, j] }, "Dodano blokadę");
-                else notify("Niepoprawna lub zablokowana osoba");
-              })
+              ask(
+                "Nowe wykluczenie",
+                { ["Numer kontaktu 1–" + m.contactNames.length]: "" },
+                (r) => {
+                  const j = Number(Object.values(r)[0]) - 1;
+                  if (
+                    Number.isInteger(j) &&
+                    j >= 0 &&
+                    j < m.contactNames.length &&
+                    !m.blocks.includes(j)
+                  )
+                    p({ blocks: [...m.blocks, j] }, "Dodano blokadę");
+                  else notify("Niepoprawna lub zablokowana osoba");
+                },
+              )
             }
           >
             Dodaj wykluczenie
@@ -1074,12 +1003,12 @@ export function CRM() {
       <Table
         head="Adres|Powód|Źródło|Akcja"
         rows={m.blocks
-          .filter((j) => email(j).includes(q))
+          .filter((j) => address(j).includes(q))
           .map((j) => [
-            email(j),
-            j < 3 ? "Rezygnacja" : "Blokada ręczna",
-            j < 3 ? "Odbiorca" : "Adam",
-            j < 3 ? (
+            address(j),
+            m.optOuts.includes(j) ? "Rezygnacja" : "Blokada ręczna",
+            m.optOuts.includes(j) ? "Odbiorca" : "Adam",
+            m.optOuts.includes(j) ? (
               <Tag>Stała</Tag>
             ) : (
               <B
@@ -1093,7 +1022,7 @@ export function CRM() {
                         "Usunięto blokadę",
                       ),
                     "Usuń",
-                    email(j),
+                    address(j),
                   )
                 }
               >

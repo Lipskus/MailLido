@@ -22,7 +22,7 @@ import { Access } from "./access";
 import { Sales } from "./sales";
 import logo from "../../../assets/brand/maillido-logo-dark.svg";
 import "./theme.css";
-const key = "maillido-r2-demo-2";
+const key = "maillido-r2-demo-3";
 type Modal = {
   title: string;
   fields: Record<string, string>;

@@ -22,8 +22,8 @@ node review.mjs
 npm run build-storybook
 ```
 
-Open evidence/index.html after running the review script to compare each generated quadrant with its browser capture. Set CHROMIUM to a local executable to override the Playwright browser. Actions uploads the dist directory, failure traces and all full-page captures in evidence. Serve dist with a history fallback; do not open index.html over file://.
+Tests also require Python 3 to construct a synthetic XLSX fixture. Open evidence/index.html after running the review script to compare each generated quadrant with its browser capture. Set CHROMIUM to a local executable to override the Playwright browser. Actions uploads the dist directory, failure traces and all full-page captures in evidence. Serve dist with a history fallback; do not open index.html over file://.
 
 [Design boards](../../docs/design/generator/README.md) · [Acceptance criteria](../../docs/restart/experience.md) · [Review register](REVIEW.md)
 
-This is a demo of an interface, not an authentication boundary. Upload controls keep file names only. Import repair, OAuth, DNS, signing, updates, scans, verification and restore use simulated data. No operation on this build changes a host or sends a message. Views share fixtures and some controls update only a local display. The separate legacy frontend is unchanged.
+This is a demo of an interface, not an authentication boundary. Attachment controls keep file names only. Contact import reads the first sheet of a local XLSX or a UTF-8 CSV with a header (up to 500 rows and 40 columns). Use synthetic data: mapped and unmapped columns persist in this tab. The sample batch can be replaced. Correct invalid addresses, skip duplicate rows, and download the reconciliation CSV. OAuth, DNS, signing, updates, scans, verification and restore use simulated data. No operation on this build changes a host or sends a message. Views share fixtures and some controls update only a local display. The separate legacy frontend is unchanged.

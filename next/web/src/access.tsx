@@ -101,6 +101,7 @@ export function Access() {
               const repeat = !!sessionStorage.getItem("opted");
               sessionStorage.setItem("opted", "1");
               p({
+                optOuts: [...new Set([...m.optOuts, 0])],
                 blocks: [...new Set([...m.blocks, 0])],
                 approved: false,
               });
@@ -153,6 +154,7 @@ export function Access() {
               selected: [],
               jobs: [],
               users: [owner.trim()],
+              optOuts: [],
               blocks: [],
               affiliations: [],
               fieldNames: [],

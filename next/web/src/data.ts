@@ -138,6 +138,14 @@ export const initial = {
     }
   >,
   day: "2025-01-21",
+  importBatch: null as null | {
+    file: string;
+    rows: string[][];
+    mapping: string[];
+    step: number;
+    skip: number[];
+    group: boolean;
+  },
   person: 0,
   thread: 0,
   mail: "hello@maillido.example",
@@ -199,6 +207,7 @@ export const initial = {
   users: names.slice(0, 6),
   grants: {} as Record<string, boolean>,
   mfa: false,
+  optOuts: [2],
   blocks: [2, 3, 4],
   scanned: false,
   provider: "",

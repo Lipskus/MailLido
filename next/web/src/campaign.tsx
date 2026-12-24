@@ -55,6 +55,7 @@ export function Campaigns() {
   const languages = Object.keys(m.drafts),
     step = id - 6,
     update = (x: Partial<typeof m>) => p({ ...x, approved: false });
+  const dedup = new Set<string>();
   const candidates = m.contactNames
     .map((_, i) => i)
     .filter(
@@ -63,8 +64,20 @@ export function Campaigns() {
         (m.groups[1] && i > 1) ||
         (m.groups[2] && i > 4),
     );
-  const recipients = candidates.filter(
-    (i) => !m.blocks.includes(i) && !m.stopped.includes(i),
+  const unique = candidates.filter((i) => {
+    const key = (m.values["email" + i] || email(i)).trim().toLowerCase();
+    if (dedup.has(key)) return false;
+    dedup.add(key);
+    return true;
+  });
+  const excluded = new Set(
+    [...m.blocks, ...m.stopped].map((i) =>
+      (m.values["email" + i] || email(i)).trim().toLowerCase(),
+    ),
+  );
+  const recipients = unique.filter(
+    (i) =>
+      !excluded.has((m.values["email" + i] || email(i)).trim().toLowerCase()),
   );
   const missing = languages.filter((l) => !m.drafts[l].trim()),
     ready =
@@ -464,7 +477,7 @@ export function Campaigns() {
           </Box>
           <Box title="Wykluczenia">
             <Entry title="Unikalne adresy przed wykluczeniami">
-              {candidates.length}
+              {unique.length}
             </Entry>
             <Entry title="Rezygnacje i blokady">
               {candidates.filter((x) => m.blocks.includes(x)).length}

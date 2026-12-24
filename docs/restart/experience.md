@@ -1,6 +1,6 @@
 # Experience contract and prototype acceptance
 
-> [Current visual review: original B + C image boards](../design/generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
+> [Current visual review: original B + C image boards](../design/generator/README.md). Previous HTML studies document coverage only. Generator artwork approved; browser acceptance is pending.
 
 [Roadmap](../roadmap.md) · [P0 gallery](../design/README.md) · [Detailed route inventory](../design/screens.md) · [Role matrix](../design/roles.md)
 
@@ -8,7 +8,7 @@ The approved emerald and graphite direction and MailLido mark survive the restar
 
 ## One shell, four work patterns
 
-The [B + C study](../design/bc/README.md) supersedes the P0 desktop rail: use a 68 px emerald top bar, compact data rows, local views and a contextual inspector. P0 still defines workflow coverage. Review the new 1680 × 1050 desktop frames at native size; compare earlier art separately.
+The [B + C generator artwork](../design/generator/README.md) supersedes the P0 desktop rail: use a 68 px emerald top bar, compact data rows, local views and a contextual inspector. P0 still defines workflow coverage. Review the new 1680 × 1050 desktop frames at native size; compare earlier art separately.
 
 - Daily navigation: Today, Contacts, Campaigns, Conversations, Sales, Reports. Settings stays at the bottom. Mailboxes have one canonical home under Settings, linked from Today and campaign errors. Global search, notifications and profile are scoped. Public and signed-out views share no authenticated shell.
 - Legacy desktop reference: the [P0 measurements](../design/design-system.md): 232 px rail, 64 px header, 24 px content gutter, 14/20 body, 44 px minimum data rows, Inter, tabular numbers. Density comes from meaningful columns and grouped actions, not 11 px text. Use the same command placement and spacing in every module. One settings section rail on wide screens, one section picker on narrow screens. No duplicate navigation.

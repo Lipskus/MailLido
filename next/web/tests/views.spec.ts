@@ -40,9 +40,30 @@ test("60 direct routes: desktop and phone, no page overflow or external calls", 
     await page.screenshot({ path: dir + "/" + id + ".png", fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     const b = await probe();
+    await page.screenshot({
+      path: dir + "/phone-" + id + ".png",
+      fullPage: true,
+    });
+    const layouts = [];
+    for (const width of [320, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: width > 1024 ? 941 : 844 });
+      const result = await probe();
+      if (result.width > width)
+        errors.push(id + " " + width + " -> " + result.width);
+      layouts.push(result);
+    }
+    if (layouts.some((t) => t.width > t.client))
+      console.log("Overflow", errors.slice(-3));
     if (a.width > a.client || b.width > b.client || a.broken || a.empty)
       errors.push(id + ": " + JSON.stringify([a, b]));
-    info.push({ id, r, a, b });
+    info.push({
+      id,
+      r,
+      a,
+      b,
+      layouts,
+      commit: process.env.GITHUB_SHA ?? "local",
+    });
     console.log(id, r, a.height, b.width);
   }
   writeFileSync(dir + "/views.json", JSON.stringify(info, null, 2));
