@@ -5,7 +5,7 @@ from django.conf import settings
 
 
 def test_no_crm_or_auth_packages():
-    assert settings.INSTALLED_APPS == []
+    assert settings.INSTALLED_APPS == ["preferences"]
     assert importlib.util.find_spec("accounts") is None
     assert (
         "CORE_DB_PASSWORD" not in __import__("recipient.settings", fromlist=["__file__"]).__dict__

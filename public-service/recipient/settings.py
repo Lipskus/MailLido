@@ -7,7 +7,7 @@ SECRET_KEY = os.environ.get("PUBLIC_SECRET_KEY", "")
 if len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("PUBLIC_SECRET_KEY must contain at least 50 characters")
 ALLOWED_HOSTS = os.environ.get("PUBLIC_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-INSTALLED_APPS = []
+INSTALLED_APPS = ["preferences"]
 MIDDLEWARE = ["django.middleware.security.SecurityMiddleware"]
 ROOT_URLCONF = "recipient.urls"
 WSGI_APPLICATION = "recipient.wsgi.application"
@@ -33,3 +33,6 @@ LOGGING = {
         for name in ("django.request", "django.server", "django.security")
     },
 }
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16384

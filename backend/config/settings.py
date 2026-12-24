@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "accounts",
     "mailboxes",
+    "recipient_control",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -137,3 +138,7 @@ for logger_name in ("django.request", "django.security", "celery", "kombu"):
 CSRF_FAILURE_VIEW = "accounts.views.csrf_failure"
 LOGGING["root"] = {"handlers": ["runtime"], "level": "WARNING"}
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+
+MAILBOX_PRIVATE_HOST_ALLOWLIST = list(
+    filter(None, os.environ.get("MAILBOX_PRIVATE_HOST_ALLOWLIST", "").split(","))
+)

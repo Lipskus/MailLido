@@ -1,0 +1,117 @@
+import hashlib
+import secrets
+import uuid
+from datetime import timedelta
+
+import pytest
+from django.test import override_settings
+from django.utils import timezone
+
+from preferences.models import Event, Preference, ProtocolState
+
+pytestmark = pytest.mark.django_db
+
+
+def control(client, operation, data, secure=True):
+    with override_settings(ROOT_URLCONF="recipient.control_urls"):
+        return client.post(
+            f"/control/v1/{operation}/", data, content_type="application/json", secure=secure
+        )
+
+
+def registration(client):
+    generation = control(client, "status", {}).json()["generation"]
+    token = secrets.token_urlsafe(32)
+    handle = str(uuid.uuid4())
+    data = {
+        "generation": generation,
+        "handle": handle,
+        "verifier": hashlib.sha256(token.encode()).hexdigest(),
+        "locale": "en",
+        "expires_at": (timezone.now() + timedelta(days=1)).isoformat(),
+    }
+    assert control(client, "provision", data).status_code == 200
+    return data, f"/u/{handle}/{token}/"
+
+
+def test_control_absent_from_recipient_listener_and_rejects_plaintext(client):
+    assert (
+        client.post(
+            "/control/v1/status/", {}, secure=True, HTTP_SSL_CLIENT_VERIFY="SUCCESS"
+        ).status_code
+        == 404
+    )
+    assert control(client, "status", {}, secure=False).status_code == 403
+
+
+def test_durable_confirmation_idempotence_and_no_private_fields(client):
+    data, url = registration(client)
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response["Cache-Control"] == "no-store"
+    assert not Preference.objects.get().opted_out
+    assert client.post(url, {"confirm": "yes"}).status_code == 200
+    assert client.post(url, {"List-Unsubscribe": "One-Click"}).status_code == 200
+    assert Preference.objects.get().opted_out
+    assert Event.objects.count() == 1
+    assert control(client, "provision", data).json()["opted_out"] is True
+    page = control(client, "events", {"generation": data["generation"], "cursor": 0}).json()
+    assert page["events"] == [{"sequence": 1, "handle": data["handle"]}]
+    assert (
+        control(client, "ack", {"generation": data["generation"], "cursor": 1}).status_code == 200
+    )
+    assert Event.objects.count() == 1  # ACK never erases opt-out evidence.
+    assert {f.name for f in Preference._meta.fields} == {
+        "handle",
+        "verifier",
+        "locale",
+        "expires_at",
+        "opted_out",
+    }
+    assert {f.name for f in Event._meta.fields} == {"sequence", "handle", "created_at"}
+
+
+def test_unknown_fields_conflicting_handles_and_generation_rejected(client):
+    data, url = registration(client)
+    assert (
+        control(client, "provision", {**data, "email": "private@example.test"}).status_code == 400
+    )
+    assert control(client, "provision", {**data, "verifier": "0" * 64}).status_code == 409
+    assert (
+        control(
+            client, "check", {"generation": str(uuid.uuid4()), "handle": data["handle"]}
+        ).status_code
+        == 409
+    )
+    assert (
+        control(client, "events", {"generation": data["generation"], "cursor": 1}).status_code
+        == 409
+    )
+    assert client.post(url, {"confirm": "yes", "email": "private@example.test"}).status_code == 400
+    assert not Preference.objects.get().opted_out
+
+
+def test_expired_unknown_and_invalid_links_never_report_success(client):
+    data, url = registration(client)
+    Preference.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+    assert client.post(url, {"confirm": "yes"}).status_code == 404
+    assert client.get(f"/u/{uuid.uuid4()}/{secrets.token_urlsafe(32)}/").status_code == 404
+    assert client.get(f"/u/{uuid.uuid4()}/bad/").status_code == 404
+    assert Event.objects.count() == 0
+
+
+def test_cursor_order_and_ack_replay(client):
+    first, url1 = registration(client)
+    second, url2 = registration(client)
+    client.post(url2, {"confirm": "yes"})
+    client.post(url1, {"confirm": "yes"})
+    page = control(client, "events", {"generation": first["generation"], "cursor": 0}).json()
+    assert [e["handle"] for e in page["events"]] == [second["handle"], first["handle"]]
+    for cursor in (2, 1, 2):
+        assert (
+            control(
+                client, "ack", {"generation": first["generation"], "cursor": cursor}
+            ).status_code
+            == 200
+        )
+    assert ProtocolState.objects.get().acknowledged == 2

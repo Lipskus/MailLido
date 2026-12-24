@@ -43,6 +43,45 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Zapisano" }),
   ).toContainText("Zapisano");
+  await page.getByRole("link", { name: "Skrzynki", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Dodaj skrzynkę", exact: true })
+    .click();
+  const mailboxName = `Browser fixture ${Date.now()}`;
+  await page.getByLabel("Nazwa skrzynki", { exact: true }).fill(mailboxName);
+  await page.getByLabel("Adres e-mail skrzynki").fill("browser@example.test");
+  for (const protocol of ["SMTP", "IMAP"]) {
+    await page
+      .getByLabel(`Serwer ${protocol}`, { exact: true })
+      .fill("localhost");
+    await page.getByLabel(`Login ${protocol}`, { exact: true }).fill("fixture");
+    await page
+      .getByLabel(`Hasło ${protocol}`, { exact: true })
+      .fill("test-only-password");
+  }
+  await page.getByRole("button", { name: "Testuj SMTP", exact: true }).click();
+  await expect(
+    page.getByText("Ten serwer wymaga zgody administratora hosta."),
+  ).toBeVisible();
+  for (const width of [320, 390, 1024, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  }
+  await page
+    .getByRole("button", { name: "Zapisz skrzynkę", exact: true })
+    .click();
+  const mailbox = page.getByRole("article").filter({ hasText: mailboxName });
+  await expect(mailbox.getByText("Wymaga sprawdzenia")).toBeVisible();
+  await mailbox.getByRole("button", { name: "Ponów test SMTP" }).click();
+  await expect(
+    mailbox.getByText("Ten serwer wymaga zgody administratora hosta."),
+  ).toBeVisible();
+  await expect(mailbox.getByText("Wymaga sprawdzenia")).toBeVisible();
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByLabel("Język interfejsu").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),

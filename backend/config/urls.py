@@ -4,8 +4,13 @@ from rest_framework.permissions import IsAuthenticated
 
 from accounts import identity_views as identity
 from accounts import views
+from mailboxes import views as mailboxes
 
 urlpatterns = [
+    path("api/v1/mailboxes/", mailboxes.collection),
+    path("api/v1/mailboxes/draft/test/<str:protocol>/", mailboxes.draft_test),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/", mailboxes.update),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/test/<str:protocol>/", mailboxes.saved_test),
     path("api/v1/auth/mfa/enroll/", identity.enroll),
     path("api/v1/auth/mfa/verify/", identity.verify),
     path("api/v1/auth/reauthenticate/", identity.reauthenticate),

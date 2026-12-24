@@ -11,6 +11,9 @@ class Mailbox(models.Model):
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
     name = models.CharField(max_length=160)
     active = models.BooleanField(default=False)
+    email = models.EmailField(blank=True)
+    configuration_ciphertext = models.TextField(blank=True)
+    configuration_version = models.PositiveIntegerField(default=1)
 
 
 class MailboxGrant(models.Model):
@@ -21,4 +24,21 @@ class MailboxGrant(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["mailbox", "user"], name="one_mailbox_grant")
+        ]
+
+
+class ConnectionTest(models.Model):
+    mailbox = models.ForeignKey(Mailbox, on_delete=models.CASCADE)
+    protocol = models.CharField(max_length=4, choices=[("smtp", "SMTP"), ("imap", "IMAP")])
+    configuration_version = models.PositiveIntegerField()
+    status = models.CharField(max_length=8)
+    code = models.CharField(max_length=64)
+    checked_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["mailbox", "protocol", "configuration_version"],
+                name="one_result_per_protocol_revision",
+            )
         ]

@@ -12,8 +12,11 @@ docker compose --env-file /path/to/core.env -f deploy/core.dev.yaml exec api pyt
 docker compose --env-file /path/to/core.env -f deploy/core.dev.yaml exec api python manage.py createsuperuser
 docker compose --env-file /path/to/core.env -f deploy/core.dev.yaml exec api python manage.py bootstrap_workspace YOUR_USERNAME
 docker compose --env-file /path/to/public.env -f deploy/public.dev.yaml up -d --build
+docker compose --env-file /path/to/public.env -f deploy/public.dev.yaml exec api python manage.py migrate
 ```
 
 Run the frontend locally as described in [development](../docs/development.md). No ports for PostgreSQL or Redis are published. Only loopback API ports 8000/8001 are published; do not change these bindings to public addresses. Sending is absent; the Django email backend discards mail. The internal discard-only SMTP fixture accepts reserved .test recipients on mail-sink:2525; it neither stores nor forwards messages. No SMTP port is published.
 
 Development base images are pinned by digest in base-images.json and Compose/Dockerfiles. Production release packaging and provenance remain P8 work. Redis 8 offers multiple licensing choices; this project selects its AGPLv3 option for the separate unmodified development service and must ship corresponding notices/source information with distribution. Container build/runtime validation in CI is distinct from a two-host isolation test.
+
+The optional control process runs `python control_server.py` from the public-service image. It requires PUBLIC_CONTROL_CERT, PUBLIC_CONTROL_KEY and PUBLIC_CONTROL_CLIENT_CA file paths and defaults to loopback port 8002. This listener uses mutual TLS directly; never route recipient traffic to it or substitute client-supplied identity headers. Production certificate mounting/ingress remains P8.

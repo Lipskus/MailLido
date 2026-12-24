@@ -83,6 +83,10 @@ Dependencies: P1.
 
 **Exit gate:** saved but untested mailboxes never appear ready. Test messages reach only designated accounts. Unsubscribe survives worker delay/restart and prevents a subsequent send. The public zone has no private-data route/credential; public failures block marketing but do not prevent genuine ordinary correspondence.
 
+### P2 progress
+
+Mailbox connection testing and the durable public opt-out/control protocol are implemented. [Evidence, limits and remaining gates](verification/p2-mailboxes-and-recipient-controls.md). P2 remains open; work continues through subsequent offline-capable milestones while designated provider/deployment acceptance is pending.
+
 ## P3 — Contacts, audience and languages
 
 Dependencies: P1; integrates with P2 suppression.

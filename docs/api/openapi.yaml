@@ -92,6 +92,138 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/mailboxes/:
+    get:
+      operationId: mailboxes_list
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mailbox'
+          description: ''
+    post:
+      operationId: mailboxes_create
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/:
+    put:
+      operationId: mailboxes_update
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/test/{protocol}/:
+    post:
+      operationId: mailboxes_test_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: protocol
+        schema:
+          type: string
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v1/mailboxes/draft/test/{protocol}/:
+    post:
+      operationId: mailboxes_draft_test_create
+      parameters:
+      - in: path
+        name: protocol
+        schema:
+          type: string
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionResult'
+          description: ''
   /api/v1/schema/:
     get:
       operationId: schema_retrieve
@@ -576,6 +708,59 @@ components:
       - action
       - created_at
       - target_id
+    Configuration:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        email:
+          type: string
+          format: email
+        smtp:
+          $ref: '#/components/schemas/Connection'
+        imap:
+          $ref: '#/components/schemas/Connection'
+      required:
+      - email
+      - imap
+      - name
+      - smtp
+    Connection:
+      type: object
+      properties:
+        host:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$
+        port:
+          type: integer
+          maximum: 65535
+          minimum: 1
+        tls:
+          $ref: '#/components/schemas/TlsEnum'
+        username:
+          type: string
+          maxLength: 320
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+      required:
+      - host
+      - password
+      - port
+      - tls
+      - username
+    ConnectionResult:
+      type: object
+      properties:
+        status:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - status
     Invitation:
       type: object
       properties:
@@ -635,6 +820,33 @@ components:
             type: string
       required:
       - recovery_codes
+    Mailbox:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        active:
+          type: boolean
+        configuration_version:
+          type: integer
+        tests:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - active
+      - configuration_version
+      - email
+      - id
+      - name
+      - tests
     Member:
       type: object
       properties:
@@ -731,6 +943,14 @@ components:
       oneOf:
       - $ref: '#/components/schemas/Session'
       - $ref: '#/components/schemas/PendingSession'
+    TlsEnum:
+      enum:
+      - implicit
+      - starttls
+      type: string
+      description: |-
+        * `implicit` - implicit
+        * `starttls` - starttls
     Token:
       type: object
       properties:

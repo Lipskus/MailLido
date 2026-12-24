@@ -1,0 +1,120 @@
+"""SMTP/IMAP interoperability with verified TLS and resolved-address pinning."""
+
+import imaplib
+import ipaddress
+import smtplib
+import socket
+import ssl
+import time
+
+from django.conf import settings
+
+
+class TransportFailure(Exception):
+    def __init__(self, code):
+        self.code = code
+        super().__init__(code)
+
+
+def connection(host, port, timeout=5):
+    permitted = host in getattr(settings, "MAILBOX_PRIVATE_HOST_ALLOWLIST", [])
+    addresses = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    if not addresses or (
+        not permitted and any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses)
+    ):
+        raise TransportFailure("host_not_allowed")
+    deadline = time.monotonic() + timeout
+    last_error = None
+    for family, kind, proto, _, address in addresses:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError
+        sock = socket.socket(family, kind, proto)
+        sock.settimeout(remaining)
+        try:
+            sock.connect(address)
+            return sock
+        except OSError as exc:
+            last_error = exc
+            sock.close()
+    raise last_error or OSError("No reachable address")
+
+
+class SMTP(smtplib.SMTP):
+    def _get_socket(self, host, port, timeout):
+        return connection(host, port, timeout)
+
+
+class SMTPSSL(smtplib.SMTP_SSL):
+    def _get_socket(self, host, port, timeout):
+        sock = connection(host, port, timeout)
+        try:
+            return self.context.wrap_socket(sock, server_hostname=host)
+        except Exception:
+            sock.close()
+            raise
+
+
+class IMAP(imaplib.IMAP4):
+    def _create_socket(self, timeout):
+        return connection(self.host, self.port, timeout)
+
+
+class IMAPSSL(imaplib.IMAP4_SSL):
+    def _create_socket(self, timeout):
+        sock = connection(self.host, self.port, timeout)
+        try:
+            return self.ssl_context.wrap_socket(sock, server_hostname=self.host)
+        except Exception:
+            sock.close()
+            raise
+
+
+def check(protocol, config):
+    context = ssl.create_default_context()
+    try:
+        if protocol == "smtp":
+            cls = SMTPSSL if config["tls"] == "implicit" else SMTP
+            kwargs = {"context": context} if config["tls"] == "implicit" else {}
+            with cls(config["host"], config["port"], timeout=5, **kwargs) as client:
+                client.ehlo()
+                if config["tls"] == "starttls":
+                    client.starttls(context=context)
+                    client.ehlo()
+                client.login(config["username"], config["password"])
+                code, _ = client.noop()
+                if code != 250:
+                    raise TransportFailure("protocol_error")
+        elif protocol == "imap":
+            cls = IMAPSSL if config["tls"] == "implicit" else IMAP
+            kwargs = {"ssl_context": context} if config["tls"] == "implicit" else {}
+            client = cls(config["host"], config["port"], timeout=5, **kwargs)
+            try:
+                if config["tls"] == "starttls":
+                    client.starttls(ssl_context=context)
+                status, _ = client.login(config["username"], config["password"])
+                if status != "OK":
+                    raise TransportFailure("authentication_failed")
+            finally:
+                try:
+                    client.logout()
+                except (OSError, imaplib.IMAP4.error):
+                    try:
+                        client.shutdown()
+                    except OSError:
+                        pass
+        else:
+            raise ValueError("Unsupported protocol")
+    except TransportFailure:
+        raise
+    except ssl.SSLError:
+        raise TransportFailure("certificate_or_tls_failed") from None
+    except (TimeoutError, socket.timeout):
+        raise TransportFailure("timeout") from None
+    except smtplib.SMTPAuthenticationError:
+        raise TransportFailure("authentication_failed") from None
+    except imaplib.IMAP4.error:
+        raise TransportFailure("imap_authentication_or_protocol_failed") from None
+    except (smtplib.SMTPException, OSError):
+        raise TransportFailure("connection_or_protocol_failed") from None
+    return {"status": "passed", "code": "authenticated"}

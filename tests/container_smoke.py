@@ -40,6 +40,7 @@ try:
     compose("core", "up", "-d", "--build")
     compose("public", "up", "-d", "--build")
     compose("core", "exec", "-T", "api", "python", "manage.py", "migrate", "--noinput")
+    compose("public", "exec", "-T", "api", "python", "manage.py", "migrate", "--noinput")
     ready(8000)
     ready(8001)
     inside("core", """

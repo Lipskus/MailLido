@@ -1,3 +1,4 @@
+import { Mailboxes } from "./mailboxes";
 import i18n, { t } from "./i18n";
 import { useTranslation } from "react-i18next";
 import { StrictMode, useEffect, useState, type FormEvent } from "react";
@@ -78,6 +79,12 @@ const modules = [
     name: "Raporty",
     icon: ChartNoAxesCombined,
     description: "Wyniki komunikacji i sprzedaży oparte na zdarzeniach.",
+  },
+  {
+    id: "mailboxes",
+    name: "Skrzynki",
+    icon: Send,
+    description: "Połączenia SMTP i IMAP oraz dostęp zespołu.",
   },
   {
     id: "settings",
@@ -353,7 +360,9 @@ function Shell({
               {error}
             </p>
           )}
-          {current.id === "settings" ? (
+          {current.id === "mailboxes" ? (
+            <Mailboxes role={session.role} />
+          ) : current.id === "settings" ? (
             <>
               <Workspace session={session} />
               <SecuritySettings enrolled={session.mfa_enrolled} />

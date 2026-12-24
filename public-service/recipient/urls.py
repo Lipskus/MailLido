@@ -3,6 +3,8 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.http import require_GET
 
+from preferences.views import unsubscribe
+
 
 @require_GET
 def live(request):
@@ -19,5 +21,8 @@ def ready(request):
     return JsonResponse({"status": "ok"})
 
 
-# No placeholder opt-out success: recipient protocol is implemented in P2.
-urlpatterns = [path("health/live/", live), path("health/ready/", ready)]
+urlpatterns = [
+    path("u/<uuid:handle>/<str:token>/", unsubscribe),
+    path("health/live/", live),
+    path("health/ready/", ready),
+]
