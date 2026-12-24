@@ -74,6 +74,9 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - run: uv run --directory backend manage.py spectacular --settings=config.test_settings --validate --fail-on-warn --file ../docs/api/openapi.yaml
+      - run: uv run --directory backend manage.py spectacular --settings=directory.settings --validate --fail-on-warn --file ../docs/api/directory.yaml
+      - run: frontend/node_modules/.bin/openapi-typescript docs/api/directory.yaml -o next/web/src/generated/directory.ts
+      - run: git diff --exit-code -- docs/api/directory.yaml next/web/src/generated/directory.ts
       - run: npm run api:types
         working-directory: frontend
       - run: git diff --exit-code -- docs/api/openapi.yaml frontend/src/generated/api.ts

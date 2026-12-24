@@ -1075,3 +1075,43 @@ def test_next_slot_accounts_for_shared_quota_delay_pause_and_revocation(campaign
     DeliveryControl.objects.update(paused=False)
     Membership.objects.filter(user=owner).update(active=False)
     assert earliest_slot(campaign, now) is None
+
+
+def test_dispatch_skips_large_deferred_prefix_and_recovers_broker_loss(
+    campaign_fixture, monkeypatch
+):
+    from campaigns.tasks import dispatch, submit_intent
+
+    campaign, owner, contact = campaign_fixture
+    first = start(campaign, owner)
+    first.state = "accepted"
+    first.save()
+    attempt = SendAttempt.objects.create(intent=first, state="accepted", finished_at=timezone.now())
+    SendIntent.objects.bulk_create(
+        [
+            SendIntent(
+                campaign=campaign,
+                contact=contact,
+                step=i,
+                predecessor=first,
+                delay_days=2,
+                recipient=first.recipient,
+                message_id=str(i),
+            )
+            for i in range(1, 111)
+        ]
+    )
+    ready = SendIntent.objects.create(
+        campaign=campaign, contact=contact, step=111, recipient=first.recipient, message_id="now"
+    )
+    submit = Mock(side_effect=ConnectionError)
+    monkeypatch.setattr(submit_intent, "delay", submit)
+    with pytest.raises(ConnectionError):
+        dispatch()
+    submit.assert_called_once_with(str(ready.pk))
+    submit.side_effect = None
+    assert dispatch() == 1
+    assert submit.call_args.args == (str(ready.pk),)
+    attempt.finished_at = timezone.now() - timedelta(days=3)
+    attempt.save()
+    assert dispatch() == 100

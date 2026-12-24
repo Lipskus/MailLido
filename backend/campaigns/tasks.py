@@ -1,5 +1,11 @@
+from collections import defaultdict
+from datetime import timedelta
+from datetime import timezone as utc_zone
+from zoneinfo import ZoneInfo
+
 from celery import shared_task
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Sum
+from django.utils import timezone
 
 from .models import Campaign, SendIntent
 from .services import deliver
@@ -8,6 +14,78 @@ from .services import deliver
 @shared_task(ignore_result=True, soft_time_limit=90, time_limit=120)
 def submit_intent(intent_id):
     return deliver(intent_id)
+
+
+def ready_batch(limit=100):
+    """Select due work by mailbox; deliver() still rechecks all rules under lock."""
+    from .models import SendAttempt
+
+    now = timezone.now()
+    midnight = now.astimezone(utc_zone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    usage = dict(
+        SendAttempt.objects.filter(started_at__gte=midnight)
+        .values_list("intent__campaign__mailbox_id")
+        .annotate(total=Sum("intent__recipient_count"))
+    )
+    rows = (
+        SendIntent.objects.filter(
+            state="queued", campaign__state="running", campaign__mailbox__active=True
+        )
+        .order_by("created_at", "pk")
+        .values_list(
+            "pk",
+            "campaign__mailbox_id",
+            "campaign__timezone",
+            "campaign__window_start",
+            "campaign__window_end",
+            "campaign__daily_limit",
+            "campaign__mailbox__daily_limit",
+            "recipient_count",
+            "predecessor_id",
+            "predecessor__state",
+            "predecessor__sendattempt__finished_at",
+            "delay_days",
+            "mailbox_configuration_version",
+            "campaign__mailbox__configuration_version",
+        )
+    )
+    queues = defaultdict(list)
+    for (
+        pk,
+        box,
+        tz,
+        start,
+        end,
+        cap,
+        boxcap,
+        count,
+        previous,
+        state,
+        finished,
+        days,
+        revision,
+        current,
+    ) in rows.iterator(chunk_size=500):
+        if revision != current or usage.get(box, 0) + count > min(cap, boxcap):
+            continue
+        if previous and (
+            state != "accepted" or not finished or finished + timedelta(days=days) > now
+        ):
+            continue
+        if not start <= now.astimezone(ZoneInfo(tz)).hour < end:
+            continue
+        if len(queues[box]) < limit:
+            queues[box].append(pk)
+        if len(queues) >= limit:
+            break
+    result = []
+    for index in range(limit):
+        for queue in queues.values():
+            if index < len(queue):
+                result.append(queue[index])
+                if len(result) == limit:
+                    return result
+    return result
 
 
 @shared_task(ignore_result=True)
@@ -22,11 +100,7 @@ def dispatch():
             )
         )
     ).filter(pending=False).update(state="completed")
-    identifiers = list(
-        SendIntent.objects.filter(state="queued", campaign__state="running")
-        .order_by("created_at")
-        .values_list("pk", flat=True)[:100]
-    )
+    identifiers = ready_batch()
     for identifier in identifiers:
         submit_intent.delay(str(identifier))
     return len(identifiers)

@@ -1,0 +1,283 @@
+openapi: 3.0.3
+info:
+  title: MailLido private API
+  version: 2.0.0
+paths:
+  /api/v2/people/:
+    get:
+      operationId: root_retrieve
+      parameters:
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          default: 0
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 160
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+  /api/v2/people/{person_id}/merge/:
+    post:
+      operationId: merge_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - merge
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Merge'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+          description: ''
+  /api/v2/people/create/:
+    post:
+      operationId: create_create
+      tags:
+      - create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Create'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Create'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Create'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+          description: ''
+  /api/v2/people/export/:
+    get:
+      operationId: export_retrieve
+      parameters:
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          default: 0
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 160
+      tags:
+      - export
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+components:
+  schemas:
+    AddressOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        primary:
+          type: boolean
+        blocked:
+          type: boolean
+        opted_out:
+          type: boolean
+      required:
+      - blocked
+      - email
+      - id
+      - opted_out
+      - primary
+    Create:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 160
+        language:
+          enum:
+          - pl
+          - en
+          - de
+          - tr
+          - ru
+          - lt
+          - lv
+          - it
+          - fr
+          - es
+          - uk
+          - nl
+          - cs
+          - sk
+          - pt
+          - ''
+          type: string
+          description: |-
+            * `pl` - pl
+            * `en` - en
+            * `de` - de
+            * `tr` - tr
+            * `ru` - ru
+            * `lt` - lt
+            * `lv` - lv
+            * `it` - it
+            * `fr` - fr
+            * `es` - es
+            * `uk` - uk
+            * `nl` - nl
+            * `cs` - cs
+            * `sk` - sk
+            * `pt` - pt
+          x-spec-enum-id: e2cfaf636cea6b05
+          default: ''
+        addresses:
+          type: array
+          items:
+            type: string
+            format: email
+            maxLength: 254
+          maxItems: 20
+          minItems: 1
+      required:
+      - addresses
+      - key
+      - name
+    Merge:
+      type: object
+      properties:
+        source:
+          type: string
+          format: uuid
+        source_revision:
+          type: integer
+          minimum: 1
+        target_revision:
+          type: integer
+          minimum: 1
+        primary:
+          type: string
+          format: uuid
+        key:
+          type: string
+          format: uuid
+        preview:
+          type: boolean
+          default: true
+      required:
+      - key
+      - primary
+      - source
+      - source_revision
+      - target_revision
+    Page:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonOutput'
+        next_offset:
+          type: integer
+          nullable: true
+      required:
+      - items
+      - next_offset
+      - total
+    PersonOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        language:
+          type: string
+        revision:
+          type: integer
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddressOutput'
+      required:
+      - addresses
+      - id
+      - language
+      - name
+      - revision
+    Result:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+        address_count:
+          type: integer
+      required:
+      - address_count
+      - id
+      - revision
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: maillido_session

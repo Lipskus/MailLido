@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "mailboxes",
     "recipient_control",
     "contacts",
+    *(["directory"] if ENVIRONMENT == "test" else []),
     "campaigns",
     "conversations",
     "sales",

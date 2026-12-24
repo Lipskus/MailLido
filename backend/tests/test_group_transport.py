@@ -79,6 +79,7 @@ def test_group_envelope_preflight_and_bcc_secrecy(monkeypatch, outcome):
     else:
         mime = BytesParser(policy=policy.default).parsebytes(bodies[0])
         assert mime["To"] == "to@example.test" and mime["Cc"] == "cc@example.test"
+        assert mime["List-Unsubscribe"] is None and mime["List-Unsubscribe-Post"] is None
         assert mime["Bcc"] is None and b"hidden@example.test" not in bodies[0]
 
 

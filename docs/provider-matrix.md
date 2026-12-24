@@ -8,7 +8,8 @@ This matrix describes MailLido's implemented adapters, not a promise that a name
 | SMTP with STARTTLS | Yes; encryption required before login | Loopback upgrade and refusal scenarios | Designated account required |
 | IMAP with implicit TLS / STARTTLS | Yes; read-only incremental UID sync | Loopback login, MIME parsing, UIDVALIDITY/replay and failure tests | Designated account required |
 | OAuth/XOAUTH2, Microsoft Graph, Gmail API | No dedicated adapter/token lifecycle in this release scope | None; UI must not claim support | Post-release work |
-| POP and S/MIME | Not implemented in this initial release scope | None | Post-release work |
+| POP | Not implemented | None | Not qualified |
+| Outbound S/MIME signing | [Operator enrollment](mail-signing.md), SMTP only | backend/tests/test_signing.py: OpenSSL verification and invalid-key refusal | Live client verification pending; no encryption or inbound verification |
 
 Multiple independent mailboxes of the supported SMTP/IMAP type are supported. Password storage is encrypted in the private zone. Host policy must explicitly allow private mail servers; TLS verification cannot be disabled. Saving does not establish readiness: both checks for the current configuration must pass within 24 hours before preparation.
 
