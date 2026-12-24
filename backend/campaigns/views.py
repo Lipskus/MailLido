@@ -44,6 +44,8 @@ def collection(request):
                 raise ValueError
         except ValueError:
             raise ValidationError("Invalid page offset") from None
+        if state := request.query_params.get("state", "").strip():
+            query = query.filter(state=state)
         if search := request.query_params.get("q", "").strip():
             query = query.filter(name__icontains=search[:160])
         return Response(

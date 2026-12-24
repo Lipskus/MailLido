@@ -415,7 +415,9 @@ test("login, settings, theme and logout against the private API", async ({
     .getByRole("button", { name: "Nowa kampania", exact: true })
     .click();
   await page.getByLabel("Cel wiadomości").selectOption("marketing");
-  await page.getByRole("button", { name: "2 Treść wiadomości", exact: true }).click();
+  await page
+    .getByRole("button", { name: "2 Treść wiadomości", exact: true })
+    .click();
   await expect(
     page.getByRole("toolbar", { name: "Formatowanie wiadomości" }),
   ).toBeVisible();

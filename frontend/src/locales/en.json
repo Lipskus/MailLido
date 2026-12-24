@@ -799,5 +799,10 @@
   "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.": "Defaults apply to new drafts and opportunities. Existing records keep their settings.",
   "Ostatnie kampanie": "Recent campaigns",
   "Wszystkie kampanie": "All campaigns",
-  "Zacznij od szkicu kampanii. Wysyłka wymaga osobnego zatwierdzenia.": "Start with a campaign draft. Sending requires separate confirmation."
+  "Zacznij od szkicu kampanii. Wysyłka wymaga osobnego zatwierdzenia.": "Start with a campaign draft. Sending requires separate confirmation.",
+  "Stan kampanii": "Campaign status",
+  "Szkice": "Drafts",
+  "Przygotowane": "Prepared",
+  "Wstrzymane": "Paused",
+  "Anulowane": "Cancelled"
 }

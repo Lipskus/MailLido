@@ -75,3 +75,20 @@ def test_demo_api_requires_confirmation_and_recent_auth(owner):
         == 403
     )
     assert not DemoDataset.objects.exists()
+
+
+def test_campaign_status_and_contact_exclusions_use_server_filtering(owner, client):
+    seed(owner)
+    client.force_login(owner)
+    campaign = Campaign.objects.first()
+    campaign.state = "paused"
+    campaign.save(update_fields=["state"])
+    paused = client.get("/api/v1/campaigns/?state=paused").json()
+    assert paused["count"] == 1
+    assert paused["results"][0]["id"] == str(campaign.id)
+    assert client.get("/api/v1/campaigns/?state=draft").json()["count"] == 2
+    identity = RecipientIdentity.objects.create(email="not-blocked@example.test")
+    Contact.objects.create(identity=identity, name="Visible only in all contacts")
+    excluded = client.get("/api/v1/contacts/?excluded=1").json()
+    assert excluded["count"] == 12
+    assert all(c["outbound_blocked"] for c in excluded["results"])

@@ -1,4 +1,4 @@
-import { EmptyState } from "./interface";
+import { EmptyState, Sections } from "./interface";
 import { CampaignTest } from "./campaign-test";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -53,6 +53,7 @@ export default function Campaigns({ role }: { role: string }) {
   const [open, setOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);
   const [campaignOffset, setCampaignOffset] = useState(0);
+  const [stateFilter, setStateFilter] = useState("");
   const [campaignSearch, setCampaignSearch] = useState(
     new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "",
   );
@@ -86,10 +87,10 @@ export default function Campaigns({ role }: { role: string }) {
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<Preview[]>([]);
   const campaigns = useQuery({
-    queryKey: ["campaigns", campaignOffset, campaignSearch],
+    queryKey: ["campaigns", campaignOffset, campaignSearch, stateFilter],
     queryFn: () =>
       api<{ count: number; results: Campaign[] }>(
-        `/campaigns/?offset=${campaignOffset}&q=${encodeURIComponent(campaignSearch)}`,
+        `/campaigns/?offset=${campaignOffset}&state=${stateFilter}&q=${encodeURIComponent(campaignSearch)}`,
       ),
   });
   const mailboxes = useQuery({
@@ -265,6 +266,23 @@ export default function Campaigns({ role }: { role: string }) {
   };
   return (
     <section className="campaign-page">
+      <Sections
+        label="Stan kampanii"
+        value={stateFilter}
+        onChange={(value) => {
+          setStateFilter(value);
+          setCampaignOffset(0);
+        }}
+        items={[
+          { id: "", label: "Wszystkie" },
+          { id: "draft", label: "Szkice" },
+          { id: "prepared", label: "Przygotowane" },
+          { id: "running", label: "Wysyłanie" },
+          { id: "paused", label: "Wstrzymane" },
+          { id: "completed", label: "Zakończone" },
+          { id: "cancelled", label: "Anulowane" },
+        ]}
+      />
       {message && <p role="status">{message}</p>}
       {role !== "viewer" && (
         <button
@@ -787,7 +805,7 @@ export default function Campaigns({ role }: { role: string }) {
             {t(stateNames[campaign.state] || campaign.state)} · {t("Odbiorcy")}:{" "}
             {campaign.audience_count}
           </p>
-          <div className="member-actions">
+          <div className="member-actions campaign-statuses">
             {Object.entries(campaign.statuses).map(([state, count]) => (
               <span className="stage" key={state}>
                 {t(stateNames[state] || state)}: {count}
