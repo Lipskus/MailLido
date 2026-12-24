@@ -219,3 +219,10 @@ Implementation checklist marks above refer to code and fixture verification, not
 ### Recipient-group continuation
 
 Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only forwarding are implemented with immutable envelope snapshots, per-recipient restrictions and weighted mailbox limits. [Behavior and verification](verification/p5-recipient-groups.md). Full outbound attachments and remaining release acceptance are still open; this does not close P5/P8 production gates.
+
+### Linked task creation continuation
+
+- Conversation and sales details open a source-aware task form. Explicit detachment and a source loading/error gate prevent accidental silent changes to the task link.
+- Conversation assignment uses mailbox-eligible members; server-side mailbox/send permission checks remain authoritative.
+- GitHub browser coverage verifies persisted conversation/contact/opportunity links, editing and completion. Existing backend tests exercise access denial and idempotent creation.
+- Recipient groups checkpoint `0d8334d` passed all seven jobs in [CI 51545450377](https://github.com/Lipskus/MailLido/actions/runs/51545450377), including real Chromium, PostgreSQL, recipient isolation and production packaging.

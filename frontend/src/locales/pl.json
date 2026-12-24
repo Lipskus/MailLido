@@ -649,5 +649,10 @@
   "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.": "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
   "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.": "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.",
   "Odpowiedz wszystkim": "Odpowiedz wszystkim",
-  "Przekaż tekst": "Przekaż tekst"
+  "Przekaż tekst": "Przekaż tekst",
+  "Utwórz zadanie z rozmowy": "Utwórz zadanie z rozmowy",
+  "Utwórz zadanie dla szansy": "Utwórz zadanie dla szansy",
+  "Zadanie powiązane z": "Zadanie powiązane z",
+  "Nie można otworzyć źródła zadania. Sprawdź dostęp.": "Nie można otworzyć źródła zadania. Sprawdź dostęp.",
+  "Usuń powiązanie przed utworzeniem": "Usuń powiązanie przed utworzeniem"
 }

@@ -306,6 +306,14 @@ export default function Sales({ role }: { role: string }) {
         <section className="panel security-panel">
           <h2>{selected.title}</h2>
           {role !== "viewer" && (
+            <a
+              className="text-button"
+              href={`#today?opportunity=${selected.id}`}
+            >
+              {t("Utwórz zadanie dla szansy")}
+            </a>
+          )}
+          {role !== "viewer" && (
             <form key={`${selected.id}-${selected.revision}`} onSubmit={save}>
               <label>
                 {t("Nazwa szansy")}
@@ -409,6 +417,37 @@ type Overview = {
 };
 export function Today({ role }: { role: string }) {
   const { t } = useTranslation();
+  const [linked, setLinked] = useState(() => {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    return params.get("thread")
+      ? { kind: "thread", id: params.get("thread")! }
+      : params.get("opportunity")
+        ? { kind: "opportunity", id: params.get("opportunity")! }
+        : null;
+  });
+  const source = useQuery({
+    queryKey: ["task-source", linked?.kind, linked?.id],
+    enabled: !!linked,
+    queryFn: async () => {
+      if (linked!.kind === "thread") {
+        const detail = await api<{
+          thread: { subject: string; mailbox_id: string };
+        }>(`/conversations/${linked!.id}/`);
+        const members = await api<{ id: number; username: string }[]>(
+          `/mailboxes/${detail.thread.mailbox_id}/assignees/`,
+        );
+        return {
+          title: detail.thread.subject,
+          members: members.map((m) => ({
+            user_id: m.id,
+            user__username: m.username,
+          })),
+        };
+      }
+      const deal = await api<Deal>(`/sales/opportunities/${linked!.id}/`);
+      return { title: deal.title, members: null };
+    },
+  });
   const [taskOffset, setTaskOffset] = useState(0);
   const [includeCompleted, setIncludeCompleted] = useState(false);
   const [editing, setEditing] = useState<Task>();
@@ -468,11 +507,19 @@ export function Today({ role }: { role: string }) {
     await run(async () => {
       await api("/tasks/", "POST", {
         request_key: key,
+        ...(linked
+          ? {
+              [linked.kind === "thread" ? "thread_id" : "opportunity_id"]:
+                linked.id,
+            }
+          : {}),
         title: f.get("title"),
         ...(f.get("owner") ? { owner_id: Number(f.get("owner")) } : {}),
         due_at: new Date(String(f.get("due"))).toISOString(),
       });
       form.reset();
+      setLinked(null);
+      history.replaceState(null, "", "#today");
       setKey(crypto.randomUUID());
     });
   }
@@ -678,6 +725,30 @@ export function Today({ role }: { role: string }) {
             onSubmit={create}
             onChange={() => setKey(crypto.randomUUID())}
           >
+            {linked && (
+              <section>
+                <p>
+                  {t("Zadanie powiązane z")}:{" "}
+                  {source.data?.title || t("Ładowanie…")}
+                </p>
+                {source.isError && (
+                  <p role="alert">
+                    {t("Nie można otworzyć źródła zadania. Sprawdź dostęp.")}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setLinked(null);
+                    setKey(crypto.randomUUID());
+                    history.replaceState(null, "", "#today");
+                  }}
+                >
+                  {t("Usuń powiązanie przed utworzeniem")}
+                </button>
+              </section>
+            )}
             <label>
               {t("Nazwa zadania")}
               <input name="title" maxLength={200} required />
@@ -688,16 +759,26 @@ export function Today({ role }: { role: string }) {
             </label>
             <label>
               {t("Opiekun nowego zadania")}
-              <select name="owner">
+              <select
+                name="owner"
+                key={`${linked?.kind}-${linked?.id}-${source.data?.members?.length}`}
+                disabled={!!linked && !source.data}
+              >
                 <option value="">{t("Przypisz do mnie")}</option>
-                {assignees.data?.results.map((m) => (
+                {(linked?.kind === "thread"
+                  ? source.data?.members
+                  : assignees.data?.results
+                )?.map((m) => (
                   <option key={m.user_id} value={m.user_id}>
                     {m.user__username}
                   </option>
                 ))}
               </select>
             </label>
-            <button className="primary inline" disabled={busy}>
+            <button
+              className="primary inline"
+              disabled={busy || (!!linked && !source.data)}
+            >
               {t("Dodaj zadanie")}
             </button>
           </form>

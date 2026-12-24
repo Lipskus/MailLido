@@ -17,3 +17,9 @@ Unsubscribe count is the current public-opt-out state of distinct contacts in th
 Local tests cover idempotent creation/rules, revision conflicts, won/lost validation, assignment, Viewer denial, hidden source conversations/tasks, report scope, duplicate reply events, dates and unavailable delivery/tracking. Browser tests cover creation, won outcome, task completion and report labels. This slice does not close all P6/P7 acceptance gates.
 
 The checkpoint passed all six jobs in [GitHub CI 51488901510](https://github.com/Lipskus/MailLido/actions/runs/51488901510), including the expanded browser workflow and PostgreSQL permission/event tests.
+
+## Linked task creation continuation
+
+Conversation and opportunity details now open the Today task form with an explicit source label. The source must load successfully before submission; unavailable sources display an error and can be explicitly detached. Conversation task owner choices come from that mailbox's eligible assignees. The server independently checks source access and the owner's send grant, infers the linked contact, and retains idempotent creation and revision checks. Successful creation clears the source URL so a later standalone task cannot inherit it accidentally.
+
+The GitHub browser workflow creates a conversation-linked task, checks its persisted conversation/contact IDs, edits its mailbox-eligible owner and completes it. It also creates an opportunity-linked task and checks the persisted opportunity ID before editing/completion/reopening. Existing backend tests cover hidden conversation tasks and assignment without send access. No automatic reminders or delivery are introduced.

@@ -30,6 +30,7 @@ class Command(BaseCommand):
         from conversations.services import ingest
         from mailboxes.access import grant_access
         from mailboxes.models import Mailbox
+        from sales.models import Activity, Task
 
         mailbox, _ = Mailbox.objects.update_or_create(
             pk="00000000-0000-4000-8000-000000000001",
@@ -43,6 +44,8 @@ class Command(BaseCommand):
         )
         grant_access(user, mailbox, user, can_send=True)
         ComposerDraft.objects.filter(author=user, mailbox=mailbox).delete()
+        Activity.objects.filter(task__thread__mailbox=mailbox).delete()
+        Task.objects.filter(thread__mailbox=mailbox).delete()
         Thread.objects.filter(mailbox=mailbox).delete()
         RemoteMessage.objects.filter(mailbox=mailbox).delete()
         Tombstone.objects.filter(mailbox=mailbox).delete()

@@ -649,5 +649,10 @@
   "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.": "Separate addresses with commas. Maximum 20 unique recipients. Mailbox limits count each address, including Bcc.",
   "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.": "Send multi-recipient marketing as a campaign with individual preferences.",
   "Odpowiedz wszystkim": "Reply all",
-  "Przekaż tekst": "Forward text"
+  "Przekaż tekst": "Forward text",
+  "Utwórz zadanie z rozmowy": "Create task from conversation",
+  "Utwórz zadanie dla szansy": "Create task for opportunity",
+  "Zadanie powiązane z": "Task linked to",
+  "Nie można otworzyć źródła zadania. Sprawdź dostęp.": "Cannot open the task source. Check your access.",
+  "Usuń powiązanie przed utworzeniem": "Remove link before creating"
 }

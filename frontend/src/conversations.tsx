@@ -743,6 +743,9 @@ ${forwarded.text}`
                   <a className="text-button" href={`#sales?thread=${selected}`}>
                     {t("Utwórz szansę sprzedaży")}
                   </a>
+                  <a className="text-button" href={`#today?thread=${selected}`}>
+                    {t("Utwórz zadanie z rozmowy")}
+                  </a>
                   <button
                     className="text-button"
                     disabled={busy || detail.isFetching || state !== "active"}

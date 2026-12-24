@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 test("login, settings, theme and logout against the private API", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.goto("/");
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
@@ -398,6 +399,54 @@ test("login, settings, theme and logout against the private API", async ({
   await page
     .getByRole("button", { name: "Zamknij formularz", exact: true })
     .click();
+  await page
+    .getByRole("link", { name: "Utwórz zadanie z rozmowy", exact: true })
+    .click();
+  await expect(
+    page.getByText("Zadanie powiązane z: Browser inbox fixture message", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const conversationTask = `Conversation task ${Date.now()}`;
+  await page
+    .getByLabel("Nazwa zadania", { exact: true })
+    .fill(conversationTask);
+  await page
+    .getByLabel("Termin zadania", { exact: true })
+    .fill("2026-12-24T11:00");
+  await page
+    .getByLabel("Opiekun nowego zadania")
+    .selectOption({ label: "browser-owner" });
+  const linkedResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/tasks/") &&
+      response.request().method() === "POST",
+  );
+  await page
+    .getByRole("button", { name: "Dodaj zadanie", exact: true })
+    .click();
+  const linkedTask = await (await linkedResponse).json();
+  expect(linkedTask.thread_id).toBeTruthy();
+  expect(linkedTask.contact_id).toBeTruthy();
+  const conversationTaskRow = page
+    .getByRole("listitem")
+    .filter({ hasText: conversationTask });
+  await conversationTaskRow
+    .getByRole("button", { name: "Edytuj zadanie", exact: true })
+    .click();
+  await page
+    .getByLabel("Opiekun zadania", { exact: true })
+    .selectOption({ label: "browser-owner" });
+  await page
+    .getByRole("button", { name: "Zapisz zadanie", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Zapisz zadanie", exact: true }),
+  ).toHaveCount(0);
+  await conversationTaskRow
+    .getByRole("button", { name: "Zakończ zadanie", exact: true })
+    .click();
+  await expect(conversationTaskRow).toHaveCount(0);
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByRole("link", { name: "Sprzedaż", exact: true }).click();
   await page.getByRole("button", { name: "Dodaj szansę", exact: true }).click();
@@ -420,15 +469,25 @@ test("login, settings, theme and logout against the private API", async ({
     page.getByRole("row").filter({ hasText: dealName }),
   ).toContainText("Wygrana");
   await page
-    .getByRole("link", { name: "Dzisiaj", exact: true })
-    .first()
+    .getByRole("link", { name: "Utwórz zadanie dla szansy", exact: true })
     .click();
+  await expect(
+    page.getByText(`Zadanie powiązane z: ${dealName}`, { exact: true }),
+  ).toBeVisible();
   const taskName = `Browser task ${Date.now()}`;
   await page.getByLabel("Nazwa zadania").fill(taskName);
   await page.getByLabel("Termin zadania").fill("2026-12-24T12:00");
   await page
     .getByRole("button", { name: "Dodaj zadanie", exact: true })
     .click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: taskName }),
+  ).toBeVisible();
+  const createdTasks = await page.request.get("/api/v1/tasks/");
+  const linkedDealTask = (await createdTasks.json()).results.find(
+    (task: { title: string }) => task.title === taskName,
+  );
+  expect(linkedDealTask.opportunity_id).toBeTruthy();
   const taskRow = page.getByRole("listitem").filter({ hasText: taskName });
   await taskRow
     .getByRole("button", { name: "Edytuj zadanie", exact: true })
