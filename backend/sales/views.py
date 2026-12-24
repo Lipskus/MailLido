@@ -515,11 +515,18 @@ def today(request):
             "timezone",
         )[:4]
     )
-    from campaigns.review import windows
+    from campaigns.review import earliest_slot, windows
     from mailboxes.models import ConnectionTest
 
     now = timezone.now()
+    active_rows = (
+        running.select_related("mailbox", "created_by").in_bulk([r["id"] for r in rows])
+        if active
+        else {}
+    )
     for row in rows:
+        source = active_rows.get(row["id"])
+        row["earliest_slot"] = earliest_slot(source, now) if source else None
         slots = windows(row["timezone"], row["window_start"], row["window_end"], now)
         row["next_window"] = slots[0] if slots and row["state"] == "running" else None
     checks = ConnectionTest.objects.filter(

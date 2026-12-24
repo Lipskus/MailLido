@@ -1036,3 +1036,42 @@ def test_nonexistent_spring_window_and_repeated_fall_hour():
         windows("Europe/Warsaw", 2, 3, datetime.fromisoformat("2026-10-24T23:00:00+00:00"))[0]
         == "2026-10-25T02:00:00+02:00"
     )
+
+
+def test_next_slot_accounts_for_shared_quota_delay_pause_and_revocation(campaign_fixture):
+    from datetime import timezone as utc
+    from zoneinfo import ZoneInfo
+
+    from campaigns.models import DeliveryControl
+    from campaigns.review import earliest_slot
+
+    campaign, owner, contact = campaign_fixture
+    intent = start(campaign, owner)
+    now = timezone.now()
+    assert earliest_slot(campaign, now) == now.astimezone(ZoneInfo(campaign.timezone)).isoformat()
+    assert not SendAttempt.objects.exists()
+    intent.state = "accepted"
+    intent.save()
+    SendAttempt.objects.create(intent=intent, state="accepted", finished_at=now)
+    follow = SendIntent.objects.create(
+        campaign=campaign,
+        contact=contact,
+        sender=intent.sender,
+        predecessor=intent,
+        step=1,
+        delay_days=2,
+    )
+    campaign.timezone = "UTC"
+    campaign.daily_limit = 1
+    assert earliest_slot(campaign, now) == (now + timedelta(days=2)).isoformat()
+    follow.delay_days = 0
+    follow.save()
+    reset = now.astimezone(utc.utc).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
+        days=1
+    )
+    assert earliest_slot(campaign, now) == reset.isoformat()
+    DeliveryControl.objects.update_or_create(pk=1, defaults={"paused": True})
+    assert earliest_slot(campaign, now) is None
+    DeliveryControl.objects.update(paused=False)
+    Membership.objects.filter(user=owner).update(active=False)
+    assert earliest_slot(campaign, now) is None

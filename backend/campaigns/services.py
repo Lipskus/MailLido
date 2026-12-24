@@ -26,6 +26,16 @@ from .html import clean
 from .models import Campaign, SendAttempt, SenderSignature, SendIntent
 
 
+def mailbox_usage(mailbox, now):
+    start = now.astimezone(datetime_timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    return (
+        SendAttempt.objects.filter(
+            intent__campaign__mailbox=mailbox, started_at__gte=start
+        ).aggregate(total=Sum("intent__recipient_count"))["total"]
+        or 0
+    )
+
+
 def public_client():
     return PublicClient(
         settings.PUBLIC_CONTROL_ORIGIN,
@@ -261,17 +271,7 @@ def deliver(intent_id, edge=None, transport=submit):
         if not campaign.window_start <= local_now.hour < campaign.window_end:
             return "outside_window"
         # Shared mailbox lock serializes daily claims across campaigns.
-        start = (
-            timezone.now()
-            .astimezone(datetime_timezone.utc)
-            .replace(hour=0, minute=0, second=0, microsecond=0)
-        )
-        used = (
-            SendAttempt.objects.filter(
-                intent__campaign__mailbox=mailbox, started_at__gte=start
-            ).aggregate(total=Sum("intent__recipient_count"))["total"]
-            or 0
-        )
+        used = mailbox_usage(mailbox, timezone.now())
         if used + intent.recipient_count > min(campaign.daily_limit, mailbox.daily_limit):
             return "daily_limit"
         if campaign.purpose == "marketing":

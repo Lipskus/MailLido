@@ -165,6 +165,8 @@ def seed(user):
                 opportunity=deal,
                 title=f"Demo · {['Przygotuj ofertę', 'Zaplanuj spotkanie', 'Uzupełnij kontakt'][i % 3]} — {name}",
                 due_at=now + timedelta(hours=i * 3 - 3),
+                duration_minutes=30 if i == 1 else 0,
+                location="Demo, sala A; Szczecin" if i == 1 else "",
             )
     for i, name in enumerate(["Partnerzy DACH", "Nowe kontakty PL", "Spotkania EN"]):
         campaign = Campaign.objects.create(

@@ -150,6 +150,22 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.locator(".planner input[type=date]")).toBeVisible();
   await expect(page.locator(".days button").first()).toBeVisible();
   await capture("32-agenda");
+  const filePromise = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Pobierz .ics", exact: true })
+    .first()
+    .click();
+  const calendarFile = await filePromise;
+  const text = (await import("node:fs")).readFileSync(
+    await calendarFile.path(),
+    "utf8",
+  );
+  expect(text).toContain("LOCATION:Demo\\, sala A\\; Szczecin");
+  expect(text).toMatch(/DTSTART:\d{8}T\d{6}Z\r\nDTEND:\d{8}T\d{6}Z/);
+  expect(text).not.toContain("ATTENDEE:");
+  expect(
+    text.split("\r\n").every((line) => Buffer.byteLength(line) <= 75),
+  ).toBe(true);
   await page.locator(".days button").first().click();
   await expect(page.locator(".planner input[type=date]")).toHaveValue(/-01$/);
   await page.locator(".days button").first().click();

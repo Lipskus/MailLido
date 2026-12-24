@@ -1508,10 +1508,9 @@
   }
   .workspace main .campaign-head,
   .workspace main .campaign-directory .campaign-row {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(
-        0,
-        0.6fr
-      ) minmax(0, 1fr) minmax(0, 0.8fr) 76px;
+    grid-template-columns:
+      minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.6fr)
+      minmax(0, 1fr) minmax(0, 0.8fr) 76px;
     gap: 8px;
     overflow-wrap: anywhere;
   }
@@ -1543,4 +1542,12 @@
   .campaign-head b:nth-child(n + 3) {
     display: none;
   }
+}
+
+.workspace .desk-campaign b:has(progress),
+.workspace .desk-campaign small:has(progress),
+.workspace .planner .plan-row strong small:has(button) {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
 }

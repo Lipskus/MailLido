@@ -138,3 +138,68 @@ def review(request):
             "windows": windows(draft.timezone, draft.window_start, draft.window_end, now),
         }
     )
+
+
+def earliest_slot(campaign, now):
+    """Read-only lower bound. Network gates and competing claims are checked at submission."""
+    from django.db.models import Exists, OuterRef
+    from rest_framework.exceptions import PermissionDenied
+
+    from .services import mailbox_usage
+
+    if (
+        not settings.CORE_SENDING_ENABLED
+        or campaign.state != "running"
+        or not campaign.mailbox.active
+        or DeliveryControl.objects.filter(pk=1, paused=True).exists()
+    ):
+        return None
+    try:
+        require_mailbox(campaign.created_by, campaign.mailbox_id, write=True)
+    except PermissionDenied:
+        return None
+    cap = min(campaign.daily_limit, campaign.mailbox.daily_limit)
+    used = mailbox_usage(campaign.mailbox, now)
+    candidates = (
+        campaign.sendintent_set.filter(
+            state="queued",
+            contact__state="active",
+            recipient_count__lte=cap,
+            mailbox_configuration_version=campaign.mailbox.configuration_version,
+        )
+        .exclude(sender="")
+        .filter(
+            ~Exists(OutboundBlock.objects.filter(identity_id=OuterRef("contact_id"), active=True))
+        )
+    )
+    if campaign.purpose == "marketing":
+        candidates = candidates.filter(recipient_link__isnull=False).filter(
+            ~Exists(Suppression.objects.filter(recipient_key=OuterRef("contact_id")))
+        )
+    earliest = None
+    reset = now.astimezone(utc.utc).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
+        days=1
+    )
+    for count, previous, state, finished, delay in candidates.values_list(
+        "recipient_count",
+        "predecessor_id",
+        "predecessor__state",
+        "predecessor__sendattempt__finished_at",
+        "delay_days",
+    ).iterator():
+        due = now if used + count <= cap else reset
+        if previous:
+            if state != "accepted" or not finished:
+                continue
+            due = max(due, finished + timedelta(days=delay))
+        if earliest is None or due < earliest:
+            earliest = due
+        if earliest == now:
+            break
+    if earliest is None:
+        return None
+    local = earliest.astimezone(ZoneInfo(campaign.timezone))
+    if campaign.window_start <= local.hour < campaign.window_end:
+        return local.isoformat()
+    slots = windows(campaign.timezone, campaign.window_start, campaign.window_end, earliest)
+    return slots[0] if slots else None

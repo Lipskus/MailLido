@@ -52,6 +52,7 @@ export type Overview = {
     accepted_count: number;
     intent_count: number;
     next_window: string | null;
+    earliest_slot: string | null;
     window_start: number;
     window_end: number;
     timezone: string;
@@ -172,6 +173,13 @@ export function Priorities({ data }: { data: Overview }) {
                       c.next_window.slice(0, 16).replace("T", " ")
                     : c.window_start + ":00"}
                   –{c.window_end}:00 · {c.timezone}
+                  {c.earliest_slot && (
+                    <span>
+                      {" "}
+                      · {t("Najwcześniej")}:{" "}
+                      {c.earliest_slot.slice(0, 16).replace("T", " ")}
+                    </span>
+                  )}
                   <progress
                     aria-label={t("Przyjęte przez SMTP")}
                     max={Math.max(1, c.intent_count)}

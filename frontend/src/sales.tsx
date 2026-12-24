@@ -55,6 +55,60 @@ type Task = {
   completed_at: string | null;
   revision: number;
 };
+function exportMeeting(task: Task) {
+  const utc = (time: number) =>
+    new Date(time)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
+  const escape = (value: string) =>
+    value
+      .replace(/\\/g, "\\\\")
+      .replace(/\r\n|\r|\n/g, "\\n")
+      .replace(/[,;]/g, "\\$&");
+  const encoder = new TextEncoder();
+  function fold(line: string) {
+    let size = 0,
+      result = "";
+    for (const ch of line) {
+      const length = encoder.encode(ch).length;
+      if (size + length > 75) {
+        result += "\r\n ";
+        size = 1;
+      }
+      result += ch;
+      size += length;
+    }
+    return result;
+  }
+  const start = Date.parse(task.due_at);
+  const calendar = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//MailLido//Agenda//EN",
+    "BEGIN:VEVENT",
+    "UID:" + task.id + "@maillido.invalid",
+    "SEQUENCE:" + task.revision,
+    "DTSTAMP:" + utc(Date.now()),
+    "DTSTART:" + utc(start),
+    "DTEND:" + utc(start + task.duration_minutes * 60000),
+    "SUMMARY:" + escape(task.title),
+    "LOCATION:" + escape(task.location),
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ]
+    .map(fold)
+    .join("\r\n");
+  const url = URL.createObjectURL(
+    new Blob([calendar], { type: "text/calendar;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "MailLido.ics";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
 const stages = {
   new: "Nowa",
   qualified: "Zakwalifikowana",
@@ -980,6 +1034,14 @@ export function Today({ role }: { role: string }) {
                           (u) => u.user_id === task.owner_id,
                         )?.user__username
                       }
+                      {task.duration_minutes > 0 && (
+                        <button
+                          className="text-button"
+                          onClick={() => exportMeeting(task)}
+                        >
+                          {t("Pobierz .ics")}
+                        </button>
+                      )}
                       {task.thread_id && (
                         <a href={"#conversations?thread=" + task.thread_id}>
                           {" "}
