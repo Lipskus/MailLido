@@ -1,10 +1,12 @@
 import json
 import socket
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import override_settings
+from django.utils import timezone
 
 from accounts.models import Membership, Organization
 from accounts.security import cipher
@@ -106,3 +108,45 @@ def test_private_targets_and_mixed_dns_results_are_rejected():
             with pytest.raises(TransportFailure, match="host_not_allowed"):
                 connection("mail.example.test", 465)
             sock.assert_not_called()
+
+
+@override_settings(ROOT_URLCONF="directory.urls")
+def test_explicit_activation_only_after_current_independent_checks(owner_client):
+    api = owner_client
+    base = "/api/v2/mailboxes/"
+    created = api.post(base, configuration(), content_type="application/json").json()
+    path = base + created["id"] + "/"
+
+    def change(active=True, version=1):
+        return api.post(
+            path + "activation/",
+            {"active": active, "configuration_version": version},
+            content_type="application/json",
+        )
+
+    def check(protocol):
+        with patch(
+            "mailboxes.views.check", return_value={"status": "passed", "code": "authenticated"}
+        ):
+            return api.post(path + "test/" + protocol + "/").json()
+
+    assert change().status_code == 409
+    assert not check("smtp")["active"]
+    with patch("mailboxes.views.check", side_effect=TransportFailure("timeout")):
+        assert not api.post(path + "test/imap/").json()["active"]
+    assert change().json()["error"]["protocols"] == ["imap"]
+    assert not check("imap")["active"]
+    box = Mailbox.objects.get()
+    box.connectiontest_set.filter(protocol="smtp").update(
+        checked_at=timezone.now() - timedelta(days=2)
+    )
+    assert change().json()["error"]["protocols"] == ["smtp"]
+    assert not check("smtp")["active"]
+    assert change().json()["active"]
+    assert not change(False).json()["active"]
+    assert not check("imap")["active"]
+    api.put(path, configuration(), content_type="application/json")
+    assert change().json()["error"]["code"] == "configuration_changed"
+    assert change(version=2).status_code == 409
+    box.mailboxgrant_set.all().delete()
+    assert change(version=2).status_code == 403

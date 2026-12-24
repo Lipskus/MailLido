@@ -161,6 +161,10 @@ export function Access() {
         ...(demo
           ? {}
           : {
+              accounts: [],
+              mail: "",
+              signed: false,
+              signature: { PL: "", EN: "", DE: "" },
               contactNames: [],
               companies: [],
               languages: [],

@@ -4,6 +4,86 @@
  */
 
 export interface paths {
+    "/api/v2/mailboxes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mailboxes_list"];
+        put?: never;
+        post: operations["mailboxes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/mailboxes/{mailbox_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["mailboxes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/mailboxes/{mailbox_id}/activation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mailboxes_activation_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/mailboxes/{mailbox_id}/test/{protocol}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mailboxes_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/mailboxes/draft/test/{protocol}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mailboxes_draft_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/people/": {
         parameters: {
             query?: never;
@@ -11,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["root_retrieve"];
+        get: operations["people_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -29,7 +109,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["merge_create"];
+        post: operations["people_merge_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -45,7 +125,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_create"];
+        post: operations["people_create_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -59,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["export_retrieve"];
+        get: operations["people_export_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -78,7 +158,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Retry a chunk using stable per-row keys; invalid rows can be corrected in place. */
-        post: operations["import_create"];
+        post: operations["people_import_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -89,6 +169,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Activation: {
+            configuration_version: number;
+            active: boolean;
+        };
         AddressOutput: {
             /** Format: uuid */
             id: string;
@@ -100,6 +184,29 @@ export interface components {
         };
         Batch: {
             rows: components["schemas"]["Create"][];
+        };
+        Configuration: {
+            name: string;
+            /** Format: email */
+            email: string;
+            smtp: components["schemas"]["Connection"];
+            imap: components["schemas"]["Connection"];
+        };
+        Connection: {
+            host: string;
+            port: number;
+            /**
+             * @description * `implicit` - implicit
+             *     * `starttls` - starttls
+             * @enum {string}
+             */
+            tls: "implicit" | "starttls";
+            username: string;
+            password: string;
+        };
+        ConnectionResult: {
+            status: string;
+            code: string;
         };
         Create: {
             /** Format: uuid */
@@ -126,6 +233,24 @@ export interface components {
              */
             language: "pl" | "en" | "de" | "tr" | "ru" | "lt" | "lv" | "it" | "fr" | "es" | "uk" | "nl" | "cs" | "sk" | "pt" | "";
             addresses: string[];
+        };
+        Mailbox: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: email */
+            email: string;
+            active: boolean;
+            /** Format: date-time */
+            signing_expires: string | null;
+            signing_status: string;
+            configuration_version: number;
+            tests: {
+                [key: string]: unknown;
+            }[];
+            sync: {
+                [key: string]: unknown;
+            }[];
         };
         Merge: {
             /** Format: uuid */
@@ -180,7 +305,154 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    root_retrieve: {
+    mailboxes_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mailbox"][];
+                };
+            };
+        };
+    };
+    mailboxes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Configuration"];
+                "application/x-www-form-urlencoded": components["schemas"]["Configuration"];
+                "multipart/form-data": components["schemas"]["Configuration"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Configuration"];
+                "application/x-www-form-urlencoded": components["schemas"]["Configuration"];
+                "multipart/form-data": components["schemas"]["Configuration"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_activation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Activation"];
+                "application/x-www-form-urlencoded": components["schemas"]["Activation"];
+                "multipart/form-data": components["schemas"]["Activation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+                protocol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_draft_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                protocol: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Configuration"];
+                "application/x-www-form-urlencoded": components["schemas"]["Configuration"];
+                "multipart/form-data": components["schemas"]["Configuration"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionResult"];
+                };
+            };
+        };
+    };
+    people_retrieve: {
         parameters: {
             query?: {
                 offset?: number;
@@ -202,7 +474,7 @@ export interface operations {
             };
         };
     };
-    merge_create: {
+    people_merge_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -229,7 +501,7 @@ export interface operations {
             };
         };
     };
-    create_create: {
+    people_create_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -254,7 +526,7 @@ export interface operations {
             };
         };
     };
-    export_retrieve: {
+    people_export_retrieve: {
         parameters: {
             query?: {
                 offset?: number;
@@ -276,7 +548,7 @@ export interface operations {
             };
         };
     };
-    import_create: {
+    people_import_create: {
         parameters: {
             query?: never;
             header?: never;

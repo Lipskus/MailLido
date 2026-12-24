@@ -1,4 +1,5 @@
 import json
+from datetime import timedelta
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -106,6 +107,10 @@ def draft_test(request, protocol):
 @extend_schema(request=None, responses=MailboxSerializer)
 @api_view(["POST"])
 def saved_test(request, mailbox_id, protocol):
+    return record_test(request, mailbox_id, protocol, automatic=True)
+
+
+def record_test(request, mailbox_id, protocol, *, automatic):
     require_workspace_admin(membership_for(request.user))
     mailbox = require_mailbox(request.user, mailbox_id, write=True)
     if protocol not in {"smtp", "imap"}:
@@ -115,6 +120,8 @@ def saved_test(request, mailbox_id, protocol):
     result = run_check(protocol, config[protocol])
     with transaction.atomic():
         mailbox = Mailbox.objects.select_for_update().get(pk=mailbox.pk)
+        require_workspace_admin(membership_for(request.user))
+        require_mailbox(request.user, mailbox_id, write=True)
         if mailbox.configuration_version != revision:
             return Response({"error": {"code": "configuration_changed"}}, status=409)
         ConnectionTest.objects.update_or_create(
@@ -123,9 +130,11 @@ def saved_test(request, mailbox_id, protocol):
             configuration_version=revision,
             defaults={**result, "checked_at": timezone.now()},
         )
-        mailbox.active = (
+        mailbox.active = (automatic or mailbox.active) and (
             mailbox.connectiontest_set.filter(
-                configuration_version=revision, status="passed"
+                configuration_version=revision,
+                status="passed",
+                checked_at__gte=timezone.now() - timedelta(hours=24),
             ).count()
             == 2
         )

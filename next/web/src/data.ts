@@ -1,3 +1,4 @@
+import { sample } from "./accounts";
 export const titles = [
   "Dzisiaj",
   "Kontakty",
@@ -134,6 +135,13 @@ export type CampaignState = {
   selected: number[];
   extra: Record<string, string>;
 };
+export const email = (i: number) =>
+  ["anna", "michael", "marta", "piotr", "elena", "jan", "katarzyna", "thomas"][
+    i % 8
+  ] +
+  "@" +
+  firms[i % 8].toLowerCase().split(" ")[0] +
+  ".example";
 export const initial = {
   campaignStore: {} as Record<string, CampaignState>,
   pausedNames: ["Targi Hannover"] as string[],
@@ -216,8 +224,17 @@ export const initial = {
     owner: i % 2 ? "Marta" : "Adam",
     history: [] as string[],
   })),
-  imap: false,
-  smtp: true,
+  accounts: firms
+    .slice(0, 5)
+    .map((name, i) =>
+      sample(
+        i === 4 ? "hello@maillido.example" : email(i),
+        name,
+        i === 4 ? "error" : "ready",
+        times[i],
+      ),
+    ),
+  editAccount: -1,
   fixed: false,
   saved: false,
   active: false,
@@ -260,12 +277,5 @@ export const initial = {
 };
 export type Model = typeof initial;
 export type Patch = (p: Partial<Model>, message?: string) => void;
-export const email = (i: number) =>
-  ["anna", "michael", "marta", "piotr", "elena", "jan", "katarzyna", "thomas"][
-    i % 8
-  ] +
-  "@" +
-  firms[i % 8].toLowerCase().split(" ")[0] +
-  ".example";
 export const toggle = (xs: number[], i: number) =>
   xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i];

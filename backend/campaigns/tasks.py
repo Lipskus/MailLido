@@ -1,10 +1,10 @@
-from collections import defaultdict
 from datetime import timedelta
 from datetime import timezone as utc_zone
 from zoneinfo import ZoneInfo
 
 from celery import shared_task
-from django.db.models import Exists, OuterRef, Sum
+from django.db.models import Exists, F, OuterRef, Q, Sum, Window
+from django.db.models.functions import Coalesce, RowNumber
 from django.utils import timezone
 
 from .models import Campaign, SendIntent
@@ -22,70 +22,71 @@ def ready_batch(limit=100):
 
     now = timezone.now()
     midnight = now.astimezone(utc_zone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    usage = dict(
-        SendAttempt.objects.filter(started_at__gte=midnight)
-        .values_list("intent__campaign__mailbox_id")
+    if limit <= 0:
+        return []
+    usage = (
+        SendAttempt.objects.filter(
+            started_at__gte=midnight, intent__campaign__mailbox_id=OuterRef("campaign__mailbox_id")
+        )
+        .values("intent__campaign__mailbox_id")
         .annotate(total=Sum("intent__recipient_count"))
+        .values("total")
     )
-    rows = (
-        SendIntent.objects.filter(
-            state="queued", campaign__state="running", campaign__mailbox__active=True
+    pending = SendIntent.objects.filter(
+        state="queued",
+        campaign__state="running",
+        campaign__mailbox__active=True,
+        mailbox_configuration_version=F("campaign__mailbox__configuration_version"),
+    )
+    windows = Q(pk__in=[])
+    for zone in pending.order_by().values_list("campaign__timezone", flat=True).distinct():
+        hour = now.astimezone(ZoneInfo(zone)).hour
+        windows |= Q(
+            campaign__timezone=zone, campaign__window_start__lte=hour, campaign__window_end__gt=hour
         )
-        .order_by("created_at", "pk")
-        .values_list(
-            "pk",
-            "campaign__mailbox_id",
-            "campaign__timezone",
-            "campaign__window_start",
-            "campaign__window_end",
-            "campaign__daily_limit",
-            "campaign__mailbox__daily_limit",
-            "recipient_count",
-            "predecessor_id",
-            "predecessor__state",
-            "predecessor__sendattempt__finished_at",
-            "delay_days",
-            "mailbox_configuration_version",
-            "campaign__mailbox__configuration_version",
+    # Compare UTC instants rather than multiplying database-specific intervals.
+    due = Q(predecessor=None)
+    for days in (
+        pending.filter(predecessor__isnull=False)
+        .order_by()
+        .values_list("delay_days", flat=True)
+        .distinct()
+    ):
+        due |= Q(
+            predecessor__state="accepted",
+            delay_days=days,
+            predecessor__sendattempt__finished_at__lte=now - timedelta(days=days),
+        )
+    eligible = (
+        pending.filter(windows)
+        .filter(due)
+        .alias(projected=Coalesce(usage, 0) + F("recipient_count"))
+        .filter(
+            projected__lte=F("campaign__daily_limit"),
+            campaign__mailbox__daily_limit__gte=F("projected"),
         )
     )
-    queues = defaultdict(list)
-    for (
-        pk,
-        box,
-        tz,
-        start,
-        end,
-        cap,
-        boxcap,
-        count,
-        previous,
-        state,
-        finished,
-        days,
-        revision,
-        current,
-    ) in rows.iterator(chunk_size=500):
-        if revision != current or usage.get(box, 0) + count > min(cap, boxcap):
-            continue
-        if previous and (
-            state != "accepted" or not finished or finished + timedelta(days=days) > now
-        ):
-            continue
-        if not start <= now.astimezone(ZoneInfo(tz)).hour < end:
-            continue
-        if len(queues[box]) < limit:
-            queues[box].append(pk)
-        if len(queues) >= limit:
-            break
-    result = []
-    for index in range(limit):
-        for queue in queues.values():
-            if index < len(queue):
-                result.append(queue[index])
-                if len(result) == limit:
-                    return result
-    return result
+    # A rotating start prevents busy mailboxes from monopolizing a full batch.
+    boxes = list(
+        eligible.order_by("campaign__mailbox_id")
+        .values_list("campaign__mailbox_id", flat=True)
+        .distinct()
+    )
+    if not boxes:
+        return []
+    if len(boxes) > limit:
+        offset = int(now.timestamp() // 60) % len(boxes)
+        boxes = (boxes[offset:] + boxes[:offset])[:limit]
+    ranked = eligible.filter(campaign__mailbox_id__in=boxes).annotate(
+        position=Window(
+            expression=RowNumber(),
+            partition_by=[F("campaign__mailbox_id")],
+            order_by=["created_at", "pk"],
+        )
+    )
+    return list(
+        ranked.order_by("position", "created_at", "pk").values_list("pk", flat=True)[:limit]
+    )
 
 
 @shared_task(ignore_result=True)

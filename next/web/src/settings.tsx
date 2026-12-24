@@ -1,3 +1,5 @@
+import { Editor, Formatted } from "./editor";
+import { Mailboxes, ConnectionForm } from "./mailboxes";
 import { languages } from "./navigation";
 import { useState } from "react";
 import {
@@ -54,7 +56,6 @@ export function Settings() {
     [tab, T] = useState(0),
     [q, Q] = useState(""),
     [pass, W] = useState(""),
-    [password, H] = useState(""),
     [verified, V] = useState(false),
     [details, S] = useState(false);
   const audit = [
@@ -83,238 +84,35 @@ export function Settings() {
       ))}
     </div>
   );
-  if (id === 16)
-    return (
-      <>
-        <Heading
-          actions={
-            <B primary add to={17}>
-              Dodaj skrzynkę
-            </B>
-          }
-        >
-          Skrzynki pocztowe
-        </Heading>
-        <div className="stats">
-          <div>
-            Skrzynki<strong>{m.demo ? 5 : Number(m.saved || m.active)}</strong>
-          </div>
-          <div>
-            Synchronizacja IMAP
-            <strong>
-              {m.demo ? (m.imap ? "5/5" : "4/5") : m.active ? "1/1" : "—"}
-            </strong>
-          </div>
-          <div>
-            SMTP
-            <strong>
-              {m.demo ? (m.smtp ? "5/5" : "4/5") : m.active ? "1/1" : "—"}
-            </strong>
-          </div>
-          <div>
-            Uprawnienia<strong>{m.users.length} użytkowników</strong>
-          </div>
-        </div>
-        <Table
-          head="Skrzynka|Firma|SMTP|IMAP|Uprawnienia|Ostatni test|Akcje"
-          rows={firms.slice(0, 5).flatMap((x, i) =>
-            !m.demo && (i !== 4 || !(m.saved || m.active))
-              ? []
-              : [
-                  [
-                    <Link
-                      on={() => {
-                        T(i);
-                        S(true);
-                      }}
-                    >
-                      {i === 4 ? m.mail : email(i)}
-                    </Link>,
-                    x,
-                    <Tag warn={i === 4 && !m.smtp}>
-                      {i === 4 && !m.smtp ? "Sprawdź" : "OK"}
-                    </Tag>,
-                    <Tag warn={i === 4 && !m.imap}>
-                      {i === 4 && !m.imap ? "Błąd" : "OK"}
-                    </Tag>,
-                    <Link to={19}>Dostęp</Link>,
-                    times[i],
-                    <B
-                      small
-                      on={() =>
-                        i === 4
-                          ? go(17)
-                          : notify("Test demo · SMTP i IMAP poprawne")
-                      }
-                    >
-                      Przetestuj
-                    </B>,
-                  ],
-                ],
-          )}
-        />
-        {details && (
-          <Box
-            tone="tint"
-            title={tab === 4 ? m.mail : email(tab)}
-            action={<B on={() => S(false)}>Zamknij</B>}
-          >
-            <Row>
-              <Tag warn={tab === 4 && !m.smtp}>
-                SMTP · {tab === 4 && !m.smtp ? "Sprawdź" : "OK"}
-              </Tag>
-              <Tag warn={tab === 4 && !m.imap}>
-                IMAP · {tab === 4 && !m.imap ? "Błąd" : "OK"}
-              </Tag>
-              <B to={19}>Zarządzaj dostępem</B>
-              {tab === 4 && <B to={17}>Edytuj połączenie</B>}
-            </Row>
-          </Box>
-        )}
-        {!m.imap && (m.demo || m.saved) && (
-          <Note>
-            Błąd synchronizacji IMAP · {m.mail}　{" "}
-            <Link to={17}>Ponowny test</Link>
-          </Note>
-        )}
-        <Routes
-          links={{
-            "Google Workspace": 35,
-            "Microsoft 365": 36,
-            "Profil nadawcy": 18,
-          }}
-        />
-      </>
-    );
-  if (id === 17) {
-    const change = (key: string, v: string, inbound: boolean) =>
-      p({
-        values: { ...m.values, [key]: v },
-        ...(inbound ? { imap: false } : { smtp: false }),
-        active: false,
-      });
-    return (
-      <>
-        <Link to={16}>← Wróć do ustawień</Link>
-        <Heading>Dodaj skrzynkę pocztową</Heading>
-        <Tabs
-          items={["SMTP / IMAP", "Google Workspace", "Microsoft 365"]}
-          value={0}
-          on={(i) => i && go(i === 1 ? 35 : 36)}
-        />
-        <div className="two">
-          {[false, true].map((im) => {
-            const k = im ? "IMAP" : "SMTP",
-              ok = im ? m.imap : m.smtp;
-            return (
-              <div key={k}>
-                <Box
-                  title={k + (im ? " (odbieranie)" : " (wysyłanie)")}
-                  action={
-                    <Tag warn={!ok}>
-                      {ok ? "Połączenie udane" : "Wymaga testu"}
-                    </Tag>
-                  }
-                >
-                  {["Serwer", "Port", "Szyfrowanie", "Nazwa użytkownika"].map(
-                    (l, i) => (
-                      <F
-                        key={l}
-                        label={l + " " + k}
-                        value={
-                          m.values[k + l] ??
-                          [
-                            k.toLowerCase() + ".example",
-                            im ? "993" : "587",
-                            im ? "TLS" : "STARTTLS",
-                            m.mail,
-                          ][i]
-                        }
-                        options={i === 2 ? ["TLS", "STARTTLS"] : undefined}
-                        change={(v) => change(k + l, v, im)}
-                      />
-                    ),
-                  )}
-                  <F
-                    label={"Hasło " + k + " · tylko demo"}
-                    type="password"
-                    value={im ? pass : password}
-                    change={(v) => {
-                      im ? W(v) : H(v);
-                      change(k + "dirty", "1", im);
-                    }}
-                  />
-                  <B
-                    on={() => {
-                      const valid =
-                        !!(m.values[k + "Serwer"] ?? "demo") &&
-                        Number(m.values[k + "Port"] ?? 1) > 0 &&
-                        (im
-                          ? !!pass.trim()
-                          : !m.values.SMTPdirty || !!password);
-                      p(
-                        im ? { imap: valid } : { smtp: valid },
-                        k + (valid ? " · połączono" : " · sprawdź dane"),
-                      );
-                    }}
-                  >
-                    Testuj połączenie {k}
-                  </B>
-                  {!ok && (
-                    <Note>
-                      {im
-                        ? "Błąd IMAP · wpisz niepuste hasło testowe i ponów test."
-                        : "Po zmianie ustawień ponów test."}
-                    </Note>
-                  )}
-                </Box>
-              </div>
-            );
-          })}
-        </div>
-        <div className="footer">
-          <B to={16}>Anuluj</B>
-          <Gap />
-          <B
-            on={() => {
-              p({ saved: true, active: false }, "Zapisano bez aktywacji");
-              go(16);
-            }}
-          >
-            Zapisz jako nieaktywną
-          </B>
-          <B
-            disabled={!m.imap || !m.smtp}
-            primary
-            on={() => {
-              p(
-                {
-                  active: true,
-                  saved: true,
-                  mail:
-                    m.values.SMTPNazwa ||
-                    m.values["SMTPNazwa użytkownika"] ||
-                    m.mail,
-                },
-                "Aktywowano skrzynkę demo",
-              );
-              go(16);
-            }}
-          >
-            Zapisz i aktywuj
-          </B>
-        </div>
-      </>
-    );
-  }
+  if (id === 16) return <Mailboxes />;
+  if (id === 17) return <ConnectionForm />;
   if (id === 18) {
-    const lang = ["PL", "EN", "DE"][tab];
+    const lang = Object.keys(m.signature)[tab] || "PL";
+    const labels = [
+      "Nazwa nadawcy",
+      "Adres e-mail",
+      "Firma",
+      "Stanowisko",
+      "Telefon",
+    ];
+    const values = labels.map(
+      (key, i) =>
+        m.values["18" + key] ??
+        (m.demo
+          ? ["Anna Nowak", m.mail, "Northline", roles[0], "+48 000 000 001"][i]
+          : [m.account, m.mail, "", "", ""][i]),
+    );
+    const valid =
+      !!values[0].trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values[1]);
+    const signature = m.signature[lang] || m.signature.PL;
     return (
       <>
+        <Link to={9}>← Wróć do kampanii</Link>
         <Heading
           actions={
             <B
               primary
+              disabled={!valid}
               on={() => {
                 p({ sender: true, approved: false }, "Profil zapisany");
                 go(9);
@@ -326,55 +124,73 @@ export function Settings() {
         >
           Profil nadawcy
         </Heading>
-        <div className="three">
-          <div>
-            <h2>Dane nadawcy</h2>
-            {[
-              "Nazwa nadawcy",
-              "Adres e-mail",
-              "Firma",
-              "Stanowisko",
-              "Telefon",
-            ].map((x, i) => (
-              <Field
+        <p>Zarządzaj danymi nadawcy, podpisem i zabezpieczeniami wiadomości.</p>
+        <div className="sender-layout">
+          <Box title="Dane nadawcy">
+            {labels.map((x, i) => (
+              <F
                 key={x}
                 label={x}
-                init={
-                  [
-                    "Anna Nowak",
-                    m.mail,
-                    "Northline",
-                    roles[0],
-                    "+48 000 000 001",
-                  ][i]
+                value={values[i]}
+                change={(v) =>
+                  p({
+                    values: { ...m.values, ["18" + x]: v },
+                    sender: false,
+                    approved: false,
+                  })
                 }
               />
             ))}
-          </div>
+            {!valid && (
+              <Note>Wpisz nazwę nadawcy i prawidłowy adres e-mail.</Note>
+            )}
+          </Box>
           <div>
-            <h2>Podpis e-mail</h2>
-            <Tabs items={["PL", "EN", "DE"]} value={tab} on={T} />
-            <F
-              type="area"
-              label="Stopka"
-              value={m.signature[lang]}
-              change={(x) =>
-                p({ signature: { ...m.signature, [lang]: x }, approved: false })
+            <Box
+              title="Podpis e-mail"
+              action={
+                <Tabs items={Object.keys(m.signature)} value={tab} on={T} />
               }
-            />
-            <Box title="S/MIME">
-              <Toggle
-                label="Podpisuj cyfrowo"
-                value={m.signed}
-                on={() => p({ signed: !m.signed })}
-              />
-              {m.signed && <Tag>Certyfikat demo · 297 dni</Tag>}
+            >
+              <div className="signature-grid">
+                <Editor
+                  signature
+                  value={m.signature[lang]}
+                  change={(x) =>
+                    p({
+                      signature: { ...m.signature, [lang]: x },
+                      approved: false,
+                    })
+                  }
+                />
+                <Box tone="tint" title="Podgląd podpisu">
+                  <pre>
+                    <Formatted text={signature} />
+                  </pre>
+                  {!m.signature[lang] && lang !== "PL" && (
+                    <Tag>Dziedziczy PL</Tag>
+                  )}
+                  {!signature && <small>Brak podpisu</small>}
+                </Box>
+              </div>
+            </Box>
+            <Box
+              title={
+                <>
+                  <ShieldCheck /> S/MIME (podpis cyfrowy)
+                </>
+              }
+            >
+              <Row>
+                <Toggle
+                  label="Podpisuj cyfrowo"
+                  value={m.signed}
+                  on={() => p({ signed: !m.signed, approved: false })}
+                />
+                {m.signed && <Tag>Certyfikat demo · 297 dni</Tag>}
+              </Row>
             </Box>
           </div>
-          <Box tone="tint" title="Podgląd podpisu">
-            <pre>{m.signature[lang] || m.signature.PL}</pre>
-            {!m.signature[lang] && <Note>Dziedziczy PL</Note>}
-          </Box>
         </div>
       </>
     );

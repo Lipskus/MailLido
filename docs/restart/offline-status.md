@@ -9,7 +9,7 @@ Owner: MailLido engineering. No deployment or sign-off. The browser workspace is
 | R3 | Test-only Django URL configuration and [v2 contract](../api/directory.yaml); generated client types, session/permission and replay tests. Existing public service tested independently. | Production schema, identities, audit, new public/private integration and recovery are not accepted. |
 | R4 | Private person, addresses, explicit primary, scoped page/export, merge preview and commit in test settings. | Connect only after UI review. Complete affiliations, custom fields, segments and durable client checkpoints for live import. |
 | R5 | Browser drafts and folder recovery; backend individual MIME privacy checks. | Reconcile demo with persisted drafts, attachment bytes/quarantine, IMAP and unknown-outcome recovery. |
-| R6 | Due-work selection, deferred backlog and broker failure tests in the existing worker. | Bound queue scanning, verify fairness beyond one mailbox batch, stress competing workers and reconcile captured delivery. |
+| R6 | Due-work selection, deferred backlog and broker failure tests in the existing worker. | Measure query cost under sustained volume, stress competing workers and reconcile captured delivery. |
 | R7 | Screen 15 daily drill-down and filtered CSV use common synthetic rows. Separately, v1 reports group by UTC attempt date, filter by permitted campaign and preserve unknown tracking. | Demo leads are synthetic. Pipeline is workspace-wide, not campaign-filtered. No live event integration. Pilot, signed upgrade, rollback and independent restore on clean hosts pending. |
 | R8 | Main navigation, browser and route search titles in PL/EN/DE/RU; campaign language independent. [Provider matrix](../provider-matrix.md). | Translate forms and messages. OAuth screens simulate consent only. Provider pairs, revocation, invitations, storage, integrations and experiments remain open. |
 
@@ -28,3 +28,11 @@ The isolated POST /api/v2/people/import/ accepts 1–50 mapped rows, not spreads
 The tests-backend CI artifact contains directory.json for 500 synthetic records, ten batches, ten list reads and ten matching export reads. Peak RSS refers to the entire Linux pytest process, including preceding tests. Times are observations, not production throughput or service targets.
 
 Screen 40 now previews two actual fixture records, remembers the selected primary address and retains notes and company associations. The demo excludes a merged person from campaign preparation if any source was stopped or blocked. The v2 test contract retains restrictions per identity; its behavior must be reconciled with the product policy before connecting dispatch. No provider, host or live account is involved in verification screens 43 and 55.
+
+## Mailbox and scheduler follow-up
+
+Views 16–18 now keep separate account settings and temporary edits. The demo simulates authentication without network calls and retains a boolean credential indicator, never the entered password. On an empty workspace both protocols start untested. Sender signatures support per-language formatting and fallback, not certificate enrollment or encrypted mail.
+
+Under directory.settings, POST /api/v2/mailboxes/{id}/activation/ requires active and configuration_version. Only an authorized administrator with send access may enable a mailbox. Both saved tests for this revision must have passed within 24 hours. Successful tests alone do not enable a paused mailbox. An unsuccessful retest disables it. The existing v1 interface retains automatic activation after two recent tests. Both paths use the same mailbox model; never expose both as interchangeable controls in a deployment.
+
+Dispatch now filters eligible windows, revisions, daily quotas and follow-up cutoffs in the database, then ranks by mailbox and age. The minute-based rotation covers a stable set of 102 eligible mailboxes with a 100-message cap in the regression fixture. Only the worker makes the final locked delivery decision. Query work still depends on backlog and number of distinct mailboxes.

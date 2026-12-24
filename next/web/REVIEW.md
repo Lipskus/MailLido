@@ -71,7 +71,7 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 - 02: Nested formatting, audience rules and localized follow-ups need fuller coverage.
 - 03: Review blockers, thread actions, status totals and trash controls differ.
 - 04: Independent deal stages, scoped totals and list view are implemented. Daily and campaign report filters use synthetic totals. Event provenance and inbox permissions need refinement.
-- 05: Validate provider-specific errors, grants and settings persistence.
+- 05: Independent test and activation states, cancel, account isolation and localized signature fallback tested. Provider errors, role grants and live signing still need review.
 - 06: Host actions simulated. Onboarding uses the harbor illustration. Review asset crop at intermediate widths.
 - 07: Mobile keyboard not represented; device and zoom review required.
 - 08: Company profiles and per-task calendar dates implemented; nested segment expressions and calendar recurrence pending.

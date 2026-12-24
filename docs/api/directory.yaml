@@ -3,9 +3,174 @@ info:
   title: MailLido private API
   version: 2.0.0
 paths:
+  /api/v2/mailboxes/:
+    get:
+      operationId: mailboxes_list
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mailbox'
+          description: ''
+    post:
+      operationId: mailboxes_create
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v2/mailboxes/{mailbox_id}/:
+    put:
+      operationId: mailboxes_update
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v2/mailboxes/{mailbox_id}/activation/:
+    post:
+      operationId: mailboxes_activation_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Activation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Activation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v2/mailboxes/{mailbox_id}/test/{protocol}/:
+    post:
+      operationId: mailboxes_test_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: protocol
+        schema:
+          type: string
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v2/mailboxes/draft/test/{protocol}/:
+    post:
+      operationId: mailboxes_draft_test_create
+      parameters:
+      - in: path
+        name: protocol
+        schema:
+          type: string
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Configuration'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionResult'
+          description: ''
   /api/v2/people/:
     get:
-      operationId: root_retrieve
+      operationId: people_retrieve
       parameters:
       - in: query
         name: offset
@@ -20,6 +185,8 @@ paths:
           type: string
           default: ''
           maxLength: 160
+      tags:
+      - people
       security:
       - cookieAuth: []
       responses:
@@ -31,7 +198,7 @@ paths:
           description: ''
   /api/v2/people/{person_id}/merge/:
     post:
-      operationId: merge_create
+      operationId: people_merge_create
       parameters:
       - in: path
         name: person_id
@@ -40,7 +207,7 @@ paths:
           format: uuid
         required: true
       tags:
-      - merge
+      - people
       requestBody:
         content:
           application/json:
@@ -64,9 +231,9 @@ paths:
           description: ''
   /api/v2/people/create/:
     post:
-      operationId: create_create
+      operationId: people_create_create
       tags:
-      - create
+      - people
       requestBody:
         content:
           application/json:
@@ -90,7 +257,7 @@ paths:
           description: ''
   /api/v2/people/export/:
     get:
-      operationId: export_retrieve
+      operationId: people_export_retrieve
       parameters:
       - in: query
         name: offset
@@ -106,7 +273,7 @@ paths:
           default: ''
           maxLength: 160
       tags:
-      - export
+      - people
       security:
       - cookieAuth: []
       responses:
@@ -118,11 +285,11 @@ paths:
           description: ''
   /api/v2/people/import/:
     post:
-      operationId: import_create
+      operationId: people_import_create
       description: Retry a chunk using stable per-row keys; invalid rows can be corrected
         in place.
       tags:
-      - import
+      - people
       requestBody:
         content:
           application/json:
@@ -148,6 +315,17 @@ paths:
           description: ''
 components:
   schemas:
+    Activation:
+      type: object
+      properties:
+        configuration_version:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+      required:
+      - active
+      - configuration_version
     AddressOutput:
       type: object
       properties:
@@ -178,6 +356,66 @@ components:
             $ref: '#/components/schemas/Create'
       required:
       - rows
+    Configuration:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        email:
+          type: string
+          format: email
+        smtp:
+          $ref: '#/components/schemas/Connection'
+        imap:
+          $ref: '#/components/schemas/Connection'
+      required:
+      - email
+      - imap
+      - name
+      - smtp
+    Connection:
+      type: object
+      properties:
+        host:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$
+        port:
+          type: integer
+          maximum: 65535
+          minimum: 1
+        tls:
+          enum:
+          - implicit
+          - starttls
+          type: string
+          description: |-
+            * `implicit` - implicit
+            * `starttls` - starttls
+          x-spec-enum-id: 7f40fa8af1278cd6
+        username:
+          type: string
+          maxLength: 320
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+      required:
+      - host
+      - password
+      - port
+      - tls
+      - username
+    ConnectionResult:
+      type: object
+      properties:
+        status:
+          type: string
+        code:
+          type: string
+      required:
+      - code
+      - status
     Create:
       type: object
       properties:
@@ -236,6 +474,47 @@ components:
       - addresses
       - key
       - name
+    Mailbox:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        active:
+          type: boolean
+        signing_expires:
+          type: string
+          format: date-time
+          nullable: true
+        signing_status:
+          type: string
+        configuration_version:
+          type: integer
+        tests:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        sync:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - active
+      - configuration_version
+      - email
+      - id
+      - name
+      - signing_expires
+      - signing_status
+      - sync
+      - tests
     Merge:
       type: object
       properties:

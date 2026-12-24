@@ -1115,3 +1115,45 @@ def test_dispatch_skips_large_deferred_prefix_and_recovers_broker_loss(
     attempt.finished_at = timezone.now() - timedelta(days=3)
     attempt.save()
     assert dispatch() == 100
+
+
+def test_dispatch_rotates_over_full_batches_and_skips_stale_config(campaign_fixture, monkeypatch):
+    from campaigns.tasks import ready_batch
+
+    original, owner, contact = campaign_fixture
+    boxes = Mailbox.objects.bulk_create(
+        [
+            Mailbox(organization=original.mailbox.organization, active=True, name=str(i))
+            for i in range(102)
+        ]
+    )
+    campaigns = Campaign.objects.bulk_create(
+        [
+            Campaign(
+                mailbox=box,
+                created_by=owner,
+                name=box.name,
+                purpose="correspondence",
+                state="running",
+                window_start=0,
+                window_end=24,
+            )
+            for box in boxes
+        ]
+    )
+    intents = SendIntent.objects.bulk_create(
+        [
+            SendIntent(
+                campaign=c, contact=contact, recipient="test@example.test", message_id=str(c.pk)
+            )
+            for c in campaigns
+        ]
+    )
+    now = timezone.now()
+    monkeypatch.setattr("campaigns.tasks.timezone.now", lambda: now)
+    first = set(ready_batch())
+    assert len(first) == 100
+    now += timedelta(minutes=2)
+    assert first | set(ready_batch()) == {intent.pk for intent in intents}
+    Mailbox.objects.filter(pk=boxes[0].pk).update(configuration_version=2)
+    assert set(ready_batch(102)) == {intent.pk for intent in intents[1:]}

@@ -1905,3 +1905,161 @@ main:is([data-view="53"], [data-view="54"]) .public section {
     grid-column: 2;
   }
 }
+
+.connection-columns,
+.sender-layout,
+.signature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.connection-columns > section,
+.sender-layout > section,
+.sender-layout > div {
+  border-top: 1px solid var(--l);
+  padding-top: 18px;
+}
+.connection-columns > section + section:not(.tint) {
+  margin: 0;
+  padding-top: 18px;
+}
+.connection-columns h2,
+.connection-state,
+.test-line,
+.test-line span,
+.sender-layout h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.connection-columns h2 small {
+  font-size: 0.72em;
+  display: inline;
+  color: inherit;
+  font-weight: 600;
+}
+.connection-state {
+  font-size: 16px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--shade);
+  width: fit-content;
+}
+.connection-state svg,
+.test-line svg {
+  width: 20px;
+  flex-shrink: 0;
+}
+.connection-columns .passed,
+.connection-state.passed {
+  color: var(--green);
+}
+.connection-state.passed {
+  background: var(--t);
+}
+.failed {
+  color: #a51614;
+}
+.dark .failed {
+  color: #ffbdb3;
+}
+.connection-state.failed {
+  background: #ffdfdb;
+  color: #941a14;
+}
+.test-line {
+  margin-top: 24px;
+  gap: 22px;
+}
+.test-line span {
+  font-size: 17px;
+  font-weight: 600;
+  flex: 1 1 200px;
+  flex-wrap: nowrap;
+}
+.test-line button {
+  border-color: var(--green);
+  padding: 12px 20px;
+}
+.secret-entry {
+  position: relative;
+}
+.secret-entry button {
+  position: absolute;
+  bottom: 1px;
+  right: 4px;
+  background: transparent;
+  border: 0;
+  padding: 5px;
+}
+.secret-entry input {
+  padding-right: 46px;
+}
+.sender-layout {
+  grid-template-columns: 29% minmax(0, 1fr);
+}
+.signature-grid {
+  grid-template-columns: 1.55fr minmax(0, 1fr);
+  gap: 20px;
+}
+.signature-grid .tint {
+  margin: 0;
+}
+.signature-grid .tint h2 {
+  font-size: 21px;
+}
+.signature-grid pre {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 6px;
+  margin: 0;
+  font-size: 18px;
+}
+.signature-grid .draft-editor {
+  margin: 0;
+}
+.signature-grid textarea {
+  min-height: 220px;
+}
+@media (min-width: 1200px) {
+  main:is([data-view="17"], [data-view="18"]) .heading {
+    margin-block: 5px 8px;
+  }
+  main:is([data-view="17"], [data-view="18"]) > p {
+    margin: 0 0 24px;
+    font-size: 22px;
+  }
+  main[data-view="17"] .connection-columns .field {
+    margin: 14px 0;
+    font-size: 18px;
+  }
+  main[data-view="17"] .connection-columns .field > * {
+    font-size: 19px;
+    padding-block: 9px;
+  }
+  main[data-view="17"] .footer .field {
+    grid-template-columns: auto minmax(180px, 300px);
+    font-size: 17px;
+  }
+  main[data-view="17"] .footer {
+    border-top: 1px solid var(--l);
+    margin-top: 28px;
+  }
+  main[data-view="18"] .field {
+    font-size: 17px;
+    margin: 14px 0;
+  }
+  .connection-columns > section + section,
+  .sender-layout > div {
+    border-left: 1px solid var(--l);
+    padding-left: 32px;
+  }
+}
+@media (max-width: 1100px) {
+  .connection-columns,
+  .sender-layout,
+  .signature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

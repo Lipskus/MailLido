@@ -690,7 +690,9 @@ export function Campaigns() {
             <pre tabIndex={0} role="region" aria-label="Podgląd treści">
               <Formatted text={preview} />
             </pre>
-            <pre>{m.signature[m.lang] || m.signature.PL}</pre>
+            <pre>
+              <Formatted text={m.signature[m.lang] || m.signature.PL} />
+            </pre>
           </Box>
         </div>
       )}

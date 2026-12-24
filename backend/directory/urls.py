@@ -1,8 +1,15 @@
 from django.urls import path
 
-from . import views
+from mailboxes import views as legacy
+
+from . import mailbox, views
 
 urlpatterns = [
+    path("api/v2/mailboxes/", legacy.collection),
+    path("api/v2/mailboxes/draft/test/<str:protocol>/", legacy.draft_test),
+    path("api/v2/mailboxes/<uuid:mailbox_id>/", legacy.update),
+    path("api/v2/mailboxes/<uuid:mailbox_id>/test/<str:protocol>/", mailbox.test_connection),
+    path("api/v2/mailboxes/<uuid:mailbox_id>/activation/", mailbox.activation),
     path("api/v2/people/", views.people),
     path("api/v2/people/import/", views.batch),
     path("api/v2/people/create/", views.create),

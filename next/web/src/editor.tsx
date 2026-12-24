@@ -37,7 +37,9 @@ export function Formatted({ text }: { text: string }) {
 export function Editor({
   value,
   change,
+  signature = false,
 }: {
+  signature?: boolean;
   value: string;
   change: (v: string) => void;
 }) {
@@ -90,15 +92,16 @@ export function Editor({
             <Icon size={18} />
           </button>
         ))}
-        {["{{firma}}", "{{imię}}"].map((x) => (
-          <button key={x} onClick={() => edit(x)}>
-            {x}
-          </button>
-        ))}
-        <B to={18}>Stopka</B>
+        {!signature &&
+          ["{{firma}}", "{{imię}}"].map((x) => (
+            <button key={x} onClick={() => edit(x)}>
+              {x}
+            </button>
+          ))}
+        {!signature && <B to={18}>Stopka</B>}
       </div>
       <textarea
-        aria-label="Treść wiadomości"
+        aria-label={signature ? "Stopka" : "Treść wiadomości"}
         ref={ref}
         value={value}
         onChange={(e) => change(e.target.value)}
