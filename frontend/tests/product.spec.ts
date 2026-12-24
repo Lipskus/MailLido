@@ -227,6 +227,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByRole("button", { name: "Anna Nowak", exact: true }),
   ).toBeFocused();
+  await page.getByRole("button", { name: "Anna Nowak", exact: true }).click();
+  await page.getByRole("link", { name: "Napisz wiadomość" }).click();
+  await expect(
+    page.getByLabel("Odbiorca wiadomości", { exact: true }),
+  ).toHaveValue("contact-1@maillido.example.test");
+  await expect(page.getByLabel("Cel wiadomości")).toHaveValue("correspondence");
+  await page.getByRole("button", { name: "Zamknij formularz" }).click();
+  await page.goto("/#contacts");
   await page.getByRole("button", { name: "Grupy", exact: true }).click();
   await page.getByRole("button", { name: /Partnerzy/ }).click();
   await expect(page.getByLabel("Filtr tagów")).toHaveValue("Partnerzy");

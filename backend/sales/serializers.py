@@ -55,6 +55,7 @@ class Assignees(serializers.Serializer):
 
 
 class TodayOutput(serializers.Serializer):
+    changes = serializers.ListField(child=serializers.DictField())
     due_count = serializers.IntegerField()
     tasks = TaskOutput(many=True)
     running_count = serializers.IntegerField()

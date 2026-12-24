@@ -144,6 +144,7 @@ def test_dashboard_separates_recipients_from_message_progress(owner, client):
             campaign=campaign, contact=campaign.audience.first(), step=step, state=state
         )
     row = client.get("/api/v1/today/").json()["campaign_rows"][0]
+    assert row["next_window"]
     assert (row["audience_size"], row["accepted_count"], row["intent_count"]) == (4, 1, 2)
 
 

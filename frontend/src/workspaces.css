@@ -1176,3 +1176,10 @@
     max-width: 100%;
   }
 }
+
+.desk-campaign progress {
+  display: block;
+  max-width: 100%;
+  height: 6px;
+  accent-color: var(--action);
+}

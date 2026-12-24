@@ -12,6 +12,14 @@ import { formatDateTime } from "./i18n";
 import "./today.css";
 
 export type Overview = {
+  changes: {
+    action: string;
+    created_at: string;
+    opportunity_id: string | null;
+    opportunity__title: string | null;
+    task__title: string | null;
+    actor__username: string | null;
+  }[];
   due_count: number;
   unanswered_count: number;
   running_count: number;
@@ -43,6 +51,7 @@ export type Overview = {
     audience_size: number;
     accepted_count: number;
     intent_count: number;
+    next_window: string | null;
     window_start: number;
     window_end: number;
     timezone: string;
@@ -148,14 +157,26 @@ export function Priorities({ data }: { data: Overview }) {
           <a
             key={c.id}
             className="desk-campaign"
-            href={"#campaigns?q=" + encodeURIComponent(c.name)}
+            href={
+              "#campaigns?campaign=" + c.id + "&q=" + encodeURIComponent(c.name)
+            }
           >
             <Megaphone size={17} />
             <b>
               {c.name}
               {c.state === "running" && (
                 <small>
-                  {c.window_start}:00–{c.window_end}:00 · {c.timezone}
+                  {c.next_window
+                    ? t("Okno wysyłki") +
+                      " · " +
+                      c.next_window.slice(0, 16).replace("T", " ")
+                    : c.window_start + ":00"}
+                  –{c.window_end}:00 · {c.timezone}
+                  <progress
+                    aria-label={t("Przyjęte przez SMTP")}
+                    max={Math.max(1, c.intent_count)}
+                    value={c.accepted_count}
+                  />
                 </small>
               )}
             </b>
@@ -205,7 +226,31 @@ export function Updates({ data }: { data: Overview }) {
         <div className="desk-cap">
           <h2>{t("Ostatnia aktywność")}</h2>
         </div>
-        {!data.recent.length && <p>{t("Brak ostatnich wiadomości.")}</p>}
+        {data.changes.map((event, i) => (
+          <a
+            key={"crm" + i}
+            className="desk-event"
+            href={
+              event.opportunity_id
+                ? "#sales?deal=" + event.opportunity_id
+                : "#today?agenda=1"
+            }
+          >
+            <SquareCheck size={17} />
+            <span>
+              <b>
+                {t(event.action)} · {event.actor__username}
+              </b>
+              <small>{event.task__title || event.opportunity__title}</small>
+            </span>
+            <time title={formatDateTime(event.created_at)}>
+              {formatDateTime(event.created_at).slice(-5)}
+            </time>
+          </a>
+        ))}
+        {!data.changes.length && !data.recent.length && (
+          <p>{t("Brak ostatnich wiadomości.")}</p>
+        )}
         {data.recent.map((m, i) => (
           <a
             className="desk-event"

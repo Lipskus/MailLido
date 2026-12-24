@@ -211,9 +211,17 @@ export function ContactRecord({
             <p>{value.company}</p>
           </div>
           {role !== "viewer" && (
-            <a className="primary inline" href={"#today?contact=" + id}>
-              {t("Dodaj zadanie")}
-            </a>
+            <>
+              <a
+                className="primary inline"
+                href={"#conversations?compose=" + id}
+              >
+                {t("Napisz wiadomość")}
+              </a>
+              <a className="text-button" href={"#today?contact=" + id}>
+                {t("Dodaj zadanie")}
+              </a>
+            </>
           )}
         </div>
       )}

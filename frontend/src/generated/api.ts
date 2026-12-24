@@ -2405,6 +2405,9 @@ export interface components {
          */
         TlsEnum: "implicit" | "starttls";
         TodayOutput: {
+            changes: {
+                [key: string]: unknown;
+            }[];
             due_count: number;
             tasks: components["schemas"]["TaskOutput"][];
             running_count: number;

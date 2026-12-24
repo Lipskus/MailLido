@@ -5243,6 +5243,11 @@ components:
     TodayOutput:
       type: object
       properties:
+        changes:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         due_count:
           type: integer
         tasks:
@@ -5276,6 +5281,7 @@ components:
           type: string
       required:
       - campaign_rows
+      - changes
       - due_count
       - mailbox_attention_count
       - recent

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.db.models.functions import Substr
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -515,8 +515,40 @@ def today(request):
             "timezone",
         )[:4]
     )
+    from campaigns.review import windows
+    from mailboxes.models import ConnectionTest
+
+    now = timezone.now()
+    for row in rows:
+        slots = windows(row["timezone"], row["window_start"], row["window_end"], now)
+        row["next_window"] = slots[0] if slots and row["state"] == "running" else None
+    checks = ConnectionTest.objects.filter(
+        mailbox_id=OuterRef("pk"),
+        configuration_version=OuterRef("configuration_version"),
+        status="passed",
+        checked_at__gte=now - timedelta(hours=24),
+    )
+    attention = mailboxes.exclude(
+        active=True,
+        pk__in=mailboxes.filter(
+            Exists(checks.filter(protocol="smtp")), Exists(checks.filter(protocol="imap"))
+        ),
+    )
+    changes = (
+        Activity.objects.filter(Q(task__isnull=True) | Q(task__in=task_scope(request.user)))
+        .order_by("-created_at", "-pk")
+        .values(
+            "action",
+            "created_at",
+            "opportunity_id",
+            "opportunity__title",
+            "task__title",
+            "actor__username",
+        )[:5]
+    )
     return Response(
         {
+            "changes": list(changes),
             "due_count": due.count(),
             "tasks": [task_description(t) for t in due[:20]],
             "unanswered_count": unanswered.count(),
@@ -524,7 +556,7 @@ def today(request):
             "recent": list(recent),
             "running_count": active,
             "campaign_rows": list(rows),
-            "mailbox_attention_count": mailboxes.filter(active=False).count(),
+            "mailbox_attention_count": attention.count(),
             "send_attention_count": issues.count(),
             "window": "next_24_hours_and_overdue",
         }

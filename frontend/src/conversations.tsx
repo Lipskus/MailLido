@@ -131,7 +131,38 @@ export default function Conversations({ role }: { role: string }) {
         `/conversations/?${new URLSearchParams({ state, offset: String(offset), q: query, assigned })}`,
       ),
   });
-  const [initialPreview, previewed] = useState(true);
+  const mailboxes = useQuery({
+    queryKey: ["mailboxes"],
+    queryFn: () =>
+      api<{ id: string; name: string; email: string }[]>("/mailboxes/"),
+  });
+  const [composeContact, clearContact] = useState(() =>
+    role === "viewer"
+      ? null
+      : new URLSearchParams(location.hash.split("?")[1]).get("compose"),
+  );
+  const person = useQuery({
+    queryKey: ["compose-contact", composeContact],
+    enabled: !!composeContact,
+    queryFn: () =>
+      api<{ email: string; language: string }>(
+        "/contacts/" + encodeURIComponent(composeContact!) + "/",
+      ),
+  });
+  useEffect(() => {
+    const contact = person.data,
+      boxes = mailboxes.data;
+    if (!composeContact || !contact || !boxes || composing) return;
+    setDraft((d) => ({
+      ...d,
+      recipient: contact.email,
+      language: contact.language,
+      mailbox_id: boxes[0]?.id ?? "",
+    }));
+    setComposing(true);
+    clearContact(null);
+  }, [person.data, composeContact, mailboxes.data, composing]);
+  const [initialPreview, previewed] = useState(!composeContact);
   useEffect(() => {
     if (!initialPreview || !threads.data) return;
     previewed(false);
@@ -171,11 +202,6 @@ export default function Conversations({ role }: { role: string }) {
   const preference = recipientPreference.data?.results.find(
     (contact) => contact.email === draft.recipient.trim().toLowerCase(),
   );
-  const mailboxes = useQuery({
-    queryKey: ["mailboxes"],
-    queryFn: () =>
-      api<{ id: string; name: string; email: string }[]>("/mailboxes/"),
-  });
   async function action(run: () => Promise<unknown>) {
     setBusy(true);
     setMessage("");
@@ -206,6 +232,7 @@ export default function Conversations({ role }: { role: string }) {
     });
   }
   function compose(reply = false, all = false, forwarded?: Message) {
+    clearContact(null);
     if (
       composing &&
       dirty &&
@@ -639,6 +666,7 @@ ${forwarded.text}`
   );
   return (
     <section className="inbox-page">
+      {person.isError && <p role="alert">{t("Nie można pobrać kontaktu.")}</p>}
       {message && <p role="status">{message}</p>}
       <div className="contact-tools">
         <label>

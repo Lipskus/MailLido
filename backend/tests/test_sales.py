@@ -113,6 +113,7 @@ def test_source_thread_and_tasks_never_bypass_mailbox_scope(setup):
     assert "PRIVATE SUBJECT" not in str(payload)
     assert client.get("/api/v1/tasks/").json()["count"] == 0
     assert client.get("/api/v1/today/").json()["due_count"] == 0
+    assert "Private task" not in str(client.get("/api/v1/today/").json()["changes"])
     task = Task.objects.get()
     assert (
         client.patch(
