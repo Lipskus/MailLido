@@ -262,7 +262,10 @@ def outbound_block(request, contact_id):
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
+        # Serialize operator changes with queued-message creation and contact edits.
+        Organization.objects.select_for_update().get(pk=1)
         contact = get_object_or_404(Contact.objects.select_for_update(), pk=contact_id)
+        was_blocked = OutboundBlock.objects.filter(identity=contact.identity, active=True).exists()
         OutboundBlock.objects.update_or_create(
             identity=contact.identity,
             defaults={
@@ -272,7 +275,8 @@ def outbound_block(request, contact_id):
                 "updated_by": request.user,
             },
         )
-        if data["blocked"]:
+        if data["blocked"] or was_blocked:
+            # Include a queued row committed concurrently with an inbound DSN block.
             stop_queued([contact.pk], "blocked")
         audit(
             request.user,

@@ -700,6 +700,9 @@ def test_group_restriction_is_terminal_even_after_restore(
             content_type="application/json",
         )
         assert response.status_code == 204
+        # Model a queue row committed after an inbound DSN set the restriction.
+        # Operator clearance must terminally stop it too, not expose it to dispatch.
+        SendIntent.objects.filter(pk=intent.pk).update(state="queued")
         response = client.post(
             url + "outbound-block/",
             {"blocked": False, "note": "Reviewed block; do not resume old mail"},
