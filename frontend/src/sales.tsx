@@ -683,8 +683,13 @@ export function Today({ role }: { role: string }) {
               {t("Opiekun zadania")}
               <select
                 name="owner"
-                key={`${editing.id}-${eligible.data?.length}-${assignees.data?.results.length}`}
-                defaultValue={editing.owner_id}
+                value={editing.owner_id}
+                onChange={(e) =>
+                  setEditing({ ...editing, owner_id: Number(e.target.value) })
+                }
+                disabled={
+                  busy || (editing.thread_id ? !eligible.data : !assignees.data)
+                }
                 required
               >
                 {(editing.thread_id
@@ -761,7 +766,7 @@ export function Today({ role }: { role: string }) {
               {t("Opiekun nowego zadania")}
               <select
                 name="owner"
-                key={`${linked?.kind}-${linked?.id}-${source.data?.members?.length}`}
+                key={`${linked?.kind}-${linked?.id}`}
                 disabled={!!linked && !source.data}
               >
                 <option value="">{t("Przypisz do mnie")}</option>

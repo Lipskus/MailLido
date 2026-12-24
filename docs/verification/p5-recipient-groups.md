@@ -11,3 +11,9 @@ Incoming To/Cc headers are retained separately. Reply all uses the latest non-au
 Forward text creates a new, editable ordinary-message draft, with the original sender, time and text. A known marketing message retains its marketing purpose. This action explicitly does not forward attachments or HTML-only content; the latter cannot use the text-forward action. Full outbound attachment support remains open.
 
 Tests cover ordinary/marketing boundaries, duplicate addresses, Bcc secrecy, recipient-wide blocking, weighted limits, additional-recipient replies and DSNs. Both a protocol double and actual loopback TLS SMTP fixtures exercise envelope rejection before DATA, DATA rejection and uncertain connection loss. Browser coverage exercises Reply all, additional To/Cc/Bcc draft persistence, self-address exclusion and text forwarding. No external recipients are used.
+
+## Recipient restriction lifecycle
+
+Archiving/trashing a contact (including a bulk change), applying an outbound block or ingesting a matched delivery failure stops all still-queued messages that include that identity in To, Cc or Bcc. Clearing a block or restoring the contact never revives those intents. A worker also terminally cancels a queued message if an envelope contact is missing or inactive. Already-claimed SMTP submissions cannot be recalled; these changes do not claim otherwise.
+
+The production PostgreSQL update includes the primary contact and JSON envelope identity membership. The SQLite development fallback uses bounded UUID pages. Regression tests exercise all three additional-recipient roles through individual archive, bulk trash and block/clear, preserving unrelated queued mail. Delivery failure coverage verifies cancellation of another queued group with the failed recipient in Bcc.

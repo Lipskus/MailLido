@@ -12,6 +12,7 @@ from rest_framework.response import Response
 from accounts.models import AuditEvent, Organization
 from accounts.security import audit
 from campaigns.models import SendIntent
+from campaigns.recipients import stop_queued
 from conversations.models import Thread
 from mailboxes.access import visible_mailboxes
 from sales.models import Opportunity
@@ -205,7 +206,7 @@ def bulk(request):
         raise ValidationError("Choose a bulk change")
     with transaction.atomic():
         Organization.objects.select_for_update().get(pk=1)
-        contacts = list(Contact.objects.select_for_update().filter(pk__in=ids))
+        contacts = list(Contact.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
         if len(contacts) != len(ids):
             raise ValidationError("Contact selection changed")
         for contact in contacts:
@@ -224,7 +225,7 @@ def bulk(request):
             contact.save()
             audit(request.user, "contact.bulk_updated", contact.pk)
         if data.get("state") in {"archived", "trash"}:
-            SendIntent.objects.filter(contact_id__in=ids, state="queued").update(state="cancelled")
+            stop_queued(ids, "cancelled")
     return Response({"updated": len(contacts)})
 
 
@@ -272,7 +273,7 @@ def outbound_block(request, contact_id):
             },
         )
         if data["blocked"]:
-            SendIntent.objects.filter(contact=contact, state="queued").update(state="blocked")
+            stop_queued([contact.pk], "blocked")
         audit(
             request.user,
             "recipient.outbound_blocked" if data["blocked"] else "recipient.outbound_block_cleared",

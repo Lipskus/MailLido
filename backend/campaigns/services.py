@@ -234,11 +234,11 @@ def deliver(intent_id, edge=None, transport=submit):
             intent.state = "blocked"
             intent.save(update_fields=["state"])
             return "recipient_blocked"
-        if (
-            not mailbox.active
-            or len(recipients) != len(contact_keys)
-            or any(c.state != "active" for c in recipients)
-        ):
+        if len(recipients) != len(contact_keys) or any(c.state != "active" for c in recipients):
+            intent.state = "cancelled"
+            intent.save(update_fields=["state"])
+            return "recipient_inactive"
+        if not mailbox.active:
             return "not_ready"
         local_now = timezone.now().astimezone(ZoneInfo(campaign.timezone))
         if not campaign.window_start <= local_now.hour < campaign.window_end:

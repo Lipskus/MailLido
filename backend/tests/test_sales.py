@@ -164,3 +164,124 @@ def test_thread_task_owner_needs_send_access(setup):
     assert Task.objects.count() == 0
     MailboxGrant.objects.create(mailbox=mailbox, user=colleague, can_send=True)
     assert post(client, "/api/v1/tasks/", data).status_code == 201
+
+
+def test_campaign_reply_assignment_task_and_won_journey(setup):
+    """Cross-module contract with a synthetic SMTP acceptance, never external mail."""
+    from email.message import EmailMessage
+    from unittest.mock import Mock
+
+    from accounts.security import cipher
+    from campaigns.models import Campaign, RecipientEvent, SendIntent
+    from campaigns.services import deliver, prepare
+    from conversations.models import Message
+    from conversations.services import ingest
+    from mailboxes.models import ConnectionTest
+
+    client, member, contact, mailbox, _ = setup
+    mailbox.email = "seller@example.test"
+    mailbox.active = True
+    mailbox.configuration_ciphertext = cipher().encrypt(b'{"smtp": {}}').decode()
+    mailbox.save()
+    MailboxGrant.objects.create(mailbox=mailbox, user=member.user, can_send=True)
+    for protocol in ("smtp", "imap"):
+        ConnectionTest.objects.create(
+            mailbox=mailbox,
+            configuration_version=mailbox.configuration_version,
+            protocol=protocol,
+            status="passed",
+            code="authenticated",
+            checked_at=timezone.now(),
+        )
+    campaign = Campaign.objects.create(
+        name="Synthetic customer journey",
+        mailbox=mailbox,
+        created_by=member.user,
+        purpose="correspondence",
+        language_mode="fixed",
+        fixed_language="en",
+        variants={"en": {"subject": "Planning", "text": "Can we discuss the project?"}},
+        steps=[
+            {"delay_days": 2, "variants": {"en": {"subject": "Follow-up", "text": "Any news?"}}}
+        ],
+        window_start=0,
+        window_end=24,
+    )
+    campaign.audience.add(contact)
+    prepare(campaign.pk, member.user)
+    campaign.state = "running"
+    campaign.save()
+    first, followup = list(campaign.sendintent_set.order_by("step"))
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    assert deliver(first.pk, transport=transport) == "accepted"
+    first.refresh_from_db()
+    assert first.conversation_thread_id
+    reply = EmailMessage()
+    reply["From"] = contact.identity.email
+    reply["To"] = mailbox.email
+    reply["Message-ID"] = "<journey-reply@example.test>"
+    reply["In-Reply-To"] = first.message_id
+    reply["Subject"] = "Re: Planning"
+    reply.set_content("Yes, let's agree on the scope.")
+    inbound = ingest(mailbox.pk, "INBOX", 1, 1, reply.as_bytes())
+    assert inbound.thread_id == first.conversation_thread_id
+    assert ingest(mailbox.pk, "INBOX", 2, 20, reply.as_bytes()).pk == inbound.pk
+    assert Message.objects.filter(thread=inbound.thread).count() == 2
+    assert RecipientEvent.objects.filter(intent=first, kind="replied").count() == 1
+    assert SendIntent.objects.get(pk=followup.pk).state == "replied"
+    assert deliver(followup.pk, transport=transport) == "not_claimed"
+    assert transport.call_count == 1
+    today = client.get("/api/v1/today/").json()
+    assert str(inbound.thread_id) in {item["id"] for item in today["unanswered"]}
+    thread_url = f"/api/v1/conversations/{inbound.thread_id}/"
+    thread = client.get(thread_url).json()["thread"]
+    assigned = client.patch(
+        thread_url,
+        {"revision": thread["revision"], "assignee_id": member.user_id},
+        content_type="application/json",
+    )
+    assert assigned.status_code == 200
+    assert client.get("/api/v1/conversations/?assigned=me").json()["count"] == 1
+    conversion = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Agreed project",
+        "source_thread_id": str(inbound.thread_id),
+        "value": "250.00",
+        "currency": "EUR",
+        "follow_up_days": 1,
+    }
+    result = post(client, "/api/v1/sales/opportunities/", conversion)
+    assert result.status_code == 201
+    deal = result.json()
+    assert deal["contact_id"] == str(contact.pk)
+    assert post(client, "/api/v1/sales/opportunities/", conversion).status_code == 200
+    assert Opportunity.objects.count() == Task.objects.count() == Contact.objects.count() == 1
+    task = Task.objects.get()
+    assert task.opportunity_id == uuid.UUID(deal["id"])
+    assert (
+        client.patch(
+            f"/api/v1/tasks/{task.pk}/",
+            {"revision": task.revision, "completed": True},
+            content_type="application/json",
+        ).status_code
+        == 200
+    )
+    won = client.patch(
+        f"/api/v1/sales/opportunities/{deal['id']}/",
+        {"revision": deal["revision"], "stage": "won"},
+        content_type="application/json",
+    )
+    assert won.status_code == 200
+    history = client.get(f"/api/v1/sales/opportunities/{deal['id']}/").json()["history"]
+    assert any(item["changes"].get("stage", {}).get("after") == "won" for item in history)
+    reports = client.get("/api/v1/reports/").json()
+    assert reports["accepted"] == reports["attempts"] == reports["replied_intents"] == 1
+    assert reports["delivered"] is None and reports["tracking"] == "disabled"
+    assert reports["pipeline"] == [{"currency": "EUR", "stage": "won", "count": 1, "value": 250.0}]
+    grant = MailboxGrant.objects.get(mailbox=mailbox, user=member.user)
+    grant.delete()
+    assert client.get(thread_url).status_code in {403, 404}
+    assert client.get("/api/v1/reports/").json()["attempts"] == 0
+    assert (
+        client.get(f"/api/v1/sales/opportunities/{deal['id']}/").json()["source_thread_id"] is None
+    )

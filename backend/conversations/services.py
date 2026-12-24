@@ -193,6 +193,7 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                     contact_id=intent.contact_id,
                     state__in=["queued", "blocked"],
                 ).update(state="replied")
+            from campaigns.recipients import stop_queued
             from contacts.models import OutboundBlock
 
             for bounced in referenced_intents:
@@ -219,9 +220,7 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                         block.note = "A new delivery failure report requires review."
                         block.updated_by = None
                         block.save()
-                    SendIntent.objects.filter(contact_id=identity.pk, state="queued").exclude(
-                        campaign=bounced.campaign
-                    ).update(state="blocked")
+                    stop_queued([identity.pk], "blocked")
                 SendIntent.objects.filter(
                     campaign=bounced.campaign,
                     contact_id=bounced.contact_id,

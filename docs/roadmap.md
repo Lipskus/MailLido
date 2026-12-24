@@ -226,3 +226,10 @@ Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only f
 - Conversation assignment uses mailbox-eligible members; server-side mailbox/send permission checks remain authoritative.
 - GitHub browser coverage verifies persisted conversation/contact/opportunity links, editing and completion. Existing backend tests exercise access denial and idempotent creation.
 - Recipient groups checkpoint `0d8334d` passed all seven jobs in [CI 51545450377](https://github.com/Lipskus/MailLido/actions/runs/51545450377), including real Chromium, PostgreSQL, recipient isolation and production packaging.
+
+### Recipient lifecycle and integrated CRM verification
+
+- Contact archive/trash and recipient block/clear now stop pending messages across every envelope role; restoration never revives an old intent. Matched delivery failures also stop other groups containing that recipient.
+- Added the synthetic campaign → reply → assigned conversation → task → won opportunity scenario, including IMAP replay, follow-up cancellation, report totals and revoked mailbox access.
+- Corrected the task owner selector after the first linked-task browser run exposed a remount during asynchronous loading. Final CI evidence is recorded separately when completed.
+- Outbound file uploads/full attachment forwarding, proactive reminders, optional tracking and live deployment/provider acceptance remain unfinished. No production release is declared.

@@ -139,9 +139,9 @@ def detail(request, contact_id):
         contact.revision += 1
         contact.save()
         if contact.state != "active":
-            from campaigns.models import SendIntent
+            from campaigns.recipients import stop_queued
 
-            SendIntent.objects.filter(contact=contact, state="queued").update(state="cancelled")
+            stop_queued([contact.pk], "cancelled")
         audit(request.user, "contact.updated", contact.pk)
     return Response(describe(contact))
 

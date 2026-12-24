@@ -620,6 +620,18 @@ def test_group_dsn_blocks_only_the_failed_recipient(campaign_fixture):
             "language": "pl",
         },
     )
+    other_group = queue_correspondence(
+        user,
+        {
+            "request_key": uuid.uuid4(),
+            "mailbox_id": campaign.mailbox_id,
+            "recipient": contact.identity.email,
+            "bcc": ["failed@example.test"],
+            "subject": "Another queued group",
+            "text": "Also must stop on failure",
+            "language": "pl",
+        },
+    )
     report = EmailMessage()
     report["From"] = "mailer-daemon@example.test"
     report["Auto-Submitted"] = "auto-generated"
@@ -637,3 +649,107 @@ def test_group_dsn_blocks_only_the_failed_recipient(campaign_fixture):
     ingest(campaign.mailbox_id, "INBOX", 1, 202, report.as_bytes())
     assert OutboundBlock.objects.get().identity.email == "failed@example.test"
     assert not OutboundBlock.objects.filter(identity=contact.identity).exists()
+    other_group.refresh_from_db()
+    assert other_group.state == "blocked"
+
+
+@pytest.mark.parametrize("recipient_role", ["extra_to", "cc", "bcc"])
+@pytest.mark.parametrize("restriction", ["archive", "bulk_trash", "block"])
+def test_group_restriction_is_terminal_even_after_restore(
+    campaign_fixture, client, recipient_role, restriction
+):
+    import time
+
+    from conversations.sending import queue_correspondence
+
+    campaign, user, contact = campaign_fixture
+    intent = queue_correspondence(
+        user,
+        {
+            "request_key": uuid.uuid4(),
+            "mailbox_id": campaign.mailbox_id,
+            "recipient": contact.identity.email,
+            recipient_role: ["restricted@example.test"],
+            "subject": "Pending group",
+            "text": "Must not resume after restriction clears",
+            "language": "pl",
+        },
+    )
+    other = Contact.objects.get(identity__email="restricted@example.test")
+    unrelated = queue_correspondence(
+        user,
+        {
+            "request_key": uuid.uuid4(),
+            "mailbox_id": campaign.mailbox_id,
+            "recipient": contact.identity.email,
+            "subject": "Unrelated",
+            "text": "No restricted recipient",
+            "language": "pl",
+        },
+    )
+    client.force_login(user)
+    session = client.session
+    session["mfa_verified_at"] = time.time()
+    session["authenticated_at"] = time.time()
+    session.save()
+    url = f"/api/v1/contacts/{other.pk}/"
+    if restriction == "block":
+        response = client.post(
+            url + "outbound-block/",
+            {"blocked": True, "note": "Recipient requested no more contact"},
+            content_type="application/json",
+        )
+        assert response.status_code == 204
+        response = client.post(
+            url + "outbound-block/",
+            {"blocked": False, "note": "Reviewed block; do not resume old mail"},
+            content_type="application/json",
+        )
+        assert response.status_code == 204
+        expected = "blocked"
+    else:
+        if restriction == "archive":
+            response = client.patch(url, {"state": "archived"}, content_type="application/json")
+        else:
+            response = client.post(
+                "/api/v1/contacts/bulk/",
+                {"ids": [str(other.pk)], "state": "trash"},
+                content_type="application/json",
+            )
+        assert response.status_code == 200
+        assert (
+            client.patch(url, {"state": "active"}, content_type="application/json").status_code
+            == 200
+        )
+        expected = "cancelled"
+    intent.refresh_from_db()
+    unrelated.refresh_from_db()
+    assert intent.state == expected
+    assert unrelated.state == "queued"
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    assert deliver(intent.pk, transport=transport) == "not_claimed"
+    transport.assert_not_called()
+
+
+def test_group_claim_cancels_missing_additional_contact(campaign_fixture):
+    from conversations.sending import queue_correspondence
+
+    campaign, user, contact = campaign_fixture
+    intent = queue_correspondence(
+        user,
+        {
+            "request_key": uuid.uuid4(),
+            "mailbox_id": campaign.mailbox_id,
+            "recipient": contact.identity.email,
+            "bcc": ["missing@example.test"],
+            "subject": "Missing recipient",
+            "text": "Do not wait indefinitely",
+            "language": "pl",
+        },
+    )
+    Contact.objects.get(identity__email="missing@example.test").delete()
+    transport = Mock()
+    assert deliver(intent.pk, transport=transport) == "recipient_inactive"
+    intent.refresh_from_db()
+    assert intent.state == "cancelled"
+    transport.assert_not_called()
