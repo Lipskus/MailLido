@@ -10,9 +10,11 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   const capture = async (name: string) => {
     await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
+    if (page.viewportSize()?.width === 1672)
+      await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: info.outputPath(name + ".png"),
-      fullPage: true,
+      fullPage: false,
     });
     expect
       .soft(
@@ -23,6 +25,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       )
       .toBe(true);
   };
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.goto("/");
   await expect(page.getByLabel("Nazwa użytkownika")).toBeVisible();
   await capture("22-login");
@@ -52,9 +55,10 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByRole("heading", { name: "Pierwsze uruchomienie", exact: true }),
   ).toBeVisible();
+  await page.setViewportSize({ width: 1671, height: 941 });
   await page.screenshot({
     path: info.outputPath("empty-onboarding.png"),
-    fullPage: true,
+    fullPage: false,
   });
   await auditAccessibility(page, info, "empty-onboarding");
   page.once("dialog", (dialog) => dialog.accept());
@@ -102,6 +106,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   expect(Math.max(...layout.slice(2).map((row) => row.bottom))).toBeLessThan(
     900,
   );
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.screenshot({ path: info.outputPath("today-review.png") });
   await page.getByRole("link", { name: "Nowa kampania", exact: true }).click();
   await expect(page.getByLabel("Nazwa kampanii")).toBeVisible();
@@ -170,8 +175,11 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
         await expect(page.locator(".thread-context")).toBeVisible();
       await expect(page.locator("main h1")).toBeVisible();
       await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
-      for (const width of [1920, 1440, 1024, 768, 390, 320]) {
-        await page.setViewportSize({ width, height: 900 });
+      for (const width of [1920, 1672, 1440, 1024, 768, 390, 320]) {
+        await page.setViewportSize({
+          width,
+          height: width === 1672 ? 941 : 900,
+        });
         expect
           .soft(
             await page.evaluate(
@@ -180,16 +188,17 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
             `${module} ${theme} ${width}px overflow`,
           )
           .toBe(true);
-        if (width === 1920 || width === 390)
+        if (width === 1672 || width === 1920 || width === 390)
           await page.screenshot({
             path: info.outputPath(`${module}-${theme}-${width}.png`),
-            fullPage: true,
+            fullPage: width !== 1672,
           });
       }
       await auditAccessibility(page, info, `${module}-${theme}`);
     }
   }
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1672, height: 941 });
+  await page.getByRole("button", { name: "Włącz jasny motyw" }).click();
   for (const section of [
     "general",
     "security",
@@ -209,7 +218,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     }
     await page.screenshot({
       path: info.outputPath(`settings-${section}.png`),
-      fullPage: true,
+      fullPage: false,
     });
     await auditAccessibility(page, info, `settings-${section}`);
   }
@@ -219,7 +228,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.getByLabel("Nowa notatka")).toBeVisible();
   await page.screenshot({
     path: info.outputPath("contact-detail.png"),
-    fullPage: true,
+    fullPage: false,
   });
   await auditAccessibility(page, info, "contact-detail");
   await page.keyboard.press("Escape");
@@ -248,9 +257,10 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .getByRole("button", { name: "Wróć do listy rozmów", exact: true })
     .click();
   await expect(page.locator(".thread-list")).toBeVisible();
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.locator(".thread-item").first().click();
   await expect(page.locator(".thread-context")).toBeVisible();
+  await page.getByRole("button", { name: "Włącz ciemny motyw" }).click();
   await capture("25-dark-thread");
   await page.getByRole("button", { name: "Włącz jasny motyw" }).click();
   await capture("11-thread");
@@ -259,7 +269,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await capture("11-reply");
   await page.setViewportSize({ width: 390, height: 844 });
   await capture("26-mobile-reply");
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page
     .getByRole("button", { name: "Zamknij formularz", exact: true })
     .click();
@@ -507,6 +517,8 @@ print(json.dumps({"body":r.content.decode(),"headers":dict(r.items())}))
   });
   await page.goto("https://recipient.invalid/confirmation/");
   await expect(page.getByRole("button")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("24-mobile.png") });
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.screenshot({ path: info.outputPath("24-public.png") });
   await page.getByRole("button").click();
   await expect(page.getByRole("heading")).toContainText("Zapisano rezygnację");
