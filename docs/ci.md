@@ -27,3 +27,7 @@ Branch protection is a separate repository setting and has not been configured b
 - [51496390974](https://github.com/Lipskus/MailLido/actions/runs/51496390974): all seven jobs passed, including company/contact records, conversation assignment, configuration-transition recovery and packaged certificate reload. Later commits require their own passing run.
 
 Regression coverage now includes marketing versus ordinary correspondence, persistent all-outbound restrictions, draft revision conflicts, prepared content snapshots, attachment quotas, retention permissions and scoped service diagnostics. Browser coverage includes contact records, CSV mapping, mailbox settings, campaign editing, conversation assignment and sales/tasks.
+
+- [51498925387](https://github.com/Lipskus/MailLido/actions/runs/51498925387): all seven jobs passed for `e676dbfd610fa141b84f4895af7c42c3a30ef482`, covering recipient restrictions, individual message purpose, storage policy, draft editing and certificate inspection.
+
+CI retains JUnit backend/public-service results and browser HTML reports/screenshots for 14 days. Failed browser runs retain traces for diagnosis. These artifacts contain only isolated test fixtures, not production credentials or customer messages; never point this workflow at a production installation.

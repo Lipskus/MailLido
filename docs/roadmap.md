@@ -107,14 +107,14 @@ The contacts API, import/export and first working UI are implemented. [Evidence 
 
 Dependencies: P2 + P3.
 
-- [ ] Build audience selection, Tiptap composition, personalization and HTML/plain-text rendering.
-- [ ] Implement fixed/per-contact language modes, explicit fallback rules and full-message previews.
-- [ ] Add sequence steps, sending windows, time zones, mailbox limits and preflight validation.
+- [x] Build audience selection, Tiptap composition, personalization and HTML/plain-text rendering.
+- [x] Implement fixed/per-contact language modes, explicit fallback rules and full-message previews.
+- [x] Add sequence steps, sending windows, time zones, mailbox limits and preflight validation.
 - [ ] Implement durable send intents/outbox, atomic claims, attempt ledger, recovery and rate limiting.
 - [ ] Add test sends, start/pause/resume/cancel and clear recipient-level status.
-- [ ] Handle known transient/permanent failures and unknown SMTP outcomes separately.
-- [ ] Add stop conditions for replies, opt-outs, bounces and disabled mailboxes.
-- [ ] Snapshot approved content and recipient-language resolution.
+- [x] Handle known transient/permanent failures and unknown SMTP outcomes separately.
+- [x] Add stop conditions for replies, opt-outs, bounces and disabled mailboxes.
+- [x] Snapshot approved content and recipient-language resolution.
 
 **Exit gate:** a small controlled campaign sends correct localized content within limits. Duplicate task delivery, worker crashes and Redis restart do not trigger blind duplicate sends. Missing required translations or unavailable unsubscribe service block launch.
 
@@ -126,11 +126,11 @@ Campaign drafting/composition, snapshot preparation, durable attempts and conser
 
 Dependencies: P2 + P4.
 
-- [ ] Implement incremental IMAP sync, MIME parsing, threading, attachment controls and HTML sanitization.
+- [x] Implement incremental IMAP sync, MIME parsing, threading, attachment controls and HTML sanitization.
 - [ ] Add shared inbox views, assignment, read/unread, plain correspondence/new-message/reply composer and conflict handling; persist purpose and scope-aware preferences, with no automatic unsubscribe/tracking in non-marketing correspondence.
-- [ ] Implement archive, restore, trash and confirmed permanent deletion with explicit remote-mailbox semantics.
-- [ ] Stop pending follow-ups on matching replies; distinguish out-of-office messages.
-- [ ] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
+- [x] Implement archive, restore, trash and confirmed permanent deletion with explicit remote-mailbox semantics.
+- [x] Stop pending follow-ups on matching replies; distinguish out-of-office messages.
+- [x] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
 
 **Exit gate:** contact → campaign → reply → assigned conversation works end to end. Sync replays do not duplicate messages. Archive/restore behaves predictably and does not silently delete remote mail. Matching replies cancel eligible follow-ups before submission.
 
@@ -142,9 +142,9 @@ Inbox synchronization, plain correspondence, local archive/deletion and inbound 
 
 Dependencies: P3 + P5.
 
-- [ ] Implement opportunities, stages, owner, value/currency, expected close date and won/lost outcomes.
+- [x] Implement opportunities, stages, owner, value/currency, expected close date and won/lost outcomes.
 - [ ] Add tasks, reminders and activity history linked to contact and conversation.
-- [ ] Convert an interested reply into an opportunity without copying contact data.
+- [x] Convert an interested reply into an opportunity without copying contact data.
 - [ ] Add explicit basic rules for follow-up tasks and campaign stop behavior; expose their effects in history.
 - [ ] Verify permissions for ownership changes and bulk operations.
 
@@ -158,12 +158,12 @@ Opportunities, tasks, explicit follow-up task creation, activity history and Tod
 
 Dependencies: P4 + P5 + P6; public infrastructure from P2.
 
-- [ ] Implement event-based campaign/mailbox reports and sales pipeline summaries.
-- [ ] Define denominators and time windows for every metric.
+- [x] Implement event-based campaign/mailbox reports and sales pipeline summaries.
+- [x] Define denominators and time windows for every metric.
 - [ ] Add optional click/open tracking, safe stored-destination redirects and health status.
-- [ ] Distinguish accepted, delivered-with-evidence, bounced, replied and unsubscribed.
-- [ ] Label open/click data as approximate; expose tracking-disabled state rather than misleading zeroes.
-- [ ] Add report filters and export.
+- [x] Distinguish accepted, delivered-with-evidence, bounced, replied and unsubscribed.
+- [x] Label open/click data as approximate; expose tracking-disabled state rather than misleading zeroes.
+- [x] Add report filters and export.
 
 **Exit gate:** fixture event histories reproduce report totals; duplicate events do not inflate counts; no tracking resources are inserted when tracking is disabled.
 
@@ -181,7 +181,7 @@ Dependencies: P0–P7 exit gates.
 - [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
 - [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
 - [ ] Test restoration on clean core/public hosts, migration failure and interrupted-update recovery, protocol-version compatibility and public/private opt-out reconciliation; restored sending stays paused.
-- [ ] Add retention configuration, storage limits and job/mailbox health diagnostics.
+- [x] Add retention configuration, storage limits and job/mailbox health diagnostics.
 - [ ] Complete the acceptance matrix, accessibility/layout review and provider interoperability checks.
 - [ ] Publish a release with honest feature scope, known limitations and recovery instructions.
 
@@ -213,3 +213,5 @@ See [certificate-management.md](certificate-management.md) for the required pane
 ### Continued implementation after P1
 
 P2–P8 implementation has continued in the same work stream. Latest local additions cover campaign sequence editing, the scoped outbox, global delivery pause/review, interrupted-worker recovery without blind retries, and private-panel certificate management. The executor uses mTLS, fixed enrolled targets, crash-safe owned TXT cleanup, HTTP challenge ownership and staged leaf installation with rollback. Unit/integration tests cover secret redaction, role/recent-auth enforcement and rejection of certificate API clients without mTLS. Live CA/provider and final release gates remain unchecked until actual evidence exists.
+
+Implementation checklist marks above refer to code and fixture verification, not completion of the milestone exit gates. [CI 51498925387](https://github.com/Lipskus/MailLido/actions/runs/51498925387) passed all seven jobs for recipient restrictions, message purpose, storage policy and draft editing. Subsequent first-run guidance and task editing are recorded in the next verification commit. Remaining live-provider, network and release gates stay open.

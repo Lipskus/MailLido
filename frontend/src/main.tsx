@@ -1,3 +1,4 @@
+import SetupChecklist from "./setup-checklist";
 import DeliverySettings from "./operations";
 import { RecipientService } from "./recipient-service";
 import { lazy, Suspense } from "react";
@@ -413,6 +414,7 @@ function Shell({
               <SecuritySettings enrolled={session.mfa_enrolled} />
               {["owner", "admin"].includes(session.role) && (
                 <>
+                  <SetupChecklist />
                   <Team role={session.role} />
                   <RecipientService />
                   <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>

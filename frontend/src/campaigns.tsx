@@ -45,6 +45,8 @@ const codes = [
 export default function Campaigns({ role }: { role: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [campaignOffset, setCampaignOffset] = useState(0);
+  const [campaignSearch, setCampaignSearch] = useState("");
   const [editing, setEditing] = useState<{
     id: string;
     revision: number;
@@ -74,8 +76,11 @@ export default function Campaigns({ role }: { role: string }) {
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<Preview[]>([]);
   const campaigns = useQuery({
-    queryKey: ["campaigns"],
-    queryFn: () => api<Campaign[]>("/campaigns/"),
+    queryKey: ["campaigns", campaignOffset, campaignSearch],
+    queryFn: () =>
+      api<{ count: number; results: Campaign[] }>(
+        `/campaigns/?offset=${campaignOffset}&q=${encodeURIComponent(campaignSearch)}`,
+      ),
   });
   const mailboxes = useQuery({
     queryKey: ["mailboxes"],
@@ -621,12 +626,23 @@ export default function Campaigns({ role }: { role: string }) {
       {campaigns.isError && (
         <p role="alert">{t("Nie można pobrać kampanii.")}</p>
       )}
-      {campaigns.data?.length === 0 && (
+      <label>
+        {t("Szukaj kampanii")}
+        <input
+          type="search"
+          value={campaignSearch}
+          onChange={(e) => {
+            setCampaignSearch(e.target.value);
+            setCampaignOffset(0);
+          }}
+        />
+      </label>
+      {campaigns.data?.count === 0 && (
         <div className="panel security-panel">
           <h2>{t("Nie masz jeszcze kampanii")}</h2>
         </div>
       )}
-      {campaigns.data?.map((campaign) => (
+      {campaigns.data?.results.map((campaign) => (
         <article className="panel security-panel" key={campaign.id}>
           <h2>{campaign.name}</h2>
           <p>
@@ -716,6 +732,24 @@ export default function Campaigns({ role }: { role: string }) {
           </div>
         </article>
       ))}
+      <div className="member-actions">
+        <button
+          className="text-button"
+          disabled={!campaignOffset}
+          onClick={() => setCampaignOffset(Math.max(0, campaignOffset - 100))}
+        >
+          {t("Poprzednia strona")}
+        </button>
+        <button
+          className="text-button"
+          disabled={
+            !campaigns.data || campaignOffset + 100 >= campaigns.data.count
+          }
+          onClick={() => setCampaignOffset(campaignOffset + 100)}
+        >
+          {t("Następna strona")}
+        </button>
+      </div>
       {preview.length > 0 && (
         <section className="panel security-panel">
           <h2>{t("Podgląd wiadomości")}</h2>

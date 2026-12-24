@@ -12,7 +12,7 @@ from contacts.models import Contact
 from mailboxes.access import require_mailbox, visible_mailboxes
 
 from .models import Campaign
-from .serializers import CampaignInput, CampaignOutput
+from .serializers import CampaignInput, CampaignOutput, CampaignPage
 from .services import content, prepare
 
 
@@ -30,15 +30,25 @@ def describe(campaign):
     }
 
 
-@extend_schema(methods=["GET"], responses=CampaignOutput(many=True))
+@extend_schema(methods=["GET"], responses=CampaignPage)
 @extend_schema(methods=["POST"], request=CampaignInput, responses={201: CampaignOutput})
 @api_view(["GET", "POST"])
 def collection(request):
     if request.method == "GET":
         query = Campaign.objects.filter(
             mailbox__in=visible_mailboxes(request.user), kind="campaign"
-        ).order_by("-created_at")[:200]
-        return Response([describe(c) for c in query])
+        ).order_by("-created_at", "-id")
+        try:
+            offset = int(request.query_params.get("offset", "0"))
+            if not 0 <= offset <= 1000000:
+                raise ValueError
+        except ValueError:
+            raise ValidationError("Invalid page offset") from None
+        if search := request.query_params.get("q", "").strip():
+            query = query.filter(name__icontains=search[:160])
+        return Response(
+            {"count": query.count(), "results": [describe(c) for c in query[offset : offset + 100]]}
+        )
     serializer = CampaignInput(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = dict(serializer.validated_data)

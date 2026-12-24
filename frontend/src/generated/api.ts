@@ -91,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["campaigns_list"];
+        get: operations["campaigns_retrieve"];
         put?: never;
         post: operations["campaigns_create"];
         delete?: never;
@@ -858,6 +858,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/setup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system_setup_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/storage/": {
         parameters: {
             query?: never;
@@ -1229,6 +1245,10 @@ export interface components {
             statuses: {
                 [key: string]: unknown;
             };
+        };
+        CampaignPage: {
+            count: number;
+            results: components["schemas"]["CampaignOutput"][];
         };
         CampaignPreview: {
             messages: {
@@ -1770,6 +1790,17 @@ export interface components {
             imap: components["schemas"]["EditableConnection"];
             signatures: components["schemas"]["Signature"][];
         };
+        SetupOutput: {
+            mfa_confirmed: boolean;
+            verified_mailboxes: number;
+            visible_mailboxes: number;
+            workers_current: boolean;
+            recipient_initialized: boolean;
+            recipient_paused: boolean;
+            operator_sending_enabled: boolean;
+            delivery_paused: boolean;
+            external_acceptance_required: boolean;
+        };
         Signature: {
             language: components["schemas"]["LanguageEnum"];
             display_name: string;
@@ -2052,7 +2083,7 @@ export interface operations {
             };
         };
     };
-    campaigns_list: {
+    campaigns_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -2066,7 +2097,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampaignOutput"][];
+                    "application/json": components["schemas"]["CampaignPage"];
                 };
             };
         };
@@ -3537,6 +3568,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Diagnostics"];
+                };
+            };
+        };
+    };
+    system_setup_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupOutput"];
                 };
             };
         };

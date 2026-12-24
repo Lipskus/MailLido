@@ -41,7 +41,14 @@ jobs:
       - run: uv run --directory ${{ matrix.service }} ruff format --check .
       - if: matrix.service == 'backend'
         run: uv run --directory backend ruff check ../certificate-agent
-      - run: uv run --directory ${{ matrix.service }} pytest -q
+      - run: uv run --directory ${{ matrix.service }} pytest -q --junitxml=test-results/pytest.xml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: tests-${{ matrix.service }}
+          path: ${{ matrix.service }}/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
       - run: docker build -t maillido-test:${{ matrix.service }} ${{ matrix.service }}
   frontend:
     runs-on: ubuntu-latest
@@ -80,6 +87,15 @@ jobs:
         working-directory: frontend
       - run: npm run test:e2e
         working-directory: frontend
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
       - run: docker build -t maillido-test:web frontend
 
   containers:

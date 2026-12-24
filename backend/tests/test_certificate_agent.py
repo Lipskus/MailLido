@@ -281,3 +281,29 @@ def test_executor_listener_requires_client_certificate(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join(timeout=3)
+
+
+def test_credential_rotation_waits_for_active_job(tmp_path):
+    token_path = tmp_path / "token"
+    config = {
+        "mode": "issuer",
+        "state_dir": str(tmp_path / "state"),
+        "targets": {
+            "core": {
+                **target(tmp_path),
+                "method": "dns_cloudflare",
+                "credential_file": str(token_path),
+                "zone_id": "a" * 32,
+            }
+        },
+    }
+    engine = Engine(config)
+    engine.credential("core", "a" * 40)
+    job = engine.root / "jobs" / (str(uuid.uuid4()) + ".json")
+    atomic(job, {"status": "running"})
+    with pytest.raises(CertificateError, match="agent_busy"):
+        engine.credential("core", "b" * 40)
+    assert token_path.read_text() == "a" * 40
+    atomic(job, {"status": "failed"})
+    assert engine.credential("core", "b" * 40) == {"configured": True}
+    assert token_path.read_text() == "b" * 40

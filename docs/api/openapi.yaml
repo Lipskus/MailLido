@@ -116,7 +116,7 @@ paths:
           description: No response body
   /api/v1/campaigns/:
     get:
-      operationId: campaigns_list
+      operationId: campaigns_retrieve
       tags:
       - campaigns
       security:
@@ -126,9 +126,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/CampaignOutput'
+                $ref: '#/components/schemas/CampaignPage'
           description: ''
     post:
       operationId: campaigns_create
@@ -1708,6 +1706,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/Diagnostics'
           description: ''
+  /api/v1/system/setup/:
+    get:
+      operationId: system_setup_retrieve
+      tags:
+      - system
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupOutput'
+          description: ''
   /api/v1/system/storage/:
     get:
       operationId: system_storage_retrieve
@@ -2455,6 +2467,18 @@ components:
       - purpose
       - state
       - statuses
+    CampaignPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignOutput'
+      required:
+      - count
+      - results
     CampaignPreview:
       type: object
       properties:
@@ -3755,6 +3779,37 @@ components:
       - name
       - signatures
       - smtp
+    SetupOutput:
+      type: object
+      properties:
+        mfa_confirmed:
+          type: boolean
+        verified_mailboxes:
+          type: integer
+        visible_mailboxes:
+          type: integer
+        workers_current:
+          type: boolean
+        recipient_initialized:
+          type: boolean
+        recipient_paused:
+          type: boolean
+        operator_sending_enabled:
+          type: boolean
+        delivery_paused:
+          type: boolean
+        external_acceptance_required:
+          type: boolean
+      required:
+      - delivery_paused
+      - external_acceptance_required
+      - mfa_confirmed
+      - operator_sending_enabled
+      - recipient_initialized
+      - recipient_paused
+      - verified_mailboxes
+      - visible_mailboxes
+      - workers_current
     Signature:
       type: object
       properties:

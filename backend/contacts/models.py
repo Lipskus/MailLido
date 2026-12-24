@@ -12,7 +12,7 @@ class RecipientIdentity(models.Model):
 class Company(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=160)
-    name_key = models.CharField(max_length=320, unique=True)
+    name_key = models.CharField(max_length=640, unique=True)
     website = models.URLField(blank=True)
     industry = models.CharField(max_length=160, blank=True)
     notes = models.TextField(blank=True)

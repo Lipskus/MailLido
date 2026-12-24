@@ -9,3 +9,5 @@ Marketing requires the separate recipient service and honors opt-outs. Ordinary 
 Historical outgoing messages retain their declared purpose; old records without evidence remain unknown. Incoming messages are not automatically classified as marketing or correspondence.
 
 Remaining release gates are tracked in the roadmap and P8 verification record. No actual recipient email, public DNS modification, real-CA issuance, production deployment or release publication has been performed by these tests.
+
+The private first-run checklist separates current scoped SMTP/IMAP tests, confirmed MFA, recent task heartbeats, recipient initialization/pause and operator/database sending switches. It is read-only and never automatically enables sending. Public reachability, certificate trust, a controlled email/reply round trip and backup restoration remain explicit external checks; configuration alone cannot satisfy them.

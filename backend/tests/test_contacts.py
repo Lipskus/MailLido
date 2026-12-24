@@ -286,3 +286,13 @@ def test_outbound_block_requires_admin_review_and_survives_reimport(member_clien
         == 204
     )
     assert client.get(f"/api/v1/contacts/{contact['id']}/").json()["suppressed"] is True
+
+
+def test_company_casefold_expansion_fits_index(member_client):
+    from contacts.models import Company
+
+    name = "\u0390" * 160
+    response = post(member_client, "/api/v1/companies/", {"name": name})
+    assert response.status_code == 201
+    assert len(Company.objects.get().name_key) == 480
+    assert post(member_client, "/api/v1/companies/", {"name": name}).status_code == 400

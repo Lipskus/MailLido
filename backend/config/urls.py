@@ -2,7 +2,7 @@ from django.urls import path
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAuthenticated
 
-from accounts import certificates, views
+from accounts import certificates, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
 from campaigns import operations
@@ -17,6 +17,7 @@ from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/system/setup/", setup.checklist),
     path("api/v1/contacts/<uuid:contact_id>/outbound-block/", contact_records.outbound_block),
     path("api/v1/campaigns/<uuid:campaign_id>/draft/", campaigns.draft),
     path("api/v1/mailboxes/<uuid:mailbox_id>/test-message/", mailbox_settings.test_message),

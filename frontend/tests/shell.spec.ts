@@ -38,6 +38,12 @@ test("login, settings, theme and logout against the private API", async ({
     page.getByRole("heading", { name: "Dzisiaj", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Pierwsze uruchomienie", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Kontrola zewnętrzna:", { exact: false }),
+  ).toBeVisible();
   await page.getByLabel("Nazwa przestrzeni").fill("Testowy zespół MailLido");
   await page.getByRole("button", { name: "Zapisz zmiany" }).click();
   await expect(
@@ -355,7 +361,28 @@ test("login, settings, theme and logout against the private API", async ({
     .getByRole("button", { name: "Dodaj zadanie", exact: true })
     .click();
   const taskRow = page.getByRole("listitem").filter({ hasText: taskName });
+  await taskRow
+    .getByRole("button", { name: "Edytuj zadanie", exact: true })
+    .click();
+  const taskEditor = page.locator("form").filter({
+    has: page.getByRole("heading", { name: "Edytuj zadanie", exact: true }),
+  });
+  await taskEditor.getByLabel("Termin zadania").fill("2026-12-25T13:00");
+  await taskEditor
+    .getByRole("button", { name: "Zapisz zadanie", exact: true })
+    .click();
+  await expect(taskEditor).toHaveCount(0);
   await taskRow.getByRole("button", { name: "Zakończ zadanie" }).click();
+  await expect(taskRow).toHaveCount(0);
+  await page.getByLabel("Pokaż również zakończone zadania").check();
+  await taskRow
+    .getByRole("button", { name: "Otwórz ponownie", exact: true })
+    .click();
+  await expect(
+    taskRow.getByRole("button", { name: "Zakończ zadanie" }),
+  ).toBeVisible();
+  await taskRow.getByRole("button", { name: "Zakończ zadanie" }).click();
+  await page.getByLabel("Pokaż również zakończone zadania").uncheck();
   await expect(taskRow).toHaveCount(0);
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByRole("link", { name: "Raporty", exact: true }).click();

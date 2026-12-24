@@ -493,3 +493,23 @@ def test_manual_marketing_keeps_purpose_and_honors_optout(campaign_fixture, monk
     assert not ordinary.unsubscribe_url and ordinary.text == "Literal {{name}}"
     record_outbound(ordinary)
     assert Message.objects.filter(purpose="correspondence").count() == 1
+
+
+def test_campaign_pages_are_stable_scoped_and_searchable(campaign_fixture, client):
+    campaign, owner, _ = campaign_fixture
+    Membership.objects.filter(user=owner).update(role="member")
+    client.force_login(owner)
+    Campaign.objects.bulk_create(
+        [
+            Campaign(name=f"Paged {i}", mailbox=campaign.mailbox, created_by=owner)
+            for i in range(101)
+        ]
+    )
+    hidden = Mailbox.objects.create(organization_id=1, name="Hidden")
+    Campaign.objects.create(name="Paged hidden", mailbox=hidden, created_by=owner)
+    first = client.get("/api/v1/campaigns/?q=Paged").json()
+    second = client.get("/api/v1/campaigns/?q=Paged&offset=100").json()
+    assert first["count"] == 101 and len(first["results"]) == 100
+    assert len(second["results"]) == 1
+    assert not {c["id"] for c in first["results"]} & {c["id"] for c in second["results"]}
+    assert client.get("/api/v1/campaigns/?offset=-1").status_code == 400

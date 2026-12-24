@@ -278,15 +278,23 @@ class Engine:
             isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_-]{20,200}", token),
             "invalid_token",
         )
-        path = Path(target["credential_file"])
-        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        temporary = path.with_suffix(".pending")
-        with open(temporary, "w", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
-            stream.write(token)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        return {"configured": True}
+        with self.lock:
+            require(
+                not any(
+                    json.loads(p.read_text())["status"] in {"queued", "running"}
+                    for p in (self.root / "jobs").glob("*.json")
+                ),
+                "agent_busy",
+            )
+            path = Path(target["credential_file"])
+            path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            temporary = path.with_suffix(".pending")
+            with open(temporary, "w", opener=lambda p, f: os.open(p, f, 0o600)) as stream:
+                stream.write(token)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, path)
+            return {"configured": True}
 
     def http_challenge(self, data):
         require(self.policy["mode"] == "deployer", "http_challenge_role_rejected")

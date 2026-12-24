@@ -126,3 +126,34 @@ def test_diagnostics_and_policy_require_administrator_and_recent_identity(owner)
     Membership.objects.filter(user=user).update(role="member")
     assert client.get("/api/v1/system/diagnostics/").status_code == 403
     assert client.get("/api/v1/system/storage/").status_code == 403
+
+
+def test_setup_evidence_is_scoped_and_never_claims_external_acceptance(owner):
+    from mailboxes.models import ConnectionTest
+
+    client, user, org = owner
+    box = Mailbox.objects.create(organization=org, name="Visible", active=True)
+    hidden = Mailbox.objects.create(organization=org, name="Hidden", active=True)
+    MailboxGrant.objects.create(mailbox=box, user=user, can_send=True)
+    for target in (box, hidden):
+        for protocol in ("smtp", "imap"):
+            ConnectionTest.objects.create(
+                mailbox=target,
+                protocol=protocol,
+                configuration_version=1,
+                status="passed",
+                code="authenticated",
+                checked_at=timezone.now(),
+            )
+    url = "/api/v1/system/setup/"
+    result = client.get(url).json()
+    assert result["visible_mailboxes"] == result["verified_mailboxes"] == 1
+    assert result["external_acceptance_required"] and result["recipient_paused"]
+    assert result["delivery_paused"] and not result["workers_current"]
+    ConnectionTest.objects.filter(mailbox=box).update(configuration_version=2)
+    assert client.get(url).json()["verified_mailboxes"] == 0
+    for component in ("dispatch", "mailbox-sync", "recipient-sync"):
+        heartbeat(component)
+    assert client.get(url).json()["workers_current"]
+    Membership.objects.filter(user=user).update(role="member")
+    assert client.get(url).status_code == 403

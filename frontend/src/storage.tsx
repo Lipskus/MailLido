@@ -89,6 +89,11 @@ export default function Storage({ role }: { role: string }) {
   return (
     <section className="panel security-panel">
       <h2>{t("Przechowywanie i diagnostyka")}</h2>
+      <p>
+        {t(
+          "Czyszczenie kosza zachowuje identyfikatory odbiorców, blokady wysyłki, rezygnacje i historię audytu. Nie jest pełnym usunięciem danych osobowych.",
+        )}
+      </p>
       {message && <p role="status">{message}</p>}
       {policy.isError && (
         <p role="alert">{t("Nie można pobrać polityki przechowywania.")}</p>

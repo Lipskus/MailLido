@@ -17,6 +17,10 @@ type Deal = {
   history?: { action: string; created_at: string; changes: unknown }[];
 };
 type Task = {
+  owner_id: number;
+  thread_id: string | null;
+  contact_id: string | null;
+  opportunity_id: string | null;
   id: string;
   title: string;
   due_at: string;
@@ -405,6 +409,28 @@ type Overview = {
 };
 export function Today({ role }: { role: string }) {
   const { t } = useTranslation();
+  const [taskOffset, setTaskOffset] = useState(0);
+  const [includeCompleted, setIncludeCompleted] = useState(false);
+  const [editing, setEditing] = useState<Task>();
+  const assignees = useQuery({
+    queryKey: ["assignees"],
+    queryFn: () =>
+      api<{ results: { user_id: number; user__username: string }[] }>(
+        "/sales/assignees/",
+      ),
+  });
+  const eligible = useQuery({
+    queryKey: ["task-assignees", editing?.thread_id],
+    queryFn: async () => {
+      const thread = await api<{ mailbox_id: string }>(
+        `/conversations/${editing!.thread_id}/`,
+      );
+      return api<{ id: number; username: string }[]>(
+        `/mailboxes/${thread.mailbox_id}/assignees/`,
+      );
+    },
+    enabled: !!editing?.thread_id,
+  });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -413,8 +439,11 @@ export function Today({ role }: { role: string }) {
     queryFn: () => api<Overview>("/today/"),
   });
   const tasks = useQuery({
-    queryKey: ["tasks"],
-    queryFn: () => api<{ count: number; results: Task[] }>("/tasks/"),
+    queryKey: ["tasks", taskOffset, includeCompleted],
+    queryFn: () =>
+      api<{ count: number; results: Task[] }>(
+        `/tasks/?offset=${taskOffset}&completed=${includeCompleted ? "all" : "open"}`,
+      ),
   });
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -440,10 +469,24 @@ export function Today({ role }: { role: string }) {
       await api("/tasks/", "POST", {
         request_key: key,
         title: f.get("title"),
+        ...(f.get("owner") ? { owner_id: Number(f.get("owner")) } : {}),
         due_at: new Date(String(f.get("due"))).toISOString(),
       });
       form.reset();
       setKey(crypto.randomUUID());
+    });
+  }
+  async function saveTask(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    await run(async () => {
+      await api(`/tasks/${editing!.id}/`, "PATCH", {
+        revision: editing!.revision,
+        title: f.get("title"),
+        owner_id: Number(f.get("owner")),
+        due_at: new Date(String(f.get("due"))).toISOString(),
+      });
+      setEditing(undefined);
     });
   }
   return (
@@ -492,37 +535,142 @@ export function Today({ role }: { role: string }) {
       )}
       <section className="panel security-panel">
         <h2>{t("Zadania zespołu")}</h2>
-        <p>
-          {t("Lista pokazuje do 100 najbliższych zadań dostępnych dla Ciebie.")}
-        </p>
+        <p>{t("Lista jest podzielona na strony po 100 dostępnych zadań.")}</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={includeCompleted}
+            onChange={(e) => {
+              setIncludeCompleted(e.target.checked);
+              setTaskOffset(0);
+            }}
+          />
+          {t("Pokaż również zakończone zadania")}
+        </label>
         {tasks.isError && <p role="alert">{t("Nie można pobrać zadań.")}</p>}
         <ul className="session-list">
           {tasks.data?.results.map((task) => (
             <li key={task.id}>
               <span>
-                <strong>{task.title}</strong>
+                <strong>{task.title}</strong>{" "}
+                {task.completed_at && <span>{t("Zakończone")}</span>}
                 <br />
                 <time>{new Date(task.due_at).toLocaleString()}</time>
               </span>
               {role !== "viewer" && (
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(() =>
-                      api(`/tasks/${task.id}/`, "PATCH", {
-                        revision: task.revision,
-                        completed: true,
-                      }),
-                    )
-                  }
-                >
-                  {t("Zakończ zadanie")}
-                </button>
+                <div className="member-actions">
+                  <button
+                    className="text-button"
+                    onClick={() => setEditing(task)}
+                  >
+                    {t("Edytuj zadanie")}
+                  </button>
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(() =>
+                        api(`/tasks/${task.id}/`, "PATCH", {
+                          revision: task.revision,
+                          completed: !task.completed_at,
+                        }),
+                      )
+                    }
+                  >
+                    {t(
+                      task.completed_at ? "Otwórz ponownie" : "Zakończ zadanie",
+                    )}
+                  </button>
+                </div>
               )}
             </li>
           ))}
         </ul>
+        <div className="member-actions">
+          <button
+            className="text-button"
+            disabled={!taskOffset}
+            onClick={() => setTaskOffset(Math.max(0, taskOffset - 100))}
+          >
+            {t("Poprzednia strona")}
+          </button>
+          <button
+            className="text-button"
+            disabled={!tasks.data || taskOffset + 100 >= tasks.data.count}
+            onClick={() => setTaskOffset(taskOffset + 100)}
+          >
+            {t("Następna strona")}
+          </button>
+        </div>
+        {editing && role !== "viewer" && (
+          <form
+            className="workspace-form"
+            key={`${editing.id}-${editing.revision}`}
+            onSubmit={saveTask}
+          >
+            <h3>{t("Edytuj zadanie")}</h3>
+            <label>
+              {t("Nazwa zadania")}
+              <input
+                name="title"
+                required
+                maxLength={200}
+                defaultValue={editing.title}
+              />
+            </label>
+            <label>
+              {t("Termin zadania")}
+              <input
+                name="due"
+                type="datetime-local"
+                required
+                defaultValue={new Date(
+                  new Date(editing.due_at).getTime() -
+                    new Date(editing.due_at).getTimezoneOffset() * 60000,
+                )
+                  .toISOString()
+                  .slice(0, 16)}
+              />
+            </label>
+            <label>
+              {t("Opiekun zadania")}
+              <select
+                name="owner"
+                key={`${editing.id}-${eligible.data?.length}-${assignees.data?.results.length}`}
+                defaultValue={editing.owner_id}
+                required
+              >
+                {(editing.thread_id
+                  ? eligible.data?.map((m) => ({
+                      user_id: m.id,
+                      user__username: m.username,
+                    }))
+                  : assignees.data?.results
+                )?.map((m) => (
+                  <option value={m.user_id} key={m.user_id}>
+                    {m.user__username}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {eligible.isError && editing.thread_id && (
+              <p role="alert">{t("Nie można pobrać opiekunów tej rozmowy.")}</p>
+            )}
+            <button
+              className="primary inline"
+              disabled={busy || (!!editing.thread_id && !eligible.data)}
+            >
+              {t("Zapisz zadanie")}
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setEditing(undefined)}
+            >
+              {t("Anuluj")}
+            </button>
+          </form>
+        )}
         {tasks.data?.count === 0 && <p>{t("Brak otwartych zadań.")}</p>}
         {role !== "viewer" && (
           <form
@@ -537,6 +685,17 @@ export function Today({ role }: { role: string }) {
             <label>
               {t("Termin zadania")}
               <input type="datetime-local" name="due" required />
+            </label>
+            <label>
+              {t("Opiekun nowego zadania")}
+              <select name="owner">
+                <option value="">{t("Przypisz do mnie")}</option>
+                {assignees.data?.results.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.user__username}
+                  </option>
+                ))}
+              </select>
             </label>
             <button className="primary inline" disabled={busy}>
               {t("Dodaj zadanie")}

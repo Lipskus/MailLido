@@ -82,3 +82,8 @@ class CampaignOutput(serializers.Serializer):
     state = serializers.CharField()
     audience_count = serializers.IntegerField()
     statuses = serializers.DictField()
+
+
+class CampaignPage(serializers.Serializer):
+    count = serializers.IntegerField()
+    results = CampaignOutput(many=True)
