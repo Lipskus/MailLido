@@ -108,15 +108,13 @@ test("login, settings, theme and logout against the private API", async ({
   await page.getByLabel("Widok kontaktów").selectOption("active");
   await expect(contactRow).toBeVisible();
   await page.getByText("Import kontaktów z CSV", { exact: true }).click();
-  await page
-    .getByLabel("Plik CSV")
-    .setInputFiles({
-      name: "contacts.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(
-        `email,name,language\nimport-${Date.now()}@example.test,Imported,pl\n`,
-      ),
-    });
+  await page.getByLabel("Plik CSV").setInputFiles({
+    name: "contacts.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      `email,name,language\nimport-${Date.now()}@example.test,Imported,pl\n`,
+    ),
+  });
   await page
     .getByRole("button", { name: "Sprawdź import", exact: true })
     .click();
