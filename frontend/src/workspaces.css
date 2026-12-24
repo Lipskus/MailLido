@@ -1101,9 +1101,93 @@
   color: var(--action);
   font-size: 13px;
 }
-.login-note {
-  justify-content: center;
+.login .login-card {
+  max-width: 470px;
 }
+.login .login-card h1 {
+  margin-top: 24px;
+  font-size: 34px;
+}
+.login .login-card form {
+  gap: 20px;
+}
+.login .login-card form .primary,
+.login .login-input input {
+  min-height: 44px;
+}
+.login details summary {
+  list-style: none;
+  font-weight: 600;
+}
+.onboarding .setup-steps {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+}
+.onboarding .setup-steps > h3 {
+  padding: 16px;
+  margin: 0;
+}
+.onboarding .setup-step {
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.setup-link {
+  color: var(--action);
+  border: 1px solid currentColor;
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.onboarding .setup-steps,
+.onboarding .readiness-grid > section {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.onboarding .readiness-grid > section {
+  padding: 16px;
+}
+.onboarding .readiness-grid {
+  margin: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.onboarding {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.onboarding > * {
+  min-width: 0;
+  grid-column: 1/-1;
+}
+@media (min-width: 1150px) {
+  .panel.onboarding {
+    grid-template-columns: minmax(0, 2fr) minmax(310px, 1fr);
+    align-items: start;
+  }
+  .onboarding .setup-banner {
+    grid-column: 1;
+    margin: 0;
+  }
+  .onboarding .setup-steps {
+    grid-column: 1;
+  }
+  .onboarding .readiness-grid {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+}
+@media (max-width: 550px) {
+  .setup-link {
+    display: none;
+  }
+}
+
 .setup-banner {
   background: var(--subtle);
   display: flex;

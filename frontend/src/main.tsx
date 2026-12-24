@@ -152,8 +152,8 @@ function Login({ onLogin }: { onLogin: () => void }) {
     <main className="login">
       <div className="login-card">
         <Brand />
-        <h1>{t("Witaj w MailLido")}</h1>
-        <p>{t("Zaloguj się do przestrzeni swojego zespołu.")}</p>
+        <h1>{t("Zaloguj się")}</h1>
+        <p>{t("Prywatny panel zespołu")}</p>
         <form onSubmit={submit}>
           <label>
             {t("Nazwa użytkownika")}
@@ -195,7 +195,6 @@ function Login({ onLogin }: { onLogin: () => void }) {
           )}
           <button className="primary" disabled={busy}>
             {busy ? t("Logowanie…") : t("Zaloguj się")}
-            <ArrowRight size={18} />
           </button>
           <details>
             <summary>{t("Nie pamiętasz hasła?")}</summary>
@@ -206,10 +205,6 @@ function Login({ onLogin }: { onLogin: () => void }) {
             </p>
           </details>
         </form>
-        <p className="login-note">
-          <ShieldCheck size={16} />
-          {t("Prywatna przestrzeń zespołu")}
-        </p>
       </div>
     </main>
   );

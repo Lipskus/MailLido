@@ -55,6 +55,8 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByRole("heading", { name: "Pierwsze uruchomienie", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".setup-banner")).toBeVisible();
+  await expect(page.locator(".readiness-list li")).toHaveCount(4);
   await page.setViewportSize({ width: 1671, height: 941 });
   await page.screenshot({
     path: info.outputPath("empty-onboarding.png"),

@@ -910,7 +910,7 @@ test("login, settings, theme and logout against the private API", async ({
   });
   await page.getByRole("button", { name: "Wyloguj", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Witaj w MailLido" }),
+    page.getByRole("heading", { name: "Zaloguj się" }),
   ).toBeVisible();
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
@@ -933,7 +933,7 @@ test("login, settings, theme and logout against the private API", async ({
     .last()
     .click();
   await expect(
-    page.getByRole("heading", { name: "Witaj w MailLido" }),
+    page.getByRole("heading", { name: "Zaloguj się" }),
   ).toBeVisible();
 });
 

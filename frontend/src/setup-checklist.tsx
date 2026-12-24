@@ -82,9 +82,7 @@ export default function SetupChecklist({
       <div className="section-heading">
         <div>
           <h2>{t("Pierwsze uruchomienie")}</h2>
-          <p>
-            {t("Od pustej przestrzeni do pierwszej rozmowy — krok po kroku.")}
-          </p>
+          <p>{t("Przygotuj MailLido do pierwszej wysyłki.")}</p>
         </div>
         {compact && (
           <a className="text-button" href="#settings?section=setup">
@@ -124,6 +122,7 @@ export default function SetupChecklist({
         </div>
       )}
       <div className="setup-steps">
+        <h3>{t("Lista gotowości")}</h3>
         {steps.map(({ title, description, href, done, icon: Icon }, index) => (
           <a className="setup-step" href={href} key={title}>
             <span className="setup-number">
@@ -136,11 +135,13 @@ export default function SetupChecklist({
               </h3>
               <p>{t(description)}</p>
             </div>
-            <ArrowRight size={16} />
+            <span className="setup-link">
+              {t(done ? "Sprawdź" : "Konfiguruj")}
+            </span>
           </a>
         ))}
       </div>
-      {!compact && data && (
+      {data && (
         <div className="readiness-grid">
           <section>
             <h3>{t("Gotowość korespondencji")}</h3>
