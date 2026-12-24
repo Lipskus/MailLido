@@ -2,17 +2,19 @@
 
 > [Current visual review: original B + C image boards](design/generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
 
-24 December 2026 · R0 documented · **Next: R1** · No replacement build approved.
+24 December 2026 · R0 documented · **R1/R2 in progress** · No replacement build approved.
 
 Read the [comparison](restart/assessment.md), [technical decisions](restart/architecture.md) and [screen contract](restart/experience.md) together. The [P0–P8 record](roadmap-p0-p8.md) describes the old checkout. Its completed items are evidence, not credit toward new gates.
 
 Goal: a team can import the right people, send a reviewed message, handle replies and follow through to a sale without losing context or exposing the private workspace. Start with an empty installation. No legacy data migration. Keep the current build runnable and isolated until the replacement is accepted.
 
+The [independent demo](../next/web/README.md) covers 60 routes. The owner approved the generator art as the target, not the browser implementation. See [open differences](../next/web/REVIEW.md). R3 remains gated.
+
 ## R0 — Decide what to keep (documented)
 
 Compare both source trees and the approved art. Map every capability to a replacement, deliberate deferral or evidence gap. Record UI and backend failure modes, trust boundaries and stack alternatives. The linked documents are the output. No browser sign-off, performance benchmark or production assurance follows from a source review.
 
-## R1 — Prove the layout system (next)
+## R1 — Prove the layout system (in review)
 
 Selected: B top navigation and contextual panels with C density and saved views. Review the [60 static mockups](design/bc/README.md) before implementation. Selection of the direction is not approval of every frame.
 

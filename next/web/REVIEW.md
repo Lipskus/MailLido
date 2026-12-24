@@ -1,0 +1,84 @@
+# Browser review register
+
+The approved art defines visual intent. No route is signed off as a pixel match. The browser captures use the quadrant IDs below; comparison is visual, not a screenshot equality claim. Desktop: 1672 × 941 (full scroll captured); mobile reply: 390 × 844. Every route is also checked at 390 CSS px. Polish is the current implementation language. English, full keyboard and role scenarios, complete dark and narrow layouts and acceptance goldens are still pending.
+
+| ID | Route | Art / quadrant | Disposition |
+|---|---|---|---|
+| 01 | /today | [01 · TL](../../docs/design/generator/01.png) | Changes required |
+| 02 | /contacts | [01 · TR](../../docs/design/generator/01.png) | Changes required |
+| 03 | /person | [01 · BL](../../docs/design/generator/01.png) | Changes required |
+| 04 | /import | [01 · BR](../../docs/design/generator/01.png) | Changes required |
+| 05 | /campaigns | [02 · TL](../../docs/design/generator/02.png) | Changes required |
+| 06 | /audience | [02 · TR](../../docs/design/generator/02.png) | Changes required |
+| 07 | /editor | [02 · BL](../../docs/design/generator/02.png) | Changes required |
+| 08 | /schedule | [02 · BR](../../docs/design/generator/02.png) | Changes required |
+| 09 | /review | [03 · TL](../../docs/design/generator/03.png) | Changes required |
+| 10 | /delivery | [03 · TR](../../docs/design/generator/03.png) | Changes required |
+| 11 | /inbox | [03 · BL](../../docs/design/generator/03.png) | Changes required |
+| 12 | /trash | [03 · BR](../../docs/design/generator/03.png) | Changes required |
+| 13 | /pipeline | [04 · TL](../../docs/design/generator/04.png) | Changes required |
+| 14 | /deal | [04 · TR](../../docs/design/generator/04.png) | Changes required |
+| 15 | /reports | [04 · BL](../../docs/design/generator/04.png) | Changes required |
+| 16 | /mailboxes | [04 · BR](../../docs/design/generator/04.png) | Changes required |
+| 17 | /connect | [05 · TL](../../docs/design/generator/05.png) | Changes required |
+| 18 | /sender | [05 · TR](../../docs/design/generator/05.png) | Changes required |
+| 19 | /team | [05 · BL](../../docs/design/generator/05.png) | Changes required |
+| 20 | /public-services | [17 · TL](../../docs/design/generator/17.png) | Changes required |
+| 21 | /backup | [17 · TR](../../docs/design/generator/17.png) | Changes required |
+| 22 | /login | [16 · TL](../../docs/design/generator/16.png) | Changes required |
+| 23 | /welcome | [16 · TR](../../docs/design/generator/16.png) | Changes required |
+| 24 | /unsubscribe | [16 · BL](../../docs/design/generator/16.png) | Changes required |
+| 25 | /dark-inbox | [07 · TL](../../docs/design/generator/07.png) | Changes required |
+| 26 | /mobile-reply | [07 · TR](../../docs/design/generator/07.png) | Changes required |
+| 27 | /preferences | [07 · BL](../../docs/design/generator/07.png) | Changes required |
+| 28 | /exclusions | [07 · BR](../../docs/design/generator/07.png) | Changes required |
+| 29 | /audit | [08 · TL](../../docs/design/generator/08.png) | Changes required |
+| 30 | /companies | [08 · TR](../../docs/design/generator/08.png) | Changes required |
+| 31 | /segments | [08 · BL](../../docs/design/generator/08.png) | Changes required |
+| 32 | /calendar | [08 · BR](../../docs/design/generator/08.png) | Changes required |
+| 33 | /fields | [09 · TL](../../docs/design/generator/09.png) | Changes required |
+| 34 | /states | [09 · TR](../../docs/design/generator/09.png) | Changes required |
+| 35 | /google | [09 · BL](../../docs/design/generator/09.png) | Changes required |
+| 36 | /microsoft | [09 · BR](../../docs/design/generator/09.png) | Changes required |
+| 37 | /thread | [10 · TL](../../docs/design/generator/10.png) | Changes required |
+| 38 | /compose | [10 · TR](../../docs/design/generator/10.png) | Changes required |
+| 39 | /templates | [10 · BL](../../docs/design/generator/10.png) | Changes required |
+| 40 | /merge | [10 · BR](../../docs/design/generator/10.png) | Changes required |
+| 41 | /affiliation | [11 · TL](../../docs/design/generator/11.png) | Changes required |
+| 42 | /invite | [11 · TR](../../docs/design/generator/11.png) | Changes required |
+| 43 | /mfa | [11 · BL](../../docs/design/generator/11.png) | Changes required |
+| 44 | /recover | [11 · BR](../../docs/design/generator/11.png) | Changes required |
+| 45 | /quarantine | [12 · TL](../../docs/design/generator/12.png) | Changes required |
+| 46 | /smtp | [12 · TR](../../docs/design/generator/12.png) | Changes required |
+| 47 | /owner | [17 · BL](../../docs/design/generator/17.png) | Changes required |
+| 48 | /restore | [17 · BR](../../docs/design/generator/17.png) | Changes required |
+| 49 | /certificates | [13 · TL](../../docs/design/generator/13.png) | Changes required |
+| 50 | /updates | [13 · TR](../../docs/design/generator/13.png) | Changes required |
+| 51 | /unsubscribed | [16 · BR](../../docs/design/generator/16.png) | Changes required |
+| 52 | /already | [13 · BR](../../docs/design/generator/13.png) | Changes required |
+| 53 | /expired-link | [14 · TL](../../docs/design/generator/14.png) | Changes required |
+| 54 | /temporary-error | [14 · TR](../../docs/design/generator/14.png) | Changes required |
+| 55 | /verify | [14 · BL](../../docs/design/generator/14.png) | Changes required |
+| 56 | /expired-session | [14 · BR](../../docs/design/generator/14.png) | Changes required |
+| 57 | /throttled | [15 · TL](../../docs/design/generator/15.png) | Changes required |
+| 58 | /setup | [15 · TR](../../docs/design/generator/15.png) | Changes required |
+| 59 | /import-errors | [15 · BL](../../docs/design/generator/15.png) | Changes required |
+| 60 | /task | [15 · BR](../../docs/design/generator/15.png) | Changes required |
+
+## Remaining differences by board
+
+- 01: Density, typography, table controls and fixture differences; verify long labels and avatar fallbacks.
+- 02: Editor formatting, audience rules and localized follow-ups need fuller coverage.
+- 03: Review blockers, thread actions, status totals and trash controls differ.
+- 04: Pipeline stages, reporting detail and inbox permissions need refinement.
+- 05: Validate provider-specific errors, grants and settings persistence.
+- 06: Host actions simulated. Auth illustration reused; retain shell separation.
+- 07: Mobile keyboard not represented; device and zoom review required.
+- 08: Company profile, segment expressions and calendar details incomplete.
+- 09: Representative states only. Consent is simulated.
+- 10: Plain text only. Merge preview and template version operations are partial.
+- 11: Invitation, affiliation and MFA flows use synthetic data.
+- 12: No real scans or host access. Owner and SMTP decisions are simulated.
+- 13: No host mutation, ACME or signed release verification.
+- 14: Illustrated placeholders; no account or recipient identifiers required.
+- 15: Throttle and import repair are synthetic. Calendar sync not implemented.

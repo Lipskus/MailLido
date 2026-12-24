@@ -2,7 +2,7 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status: product restart, planning complete; implementation and acceptance pending.** This checkout still runs the previous engineering baseline. No new product release or data migration is implied.
+**Status: [R1/R2 interactive prototype](next/web/README.md) in review.** This checkout still runs the previous engineering baseline. No new product release or data migration is implied.
 
 Start with the [active roadmap](docs/roadmap.md), [Sekaro and MailLido assessment](docs/restart/assessment.md), [proposed architecture](docs/restart/architecture.md) and [34-view prototype contract](docs/restart/experience.md).
 

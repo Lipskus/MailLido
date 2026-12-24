@@ -1,0 +1,508 @@
+import { useState } from "react";
+import {
+  useApp,
+  B,
+  Row,
+  Gap,
+  Link,
+  Heading,
+  Box,
+  Tag,
+  Note,
+  Entry,
+  Side,
+  Table,
+  Avatar,
+  Person,
+  F,
+  Field,
+  Toggle,
+  Tabs,
+  SearchBox,
+  Routes,
+  csv,
+  DetailList,
+} from "./ui";
+import {
+  titles,
+  initial,
+  names,
+  firms,
+  roles,
+  langs,
+  times,
+  subjects,
+  tasks,
+  email,
+  toggle,
+} from "./data";
+import {
+  Mail as Envelope,
+  Star,
+  Send,
+  Archive,
+  Trash2,
+  Paperclip,
+  Reply,
+  Forward,
+  ArrowLeft,
+  Clock,
+} from "lucide-react";
+export function Mail() {
+  const { m, p, go, id, ask, notify } = useApp(),
+    [q, Q] = useState(""),
+    [tab, T] = useState(0),
+    [mode, M] = useState(0),
+    [selected, S] = useState(m.trash.slice(0, 2)),
+    [failed, E] = useState(true),
+    [to, D] = useState(m.values["email" + m.person] || email(m.person)),
+    [topic, A] = useState("Propozycja rozszerzenia współpracy");
+  const j = m.thread,
+    plain = id === 38,
+    mobile = id === 26;
+  const body = plain ? m.plain : m.reply;
+  const send = () => {
+    if (!body.trim() || (plain && !to.includes("@")) || (mobile && failed)) {
+      notify("Sprawdź adres, treść lub załącznik");
+      return;
+    }
+    p(
+      {
+        sent: [body, ...m.sent],
+        ...(plain
+          ? { plain: "" }
+          : { reply: "", stopped: Array.from(new Set([...m.stopped, j])) }),
+        files: [],
+      },
+      "Zapisano w wysłanych · tylko demo",
+    );
+    if (plain || mobile) go(11);
+  };
+  const compose = (
+    <div className="composer">
+      {!plain && (
+        <Tabs
+          items={["Odpowiedz", "Odpowiedz wszystkim", "Przekaż dalej"]}
+          value={mode}
+          on={M}
+        />
+      )}
+      {(plain || mode === 2) && (
+        <>
+          <F label="Do" value={to} change={D} />
+          <Row>
+            <Field label="DW" />
+            <Field label="UDW" />
+          </Row>
+          <F label="Temat" value={topic} change={A} />
+        </>
+      )}
+      <textarea
+        aria-label="Treść wiadomości"
+        placeholder="Wpisz odpowiedź…"
+        value={body}
+        onChange={(e) =>
+          p(plain ? { plain: e.target.value } : { reply: e.target.value })
+        }
+      />
+      {mobile && failed && (
+        <Note>
+          agenda.pdf · Nie udało się wgrać pliku.{" "}
+          <Link
+            on={() => {
+              E(false);
+              p({ files: ["agenda.pdf"] });
+            }}
+          >
+            Ponów
+          </Link>
+        </Note>
+      )}
+      {m.files.map((x) => (
+        <Entry key={x} title={x}>
+          <Link on={() => p({ files: m.files.filter((f) => f !== x) })}>
+            Usuń
+          </Link>
+        </Entry>
+      ))}
+      <Row>
+        <label className="attach">
+          <Paperclip /> Załącz
+          <input
+            type="file"
+            multiple
+            aria-label="Dodaj załącznik"
+            onChange={(e) =>
+              p({
+                files: [
+                  ...new Set([
+                    ...m.files,
+                    ...Array.from(e.target.files || [], (f) => f.name),
+                  ]),
+                ],
+              })
+            }
+          />
+        </label>
+        <Gap />
+        <small>Szkic lokalny</small>
+        <B primary on={send}>
+          <Send /> Wyślij
+        </B>
+      </Row>
+    </div>
+  );
+  const folders = (
+    <div className="stack">
+      <B primary add to={38}>
+        Nowa rozmowa
+      </B>
+      {[
+        "Odebrane",
+        "Oznaczone",
+        "Odłożone",
+        "Wysłane",
+        "Wersje robocze",
+        "Archiwum",
+        "Kosz",
+      ].map((x, k) => (
+        <B
+          key={x}
+          on={() => {
+            if (k === 6) go(12);
+            else {
+              T(k);
+              if (id === 12) go(11);
+            }
+          }}
+        >
+          {
+            [
+              <Envelope />,
+              <Star />,
+              <Clock />,
+              <Send />,
+              <Reply />,
+              <Archive />,
+              <Trash2 />,
+            ][k]
+          }
+          {x}
+          <Gap />
+          {
+            [
+              m.inbox.length,
+              1,
+              1,
+              m.sent.length,
+              Number(!!m.reply),
+              m.archive.length,
+              m.trash.length,
+            ][k]
+          }
+        </B>
+      ))}
+      <Link to={id === 25 ? 11 : 25}>
+        {id === 25 ? "Jasny motyw" : "Ciemny motyw"}
+      </Link>
+    </div>
+  );
+  const message = (
+    <>
+      <Row>
+        <Avatar i={j} />
+        <strong>{m.contactNames[j]}</strong>
+        <Gap />
+        <small>{times[j]}</small>
+      </Row>
+      <p>Dzień dobry Panie Adamie,</p>
+      <p>
+        Dziękuję za zaktualizowaną ofertę MailLido. Warunki są dla nas
+        akceptowalne. Czy możemy ustalić termin wdrożenia na 4 lutego?
+      </p>
+      <p>
+        Pozdrawiam,
+        <br />
+        {m.contactNames[j]}
+      </p>
+    </>
+  );
+  if (plain)
+    return (
+      <>
+        <Heading actions={<B to={11}>Zapisz szkic i zamknij</B>}>
+          Nowa wiadomość
+        </Heading>
+        <small>
+          Zwykły tekst · bez śledzenia i automatycznej stopki rezygnacji
+        </small>
+        {compose}
+      </>
+    );
+  if (mobile)
+    return (
+      <>
+        <Row>
+          <B to={11}>
+            <ArrowLeft /> Rozmowy
+          </B>
+          <b>Odpowiedź</b>
+        </Row>
+        <Entry title={names[j]} sub={subjects[j]} />
+        {compose}
+      </>
+    );
+  if (id === 12) {
+    const remove = (restore: boolean) => {
+      p(
+        {
+          trash: m.trash.filter((x) => !selected.includes(x)),
+          ...(restore ? { inbox: [...m.inbox, ...selected] } : {}),
+        },
+        restore ? "Przywrócono" : "Usunięto lokalnie",
+      );
+      S([]);
+    };
+    return (
+      <>
+        <Heading>Kosz</Heading>
+        <div className="three">
+          {folders}
+          <div>
+            <Row>
+              Wybrano: {selected.length}
+              <B disabled={!selected.length} on={() => remove(true)}>
+                Przywróć
+              </B>
+            </Row>
+            {m.trash.map((x) => (
+              <Entry
+                key={x}
+                title={
+                  <Toggle
+                    label={subjects[x]}
+                    value={selected.includes(x)}
+                    on={() => S(toggle(selected, x))}
+                  />
+                }
+                sub={names[x]}
+              >
+                {(x % 2) + 1} wiad.
+              </Entry>
+            ))}
+          </div>
+          <Box tone="tint" title="Trwałe usunięcie">
+            <p>
+              {selected.length} wątków ·{" "}
+              {selected.reduce((n, x) => n + (x % 2) + 1, 0)} wiadomości
+            </p>
+            <p>Dotyczy wyłącznie kopii lokalnej.</p>
+            <B
+              disabled={!selected.length}
+              on={() =>
+                ask(
+                  "Usunąć trwale?",
+                  {},
+                  () => remove(false),
+                  "Usuń lokalnie",
+                  "Tej operacji nie można cofnąć.",
+                )
+              }
+            >
+              Usuń trwale
+            </B>
+          </Box>
+        </div>
+      </>
+    );
+  }
+  if (id === 45)
+    return (
+      <>
+        <Heading actions={<B to={37}>Pokaż wiadomość</B>}>
+          Załącznik w kwarantannie
+        </Heading>
+        <Side
+          rail={
+            <Box tone="tint" title="Działania">
+              <B
+                primary
+                disabled={m.scanned}
+                on={() => p({ scanned: true }, "Skan demo zakończony")}
+              >
+                Ponów skanowanie
+              </B>
+            </Box>
+          }
+        >
+          <Box title="oferta.zip · 12,4 MB">
+            <Note ok={m.scanned}>
+              {m.scanned
+                ? "Kontrola demo zakończona"
+                : "Przekroczono czas skanowania. Pobieranie zablokowane."}
+            </Note>
+            <DetailList
+              title="Szczegóły załącznika"
+              lines={[
+                "Wiadomość|Oferta handlowa",
+                "Nadawca|Piotr Grabowski",
+                "Skanowanie|300 sekund",
+                "Lokalizacja|Kwarantanna",
+              ]}
+            />
+          </Box>
+        </Side>
+      </>
+    );
+  if (id === 37)
+    return (
+      <>
+        <Link to={11}>← Wróć do rozmów</Link>
+        <Heading actions={<B to={38}>Przekaż dalej</B>}>
+          Współpraca w regionie DACH
+        </Heading>
+        <Side
+          rail={
+            <Box tone="tint" title="Zadanie do wątku">
+              <Field label="Nazwa" init="Potwierdzić zakres i harmonogram" />
+              <Field label="Termin" type="date" />
+              <Field label="Priorytet" options={["Wysoki", "Normalny"]} />
+              <B
+                primary
+                on={() =>
+                  p(
+                    {
+                      jobs: [
+                        m.values["37Nazwa"] || "Potwierdzić zakres",
+                        ...m.jobs,
+                      ],
+                    },
+                    "Dodano zadanie",
+                  )
+                }
+              >
+                Zapisz zadanie
+              </B>
+            </Box>
+          }
+        >
+          {message}
+          <B to={45}>
+            <Paperclip /> oferta.zip
+          </B>
+          {m.sent.map((s, k) => (
+            <pre key={k}>{s}</pre>
+          ))}
+          {compose}
+        </Side>
+      </>
+    );
+  const rows = (
+    tab === 5 ? m.archive : tab === 1 ? [0] : tab === 2 ? [1] : m.inbox
+  ).filter((x) =>
+    (names[x] + subjects[x]).toLowerCase().includes(q.toLowerCase()),
+  );
+  const move = (trash: boolean) => {
+    const left = m.inbox.filter((x) => x !== j);
+    p(
+      {
+        inbox: left,
+        thread: left[0] ?? 0,
+        ...(trash
+          ? { trash: [...new Set([...m.trash, j])] }
+          : { archive: [...new Set([...m.archive, j])] }),
+      },
+      trash ? "Przeniesiono do kosza" : "Zarchiwizowano",
+    );
+  };
+  return (
+    <>
+      <Heading>Rozmowy</Heading>
+      <div className="four">
+        <div>{folders}</div>
+        <div>
+          <SearchBox value={q} on={Q} />
+          {tab === 3 ? (
+            <DetailList title="Wysłane" lines={m.sent} />
+          ) : tab === 4 ? (
+            <>
+              <Link to={38}>Szkic wiadomości</Link>
+              <pre>{m.reply}</pre>
+            </>
+          ) : (
+            rows.map((x) => (
+              <button
+                className={"letter " + (x === j ? "selected" : "")}
+                key={x}
+                onClick={() => p({ thread: x, person: x })}
+              >
+                <Avatar i={x} />
+                <span>
+                  <strong>{names[x]}</strong>
+                  {subjects[x]}
+                  <small>{times[x]}</small>
+                </span>
+              </button>
+            ))
+          )}
+          {!rows.length && <p>Brak rozmów</p>}
+        </div>
+        <div>
+          {rows.includes(j) ? (
+            <>
+              <Row>
+                <Link to={37}>{subjects[j]}</Link>
+                <Gap />
+                {tab === 5 ? (
+                  <B
+                    on={() => {
+                      p({
+                        archive: m.archive.filter((x) => x !== j),
+                        inbox: [...m.inbox, j],
+                      });
+                      T(0);
+                    }}
+                  >
+                    Przywróć
+                  </B>
+                ) : (
+                  <>
+                    <B small on={() => move(false)}>
+                      Archiwizuj
+                    </B>
+                    <B small on={() => move(true)}>
+                      Do kosza
+                    </B>
+                  </>
+                )}
+              </Row>
+              <hr />
+              {message}
+              {m.sent[0] && <pre>{m.sent[0]}</pre>}
+              {compose}
+            </>
+          ) : (
+            <p>Wybierz rozmowę</p>
+          )}
+        </div>
+        <div>
+          <Box title="Dane kontaktu" tone="tint">
+            <Person i={j} />
+            <p>{firms[j]}</p>
+            <small>{email(j)}</small>
+            <Entry title="Etap">Negocjacje</Entry>
+            <Entry title="Wartość">18 000 EUR</Entry>
+            <Entry title="Kampania">
+              <span>
+                {m.stopped.includes(j) ? "Zatrzymano" : "Partnerzy DACH"}
+              </span>
+            </Entry>
+            <Routes
+              links={{ "Otwórz szansę": 14, "Nowe zadanie": 60, Wątek: 37 }}
+            />
+          </Box>
+        </div>
+      </div>
+    </>
+  );
+}
