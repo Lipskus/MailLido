@@ -59,7 +59,9 @@ export function Mail() {
   const addressKey = id === 38 ? "new" : "forward" + m.thread;
   const to =
       m.values[addressKey + "To"] ??
-      (id === 38 ? m.values["email" + m.person] || email(m.person) : ""),
+      (id === 38
+        ? m.values["email" + m.person] || (m.demo ? email(m.person) : "")
+        : ""),
     topic =
       m.values[addressKey + "Subject"] ??
       (id === 38
@@ -583,21 +585,23 @@ export function Mail() {
           )}
         </div>
         <div>
-          <Box title="Dane kontaktu" tone="tint">
-            <Person i={j} />
-            <p>{firms[j]}</p>
-            <small>{email(j)}</small>
-            <Entry title="Etap">Negocjacje</Entry>
-            <Entry title="Wartość">18 000 EUR</Entry>
-            <Entry title="Kampania">
-              <span>
-                {m.stopped.includes(j) ? "Zatrzymano" : "Partnerzy DACH"}
-              </span>
-            </Entry>
-            <Routes
-              links={{ "Otwórz szansę": 14, "Nowe zadanie": 60, Wątek: 37 }}
-            />
-          </Box>
+          {rows.includes(j) && (
+            <Box title="Dane kontaktu" tone="tint">
+              <Person i={j} />
+              <p>{firms[j]}</p>
+              <small>{email(j)}</small>
+              <Entry title="Etap">Negocjacje</Entry>
+              <Entry title="Wartość">18 000 EUR</Entry>
+              <Entry title="Kampania">
+                <span>
+                  {m.stopped.includes(j) ? "Zatrzymano" : "Partnerzy DACH"}
+                </span>
+              </Entry>
+              <Routes
+                links={{ "Otwórz szansę": 14, "Nowe zadanie": 60, Wątek: 37 }}
+              />
+            </Box>
+          )}
         </div>
       </div>
     </>

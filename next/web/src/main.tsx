@@ -4,6 +4,7 @@ import { BrowserRouter, useLocation, useNavigate } from "react-router";
 import { Bell, ChevronDown, Search, Grid2X2, X } from "lucide-react";
 import { initial, Model, Patch, titles, routes } from "./data";
 import {
+  Box,
   Context,
   Ask,
   B,
@@ -22,7 +23,7 @@ import { Access } from "./access";
 import { Sales } from "./sales";
 import logo from "../../../assets/brand/maillido-logo-dark.svg";
 import "./theme.css";
-const key = "maillido-r2-demo-3";
+const key = "maillido-r2-demo-4";
 type Modal = {
   title: string;
   fields: Record<string, string>;
@@ -179,7 +180,23 @@ function App() {
           key={id}
           className={signedOut ? "outside" : id === 26 ? "mobile" : ""}
         >
-          <Screen />
+          {!m.demo &&
+          ([10, 13, 14, 15, 26, 37, 45, 46].includes(id) ||
+            (!m.contactNames.length &&
+              [3, 6, 7, 8, 9, 30, 40, 41].includes(id))) ? (
+            <>
+              <Heading>{titles[id - 1]}</Heading>
+              <Box title="Brak danych">
+                <p>Rozpocznij od kontaktów i konfiguracji skrzynki.</p>
+                <Row>
+                  <B to={2}>Kontakty</B>
+                  <B to={58}>Pierwsze kroki</B>
+                </Row>
+              </Box>
+            </>
+          ) : (
+            <Screen />
+          )}
         </main>
         {!signedOut && (
           <button
@@ -241,23 +258,43 @@ function App() {
               <B to={19}>Zespół i dostęp</B>
               <B to={25}>Ciemna skrzynka</B>
               <B on={gallery}>Wszystkie ekrany</B>
-              <B
-                on={() => {
-                  show("");
-                  ask(
-                    "Zresetować dane demo?",
-                    {},
-                    () => {
-                      sessionStorage.removeItem("opted");
-                      set(initial);
-                      go(1);
-                    },
-                    "Resetuj",
-                  );
-                }}
-              >
-                Resetuj demo
-              </B>
+              {m.demo ? (
+                <B
+                  on={() => {
+                    show("");
+                    ask(
+                      "Zresetować dane demo?",
+                      {},
+                      () => {
+                        sessionStorage.removeItem("opted");
+                        set(initial);
+                        go(1);
+                      },
+                      "Resetuj",
+                    );
+                  }}
+                >
+                  Resetuj demo
+                </B>
+              ) : (
+                <B to={58}>Pierwsze kroki</B>
+              )}
+              {sessionStorage.getItem("workspace-before-demo") && (
+                <B
+                  on={() => {
+                    set(
+                      JSON.parse(
+                        sessionStorage.getItem("workspace-before-demo")!,
+                      ),
+                    );
+                    sessionStorage.removeItem("workspace-before-demo");
+                    sessionStorage.removeItem("opted");
+                    go(58);
+                  }}
+                >
+                  Wróć do swojej przestrzeni
+                </B>
+              )}
               <B to={22}>Wyloguj</B>
             </div>
           ) : menu === "Powiadomienia" ? (

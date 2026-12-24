@@ -121,7 +121,22 @@ export const tasks = [
   "Lunch z partnerem",
   "Finalizacja umowy",
 ];
+export type CampaignState = {
+  drafts: Record<string, string>;
+  topic: string;
+  groups: boolean[];
+  days: number[];
+  start: string;
+  end: string;
+  limit: number;
+  lang: string;
+  tracking: boolean;
+  selected: number[];
+  extra: Record<string, string>;
+};
 export const initial = {
+  campaignStore: {} as Record<string, CampaignState>,
+  pausedNames: ["Targi Hannover"] as string[],
   contactNotes: {} as Record<number, string[]>,
   stars: [0],
   later: [1],

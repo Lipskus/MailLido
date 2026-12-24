@@ -96,13 +96,19 @@ export function Settings() {
         </Heading>
         <div className="stats">
           <div>
-            Skrzynki<strong>5</strong>
+            Skrzynki<strong>{m.demo ? 5 : Number(m.saved || m.active)}</strong>
           </div>
           <div>
-            Synchronizacja IMAP<strong>{m.imap ? 5 : 4}/5</strong>
+            Synchronizacja IMAP
+            <strong>
+              {m.demo ? (m.imap ? "5/5" : "4/5") : m.active ? "1/1" : "—"}
+            </strong>
           </div>
           <div>
-            SMTP<strong>{m.smtp ? 5 : 4}/5</strong>
+            SMTP
+            <strong>
+              {m.demo ? (m.smtp ? "5/5" : "4/5") : m.active ? "1/1" : "—"}
+            </strong>
           </div>
           <div>
             Uprawnienia<strong>{m.users.length} użytkowników</strong>
@@ -110,33 +116,41 @@ export function Settings() {
         </div>
         <Table
           head="Skrzynka|Firma|SMTP|IMAP|Uprawnienia|Ostatni test|Akcje"
-          rows={firms.slice(0, 5).map((x, i) => [
-            <Link
-              on={() => {
-                T(i);
-                S(true);
-              }}
-            >
-              {i === 4 ? m.mail : email(i)}
-            </Link>,
-            x,
-            <Tag warn={i === 4 && !m.smtp}>
-              {i === 4 && !m.smtp ? "Sprawdź" : "OK"}
-            </Tag>,
-            <Tag warn={i === 4 && !m.imap}>
-              {i === 4 && !m.imap ? "Błąd" : "OK"}
-            </Tag>,
-            <Link to={19}>Dostęp</Link>,
-            times[i],
-            <B
-              small
-              on={() =>
-                i === 4 ? go(17) : notify("Test demo · SMTP i IMAP poprawne")
-              }
-            >
-              Przetestuj
-            </B>,
-          ])}
+          rows={firms.slice(0, 5).flatMap((x, i) =>
+            !m.demo && (i !== 4 || !(m.saved || m.active))
+              ? []
+              : [
+                  [
+                    <Link
+                      on={() => {
+                        T(i);
+                        S(true);
+                      }}
+                    >
+                      {i === 4 ? m.mail : email(i)}
+                    </Link>,
+                    x,
+                    <Tag warn={i === 4 && !m.smtp}>
+                      {i === 4 && !m.smtp ? "Sprawdź" : "OK"}
+                    </Tag>,
+                    <Tag warn={i === 4 && !m.imap}>
+                      {i === 4 && !m.imap ? "Błąd" : "OK"}
+                    </Tag>,
+                    <Link to={19}>Dostęp</Link>,
+                    times[i],
+                    <B
+                      small
+                      on={() =>
+                        i === 4
+                          ? go(17)
+                          : notify("Test demo · SMTP i IMAP poprawne")
+                      }
+                    >
+                      Przetestuj
+                    </B>,
+                  ],
+                ],
+          )}
         />
         {details && (
           <Box
@@ -156,7 +170,7 @@ export function Settings() {
             </Row>
           </Box>
         )}
-        {!m.imap && (
+        {!m.imap && (m.demo || m.saved) && (
           <Note>
             Błąd synchronizacji IMAP · {m.mail}　{" "}
             <Link to={17}>Ponowny test</Link>
@@ -486,9 +500,7 @@ export function Settings() {
               <Entry title="Skrzynka">
                 {m.active ? "Połączona" : "Niepołączona"}
               </Entry>
-              <Entry title="Kontakty">
-                {m.demo ? m.contactNames.length : m.imported}
-              </Entry>
+              <Entry title="Kontakty">{m.contactNames.length}</Entry>
               <Entry title="Wysyłka">Wyłączona</Entry>
             </Box>
           }
@@ -500,7 +512,14 @@ export function Settings() {
             <Entry title="Uruchom odizolowane demo">
               <B
                 on={() => {
-                  p({ demo: true });
+                  if (!m.demo) {
+                    sessionStorage.setItem(
+                      "workspace-before-demo",
+                      JSON.stringify(m),
+                    );
+                    sessionStorage.removeItem("opted");
+                    p(initial);
+                  }
                   go(1);
                 }}
               >

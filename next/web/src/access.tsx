@@ -141,6 +141,8 @@ export function Access() {
     if (!password) return E("Wpisz hasło testowe.");
     if (id === 23) {
       if (!owner.trim()) return E("Podaj nazwę właściciela.");
+      sessionStorage.removeItem("opted");
+      sessionStorage.removeItem("workspace-before-demo");
       p({
         ...initial,
         account: owner.trim(),
@@ -149,6 +151,20 @@ export function Access() {
         ...(demo
           ? {}
           : {
+              contactNames: [],
+              companies: [],
+              languages: [],
+              stars: [],
+              later: [],
+              unread: [],
+              campaign: "",
+              groups: [true, false, false],
+              pausedNames: [],
+              topic: "",
+              drafts: { PL: "", EN: "", DE: "" },
+              reply: "",
+              plain: "",
+              owner: owner.trim(),
               inbox: [],
               trash: [],
               selected: [],

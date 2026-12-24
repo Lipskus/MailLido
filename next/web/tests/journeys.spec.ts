@@ -247,3 +247,63 @@ sys.stdout.buffer.write(out.getvalue())
     p.getByRole("button", { name: "Dalej: podgląd" }),
   ).toBeDisabled();
 });
+
+test("campaign cloning preserves original and isolates follow-up drafts", async ({
+  page: p,
+}) => {
+  await p.goto("/editor");
+  const body = p.getByLabel("Treść wiadomości");
+  await body.fill("Tekst oryginalny");
+  await click(p, "2 · Po 3 dniach");
+  await body.fill("Przypomnienie oryginalne");
+  await p.goto("/campaigns");
+  const original = p
+    .getByRole("row")
+    .filter({ hasText: "Partnerzy DACH" })
+    .first();
+  await original.getByRole("button", { name: "Klonuj" }).click();
+  await p.getByLabel("Nazwa", { exact: true }).fill("Kopia testowa");
+  await p
+    .getByRole("dialog")
+    .getByRole("button", { name: "Klonuj", exact: true })
+    .click();
+  await click(p, "Dalej: Treść →");
+  await expect(body).toHaveValue("Tekst oryginalny");
+  await body.fill("Treść kopii");
+  await click(p, "2 · Po 3 dniach");
+  await expect(body).toHaveValue("Przypomnienie oryginalne");
+  await body.fill("Przypomnienie kopii");
+  await p.goto("/campaigns");
+  await click(p, "Partnerzy DACH");
+  await click(p, "Dalej: Treść →");
+  await expect(body).toHaveValue("Tekst oryginalny");
+  await click(p, "2 · Po 3 dniach");
+  await expect(body).toHaveValue("Przypomnienie oryginalne");
+  await p.goto("/campaigns");
+  await click(p, "Kopia testowa");
+  await click(p, "Dalej: Treść →");
+  await p.reload();
+  await expect(body).toHaveValue("Treść kopii");
+});
+
+test("empty organization is restored after a separate demo", async ({
+  page: p,
+}) => {
+  await p.goto("/welcome");
+  await p.getByLabel("Nazwa właściciela").fill("Iga");
+  await p.getByLabel("E-mail").fill("iga@example.org");
+  await p.getByLabel("Hasło", { exact: true }).fill("TestPass123456");
+  await click(p, "Utwórz konto właściciela");
+  await expect(p).toHaveURL(/setup/);
+  await p.goto("/contacts");
+  await expect(p.locator("main")).not.toContainText("Anna Nowak");
+  await p.goto("/setup");
+  await click(p, "Włącz demo");
+  await p.goto("/contacts");
+  await expect(p.locator("main")).toContainText("Anna Nowak");
+  await click(p, "Adam");
+  await click(p, "Wróć do swojej przestrzeni");
+  await expect(p.locator("header")).toContainText("Iga");
+  await p.goto("/contacts");
+  await expect(p.locator("main")).not.toContainText("Anna Nowak");
+});

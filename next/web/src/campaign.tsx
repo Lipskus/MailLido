@@ -26,6 +26,7 @@ import {
 import {
   titles,
   initial,
+  type CampaignState,
   names,
   firms,
   roles,
@@ -55,7 +56,99 @@ export function Campaigns() {
   const languages = Object.keys(m.drafts),
     step = id - 6,
     update = (x: Partial<typeof m>) => p({ ...x, approved: false });
+  const address = (i: number) =>
+    (m.values["email" + i] || email(i)).trim().toLowerCase();
   const dedup = new Set<string>();
+  const localKey = (k: string) =>
+    /^[12][A-Z]{2}$/.test(k) ||
+    k.startsWith("8Odstęp") ||
+    k.startsWith("8Strefa") ||
+    k.startsWith("subject:");
+  const capture = (v: typeof m): CampaignState => ({
+    drafts: v.drafts,
+    topic: v.topic,
+    groups: v.groups,
+    days: v.days,
+    start: v.start,
+    end: v.end,
+    limit: v.limit,
+    lang: v.lang,
+    tracking: v.tracking,
+    selected: v.selected,
+    extra: Object.fromEntries(
+      Object.entries(v.values).filter(([k]) => localKey(k)),
+    ),
+  });
+  const store = { ...m.campaignStore, [m.campaign]: capture(m) };
+  const all = Array.from(
+    new Set([
+      ...(m.demo ? campaigns : []),
+      ...Object.keys(store).filter(Boolean),
+    ]),
+  );
+  function choose(name: string, source?: string, route = 6) {
+    name = name.trim();
+    if (!name || (source !== undefined && all.includes(name)))
+      return notify("Wpisz unikalną nazwę kampanii");
+    const draft =
+      source === ""
+        ? {
+            ...capture(initial),
+            topic: "",
+            drafts: { PL: "", EN: "", DE: "" },
+            selected: [],
+            groups: [true, false, false],
+          }
+        : Object.hasOwn(store, source ?? name)
+          ? store[source ?? name]
+          : capture(initial);
+    const { extra, ...fields } = draft;
+    if (source !== undefined || m.campaign !== name)
+      update({
+        ...fields,
+        tracking: m.edge && fields.tracking,
+        campaign: name,
+        campaignStore: { ...store, [name]: draft },
+        values: {
+          ...Object.fromEntries(
+            Object.entries(m.values).filter(([k]) => !localKey(k)),
+          ),
+          ...extra,
+        },
+      });
+    go(route);
+  }
+  const [author, Author] = useState("Wszyscy"),
+    [segment, Segment] = useState("Wszystkie");
+  const segments = [m.segment, "Produkcja PL", "Klienci"];
+  const statuses = [
+    "Wszystkie",
+    "Aktywna",
+    "Wstrzymana",
+    "Zakończona",
+    "Szkic",
+  ];
+  const visible = all
+    .map((name, i) => ({
+      name,
+      i,
+      who: i % 2 ? "Marta" : "Adam",
+      group: segments[i % 3],
+      status: m.pausedNames.includes(name)
+        ? "Wstrzymana"
+        : !m.demo || i >= campaigns.length
+          ? "Szkic"
+          : i === 2 || i === 5
+            ? "Zakończona"
+            : "Aktywna",
+    }))
+    .filter(
+      (x) =>
+        x.name.toLowerCase().includes(q.toLowerCase()) &&
+        (!tab || x.status === statuses[tab]) &&
+        (author === "Wszyscy" || author === x.who) &&
+        (segment === "Wszystkie" || segment === x.group),
+    );
   const candidates = m.contactNames
     .map((_, i) => i)
     .filter(
@@ -65,19 +158,15 @@ export function Campaigns() {
         (m.groups[2] && i > 4),
     );
   const unique = candidates.filter((i) => {
-    const key = (m.values["email" + i] || email(i)).trim().toLowerCase();
+    const key = address(i);
     if (dedup.has(key)) return false;
     dedup.add(key);
     return true;
   });
-  const excluded = new Set(
-    [...m.blocks, ...m.stopped].map((i) =>
-      (m.values["email" + i] || email(i)).trim().toLowerCase(),
-    ),
-  );
+  const blocks = new Set(m.blocks.map(address)),
+    stops = new Set(m.stopped.map(address));
   const recipients = unique.filter(
-    (i) =>
-      !excluded.has((m.values["email" + i] || email(i)).trim().toLowerCase()),
+    (i) => !blocks.has(address(i)) && !stops.has(address(i)),
   );
   const missing = languages.filter((l) => !m.drafts[l].trim()),
     ready =
@@ -92,11 +181,13 @@ export function Campaigns() {
       Number(m.values["8Odstęp (min)"] ?? 5) > 0 &&
       m.limit > 0 &&
       !!m.topic.trim();
+  const subjectKey = "subject:" + tab + ":" + m.lang;
+  const subject = m.values[subjectKey] ?? m.topic;
   const preview = (
     id === 7 && tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang]
   )
     .replaceAll("{{firma}}", m.companies[index])
-    .replaceAll("{{imię}}", m.contactNames[index].split(" ")[0]);
+    .replaceAll("{{imię}}", (m.contactNames[index] || "").split(" ")[0]);
   if (id === 5)
     return (
       <>
@@ -108,7 +199,7 @@ export function Campaigns() {
                 on={() =>
                   csv(
                     "kampanie",
-                    campaigns.map((x) => [x]),
+                    visible.map((x) => [x.name, x.group, x.who, x.status]),
                   )
                 }
               >
@@ -122,8 +213,7 @@ export function Campaigns() {
                     "Utwórz kampanię",
                     { Nazwa: "" },
                     (r) => {
-                      update({ campaign: r.Nazwa });
-                      go(6);
+                      choose(r.Nazwa, "");
                     },
                     "Utwórz",
                   )
@@ -140,15 +230,27 @@ export function Campaigns() {
           <SearchBox value={q} on={Q} />
           <F
             label="Status"
-            value={["Wszystkie", "Aktywna", "Wstrzymana", "Zakończona"][tab]}
-            options={["Wszystkie", "Aktywna", "Wstrzymana", "Zakończona"]}
-            change={(v) =>
-              T(["Wszystkie", "Aktywna", "Wstrzymana", "Zakończona"].indexOf(v))
-            }
+            value={statuses[tab]}
+            options={statuses}
+            change={(v) => T(statuses.indexOf(v))}
+          />
+          <F
+            label="Właściciel"
+            value={author}
+            options={["Wszyscy", "Adam", "Marta"]}
+            change={Author}
+          />
+          <F
+            label="Segment"
+            value={segment}
+            options={["Wszystkie", ...new Set(segments)]}
+            change={Segment}
           />
           <B
             on={() => {
               T(0);
+              Author("Wszyscy");
+              Segment("Wszystkie");
               Q("");
             }}
           >
@@ -157,55 +259,54 @@ export function Campaigns() {
         </Row>
         <Table
           head="Kampania|Segment|Status|Postęp|Wysyłki|Odpowiedzi|Utworzona|Akcje"
-          rows={campaigns.flatMap((x, i) => {
-            let status = [
-                m.paused ? "Wstrzymana" : "Aktywna",
-                "Aktywna",
-                "Zakończona",
-                "Wstrzymana",
-              ][i % 4],
-              name = i ? x : m.campaign;
-            return name.toLowerCase().includes(q.toLowerCase()) &&
-              (!tab ||
-                status === ["", "Aktywna", "Wstrzymana", "Zakończona"][tab])
-              ? [
-                  [
-                    <Link
-                      on={() => {
-                        p({ campaign: name });
-                        go(6);
-                      }}
-                    >
-                      <Send />
-                      {name}
-                    </Link>,
-                    [m.segment, "Produkcja PL", "Klienci"][i % 3],
-                    <Tag warn={status === "Wstrzymana"}>{status}</Tag>,
-                    <progress value={[68, 100, 100, 34][i % 4]} max={100} />,
-                    2720 + i * 351,
-                    187 - i * 22,
-                    21 - i + " sty",
-                    <Row>
-                      <Link to={10}>Wyniki</Link>
-                      {i === 0 ? (
-                        <Link on={() => p({ paused: !m.paused })}>
-                          {m.paused ? "Wznów" : "Pauza"}
-                        </Link>
-                      ) : (
-                        <Link
-                          on={() => {
-                            update({ campaign: x + " · kopia" });
-                            go(6);
-                          }}
-                        >
-                          Klonuj
-                        </Link>
-                      )}
-                    </Row>,
-                  ],
-                ]
-              : [];
-          })}
+          rows={visible.map(({ name, i, status, group }) => [
+            <Link on={() => choose(name)}>
+              <Send />
+              {name}
+            </Link>,
+            group,
+            <Tag warn={status === "Wstrzymana"}>{status}</Tag>,
+            <progress
+              max={100}
+              value={
+                !m.demo || i >= campaigns.length
+                  ? 0
+                  : [68, 100, 100, 34, 68, 100, 44][i]
+              }
+            />,
+            !m.demo || i >= campaigns.length ? 0 : 2720 + i * 351,
+            !m.demo || i >= campaigns.length ? 0 : 187 - i * 22,
+            !m.demo || i >= campaigns.length ? "Dziś" : 21 - i + " sty",
+            <Row>
+              <Link on={() => choose(name, undefined, 10)}>Wyniki</Link>
+              {["Aktywna", "Wstrzymana"].includes(status) && (
+                <Link
+                  on={() =>
+                    p({
+                      pausedNames:
+                        status === "Wstrzymana"
+                          ? m.pausedNames.filter((x) => x !== name)
+                          : [...m.pausedNames, name],
+                    })
+                  }
+                >
+                  {status === "Wstrzymana" ? "Wznów" : "Pauza"}
+                </Link>
+              )}
+              <Link
+                on={() =>
+                  ask(
+                    "Klonuj kampanię",
+                    { Nazwa: name + " · kopia" },
+                    (r) => choose(r.Nazwa, name),
+                    "Klonuj",
+                  )
+                }
+              >
+                Klonuj
+              </Link>
+            </Row>,
+          ])}
         />
       </>
     );
@@ -213,7 +314,7 @@ export function Campaigns() {
     return (
       <>
         <Heading actions={<B to={5}>Szczegóły kampanii</B>}>
-          Dystrybutorzy PL
+          {m.campaign}
         </Heading>
         <div className="stats">
           {["144 / 200", "72%", "6", "28", "11"].map((x, i) => (
@@ -480,13 +581,13 @@ export function Campaigns() {
               {unique.length}
             </Entry>
             <Entry title="Rezygnacje i blokady">
-              {candidates.filter((x) => m.blocks.includes(x)).length}
+              {unique.filter((x) => blocks.has(address(x))).length}
               <Link to={28}>Zobacz listę</Link>
             </Entry>
             <Entry title="Odpowiedzi · zatrzymano">
               {
-                candidates.filter(
-                  (x) => !m.blocks.includes(x) && m.stopped.includes(x),
+                unique.filter(
+                  (x) => !blocks.has(address(x)) && stops.has(address(x)),
                 ).length
               }
             </Entry>
@@ -524,8 +625,13 @@ export function Campaigns() {
             />
             <F
               label="Temat"
-              value={m.topic}
-              change={(topic) => update({ topic })}
+              value={subject}
+              change={(topic) =>
+                update({
+                  values: { ...m.values, [subjectKey]: topic },
+                  ...(m.lang === "PL" && !tab ? { topic } : {}),
+                })
+              }
             />
             <Row>
               {["{{firma}}", "{{imię}}"].map((x) => (
@@ -584,7 +690,7 @@ export function Campaigns() {
               disabled={!preview.trim()}
               on={() =>
                 p(
-                  { sent: ["Test · " + m.topic + " | " + preview, ...m.sent] },
+                  { sent: ["Test · " + subject + " | " + preview, ...m.sent] },
                   "Test zapisano w wysłanych · bez wysyłki",
                 )
               }
@@ -600,7 +706,7 @@ export function Campaigns() {
               change={(v) => J(m.contactNames.indexOf(v))}
             />
             <Entry title="Firma">{m.companies[index]}</Entry>
-            <h3>{m.topic.replaceAll("{{firma}}", m.companies[index])}</h3>
+            <h3>{subject.replaceAll("{{firma}}", m.companies[index])}</h3>
             <pre tabIndex={0} role="region" aria-label="Podgląd treści">
               {preview}
             </pre>
