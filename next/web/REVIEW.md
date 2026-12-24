@@ -92,3 +92,7 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 ### Campaign editor and sender signature
 
 Views 07 and 18 share a Tiptap editor. The demo retains structured content separately from the plain text per campaign step/language and signature language. The inline preview renders known marks and lists as React elements. Raw text remains text. This does not add HTML to individual mail, nor does the prototype send MIME. Token substitution across differently formatted parts of the same placeholder and MIME parity need further review.
+
+### Conversations
+
+11/25: shared folder highlight, unread indicator, message excerpt, subject heading and linked deal stage. Search matches fixture sender, company, address, subject and message. The phone list now scrolls within a limited height; a dedicated phone conversation workflow and on-device keyboard acceptance remain open. Local removal and restore have separate browser tests. No server mailbox is mutated.

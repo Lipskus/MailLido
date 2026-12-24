@@ -52,3 +52,19 @@ test("today opens an inbox thread even after visiting sent mail", async ({
     "Nie zapisuj tego zadania",
   );
 });
+
+test("search covers the sender company and body, including in dark mode", async ({
+  page,
+}) => {
+  await page.goto("/dark-inbox");
+  const search = page.getByRole("searchbox");
+  await search.fill("Keller & Partner");
+  await expect(page.locator(".letter")).toHaveCount(1);
+  await page.locator(".letter").click();
+  await expect(page.locator(".reading-pane h2")).toHaveText(
+    "Terminy warsztatów",
+  );
+  await search.fill("wdrożenia na 4 lutego");
+  await expect(page.locator(".letter")).toHaveCount(1);
+  await expect(page.locator(".letter")).toContainText("Anna Nowak");
+});

@@ -300,3 +300,12 @@ export type Model = typeof initial;
 export type Patch = (p: Partial<Model>, message?: string) => void;
 export const toggle = (xs: number[], i: number) =>
   xs.includes(i) ? xs.filter((x) => x !== i) : [...xs, i];
+
+export const phases = [
+  "Nowe",
+  "Analiza",
+  "Oferta",
+  "Negocjacje",
+  "Wygrane",
+  "Przegrane",
+];

@@ -34,18 +34,10 @@ import {
   langs,
   times,
   subjects,
-  tasks,
+  phases,
   email,
   toggle,
 } from "./data";
-const phases = [
-  "Nowe",
-  "Analiza",
-  "Oferta",
-  "Negocjacje",
-  "Wygrane",
-  "Przegrane",
-];
 export function Sales() {
   const { m, p, id, go, ask, notify } = useApp(),
     [tab, T] = useState(0),

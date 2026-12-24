@@ -33,6 +33,7 @@ import {
   times,
   subjects,
   excerpts,
+  phases,
   tasks,
   email,
   toggle,
@@ -248,9 +249,11 @@ export function Mail() {
         "Archiwum",
         "Kosz",
       ].map((x, k) => (
-        <B
+        <button
+          type="button"
+          aria-current={(id === 12 ? 6 : tab) === k ? "page" : undefined}
           key={x}
-          on={() => {
+          onClick={() => {
             if (k === 6) go(12);
             else {
               M(0);
@@ -286,7 +289,7 @@ export function Mail() {
               m.trash.length,
             ][k]
           }
-        </B>
+        </button>
       ))}
       <Link to={id === 25 ? 11 : 25}>
         {id === 25 ? "Jasny motyw" : "Ciemny motyw"}
@@ -636,7 +639,10 @@ export function Mail() {
   ).filter(
     (x) =>
       (!scope || (scope === 1 ? m.unread.includes(x) : m.stars.includes(x))) &&
-      (names[x] + subjects[x]).toLowerCase().includes(q.toLowerCase()),
+      [names[x], firms[x], email(x), subjects[x], excerpts[x]]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   );
   const move = (trash: boolean) => {
     M(0);
@@ -719,20 +725,32 @@ export function Mail() {
               >
                 <Avatar i={x} />
                 <span>
-                  <strong>{names[x]}</strong>
-                  {subjects[x]}
-                  <small>{times[x]}</small>
+                  <small className="thread-time">{times[x]}</small>
+                  <strong>
+                    {m.unread.includes(x) && (
+                      <i
+                        role="img"
+                        aria-label="Nieprzeczytana"
+                        className="unread-dot"
+                      />
+                    )}
+                    {names[x]}
+                  </strong>
+                  <span className="thread-subject">{subjects[x]}</span>
+                  <span className="thread-summary">{excerpts[x]}</span>
                 </span>
               </button>
             ))
           )}
           {tab !== 3 && tab !== 4 && !rows.length && <p>Brak rozmów</p>}
         </div>
-        <div>
+        <div className="reading-pane">
           {rows.includes(j) ? (
             <>
-              <Row>
+              <h2>
                 <Link to={37}>{subjects[j]}</Link>
+              </h2>
+              <Row>
                 <button
                   aria-label="Oznacz gwiazdką"
                   aria-pressed={m.stars.includes(j)}
@@ -789,9 +807,14 @@ export function Mail() {
         <div>
           {rows.includes(j) && (
             <Box title="Dane kontaktu" tone="tint">
-              <Person i={j} />
-              <p>{firms[j]}</p>
+              <div className="thread-contact">
+                <Person i={j} />
+              </div>
+              <p>{m.companies[j]}</p>
               <small>{email(j)}</small>
+              {deal >= 0 && (
+                <Entry title="Etap">{phases[m.deals[deal].stage]}</Entry>
+              )}
               {deal >= 0 && (
                 <Entry title="Wartość">
                   {m.deals[deal].amount.toLocaleString("pl-PL")} EUR

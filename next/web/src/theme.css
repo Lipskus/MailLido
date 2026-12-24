@@ -2172,3 +2172,87 @@ main[data-view="31"] .row {
 main[data-view="39"] tr:has(.link strong) {
   background: var(--t);
 }
+
+main:is([data-view="11"], [data-view="25"], [data-view="12"])
+  .stack
+  button[aria-current] {
+  background: var(--t);
+  color: var(--green);
+  font-weight: 700;
+}
+.four .letter .thread-summary,
+.four .letter .thread-subject {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.45;
+}
+.four .letter .thread-summary,
+.four .letter .thread-time {
+  color: var(--muted);
+  font-weight: 400;
+}
+.four .letter .thread-time {
+  float: right;
+  margin: 4px 0 0 4px;
+  font-size: 13px;
+}
+.four .unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.reading-pane h2 .link {
+  text-align: left;
+  color: var(--fg);
+  font: inherit;
+  letter-spacing: inherit;
+}
+.thread-contact .avatar {
+  zoom: 2;
+}
+@media (min-width: 1251px) {
+  .four {
+    grid-template-columns: 16% 25% minmax(0, 1fr) 20%;
+  }
+  .four .letter .avatar {
+    zoom: 1.85;
+  }
+  .four .letter {
+    gap: 10px;
+  }
+  .four .letter .thread-subject {
+    font-size: 16px;
+  }
+  .four .reading-pane p {
+    margin-block: 12px;
+  }
+  .four .reading-pane .row button {
+    font-size: 15px;
+  }
+  .four .composer textarea {
+    min-height: 145px;
+  }
+  .four .composer .tabs {
+    margin: 0 0 6px;
+  }
+  .four .reading-pane h2 {
+    margin-bottom: 10px;
+  }
+  .four > div:last-child section {
+    background: transparent;
+    padding: 0;
+  }
+}
+@media (max-width: 1024px) {
+  .four > div:nth-child(2) {
+    max-height: 52vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
