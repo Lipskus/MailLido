@@ -2,9 +2,11 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status:** P1 foundation accepted; implementations across P2–P8 now include mailbox management, contacts and companies, multilingual campaigns, shared conversations, sales/tasks, reports, isolated recipient controls, certificate management and host installation/recovery. Production acceptance is still open: real providers, certificate authorities, two-host networking and the first attested release require deployment evidence. See the roadmap and verification records.
+**Status: product restart, planning complete; implementation and acceptance pending.** This checkout still runs the previous engineering baseline. No new product release or data migration is implied.
 
-Start with [local development](docs/development.md) and [verification evidence](docs/verification/p1-foundation.md).
+Start with the [active roadmap](docs/roadmap.md), [Sekaro and MailLido assessment](docs/restart/assessment.md), [proposed architecture](docs/restart/architecture.md) and [34-view prototype contract](docs/restart/experience.md).
+
+For the current code see [local development](docs/development.md) and [historical milestones](docs/roadmap-p0-p8.md).
 
 The core workflow is **contacts → campaigns → conversations → sales**. The workspace combines multilingual campaigns, shared inboxes, follow-up tasks and reporting.
 
@@ -16,7 +18,7 @@ The core workflow is **contacts → campaigns → conversations → sales**. The
 - [Production brand assets](assets/brand/README.md): outlined SVG logos, transparent PNGs, app icons and favicon.
 
 - [Product scope](docs/product.md): modules, user experience and release boundaries.
-- [Architecture and technology decisions](docs/architecture.md): accepted stack, service boundaries and reliability requirements.
+- [Earlier architecture](docs/architecture.md): engineering baseline and historical decisions.
 - [Implementation roadmap](docs/roadmap.md): ordered milestones, dependencies and acceptance gates.
 - [Testing and release acceptance](docs/acceptance.md): required evidence before release.
 
@@ -28,7 +30,7 @@ Additional implementation decisions:
 - [Installation profiles, configurator and risk analysis](docs/installation-design.md).
 - [Panel-managed certificates, HTTP-01 and Cloudflare DNS-01](docs/certificate-management.md).
 
-## Accepted technology stack
+## Previous engineering baseline
 
 | Area | Technology |
 | --- | --- |

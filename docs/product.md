@@ -1,5 +1,7 @@
 # Product scope
 
+> Historical baseline. Use the [restart roadmap](roadmap.md) and [target architecture](restart/architecture.md) for new work. Existing tests and safety obligations remain in force.
+
 Decision baseline: 2026-12-24. Status: accepted direction; features below are planned, not implemented.
 
 ## Purpose

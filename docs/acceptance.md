@@ -1,5 +1,7 @@
 # Testing and release acceptance
 
+> Historical baseline. Use the [restart roadmap](roadmap.md) and [target architecture](restart/architecture.md) for new work. Existing tests and safety obligations remain in force.
+
 Status: required gates for the first production release. Fixture and CI evidence is recorded in the [continuation verification](verification/continuation-2026-12-24.md); it does not close the live-provider or deployment gates below. P0 static asset evidence is recorded in [design/review.md](design/review.md).
 
 Use pytest for backend/domain/integration behavior and Playwright for browser workflows. Run integration tests against PostgreSQL and Redis, not database substitutes that hide locking differences. Add focused frontend checks where they protect component behavior.

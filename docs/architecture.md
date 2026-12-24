@@ -1,5 +1,7 @@
 # Architecture and technology decisions
 
+> Historical baseline. Use the [restart roadmap](roadmap.md) and [target architecture](restart/architecture.md) for new work. Existing tests and safety obligations remain in force.
+
 Accepted on 2026-12-24. This document records the agreed foundation and the implementation constraints derived from it. It does not claim that services already exist.
 
 ## ADR-001: Django modular monolith
