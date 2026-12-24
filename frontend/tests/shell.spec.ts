@@ -303,6 +303,28 @@ test("login, settings, theme and logout against the private API", async ({
     campaignCard.getByText("Szkic · Odbiorcy: 1", { exact: true }),
   ).toBeVisible();
   await campaignCard
+    .getByText("Test zapisanej kampanii", { exact: true })
+    .click();
+  await campaignCard
+    .getByLabel("Adres odbiorcy testu kampanii", { exact: true })
+    .fill("browser@example.test");
+  await expect(
+    campaignCard.getByLabel("Wariant języka testu", { exact: true }),
+  ).toHaveValue("pl");
+  page.once("dialog", (dialog) => dialog.accept());
+  await campaignCard
+    .getByRole("button", { name: "Wyślij test kampanii", exact: true })
+    .click();
+  await expect(campaignCard.getByRole("status")).toContainText(
+    "Test zablokowany.",
+  );
+  await expect(
+    campaignCard.getByText("Szkic · Odbiorcy: 1", { exact: true }),
+  ).toBeVisible();
+  await campaignCard
+    .getByText("Test zapisanej kampanii", { exact: true })
+    .click();
+  await campaignCard
     .getByRole("button", { name: "Edytuj szkic", exact: true })
     .click();
   await expect(

@@ -1,6 +1,6 @@
 # Roadmap implementation audit — 2026-12-24
 
-This audit separates implemented behavior from live release acceptance. Earlier milestone snapshots remain historical evidence; their old “not implemented” lists are superseded here. The current changes must pass their own GitHub CI before acceptance.
+This audit separates implemented behavior from live release acceptance. Earlier milestone snapshots remain historical evidence; their old “not implemented” lists are superseded here. The implementation checkpoint `51f9ddf3aeb9bc744feaf514c0a3e30562f0720a` passed all seven jobs in [CI 51557562249](https://github.com/Lipskus/MailLido/actions/runs/51557562249). The follow-up public-restore and campaign-test browser scenarios require their own passing run.
 
 ## Remaining implementation addressed
 
@@ -13,7 +13,7 @@ This audit separates implemented behavior from live release acceptance. Earlier 
 | Sales/contacts | Assignment and bulk operation regression gates | Reassignment rechecks active membership and mailbox permission; failed bulk change rolls back every row and audit entry |
 | Host updater | Stable-release metadata check, one-hour CLI cache, verified update plan, scratch/backup capacity check, pre-download before stopping services | Draft/prerelease/untrusted URL exclusion, low-space refusal, registry failure leaves running phase untouched, migration resume keeps sending paused |
 | Release packaging | Source archive and dependency notice archives added to the draft workflow and attested alongside operator tools | Notice collector handles scoped packages/fonts and explicitly flags missing notice text; CI retains its evidence |
-| Browser/runtime | Import resume/cancel across page reload; module-wide narrow layouts and keyboard skip link; actual broker/worker/scheduler restart | Extended Chromium and Docker jobs; synthetic accepted ledger survives restart and duplicate task replay |
+| Browser/runtime | Import resume/cancel across page reload; module-wide narrow layouts and keyboard skip link; actual broker/worker/scheduler restart and encrypted public restore | Extended Chromium and Docker jobs; synthetic accepted ledger survives restart and duplicate task replay; public restore retains opt-out/events/tracking and rotates its generation |
 
 ## Defined limits
 
@@ -38,3 +38,7 @@ Dependency notices are collected from installed packages and retain missing-text
 | Final product acceptance | Running candidate and the accepted P0 screen contracts | Review actual screenshots/keyboard/zoom behavior and designated-provider end-to-end scenario; approve final release scope |
 
 No production-ready or version-1.0 claim is made while these gates remain open. Post-release Graph/Gmail adapters, POP, S/MIME, remote backup stores and AI remain separately scoped, not silently included in this milestone.
+
+## Public database restore scenario
+
+The production-packaging job creates synthetic opted-out preferences, an event cursor and a tracking observation, then makes an age-encrypted public backup. It removes only the disposable public Compose volumes, restores into a clean database with the same installation/release/keys, and restarts the public processes. Assertions verify retained opt-out/event relationships, sequence and acknowledgement values, tracking observations and a changed generation, including the real mTLS status response. This proves the packaged single-runner recovery path, not a two-host production restore.

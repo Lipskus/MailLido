@@ -93,7 +93,25 @@ with tempfile.TemporaryDirectory(prefix="maillido-production-ci-") as temporary:
             maintenance.restore(core,destination,identity,{})
         compose(core,"up","-d","--wait")
         inside(core,setup+"from contacts.models import Contact;assert Contact.objects.get().name=='Recovery fixture';from campaigns.models import DeliveryControl;assert DeliveryControl.objects.get(pk=1).paused;from pathlib import Path;assert Path('/var/lib/maillido/attachments/fixture').read_bytes()==b'attachment recovery fixture'")
-        print("PASS: packaged HTTPS, private API route, public route allowlist, mTLS client requirement, age encrypted database/attachment restore with delivery paused")
+        public_setup="import os;os.environ.setdefault('DJANGO_SETTINGS_MODULE','recipient.settings');import django;django.setup();"
+        old_generation=inside(public,public_setup+"import uuid;from datetime import timedelta;from django.utils import timezone;from preferences.models import ProtocolState,Preference,Event,TrackingCapability;state=ProtocolState.objects.get(pk=1);state.sequence=1;state.save();p=Preference.objects.create(handle=uuid.uuid4(),verifier='a'*64,expires_at=timezone.now()+timedelta(days=1),opted_out=True);Event.objects.create(sequence=1,handle=p);TrackingCapability.objects.create(handle=uuid.uuid4(),verifier='b'*64,kind='open',expires_at=timezone.now()+timedelta(days=1),observed_at=timezone.now());print(state.generation)").decode().strip()
+        public_backup=work/"public-backup.age"
+        maintenance.backup(public,public_backup,recipient)
+        assert public_backup.read_bytes().startswith(b"age-encryption.org/")
+        compose(public,"down","--volumes")
+        maintenance.save_state(public,{"phase":"rendered","files":maintenance.fingerprint(public)})
+        with patch("maintenance.verify",return_value=fixture):
+            maintenance.restore(public,public_backup,identity,{})
+        compose(public,"up","-d","--wait")
+        inside(public,public_setup+f"from preferences.models import ProtocolState,Preference,Event,TrackingCapability;assert str(ProtocolState.objects.get(pk=1).generation)!={old_generation!r};assert Preference.objects.get().opted_out;assert Event.objects.count()==1;assert Event.objects.get().handle_id==Preference.objects.get().handle;assert ProtocolState.objects.get(pk=1).sequence==1;assert ProtocolState.objects.get(pk=1).acknowledged==0;assert TrackingCapability.objects.get().observed_at is not None")
+        for attempt in range(40):
+            response=subprocess.run([*mtls,"--max-time","5","--cert",str(work/"client.pem"),"--key",str(work/"client.key")],capture_output=True)
+            if response.returncode==0:break
+            time.sleep(.5)
+        assert response.returncode==0,"Restored mTLS control did not become ready"
+        restored_status=json.loads(response.stdout)
+        assert restored_status["generation"]!=old_generation and restored_status["sequence"]==1
+        print("PASS: packaged HTTPS, private API route, public route allowlist, mTLS client requirement, age encrypted core/public restore, retained opt-out/tracking, rotated public generation and delivery paused")
     finally:
         for path in reversed(paths):
             subprocess.run(["docker","compose","-f",str(path/"compose.json"),"down","--volumes","--remove-orphans"],check=False,capture_output=True)
