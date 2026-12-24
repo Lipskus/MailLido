@@ -35,3 +35,11 @@ Observations are first-seen per capability, not exact counts of human activity. 
 - GitHub CI runs these on each push along with generated OpenAPI drift, frontend build, Docker isolation and production packaging/recovery tests.
 
 Live provider acceptance, CA/DNS issuance, two-host network acceptance and release attestations remain separate production gates. These features do not publish a production release or authorize real-recipient sending.
+
+## Accepted implementation checkpoint — 2026-12-24
+
+Commit `55fed76c80aa326d183ce649c923cfb7c516cd25` passed all seven jobs in [GitHub CI 51553681486](https://github.com/Lipskus/MailLido/actions/runs/51553681486): 128 PostgreSQL backend tests, 14 public-service tests, Chromium scenarios, installer checks, container isolation, actual recipient mTLS integration, and production packaging/certificate/recovery fixtures. JUnit and browser artifacts are retained by CI for 14 days.
+
+The first feature run exposed a narrow-screen header overflow, a PostgreSQL test lifecycle error after closing a streaming response, and an unformatted generated migration. The next run exposed an ambiguous accessible name on the campaign purpose selector. The compact header preserves accessible logout, the download test uses a real transactional lifecycle, the migration is formatted and the select has an explicit accessible name. No failing assertions were removed or weakened. Tracking additionally deduplicates equivalent plain-text and HTML-escaped destinations; attachment failures and unknown outcomes have explicit no-retry regressions.
+
+The three implementation blocks are complete within the scope above. In-app reminders are not email/push notifications; tracked links require JavaScript and expire after 90 days; malware scanning and full HTML forwarding remain outside this slice. Passing fixtures does not close live provider, CA/DNS, two-host network or release-signing acceptance.

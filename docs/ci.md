@@ -33,3 +33,5 @@ Regression coverage now includes marketing versus ordinary correspondence, persi
 CI retains JUnit backend/public-service results and browser HTML reports/screenshots for 14 days. Failed browser runs retain traces for diagnosis. These artifacts contain only isolated test fixtures, not production credentials or customer messages; never point this workflow at a production installation.
 
 - [51547391877](https://github.com/Lipskus/MailLido/actions/runs/51547391877): all seven jobs passed for `747c24d`, including 121 PostgreSQL backend tests and the extended browser task workflow. [Continuation record](verification/continuation-2026-12-24.md) documents the diagnosed selector failure, recipient lifecycle corrections and remaining release boundaries.
+
+- [51553681486](https://github.com/Lipskus/MailLido/actions/runs/51553681486): all seven jobs passed for `55fed76c80aa326d183ce649c923cfb7c516cd25`, including 128 PostgreSQL backend tests, 14 public-service tests and the expanded Chromium attachment/reminder/tracking scenarios. [Feature scope and diagnosed regressions](verification/files-reminders-tracking.md).

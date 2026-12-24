@@ -239,3 +239,5 @@ Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only f
 ### Outbound files, reminders and tracking implementation
 
 Outbound draft files now transfer atomically through the queue to conversation history, with scoped explicit forwarding, bounded MIME and shared storage quotas. Persistent in-app reminders support acknowledgement and snooze. Marketing campaigns support explicit optional open/click tracking with no destination URLs or keys stored on the public service. [Architecture, limits and verification gates](verification/files-reminders-tracking.md). These additions supersede the earlier checkpoint's unimplemented-feature list; final acceptance requires the current GitHub CI result, while real-provider and production release gates remain open.
+
+The three-block implementation checkpoint `55fed76` passed all seven jobs in [CI 51553681486](https://github.com/Lipskus/MailLido/actions/runs/51553681486). Outbound attachments, persistent in-app reminders and optional marketing tracking are implemented and regression-tested; remaining production acceptance gates are unchanged.
