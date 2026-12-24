@@ -60,9 +60,20 @@ export function Mail() {
   const j = m.thread,
     plain = id === 38,
     mobile = id === 26;
-  const body = plain ? m.plain : m.reply;
+  const draftKey = plain ? "plain" : String(j);
+  const body = plain
+    ? m.plain
+    : (m.replies[draftKey] ?? (j === 0 ? m.reply : ""));
+  const files = m.attachments[draftKey] ?? [];
+  const setFiles = (v: string[]) =>
+    p({ attachments: { ...m.attachments, [draftKey]: v } });
+  const sent = m.history[draftKey] ?? [];
   const send = () => {
-    if (!body.trim() || (plain && !to.includes("@")) || (mobile && failed)) {
+    if (
+      !body.trim() ||
+      ((plain || mode === 2) && !to.includes("@")) ||
+      (mobile && failed)
+    ) {
       notify("Sprawdź adres, treść lub załącznik");
       return;
     }
@@ -71,8 +82,12 @@ export function Mail() {
         sent: [body, ...m.sent],
         ...(plain
           ? { plain: "" }
-          : { reply: "", stopped: Array.from(new Set([...m.stopped, j])) }),
-        files: [],
+          : {
+              replies: { ...m.replies, [draftKey]: "" },
+              history: { ...m.history, [draftKey]: [body, ...sent] },
+              stopped: Array.from(new Set([...m.stopped, j])),
+            }),
+        attachments: { ...m.attachments, [draftKey]: [] },
       },
       "Zapisano w wysłanych · tylko demo",
     );
@@ -102,7 +117,11 @@ export function Mail() {
         placeholder="Wpisz odpowiedź…"
         value={body}
         onChange={(e) =>
-          p(plain ? { plain: e.target.value } : { reply: e.target.value })
+          p(
+            plain
+              ? { plain: e.target.value }
+              : { replies: { ...m.replies, [draftKey]: e.target.value } },
+          )
         }
       />
       {mobile && failed && (
@@ -111,18 +130,16 @@ export function Mail() {
           <Link
             on={() => {
               E(false);
-              p({ files: ["agenda.pdf"] });
+              setFiles(["agenda.pdf"]);
             }}
           >
             Ponów
           </Link>
         </Note>
       )}
-      {m.files.map((x) => (
+      {files.map((x) => (
         <Entry key={x} title={x}>
-          <Link on={() => p({ files: m.files.filter((f) => f !== x) })}>
-            Usuń
-          </Link>
+          <Link on={() => setFiles(files.filter((f) => f !== x))}>Usuń</Link>
         </Entry>
       ))}
       <Row>
@@ -133,14 +150,12 @@ export function Mail() {
             multiple
             aria-label="Dodaj załącznik"
             onChange={(e) =>
-              p({
-                files: [
-                  ...new Set([
-                    ...m.files,
-                    ...Array.from(e.target.files || [], (f) => f.name),
-                  ]),
-                ],
-              })
+              setFiles([
+                ...new Set([
+                  ...files,
+                  ...Array.from(e.target.files || [], (f) => f.name),
+                ]),
+              ])
             }
           />
         </label>
@@ -195,7 +210,7 @@ export function Mail() {
               1,
               1,
               m.sent.length,
-              Number(!!m.reply),
+              Number(!!body),
               m.archive.length,
               m.trash.length,
             ][k]
@@ -390,7 +405,7 @@ export function Mail() {
           <B to={45}>
             <Paperclip /> oferta.zip
           </B>
-          {m.sent.map((s, k) => (
+          {sent.map((s, k) => (
             <pre key={k}>{s}</pre>
           ))}
           {compose}
@@ -427,7 +442,7 @@ export function Mail() {
           ) : tab === 4 ? (
             <>
               <Link to={38}>Szkic wiadomości</Link>
-              <pre>{m.reply}</pre>
+              <pre>{body}</pre>
             </>
           ) : (
             rows.map((x) => (
@@ -478,7 +493,7 @@ export function Mail() {
               </Row>
               <hr />
               {message}
-              {m.sent[0] && <pre>{m.sent[0]}</pre>}
+              {sent[0] && <pre>{sent[0]}</pre>}
               {compose}
             </>
           ) : (

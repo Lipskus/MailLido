@@ -131,7 +131,7 @@ export function CRM() {
               title="Ważna poczta"
               action={<Link to={11}>Zobacz wszystko →</Link>}
             >
-              {m.inbox.slice(0, 5).map((j, k) => (
+              {m.inbox.slice(0, 4).map((j, k) => (
                 <button
                   className="letter"
                   key={j}

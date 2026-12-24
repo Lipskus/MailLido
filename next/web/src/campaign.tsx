@@ -485,9 +485,22 @@ export function Campaigns() {
                 <B
                   key={x}
                   on={() =>
-                    update({
-                      drafts: { ...m.drafts, [m.lang]: m.drafts[m.lang] + x },
-                    })
+                    update(
+                      tab
+                        ? {
+                            values: {
+                              ...m.values,
+                              [tab + m.lang]:
+                                (m.values[tab + m.lang] || "") + x,
+                            },
+                          }
+                        : {
+                            drafts: {
+                              ...m.drafts,
+                              [m.lang]: m.drafts[m.lang] + x,
+                            },
+                          },
+                    )
                   }
                 >
                   {x}
@@ -594,9 +607,25 @@ export function Campaigns() {
                   key={j}
                   title={["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Ndz"][j]}
                 >
-                  <Tag>
-                    {m.start} – {m.end}
-                  </Tag>
+                  <div className="timebar">
+                    <span
+                      style={{
+                        marginLeft:
+                          (Number(m.start.slice(0, 2)) / 24) * 100 + "%",
+                        width:
+                          (Math.max(
+                            1,
+                            Number(m.end.slice(0, 2)) -
+                              Number(m.start.slice(0, 2)),
+                          ) /
+                            24) *
+                            100 +
+                          "%",
+                      }}
+                    >
+                      {m.start} – {m.end}
+                    </span>
+                  </div>
                 </Entry>
               ))}
           </Box>

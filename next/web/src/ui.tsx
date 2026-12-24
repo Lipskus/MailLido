@@ -190,7 +190,7 @@ export const Avatar = ({
     style={{
       backgroundPosition: big
         ? "-45px -1137px"
-        : "-891px -" + [168, 201, 233, 265, 297, 329, 361, 393][i % 8] + "px",
+        : "-894px -" + [170, 200, 228, 256, 282, 308, 335, 361][i % 8] + "px",
       backgroundSize: big ? "3344px auto" : "1672px auto",
     }}
   />

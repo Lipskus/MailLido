@@ -18,10 +18,11 @@ Open http://127.0.0.1:5174/today. The bottom right button or search icon opens t
 npm run build
 npx playwright install chromium
 npm test
+node review.mjs
 npm run build-storybook
 ```
 
-Set CHROMIUM to a local executable to override the Playwright browser. Actions uploads the dist directory, failure traces and all full-page captures in evidence. Serve dist with a history fallback; do not open index.html over file://.
+Open evidence/index.html after running the review script to compare each generated quadrant with its browser capture. Set CHROMIUM to a local executable to override the Playwright browser. Actions uploads the dist directory, failure traces and all full-page captures in evidence. Serve dist with a history fallback; do not open index.html over file://.
 
 [Design boards](../../docs/design/generator/README.md) · [Acceptance criteria](../../docs/restart/experience.md) · [Review register](REVIEW.md)
 

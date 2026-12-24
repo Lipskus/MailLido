@@ -59,13 +59,11 @@ test("contact filter, back, draft and reply stop", async ({ page: p }) => {
   await expect(p.getByRole("searchbox")).toHaveValue("Northline");
   await p.goto("/inbox");
   await p.getByLabel("Treść wiadomości").fill("Proponuję piątek");
-  await p
-    .getByLabel("Dodaj załącznik")
-    .setInputFiles({
-      name: "agenda.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("demo"),
-    });
+  await p.getByLabel("Dodaj załącznik").setInputFiles({
+    name: "agenda.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("demo"),
+  });
   await p.reload();
   await expect(p.getByText("agenda.txt")).toBeVisible();
   await click(p, "Wyślij");
@@ -101,4 +99,27 @@ test("core views accessibility", async ({ page }) => {
       )
       .toEqual([]);
   }
+});
+test("switching conversations isolates draft, files and sent text", async ({
+  page: p,
+}) => {
+  await p.goto("/inbox");
+  const body = p.getByLabel("Treść wiadomości");
+  await body.fill("Tylko dla Northline");
+  await p
+    .getByLabel("Dodaj załącznik")
+    .setInputFiles({
+      name: "northline.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("demo"),
+    });
+  await p.locator(".letter").nth(1).click();
+  await expect(body).toHaveValue("");
+  await expect(p.getByText("northline.pdf")).toHaveCount(0);
+  await body.fill("Dla Michaela");
+  await click(p, "Wyślij");
+  await p.locator(".letter").first().click();
+  await expect(body).toHaveValue("Tylko dla Northline");
+  await expect(p.getByText("northline.pdf")).toBeVisible();
+  await expect(p.getByText("Dla Michaela")).toHaveCount(0);
 });

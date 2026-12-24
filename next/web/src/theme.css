@@ -1132,3 +1132,166 @@ pre {
     gap: 5px;
   }
 }
+
+.timebar {
+  flex: 1;
+  min-width: 180px;
+  max-width: 90%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--shade) 0 calc(8.333% - 1px),
+    var(--l) calc(8.333% - 1px) 8.333%
+  );
+  padding: 4px 0;
+}
+.timebar span {
+  display: block;
+  text-align: center;
+  background: #caedac;
+  color: #12451a;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: max-content;
+}
+main:is([data-view="6"], [data-view="7"], [data-view="8"], [data-view="9"])
+  > .tabs {
+  justify-content: space-between;
+  gap: 12px;
+}
+main[data-view="7"] .three > section:last-child pre {
+  white-space: pre-line;
+  line-height: 1.35;
+}
+main[data-view="7"] .three > section:last-child pre:first-of-type {
+  max-height: 210px;
+  overflow: auto;
+}
+main[data-view="7"] .three > section:last-child pre:last-child {
+  font-size: 14px;
+}
+main[data-view="7"] .three > section:last-child h3 {
+  margin-top: 10px;
+}
+main[data-view="5"] td,
+main[data-view="16"] td {
+  padding-block: 16px;
+}
+main[data-view="2"] td {
+  padding-block: 10px;
+}
+main[data-view="4"] td {
+  padding-block: 7px;
+}
+main[data-view="8"] .entry {
+  padding-block: 6px;
+}
+main[data-view="17"] .field {
+  display: grid;
+  grid-template-columns: minmax(130px, 37%) 1fr;
+  align-items: center;
+  font-size: 16px;
+}
+main[data-view="17"] .two > div + div {
+  border-left: 1px solid var(--l);
+  padding-left: 26px;
+}
+main[data-view="17"] .field {
+  margin: 18px 0;
+}
+main[data-view="59"] td .field {
+  font-size: 0;
+  margin: 0;
+}
+main[data-view="59"] td input {
+  font-size: 16px;
+}
+main[data-view="3"] .entry {
+  padding: 20px 0;
+}
+@media (min-width: 1300px) {
+  main[data-view="1"] .two {
+    grid-template-columns: 1.18fr 1fr;
+    gap: 44px;
+  }
+  .brief {
+    grid-template-columns: 42% repeat(3, 1fr);
+  }
+  .brief h1 {
+    font-size: 3.6vw;
+  }
+  .brief strong {
+    font-size: 3.1vw;
+  }
+  .brief button {
+    font-size: 1.35vw;
+  }
+  main[data-view="1"] .letter {
+    padding: 23px 8px;
+    gap: 23px;
+  }
+  main[data-view="1"] .letter > .avatar {
+    zoom: 2.65;
+  }
+  main[data-view="1"] .letter span:last-child {
+    margin-left: auto;
+  }
+  main[data-view="1"] progress {
+    flex: 1;
+    max-width: none;
+    height: 26px;
+  }
+  main[data-view="1"] .event {
+    padding: 17px 24px;
+  }
+  main[data-view="2"] .split {
+    grid-template-columns: minmax(0, 1fr) 22%;
+  }
+  main[data-view="2"] .links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+  }
+  main[data-view="2"] .links svg {
+    display: none;
+  }
+  main[data-view="2"] td .avatar {
+    zoom: 1.38;
+  }
+  main[data-view="7"] .three {
+    grid-template-columns: 17% minmax(0, 1fr) 31%;
+  }
+  main[data-view="7"] .three .entry {
+    padding: 7px 0;
+  }
+  main[data-view="7"] textarea {
+    min-height: 220px;
+  }
+  main[data-view="7"] .tabs {
+    margin: 0 0 12px;
+  }
+  main[data-view="7"] .three .field {
+    margin: 3px 0;
+  }
+  main[data-view="7"] .three .field input {
+    padding: 6px;
+  }
+  main[data-view="7"] .three > section:last-child {
+    padding: 14px;
+  }
+}
+@media (max-width: 730px) {
+  main[data-view="17"] .field {
+    display: block;
+  }
+  main[data-view="17"] .two > div + div {
+    border: 0;
+    padding: 0;
+  }
+  .timebar span {
+    margin: 0 !important;
+    width: 100% !important;
+  }
+}

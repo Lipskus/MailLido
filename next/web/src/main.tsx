@@ -152,6 +152,7 @@ function App() {
           </header>
         )}
         <main
+          data-view={id}
           key={id}
           className={signedOut ? "outside" : id === 26 ? "mobile" : ""}
         >
@@ -224,6 +225,7 @@ function App() {
                     "Zresetować dane demo?",
                     {},
                     () => {
+                      sessionStorage.removeItem("opted");
                       set(initial);
                       go(1);
                     },

@@ -160,6 +160,9 @@ export const initial = {
   plain:
     "Dzień dobry Pani Anno,\n\nzgodnie z naszą rozmową przesyłam aktualną propozycję rozszerzenia współpracy.\n\nPozdrawiam,\nAdam Nowak",
   files: [] as string[],
+  replies: {} as Record<string, string>,
+  attachments: {} as Record<string, string[]>,
+  history: {} as Record<string, string[]>,
   sent: [] as string[],
   stopped: [] as number[],
   notes: [] as string[],
