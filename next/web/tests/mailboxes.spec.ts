@@ -45,7 +45,13 @@ test("sender signature fallback, validation and campaign preview", async ({
   await sender.fill("Team");
   await page.getByText("DE", { exact: true }).click();
   await expect(page.getByText("Dziedziczy PL")).toBeVisible();
-  await page.getByLabel("Stopka", { exact: true }).fill("**Vertrieb**");
+  const signature = page.getByLabel("Stopka", { exact: true });
+  await signature.click();
+  await signature.press("Control+a");
+  await page.keyboard.insertText("Vertrieb");
+  await signature.press("Control+a");
+  await page.getByRole("button", { name: "Pogrubienie" }).click();
+  await expect(signature.locator("strong")).toHaveText("Vertrieb");
   await expect(page.locator("pre strong")).toHaveText("Vertrieb");
   await page.getByText("Zapisz zmiany").click();
   await page.goto("/editor");

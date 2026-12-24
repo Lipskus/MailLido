@@ -7,10 +7,12 @@ test("campaign approval and public suppression", async ({ page: p }) => {
   const approve = p.getByRole("button", { name: "Zatwierdź i zaplanuj" });
   await expect(approve).toBeDisabled();
   await click(p, "Dodaj wersję DE");
-  await p.getByLabel("Treść wiadomości").fill("Hallo {{firma}}");
+  await p.getByLabel("Treść wiadomości").click();
+  await p.getByLabel("Treść wiadomości").press("Control+a");
+  await p.keyboard.insertText("Hallo {{firma}}");
   await expect(p.getByText("Hallo Northline")).toBeVisible();
   await p.reload();
-  await expect(p.getByLabel("Treść wiadomości")).toHaveValue("Hallo {{firma}}");
+  await expect(p.getByLabel("Treść wiadomości")).toHaveText("Hallo {{firma}}");
   await click(p, "Dalej: Harmonogram →");
   await click(p, "Dalej: Sprawdzenie →");
   await click(p, "Ustaw nadawcę");
@@ -253,9 +255,13 @@ test("campaign cloning preserves original and isolates follow-up drafts", async 
 }) => {
   await p.goto("/editor");
   const body = p.getByLabel("Treść wiadomości");
-  await body.fill("Tekst oryginalny");
+  await body.click();
+  await body.press("Control+a");
+  await p.keyboard.insertText("Tekst oryginalny");
   await click(p, "2 · Po 3 dniach");
-  await body.fill("Przypomnienie oryginalne");
+  await body.click();
+  await body.press("Control+a");
+  await p.keyboard.insertText("Przypomnienie oryginalne");
   await p.goto("/campaigns");
   const original = p
     .getByRole("row")
@@ -268,22 +274,26 @@ test("campaign cloning preserves original and isolates follow-up drafts", async 
     .getByRole("button", { name: "Klonuj", exact: true })
     .click();
   await click(p, "Dalej: Treść →");
-  await expect(body).toHaveValue("Tekst oryginalny");
-  await body.fill("Treść kopii");
+  await expect(body).toHaveText("Tekst oryginalny");
+  await body.click();
+  await body.press("Control+a");
+  await p.keyboard.insertText("Treść kopii");
   await click(p, "2 · Po 3 dniach");
-  await expect(body).toHaveValue("Przypomnienie oryginalne");
-  await body.fill("Przypomnienie kopii");
+  await expect(body).toHaveText("Przypomnienie oryginalne");
+  await body.click();
+  await body.press("Control+a");
+  await p.keyboard.insertText("Przypomnienie kopii");
   await p.goto("/campaigns");
   await click(p, "Partnerzy DACH");
   await click(p, "Dalej: Treść →");
-  await expect(body).toHaveValue("Tekst oryginalny");
+  await expect(body).toHaveText("Tekst oryginalny");
   await click(p, "2 · Po 3 dniach");
-  await expect(body).toHaveValue("Przypomnienie oryginalne");
+  await expect(body).toHaveText("Przypomnienie oryginalne");
   await p.goto("/campaigns");
   await click(p, "Kopia testowa");
   await click(p, "Dalej: Treść →");
   await p.reload();
-  await expect(body).toHaveValue("Treść kopii");
+  await expect(body).toHaveText("Treść kopii");
 });
 
 test("empty organization is restored after a separate demo", async ({

@@ -1,6 +1,7 @@
 import { members } from "./audience";
 import { linked, primary, original } from "./merge";
-import { Editor, Formatted } from "./editor";
+import { RichEditor } from "./rich";
+import { RichPreview, Signature } from "./editor";
 import { useState } from "react";
 import {
   useApp,
@@ -60,6 +61,7 @@ export function Campaigns() {
     k.startsWith("subject:");
   const capture = (v: typeof m): CampaignState => ({
     drafts: v.drafts,
+    rich: v.rich ?? {},
     segment: v.segment,
     topic: v.topic,
     groups: v.groups,
@@ -102,6 +104,7 @@ export function Campaigns() {
     if (source !== undefined || m.campaign !== name)
       update({
         ...fields,
+        rich: fields.rich ?? {},
         tracking: m.edge && fields.tracking,
         campaign: name,
         campaignStore: { ...store, [name]: draft },
@@ -189,11 +192,16 @@ export function Campaigns() {
       !!m.topic.trim();
   const subjectKey = "subject:" + tab + ":" + m.lang;
   const subject = m.values[subjectKey] ?? m.topic;
-  const preview = (
-    id === 7 && tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang]
-  )
-    .replaceAll("{{firma}}", m.companies[index])
-    .replaceAll("{{imię}}", (m.contactNames[index] || "").split(" ")[0]);
+  const docKey = String(id === 7 ? tab : 0) + ":" + m.lang;
+  const body =
+    id === 7 && tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang];
+  const resolve = (v: string) =>
+    v.replace(/{{(firma|imię)}}/g, (_, key) =>
+      key === "firma"
+        ? (m.companies[index] ?? "")
+        : (m.contactNames[index] || "").split(" ")[0],
+    );
+  const preview = resolve(body);
   if (id === 5)
     return (
       <>
@@ -422,6 +430,11 @@ export function Campaigns() {
                 on={() => {
                   update({
                     topic: m.values.template || campaigns[index],
+                    rich: Object.fromEntries(
+                      Object.entries(m.rich).filter(
+                        ([key]) => key !== "0:" + m.lang,
+                      ),
+                    ),
                     drafts: {
                       ...m.drafts,
                       [m.lang]: m.values.content || initial.drafts.PL,
@@ -642,14 +655,17 @@ export function Campaigns() {
                 })
               }
             />
-            <Editor
-              value={tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang]}
-              change={(v) =>
-                update(
-                  tab
+            <RichEditor
+              key={m.campaign + ":" + docKey}
+              text={body}
+              doc={m.rich[docKey]}
+              change={(v, doc) =>
+                update({
+                  rich: { ...m.rich, [docKey]: doc },
+                  ...(tab
                     ? { values: { ...m.values, [tab + m.lang]: v } }
-                    : { drafts: { ...m.drafts, [m.lang]: v } },
-                )
+                    : { drafts: { ...m.drafts, [m.lang]: v } }),
+                })
               }
             />
             <B
@@ -687,10 +703,14 @@ export function Campaigns() {
             <Entry title="Firma">{m.companies[index]}</Entry>
             <h3>{subject.replaceAll("{{firma}}", m.companies[index])}</h3>
             <pre tabIndex={0} role="region" aria-label="Podgląd treści">
-              <Formatted text={preview} />
+              {m.rich[docKey] ? (
+                <RichPreview doc={m.rich[docKey]} resolve={resolve} />
+              ) : (
+                preview
+              )}
             </pre>
             <pre>
-              <Formatted text={m.signature[m.lang] || m.signature.PL} />
+              <Signature m={m} lang={m.lang} />
             </pre>
           </Box>
         </div>

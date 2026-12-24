@@ -12,6 +12,10 @@
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.0",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "@types/papaparse": "^5.5.3",
     "lucide-react": "^0.550.0",
     "papaparse": "^5.7.2",

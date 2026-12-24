@@ -1,4 +1,5 @@
-import { Editor, Formatted } from "./editor";
+import { Signature } from "./editor";
+import { RichEditor } from "./rich";
 import { Mailboxes, ConnectionForm } from "./mailboxes";
 import { languages } from "./navigation";
 import { useState } from "react";
@@ -153,11 +154,14 @@ export function Settings() {
               }
             >
               <div className="signature-grid">
-                <Editor
+                <RichEditor
+                  key={lang}
+                  doc={m.richSignature[lang]}
                   signature
-                  value={m.signature[lang]}
-                  change={(x) =>
+                  text={m.signature[lang]}
+                  change={(x, doc) =>
                     p({
+                      richSignature: { ...m.richSignature, [lang]: doc },
                       signature: { ...m.signature, [lang]: x },
                       approved: false,
                     })
@@ -165,7 +169,7 @@ export function Settings() {
                 />
                 <Box tone="tint" title="Podgląd podpisu">
                   <pre>
-                    <Formatted text={signature} />
+                    <Signature m={m} lang={lang} />
                   </pre>
                   {!m.signature[lang] && lang !== "PL" && (
                     <Tag>Dziedziczy PL</Tag>

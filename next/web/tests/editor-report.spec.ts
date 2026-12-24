@@ -6,14 +6,20 @@ test("selection, recipient fields and literal HTML survive reload", async ({
 }) => {
   await page.goto("/editor");
   const body = page.getByLabel("Treść wiadomości");
-  await body.fill("Hej <img src=x>");
-  await body.evaluate((t: HTMLTextAreaElement) => t.setSelectionRange(0, 3));
+  await body.click();
+  await body.press("Control+a");
+  await page.keyboard.insertText("Hej <img src=x>");
+  await body.press("Home");
+  for (let i = 0; i < 3; i++) await body.press("Shift+ArrowRight");
   await page.getByRole("button", { name: "Pogrubienie" }).click();
   await expect(page.locator("pre strong")).toHaveText("Hej");
-  await body.evaluate((t: HTMLTextAreaElement) => t.setSelectionRange(8, 8));
+  await expect(body.locator("strong")).toHaveText("Hej");
+  await body.press("Home");
+  for (let i = 0; i < 4; i++) await body.press("ArrowRight");
   await page.getByText("{{firma}}", { exact: true }).click();
   await page.reload();
-  await expect(body).toHaveValue("**Hej** {{firma}}<img src=x>");
+  await expect(body).toHaveText("Hej {{firma}}<img src=x>");
+  await expect(body.locator("strong")).toHaveText("Hej");
   const preview = page.getByLabel("Podgląd treści");
   await expect(preview).toContainText("Hej Northline<img src=x>");
   await expect(preview.locator("img")).toHaveCount(0);
@@ -189,4 +195,32 @@ test("six code cells accept one paste and recover from an invalid code", async (
   ]);
   await field.press("Enter");
   await expect(page).toHaveURL(/today$/);
+});
+
+test("nested marks and lists stay with their language", async ({ page }) => {
+  await page.goto("/editor");
+  const input = page.getByRole("textbox", { name: "Treść wiadomości" });
+  await input.click();
+  await input.press("Control+a");
+  await page.keyboard.insertText("Propozycja");
+  await input.press("Control+a");
+  await input.press("Control+b");
+  await input.press("Control+i");
+  await page.getByRole("button", { name: "Wypunktowanie" }).click();
+  const preview = page.getByLabel("Podgląd treści");
+  await expect(preview.locator("ul li strong em, ul li em strong")).toHaveText(
+    "Propozycja",
+  );
+  await page.getByText("EN", { exact: true }).click();
+  await expect(input).not.toContainText("Propozycja");
+  await page.getByText("PL", { exact: true }).click();
+  await page.reload();
+  await expect(input.locator("ul li strong em, ul li em strong")).toHaveText(
+    "Propozycja",
+  );
+  await input.click();
+  await input.press("Control+a");
+  await page.getByRole("button", { name: "Usuń formatowanie" }).click();
+  await expect(preview.locator("strong,em,ul")).toHaveCount(0);
+  await expect(preview).toContainText("Propozycja");
 });

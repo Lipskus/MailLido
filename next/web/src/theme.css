@@ -2119,3 +2119,36 @@ main[data-view="31"] .row {
     grid-column: 1/-1;
   }
 }
+
+.draft-editor .ProseMirror {
+  padding: 12px;
+  min-height: 215px;
+  max-height: 42vh;
+  overflow: auto;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+.draft-editor .ProseMirror p,
+.draft-editor .ProseMirror :is(ul, ol),
+[aria-label="Podgląd treści"] :is(ul, ol) {
+  margin: 0;
+  font: inherit;
+}
+.draft-editor .ProseMirror:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.draft-editor button[aria-pressed="true"] {
+  background: var(--g);
+  color: white;
+}
+.preview-line {
+  display: block;
+}
+@media (min-width: 1300px) {
+  main[data-view="7"] .draft-editor .ProseMirror {
+    height: clamp(245px, 32vh, 380px);
+  }
+}

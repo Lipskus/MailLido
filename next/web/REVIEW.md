@@ -88,3 +88,7 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 01/03/14/32/37/60: task relationships, date selection and completion are interactive. The briefing uses current session counts rather than fabricated percentage deltas. Trend charts and historical activity remain unverified. Checked Today, calendar and task in Chromium at 320, 390, 1024, 1440 and 1672.
 
 33/03/40: board 09's three-column field editor now filters by type, counts actual usage and separates edits from saved definitions. Contact values and conflict choices survive a confirmed merge. Browser review included the same five widths. The choice editor still uses a comma-separated input rather than draggable options. No visual acceptance inferred.
+
+### Campaign editor and sender signature
+
+Views 07 and 18 share a Tiptap editor. The demo retains structured content separately from the plain text per campaign step/language and signature language. The inline preview renders known marks and lists as React elements. Raw text remains text. This does not add HTML to individual mail, nor does the prototype send MIME. Token substitution across differently formatted parts of the same placeholder and MIME parity need further review.

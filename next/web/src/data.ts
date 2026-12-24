@@ -1,3 +1,4 @@
+import type { JSONContent } from "@tiptap/core";
 import { examples } from "./audience";
 import { sample } from "./accounts";
 export const titles = [
@@ -124,6 +125,7 @@ export const tasks = [
   "Finalizacja umowy",
 ];
 export type CampaignState = {
+  rich: Record<string, JSONContent>;
   segment: string;
   drafts: Record<string, string>;
   topic: string;
@@ -145,6 +147,7 @@ export const email = (i: number) =>
   firms[i % 8].toLowerCase().split(" ")[0] +
   ".example";
 export const initial = {
+  rich: {} as Record<string, JSONContent>,
   campaignStore: {} as Record<string, CampaignState>,
   pausedNames: ["Targi Hannover"] as string[],
   contactNotes: {} as Record<number, string[]>,
@@ -241,6 +244,7 @@ export const initial = {
   fixed: false,
   saved: false,
   active: false,
+  richSignature: {} as Record<string, JSONContent>,
   signature: {
     PL: "Anna Nowak\nDyrektor ds. rozwoju\nNorthline",
     EN: "Anna Nowak\nSales Director\nNorthline",

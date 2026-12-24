@@ -4,7 +4,7 @@ Owner: MailLido engineering. No deployment or sign-off. The browser workspace is
 
 | Gate | Reviewable work | Still open |
 |---|---|---|
-| R1 | 02–03, 07, 11, 25–26. Selection-based text marks and literal HTML preview; independent reply and forwarding drafts. Review side by side or overlay. | Editor uses markers, not inline WYSIWYG. Typography, density, inbox columns and controls differ. Review desktop, mobile keyboard and zoom. |
+| R1 | 02–03, 07, 11, 25–26. Inline campaign and signature formatting with literal HTML preview; independent reply and forwarding drafts. Review side by side or overlay. | Typography, density, inbox columns and controls differ. Review desktop, mobile keyboard and zoom. |
 | R2 | 60 routes. Chromium dimensions and captures, reference mapping, revision and disposition in manifest.json. | See [register](../../next/web/REVIEW.md). No approved baselines. Finish localized content, interaction variants and role journeys. |
 | R3 | Test-only Django URL configuration and [v2 contract](../api/directory.yaml); generated client types, session/permission and replay tests. Existing public service tested independently. | Production schema, identities, audit, new public/private integration and recovery are not accepted. |
 | R4 | Private person, addresses, explicit primary, scoped page/export, merge preview and commit in test settings. | Connect only after UI review. Finish field administration, audience lifecycle, role journeys and durable client checkpoints for live import. |
