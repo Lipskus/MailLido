@@ -1,0 +1,17 @@
+LABELS = {
+    "pl": "Zrezygnuj z wiadomości",
+    "en": "Unsubscribe",
+    "de": "Abmelden",
+    "ru": "Отписаться",
+    "tr": "Abonelikten çık",
+    "lt": "Atsisakyti prenumeratos",
+    "lv": "Atteikties",
+    "it": "Annulla iscrizione",
+    "fr": "Se désabonner",
+    "es": "Cancelar suscripción",
+    "uk": "Відписатися",
+    "nl": "Afmelden",
+    "cs": "Odhlásit odběr",
+    "sk": "Odhlásiť odber",
+    "pt": "Cancelar subscrição",
+}

@@ -19,6 +19,7 @@ from mailboxes.access import require_mailbox
 from mailboxes.models import Mailbox
 from mailboxes.transports import submit
 from recipient_control.client import PublicClient
+from recipient_control.locales import LABELS
 from recipient_control.models import Suppression
 from recipient_control.services import create_link, marketing_allowed, provision
 
@@ -63,9 +64,10 @@ def render(value, contact, html=False):
 def content(campaign, contact, variants=None, *, signatures=None):
     variants = campaign.variants if variants is None else variants
     language = campaign.fixed_language if campaign.language_mode == "fixed" else contact.language
-    if language not in variants:
+    sequence = [campaign.variants, *(step["variants"] for step in (campaign.steps or [])), variants]
+    if any(language not in step for step in sequence):
         language = campaign.fallback_language
-    if not language or language not in variants:
+    if not language or any(language not in step for step in sequence):
         raise ValidationError("Missing language variant; explicit fallback required")
     variant = variants[language]
     subject = (
@@ -158,7 +160,7 @@ def prepare(campaign_id, user, edge=None):
             blocked = OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists()
             if campaign.purpose == "marketing" and not suppressed and not blocked:
                 language = messages[0]["language"]
-                link = create_link(contact.pk, language if language in {"pl", "en"} else "en")
+                link = create_link(contact.pk, language if language in LABELS else "en")
                 token = provision(edge, link)
                 unsubscribe_url = (
                     settings.PUBLIC_RECIPIENT_ORIGIN.rstrip("/") + f"/u/{link.handle}/{token}/"
@@ -166,9 +168,7 @@ def prepare(campaign_id, user, edge=None):
             predecessor = None
             for index, message in enumerate(messages):
                 if unsubscribe_url:
-                    label = (
-                        "Zrezygnuj z wiadomości" if message["language"] == "pl" else "Unsubscribe"
-                    )
+                    label = LABELS.get(message["language"], LABELS["en"])
                     message["text"] += "\n\n" + label + ": " + unsubscribe_url
                     if message["html"]:
                         message["html"] += (

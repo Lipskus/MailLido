@@ -1157,3 +1157,42 @@ def test_dispatch_rotates_over_full_batches_and_skips_stale_config(campaign_fixt
     assert first | set(ready_batch()) == {intent.pk for intent in intents}
     Mailbox.objects.filter(pk=boxes[0].pk).update(configuration_version=2)
     assert set(ready_batch(102)) == {intent.pk for intent in intents[1:]}
+
+
+def test_followup_fallback_applies_to_whole_sequence_including_public_page(campaign_fixture):
+    from recipient_control.models import SyncState
+
+    campaign, owner, contact = campaign_fixture
+    campaign.purpose = "marketing"
+    campaign.variants["de"] = {"text": "Angebot", "subject": "Hallo"}
+    campaign.steps = [
+        {"delay_days": 3, "variants": {"de": {"subject": "Nachfrage", "text": "Mehr"}}}
+    ]
+    campaign.fallback_language = "de"
+    campaign.save()
+    generation = uuid.uuid4()
+    SyncState.objects.create(generation=generation, paused=False)
+    edge = Mock()
+
+    def provision(operation, data):
+        assert operation == "provision" and data["locale"] == "de"
+        return {
+            "protocol": 1,
+            "generation": str(generation),
+            "handle": data["handle"],
+            "opted_out": False,
+            "expired": False,
+        }
+
+    edge.call.side_effect = provision
+    SenderSignature.objects.create(
+        mailbox=campaign.mailbox, language="de", text="Viele Grüße", display_name="Team"
+    )
+    assert content(campaign, contact)["language"] == "de"
+    with override_settings(PUBLIC_RECIPIENT_ORIGIN="https://links.example.test"):
+        prepare(campaign.pk, owner, edge=edge)
+    edge.call.assert_called_once()
+    assert SendIntent.objects.count() == 2
+    for intent in SendIntent.objects.all():
+        assert intent.language == intent.recipient_link.locale == "de"
+        assert "Viele Grüße" in intent.text and "Abmelden:" in intent.text

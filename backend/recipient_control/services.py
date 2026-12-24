@@ -9,6 +9,7 @@ from django.utils import timezone
 from accounts.security import cipher
 
 from .client import PublicUnavailable
+from .locales import LABELS
 from .models import RecipientLink, Suppression, SyncState
 
 
@@ -54,7 +55,7 @@ def initialize(client):
 
 
 def create_link(recipient_key, locale="en"):
-    if locale not in {"pl", "en"}:
+    if locale not in LABELS:
         raise ValueError("Unsupported locale")
     return RecipientLink.objects.create(
         recipient_key=recipient_key,

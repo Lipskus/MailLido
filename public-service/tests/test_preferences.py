@@ -25,7 +25,7 @@ def control(client, operation, data, secure=True):
         )
 
 
-def registration(client):
+def registration(client, locale="en"):
     generation = control(client, "status", {}).json()["generation"]
     token = secrets.token_urlsafe(32)
     handle = str(uuid.uuid4())
@@ -33,7 +33,7 @@ def registration(client):
         "generation": generation,
         "handle": handle,
         "verifier": hashlib.sha256(token.encode()).hexdigest(),
-        "locale": "en",
+        "locale": locale,
         "expires_at": (timezone.now() + timedelta(days=1)).isoformat(),
     }
     assert control(client, "provision", data).status_code == 200
@@ -124,3 +124,23 @@ def test_cursor_order_and_ack_replay(client):
             == 200
         )
     assert ProtocolState.objects.get().acknowledged == 2
+
+
+@pytest.mark.parametrize("locale", "pl en de ru tr lt lv it fr es uk nl cs sk pt".split())
+def test_localized_pages_do_not_embed_capabilities(client, locale):
+    from preferences.pages import COPY
+
+    data, url = registration(client, locale)
+    prompt = client.get(url)
+    saved = client.post(url, {"confirm": "yes"})
+    repeat = client.post(url, {"List-Unsubscribe": "One-Click"})
+    assert Event.objects.count() == 1
+    for response, index in [(prompt, 0), (saved, 2), (repeat, 3)]:
+        html = response.content.decode()
+        assert response.status_code == 200
+        assert f'lang="{locale}"' in html and COPY[locale][index] in html
+        assert data["handle"] not in html and url.split("/")[-2] not in html
+        assert "<script" not in html and "https://" not in html
+        assert ("<form" in html) == (index == 0)
+        assert response["Referrer-Policy"] == "no-referrer"
+        assert "default-src 'none'" in response["Content-Security-Policy"]
