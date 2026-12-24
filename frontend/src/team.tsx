@@ -4,7 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
 import { Button } from "./components/ui/button";
 
-type Member = { id: number; username: string; role: string; active: boolean };
+type Member = {
+  id: number;
+  username: string;
+  role: string;
+  active: boolean;
+  can_export: boolean;
+};
 type Invite = {
   id: number;
   email: string;
@@ -95,6 +101,18 @@ export function Team({ role }: { role: string }) {
                         <option value="admin">{t("Administrator")}</option>
                       )}
                     </select>
+                    {m.role === "member" && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={m.can_export}
+                          onChange={(e) =>
+                            void change(m.id, { can_export: e.target.checked })
+                          }
+                        />
+                        {t("Pozwól eksportować dane")}
+                      </label>
+                    )}
                     <Button
                       variant="outline"
                       onClick={() => void change(m.id, { active: !m.active })}

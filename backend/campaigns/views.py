@@ -35,9 +35,9 @@ def describe(campaign):
 @api_view(["GET", "POST"])
 def collection(request):
     if request.method == "GET":
-        query = Campaign.objects.filter(mailbox__in=visible_mailboxes(request.user)).order_by(
-            "-created_at"
-        )[:200]
+        query = Campaign.objects.filter(
+            mailbox__in=visible_mailboxes(request.user), kind="campaign"
+        ).order_by("-created_at")[:200]
         return Response([describe(c) for c in query])
     serializer = CampaignInput(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -68,11 +68,22 @@ def preview(request, campaign_id):
     for contact in campaign.audience.select_related("identity"):
         messages.append(
             {
+                "step": 0,
                 "recipient": contact.identity.email,
                 **content(campaign, contact),
                 "unsubscribe_required": campaign.purpose == "marketing",
             }
         )
+        for index, step in enumerate(campaign.steps, start=1):
+            messages.append(
+                {
+                    "step": index,
+                    "delay_days": step["delay_days"],
+                    "recipient": contact.identity.email,
+                    **content(campaign, contact, step["variants"]),
+                    "unsubscribe_required": campaign.purpose == "marketing",
+                }
+            )
     return Response({"messages": messages})
 
 

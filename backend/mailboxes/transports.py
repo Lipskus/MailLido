@@ -55,12 +55,19 @@ class SMTPSSL(smtplib.SMTP_SSL):
             raise
 
 
-class IMAP(imaplib.IMAP4):
+class BoundedLiteral:
+    def read(self, size):
+        if size > 10 * 1024 * 1024:
+            raise TransportFailure("message_too_large")
+        return super().read(size)
+
+
+class IMAP(BoundedLiteral, imaplib.IMAP4):
     def _create_socket(self, timeout):
         return connection(self.host, self.port, timeout)
 
 
-class IMAPSSL(imaplib.IMAP4_SSL):
+class IMAPSSL(BoundedLiteral, imaplib.IMAP4_SSL):
     def _create_socket(self, timeout):
         sock = connection(self.host, self.port, timeout)
         try:
@@ -120,7 +127,17 @@ def check(protocol, config):
     return {"status": "passed", "code": "authenticated"}
 
 
-def submit(config, sender, recipient, subject, text, message_id, unsubscribe_url="", html=""):
+def submit(
+    config,
+    sender,
+    recipient,
+    subject,
+    text,
+    message_id,
+    unsubscribe_url="",
+    html="",
+    in_reply_to="",
+):
     """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
     from email.message import EmailMessage
 
@@ -129,6 +146,9 @@ def submit(config, sender, recipient, subject, text, message_id, unsubscribe_url
     message["To"] = recipient
     message["Subject"] = subject
     message["Message-ID"] = message_id
+    if in_reply_to and "\r" not in in_reply_to and "\n" not in in_reply_to:
+        message["In-Reply-To"] = in_reply_to
+        message["References"] = in_reply_to
     from email.utils import formatdate
 
     message["Date"] = formatdate(localtime=False)

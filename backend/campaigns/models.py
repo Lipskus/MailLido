@@ -23,6 +23,7 @@ class SenderSignature(models.Model):
 class Campaign(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=160)
+    kind = models.CharField(max_length=16, default="campaign")
     mailbox = models.ForeignKey(Mailbox, on_delete=models.PROTECT)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     purpose = models.CharField(
@@ -32,6 +33,7 @@ class Campaign(models.Model):
     fixed_language = models.CharField(max_length=8, default="en")
     fallback_language = models.CharField(max_length=8, blank=True)
     variants = models.JSONField(default=dict)
+    steps = models.JSONField(default=list)
     audience = models.ManyToManyField(Contact)
     state = models.CharField(max_length=16, default="draft")
     timezone = models.CharField(max_length=64, default="Europe/Warsaw")
@@ -46,6 +48,11 @@ class SendIntent(models.Model):
     campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT)
     contact = models.ForeignKey(Contact, on_delete=models.PROTECT)
     recipient_link = models.ForeignKey(RecipientLink, null=True, on_delete=models.PROTECT)
+    step = models.PositiveSmallIntegerField(default=0)
+    delay_days = models.PositiveSmallIntegerField(default=0)
+    predecessor = models.ForeignKey("self", null=True, on_delete=models.PROTECT)
+    sender = models.EmailField(blank=True)
+    mailbox_configuration_version = models.PositiveIntegerField(default=1)
     recipient = models.EmailField()
     subject = models.CharField(max_length=998)
     text = models.TextField()
@@ -54,11 +61,17 @@ class SendIntent(models.Model):
     state = models.CharField(max_length=16, default="queued")
     message_id = models.CharField(max_length=200)
     unsubscribe_url = models.TextField(blank=True)
+    in_reply_to = models.CharField(max_length=998, blank=True)
+    conversation_thread = models.ForeignKey(
+        "conversations.Thread", null=True, on_delete=models.SET_NULL
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["campaign", "contact"], name="one_campaign_recipient")
+            models.UniqueConstraint(
+                fields=["campaign", "contact", "step"], name="one_campaign_recipient_step"
+            )
         ]
 
 
@@ -69,3 +82,17 @@ class SendAttempt(models.Model):
     code = models.CharField(max_length=64, blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True)
+
+
+class RecipientEvent(models.Model):
+    intent = models.ForeignKey(SendIntent, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=16)
+    source_id = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["intent", "kind", "source_id"], name="one_recipient_event_source"
+            )
+        ]

@@ -22,6 +22,7 @@ class Membership(models.Model):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.VIEWER)
     active = models.BooleanField(default=True)
     security_version = models.PositiveIntegerField(default=1)
+    can_export = models.BooleanField(default=False)
 
     class Meta:
         constraints = [

@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import timedelta
+from datetime import timezone as datetime_timezone
 from email.utils import make_msgid
 from html import escape
 from urllib.parse import urlsplit
@@ -48,17 +49,24 @@ def render(value, contact, html=False):
     return result
 
 
-def content(campaign, contact):
+def content(campaign, contact, variants=None):
+    variants = campaign.variants if variants is None else variants
     language = campaign.fixed_language if campaign.language_mode == "fixed" else contact.language
-    if language not in campaign.variants:
+    if language not in variants:
         language = campaign.fallback_language
-    if not language or language not in campaign.variants:
+    if not language or language not in variants:
         raise ValidationError("Missing language variant; explicit fallback required")
-    variant = campaign.variants[language]
-    subject = render(variant["subject"], contact)
+    variant = variants[language]
+    subject = (
+        variant["subject"]
+        if campaign.kind == "correspondence"
+        else render(variant["subject"], contact)
+    )
     if "\r" in subject or "\n" in subject or len(subject) > 998:
         raise ValidationError("Invalid personalized subject")
-    text = render(variant["text"], contact)
+    text = (
+        variant["text"] if campaign.kind == "correspondence" else render(variant["text"], contact)
+    )
     signature = SenderSignature.objects.filter(mailbox=campaign.mailbox, language=language).first()
     if signature and signature.text:
         text += "\n\n" + signature.text
@@ -90,7 +98,16 @@ def prepare(campaign_id, user, edge=None):
         contacts = list(campaign.audience.select_related("identity").all())
         if not contacts or any(contact.state != "active" for contact in contacts):
             raise ValidationError("Audience must contain active contacts")
-        rendered = [(contact, content(campaign, contact)) for contact in contacts]
+        rendered = [
+            (
+                contact,
+                [
+                    content(campaign, contact),
+                    *[content(campaign, contact, step["variants"]) for step in campaign.steps],
+                ],
+            )
+            for contact in contacts
+        ]
         if campaign.purpose == "marketing":
             origin = urlsplit(settings.PUBLIC_RECIPIENT_ORIGIN)
             if (
@@ -104,7 +121,7 @@ def prepare(campaign_id, user, edge=None):
             ):
                 raise ValidationError("A verified HTTPS recipient origin is required")
             edge = edge or public_client()
-        for contact, message in rendered:
+        for contact, messages in rendered:
             link = None
             unsubscribe_url = ""
             suppressed = (
@@ -112,43 +129,43 @@ def prepare(campaign_id, user, edge=None):
                 and Suppression.objects.filter(recipient_key=contact.pk).exists()
             )
             if campaign.purpose == "marketing" and not suppressed:
-                link = create_link(
-                    contact.pk, message["language"] if message["language"] in {"pl", "en"} else "en"
-                )
+                language = messages[0]["language"]
+                link = create_link(contact.pk, language if language in {"pl", "en"} else "en")
                 token = provision(edge, link)
-                url = settings.PUBLIC_RECIPIENT_ORIGIN.rstrip("/") + f"/u/{link.handle}/{token}/"
-                unsubscribe_url = url
-                if message["html"]:
-                    message["html"] += (
-                        '<p><a href="'
-                        + escape(url, quote=True)
-                        + '">'
-                        + (
-                            "Zrezygnuj z wiadomości"
-                            if message["language"] == "pl"
-                            else "Unsubscribe"
-                        )
-                        + "</a></p>"
-                    )
-                message["text"] += (
-                    "\n\n"
-                    + (
-                        "Zrezygnuj z wiadomości: "
-                        if message["language"] == "pl"
-                        else "Unsubscribe: "
-                    )
-                    + url
+                unsubscribe_url = (
+                    settings.PUBLIC_RECIPIENT_ORIGIN.rstrip("/") + f"/u/{link.handle}/{token}/"
                 )
-            SendIntent.objects.create(
-                campaign=campaign,
-                contact=contact,
-                recipient=contact.identity.email,
-                recipient_link=link,
-                state="suppressed" if suppressed else "queued",
-                message_id=make_msgid(domain=mailbox.email.split("@")[-1]),
-                unsubscribe_url=unsubscribe_url,
-                **message,
-            )
+            predecessor = None
+            for index, message in enumerate(messages):
+                if unsubscribe_url:
+                    label = (
+                        "Zrezygnuj z wiadomości" if message["language"] == "pl" else "Unsubscribe"
+                    )
+                    message["text"] += "\n\n" + label + ": " + unsubscribe_url
+                    if message["html"]:
+                        message["html"] += (
+                            '<p><a href="'
+                            + escape(unsubscribe_url, quote=True)
+                            + '">'
+                            + label
+                            + "</a></p>"
+                        )
+                predecessor = SendIntent.objects.create(
+                    campaign=campaign,
+                    contact=contact,
+                    recipient=contact.identity.email,
+                    sender=mailbox.email,
+                    mailbox_configuration_version=mailbox.configuration_version,
+                    recipient_link=link,
+                    state="suppressed" if suppressed else "queued",
+                    message_id=make_msgid(domain=mailbox.email.split("@")[-1]),
+                    unsubscribe_url=unsubscribe_url,
+                    step=index,
+                    delay_days=campaign.steps[index - 1]["delay_days"] if index else 0,
+                    predecessor=predecessor,
+                    in_reply_to=predecessor.message_id if predecessor else "",
+                    **message,
+                )
         campaign.state = "prepared"
         campaign.save(update_fields=["state"])
         audit(user, "campaign.prepared", campaign.pk)
@@ -172,13 +189,31 @@ def deliver(intent_id, edge=None, transport=submit):
             require_mailbox(campaign.created_by, mailbox.pk, write=True)
         except Exception:
             return "permission_denied"
+        if intent.predecessor_id:
+            predecessor = SendIntent.objects.get(pk=intent.predecessor_id)
+            if predecessor.state != "accepted":
+                return "predecessor_not_accepted"
+            accepted = SendAttempt.objects.get(intent=predecessor).finished_at
+            if accepted is None or timezone.now() < accepted + timedelta(days=intent.delay_days):
+                return "followup_not_due"
+            intent.conversation_thread_id = predecessor.conversation_thread_id
+            intent.save(update_fields=["conversation_thread"])
+        if (
+            not intent.sender
+            or intent.mailbox_configuration_version != mailbox.configuration_version
+        ):
+            return "configuration_changed"
         if not mailbox.active or contact.state != "active":
             return "not_ready"
         local_now = timezone.now().astimezone(ZoneInfo(campaign.timezone))
         if not campaign.window_start <= local_now.hour < campaign.window_end:
             return "outside_window"
         # Shared mailbox lock serializes daily claims across campaigns.
-        start = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+        start = (
+            timezone.now()
+            .astimezone(datetime_timezone.utc)
+            .replace(hour=0, minute=0, second=0, microsecond=0)
+        )
         if SendAttempt.objects.filter(
             intent__campaign__mailbox=mailbox, started_at__gte=start
         ).count() >= min(campaign.daily_limit, mailbox.daily_limit):
@@ -199,13 +234,14 @@ def deliver(intent_id, edge=None, transport=submit):
     try:
         result = transport(
             config["smtp"],
-            mailbox.email,
+            intent.sender,
             intent.recipient,
             intent.subject,
             intent.text,
             intent.message_id,
             unsubscribe_url=intent.unsubscribe_url,
             html=intent.html,
+            in_reply_to=intent.in_reply_to,
         )
     except Exception:
         result = {"state": "unknown", "code": "interrupted_submission"}
@@ -217,10 +253,22 @@ def deliver(intent_id, edge=None, transport=submit):
         attempt.finished_at = timezone.now()
         attempt.save()
         SendIntent.objects.filter(pk=intent.pk, state="submitting").update(state=result["state"])
+        if result["state"] in {"unknown", "rejected", "failed"}:
+            campaign.sendintent_set.filter(contact_id=intent.contact_id, state="queued").update(
+                state="blocked"
+            )
         if (
             campaign.state == "running"
             and not campaign.sendintent_set.filter(state__in=["queued", "submitting"]).exists()
         ):
             campaign.state = "completed"
             campaign.save(update_fields=["state"])
+    if result["state"] == "accepted":
+        from conversations.services import record_outbound
+
+        try:
+            record_outbound(intent)
+        except Exception:
+            # Accepted SMTP is durable; the periodic history task retries this projection only.
+            pass
     return result["state"]

@@ -164,6 +164,7 @@ def sessions(request, session_id=None):
 class MembershipEditSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=["admin", "member", "viewer"], required=False)
     active = serializers.BooleanField(required=False)
+    can_export = serializers.BooleanField(required=False)
 
 
 @extend_schema(
@@ -175,6 +176,7 @@ class MembershipEditSerializer(serializers.Serializer):
             "username": serializers.CharField(),
             "role": serializers.CharField(),
             "active": serializers.BooleanField(),
+            "can_export": serializers.BooleanField(),
         },
         many=True,
     ),
@@ -207,13 +209,24 @@ def members(request, member_id=None):
                 raise PermissionDenied("Only owner can manage administrators")
             target.role = role
             target.active = data.validated_data.get("active", target.active)
+            target.can_export = data.validated_data.get("can_export", target.can_export)
             target.security_version += 1
             target.save()
+            if not target.active:
+                from mailboxes.models import MailboxGrant
+
+                MailboxGrant.objects.filter(user=target.user).delete()
             LoginSession.objects.filter(user=target.user).update(revoked=True)
             audit(request.user, "membership.changed", target.pk)
     return Response(
         [
-            {"id": m.pk, "username": m.user.username, "role": m.role, "active": m.active}
+            {
+                "id": m.pk,
+                "username": m.user.username,
+                "role": m.role,
+                "active": m.active,
+                "can_export": m.can_export,
+            }
             for m in Membership.objects.filter(organization=actor.organization).select_related(
                 "user"
             )

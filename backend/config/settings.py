@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "recipient_control",
     "contacts",
     "campaigns",
+    "conversations",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -157,5 +158,16 @@ SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {"LanguageEnum": "contacts.seriali
 
 CELERY_BEAT_SCHEDULE["reconcile-recipient-preferences"] = {
     "task": "recipient_control.tasks.synchronize",
+    "schedule": 60.0,
+}
+
+MEDIA_ROOT = os.environ.get("CORE_ATTACHMENT_ROOT", str(BASE_DIR / "private-attachments"))
+
+CELERY_BEAT_SCHEDULE["sync-mailboxes"] = {
+    "task": "conversations.tasks.schedule_sync",
+    "schedule": 120.0,
+}
+CELERY_BEAT_SCHEDULE["recover-outbound-history"] = {
+    "task": "conversations.tasks.recover_outbound_history",
     "schedule": 60.0,
 }

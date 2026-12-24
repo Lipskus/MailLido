@@ -215,3 +215,117 @@ def test_concurrent_workers_claim_one_durable_attempt(campaign_fixture):
     assert sorted(results) == ["accepted", "not_claimed"]
     assert len(calls) == 1
     assert SendAttempt.objects.count() == 1
+
+
+def test_followup_delay_and_human_reply_stop_sequence(campaign_fixture):
+    from email.message import EmailMessage
+
+    from campaigns.models import RecipientEvent
+    from conversations.services import ingest
+
+    campaign, owner, contact = campaign_fixture
+    campaign.steps = [
+        {"delay_days": 2, "variants": {"pl": {"subject": "Follow-up", "text": "Second message"}}}
+    ]
+    campaign.save()
+    prepare(campaign.pk, owner)
+    campaign.state = "running"
+    campaign.save()
+    first, followup = list(SendIntent.objects.order_by("step"))
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    assert deliver(first.pk, transport=transport) == "accepted"
+    assert deliver(followup.pk, transport=transport) == "followup_not_due"
+    automatic = EmailMessage()
+    automatic["From"] = contact.identity.email
+    automatic["To"] = campaign.mailbox.email
+    automatic["In-Reply-To"] = first.message_id
+    automatic["Auto-Submitted"] = "auto-replied"
+    automatic.set_content("Out of office")
+    ingest(campaign.mailbox_id, "INBOX", 1, 1, automatic.as_bytes())
+    followup.refresh_from_db()
+    assert followup.state == "queued"
+    del automatic["Auto-Submitted"]
+    automatic.set_content("Human reply")
+    ingest(campaign.mailbox_id, "INBOX", 1, 2, automatic.as_bytes())
+    followup.refresh_from_db()
+    assert followup.state == "replied"
+    assert RecipientEvent.objects.filter(kind="replied").count() == 1
+    assert deliver(followup.pk, transport=transport) == "not_claimed"
+    assert transport.call_count == 1
+
+
+def test_correspondence_request_retry_reuses_one_intent(campaign_fixture):
+    import uuid
+
+    from conversations.sending import queue_correspondence
+
+    campaign, owner, contact = campaign_fixture
+    data = {
+        "request_key": uuid.uuid4(),
+        "mailbox_id": campaign.mailbox_id,
+        "recipient": contact.identity.email,
+        "subject": "Plain reply",
+        "text": "Body",
+        "language": "pl",
+    }
+    first = queue_correspondence(owner, data)
+    second = queue_correspondence(owner, data)
+    assert first.pk == second.pk
+    assert SendIntent.objects.count() == 1
+    assert not first.unsubscribe_url and not first.html
+    with pytest.raises(ValidationError, match="Request key"):
+        queue_correspondence(owner, {**data, "text": "Different"})
+
+
+def test_configuration_change_blocks_approved_sender_snapshot(campaign_fixture):
+    campaign, owner, _ = campaign_fixture
+    intent = start(campaign, owner)
+    Mailbox.objects.filter(pk=campaign.mailbox_id).update(
+        configuration_version=2, email="changed@example.test"
+    )
+    transport = Mock()
+    assert deliver(intent.pk, transport=transport) == "configuration_changed"
+    transport.assert_not_called()
+
+
+def test_dsn_failure_stops_followups_once(campaign_fixture):
+    from email.message import EmailMessage
+
+    from campaigns.models import RecipientEvent
+    from conversations.services import ingest
+
+    campaign, owner, contact = campaign_fixture
+    campaign.steps = [
+        {"delay_days": 2, "variants": {"pl": {"subject": "Later", "text": "Followup"}}}
+    ]
+    campaign.save()
+    prepare(campaign.pk, owner)
+    campaign.state = "running"
+    campaign.save()
+    first, followup = list(SendIntent.objects.order_by("step"))
+    deliver(first.pk, transport=Mock(return_value={"state": "accepted", "code": "smtp_accepted"}))
+    report = EmailMessage()
+    report["From"] = "mailer-daemon@example.test"
+    report["To"] = campaign.mailbox.email
+    report["Auto-Submitted"] = "auto-generated"
+    report.set_type("multipart/report")
+    explanation = EmailMessage()
+    explanation.set_content("Delivery failed")
+    report.attach(explanation)
+    status = EmailMessage()
+    status.set_type("message/delivery-status")
+    block = EmailMessage()
+    block["Final-Recipient"] = "rfc822; " + contact.identity.email
+    block["Action"] = "failed"
+    block["Status"] = "5.1.1"
+    status.set_payload([block])
+    report.attach(status)
+    original = EmailMessage()
+    original.set_content("Message-ID: " + first.message_id + "\r\n", subtype="rfc822-headers")
+    report.attach(original)
+    raw = report.as_bytes()
+    ingest(campaign.mailbox_id, "INBOX", 1, 50, raw)
+    ingest(campaign.mailbox_id, "INBOX", 1, 50, raw)
+    followup.refresh_from_db()
+    assert followup.state == "bounced"
+    assert RecipientEvent.objects.filter(kind="bounced").count() == 1

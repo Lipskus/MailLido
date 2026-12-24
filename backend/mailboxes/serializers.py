@@ -28,3 +28,4 @@ class MailboxSerializer(serializers.Serializer):
     active = serializers.BooleanField()
     configuration_version = serializers.IntegerField()
     tests = serializers.ListField(child=serializers.DictField())
+    sync = serializers.ListField(child=serializers.DictField())

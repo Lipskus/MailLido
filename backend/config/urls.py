@@ -6,10 +6,17 @@ from accounts import identity_views as identity
 from accounts import views
 from campaigns import views as campaigns
 from contacts import views as contacts
+from conversations import views as conversations
 from mailboxes import views as mailboxes
 from recipient_control import views as recipient_controls
 
 urlpatterns = [
+    path("api/v1/messages/<uuid:message_id>/", conversations.delete_message),
+    path("api/v1/correspondence/", conversations.send),
+    path("api/v1/conversations/", conversations.collection),
+    path("api/v1/conversations/<uuid:thread_id>/", conversations.detail),
+    path("api/v1/attachments/<uuid:attachment_id>/", conversations.attachment),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/sync/", conversations.sync),
     path("api/v1/recipient-service/", recipient_controls.readiness),
     path("api/v1/recipient-service/<str:action>/", recipient_controls.check),
     path("api/v1/campaigns/", campaigns.collection),

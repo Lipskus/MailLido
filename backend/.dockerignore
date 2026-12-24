@@ -5,3 +5,9 @@ __pycache__
 *.sqlite3
 .env*
 tests
+
+private-attachments
+secrets
+*.pem
+*.key
+*.p12

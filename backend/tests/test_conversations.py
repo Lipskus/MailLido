@@ -1,0 +1,162 @@
+import json
+from contextlib import contextmanager
+from email.message import EmailMessage
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.test import override_settings
+
+from accounts.models import Membership, Organization
+from accounts.security import cipher
+from conversations.models import Attachment, Message, RemoteMessage, SyncCursor, Thread
+from conversations.services import ingest
+from conversations.sync import synchronize
+from mailboxes.access import grant_access
+from mailboxes.models import Mailbox
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def mailbox_fixture(client, tmp_path):
+    owner = get_user_model().objects.create_user(username="inbox-owner")
+    Membership.objects.create(
+        user=owner, organization=Organization.objects.create(name="Workspace"), role="member"
+    )
+    mailbox = Mailbox.objects.create(
+        organization_id=1,
+        name="Inbox",
+        email="team@example.test",
+        configuration_ciphertext=cipher().encrypt(json.dumps({"imap": {}}).encode()).decode(),
+    )
+    Membership.objects.filter(user=owner).update(role="admin")
+    grant_access(owner, mailbox, owner, True)
+    Membership.objects.filter(user=owner).update(role="member")
+    client.force_login(owner)
+    with override_settings(MEDIA_ROOT=tmp_path):
+        yield mailbox, client
+
+
+def raw_message(
+    identifier="<fixture@example.test>", reference=None, automatic=False, attachment=False
+):
+    message = EmailMessage()
+    message["From"] = "sender@example.test"
+    message["To"] = "team@example.test"
+    message["Subject"] = "Fixture thread"
+    message["Message-ID"] = identifier
+    if reference:
+        message["In-Reply-To"] = reference
+    if automatic:
+        message["Auto-Submitted"] = "auto-replied"
+    message.set_content("Plain body")
+    message.add_alternative(
+        '<p>HTML</p><img src="https://tracker.example.test/p"><script>alert(1)</script>',
+        subtype="html",
+    )
+    if attachment:
+        message.add_attachment(
+            b"fixture attachment",
+            maintype="application",
+            subtype="octet-stream",
+            filename="../../fixture.txt",
+        )
+    return message.as_bytes()
+
+
+def test_replay_threading_sanitization_and_attachment_scope(mailbox_fixture):
+    mailbox, client = mailbox_fixture
+    raw = raw_message(attachment=True)
+    first = ingest(mailbox.pk, "INBOX", 1, 1, raw)
+    assert ingest(mailbox.pk, "INBOX", 1, 1, raw).pk == first.pk
+    assert ingest(mailbox.pk, "INBOX", 2, 8, raw).pk == first.pk
+    assert Message.objects.count() == 1 and RemoteMessage.objects.count() == 2
+    reply = ingest(
+        mailbox.pk, "INBOX", 2, 9, raw_message("<reply@example.test>", "<fixture@example.test>")
+    )
+    assert reply.thread_id == first.thread_id
+    assert "<img" not in reply.html and "<script" not in reply.html
+    attachment = Attachment.objects.get()
+    assert attachment.name == "fixture.txt"
+    assert "fixture.txt" not in attachment.file.name
+    response = client.get(f"/api/v1/attachments/{attachment.pk}/")
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/octet-stream"
+    response.close()
+    mailbox.mailboxgrant_set.all().delete()
+    assert client.get(f"/api/v1/attachments/{attachment.pk}/").status_code == 403
+
+
+def test_archive_conflict_delete_and_tombstone_prevent_reappearance(mailbox_fixture):
+    mailbox, client = mailbox_fixture
+    raw = raw_message()
+    message = ingest(mailbox.pk, "INBOX", 1, 1, raw)
+    thread = message.thread
+    path = f"/api/v1/conversations/{thread.pk}/"
+    response = client.patch(
+        path, {"revision": thread.revision, "state": "trash"}, content_type="application/json"
+    )
+    assert response.status_code == 200
+    assert (
+        client.patch(
+            path, {"revision": thread.revision, "state": "active"}, content_type="application/json"
+        ).status_code
+        == 409
+    )
+    assert (
+        client.delete(
+            path, {"revision": response.json()["revision"]}, content_type="application/json"
+        ).status_code
+        == 403
+    )
+    Membership.objects.update(role="admin")
+    session = client.session
+    session["mfa_verified_at"] = 1
+    session.save()
+    assert (
+        client.delete(
+            path, {"revision": response.json()["revision"]}, content_type="application/json"
+        ).status_code
+        == 204
+    )
+    assert not Thread.objects.exists()
+    assert ingest(mailbox.pk, "INBOX", 2, 100, raw) is None
+    assert not Message.objects.exists()
+
+
+def test_sync_uses_peek_readonly_uidvalidity_and_deduplicates(mailbox_fixture):
+    mailbox, _ = mailbox_fixture
+    raw = raw_message()
+
+    class Fixture:
+        validity = 1
+
+        def select(self, folder, readonly=False):
+            assert readonly and folder == "INBOX"
+            return "OK", [b"1"]
+
+        def response(self, name):
+            assert name == "UIDVALIDITY"
+            return name, [str(self.validity).encode()]
+
+        def uid(self, operation, *args):
+            if operation == "search":
+                return "OK", [b"1"]
+            if args[1] == "(RFC822.SIZE)":
+                return "OK", [f"1 (RFC822.SIZE {len(raw)})".encode()]
+            assert args[1] == "(BODY.PEEK[])"
+            return "OK", [(b"1", raw), b")"]
+
+    fixture = Fixture()
+
+    @contextmanager
+    def connect(_):
+        yield fixture
+
+    assert synchronize(mailbox.pk, connector=connect) == 1
+    assert synchronize(mailbox.pk, connector=connect) == 0
+    fixture.validity = 2
+    assert synchronize(mailbox.pk, connector=connect) == 1
+    assert Message.objects.count() == 1
+    assert SyncCursor.objects.get().uidvalidity == 2
+    assert SyncCursor.objects.get().last_uid == 1

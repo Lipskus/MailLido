@@ -28,3 +28,12 @@ class WorkspaceAccess(BasePermission):
         if needs_mfa(request.user, member) and not mfa_verified(request):
             raise PermissionDenied("MFA verification required")
         return True
+
+
+def can_export(member):
+    return member.role in {"owner", "admin"} or (member.role == "member" and member.can_export)
+
+
+def require_export(user):
+    if not can_export(membership_for(user)):
+        raise PermissionDenied("Explicit export permission required")

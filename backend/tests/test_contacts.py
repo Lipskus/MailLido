@@ -106,6 +106,8 @@ def test_viewer_cannot_mutate_and_custom_values_are_typed(member_client):
 
 def test_filters_archive_mapping_and_export_formula_safety(member_client):
     client = member_client
+    assert client.get("/api/v1/contacts/export/").status_code == 403
+    Membership.objects.update(can_export=True)
     data = {
         "csv": "Adres,Imie,Jezyk\na@example.test,=FORMULA(),pl\nb@example.test,Bob,en\n",
         "mapping": {"email": "Adres", "name": "Imie", "language": "Jezyk"},
@@ -124,3 +126,9 @@ def test_filters_archive_mapping_and_export_formula_safety(member_client):
     data["duplicate_policy"] = "update"
     post(client, "/api/v1/contacts/import/apply/", data)
     assert Contact.objects.get(pk=contact["id"]).state == "archived"
+
+
+def test_viewer_export_denied_even_with_stale_grant(member_client):
+    Membership.objects.update(role="viewer", can_export=True)
+    assert member_client.get("/api/v1/contacts/export/").status_code == 403
+    assert member_client.get("/api/v1/session/").json()["can_export"] is False

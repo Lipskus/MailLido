@@ -33,7 +33,13 @@ const languages = [
   "sk",
   "pt",
 ];
-export function Contacts({ role }: { role: string }) {
+export function Contacts({
+  role,
+  canExport,
+}: {
+  role: string;
+  canExport: boolean;
+}) {
   const { t } = useTranslation();
   const writable = role !== "viewer";
   const [query, setQuery] = useState("");
@@ -162,9 +168,14 @@ export function Contacts({ role }: { role: string }) {
             {t("Dodaj kontakt")}
           </button>
         )}
-        <a className="text-button" href={`/api/v1/contacts/export/?${params}`}>
-          {t("Eksport CSV")}
-        </a>
+        {canExport && (
+          <a
+            className="text-button"
+            href={`/api/v1/contacts/export/?${params}`}
+          >
+            {t("Eksport CSV")}
+          </a>
+        )}
       </div>
       {adding && (
         <form className="panel security-panel" onSubmit={create}>

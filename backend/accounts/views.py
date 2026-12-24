@@ -14,7 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .models import LoginSession, Membership, MFADevice
-from .permissions import membership_for, require_workspace_admin
+from .permissions import can_export, membership_for, require_workspace_admin
 from .security import audit, establish_session, mfa_verified, needs_mfa
 from .serializers import PendingSessionSerializer, SessionSerializer, WorkspaceSerializer
 
@@ -107,6 +107,7 @@ def session(request):
     return Response(
         {
             "mfa_enrolled": MFADevice.objects.filter(user=request.user, confirmed=True).exists(),
+            "can_export": can_export(membership),
             "username": request.user.username,
             "role": membership.role,
             "workspace": membership.organization.name,

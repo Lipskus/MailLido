@@ -3,6 +3,28 @@ info:
   title: MailLido private API
   version: 0.1.0
 paths:
+  /api/v1/attachments/{attachment_id}/:
+    get:
+      operationId: attachments_retrieve
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - attachments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/auth/invitations/accept/:
     post:
       operationId: auth_invitations_accept_create
@@ -374,6 +396,116 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImportResult'
           description: ''
+  /api/v1/conversations/:
+    get:
+      operationId: conversations_list
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ThreadOutput'
+          description: ''
+  /api/v1/conversations/{thread_id}/:
+    get:
+      operationId: conversations_retrieve
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+          description: ''
+    patch:
+      operationId: conversations_partial_update
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadChange'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadOutput'
+          description: ''
+    delete:
+      operationId: conversations_destroy
+      parameters:
+      - in: path
+        name: thread_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - conversations
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/correspondence/:
+    post:
+      operationId: correspondence_create
+      tags:
+      - correspondence
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrespondenceInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrespondenceInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrespondenceInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CorrespondenceQueued'
+          description: ''
   /api/v1/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -448,6 +580,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mailbox'
           description: ''
+  /api/v1/mailboxes/{mailbox_id}/sync/:
+    post:
+      operationId: mailboxes_sync_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MailboxSyncRequested'
+          description: ''
   /api/v1/mailboxes/{mailbox_id}/test/{protocol}/:
     post:
       operationId: mailboxes_test_create
@@ -506,6 +659,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConnectionResult'
           description: ''
+  /api/v1/messages/{message_id}/:
+    delete:
+      operationId: messages_destroy
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - messages
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/recipient-service/:
     get:
       operationId: recipient_service_retrieve
@@ -1054,6 +1224,12 @@ components:
         variants:
           type: object
           additionalProperties: {}
+        steps:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          maxItems: 5
         contact_ids:
           type: array
           items:
@@ -1254,6 +1430,51 @@ components:
       required:
       - count
       - results
+    CorrespondenceInput:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        mailbox_id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        recipient:
+          type: string
+          format: email
+        subject:
+          type: string
+          maxLength: 200
+        text:
+          type: string
+          maxLength: 50000
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+      required:
+      - mailbox_id
+      - recipient
+      - request_key
+      - subject
+      - text
+    CorrespondenceQueued:
+      type: object
+      properties:
+        intent_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - intent_id
+      - status
     CustomFieldInput:
       type: object
       properties:
@@ -1444,13 +1665,26 @@ components:
           items:
             type: object
             additionalProperties: {}
+        sync:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
       required:
       - active
       - configuration_version
       - email
       - id
       - name
+      - sync
       - tests
+    MailboxSyncRequested:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
     Member:
       type: object
       properties:
@@ -1462,8 +1696,11 @@ components:
           type: string
         active:
           type: boolean
+        can_export:
+          type: boolean
       required:
       - active
+      - can_export
       - id
       - role
       - username
@@ -1505,6 +1742,22 @@ components:
           $ref: '#/components/schemas/RoleEnum'
         active:
           type: boolean
+        can_export:
+          type: boolean
+    PatchedThreadChange:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        unread:
+          type: boolean
+        assignee_id:
+          type: integer
+          minimum: 1
+          nullable: true
     PatchedWorkspace:
       type: object
       properties:
@@ -1581,6 +1834,8 @@ components:
     Session:
       type: object
       properties:
+        can_export:
+          type: boolean
         mfa_enrolled:
           type: boolean
         username:
@@ -1590,6 +1845,7 @@ components:
         workspace:
           type: string
       required:
+      - can_export
       - mfa_enrolled
       - role
       - username
@@ -1622,6 +1878,59 @@ components:
         * `active` - active
         * `archived` - archived
         * `trash` - trash
+    ThreadDetail:
+      type: object
+      properties:
+        thread:
+          $ref: '#/components/schemas/ThreadOutput'
+        messages:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        remote_policy:
+          type: string
+      required:
+      - messages
+      - remote_policy
+      - thread
+    ThreadOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        subject:
+          type: string
+        mailbox_id:
+          type: string
+          format: uuid
+        contact_id:
+          type: string
+          format: uuid
+          nullable: true
+        state:
+          type: string
+        unread:
+          type: boolean
+        revision:
+          type: integer
+        assignee_id:
+          type: integer
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - assignee_id
+      - contact_id
+      - id
+      - mailbox_id
+      - revision
+      - state
+      - subject
+      - unread
+      - updated_at
     TlsEnum:
       enum:
       - implicit

@@ -23,3 +23,31 @@ class Command(BaseCommand):
         Membership.objects.update_or_create(
             user=user, defaults={"organization": organization, "role": "owner", "active": True}
         )
+
+        from accounts.security import cipher
+        from conversations.models import RemoteMessage, Thread, Tombstone
+        from conversations.services import ingest
+        from mailboxes.access import grant_access
+        from mailboxes.models import Mailbox
+
+        mailbox, _ = Mailbox.objects.update_or_create(
+            pk="00000000-0000-4000-8000-000000000001",
+            defaults={
+                "organization": organization,
+                "name": "Browser inbox fixture",
+                "email": "browser-inbox@example.test",
+                "active": False,
+                "configuration_ciphertext": cipher().encrypt(b'{"smtp": {}, "imap": {}}').decode(),
+            },
+        )
+        grant_access(user, mailbox, user, can_send=True)
+        Thread.objects.filter(mailbox=mailbox).delete()
+        RemoteMessage.objects.filter(mailbox=mailbox).delete()
+        Tombstone.objects.filter(mailbox=mailbox).delete()
+        ingest(
+            mailbox.pk,
+            "INBOX",
+            1,
+            1,
+            b"From: fixture@example.test\r\nTo: browser-inbox@example.test\r\nSubject: Browser inbox fixture message\r\nMessage-ID: <browser-fixture@example.test>\r\n\r\nSynthetic browser message.\r\n",
+        )

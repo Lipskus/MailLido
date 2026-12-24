@@ -42,6 +42,7 @@ export type Session = {
   username: string;
   workspace: string;
   role: string;
+  can_export: boolean;
   mfa_enrolled: boolean;
   mfa_required?: false;
 };
@@ -52,6 +53,7 @@ export const sessionSchema = z.union([
   z.object({
     mfa_required: z.literal(false).optional(),
     mfa_enrolled: z.boolean(),
+    can_export: z.boolean(),
     username: z.string(),
     workspace: z.string(),
     role: z.enum(["owner", "admin", "member", "viewer"]),

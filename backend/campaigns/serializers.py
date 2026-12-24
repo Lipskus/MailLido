@@ -15,6 +15,7 @@ class CampaignInput(serializers.Serializer):
     fixed_language = serializers.ChoiceField(choices=LANGUAGES, default="en")
     fallback_language = serializers.ChoiceField(choices=["", *LANGUAGES], default="")
     variants = serializers.DictField()
+    steps = serializers.ListField(child=serializers.DictField(), max_length=5, default=list)
     contact_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=200)
     timezone = serializers.CharField(max_length=64, default="Europe/Warsaw")
     window_start = serializers.IntegerField(min_value=0, max_value=23, default=9)
@@ -51,6 +52,19 @@ class CampaignInput(serializers.Serializer):
                 if not isinstance(content["html"], str) or len(content["html"]) > 100000:
                     raise serializers.ValidationError("Invalid HTML content")
                 content["html"] = clean(content["html"])
+        return value
+
+    def validate_steps(self, value):
+        for step in value:
+            if (
+                set(step) != {"delay_days", "variants"}
+                or type(step["delay_days"]) is not int
+                or not 1 <= step["delay_days"] <= 30
+            ):
+                raise serializers.ValidationError(
+                    "Each follow-up requires 1–30 days and language variants"
+                )
+            step["variants"] = self.validate_variants(step["variants"])
         return value
 
     def validate(self, data):

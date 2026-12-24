@@ -6,6 +6,7 @@ class WorkspaceSerializer(serializers.Serializer):
 
 
 class SessionSerializer(serializers.Serializer):
+    can_export = serializers.BooleanField()
     mfa_enrolled = serializers.BooleanField()
     username = serializers.CharField()
     role = serializers.CharField()

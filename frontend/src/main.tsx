@@ -1,5 +1,7 @@
+import { RecipientService } from "./recipient-service";
 import { lazy, Suspense } from "react";
 const Campaigns = lazy(() => import("./campaigns"));
+const Conversations = lazy(() => import("./conversations"));
 import { Contacts } from "./contacts";
 import { Mailboxes } from "./mailboxes";
 import i18n, { t } from "./i18n";
@@ -363,14 +365,18 @@ function Shell({
               {error}
             </p>
           )}
-          {current.id === "campaigns" ? (
+          {current.id === "conversations" ? (
+            <Suspense fallback={<p role="status">{t("Ładowanie rozmów…")}</p>}>
+              <Conversations role={session.role} />
+            </Suspense>
+          ) : current.id === "campaigns" ? (
             <Suspense
               fallback={<p role="status">{t("Ładowanie kampanii…")}</p>}
             >
               <Campaigns role={session.role} />
             </Suspense>
           ) : current.id === "contacts" ? (
-            <Contacts role={session.role} />
+            <Contacts role={session.role} canExport={session.can_export} />
           ) : current.id === "mailboxes" ? (
             <Mailboxes role={session.role} />
           ) : current.id === "settings" ? (
@@ -378,7 +384,10 @@ function Shell({
               <Workspace session={session} />
               <SecuritySettings enrolled={session.mfa_enrolled} />
               {["owner", "admin"].includes(session.role) && (
-                <Team role={session.role} />
+                <>
+                  <Team role={session.role} />
+                  <RecipientService />
+                </>
               )}
             </>
           ) : (

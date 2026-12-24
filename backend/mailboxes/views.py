@@ -24,6 +24,7 @@ def describe(mailbox):
         "email": mailbox.email,
         "active": mailbox.active,
         "configuration_version": mailbox.configuration_version,
+        "sync": list(mailbox.synccursor_set.values("folder", "status", "checked_at")),
         "tests": list(
             mailbox.connectiontest_set.filter(
                 configuration_version=mailbox.configuration_version

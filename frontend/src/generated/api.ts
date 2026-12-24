@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/attachments/{attachment_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attachments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/invitations/accept/": {
         parameters: {
             query?: never;
@@ -196,6 +212,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/conversations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conversations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{thread_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conversations_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["conversations_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["conversations_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/correspondence/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["correspondence_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailboxes/": {
         parameters: {
             query?: never;
@@ -222,6 +286,22 @@ export interface paths {
         get?: never;
         put: operations["mailboxes_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailboxes/{mailbox_id}/sync/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mailboxes_sync_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -255,6 +335,22 @@ export interface paths {
         put?: never;
         post: operations["mailboxes_draft_test_create"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["messages_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -551,6 +647,9 @@ export interface components {
             variants: {
                 [key: string]: unknown;
             };
+            steps?: {
+                [key: string]: unknown;
+            }[];
             contact_ids: string[];
             /** @default Europe/Warsaw */
             timezone: string;
@@ -629,6 +728,26 @@ export interface components {
         ContactPage: {
             results: components["schemas"]["ContactOutput"][];
             count: number;
+        };
+        CorrespondenceInput: {
+            /** Format: uuid */
+            request_key: string;
+            /** Format: uuid */
+            mailbox_id: string;
+            /** Format: uuid */
+            thread_id?: string;
+            revision?: number;
+            /** Format: email */
+            recipient: string;
+            subject: string;
+            text: string;
+            /** @default en */
+            language: components["schemas"]["LanguageEnum"];
+        };
+        CorrespondenceQueued: {
+            /** Format: uuid */
+            intent_id: string;
+            status: string;
         };
         CustomFieldInput: {
             key: string;
@@ -723,12 +842,19 @@ export interface components {
             tests: {
                 [key: string]: unknown;
             }[];
+            sync: {
+                [key: string]: unknown;
+            }[];
+        };
+        MailboxSyncRequested: {
+            status: string;
         };
         Member: {
             id: number;
             username: string;
             role: string;
             active: boolean;
+            can_export: boolean;
         };
         PatchedContactInput: {
             /** Format: email */
@@ -749,6 +875,13 @@ export interface components {
         PatchedMembershipEdit: {
             role?: components["schemas"]["RoleEnum"];
             active?: boolean;
+            can_export?: boolean;
+        };
+        PatchedThreadChange: {
+            revision?: number;
+            state?: components["schemas"]["StateEnum"];
+            unread?: boolean;
+            assignee_id?: number | null;
         };
         PatchedWorkspace: {
             name?: string;
@@ -786,6 +919,7 @@ export interface components {
          */
         RoleEnum: "admin" | "member" | "viewer";
         Session: {
+            can_export: boolean;
             mfa_enrolled: boolean;
             username: string;
             role: string;
@@ -805,6 +939,28 @@ export interface components {
          * @enum {string}
          */
         StateEnum: "active" | "archived" | "trash";
+        ThreadDetail: {
+            thread: components["schemas"]["ThreadOutput"];
+            messages: {
+                [key: string]: unknown;
+            }[];
+            remote_policy: string;
+        };
+        ThreadOutput: {
+            /** Format: uuid */
+            id: string;
+            subject: string;
+            /** Format: uuid */
+            mailbox_id: string;
+            /** Format: uuid */
+            contact_id: string | null;
+            state: string;
+            unread: boolean;
+            revision: number;
+            assignee_id: number | null;
+            /** Format: date-time */
+            updated_at: string;
+        };
         /**
          * @description * `implicit` - implicit
          *     * `starttls` - starttls
@@ -831,6 +987,27 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    attachments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     auth_invitations_accept_create: {
         parameters: {
             query?: never;
@@ -1213,6 +1390,118 @@ export interface operations {
             };
         };
     };
+    conversations_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadOutput"][];
+                };
+            };
+        };
+    };
+    conversations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadDetail"];
+                };
+            };
+        };
+    };
+    conversations_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    conversations_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedThreadChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedThreadChange"];
+                "multipart/form-data": components["schemas"]["PatchedThreadChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadOutput"];
+                };
+            };
+        };
+    };
+    correspondence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrespondenceInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CorrespondenceInput"];
+                "multipart/form-data": components["schemas"]["CorrespondenceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrespondenceQueued"];
+                };
+            };
+        };
+    };
     mailboxes_list: {
         parameters: {
             query?: never;
@@ -1284,6 +1573,27 @@ export interface operations {
             };
         };
     };
+    mailboxes_sync_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxSyncRequested"];
+                };
+            };
+        };
+    };
     mailboxes_test_create: {
         parameters: {
             query?: never;
@@ -1330,6 +1640,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ConnectionResult"];
                 };
+            };
+        };
+    };
+    messages_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

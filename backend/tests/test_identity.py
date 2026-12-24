@@ -187,3 +187,25 @@ def test_cannot_demote_owner_and_member_change_revokes_sessions(owner):
         == 200
     )
     assert guest.get("/api/v1/workspace/").status_code == 403
+
+
+def test_deactivation_removes_mailbox_grants_and_reactivation_does_not_restore(owner):
+    from mailboxes.models import Mailbox, MailboxGrant
+
+    client, _, _ = enrolled(owner)
+    member = get_user_model().objects.create_user(username="departing")
+    membership = Membership.objects.create(
+        user=member, organization=owner.membership.organization, role="member"
+    )
+    mailbox = Mailbox.objects.create(organization=owner.membership.organization, name="Private")
+    MailboxGrant.objects.create(user=member, mailbox=mailbox, can_send=True)
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    url = f"/api/v1/team/{membership.pk}/"
+    for active in (False, True):
+        assert (
+            client.patch(
+                url, {"active": active}, content_type="application/json", HTTP_X_CSRFTOKEN=token
+            ).status_code
+            == 200
+        )
+        assert not MailboxGrant.objects.filter(user=member).exists()

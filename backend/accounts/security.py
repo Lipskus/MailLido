@@ -121,4 +121,7 @@ class SessionBoundaryMiddleware:
             )
             if (record and record.revoked) or membership is None or mismatch:
                 logout(request)
-        return self.get_response(request)
+        response = self.get_response(request)
+        if request.path.startswith("/api/"):
+            response["Cache-Control"] = "no-store"
+        return response

@@ -142,6 +142,7 @@ export default function Campaigns({ role }: { role: string }) {
     await action(() => api(`/campaigns/${campaign.id}/${operation}/`, "POST"));
   }
   const stateNames: Record<string, string> = {
+    completed: "Zakończona",
     draft: "Szkic",
     prepared: "Przygotowana",
     running: "Wysyłanie",
@@ -461,7 +462,7 @@ export default function Campaigns({ role }: { role: string }) {
                     {t("Wznów")}
                   </button>
                 )}
-                {campaign.state !== "cancelled" && (
+                {!["cancelled", "completed"].includes(campaign.state) && (
                   <button
                     className="text-button"
                     disabled={busy}

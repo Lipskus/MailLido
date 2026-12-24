@@ -1,0 +1,11 @@
+# P5 conversations implementation
+
+Implemented: incremental read-only IMAP UID synchronization, UIDVALIDITY reset, bounded MIME literals, private attachment storage, sanitized HTML, mailbox-scoped threads, duplicate suppression, revision conflicts, read/unread, archive/trash/restore, local message/thread deletion, new plain correspondence and replies through the durable outbox. Remote mailbox messages are never expunged. Local tombstones prevent deleted content being re-imported. Ordinary messages have no injected unsubscribe or tracking.
+
+Only Owner/Admin with explicit mailbox send access may permanently delete messages. Export requires Owner/Admin or an explicit Member export grant; Viewer export is denied. Deactivating a member removes mailbox grants. Reactivation does not restore access silently.
+
+Matched human replies and delivery-status bounces stop queued sequence steps. Automatic replies do not. SMTP acceptance projects into conversation history without resending; periodic recovery repairs missing projections. Outbound request keys are idempotent and reject changed payloads.
+
+Tests cover MIME sanitization, private attachment authorization, read-only IMAP commands, replay/UIDVALIDITY, local deletion and tombstones, revision conflicts, idempotent correspondence, replies/autoresponders/bounces and sequence delays. Browser CI exercises inbox read/archive/restore and a blocked reply through an unverified mailbox. All mail fixtures are synthetic.
+
+Remaining: assignment UI, pagination beyond the current bounded first page, outbox review/recovery UI, provider interoperability, storage quotas/retention, attachment malware integration, Today and the complete contact-to-sale browser flow. These are not accepted as production-ready. Two-host recovery and certificate operations remain P8 gates.

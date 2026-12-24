@@ -192,6 +192,48 @@ test("login, settings, theme and logout against the private API", async ({
     .fill("Wiadomość testowa edytora");
   await page.getByRole("button", { name: "Pogrubienie", exact: true }).click();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Rozmowy", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Browser inbox fixture message/ })
+    .click();
+  await expect(
+    page.getByText("Synthetic browser message.", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Oznacz jako przeczytane", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", {
+      name: "Oznacz jako nieprzeczytane",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Archiwizuj", exact: true }).click();
+  await page.getByLabel("Widok rozmów").selectOption("archived");
+  await page
+    .getByRole("button", { name: /Browser inbox fixture message/ })
+    .click();
+  await page.getByRole("button", { name: "Przywróć", exact: true }).click();
+  await page.getByLabel("Widok rozmów").selectOption("active");
+  await page
+    .getByRole("button", { name: /Browser inbox fixture message/ })
+    .click();
+  await page.getByRole("button", { name: "Odpowiedz", exact: true }).click();
+  await expect(page.getByLabel("Odbiorca wiadomości")).toHaveValue(
+    "fixture@example.test",
+  );
+  await page
+    .getByLabel("Treść wiadomości", { exact: true })
+    .fill("Test reply without external delivery");
+  await page
+    .getByRole("button", { name: "Wyślij wiadomość", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "Operacja nie powiodła się lub wątek został zmieniony",
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByLabel("Język interfejsu").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),

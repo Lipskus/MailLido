@@ -1,0 +1,260 @@
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.http import FileResponse
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from accounts.models import Membership
+from accounts.permissions import membership_for, require_workspace_admin
+from accounts.security import audit
+from mailboxes.access import require_mailbox, visible_mailboxes
+from mailboxes.models import MailboxGrant
+
+from .models import Attachment, Message, Thread, Tombstone
+
+
+class ThreadOutput(serializers.Serializer):
+    id = serializers.UUIDField()
+    subject = serializers.CharField()
+    mailbox_id = serializers.UUIDField()
+    contact_id = serializers.UUIDField(allow_null=True)
+    state = serializers.CharField()
+    unread = serializers.BooleanField()
+    revision = serializers.IntegerField()
+    assignee_id = serializers.IntegerField(allow_null=True)
+    updated_at = serializers.DateTimeField()
+
+
+def describe(thread):
+    return {
+        key: getattr(thread, key)
+        for key in [
+            "id",
+            "subject",
+            "mailbox_id",
+            "contact_id",
+            "state",
+            "unread",
+            "revision",
+            "assignee_id",
+            "updated_at",
+        ]
+    }
+
+
+@extend_schema(responses=ThreadOutput(many=True))
+@api_view(["GET"])
+def collection(request):
+    state = request.query_params.get("state", "active")
+    if state not in {"active", "archived", "trash"}:
+        raise ValidationError("Invalid conversation state")
+    threads = Thread.objects.filter(mailbox__in=visible_mailboxes(request.user), state=state)
+    if mailbox := request.query_params.get("mailbox"):
+        import uuid
+
+        try:
+            identifier = uuid.UUID(mailbox)
+        except ValueError:
+            raise ValidationError("Invalid mailbox") from None
+        threads = threads.filter(mailbox_id=identifier)
+    return Response([describe(t) for t in threads.order_by("-updated_at")[:100]])
+
+
+class ThreadChange(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=1)
+    state = serializers.ChoiceField(choices=["active", "archived", "trash"], required=False)
+    unread = serializers.BooleanField(required=False)
+    assignee_id = serializers.IntegerField(min_value=1, allow_null=True, required=False)
+
+
+@extend_schema(
+    methods=["GET"],
+    responses=inline_serializer(
+        "ThreadDetail",
+        {
+            "thread": ThreadOutput(),
+            "messages": serializers.ListField(child=serializers.DictField()),
+            "remote_policy": serializers.CharField(),
+        },
+    ),
+)
+@extend_schema(methods=["PATCH", "DELETE"], request=ThreadChange, responses=ThreadOutput)
+@api_view(["GET", "PATCH", "DELETE"])
+def detail(request, thread_id):
+    thread = get_object_or_404(Thread, pk=thread_id)
+    require_mailbox(request.user, thread.mailbox_id, write=request.method != "GET")
+    if request.method == "DELETE":
+        require_workspace_admin(membership_for(request.user))
+    if request.method == "GET":
+        messages = thread.message_set.prefetch_related("attachment_set").order_by("received_at")[
+            :200
+        ]
+        return Response(
+            {
+                "thread": describe(thread),
+                "messages": [
+                    {
+                        "id": m.pk,
+                        "direction": m.direction,
+                        "sender": m.sender,
+                        "recipients": m.recipients,
+                        "text": m.text,
+                        "html": m.html,
+                        "automatic": m.automatic,
+                        "received_at": m.received_at,
+                        "attachment_warning": m.attachment_warning,
+                        "attachments": [
+                            {"id": a.pk, "name": a.name, "size": a.size}
+                            for a in m.attachment_set.all()
+                        ],
+                    }
+                    for m in messages
+                ],
+                "remote_policy": "local_only",
+            }
+        )
+    serializer = ThreadChange(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        thread = Thread.objects.select_for_update().get(pk=thread.pk)
+        if data.pop("revision") != thread.revision:
+            return Response({"error": {"code": "revision_conflict"}}, status=409)
+        if request.method == "DELETE":
+            if thread.state != "trash":
+                raise ValidationError("Move the conversation to trash first")
+            for message in thread.message_set.all():
+                Tombstone.objects.get_or_create(
+                    mailbox=thread.mailbox, raw_digest=message.raw_digest
+                )
+            files = [a.file for a in Attachment.objects.filter(message__thread=thread)]
+            thread.delete()
+            for file in files:
+                transaction.on_commit(lambda file=file: file.delete(save=False))
+            audit(request.user, "conversation.deleted", thread_id)
+            return Response(status=204)
+        if data.get("assignee_id") is not None:
+            user = get_object_or_404(get_user_model(), pk=data["assignee_id"], is_active=True)
+            if (
+                not MailboxGrant.objects.filter(mailbox_id=thread.mailbox_id, user=user).exists()
+                or not Membership.objects.filter(user=user, active=True).exists()
+            ):
+                raise ValidationError("Assignee requires active mailbox access")
+        for key, value in data.items():
+            setattr(thread, key, value)
+        thread.revision += 1
+        thread.save()
+        audit(request.user, "conversation.updated", thread.pk)
+    return Response(describe(thread))
+
+
+@extend_schema(responses={(200, "application/octet-stream"): bytes})
+@api_view(["GET"])
+def attachment(request, attachment_id):
+    item = get_object_or_404(Attachment.objects.select_related("message"), pk=attachment_id)
+    require_mailbox(request.user, item.message.mailbox_id)
+    reply = FileResponse(
+        item.file.open("rb"),
+        as_attachment=True,
+        filename=item.name,
+        content_type="application/octet-stream",
+    )
+    reply["Cache-Control"] = "no-store"
+    reply["X-Content-Type-Options"] = "nosniff"
+    return reply
+
+
+@extend_schema(
+    request=None,
+    responses=inline_serializer("MailboxSyncRequested", {"status": serializers.CharField()}),
+)
+@api_view(["POST"])
+def sync(request, mailbox_id):
+    require_mailbox(request.user, mailbox_id, write=True)
+    from .tasks import synchronize_mailbox
+
+    try:
+        synchronize_mailbox.apply_async(args=[str(mailbox_id)], retry=False)
+    except Exception:
+        return Response({"status": "worker_unavailable"}, status=503)
+    audit(request.user, "mailbox.sync_requested", mailbox_id)
+    return Response({"status": "queued"}, status=202)
+
+
+class CorrespondenceInput(serializers.Serializer):
+    request_key = serializers.UUIDField()
+    mailbox_id = serializers.UUIDField()
+    thread_id = serializers.UUIDField(required=False)
+    revision = serializers.IntegerField(min_value=1, required=False)
+    recipient = serializers.EmailField()
+    subject = serializers.CharField(max_length=200)
+    text = serializers.CharField(max_length=50000)
+    language = serializers.ChoiceField(
+        choices=[
+            "pl",
+            "en",
+            "de",
+            "tr",
+            "ru",
+            "lt",
+            "lv",
+            "it",
+            "fr",
+            "es",
+            "uk",
+            "nl",
+            "cs",
+            "sk",
+            "pt",
+        ],
+        default="en",
+    )
+
+    def validate_subject(self, value):
+        if "\r" in value or "\n" in value:
+            raise serializers.ValidationError("Invalid subject")
+        return value
+
+
+@extend_schema(
+    request=CorrespondenceInput,
+    responses=inline_serializer(
+        "CorrespondenceQueued",
+        {"intent_id": serializers.UUIDField(), "status": serializers.CharField()},
+    ),
+)
+@api_view(["POST"])
+def send(request):
+    serializer = CorrespondenceInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    from .sending import queue_correspondence
+
+    intent = queue_correspondence(request.user, serializer.validated_data)
+    return Response({"intent_id": intent.pk, "status": intent.state}, status=202)
+
+
+@extend_schema(request=ThreadChange, responses={204: None})
+@api_view(["DELETE"])
+def delete_message(request, message_id):
+    require_workspace_admin(membership_for(request.user))
+    item = get_object_or_404(Message.objects.select_related("thread"), pk=message_id)
+    require_mailbox(request.user, item.mailbox_id, write=True)
+    serializer = ThreadChange(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    with transaction.atomic():
+        thread = Thread.objects.select_for_update().get(pk=item.thread_id)
+        if serializer.validated_data["revision"] != thread.revision:
+            return Response({"error": {"code": "revision_conflict"}}, status=409)
+        Tombstone.objects.get_or_create(mailbox_id=item.mailbox_id, raw_digest=item.raw_digest)
+        files = [a.file for a in item.attachment_set.all()]
+        item.delete()
+        for file in files:
+            transaction.on_commit(lambda file=file: file.delete(save=False))
+        thread.revision += 1
+        thread.save()
+        audit(request.user, "message.deleted", message_id)
+    return Response(status=204)

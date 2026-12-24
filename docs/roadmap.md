@@ -120,7 +120,7 @@ Dependencies: P2 + P3.
 
 ### P4 progress
 
-Campaign drafting/composition, snapshot preparation, durable attempts and conservative SMTP outcomes are implemented. [Evidence and remaining gates](verification/p4-sending-foundation.md). Work continues on sequences and inbound stop conditions; P4 is not yet accepted.
+Campaign drafting/composition, snapshot preparation, durable attempts and conservative SMTP outcomes are implemented. [Evidence and remaining gates](verification/p4-sending-foundation.md). Sequences and inbound reply/bounce stop conditions are implemented in the API; remaining UI and recovery gates keep P4 open.
 
 ## P5 — Conversations and daily work
 
@@ -133,6 +133,10 @@ Dependencies: P2 + P4.
 - [ ] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
 
 **Exit gate:** contact → campaign → reply → assigned conversation works end to end. Sync replays do not duplicate messages. Archive/restore behaves predictably and does not silently delete remote mail. Matching replies cancel eligible follow-ups before submission.
+
+### P5 progress
+
+Inbox synchronization, plain correspondence, local archive/deletion and inbound sequence stop conditions are implemented. [Evidence and remaining work](verification/p5-conversations.md).
 
 ## P6 — Sales and basic rules
 
@@ -192,4 +196,4 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** implement P2 against local protocol fixtures and extend the same automatic GitHub CI gates. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+**Next action:** continue P6 sales/Today and P7 reports, then P8 deployment and remaining acceptance gaps, retaining automatic GitHub CI gates throughout. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.

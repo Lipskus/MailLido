@@ -10,7 +10,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Organization
-from accounts.permissions import membership_for, require_workspace_admin
+from accounts.permissions import membership_for, require_export, require_workspace_admin
 from accounts.security import audit
 from recipient_control.models import Suppression
 
@@ -147,6 +147,7 @@ def import_contacts(request, operation):
 @extend_schema(responses={(200, "text/csv"): str})
 @api_view(["GET"])
 def export_contacts(request):
+    require_export(request.user)
     query = filtered(request)
     if query.count() > 10000:
         raise ValidationError("Export supports 10000 rows; narrow the filters first")
