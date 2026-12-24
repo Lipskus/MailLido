@@ -946,5 +946,16 @@
   "Przygotuj MailLido do pierwszej wysyłki.": "Przygotuj MailLido do pierwszej wysyłki.",
   "Lista gotowości": "Lista gotowości",
   "Sprawdź": "Sprawdź",
-  "Konfiguruj": "Konfiguruj"
+  "Konfiguruj": "Konfiguruj",
+  "Grupy ręczne zmieniasz na liście kontaktów. Segmenty aktualizują się według reguł.": "Grupy ręczne zmieniasz na liście kontaktów. Segmenty aktualizują się według reguł.",
+  "Grupy ręczne": "Grupy ręczne",
+  "Grupa ręczna": "Grupa ręczna",
+  "Segment": "Segment",
+  "Nazwa grupy": "Nazwa grupy",
+  "Utwórz grupę": "Utwórz grupę",
+  "Usuń grupę": "Usuń grupę",
+  "Usuń z grupy": "Usuń z grupy",
+  "Usunąć grupę bez usuwania kontaktów?": "Usunąć grupę bez usuwania kontaktów?",
+  "Dodaj do grupy": "Dodaj do grupy",
+  "Dodano kontakty do grupy.": "Dodano kontakty do grupy."
 }

@@ -1024,6 +1024,35 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/contacts/segments/{segment_id}/members/:
+    post:
+      operationId: contacts_segments_members_create
+      parameters:
+      - in: path
+        name: segment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GroupChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GroupChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/contacts/tags/:
     get:
       operationId: contacts_tags_retrieve
@@ -3810,6 +3839,21 @@ components:
       - member_id
       - role
       - username
+    GroupChange:
+      type: object
+      properties:
+        operation:
+          $ref: '#/components/schemas/OperationEnum'
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 1
+      required:
+      - ids
+      - operation
     ImportInput:
       type: object
       properties:
@@ -4151,6 +4195,14 @@ components:
           maxLength: 10000
       required:
       - text
+    OperationEnum:
+      enum:
+      - add
+      - remove
+      type: string
+      description: |-
+        * `add` - add
+        * `remove` - remove
     OpportunityInput:
       type: object
       properties:
@@ -4726,6 +4778,8 @@ components:
         company:
           type: string
           maxLength: 160
+        manual:
+          type: boolean
       required:
       - id
       - name

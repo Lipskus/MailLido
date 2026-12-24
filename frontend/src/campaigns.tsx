@@ -92,7 +92,10 @@ export default function Campaigns({ role }: { role: string }) {
   const segments = useQuery({
     queryKey: ["segments"],
     enabled: open,
-    queryFn: () => api<{ id: string; name: string }[]>("/contacts/segments/"),
+    queryFn: () =>
+      api<{ id: string; name: string; manual: boolean }[]>(
+        "/contacts/segments/",
+      ),
   });
   const tags = useQuery({
     queryKey: ["contact-tags"],
@@ -593,7 +596,7 @@ export default function Campaigns({ role }: { role: string }) {
                       <option value="">{t("Wszystkie tagi")}</option>
                       {segments.data?.map((r) => (
                         <option key={r.id} value={"rule:" + r.id}>
-                          {r.name}
+                          {t(r.manual ? "Grupa ręczna" : "Segment")} · {r.name}
                         </option>
                       ))}
                       {tags.data?.tags.map((tag) => (

@@ -253,6 +253,32 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.getByRole("button", { name: "Zamknij formularz" }).click();
   await page.goto("/#contacts");
   await page.getByRole("button", { name: "Grupy", exact: true }).click();
+  await page.getByLabel("Nazwa grupy", { exact: true }).fill("Pilotaż");
+  await page.getByRole("button", { name: "Utwórz grupę", exact: true }).click();
+  await expect(
+    page.locator(".group-desk h3").filter({ hasText: "Pilotaż · 0" }),
+  ).toBeVisible();
+  await page
+    .locator(".section-tabs")
+    .getByRole("button", { name: "Osoby", exact: true })
+    .click();
+  await page.locator(".contacts-table input[type=checkbox]").first().check();
+  await page
+    .getByLabel("Grupa ręczna", { exact: true })
+    .selectOption({ label: "Pilotaż" });
+  await page
+    .getByRole("button", { name: "Dodaj do grupy", exact: true })
+    .click();
+  await expect(page.getByText("Dodano kontakty do grupy.")).toBeVisible();
+  await page.getByRole("button", { name: "Grupy", exact: true }).click();
+  await page.getByRole("button", { name: /Pilotaż/ }).click();
+  await expect(
+    page.locator(".group-desk h3").filter({ hasText: "Pilotaż · 1" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Usuń z grupy", exact: true }).click();
+  await expect(
+    page.locator(".group-desk h3").filter({ hasText: "Pilotaż · 0" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Partnerzy/ }).click();
   await expect(page.getByLabel("Filtr tagów")).toHaveValue("Partnerzy");
   await page.getByRole("button", { name: "Wykluczenia", exact: true }).click();

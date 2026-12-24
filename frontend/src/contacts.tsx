@@ -87,10 +87,12 @@ export function Contacts({
     queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
   });
 
+  const [pageIndex, setPageIndex] = useState(0);
+  const [targetGroup, target] = useState("");
   const [rule, setRule] = useState("");
   const rules = useQuery({
     queryKey: ["segments"],
-    enabled: section === "groups",
+    enabled: section === "groups" || checked.length > 0,
     queryFn: () =>
       api<
         {
@@ -99,17 +101,18 @@ export function Contacts({
           language: string;
           company: string;
           tag: string;
+          manual: boolean;
         }[]
       >("/contacts/segments/"),
   });
   const activeRule = rules.data?.find((r) => r.id === rule);
   const previewTag = hoveredTag || tags.data?.tags[0] || "";
   const group = useQuery({
-    queryKey: ["group-preview", previewTag, rule],
+    queryKey: ["group-preview", previewTag, rule, pageIndex],
     enabled: section === "groups" && !!(previewTag || rule),
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(
-        `/contacts/?${new URLSearchParams({ tag: rule ? "" : previewTag, segment: rule, limit: "10" })}`,
+        `/contacts/?${new URLSearchParams({ tag: rule ? "" : previewTag, segment: rule, limit: "10", offset: String(pageIndex * 10) })}`,
       ),
   });
   const [form, setForm] = useState({
@@ -310,22 +313,71 @@ export function Contacts({
           <h2>{t("Grupy kontaktów")}</h2>
           <p>
             {t(
-              "Tagi grupują kontakty. Wybierz grupę, aby zobaczyć jej członków; dodawaj tagi na karcie kontaktu lub zbiorczo.",
+              "Grupy ręczne zmieniasz na liście kontaktów. Segmenty aktualizują się według reguł.",
             )}
           </p>
           <div className="group-desk">
             <div className="group-list">
-              <h3>{t("Segmenty")}</h3>
-              {rules.data?.map((r) => (
-                <button
-                  key={r.id}
-                  className="group-button"
-                  aria-pressed={rule === r.id}
-                  onClick={() => setRule(r.id)}
+              <h3>{t("Grupy ręczne")}</h3>
+              {writable && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const el = e.currentTarget;
+                    const name = new FormData(el).get("name");
+                    void action(async () => {
+                      const row = await api<{ id: string }>(
+                        "/contacts/segments/",
+                        "POST",
+                        { name, manual: true },
+                      );
+                      await rules.refetch();
+                      setPageIndex(0);
+                      setRule(row.id);
+                      el.reset();
+                    });
+                  }}
                 >
-                  {r.name} →
-                </button>
-              ))}
+                  <label>
+                    {t("Nazwa grupy")}
+                    <input name="name" required maxLength={80} />
+                  </label>
+                  <button className="text-button" disabled={busy}>
+                    {t("Utwórz grupę")}
+                  </button>
+                </form>
+              )}
+              {rules.data
+                ?.filter((r) => r.manual)
+                .map((r) => (
+                  <button
+                    key={r.id}
+                    className="group-button"
+                    aria-pressed={r.id === rule}
+                    onClick={() => {
+                      setPageIndex(0);
+                      setRule(r.id);
+                    }}
+                  >
+                    {r.name} →
+                  </button>
+                ))}
+              <h3>{t("Segmenty")}</h3>
+              {rules.data
+                ?.filter((r) => !r.manual)
+                .map((r) => (
+                  <button
+                    key={r.id}
+                    className="group-button"
+                    aria-pressed={rule === r.id}
+                    onClick={() => {
+                      setPageIndex(0);
+                      setRule(r.id);
+                    }}
+                  >
+                    {r.name} →
+                  </button>
+                ))}
               {writable && (
                 <details>
                   <summary>{t("Nowy segment")}</summary>
@@ -341,6 +393,7 @@ export function Contacts({
                           data,
                         );
                         await rules.refetch();
+                        setPageIndex(0);
                         setRule(added.id);
                         el.reset();
                       });
@@ -386,10 +439,14 @@ export function Contacts({
                   aria-pressed={!rule && value === previewTag}
                   onFocus={() => {
                     setRule("");
+                    setPageIndex(0);
                     peek(value);
                   }}
                   onMouseEnter={() => {
-                    if (!rule) peek(value);
+                    if (!rule) {
+                      peek(value);
+                      setPageIndex(0);
+                    }
                   }}
                   onClick={() => {
                     setLanguage("");
@@ -437,7 +494,11 @@ export function Contacts({
                           onClick={() => {
                             if (
                               confirm(
-                                t("Usunąć segment bez usuwania kontaktów?"),
+                                t(
+                                  activeRule.manual
+                                    ? "Usunąć grupę bez usuwania kontaktów?"
+                                    : "Usunąć segment bez usuwania kontaktów?",
+                                ),
                               )
                             )
                               void action(async () => {
@@ -446,11 +507,12 @@ export function Contacts({
                                   "DELETE",
                                 );
                                 setRule("");
+                                setPageIndex(0);
                                 await rules.refetch();
                               });
                           }}
                         >
-                          {t("Usuń segment")}
+                          {t(activeRule.manual ? "Usuń grupę" : "Usuń segment")}
                         </button>
                       </>
                     )}
@@ -472,13 +534,54 @@ export function Contacts({
                       <span className="stage">
                         {person.language.toUpperCase()}
                       </span>
+                      {activeRule?.manual && writable && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() =>
+                            void action(async () => {
+                              await api(
+                                "/contacts/segments/" + rule + "/members/",
+                                "POST",
+                                { ids: [person.id], operation: "remove" },
+                              );
+                              if (
+                                group.data?.results.length === 1 &&
+                                pageIndex > 0
+                              )
+                                setPageIndex(pageIndex - 1);
+                              else await group.refetch();
+                            })
+                          }
+                        >
+                          {t("Usuń z grupy")}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
+                {(group.data.count > 10 || pageIndex > 0) && (
+                  <div className="member-actions">
+                    <button
+                      disabled={!pageIndex}
+                      className="text-button"
+                      onClick={() => setPageIndex(pageIndex - 1)}
+                    >
+                      {t("Poprzednia strona")}
+                    </button>
+                    <button
+                      disabled={(pageIndex + 1) * 10 >= group.data.count}
+                      className="text-button"
+                      onClick={() => setPageIndex(pageIndex + 1)}
+                    >
+                      {t("Następna strona")}
+                    </button>
+                  </div>
+                )}
               </section>
             )}
           </div>
-          {!tags.data?.tags.length && (
+          {!rules.data?.length && !tags.data?.tags.length && (
             <p>{t("Nie ma jeszcze grup. Dodaj tag do pierwszego kontaktu.")}</p>
           )}
         </section>
@@ -965,6 +1068,46 @@ export function Contacts({
               )}
             </p>
             <div className="contact-tools">
+              {state === "active" && rules.data?.some((r) => r.manual) && (
+                <>
+                  <label>
+                    {t("Grupa ręczna")}
+                    <select
+                      value={targetGroup}
+                      onChange={(e) => target(e.target.value)}
+                    >
+                      <option value="">—</option>
+                      {rules.data
+                        .filter((r) => r.manual)
+                        .map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <button
+                    disabled={
+                      busy ||
+                      !rules.data.some((r) => r.manual && r.id === targetGroup)
+                    }
+                    className="text-button"
+                    onClick={() =>
+                      void action(async () => {
+                        await api(
+                          "/contacts/segments/" + targetGroup + "/members/",
+                          "POST",
+                          { operation: "add", ids: checked },
+                        );
+                        setChecked([]);
+                        setMessage(t("Dodano kontakty do grupy."));
+                      })
+                    }
+                  >
+                    {t("Dodaj do grupy")}
+                  </button>
+                </>
+              )}
               <label>
                 {t("Stan zaznaczonych")}
                 <select

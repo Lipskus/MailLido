@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts/segments/{segment_id}/members/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_segments_members_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/tags/": {
         parameters: {
             query?: never;
@@ -1798,6 +1814,10 @@ export interface components {
             role: string;
             access: string;
         };
+        GroupChange: {
+            operation: components["schemas"]["OperationEnum"];
+            ids: string[];
+        };
         ImportInput: {
             csv: string;
             mapping?: {
@@ -1951,6 +1971,12 @@ export interface components {
         NoteInput: {
             text: string;
         };
+        /**
+         * @description * `add` - add
+         *     * `remove` - remove
+         * @enum {string}
+         */
+        OperationEnum: "add" | "remove";
         OpportunityInput: {
             /** Format: uuid */
             request_key: string;
@@ -2193,6 +2219,7 @@ export interface components {
             language?: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
             tag?: string;
             company?: string;
+            manual?: boolean;
         };
         Session: {
             can_export: boolean;
@@ -3465,6 +3492,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contacts_segments_members_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["GroupChange"];
+                "multipart/form-data": components["schemas"]["GroupChange"];
+            };
+        };
         responses: {
             /** @description No response body */
             204: {

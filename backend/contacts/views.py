@@ -54,6 +54,8 @@ def filtered(request):
     tag = request.query_params.get("tag")
     if segment_id := request.query_params.get("segment"):
         segment = get_object_or_404(Segment, pk=serializers.UUIDField().run_validation(segment_id))
+        if segment.manual:
+            query = query.filter(manual_groups=segment)
         if segment.language:
             query = query.filter(language=segment.language)
         if segment.company:
@@ -370,10 +372,15 @@ class SegmentData(serializers.ModelSerializer):
 
     class Meta:
         model = Segment
-        fields = ["id", "name", "language", "tag", "company"]
+        fields = ["id", "name", "language", "tag", "company", "manual"]
 
     def validate(self, data):
-        if not any(data.get(k) for k in ("language", "tag", "company")):
+        rules = any(data.get(k) for k in ("language", "tag", "company"))
+        if data.get("manual"):
+            if rules:
+                raise ValidationError("Manual groups cannot contain filter rules")
+            return data
+        if not rules:
             raise ValidationError("Choose at least one rule")
         return data
 
@@ -401,4 +408,33 @@ def remove_segment(request, segment_id):
     with transaction.atomic():
         get_object_or_404(Segment, pk=segment_id).delete()
         audit(request.user, "segment.deleted", segment_id)
+    return Response(status=204)
+
+
+class GroupChange(serializers.Serializer):
+    operation = serializers.ChoiceField(choices=["add", "remove"])
+    ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=100)
+
+
+@extend_schema(request=GroupChange, responses={204: None})
+@api_view(["POST"])
+def group_members(request, segment_id):
+    writable(request)
+    payload = GroupChange(data=request.data)
+    payload.is_valid(raise_exception=True)
+    ids = set(payload.validated_data["ids"])
+    adding = payload.validated_data["operation"] == "add"
+    with transaction.atomic():
+        group = get_object_or_404(Segment.objects.select_for_update(), pk=segment_id, manual=True)
+        rows = Contact.objects.select_for_update().filter(pk__in=ids).order_by("pk")
+        if adding:
+            rows = rows.filter(state="active")
+        if len(list(rows)) != len(ids):
+            raise ValidationError("Unavailable contact")
+        if adding:
+            group.members.add(*ids)
+            audit(request.user, "group.members_added", group.pk)
+        else:
+            group.members.remove(*ids)
+            audit(request.user, "group.members_removed", group.pk)
     return Response(status=204)

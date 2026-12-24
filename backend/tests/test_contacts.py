@@ -490,3 +490,34 @@ def test_repair_import_preserves_unmapped_columns_and_multiline_values(member_cl
     assert list(csv.reader(io.StringIO(result)))[2] == ["b@example.test", "Two\nlines", "2"]
     assert post(member_client, url + "preview/", {**data, "csv": result}).json()["errors"] == []
     assert not Contact.objects.exists()
+
+
+def test_manual_group_is_independent_atomic_and_read_only_for_viewers(member_client):
+    client = member_client
+    endpoint = "/api/v1/contacts/segments/"
+    data = {"name": "Manual", "manual": True}
+    assert post(client, endpoint, {**data, "tag": "VIP"}).status_code == 400
+    group = post(client, endpoint, data).json()["id"]
+    rule = post(client, endpoint, {"name": "Auto", "tag": "VIP"}).json()["id"]
+    person, other = [
+        Contact.objects.create(
+            identity=RecipientIdentity.objects.create(email=f"manual{i}@example.test"),
+            tags=["VIP"],
+            state=state,
+        )
+        for i, state in enumerate(["active", "archived"])
+    ]
+    members = endpoint + group + "/members/"
+    url = "/api/v1/contacts/?segment=" + group
+    add = {"operation": "add", "ids": [str(person.pk)]}
+    assert post(client, endpoint + rule + "/members/", add).status_code == 404
+    assert post(client, members, {**add, "ids": [str(person.pk), str(other.pk)]}).status_code == 400
+    assert client.get(url).json()["count"] == 0
+    for _ in range(2):
+        assert post(client, members, add).status_code == 204
+    assert client.get(url).json()["count"] == 1
+    assert post(client, members, {**add, "operation": "remove"}).status_code == 204
+    assert client.get(url).json()["count"] == 0
+    assert Contact.objects.get(pk=person.pk).tags == ["VIP"]
+    Membership.objects.update(role="viewer")
+    assert post(client, members, add).status_code == 403

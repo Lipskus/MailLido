@@ -98,3 +98,5 @@ class Segment(models.Model):
     tag = models.CharField(max_length=40, blank=True)
     language = models.CharField(max_length=8, blank=True)
     company = models.CharField(max_length=160, blank=True)
+    manual = models.BooleanField(default=False)
+    members = models.ManyToManyField(Contact, related_name="manual_groups", blank=True)

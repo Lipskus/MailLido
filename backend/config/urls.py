@@ -36,6 +36,7 @@ urlpatterns = [
     path("api/v1/companies/", contact_records.companies),
     path("api/v1/companies/<uuid:company_id>/", contact_records.company),
     path("api/v1/contacts/segments/", contacts.segments),
+    path("api/v1/contacts/segments/<uuid:segment_id>/members/", contacts.group_members),
     path("api/v1/contacts/segments/<uuid:segment_id>/", contacts.remove_segment),
     path("api/v1/contacts/tags/", contact_records.tags),
     path("api/v1/contacts/bulk/", contact_records.bulk),
