@@ -111,6 +111,99 @@ COPY = {
     ],
 }
 
+ERRORS = {
+    "pl": (
+        "Nieprawidłowy link",
+        "Otwórz link z najnowszej wiadomości.",
+        "Nie udało się potwierdzić decyzji",
+        "Spróbuj ponownie",
+    ),
+    "en": (
+        "Link unavailable",
+        "Use the link in your most recent message.",
+        "Could not confirm your choice",
+        "Try again",
+    ),
+    "de": (
+        "Link ungültig",
+        "Öffnen Sie den Link in der neuesten Nachricht.",
+        "Bestätigung fehlgeschlagen",
+        "Erneut versuchen",
+    ),
+    "ru": (
+        "Ссылка недоступна",
+        "Откройте ссылку из последнего письма.",
+        "Не удалось подтвердить выбор",
+        "Повторить",
+    ),
+    "tr": (
+        "Bağlantı geçersiz",
+        "Son mesajınızdaki bağlantıyı açın.",
+        "Seçiminiz doğrulanamadı",
+        "Tekrar deneyin",
+    ),
+    "lt": (
+        "Nuoroda negalioja",
+        "Atidarykite nuorodą naujausiame laiške.",
+        "Nepavyko patvirtinti pasirinkimo",
+        "Bandyti dar kartą",
+    ),
+    "lv": (
+        "Saite nav derīga",
+        "Atveriet saiti jaunākajā vēstulē.",
+        "Izvēli neizdevās apstiprināt",
+        "Mēģināt vēlreiz",
+    ),
+    "it": (
+        "Link non valido",
+        "Apri il link nel messaggio più recente.",
+        "Conferma non riuscita",
+        "Riprova",
+    ),
+    "fr": (
+        "Lien indisponible",
+        "Ouvrez le lien du dernier message reçu.",
+        "Confirmation impossible",
+        "Réessayer",
+    ),
+    "es": (
+        "Enlace no disponible",
+        "Abre el enlace del último mensaje.",
+        "No se pudo confirmar tu elección",
+        "Reintentar",
+    ),
+    "uk": (
+        "Посилання недоступне",
+        "Відкрийте посилання з останнього листа.",
+        "Не вдалося підтвердити вибір",
+        "Повторити",
+    ),
+    "nl": (
+        "Ongeldige link",
+        "Open de link in het nieuwste bericht.",
+        "Bevestiging mislukt",
+        "Opnieuw proberen",
+    ),
+    "cs": (
+        "Neplatný odkaz",
+        "Otevřete odkaz z nejnovější zprávy.",
+        "Volbu nelze potvrdit",
+        "Zkusit znovu",
+    ),
+    "sk": (
+        "Neplatný odkaz",
+        "Otvorte odkaz z najnovšej správy.",
+        "Voľbu sa nepodarilo potvrdiť",
+        "Skúsiť znova",
+    ),
+    "pt": (
+        "Link indisponível",
+        "Abra o link da mensagem mais recente.",
+        "Não foi possível confirmar a escolha",
+        "Tentar novamente",
+    ),
+}
+
 LOGO = '<svg aria-hidden="true" viewBox="0 0 128 128"><path fill="#159978" d="M8 26Q8 7 24 13L64 37L104 13Q120 7 120 26V38L64 70L8 38Z M8 47L65 79Q78 84 58 89Q38 95 30 110H21Q8 110 8 97Z M120 47L77 72Q98 82 72 94Q59 101 70 110H107Q120 110 120 97Z"/></svg>'
 BOAT = '<svg class="boat" aria-hidden="true" viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M15 43 82 59 120 6 158 59 225 43 171 100 120 85 69 100Z M82 59 120 85 158 59 M120 6V85 M15 43 120 85 225 43 M4 109Q24 96 48 108T96 108T144 108T192 108T236 108"/>'
 CHECK = '<circle cx="199" cy="29" r="25" fill="#fdfcf9"/><path d="m186 28 9 9 17-17"/>'
@@ -127,14 +220,18 @@ p{font-size:clamp(18px,2.4vw,42px);margin:0}
 """
 
 
-def preference_page(locale, saved, already=False, invalid=False):
+def preference_page(locale, saved, already=False, invalid=False, unavailable=False):
     lang = locale if locale in COPY else "en"
     prompt, action, success, repeat, close = map(escape, COPY[lang])
     title = repeat if already else success if saved else prompt
     body = BOAT + (CHECK if saved else "") + "</svg>"
-    if invalid:
-        title = "Link unavailable"
-        body = "<p>Use the link in your most recent message.</p>"
+    if invalid or unavailable:
+        bad, hint, temporary, retry = map(escape, ERRORS[lang])
+        title = bad if invalid else temporary
+        body = (
+            f"<p>{hint}</p>" if invalid else f'<form method="get"><button>{retry}</button></form>'
+        )
+
     elif saved:
         body += f"<p>{close}</p>"
     else:
@@ -142,7 +239,7 @@ def preference_page(locale, saved, already=False, invalid=False):
     nonce = secrets.token_urlsafe(24)
     reply = HttpResponse(
         f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · MailLido</title><style nonce="{nonce}">{CSS}</style></head><body><main><strong>{LOGO}MailLido</strong><h1>{title}</h1>{body}</main></body></html>',
-        status=404 if invalid else 200,
+        status=404 if invalid else 503 if unavailable else 200,
     )
     reply["Cache-Control"] = "no-store"
     reply["Referrer-Policy"] = "no-referrer"

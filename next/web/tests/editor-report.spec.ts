@@ -11,16 +11,25 @@ test("selection, recipient fields and literal HTML survive reload", async ({
   await page.keyboard.insertText("Hej <img src=x>");
   const preview = page.getByLabel("Podgląd treści");
   await expect(preview).toHaveText("Hej <img src=x>");
-  await page.keyboard.press("Control+Home");
-  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowRight");
+  await body.evaluate((element: HTMLElement) => {
+    const text = element.querySelector("p")!.firstChild!;
+    element.focus();
+    window.getSelection()!.setBaseAndExtent(text, 0, text, 3);
+  });
   await expect
     .poll(() => page.evaluate(() => window.getSelection()?.toString()))
     .toBe("Hej");
   await page.getByRole("button", { name: "Pogrubienie" }).click();
   await expect(page.locator("pre strong")).toHaveText("Hej");
   await expect(body.locator("strong")).toHaveText("Hej");
-  await page.keyboard.press("Control+Home");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await body.evaluate((element: HTMLElement) => {
+    const tail = element.querySelector("strong")!.nextSibling!;
+    element.focus();
+    window.getSelection()!.collapse(tail, 1);
+  });
+  await expect(
+    page.getByRole("button", { name: "Pogrubienie" }),
+  ).toHaveAttribute("aria-pressed", "false");
   await page.getByText("{{firma}}", { exact: true }).click();
   await expect(preview).toHaveText("Hej Northline<img src=x>");
   await page.reload();

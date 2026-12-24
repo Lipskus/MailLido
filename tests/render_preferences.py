@@ -19,6 +19,8 @@ out = root / "next/web/evidence/public"
 out.mkdir(exist_ok=True, parents=True)
 for locale in COPY:
     for state, response in {
+        "invalid": preference_page(locale, False, invalid=True),
+        "unavailable": preference_page(locale, False, unavailable=True),
         "confirm": preference_page(locale, False),
         "saved": preference_page(locale, True),
         "already": preference_page(locale, True, True),

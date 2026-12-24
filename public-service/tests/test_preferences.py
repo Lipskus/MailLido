@@ -144,3 +144,36 @@ def test_localized_pages_do_not_embed_capabilities(client, locale):
         assert ("<form" in html) == (index == 0)
         assert response["Referrer-Policy"] == "no-referrer"
         assert "default-src 'none'" in response["Content-Security-Policy"]
+
+
+def test_storage_failure_rolls_back_and_retry_only_reads(client, monkeypatch):
+    from django.db import OperationalError
+
+    data, url = registration(client, "pl")
+
+    def fail(**kwargs):
+        raise OperationalError("private diagnostic")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Event.objects, "create", fail)
+        reply = client.post(url, {"confirm": "yes"}, HTTP_ACCEPT_LANGUAGE="pl-PL,en;q=0.8")
+    assert reply.status_code == 503
+    html = reply.content.decode()
+    assert "Spróbuj ponownie" in html and '<form method="get">' in html
+    assert data["handle"] not in html and "private diagnostic" not in html
+    assert url.split("/")[-2] not in html and reply["Cache-Control"] == "no-store"
+    assert not Preference.objects.get().opted_out
+    assert ProtocolState.objects.get().sequence == 0
+    assert client.get(url).status_code == 200
+    assert not Event.objects.exists()
+    assert client.post(url, {"confirm": "yes"}).status_code == 200
+    assert Event.objects.count() == 1
+
+
+def test_invalid_link_language_depends_only_on_browser(client):
+    data, url = registration(client, "de")
+    for path in [url.replace(url.split("/")[-2], "x" * 43), f"/u/{uuid.uuid4()}/bad/"]:
+        reply = client.get(path, HTTP_ACCEPT_LANGUAGE="pl-PL")
+        assert reply.status_code == 404
+        assert "Nieprawidłowy link" in reply.content.decode()
+        assert b"<form" not in reply.content and data["handle"].encode() not in reply.content

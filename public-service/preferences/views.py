@@ -7,7 +7,7 @@ from datetime import datetime
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -32,17 +32,34 @@ def state_locked():
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def unsubscribe(request, handle, token):
+    # Do not look up an invalid capability to choose a language.
+    locale = (
+        request.headers.get("Accept-Language", "")
+        .split(",")[0]
+        .split(";")[0]
+        .split("-")[0]
+        .strip()
+        .lower()
+    )
     source = request.META.get("REMOTE_ADDR", "")
     key = "recipient-rate:" + hashlib.sha256((settings.SECRET_KEY + source).encode()).hexdigest()
-    cache.add(key, 0, timeout=60)
     try:
+        cache.add(key, 0, timeout=60)
         if cache.incr(key) > 60:
             return response({"error": "rate_limited"}, 429)
-    except ValueError:
-        return response({"error": "temporarily_unavailable"}, 503)
+    except (ValueError, OSError):
+        return preference_page(locale, False, unavailable=True)
+    try:
+        return process_decision(request, handle, token, locale)
+    except DatabaseError:
+        # A disconnected commit can be ambiguous. A safe GET rechecks durable state.
+        return preference_page(locale, False, unavailable=True)
+
+
+def process_decision(request, handle, token, locale):
     # The unguessable URL is a bearer capability. GET never changes recipient state.
     if len(token) != 43 or not re.fullmatch(r"[A-Za-z0-9_-]+", token):
-        return preference_page("en", False, invalid=True)
+        return preference_page(locale, False, invalid=True)
     verifier = hashlib.sha256(token.encode()).hexdigest()
     with transaction.atomic():
         state = state_locked()
@@ -52,7 +69,7 @@ def unsubscribe(request, handle, token):
             or not hmac.compare_digest(pref.verifier, verifier)
             or pref.expires_at <= timezone.now()
         ):
-            return preference_page("en", False, invalid=True)
+            return preference_page(locale, False, invalid=True)
         already = pref.opted_out
         if request.method == "POST":
             if dict(request.POST.lists()) not in (

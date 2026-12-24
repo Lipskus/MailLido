@@ -64,3 +64,7 @@ The private v2 fields collection shares the single-workspace definition registry
 ## Template revisions
 
 The prototype stores per-language template entries and immutable revisions within the current session. A revision has a subject, plain body, optional editor document and date. Applying it replaces one language and step after confirmation and clears approval. Shared folders are samples. No claim is made about durable server-side version storage or concurrent collaborative editing.
+
+## Public failure recovery
+
+Invalid links use the first browser locale without exposing a stored preference. A database error returns 503 with a read-only retry (GET) to check durable state before another confirmation. The decision and outgoing event roll back together when event creation fails. The browser test matrix includes confirm, saved, already saved, invalid and unavailable in all 15 languages at phone and desktop widths.
