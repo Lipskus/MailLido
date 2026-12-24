@@ -218,7 +218,9 @@ def test_mfa_is_optional_for_every_role_but_enforced_once_confirmed(owner, role)
     assert password_login(client).status_code == 200
     assert client.get("/api/v1/workspace/").status_code == 200
     assert (
-        post(client, "/api/v1/auth/reauthenticate/", {"password": "test-password-only"}).status_code
+        post(
+            client, "/api/v1/auth/reauthenticate/", {"password": "test-password-only", "token": ""}
+        ).status_code
         == 200
     )
     payload = post(client, "/api/v1/auth/mfa/enroll/").json()
@@ -245,6 +247,12 @@ def test_mfa_is_optional_for_every_role_but_enforced_once_confirmed(owner, role)
         == 200
     )
     assert other.get("/api/v1/workspace/").status_code == 200
+    assert (
+        post(
+            client, "/api/v1/auth/reauthenticate/", {"password": "test-password-only", "token": ""}
+        ).status_code
+        == 403
+    )
 
 
 def test_ownership_transfer_does_not_force_optional_mfa(owner):
