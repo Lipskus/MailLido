@@ -14,7 +14,7 @@ from accounts.models import Membership, Organization
 
 
 class Command(BaseCommand):
-    help = "Create the first Owner locally; mandatory MFA enrollment follows at first login."
+    help = "Create the first Owner locally; MFA enrollment is optional in account settings."
 
     def add_arguments(self, parser):
         parser.add_argument("--username", required=True)
@@ -32,7 +32,7 @@ class Command(BaseCommand):
                 "Could not create the owner. Check database readiness, migrations and whether "
                 "the account already exists, then retry."
             ) from None
-        self.stdout.write("Owner created. Enroll MFA on first login.")
+        self.stdout.write("Owner created. You can enable MFA in account security settings.")
 
     def read_password(self, user):
         self.stdout.write("Password requirements:")

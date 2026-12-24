@@ -35,7 +35,8 @@ export default function SetupChecklist() {
       {data && (
         <ol>
           <li>
-            {t("Uwierzytelnianie MFA")}: {status(data.mfa_confirmed)}
+            {t("Uwierzytelnianie MFA")}:{" "}
+            {t(data.mfa_confirmed ? "Potwierdzone" : "Wyłączone (opcjonalne)")}
           </li>
           <li>
             {t("Skrzynki z aktualnym testem SMTP i IMAP")}:{" "}

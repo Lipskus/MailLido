@@ -24,10 +24,7 @@ def audit(user, action, target=""):
 
 
 def needs_mfa(user, membership):
-    return (
-        membership.role in {"owner", "admin"}
-        or MFADevice.objects.filter(user=user, confirmed=True).exists()
-    )
+    return MFADevice.objects.filter(user=user, confirmed=True).exists()
 
 
 def mfa_verified(request):

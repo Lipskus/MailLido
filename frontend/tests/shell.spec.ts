@@ -15,6 +15,24 @@ test("login, settings, theme and logout against the private API", async ({
     .fill("browser-test-password-only");
   await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
   await expect(
+    page.getByRole("heading", { name: "Dzisiaj", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await expect(
+    page.getByText("2FA jest wyłączone — konfiguracja jest opcjonalna.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Nowy kod MFA", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Włącz MFA", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Anuluj konfigurację", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Bezpieczeństwo konta", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Włącz MFA", exact: true }).click();
+  await expect(
     page.getByRole("heading", { name: "Weryfikacja dwuetapowa" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Skonfiguruj MFA" }).click();
@@ -39,7 +57,7 @@ test("login, settings, theme and logout against the private API", async ({
     .getByRole("button", { name: "Kody zapisane — przejdź dalej" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Dzisiaj", exact: true }),
+    page.getByRole("heading", { name: "Ustawienia", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await expect(

@@ -61,7 +61,7 @@ The synthetic browser account is restricted to config.dev_settings. The test cha
 
 Public service is built only from public-service/, with no core models/auth/admin. Its recipient listener exposes health and confirmation routes. Control routes are available only in the dedicated mTLS process; see the P2 verification record.
 
-Frontend stores only theme/language preferences locally; session cookies are HttpOnly and CSRF tokens stay in memory. Workspace, security and team screens work; business modules remain explicitly unavailable. Owner/Admin must enroll MFA before entering the workspace. Other roles may opt in. Invitations are manually delivered one-time links, not automatic email. The mailbox grant model grants no implicit access to owners/admins; protocol adapters follow in P2.
+Frontend stores only theme/language preferences locally; session cookies are HttpOnly and CSRF tokens stay in memory. Workspace, security and team screens work; business modules remain explicitly unavailable. MFA enrollment is optional for every role, including Owner/Admin. Users enter the workspace after password login unless they have confirmed an MFA device; once enabled, verification is required on subsequent login. Invitations are manually delivered one-time links, not automatic email. The mailbox grant model grants no implicit access to owners/admins; protocol adapters follow in P2.
 
 Schema and generated TypeScript snapshots are committed under docs/api/openapi.yaml and frontend/src/generated/api.ts. CI regenerates both and fails on drift. Session responses also undergo runtime validation. Safe logs omit paths, query strings, message text, arguments and exception strings; this deliberately sacrifices exception detail to avoid leaking private data.
 
@@ -69,7 +69,7 @@ Schema and generated TypeScript snapshots are committed under docs/api/openapi.y
 
 Production requires CORE_ENCRYPTION_KEYS, a comma-separated Fernet key ring, independent of CORE_SECRET_KEY. Back up these keys securely outside database backups. To rotate, configure new key first followed by old key(s), run `python manage.py rotate_encrypted_secrets`, verify access, then retire old keys only when recovery requirements allow. The current command rotates MFA seeds; future encrypted models must join this operation.
 
-An operator with private host access can run `python manage.py reset_mfa USER --confirm-username USER`. This invalidates sessions/recovery codes and records an audit event; administrator enrollment is mandatory at next login. It does not retrieve the old secret. Protect host access accordingly.
+An operator with private host access can run `python manage.py reset_mfa USER --confirm-username USER`. This invalidates sessions/recovery codes and records an audit event; optional enrollment can be restarted in account security settings. It does not retrieve the old secret. Protect host access accordingly.
 
 The read-only installer planner and role bundle renderer are documented in [installer](../installer/README.md). They do not configure networking, deploy services or obtain certificates.
 

@@ -69,7 +69,7 @@ Do not treat a public response as arbitrary instructions: strict schemas, size l
 - Encrypt private disks/volumes and backups with established host/backup tooling. Database dump encryption is not a replacement for host isolation.
 - Encrypt mailbox/provider secrets at application level with a maintained authenticated-encryption library and separately managed keys. Keep keys out of images, source control, database dumps and the public zone; define rotation and recovery before P2.
 - Working contact/message data must be readable by authorized core services for CRM/search; do not claim end-to-end encryption against the core. Protect attachments, exports, logs and backups as well as database rows.
-- Use maintained Django password/session protections, secure HttpOnly cookies, CSRF, MFA for administrators, rate limits and session revocation. Private infrastructure access does not bypass application roles.
+- Use maintained Django password/session protections, secure HttpOnly cookies, CSRF, optional per-user MFA for every role, rate limits and session revocation. Private infrastructure access does not bypass application roles.
 - Containers run without unnecessary privilege/capabilities, with resource limits and read-only filesystems where practical. No Docker socket in either web application; no public database ports.
 - Redact secrets, tokens and message bodies from logs. Authorize every object, export and attachment. Sanitize email HTML and block remote resources by default.
 - Record retention, deletion/export procedures, recovery tests and incident response. Review external processors and log locations; technical separation alone is not full GDPR compliance.
@@ -90,3 +90,7 @@ Sources checked 2026-12-24: [GDPR, Recital 26 and Articles 4(5), 25, 32](https:/
 
 Follow [certificate management](certificate-management.md) for the VPN-only private panel/public recipient profile, random non-personal handles, panel-driven ACME and isolated certificate execution. Public recipient application/database must never hold DNS API tokens, ACME account secrets or private-core certificate keys. Public gateway holds only its own TLS material. A database-only leak without external context must not reveal a contact mapping; do not promise anonymity against request observation or someone possessing an original email link.
 
+
+## Optional MFA policy (2026-12-24)
+
+The product owner changed MFA enrollment from mandatory for administrators to optional for every role. Password-only login is available while no confirmed device exists. Starting and cancelling enrollment does not enable MFA; the first successfully verified code does. Existing confirmed devices remain enabled and require a code or one-use recovery code. Recent-authentication checks, CSRF, role boundaries, throttling and session revocation remain enforced. Ownership transfer requires the existing Owner's recent authentication and another active workspace member, without forcing enrollment on the recipient; it revokes the recipient's existing sessions. Operator reset remains audited and revokes sessions/recovery codes. This policy supersedes historical mandatory-enrollment milestone descriptions.

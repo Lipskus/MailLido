@@ -6,7 +6,7 @@ from accounts.models import AuditEvent, LoginSession, Membership, MFADevice, Rec
 
 
 class Command(BaseCommand):
-    help = "Operator recovery: reset MFA and revoke sessions; next admin login must enroll again."
+    help = "Operator recovery: reset MFA and revoke sessions; optional enrollment can be restarted in account settings."
 
     def add_arguments(self, parser):
         parser.add_argument("username")
@@ -27,5 +27,5 @@ class Command(BaseCommand):
         LoginSession.objects.filter(user=user).update(revoked=True)
         AuditEvent.objects.create(action="mfa.operator_reset", target_id=str(user.pk))
         self.stdout.write(
-            "MFA reset; sessions revoked; enrollment required at next administrator login"
+            "MFA reset; sessions revoked; optional enrollment is available in account settings"
         )

@@ -9,8 +9,10 @@ export function MFA({
   enrolled,
   onDone,
   onLogout,
+  embedded = false,
 }: {
   enrolled: boolean;
+  embedded?: boolean;
   onDone: () => void;
   onLogout: () => Promise<void>;
 }) {
@@ -57,14 +59,16 @@ export function MFA({
       setBusy(false);
     }
   }
+  const Container = embedded ? "section" : "main";
+  const Heading = embedded ? "h2" : "h1";
   return (
-    <main className="login">
+    <Container className={embedded ? "panel security-panel" : "login"}>
       <section className="login-card mfa-card">
-        <h1>
+        <Heading>
           {codes.length
             ? t("Zapisz kody odzyskiwania")
             : t("Weryfikacja dwuetapowa")}
-        </h1>
+        </Heading>
         {codes.length ? (
           <>
             <p>
@@ -96,7 +100,7 @@ export function MFA({
                     "Podaj kod z aplikacji uwierzytelniającej lub kod odzyskiwania.",
                   )
                 : t(
-                    "Przed wejściem do panelu administratora skonfiguruj aplikację uwierzytelniającą.",
+                    "2FA jest opcjonalne. Ochrona zostanie włączona po potwierdzeniu pierwszego kodu.",
                   )}
             </p>
             {!enrolled && !setup && (
@@ -156,10 +160,16 @@ export function MFA({
           </p>
         )}
         <Button variant="ghost" onClick={() => void onLogout()}>
-          {t("Wróć do logowania")}
+          {t(
+            embedded
+              ? codes.length
+                ? "Wróć do ustawień"
+                : "Anuluj konfigurację"
+              : "Wróć do logowania",
+          )}
         </Button>
       </section>
-    </main>
+    </Container>
   );
 }
 
@@ -188,7 +198,11 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
       form.reset();
     } catch {
       setStatus(
-        t("Nie udało się potwierdzić tożsamości. Sprawdź hasło i nowy kod."),
+        t(
+          enrolled
+            ? "Nie udało się potwierdzić tożsamości. Sprawdź hasło i nowy kod."
+            : "Nie udało się potwierdzić tożsamości. Sprawdź hasło.",
+        ),
       );
     } finally {
       setBusy(false);
@@ -197,6 +211,7 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
   if (setup)
     return (
       <MFA
+        embedded
         enrolled={false}
         onDone={() => location.reload()}
         onLogout={async () => {
@@ -212,6 +227,13 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
       <h2>{t("Bezpieczeństwo konta")}</h2>
       <p>
         {t(
+          enrolled
+            ? "2FA jest włączone."
+            : "2FA jest wyłączone — konfiguracja jest opcjonalna.",
+        )}
+      </p>
+      <p>
+        {t(
           "Operacje dotyczące zespołu i sesji wymagają niedawnego potwierdzenia tożsamości.",
         )}
       </p>
@@ -225,14 +247,17 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
             required
           />
         </label>
-        <label>
-          {t("Nowy kod MFA")}
-          <input
-            name="token"
-            autoComplete="one-time-code"
-            inputMode="numeric"
-          />
-        </label>
+        {enrolled && (
+          <label>
+            {t("Nowy kod MFA")}
+            <input
+              name="token"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              required
+            />
+          </label>
+        )}
         <Button disabled={busy}>{t("Potwierdź tożsamość")}</Button>
       </form>
       <p role="status">{status}</p>

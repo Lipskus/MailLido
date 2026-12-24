@@ -257,8 +257,8 @@ def transfer(request):
             .exclude(pk=actor.pk)
             .first()
         )
-        if not target or not MFADevice.objects.filter(user=target.user, confirmed=True).exists():
-            raise APIValidationError("Select another active member with MFA configured")
+        if not target:
+            raise APIValidationError("Select another active workspace member")
         actor.role = "admin"
         actor.save(update_fields=["role"])
         target.role = "owner"

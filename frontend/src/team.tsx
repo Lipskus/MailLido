@@ -125,7 +125,7 @@ export function Team({ role }: { role: string }) {
                         onClick={async () => {
                           if (
                             !confirm(
-                              `${t("Przekazać własność użytkownikowi")} ${m.username}? ${t("Odbiorca musi mieć aktywne MFA.")}`,
+                              `${t("Przekazać własność użytkownikowi")} ${m.username}? ${t("Odbiorca otrzyma pełne uprawnienia właściciela.")}`,
                             )
                           )
                             return;
@@ -137,7 +137,7 @@ export function Team({ role }: { role: string }) {
                           } catch {
                             setError(
                               t(
-                                "Nie można przekazać własności. Sprawdź MFA odbiorcy i potwierdź swoją tożsamość.",
+                                "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.",
                               ),
                             );
                           }

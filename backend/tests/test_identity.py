@@ -52,11 +52,11 @@ def enrolled(owner):
     return client, secret, result.json()["recovery_codes"]
 
 
-def test_admin_mfa_is_required_and_secret_is_encrypted(owner):
+def test_optional_mfa_enrollment_encrypts_secret_and_preserves_workspace_access(owner):
     client = Client(enforce_csrf_checks=True)
     password_login(client)
-    assert client.get("/api/v1/session/").json() == {"mfa_required": True, "mfa_enrolled": False}
-    assert client.get("/api/v1/workspace/").status_code == 403
+    assert client.get("/api/v1/session/").json()["mfa_enrolled"] is False
+    assert client.get("/api/v1/workspace/").status_code == 200
     payload = post(client, "/api/v1/auth/mfa/enroll/").json()
     device = MFADevice.objects.get(user=owner)
     assert payload["secret"] not in device.secret_ciphertext
@@ -209,3 +209,59 @@ def test_deactivation_removes_mailbox_grants_and_reactivation_does_not_restore(o
             == 200
         )
         assert not MailboxGrant.objects.filter(user=member).exists()
+
+
+@pytest.mark.parametrize("role", ["owner", "admin", "member", "viewer"])
+def test_mfa_is_optional_for_every_role_but_enforced_once_confirmed(owner, role):
+    Membership.objects.filter(user=owner).update(role=role)
+    client = Client(enforce_csrf_checks=True)
+    assert password_login(client).status_code == 200
+    assert client.get("/api/v1/workspace/").status_code == 200
+    assert (
+        post(client, "/api/v1/auth/reauthenticate/", {"password": "test-password-only"}).status_code
+        == 200
+    )
+    payload = post(client, "/api/v1/auth/mfa/enroll/").json()
+    # Merely starting enrollment does not activate it or lock out another session.
+    other = Client(enforce_csrf_checks=True)
+    password_login(other)
+    assert other.get("/api/v1/workspace/").status_code == 200
+    result = post(
+        client, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(payload["secret"]).now()}
+    )
+    assert result.status_code == 200
+    assert other.get("/api/v1/workspace/").status_code == 403
+    assert other.get("/api/v1/session/").json() == {"mfa_required": True, "mfa_enrolled": True}
+    assert (
+        post(other, "/api/v1/auth/reauthenticate/", {"password": "test-password-only"}).status_code
+        == 403
+    )
+    assert (
+        post(
+            other,
+            "/api/v1/auth/mfa/verify/",
+            {"token": result.json()["recovery_codes"][0], "recovery": True},
+        ).status_code
+        == 200
+    )
+    assert other.get("/api/v1/workspace/").status_code == 200
+
+
+def test_ownership_transfer_does_not_force_optional_mfa(owner):
+    client = Client(enforce_csrf_checks=True)
+    password_login(client)
+    target = get_user_model().objects.create_user(
+        username="next-owner", password="test-password-only"
+    )
+    member = Membership.objects.create(
+        user=target, organization=owner.membership.organization, role="member"
+    )
+    other = Client(enforce_csrf_checks=True)
+    password_login(other, "next-owner")
+    assert post(client, "/api/v1/team/transfer/", {"member_id": member.pk}).status_code == 200
+    member.refresh_from_db()
+    assert member.role == "owner"
+    assert other.get("/api/v1/workspace/").status_code == 403
+    password_login(other, "next-owner")
+    assert other.get("/api/v1/workspace/").status_code == 200
+    assert not MFADevice.objects.filter(user=target).exists()

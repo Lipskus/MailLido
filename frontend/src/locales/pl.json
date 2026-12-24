@@ -701,5 +701,14 @@
   "Zatrzymane po zwrocie": "Zatrzymane po zwrocie",
   "Zablokowane": "Zablokowane",
   "Przekazać własność użytkownikowi": "Przekazać własność użytkownikowi",
-  "Odbiorca musi mieć aktywne MFA.": "Odbiorca musi mieć aktywne MFA."
+  "Odbiorca musi mieć aktywne MFA.": "Odbiorca musi mieć aktywne MFA.",
+  "2FA jest opcjonalne. Ochrona zostanie włączona po potwierdzeniu pierwszego kodu.": "2FA jest opcjonalne. Ochrona zostanie włączona po potwierdzeniu pierwszego kodu.",
+  "Wróć do ustawień": "Wróć do ustawień",
+  "Anuluj konfigurację": "Anuluj konfigurację",
+  "Nie udało się potwierdzić tożsamości. Sprawdź hasło.": "Nie udało się potwierdzić tożsamości. Sprawdź hasło.",
+  "2FA jest włączone.": "2FA jest włączone.",
+  "2FA jest wyłączone — konfiguracja jest opcjonalna.": "2FA jest wyłączone — konfiguracja jest opcjonalna.",
+  "Wyłączone (opcjonalne)": "Wyłączone (opcjonalne)",
+  "Odbiorca otrzyma pełne uprawnienia właściciela.": "Odbiorca otrzyma pełne uprawnienia właściciela.",
+  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość."
 }

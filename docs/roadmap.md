@@ -253,3 +253,7 @@ Implemented durable CSV resume/cancel, saved-campaign test sends, separate publi
 Automated accessibility scans and PL/EN light/dark screenshot coverage, keyboard focus corrections, exact-role release manifest assembly and a committed-files-only operator archive are implemented. [Evidence index, scope and remaining manual checks](verification/offline-acceptance.md). Automated scans do not replace assistive-technology or final P0 visual acceptance.
 
 The offline acceptance continuation passed all seven jobs in [CI 51562867409](https://github.com/Lipskus/MailLido/actions/runs/51562867409), tested source `c31391d`. Accessibility/keyboard, 25-row contact pagination, initial delivery-status consistency and committed-only operator packaging are covered. The [durable evidence](verification/offline-acceptance.md#final-recorded-result) distinguishes completed checks from remaining live/manual gates.
+
+### First-install feedback
+
+First-owner creation now displays password requirements, offers up to three hidden-input attempts and handles validation/cancellation/database errors without a traceback or partial account. MFA enrollment is optional for every role by the product owner's decision; existing enabled MFA remains enforced. Account security and first-run guidance reflect this policy, with backend role/recovery and browser opt-in/cancellation regression tests. This policy supersedes the historical P1 mandatory-admin-MFA requirement.

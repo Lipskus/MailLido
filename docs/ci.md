@@ -12,7 +12,7 @@
 | production-packaging | Production Docker topology, TLS/mTLS, encrypted database/attachment recovery, certificate executor challenge lifecycle and verified gateway certificate reload |
 | installer | Strict config validation, private access/secret separation, topology and role-rendering tests |
 
-Browser tests cover mandatory MFA enrollment, recovery-code login, workspace edits, language/theme changes, mobile navigation, session revocation and malformed API responses. Layout checks use widths 320–1920 CSS pixels. Test identities belong only to an isolated development database. The seed command refuses production settings.
+Browser tests cover password-only first login, optional MFA enrollment/cancellation, recovery-code login after enrollment, workspace edits, language/theme changes, mobile navigation, session revocation and malformed API responses. Layout checks use widths 320–1920 CSS pixels. Test identities belong only to an isolated development database. The seed command refuses production settings.
 
 The PostgreSQL concurrency test deliberately skips local SQLite; it must run on GitHub. Image builds alone do not satisfy runtime acceptance. Container cleanup is limited to the two disposable Compose projects, never a global Docker prune.
 

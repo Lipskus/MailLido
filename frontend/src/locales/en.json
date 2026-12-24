@@ -701,5 +701,14 @@
   "Zatrzymane po zwrocie": "Stopped after bounce",
   "Zablokowane": "Blocked",
   "Przekazać własność użytkownikowi": "Transfer ownership to",
-  "Odbiorca musi mieć aktywne MFA.": "The recipient must have active MFA."
+  "Odbiorca musi mieć aktywne MFA.": "The recipient must have active MFA.",
+  "2FA jest opcjonalne. Ochrona zostanie włączona po potwierdzeniu pierwszego kodu.": "2FA is optional. Protection starts after you confirm the first code.",
+  "Wróć do ustawień": "Back to settings",
+  "Anuluj konfigurację": "Cancel setup",
+  "Nie udało się potwierdzić tożsamości. Sprawdź hasło.": "Identity verification failed. Check your password.",
+  "2FA jest włączone.": "2FA is enabled.",
+  "2FA jest wyłączone — konfiguracja jest opcjonalna.": "2FA is disabled — setup is optional.",
+  "Wyłączone (opcjonalne)": "Disabled (optional)",
+  "Odbiorca otrzyma pełne uprawnienia właściciela.": "The recipient will receive full owner permissions.",
+  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Cannot transfer ownership. Check that the recipient is active and verify your identity."
 }
