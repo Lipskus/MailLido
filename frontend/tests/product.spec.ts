@@ -87,6 +87,12 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.screenshot({ path: info.outputPath("today-review.png") });
   await page.getByRole("link", { name: "Nowa kampania", exact: true }).click();
   await expect(page.getByLabel("Nazwa kampanii")).toBeVisible();
+  await page.getByLabel("Nazwa kampanii").fill("Partnerzy DACH");
+  await expect(
+    page.getByLabel("Skrzynka nadawcza").locator("option"),
+  ).toHaveCount(2);
+  await page.getByLabel("Skrzynka nadawcza").selectOption({ index: 1 });
+  await page.locator(".audience-list input").first().check();
   for (const [i, label] of [
     "06-audience",
     "07-editor",
@@ -97,12 +103,22 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     await expect(page.locator(".wizard-nav [aria-current=step]")).toHaveCount(
       1,
     );
+    if (i === 1) {
+      await page.getByLabel("Temat wiadomości").fill("Spotkanie w Berlinie");
+      await page
+        .getByLabel("Treść wiadomości", { exact: true })
+        .fill(
+          "Dzień dobry, czy możemy porozmawiać o współpracy w regionie DACH?",
+        );
+      await expect(page.locator(".copy-proof")).toContainText("Berlinie");
+    }
     await capture(label);
   }
   await page.goto("/#today");
   await page.getByRole("button", { name: /^Zadania →/ }).click();
   await expect(page.locator(".planner input[type=date]")).toBeVisible();
   await capture("32-agenda");
+  await page.getByRole("button", { name: /^Dzisiaj →/ }).click();
   const demo = await page.request.get("/api/v1/system/demo/");
   expect((await demo.json()).active).toBe(true);
   for (const theme of ["light", "dark"]) {
@@ -120,7 +136,10 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       "mailboxes",
       "settings",
     ]) {
+      await page.setViewportSize({ width: 1920, height: 900 });
       await page.goto(`/#${module}`);
+      if (module === "conversations")
+        await expect(page.locator(".thread-context")).toBeVisible();
       await expect(page.locator("main h1")).toBeVisible();
       await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
       for (const width of [1920, 1440, 1024, 768, 390, 320]) {
@@ -181,8 +200,8 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.getByLabel("Filtr tagów")).toHaveValue("Partnerzy");
   await page.getByRole("button", { name: "Wykluczenia", exact: true }).click();
   await expect(page.locator(".contacts-table tbody tr")).not.toHaveCount(0);
-  await page.goto("/#conversations");
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#conversations");
   await page.getByRole("button", { name: /Demo · Współpraca/ }).click();
   await expect(page.locator(".thread-list")).toBeHidden();
   await page
@@ -220,6 +239,26 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       .click();
     await capture(name);
   }
+  await page
+    .getByLabel("Plik CSV", { exact: true })
+    .setInputFiles({
+      name: "sample.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "email,name,company,language\nexample@example.test,Alex,Northline,en\ninvalid,Adam,Vertex,pl",
+      ),
+    });
+  await expect(
+    page.getByText("Mapowanie kolumn CSV", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sprawdź import" }).click();
+  await expect(
+    page.getByRole("button", { name: "Zatwierdź import" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("region", { name: "Podgląd", exact: true }),
+  ).toContainText("Alex");
+  await capture("04-import-preview");
   await page.goto("/#sales");
   await page.locator(".deal-card").first().click();
   await expect(page.locator(".deal-sheet")).toBeVisible();
@@ -240,6 +279,18 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Stopki i dostęp" }).first().click();
   await expect(page.locator(".identities")).toBeVisible();
+  await page.getByRole("button", { name: "Dodaj stopkę językową" }).click();
+  await page
+    .getByLabel("Nazwa nadawcy", { exact: true })
+    .last()
+    .fill("Northline");
+  await page
+    .getByLabel("Treść stopki", { exact: true })
+    .last()
+    .fill("Northline · Sales team");
+  await expect(page.locator(".signature .copy-proof").last()).toContainText(
+    "Sales team",
+  );
   await capture("18-identities");
   await page.keyboard.press("Escape");
   await page.goto("/#settings?section=general");

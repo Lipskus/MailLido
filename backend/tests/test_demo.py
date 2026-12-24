@@ -130,3 +130,17 @@ def test_worklists_filter_before_paging(owner, client):
     assert client.get(tasks, {"owner": "abc"}).status_code == 400
     Membership.objects.filter(user=owner).update(role="member")
     assert client.get(log, {"q": "demo"}).status_code == 403
+
+
+def test_dashboard_separates_recipients_from_message_progress(owner, client):
+    seed(owner)
+    client.force_login(owner)
+    campaign = Campaign.objects.first()
+    campaign.state = "running"
+    campaign.save(update_fields=["state"])
+    for step, state in enumerate(["accepted", "queued"]):
+        SendIntent.objects.create(
+            campaign=campaign, contact=campaign.audience.first(), step=step, state=state
+        )
+    row = client.get("/api/v1/today/").json()["campaign_rows"][0]
+    assert (row["audience_size"], row["accepted_count"], row["intent_count"]) == (4, 1, 2)

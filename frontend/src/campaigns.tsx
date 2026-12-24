@@ -27,6 +27,14 @@ type Preview = {
   unsubscribe_required: boolean;
   prepared?: boolean;
 };
+function validZone(zone: string) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
 const codes = [
   "pl",
   "en",
@@ -64,6 +72,12 @@ export default function Campaigns({ role }: { role: string }) {
     id: string;
     revision: number;
   } | null>(null);
+  const [segment, setSegment] = useState("");
+  const tags = useQuery({
+    queryKey: ["contact-tags"],
+    queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
+    enabled: open,
+  });
   const [audienceQuery, setAudienceQuery] = useState("");
   const [audienceOffset, setAudienceOffset] = useState(0);
 
@@ -103,7 +117,7 @@ export default function Campaigns({ role }: { role: string }) {
       api<{ id: string; name: string; active: boolean }[]>("/mailboxes/"),
   });
   const contacts = useQuery({
-    queryKey: ["campaign-audience", audienceQuery, audienceOffset],
+    queryKey: ["campaign-audience", audienceQuery, audienceOffset, segment],
     queryFn: () =>
       api<{
         results: {
@@ -112,10 +126,11 @@ export default function Campaigns({ role }: { role: string }) {
           name: string;
           language: string;
           suppressed: boolean;
+          outbound_blocked: boolean;
         }[];
         count: number;
       }>(
-        `/contacts/?${new URLSearchParams({ q: audienceQuery, offset: String(audienceOffset) })}`,
+        `/contacts/?${new URLSearchParams({ q: audienceQuery, tag: segment, offset: String(audienceOffset) })}`,
       ),
   });
   const variant = variants[language] || { subject: "", text: "" };
@@ -200,6 +215,10 @@ export default function Campaigns({ role }: { role: string }) {
         window_end: number;
         daily_limit: number;
       }>(`/campaigns/${campaign.id}/draft/`);
+      setWizardStep(0);
+      setSegment("");
+      setAudienceOffset(0);
+      setAudienceQuery("");
       setEditing({ id: data.id, revision: data.revision });
       setName(data.name);
       setPurpose(data.purpose);
@@ -223,6 +242,9 @@ export default function Campaigns({ role }: { role: string }) {
     });
   }
   function newDraft() {
+    setSegment("");
+    setAudienceOffset(0);
+    setAudienceQuery("");
     setWizardStep(0);
     setEditing(null);
     setName("");
@@ -285,7 +307,13 @@ export default function Campaigns({ role }: { role: string }) {
     ],
     [
       "Harmonogram",
-      start < end && !!zone.trim() && limit > 0 && limit <= 500,
+      start < end &&
+        start >= 0 &&
+        end <= 24 &&
+        !!zone.trim() &&
+        limit > 0 &&
+        limit <= 500 &&
+        validZone(zone),
       2,
     ],
   ];
@@ -448,7 +476,43 @@ export default function Campaigns({ role }: { role: string }) {
                 </div>
                 <fieldset>
                   <legend>{t("Odbiorcy")}</legend>
-                  <p>{t("Wybierz kontakty do tej kampanii.")}</p>
+                  <label>
+                    {t("Grupy kontaktów")}
+                    <select
+                      value={segment}
+                      onChange={(e) => {
+                        setSegment(e.target.value);
+                        setAudienceOffset(0);
+                      }}
+                    >
+                      <option value="">{t("Wszystkie tagi")}</option>
+                      {tags.data?.tags.map((tag) => (
+                        <option key={tag}>{tag}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      setAudience((old) =>
+                        Array.from(
+                          new Set([
+                            ...old,
+                            ...(contacts.data?.results ?? [])
+                              .filter(
+                                (c) =>
+                                  !c.outbound_blocked &&
+                                  !(purpose === "marketing" && c.suppressed),
+                              )
+                              .map((c) => c.id),
+                          ]),
+                        ).slice(0, 200),
+                      )
+                    }
+                  >
+                    {t("Zaznacz dostępnych na stronie")}
+                  </button>
                   <p>
                     {t("Wybrani odbiorcy")}: {audience.length} / 200
                   </p>
@@ -506,9 +570,11 @@ export default function Campaigns({ role }: { role: string }) {
                           ? `${contact.name} (${contact.email})`
                           : contact.email}{" "}
                         · {contact.language.toUpperCase()}
-                        {contact.suppressed && purpose === "marketing"
-                          ? ` · ${t("Zrezygnował z wiadomości")}`
-                          : ""}
+                        {contact.outbound_blocked
+                          ? " · " + t("Cała wysyłka zablokowana")
+                          : contact.suppressed && purpose === "marketing"
+                            ? ` · ${t("Zrezygnował z wiadomości")}`
+                            : ""}
                       </label>
                     ))}
                   </div>
@@ -831,231 +897,237 @@ export default function Campaigns({ role }: { role: string }) {
           </button>
         </form>
       )}
-      {campaigns.isPending && <p role="status">{t("Ładowanie kampanii…")}</p>}
-      {campaigns.isError && (
-        <p role="alert">{t("Nie można pobrać kampanii.")}</p>
-      )}
-      <label>
-        {t("Szukaj kampanii")}
-        <input
-          type="search"
-          value={campaignSearch}
-          onChange={(e) => {
-            setCampaignSearch(e.target.value);
-            setCampaignOffset(0);
-          }}
-        />
-      </label>
-      {campaigns.data?.count === 0 && (
-        <EmptyState
-          title={
-            campaignSearch
-              ? "Brak wyników wyszukiwania"
-              : "Nie masz jeszcze kampanii"
-          }
-          description="Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki."
-        >
-          <a className="text-button" href="#mailboxes">
-            {t("Konfiguruj skrzynki")}
-          </a>
-        </EmptyState>
-      )}
-      <div className="campaign-directory">
-        <div>
-          {campaigns.data?.results.map((campaign) => (
-            <article
-              className="panel security-panel campaign-row"
-              key={campaign.id}
-            >
-              <h2>
-                <button
-                  aria-pressed={current?.id === campaign.id}
-                  onClick={() => inspect(campaign.id)}
-                >
-                  {campaign.name}
-                </button>
-              </h2>
-              {["owner", "admin"].includes(role) &&
-                campaign.state === "draft" && <CampaignTest id={campaign.id} />}
-              <p>
-                {t(stateNames[campaign.state] || campaign.state)} ·{" "}
-                {t("Odbiorcy")}: {campaign.audience_count}
-              </p>
-              <div className="member-actions campaign-statuses">
-                {Object.entries(campaign.statuses).map(([state, count]) => (
-                  <span className="stage" key={state}>
-                    {t(stateNames[state] || state)}: {count}
-                  </span>
-                ))}
-              </div>
-              <div className="member-actions">
+      <div hidden={open} className="campaign-browser">
+        {campaigns.isPending && <p role="status">{t("Ładowanie kampanii…")}</p>}
+        {campaigns.isError && (
+          <p role="alert">{t("Nie można pobrać kampanii.")}</p>
+        )}
+        <label>
+          {t("Szukaj kampanii")}
+          <input
+            type="search"
+            value={campaignSearch}
+            onChange={(e) => {
+              setCampaignSearch(e.target.value);
+              setCampaignOffset(0);
+            }}
+          />
+        </label>
+        {campaigns.data?.count === 0 && (
+          <EmptyState
+            title={
+              campaignSearch
+                ? "Brak wyników wyszukiwania"
+                : "Nie masz jeszcze kampanii"
+            }
+            description="Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki."
+          >
+            <a className="text-button" href="#mailboxes">
+              {t("Konfiguruj skrzynki")}
+            </a>
+          </EmptyState>
+        )}
+        <div className="campaign-directory">
+          <div>
+            {campaigns.data?.results.map((campaign) => (
+              <article
+                className="panel security-panel campaign-row"
+                key={campaign.id}
+              >
+                <h2>
+                  <button
+                    aria-pressed={current?.id === campaign.id}
+                    onClick={() => inspect(campaign.id)}
+                  >
+                    {campaign.name}
+                  </button>
+                </h2>
+                {["owner", "admin"].includes(role) &&
+                  campaign.state === "draft" && (
+                    <CampaignTest id={campaign.id} />
+                  )}
+                <p>
+                  {t(stateNames[campaign.state] || campaign.state)} ·{" "}
+                  {t("Odbiorcy")}: {campaign.audience_count}
+                </p>
+                <div className="member-actions campaign-statuses">
+                  {Object.entries(campaign.statuses).map(([state, count]) => (
+                    <span className="stage" key={state}>
+                      {t(stateNames[state] || state)}: {count}
+                    </span>
+                  ))}
+                </div>
+                <div className="member-actions">
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() =>
+                      void action(async () => {
+                        const result = await api<{ messages: Preview[] }>(
+                          `/campaigns/${campaign.id}/preview/`,
+                        );
+                        setPreview(result.messages);
+                      })
+                    }
+                  >
+                    {t("Podgląd wiadomości")}
+                  </button>
+                  {role !== "viewer" && (
+                    <>
+                      {campaign.state === "draft" && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => void edit(campaign)}
+                        >
+                          {t("Edytuj szkic")}
+                        </button>
+                      )}
+                      {campaign.state === "draft" && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => void transition(campaign, "prepare")}
+                        >
+                          {t("Przygotuj wysyłkę")}
+                        </button>
+                      )}
+                      {campaign.state === "prepared" && (
+                        <button
+                          className="primary inline"
+                          disabled={busy}
+                          onClick={() => void transition(campaign, "start")}
+                        >
+                          {t("Uruchom wysyłkę")}
+                        </button>
+                      )}
+                      {campaign.state === "running" && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => void transition(campaign, "pause")}
+                        >
+                          {t("Wstrzymaj")}
+                        </button>
+                      )}
+                      {campaign.state === "paused" && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => void transition(campaign, "resume")}
+                        >
+                          {t("Wznów")}
+                        </button>
+                      )}
+                      {!["cancelled", "completed"].includes(campaign.state) && (
+                        <button
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => void transition(campaign, "cancel")}
+                        >
+                          {t("Anuluj kampanię")}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+          {current && (
+            <aside className="panel inspector">
+              <span className="stage">
+                {t(stateNames[current.state] || current.state)}
+              </span>
+              <h2>{current.name}</h2>
+              <dl>
+                <dt>{t("Odbiorcy")}</dt>
+                <dd>{current.audience_count}</dd>
+                <dt>{t("Rodzaj wiadomości")}</dt>
+                <dd>
+                  {t(
+                    current.purpose === "marketing"
+                      ? "Marketing"
+                      : "Zwykła korespondencja",
+                  )}
+                </dd>
+              </dl>
+              {Object.entries(current.statuses).map(([key, n]) => (
+                <p key={key}>
+                  {t(stateNames[key] || key)} · {n}
+                </p>
+              ))}
+              {current.state === "draft" && role !== "viewer" && (
                 <button
                   className="text-button"
                   disabled={busy}
-                  onClick={() =>
-                    void action(async () => {
-                      const result = await api<{ messages: Preview[] }>(
-                        `/campaigns/${campaign.id}/preview/`,
-                      );
-                      setPreview(result.messages);
-                    })
-                  }
+                  onClick={() => void edit(current)}
                 >
-                  {t("Podgląd wiadomości")}
+                  {t("Edycja szkicu")} →
                 </button>
-                {role !== "viewer" && (
-                  <>
-                    {campaign.state === "draft" && (
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void edit(campaign)}
-                      >
-                        {t("Edytuj szkic")}
-                      </button>
-                    )}
-                    {campaign.state === "draft" && (
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void transition(campaign, "prepare")}
-                      >
-                        {t("Przygotuj wysyłkę")}
-                      </button>
-                    )}
-                    {campaign.state === "prepared" && (
-                      <button
-                        className="primary inline"
-                        disabled={busy}
-                        onClick={() => void transition(campaign, "start")}
-                      >
-                        {t("Uruchom wysyłkę")}
-                      </button>
-                    )}
-                    {campaign.state === "running" && (
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void transition(campaign, "pause")}
-                      >
-                        {t("Wstrzymaj")}
-                      </button>
-                    )}
-                    {campaign.state === "paused" && (
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void transition(campaign, "resume")}
-                      >
-                        {t("Wznów")}
-                      </button>
-                    )}
-                    {!["cancelled", "completed"].includes(campaign.state) && (
-                      <button
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => void transition(campaign, "cancel")}
-                      >
-                        {t("Anuluj kampanię")}
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            </article>
-          ))}
+              )}
+            </aside>
+          )}
         </div>
-        {current && (
-          <aside className="panel inspector">
-            <span className="stage">
-              {t(stateNames[current.state] || current.state)}
-            </span>
-            <h2>{current.name}</h2>
-            <dl>
-              <dt>{t("Odbiorcy")}</dt>
-              <dd>{current.audience_count}</dd>
-              <dt>{t("Rodzaj wiadomości")}</dt>
-              <dd>
-                {t(
-                  current.purpose === "marketing"
-                    ? "Marketing"
-                    : "Zwykła korespondencja",
-                )}
-              </dd>
-            </dl>
-            {Object.entries(current.statuses).map(([key, n]) => (
-              <p key={key}>
-                {t(stateNames[key] || key)} · {n}
-              </p>
-            ))}
-            {current.state === "draft" && role !== "viewer" && (
-              <button
-                className="text-button"
-                disabled={busy}
-                onClick={() => void edit(current)}
-              >
-                {t("Edycja szkicu")} →
-              </button>
-            )}
-          </aside>
-        )}
-      </div>
-      <div className="member-actions">
-        <button
-          className="text-button"
-          disabled={!campaignOffset}
-          onClick={() => setCampaignOffset(Math.max(0, campaignOffset - 100))}
-        >
-          {t("Poprzednia strona")}
-        </button>
-        <button
-          className="text-button"
-          disabled={
-            !campaigns.data || campaignOffset + 100 >= campaigns.data.count
-          }
-          onClick={() => setCampaignOffset(campaignOffset + 100)}
-        >
-          {t("Następna strona")}
-        </button>
-      </div>
-      {preview.length > 0 && (
-        <section className="panel security-panel">
-          <h2>{t("Podgląd wiadomości")}</h2>
-          <button className="text-button" onClick={() => setPreview([])}>
-            {t("Zamknij podgląd")}
+        <div className="member-actions">
+          <button
+            className="text-button"
+            disabled={!campaignOffset}
+            onClick={() => setCampaignOffset(Math.max(0, campaignOffset - 100))}
+          >
+            {t("Poprzednia strona")}
           </button>
-          {preview.map((item) => (
-            <article
-              className="message-preview"
-              key={`${item.recipient}-${item.step}`}
-            >
-              <p>
-                {item.recipient} · {item.language.toUpperCase()} · {t("Krok")}{" "}
-                {item.step + 1}{" "}
-                {item.delay_days
-                  ? `· ${item.delay_days} ${t("dni po poprzedniej wiadomości")}`
-                  : ""}
-              </p>
-              <h3>{item.subject}</h3>
-              <pre>{item.text}</pre>
-              {item.unsubscribe_required && !item.prepared && (
+          <button
+            className="text-button"
+            disabled={
+              !campaigns.data || campaignOffset + 100 >= campaigns.data.count
+            }
+            onClick={() => setCampaignOffset(campaignOffset + 100)}
+          >
+            {t("Następna strona")}
+          </button>
+        </div>
+        {preview.length > 0 && (
+          <section className="panel security-panel">
+            <h2>{t("Podgląd wiadomości")}</h2>
+            <button className="text-button" onClick={() => setPreview([])}>
+              {t("Zamknij podgląd")}
+            </button>
+            {preview.map((item) => (
+              <article
+                className="message-preview"
+                key={`${item.recipient}-${item.step}`}
+              >
                 <p>
-                  {t("Link rezygnacji zostanie dodany podczas przygotowania.")}
+                  {item.recipient} · {item.language.toUpperCase()} · {t("Krok")}{" "}
+                  {item.step + 1}{" "}
+                  {item.delay_days
+                    ? `· ${item.delay_days} ${t("dni po poprzedniej wiadomości")}`
+                    : ""}
                 </p>
-              )}
-              {item.html && (
-                <iframe
-                  title={`${t("Podgląd HTML")} ${item.recipient}`}
-                  sandbox=""
-                  referrerPolicy="no-referrer"
-                  srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font-family:system-ui;overflow-wrap:anywhere}</style>${item.html}`}
-                />
-              )}
-            </article>
-          ))}
-        </section>
-      )}
-      <Outbox role={role} />
+                <h3>{item.subject}</h3>
+                <pre>{item.text}</pre>
+                {item.unsubscribe_required && !item.prepared && (
+                  <p>
+                    {t(
+                      "Link rezygnacji zostanie dodany podczas przygotowania.",
+                    )}
+                  </p>
+                )}
+                {item.html && (
+                  <iframe
+                    title={`${t("Podgląd HTML")} ${item.recipient}`}
+                    sandbox=""
+                    referrerPolicy="no-referrer"
+                    srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font-family:system-ui;overflow-wrap:anywhere}</style>${item.html}`}
+                  />
+                )}
+              </article>
+            ))}
+          </section>
+        )}
+        <Outbox role={role} />
+      </div>
     </section>
   );
 }

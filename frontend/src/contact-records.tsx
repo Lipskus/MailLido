@@ -417,6 +417,15 @@ export function Companies({
         `/companies/?${new URLSearchParams({ q: query, offset: String(offset) })}`,
       ),
   });
+  const [companyId, inspectCompany] = useState("");
+  const active =
+    companies.data?.find((c) => c.id === companyId) ?? companies.data?.[0];
+  const members = useQuery({
+    queryKey: ["company-people", active?.id],
+    enabled: !!active,
+    queryFn: () =>
+      api<{ results: Contact[] }>(`/contacts/?company=${active!.id}&limit=10`),
+  });
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -515,55 +524,86 @@ export function Companies({
         </form>
       )}
       {companies.isError && <p role="alert">{t("Nie można pobrać firm.")}</p>}
-      <ul className="session-list">
-        {companies.data?.map((company) => (
-          <li key={company.id}>
-            <span>
-              <strong>{company.name}</strong> · {company.industry || "—"} ·{" "}
-              {company.contacts} {t("kontaktów")}
-            </span>
-            <div className="member-actions">
-              <button
+      <div className="directory">
+        {" "}
+        <ul className="session-list">
+          {companies.data?.map((company) => (
+            <li key={company.id}>
+              <span>
+                <button
+                  aria-pressed={active?.id === company.id}
+                  onClick={() => inspectCompany(company.id)}
+                >
+                  <strong>{company.name}</strong>
+                </button>{" "}
+                · {company.industry || "—"} · {company.contacts}{" "}
+                {t("kontaktów")}
+              </span>
+              <div className="member-actions">
+                <button
+                  className="text-button"
+                  onClick={() => onSelect(company.id)}
+                >
+                  {t("Pokaż kontakty firmy")}
+                </button>
+                {role !== "viewer" && (
+                  <>
+                    <button
+                      className="text-button"
+                      onClick={() => {
+                        setAdding(false);
+                        setEditing(company);
+                      }}
+                    >
+                      {t("Edytuj firmę")}
+                    </button>
+                    <button
+                      className="text-button"
+                      disabled={busy || company.contacts > 0}
+                      onClick={async () => {
+                        if (!confirm(t("Usunąć firmę bez kontaktów?"))) return;
+                        setBusy(true);
+                        try {
+                          await api(`/companies/${company.id}/`, "DELETE");
+                          await companies.refetch();
+                        } catch {
+                          setMessage(t("Nie można usunąć firmy."));
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      {t("Usuń firmę")}
+                    </button>
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        {active && (
+          <aside className="inspector panel">
+            <h2>{active.name}</h2>
+            <p>{active.website}</p>
+            <p>{active.notes}</p>
+            <h3>
+              {t("Kontakty")} · {active.contacts}
+            </h3>
+            {members.data?.results.map((person) => (
+              <a
                 className="text-button"
-                onClick={() => onSelect(company.id)}
+                key={person.id}
+                href={"#contacts?contact=" + person.id}
               >
-                {t("Pokaż kontakty firmy")}
-              </button>
-              {role !== "viewer" && (
-                <>
-                  <button
-                    className="text-button"
-                    onClick={() => {
-                      setAdding(false);
-                      setEditing(company);
-                    }}
-                  >
-                    {t("Edytuj firmę")}
-                  </button>
-                  <button
-                    className="text-button"
-                    disabled={busy || company.contacts > 0}
-                    onClick={async () => {
-                      if (!confirm(t("Usunąć firmę bez kontaktów?"))) return;
-                      setBusy(true);
-                      try {
-                        await api(`/companies/${company.id}/`, "DELETE");
-                        await companies.refetch();
-                      } catch {
-                        setMessage(t("Nie można usunąć firmy."));
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    {t("Usuń firmę")}
-                  </button>
-                </>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                {person.name || person.email}
+              </a>
+            ))}
+            <button className="text-button" onClick={() => onSelect(active.id)}>
+              {t("Pokaż kontakty firmy")} →
+            </button>
+          </aside>
+        )}
+      </div>
       <div className="member-actions">
         <button
           className="text-button"

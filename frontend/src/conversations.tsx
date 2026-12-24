@@ -125,6 +125,17 @@ export default function Conversations({ role }: { role: string }) {
         `/conversations/?${new URLSearchParams({ state, offset: String(offset), q: query, assigned })}`,
       ),
   });
+  const [initialPreview, previewed] = useState(true);
+  useEffect(() => {
+    if (!initialPreview || !threads.data) return;
+    previewed(false);
+    if (
+      !selected &&
+      window.matchMedia("(min-width: 1024px)").matches &&
+      threads.data.results.length
+    )
+      setSelected(threads.data.results[0].id);
+  }, [threads.data, selected, initialPreview]);
   const detail = useQuery({
     queryKey: ["thread", selected, messageOffset],
     enabled: !!selected,
@@ -391,59 +402,6 @@ ${forwarded.text}`
       <fieldset disabled={busy} className="composer-fields">
         <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
         <label>
-          {t("Dodaj załącznik")}
-          <input
-            type="file"
-            onChange={(e) => {
-              e.stopPropagation();
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              void uploadFile(file);
-            }}
-          />
-        </label>
-        <p>
-          {t(
-            "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
-          )}
-        </p>
-        <ul>
-          {savedDraft?.attachments?.map((file) => (
-            <li key={file.id}>
-              <a href={`/api/v1/attachments/${file.id}/`}>
-                {file.name} ({file.size} B)
-              </a>{" "}
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => void changeFile({ remove_id: file.id })}
-              >
-                {t("Usuń załącznik")}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {detail.data?.messages.some(
-          (message) => message.attachments.length,
-        ) && (
-          <details>
-            <summary>{t("Dodaj plik z otwartej rozmowy")}</summary>
-            {detail.data.messages
-              .flatMap((message) => message.attachments)
-              .map((file) => (
-                <button
-                  key={file.id}
-                  type="button"
-                  className="text-button"
-                  onClick={() => void changeFile({ source_id: file.id })}
-                >
-                  {file.name}
-                </button>
-              ))}
-          </details>
-        )}
-
-        <label>
           {t("Cel wiadomości")}
           <select
             value={draft.purpose}
@@ -506,40 +464,49 @@ ${forwarded.text}`
             />
           </label>
         </div>
-        <div className="mailbox-grid">
-          <label>
-            {t("Dodatkowi odbiorcy Do")}
-            <input
-              type="email"
-              multiple
-              value={draft.extra_to}
-              onChange={(e) => setDraft({ ...draft, extra_to: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("DW")}
-            <input
-              type="email"
-              multiple
-              value={draft.cc}
-              onChange={(e) => setDraft({ ...draft, cc: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("UDW")}
-            <input
-              type="email"
-              multiple
-              value={draft.bcc}
-              onChange={(e) => setDraft({ ...draft, bcc: e.target.value })}
-            />
-          </label>
-        </div>
-        <p>
-          {t(
-            "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
-          )}
-        </p>
+        <details
+          open={!replyThread || !!(draft.extra_to || draft.cc || draft.bcc)}
+        >
+          <summary>
+            {t("Dodatkowi odbiorcy Do")} · {t("DW")} · {t("UDW")}
+          </summary>{" "}
+          <div className="mailbox-grid">
+            <label>
+              {t("Dodatkowi odbiorcy Do")}
+              <input
+                type="email"
+                multiple
+                value={draft.extra_to}
+                onChange={(e) =>
+                  setDraft({ ...draft, extra_to: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              {t("DW")}
+              <input
+                type="email"
+                multiple
+                value={draft.cc}
+                onChange={(e) => setDraft({ ...draft, cc: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("UDW")}
+              <input
+                type="email"
+                multiple
+                value={draft.bcc}
+                onChange={(e) => setDraft({ ...draft, bcc: e.target.value })}
+              />
+            </label>
+          </div>
+          <p>
+            {t(
+              "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
+            )}
+          </p>
+        </details>
         {draft.purpose === "marketing" &&
           (draft.extra_to || draft.cc || draft.bcc) && (
             <p role="alert">
@@ -564,7 +531,7 @@ ${forwarded.text}`
           {t("Treść wiadomości")}
           <textarea
             required
-            rows={8}
+            rows={replyThread ? 4 : 8}
             value={draft.text}
             onChange={(e) => {
               setDraft({ ...draft, text: e.target.value });
@@ -572,6 +539,59 @@ ${forwarded.text}`
             }}
           />
         </label>
+        <label>
+          {t("Dodaj załącznik")}
+          <input
+            type="file"
+            onChange={(e) => {
+              e.stopPropagation();
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              void uploadFile(file);
+            }}
+          />
+        </label>
+        <p>
+          {t(
+            "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
+          )}
+        </p>
+        <ul>
+          {savedDraft?.attachments?.map((file) => (
+            <li key={file.id}>
+              <a href={`/api/v1/attachments/${file.id}/`}>
+                {file.name} ({file.size} B)
+              </a>{" "}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => void changeFile({ remove_id: file.id })}
+              >
+                {t("Usuń załącznik")}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {detail.data?.messages.some(
+          (message) => message.attachments.length,
+        ) && (
+          <details>
+            <summary>{t("Dodaj plik z otwartej rozmowy")}</summary>
+            {detail.data.messages
+              .flatMap((message) => message.attachments)
+              .map((file) => (
+                <button
+                  key={file.id}
+                  type="button"
+                  className="text-button"
+                  onClick={() => void changeFile({ source_id: file.id })}
+                >
+                  {file.name}
+                </button>
+              ))}
+          </details>
+        )}
+
         <div className="member-actions">
           <button
             type="button"

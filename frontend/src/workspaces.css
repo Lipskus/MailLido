@@ -538,3 +538,57 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.campaign-browser > label {
+  max-width: 430px;
+  margin: 12px 0;
+}
+.campaign-page:has(.campaign-editor) > .section-navigation {
+  display: none;
+}
+.workspace main .campaign-editor > .primary {
+  justify-self: end;
+}
+.workspace .thread-reader .composer-fields {
+  display: grid;
+  gap: 10px;
+}
+.thread-reader .composer-fields p {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.thread-reader .composer-fields details {
+  padding: 6px 0;
+}
+.workspace main .companies-page .session-list button[aria-pressed="true"] {
+  color: var(--action);
+}
+.workspace .contacts-page details > fieldset > fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  padding: 14px 0;
+}
+@media (min-width: 960px) {
+  .workspace main .detail-drawer .deal-sheet .mailbox-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .deal-sheet form {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    margin: 12px 0;
+  }
+  .deal-sheet form > .mailbox-grid {
+    grid-column: 1/-1;
+  }
+  .deal-sheet form > .primary {
+    align-self: end;
+  }
+}
+@media (max-width: 767px) {
+  .thread-reader .composer-fields textarea {
+    min-height: 110px;
+  }
+  .workspace main .thread-reader .member-actions .text-button {
+    min-height: 40px;
+  }
+}

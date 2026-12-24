@@ -476,9 +476,23 @@ def today(request):
         (running if active else outreach.filter(state="draft"))
         .annotate(
             audience_size=Count("audience", distinct=True),
+            accepted_count=Count(
+                "sendintent", filter=Q(sendintent__state="accepted"), distinct=True
+            ),
+            intent_count=Count("sendintent", distinct=True),
         )
         .order_by("-created_at", "id")
-        .values("id", "name", "state", "audience_size")[:4]
+        .values(
+            "id",
+            "name",
+            "state",
+            "audience_size",
+            "accepted_count",
+            "intent_count",
+            "window_start",
+            "window_end",
+            "timezone",
+        )[:4]
     )
     return Response(
         {

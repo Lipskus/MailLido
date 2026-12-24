@@ -933,11 +933,48 @@ export function Contacts({
                     {t("Poprawne wiersze")}: {preview.rows.length}; {t("Błędy")}
                     : {preview.errors.length}
                   </p>
+                  <div
+                    className="table-scroll"
+                    role="region"
+                    aria-label={t("Podgląd")}
+                    tabIndex={0}
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          {[
+                            "E-mail kontaktu",
+                            "Nazwa kontaktu",
+                            "Firma",
+                            "Język",
+                          ].map((k) => (
+                            <th key={k}>{t(k)}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {preview.rows.slice(0, 20).map((row, i) => (
+                          <tr key={i}>
+                            {["email", "name", "company", "language"].map(
+                              (k) => (
+                                <td key={k}>{String(row[k] ?? "—")}</td>
+                              ),
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                   <ul>
                     {preview.errors.slice(0, 20).map((error) => (
                       <li key={error.row}>
                         {t("Wiersz")} {error.row}:{" "}
-                        {Object.keys(error.fields).join(", ")}
+                        {Object.entries(error.fields)
+                          .map(
+                            ([field, reasons]) =>
+                              field + ": " + reasons.join(", "),
+                          )
+                          .join(" · ")}
                       </li>
                     ))}
                   </ul>

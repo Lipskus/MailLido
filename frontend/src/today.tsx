@@ -41,6 +41,11 @@ export type Overview = {
     name: string;
     state: string;
     audience_size: number;
+    accepted_count: number;
+    intent_count: number;
+    window_start: number;
+    window_end: number;
+    timezone: string;
   }[];
 };
 function initials(value: string) {
@@ -146,10 +151,25 @@ export function Priorities({ data }: { data: Overview }) {
             href={"#campaigns?q=" + encodeURIComponent(c.name)}
           >
             <Megaphone size={17} />
-            <b>{c.name}</b>
+            <b>
+              {c.name}
+              {c.state === "running" && (
+                <small>
+                  {c.window_start}:00–{c.window_end}:00 · {c.timezone}
+                </small>
+              )}
+            </b>
             <em>{t(c.state === "draft" ? "Szkic" : "Wysyłanie")}</em>
             <span>
-              {t("Odbiorcy")}: {c.audience_size}
+              {c.state === "running" ? (
+                <span title={t("Przyjęte przez SMTP")}>
+                  SMTP · {c.accepted_count}/{c.intent_count}
+                </span>
+              ) : (
+                <>
+                  {t("Odbiorcy")}: {c.audience_size}
+                </>
+              )}
             </span>
             <ArrowRight size={15} />
           </a>
