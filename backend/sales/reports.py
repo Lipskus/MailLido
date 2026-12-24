@@ -3,7 +3,7 @@ import io
 from datetime import datetime, time, timedelta
 from datetime import timezone as tz
 
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -13,7 +13,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.permissions import require_export
-from campaigns.models import RecipientEvent, SendAttempt
+from campaigns.models import RecipientEvent, SendAttempt, TrackingLink
 from mailboxes.access import require_mailbox, visible_mailboxes
 from recipient_control.models import Suppression
 
@@ -60,7 +60,25 @@ def report(request):
         .distinct()
         .count()
     )
+    tracked = TrackingLink.objects.filter(intent__sendattempt__in=attempts)
+    tracking_enabled = tracked.exists()
+    observed = tracked.filter(observed_at__lt=upper)
+    fresh = (
+        not tracked.filter(expires_at__gt=timezone.now())
+        .filter(
+            Q(checked_at__isnull=True)
+            | Q(checked_at__lt=timezone.now() - timedelta(minutes=5))
+            | Q(available=False)
+        )
+        .exists()
+    )
     return {
+        "tracked_intents": tracked.values("intent_id").distinct().count(),
+        "tracking_health": "current"
+        if tracking_enabled and fresh
+        else "stale_or_unavailable"
+        if tracking_enabled
+        else "disabled",
         "start": start,
         "end": end,
         "timezone": "UTC",
@@ -79,9 +97,13 @@ def report(request):
         "unsubscribe_window": "current_state_of_contacts_in_attempt_cohort",
         "delivered": None,
         "delivery_evidence": "not_collected",
-        "tracking": "disabled",
-        "opens": None,
-        "clicks": None,
+        "tracking": "enabled_approximate" if tracking_enabled else "disabled",
+        "opens": observed.filter(kind="open").values("intent_id").distinct().count()
+        if tracking_enabled
+        else None,
+        "clicks": observed.filter(kind="click").values("intent_id").distinct().count()
+        if tracking_enabled
+        else None,
         "mailboxes": list(
             attempts.values("intent__campaign__mailbox_id", "state")
             .annotate(count=Count("id"))
@@ -117,6 +139,9 @@ def export(request):
         "failed",
         "unknown",
         "submitting",
+        "opens",
+        "clicks",
+        "tracked_intents",
         "replied_intents",
         "bounced_intents",
         "reply_rate",
@@ -131,7 +156,7 @@ def export(request):
             ]
         )
     writer.writerow(["delivered", "not_collected", data["start"], data["end"], data["cohort"]])
-    writer.writerow(["tracking", "disabled", data["start"], data["end"], data["cohort"]])
+    writer.writerow(["tracking", data["tracking"], data["start"], data["end"], data["cohort"]])
     response = HttpResponse(out.getvalue(), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="maillido-report.csv"'
     response["Cache-Control"] = "no-store"

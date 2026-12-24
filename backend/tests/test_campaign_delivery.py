@@ -756,3 +756,135 @@ def test_group_claim_cancels_missing_additional_contact(campaign_fixture):
     intent.refresh_from_db()
     assert intent.state == "cancelled"
     transport.assert_not_called()
+
+
+def test_saved_attachments_transfer_once_after_acceptance(campaign_fixture):
+    from django.core.files.base import ContentFile
+
+    from conversations.models import Attachment, ComposerDraft
+    from conversations.sending import queue_correspondence
+
+    campaign, user, contact = campaign_fixture
+    draft = ComposerDraft.objects.create(
+        author=user,
+        mailbox=campaign.mailbox,
+        recipient=contact.identity.email,
+        subject="File",
+        text="Attached",
+        language="pl",
+    )
+    item = Attachment.objects.create(
+        draft=draft,
+        name="proof.txt",
+        size=5,
+        content_type="text/plain",
+        file=ContentFile(b"proof", name="proof.txt"),
+    )
+    original_path = item.file.name
+    data = {
+        "request_key": uuid.uuid4(),
+        "draft_id": draft.pk,
+        "draft_revision": 1,
+        "mailbox_id": campaign.mailbox_id,
+        "recipient": contact.identity.email,
+        "subject": "File",
+        "text": "Attached",
+        "language": "pl",
+        "purpose": "correspondence",
+    }
+    intent = queue_correspondence(user, data)
+    item.refresh_from_db()
+    assert item.intent_id == intent.pk and item.draft_id is None
+    assert queue_correspondence(user, data).pk == intent.pk
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    assert deliver(intent.pk, transport=transport) == "accepted"
+    assert transport.call_args.kwargs["attachments"] == [{"name": "proof.txt", "data": b"proof"}]
+    item.refresh_from_db()
+    assert item.message_id and not item.intent_id and item.file.name == original_path
+    assert Attachment.objects.count() == 1
+    assert deliver(intent.pk, transport=transport) == "not_claimed"
+    assert transport.call_count == 1
+
+
+def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, client):
+    import base64
+    import hashlib
+    import re
+
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    from campaigns.models import TrackingLink
+    from recipient_control.models import SyncState
+
+    campaign, user, _ = campaign_fixture
+    campaign.purpose = "marketing"
+    campaign.tracking_enabled = True
+    destination = "https://destination.example.test/private?customer=secret-person"
+    campaign.variants = {
+        "pl": {
+            "subject": "Track",
+            "text": destination,
+            "html": f'<p><a href="{destination}">Visit</a></p>',
+        }
+    }
+    campaign.save()
+    generation = uuid.uuid4()
+    SyncState.objects.create(generation=generation, paused=False)
+
+    class Edge:
+        def __init__(self):
+            self.records = []
+            self.available = True
+            self.observed = None
+
+        def call(self, operation, data):
+            if operation == "track-provision":
+                self.records.append(data)
+                return {"handle": data["handle"], "ready": True}
+            if operation == "track-check":
+                return {
+                    "results": [
+                        {"handle": h, "available": self.available, "observed_at": self.observed}
+                        for h in data["handles"]
+                    ]
+                }
+            return {
+                "protocol": 1,
+                "generation": str(generation),
+                "handle": data["handle"],
+                "opted_out": False,
+                "expired": False,
+            }
+
+    edge = Edge()
+    with override_settings(PUBLIC_RECIPIENT_ORIGIN="https://links.example.test"):
+        prepare(campaign.pk, user, edge=edge)
+    intent = campaign.sendintent_set.get()
+    assert "secret-person" not in json.dumps(edge.records)
+    assert TrackingLink.objects.filter(intent=intent).count() == 2
+    capsule = re.search(r"/t/click/[^\s]+/#([A-Za-z0-9_-]+)", intent.text).group(1)
+    encoded = base64.urlsafe_b64decode(capsule + "=" * (-len(capsule) % 4))
+    assert AESGCM(encoded[:32]).decrypt(encoded[32:44], encoded[44:], None).decode() == destination
+    click = next(row for row in edge.records if row["kind"] == "click")
+    assert click["capsule_digest"] == hashlib.sha256(capsule.encode()).hexdigest()
+    assert intent.unsubscribe_url in intent.text
+    assert "<img " in intent.html
+    campaign.state = "running"
+    campaign.save()
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    edge.available = False
+    assert deliver(intent.pk, edge=edge, transport=transport) == "tracking_unavailable"
+    transport.assert_not_called()
+    edge.available = True
+    edge.observed = timezone.now().isoformat()
+    assert deliver(intent.pk, edge=edge, transport=transport) == "accepted"
+    client.force_login(user)
+    import time
+
+    session = client.session
+    session["mfa_verified_at"] = time.time()
+    session["authenticated_at"] = time.time()
+    session.save()
+    report = client.get("/api/v1/reports/").json()
+    assert report["opens"] == report["clicks"] == report["tracked_intents"] == 1
+    assert report["tracking"] == "enabled_approximate"

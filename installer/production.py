@@ -13,7 +13,7 @@ def nginx(zone, role):
     managed = zone["gateway"] == "managed"
     listen = "listen 8443 ssl;\nssl_certificate /run/secrets/tls-cert;\nssl_certificate_key /run/secrets/tls-key;\nssl_protocols TLSv1.2 TLSv1.3;" if managed else "listen 8080;"
     app = "location / { try_files $uri /index.html; add_header Cache-Control no-cache; }\nlocation /assets/ { try_files $uri =404; }" if role == "core" else "location / { return 404; }"
-    routes = ["/api/", "/health/"] if role == "core" else ["/u/", "/health/"]
+    routes = ["/api/", "/health/"] if role == "core" else ["/u/", "/t/", "/health/"]
     proxy = "\n".join(f'''location {route} {{ proxy_pass http://api:8000; proxy_set_header Host $host; proxy_set_header X-Forwarded-Proto https; proxy_set_header X-Forwarded-For ""; proxy_set_header X-Real-IP ""; proxy_cache off; }}''' for route in routes)
     challenge = ""
     if managed and zone["tls"]["method"] == "http01":
@@ -24,7 +24,7 @@ server_name {zone['hostname']};
 root /usr/share/nginx/html;
 access_log off;
 error_log /dev/null;
-client_max_body_size 1m;
+client_max_body_size {"8m" if role == "core" else "16k"};
 add_header Referrer-Policy no-referrer always;
 add_header X-Content-Type-Options nosniff always;
 add_header X-Frame-Options DENY always;

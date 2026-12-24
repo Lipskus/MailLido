@@ -34,7 +34,15 @@ class PublicClient:
         self.opener = build_opener(ProxyHandler({}), NoRedirect(), HTTPSHandler(context=context))
 
     def call(self, operation, data):
-        if operation not in {"status", "provision", "events", "ack", "check"}:
+        if operation not in {
+            "status",
+            "provision",
+            "events",
+            "ack",
+            "check",
+            "track-provision",
+            "track-check",
+        }:
             raise ValueError("Unknown control operation")
         request = Request(
             self.base_url + "/control/v1/" + operation + "/",

@@ -1,3 +1,4 @@
+import { Reminders } from "./reminders";
 import SetupChecklist from "./setup-checklist";
 import DeliverySettings from "./operations";
 import { RecipientService } from "./recipient-service";
@@ -327,6 +328,7 @@ function Shell({
             Przestrzeń zespołu <span>/</span> <strong>{t(current.name)}</strong>
           </span>
           <div className="header-actions">
+            <Reminders />
             <select
               aria-label={t("Język interfejsu")}
               value={i18n.language}

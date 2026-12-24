@@ -225,6 +225,20 @@ test("login, settings, theme and logout against the private API", async ({
   await page
     .getByLabel("Skrzynka nadawcza")
     .selectOption({ label: `${mailboxName} — Wymaga sprawdzenia` });
+  await page
+    .getByLabel("Cel wiadomości", { exact: true })
+    .selectOption("marketing");
+  await expect(
+    page.getByLabel("Śledź otwarcia i kliknięcia (opcjonalne)", {
+      exact: false,
+    }),
+  ).not.toBeChecked();
+  await page
+    .getByLabel("Śledź otwarcia i kliknięcia (opcjonalne)", { exact: false })
+    .check();
+  await page
+    .getByLabel("Cel wiadomości", { exact: true })
+    .selectOption("correspondence");
   await page.getByLabel("Dobór języka").selectOption("fixed");
   await page
     .getByRole("combobox", { name: "Język kampanii", exact: true })
@@ -360,6 +374,15 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(page.getByRole("status")).toHaveText(
     "Szkic wiadomości zapisany.",
   );
+  await page.getByLabel("Dodaj załącznik", { exact: true }).setInputFiles({
+    name: "browser-attachment.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Private browser attachment"),
+  });
+  await expect(
+    page.getByText("browser-attachment.txt (26 B)", { exact: false }),
+  ).toBeVisible();
+
   await page
     .getByRole("button", { name: "Zamknij formularz", exact: true })
     .click();
@@ -379,6 +402,9 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("textbox", { name: "UDW", exact: true }),
   ).toHaveValue("hidden@example.test");
+  await expect(
+    page.getByText("browser-attachment.txt (26 B)", { exact: false }),
+  ).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await draftsPanel
     .getByRole("button", { name: "Usuń szkic", exact: true })
@@ -413,7 +439,7 @@ test("login, settings, theme and logout against the private API", async ({
     .fill(conversationTask);
   await page
     .getByLabel("Termin zadania", { exact: true })
-    .fill("2026-12-24T11:00");
+    .fill("2020-01-01T11:00");
   await page
     .getByLabel("Opiekun nowego zadania")
     .selectOption({ label: "browser-owner" });
@@ -428,6 +454,28 @@ test("login, settings, theme and logout against the private API", async ({
   const linkedTask = await (await linkedResponse).json();
   expect(linkedTask.thread_id).toBeTruthy();
   expect(linkedTask.contact_id).toBeTruthy();
+  execFileSync(
+    "../backend/.venv/bin/python",
+    [
+      "manage.py",
+      "shell",
+      "-c",
+      "from sales.reminders import materialize; materialize()",
+    ],
+    { cwd: "../backend", env: process.env },
+  );
+  await page.reload();
+  await page.getByRole("button", { name: /^Przypomnienia:/ }).click();
+  const reminderPanel = page.getByRole("region", {
+    name: "Przypomnienia",
+    exact: true,
+  });
+  await expect(reminderPanel).toContainText(conversationTask);
+  await reminderPanel
+    .getByRole("button", { name: "Przypomnij za godzinę", exact: true })
+    .click();
+  await expect(reminderPanel).not.toContainText(conversationTask);
+  await page.getByRole("button", { name: /^Przypomnienia:/ }).click();
   const conversationTaskRow = page
     .getByRole("listitem")
     .filter({ hasText: conversationTask });
@@ -596,4 +644,51 @@ test("malformed session response fails closed", async ({ page }) => {
   await expect(
     page.getByRole("navigation", { name: "Nawigacja główna" }),
   ).toHaveCount(0);
+});
+
+test("tracking capsule redirects only after matching digest acknowledgement", async ({
+  page,
+}) => {
+  const fixture = JSON.parse(
+    execFileSync(
+      "../backend/.venv/bin/python",
+      ["../tests/tracking_browser_fixture.py"],
+      { encoding: "utf8" },
+    ),
+  );
+  let recorded = false;
+  await page.route("https://tracking.example.test/**", async (route) => {
+    if (route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toEqual({
+        digest: fixture.digest,
+      });
+      expect(route.request().url()).not.toContain("private-fixture");
+      recorded = true;
+      await route.fulfill({ json: { recorded: true } });
+    } else
+      await route.fulfill({ contentType: "text/html", body: fixture.html });
+  });
+  await page.route("https://destination.example.test/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<p>Destination fixture</p>",
+    }),
+  );
+  await page.goto(
+    `https://tracking.example.test/t/click/fixture/token/#${fixture.capsule}`,
+  );
+  await expect(page).toHaveURL(fixture.destination);
+  expect(recorded).toBeTruthy();
+  recorded = false;
+  await page.unroute("https://tracking.example.test/**");
+  await page.route("https://tracking.example.test/**", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 400, json: { error: "invalid_capsule" } })
+      : route.fulfill({ contentType: "text/html", body: fixture.html }),
+  );
+  await page.goto(
+    `https://tracking.example.test/t/click/fixture/token/#${fixture.capsule}`,
+  );
+  await expect(page.locator("#status")).toContainText("Link unavailable");
+  expect(page.url()).toContain("tracking.example.test");
 });

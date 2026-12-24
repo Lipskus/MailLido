@@ -248,6 +248,7 @@ def test_group_submission_real_tls_and_no_data_on_recipient_rejection(
                     "<group@example.test>",
                     cc=["copy@example.test"],
                     bcc=["hidden@example.test"],
+                    attachments=[{"name": "attachment.txt", "data": b"private fixture bytes"}],
                 )
             assert result["state"] == expected
             if outcome == "reject_rcpt":
@@ -256,6 +257,14 @@ def test_group_submission_real_tls_and_no_data_on_recipient_rejection(
                 assert b"Cc: copy@example.test" in server.message
                 assert b"hidden@example.test" not in server.message
                 assert b"List-Unsubscribe" not in server.message
+                from email import policy
+                from email.parser import BytesParser
+
+                parsed = BytesParser(policy=policy.default).parsebytes(server.message)
+                files = list(parsed.iter_attachments())
+                assert len(files) == 1
+                assert files[0].get_filename() == "attachment.txt"
+                assert files[0].get_payload(decode=True) == b"private fixture bytes"
         finally:
             server.shutdown()
             thread.join(timeout=3)

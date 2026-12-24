@@ -141,6 +141,7 @@ def submit(
     extra_to=None,
     cc=None,
     bcc=None,
+    attachments=None,
 ):
     """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
     from email.message import EmailMessage
@@ -168,6 +169,10 @@ def submit(
     message.set_content(text)
     if html:
         message.add_alternative(html, subtype="html")
+    for item in attachments or []:
+        message.add_attachment(
+            item["data"], maintype="application", subtype="octet-stream", filename=item["name"]
+        )
     client = None
     submitting = False
     try:

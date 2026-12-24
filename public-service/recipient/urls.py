@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.http import require_GET
 
+from preferences.tracking import visit
 from preferences.views import unsubscribe
 
 
@@ -22,6 +23,7 @@ def ready(request):
 
 
 urlpatterns = [
+    path("t/<str:kind>/<uuid:handle>/<str:token>/", visit),
     path("u/<uuid:handle>/<str:token>/", unsubscribe),
     path("health/live/", live),
     path("health/ready/", ready),

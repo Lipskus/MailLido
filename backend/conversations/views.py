@@ -231,8 +231,18 @@ def detail(request, thread_id):
 @extend_schema(responses={(200, "application/octet-stream"): bytes})
 @api_view(["GET"])
 def attachment(request, attachment_id):
-    item = get_object_or_404(Attachment.objects.select_related("message"), pk=attachment_id)
-    require_mailbox(request.user, item.message.mailbox_id)
+    item = get_object_or_404(
+        Attachment.objects.select_related("message", "draft", "intent__campaign"), pk=attachment_id
+    )
+    if item.draft_id:
+        from .drafts import scope
+
+        get_object_or_404(scope(request.user), pk=item.draft_id)
+        require_mailbox(request.user, item.draft.mailbox_id, write=True)
+    elif item.intent_id:
+        require_mailbox(request.user, item.intent.campaign.mailbox_id)
+    else:
+        require_mailbox(request.user, item.message.mailbox_id)
     reply = FileResponse(
         item.file.open("rb"),
         as_attachment=True,

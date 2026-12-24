@@ -11,6 +11,7 @@ class CampaignInput(serializers.Serializer):
     name = serializers.CharField(max_length=160)
     mailbox_id = serializers.UUIDField()
     purpose = serializers.ChoiceField(choices=["marketing", "correspondence"])
+    tracking_enabled = serializers.BooleanField(default=False)
     language_mode = serializers.ChoiceField(choices=["fixed", "contact"], default="contact")
     fixed_language = serializers.ChoiceField(choices=LANGUAGES, default="en")
     fallback_language = serializers.ChoiceField(choices=["", *LANGUAGES], default="")
@@ -68,6 +69,10 @@ class CampaignInput(serializers.Serializer):
         return value
 
     def validate(self, data):
+        if data.get("tracking_enabled") and data["purpose"] != "marketing":
+            raise serializers.ValidationError(
+                "Tracking is only available for explicit marketing campaigns"
+            )
         if data["window_start"] >= data["window_end"]:
             raise serializers.ValidationError("Sending window must end after it starts")
         if len(set(data["contact_ids"])) != len(data["contact_ids"]):

@@ -191,6 +191,7 @@ def draft(request, campaign_id):
                     "id",
                     "name",
                     "purpose",
+                    "tracking_enabled",
                     "mailbox_id",
                     "language_mode",
                     "fixed_language",

@@ -55,6 +55,7 @@ export default function Campaigns({ role }: { role: string }) {
   const [audienceOffset, setAudienceOffset] = useState(0);
 
   const [name, setName] = useState("");
+  const [tracking, setTracking] = useState(false);
   const [purpose, setPurpose] = useState("correspondence");
   const [mailbox, setMailbox] = useState("");
   const [audience, setAudience] = useState<string[]>([]);
@@ -141,6 +142,7 @@ export default function Campaigns({ role }: { role: string }) {
           ...(editing ? { revision: editing.revision } : {}),
           name,
           purpose,
+          tracking_enabled: purpose === "marketing" && tracking,
           mailbox_id: mailbox,
           contact_ids: audience,
           language_mode: languageMode,
@@ -171,6 +173,7 @@ export default function Campaigns({ role }: { role: string }) {
         revision: number;
         name: string;
         purpose: string;
+        tracking_enabled: boolean;
         mailbox_id: string;
         contact_ids: string[];
         language_mode: string;
@@ -186,6 +189,7 @@ export default function Campaigns({ role }: { role: string }) {
       setEditing({ id: data.id, revision: data.revision });
       setName(data.name);
       setPurpose(data.purpose);
+      setTracking(data.tracking_enabled);
       setMailbox(data.mailbox_id);
       setAudience(data.contact_ids);
       setLanguageMode(data.language_mode);
@@ -208,6 +212,7 @@ export default function Campaigns({ role }: { role: string }) {
     setEditing(null);
     setName("");
     setPurpose("correspondence");
+    setTracking(false);
     setMailbox("");
     setAudience([]);
     setLanguageMode("contact");
@@ -299,6 +304,21 @@ export default function Campaigns({ role }: { role: string }) {
                 </option>
               </select>
             </label>
+            {purpose === "marketing" && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={tracking}
+                  onChange={(e) => setTracking(e.target.checked)}
+                />
+                {t("Śledź otwarcia i kliknięcia (opcjonalne)")}
+                <small>
+                  {t(
+                    "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.",
+                  )}
+                </small>
+              </label>
+            )}
             <label>
               {t("Dobór języka")}
               <select

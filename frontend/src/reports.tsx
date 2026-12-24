@@ -3,6 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 type Report = {
+  tracking: string;
+  tracking_health: string;
+  tracked_intents: number;
+  opens: number | null;
+  clicks: number | null;
   start: string;
   end: string;
   attempts: number;
@@ -123,8 +128,24 @@ export default function Reports({ canExport }: { canExport: boolean }) {
               {reports.data.currently_unsubscribed_contacts}
             </p>
             <p>
-              {t(
-                "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
+              {reports.data.tracking === "disabled" ? (
+                t(
+                  "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
+                )
+              ) : (
+                <>
+                  {t("Przybliżone otwarcia / kliknięcia")}: {reports.data.opens}{" "}
+                  / {reports.data.clicks}. {t("Wiadomości ze śledzeniem")}:{" "}
+                  {reports.data.tracked_intents}.{" "}
+                  {t(
+                    "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.",
+                  )}{" "}
+                  {reports.data.tracking_health !== "current" && (
+                    <strong role="status">
+                      {t("Dane śledzenia są niepełne lub nieaktualne.")}
+                    </strong>
+                  )}
+                </>
               )}
             </p>
           </section>

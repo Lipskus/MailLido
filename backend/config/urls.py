@@ -9,16 +9,17 @@ from campaigns import operations
 from campaigns import views as campaigns
 from contacts import records as contact_records
 from contacts import views as contacts
-from conversations import drafts
+from conversations import drafts, files
 from conversations import views as conversations
 from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
 from recipient_control import views as recipient_controls
-from sales import reports
+from sales import reminders, reports
 from sales import views as sales
 
 urlpatterns = [
     path("api/v1/drafts/", drafts.collection),
+    path("api/v1/drafts/<uuid:draft_id>/files/", files.mutate),
     path("api/v1/drafts/<uuid:draft_id>/", drafts.detail),
     path("api/v1/system/setup/", setup.checklist),
     path("api/v1/contacts/<uuid:contact_id>/outbound-block/", contact_records.outbound_block),
@@ -48,6 +49,8 @@ urlpatterns = [
     path("api/v1/sales/opportunities/", sales.opportunities),
     path("api/v1/sales/opportunities/<uuid:opportunity_id>/", sales.opportunity),
     path("api/v1/tasks/", sales.tasks),
+    path("api/v1/reminders/", reminders.collection),
+    path("api/v1/reminders/<int:reminder_id>/", reminders.change),
     path("api/v1/tasks/<uuid:task_id>/", sales.task),
     path("api/v1/today/", sales.today),
     path("api/v1/messages/<uuid:message_id>/", conversations.delete_message),

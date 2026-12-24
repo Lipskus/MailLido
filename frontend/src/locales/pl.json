@@ -654,5 +654,21 @@
   "Utwórz zadanie dla szansy": "Utwórz zadanie dla szansy",
   "Zadanie powiązane z": "Zadanie powiązane z",
   "Nie można otworzyć źródła zadania. Sprawdź dostęp.": "Nie można otworzyć źródła zadania. Sprawdź dostęp.",
-  "Usuń powiązanie przed utworzeniem": "Usuń powiązanie przed utworzeniem"
+  "Usuń powiązanie przed utworzeniem": "Usuń powiązanie przed utworzeniem",
+  "Plik musi mieć od 1 bajta do 5 MiB.": "Plik musi mieć od 1 bajta do 5 MiB.",
+  "Dodaj załącznik": "Dodaj załącznik",
+  "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.": "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
+  "Usuń załącznik": "Usuń załącznik",
+  "Dodaj plik z otwartej rozmowy": "Dodaj plik z otwartej rozmowy",
+  "Przypomnienia": "Przypomnienia",
+  "Zadania po terminie. Odświeżanie co 30 sekund przy otwartym panelu aplikacji.": "Zadania po terminie. Odświeżanie co 30 sekund przy otwartym panelu aplikacji.",
+  "Nie można pobrać lub zmienić przypomnień.": "Nie można pobrać lub zmienić przypomnień.",
+  "Brak nowych przypomnień.": "Brak nowych przypomnień.",
+  "Przypomnij za godzinę": "Przypomnij za godzinę",
+  "Śledź otwarcia i kliknięcia (opcjonalne)": "Śledź otwarcia i kliknięcia (opcjonalne)",
+  "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.": "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.",
+  "Przybliżone otwarcia / kliknięcia": "Przybliżone otwarcia / kliknięcia",
+  "Wiadomości ze śledzeniem": "Wiadomości ze śledzeniem",
+  "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.": "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.",
+  "Dane śledzenia są niepełne lub nieaktualne.": "Dane śledzenia są niepełne lub nieaktualne."
 }

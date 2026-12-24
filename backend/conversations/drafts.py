@@ -42,6 +42,7 @@ class DraftInput(serializers.Serializer):
 class DraftOutput(DraftInput):
     id = serializers.UUIDField()
     updated_at = serializers.DateTimeField()
+    attachments = serializers.ListField(child=serializers.DictField(), read_only=True)
 
 
 class DraftPage(serializers.Serializer):
@@ -54,7 +55,9 @@ class DraftDelete(serializers.Serializer):
 
 
 def describe(draft):
-    return {key: getattr(draft, key) for key in DraftOutput().fields}
+    result = {key: getattr(draft, key) for key in DraftOutput().fields if key != "attachments"}
+    result["attachments"] = list(draft.attachment_set.values("id", "name", "size"))
+    return result
 
 
 def scope(user):

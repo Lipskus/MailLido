@@ -452,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drafts/{draft_id}/files/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["drafts_files_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailboxes/": {
         parameters: {
             query?: never;
@@ -686,6 +702,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["recipient_service_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reminders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reminders_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reminders/{reminder_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reminders_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1186,6 +1234,8 @@ export interface components {
             /** Format: uuid */
             mailbox_id: string;
             purpose: components["schemas"]["PurposeEnum"];
+            /** @default false */
+            tracking_enabled: boolean;
             /** @default contact */
             language_mode: components["schemas"]["LanguageModeEnum"];
             /** @default en */
@@ -1214,6 +1264,8 @@ export interface components {
             /** Format: uuid */
             mailbox_id: string;
             purpose: components["schemas"]["PurposeEnum"];
+            /** @default false */
+            tracking_enabled: boolean;
             /** @default contact */
             language_mode: components["schemas"]["LanguageModeEnum"];
             /** @default en */
@@ -1245,6 +1297,8 @@ export interface components {
             /** Format: uuid */
             mailbox_id: string;
             purpose: components["schemas"]["PurposeEnum"];
+            /** @default false */
+            tracking_enabled: boolean;
             /** @default contact */
             language_mode: components["schemas"]["LanguageModeEnum"];
             /** @default en */
@@ -1495,6 +1549,9 @@ export interface components {
             id: string;
             /** Format: date-time */
             updated_at: string;
+            readonly attachments: {
+                [key: string]: unknown;
+            }[];
         };
         DraftPage: {
             count: number;
@@ -1512,6 +1569,15 @@ export interface components {
             tls: components["schemas"]["TlsEnum"];
             username: string;
             password?: string;
+        };
+        FileInput: {
+            revision: number;
+            name?: string;
+            data?: string;
+            /** Format: uuid */
+            source_id?: string;
+            /** Format: uuid */
+            remove_id?: string;
         };
         GrantInput: {
             member_id: number;
@@ -1799,6 +1865,22 @@ export interface components {
             paused: boolean;
             tracking_enabled: boolean;
         };
+        ReminderChange: {
+            /** @default 0 */
+            snooze_minutes: components["schemas"]["SnoozeMinutesEnum"];
+        };
+        ReminderItem: {
+            id: number;
+            /** Format: uuid */
+            task_id: string;
+            title: string;
+            /** Format: date-time */
+            due_at: string;
+        };
+        ReminderPage: {
+            count: number;
+            results: components["schemas"]["ReminderItem"][];
+        };
         ReportOutput: {
             /** Format: date */
             start: string;
@@ -1822,6 +1904,8 @@ export interface components {
             delivered: number | null;
             delivery_evidence: string;
             tracking: string;
+            tracking_health: string;
+            tracked_intents: number;
             opens: number | null;
             clicks: number | null;
             mailboxes: {
@@ -1891,6 +1975,14 @@ export interface components {
             display_name: string;
             text: string;
         };
+        /**
+         * @description * `0` - 0
+         *     * `15` - 15
+         *     * `60` - 60
+         *     * `1440` - 1440
+         * @enum {integer}
+         */
+        SnoozeMinutesEnum: 0 | 15 | 60 | 1440;
         /**
          * @description * `new` - new
          *     * `qualified` - qualified
@@ -3003,6 +3095,33 @@ export interface operations {
             };
         };
     };
+    drafts_files_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FileInput"];
+                "multipart/form-data": components["schemas"]["FileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOutput"];
+                };
+            };
+        };
+    };
     mailboxes_list: {
         parameters: {
             query?: never;
@@ -3417,6 +3536,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecipientCheck"];
                 };
+            };
+        };
+    };
+    reminders_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderPage"];
+                };
+            };
+        };
+    };
+    reminders_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reminder_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReminderChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReminderChange"];
+                "multipart/form-data": components["schemas"]["ReminderChange"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -95,6 +95,10 @@ def control(request, operation):
         data = json.loads(request.body)
         if not isinstance(data, dict):
             raise ValueError
+        if operation in {"track-provision", "track-check"}:
+            from .tracking import control as tracking_control
+
+            return tracking_control(operation, data)
         allowed = {
             "status": set(),
             "provision": {"generation", "handle", "verifier", "locale", "expires_at"},

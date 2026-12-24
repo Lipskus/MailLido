@@ -30,6 +30,7 @@ type Message = {
   attachments: { id: string; name: string; size: number }[];
 };
 type SavedDraft = {
+  attachments: { id: string; name: string; size: number }[];
   extra_to: string[];
   cc: string[];
   bcc: string[];
@@ -275,6 +276,40 @@ ${forwarded.text}`
     await queryClient.invalidateQueries({ queryKey: ["composer-drafts"] });
     return result;
   }
+  async function changeFile(values: Record<string, unknown>) {
+    await action(async () => {
+      const saved = !savedDraft || dirty ? await persistDraft() : savedDraft;
+      const result = await api<SavedDraft>(
+        `/drafts/${saved.id}/files/`,
+        "POST",
+        { revision: saved.revision, ...values },
+      );
+      setSavedDraft(result);
+      setDirty(false);
+      await queryClient.invalidateQueries({ queryKey: ["composer-drafts"] });
+    });
+  }
+  async function uploadFile(file?: File) {
+    if (!file) return;
+    if (!file.size || file.size > 5 * 1024 * 1024) {
+      setMessage(t("Plik musi mieć od 1 bajta do 5 MiB."));
+      return;
+    }
+    setBusy(true);
+    try {
+      const data = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      await changeFile({ name: file.name, data });
+    } catch {
+      setMessage(t("Operacja nie powiodła się lub wątek został zmieniony"));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function openDraft(item: SavedDraft) {
     if (
       composing &&
@@ -474,6 +509,59 @@ ${forwarded.text}`
         >
           <fieldset disabled={busy} className="composer-fields">
             <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
+            <label>
+              {t("Dodaj załącznik")}
+              <input
+                type="file"
+                onChange={(e) => {
+                  e.stopPropagation();
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  void uploadFile(file);
+                }}
+              />
+            </label>
+            <p>
+              {t(
+                "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
+              )}
+            </p>
+            <ul>
+              {savedDraft?.attachments?.map((file) => (
+                <li key={file.id}>
+                  <a href={`/api/v1/attachments/${file.id}/`}>
+                    {file.name} ({file.size} B)
+                  </a>{" "}
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => void changeFile({ remove_id: file.id })}
+                  >
+                    {t("Usuń załącznik")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {detail.data?.messages.some(
+              (message) => message.attachments.length,
+            ) && (
+              <details>
+                <summary>{t("Dodaj plik z otwartej rozmowy")}</summary>
+                {detail.data.messages
+                  .flatMap((message) => message.attachments)
+                  .map((file) => (
+                    <button
+                      key={file.id}
+                      type="button"
+                      className="text-button"
+                      onClick={() => void changeFile({ source_id: file.id })}
+                    >
+                      {file.name}
+                    </button>
+                  ))}
+              </details>
+            )}
+
             <label>
               {t("Cel wiadomości")}
               <select

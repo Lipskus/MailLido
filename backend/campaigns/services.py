@@ -174,6 +174,13 @@ def prepare(campaign_id, user, edge=None):
                     in_reply_to=predecessor.message_id if predecessor else "",
                     **message,
                 )
+        if campaign.tracking_enabled:
+            if campaign.purpose != "marketing":
+                raise ValidationError("Tracking requires marketing purpose")
+            from .tracking import attach
+
+            for intent in campaign.sendintent_set.filter(state="queued"):
+                attach(intent, edge or public_client())
         campaign.state = "prepared"
         campaign.save(update_fields=["state"])
         audit(user, "campaign.prepared", campaign.pk)
@@ -265,29 +272,44 @@ def deliver(intent_id, edge=None, transport=submit):
                     intent.state = "suppressed"
                     intent.save(update_fields=["state"])
                 return "marketing_blocked"
+        if campaign.tracking_enabled:
+            from .tracking import refresh
+
+            if not intent.trackinglink_set.exists() or not refresh(
+                intent.trackinglink_set.all(), edge or public_client()
+            ):
+                return "tracking_unavailable"
         intent.state = "submitting"
         intent.save(update_fields=["state"])
         attempt = SendAttempt.objects.create(intent=intent)
         config = json.loads(cipher().decrypt(mailbox.configuration_ciphertext.encode()))
     # Commit the attempt BEFORE external SMTP. An interrupted attempt is never blindly retried.
+    from conversations.files import delivery_files
+
     try:
-        result = transport(
-            config["smtp"],
-            intent.sender,
-            intent.recipient,
-            intent.subject,
-            intent.text,
-            intent.message_id,
-            unsubscribe_url=intent.unsubscribe_url,
-            html=intent.html,
-            in_reply_to=intent.in_reply_to,
-            sender_name=intent.sender_name,
-            extra_to=intent.extra_to,
-            cc=intent.cc,
-            bcc=intent.bcc,
-        )
+        files = delivery_files(intent)
     except Exception:
-        result = {"state": "unknown", "code": "interrupted_submission"}
+        result = {"state": "failed", "code": "attachment_unavailable"}
+    else:
+        try:
+            result = transport(
+                config["smtp"],
+                intent.sender,
+                intent.recipient,
+                intent.subject,
+                intent.text,
+                intent.message_id,
+                unsubscribe_url=intent.unsubscribe_url,
+                html=intent.html,
+                in_reply_to=intent.in_reply_to,
+                sender_name=intent.sender_name,
+                extra_to=intent.extra_to,
+                cc=intent.cc,
+                bcc=intent.bcc,
+                attachments=files,
+            )
+        except Exception:
+            result = {"state": "unknown", "code": "interrupted_submission"}
     with transaction.atomic():
         campaign = Campaign.objects.select_for_update().get(pk=campaign.pk)
         attempt = SendAttempt.objects.select_for_update().get(pk=attempt.pk)

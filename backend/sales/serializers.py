@@ -77,6 +77,8 @@ class ReportOutput(serializers.Serializer):
     delivered = serializers.IntegerField(allow_null=True)
     delivery_evidence = serializers.CharField()
     tracking = serializers.CharField()
+    tracking_health = serializers.CharField()
+    tracked_intents = serializers.IntegerField()
     opens = serializers.IntegerField(allow_null=True)
     clicks = serializers.IntegerField(allow_null=True)
     mailboxes = serializers.ListField(child=serializers.DictField())

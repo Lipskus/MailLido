@@ -52,3 +52,19 @@ class Activity(models.Model):
     action = models.CharField(max_length=40)
     changes = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TaskReminder(models.Model):
+    task = models.ForeignKey(Task, on_delete=models.CASCADE)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    due_at = models.DateTimeField()
+    acknowledged_at = models.DateTimeField(null=True)
+    snoozed_until = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["task", "owner", "due_at"], name="one_task_due_reminder"
+            )
+        ]

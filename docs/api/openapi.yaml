@@ -927,6 +927,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/drafts/{draft_id}/files/:
+    post:
+      operationId: drafts_files_create
+      parameters:
+      - in: path
+        name: draft_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - drafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FileInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FileInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftOutput'
+          description: ''
   /api/v1/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -1381,6 +1414,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecipientCheck'
           description: ''
+  /api/v1/reminders/:
+    get:
+      operationId: reminders_retrieve
+      tags:
+      - reminders
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReminderPage'
+          description: ''
+  /api/v1/reminders/{reminder_id}/:
+    post:
+      operationId: reminders_create
+      parameters:
+      - in: path
+        name: reminder_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - reminders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReminderChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReminderChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReminderChange'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/reports/:
     get:
       operationId: reports_retrieve
@@ -2327,6 +2401,9 @@ components:
           format: uuid
         purpose:
           $ref: '#/components/schemas/PurposeEnum'
+        tracking_enabled:
+          type: boolean
+          default: false
         language_mode:
           allOf:
           - $ref: '#/components/schemas/LanguageModeEnum'
@@ -2396,6 +2473,9 @@ components:
           format: uuid
         purpose:
           $ref: '#/components/schemas/PurposeEnum'
+        tracking_enabled:
+          type: boolean
+          default: false
         language_mode:
           allOf:
           - $ref: '#/components/schemas/LanguageModeEnum'
@@ -2472,6 +2552,9 @@ components:
           format: uuid
         purpose:
           $ref: '#/components/schemas/PurposeEnum'
+        tracking_enabled:
+          type: boolean
+          default: false
         language_mode:
           allOf:
           - $ref: '#/components/schemas/LanguageModeEnum'
@@ -3114,7 +3197,14 @@ components:
         updated_at:
           type: string
           format: date-time
+        attachments:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
       required:
+      - attachments
       - id
       - language
       - mailbox_id
@@ -3165,6 +3255,26 @@ components:
       - port
       - tls
       - username
+    FileInput:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 200
+        data:
+          type: string
+          maxLength: 7340032
+        source_id:
+          type: string
+          format: uuid
+        remove_id:
+          type: string
+          format: uuid
+      required:
+      - revision
     GrantInput:
       type: object
       properties:
@@ -3817,6 +3927,43 @@ components:
       - initialized
       - paused
       - tracking_enabled
+    ReminderChange:
+      type: object
+      properties:
+        snooze_minutes:
+          allOf:
+          - $ref: '#/components/schemas/SnoozeMinutesEnum'
+          default: 0
+    ReminderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        task_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+      required:
+      - due_at
+      - id
+      - task_id
+      - title
+    ReminderPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReminderItem'
+      required:
+      - count
+      - results
     ReportOutput:
       type: object
       properties:
@@ -3863,6 +4010,10 @@ components:
           type: string
         tracking:
           type: string
+        tracking_health:
+          type: string
+        tracked_intents:
+          type: integer
         opens:
           type: integer
           nullable: true
@@ -3903,7 +4054,9 @@ components:
       - start
       - submitting
       - timezone
+      - tracked_intents
       - tracking
+      - tracking_health
       - unknown
       - unsubscribe_window
     ReviewInput:
@@ -4067,6 +4220,18 @@ components:
       - display_name
       - language
       - text
+    SnoozeMinutesEnum:
+      enum:
+      - 0
+      - 15
+      - 60
+      - 1440
+      type: integer
+      description: |-
+        * `0` - 0
+        * `15` - 15
+        * `60` - 60
+        * `1440` - 1440
     StageEnum:
       enum:
       - new

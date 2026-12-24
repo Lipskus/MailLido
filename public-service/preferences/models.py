@@ -22,3 +22,12 @@ class Event(models.Model):
     sequence = models.PositiveBigIntegerField(primary_key=True)
     handle = models.ForeignKey(Preference, on_delete=models.PROTECT, db_column="handle")
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TrackingCapability(models.Model):
+    handle = models.UUIDField(primary_key=True)
+    verifier = models.CharField(max_length=64)
+    kind = models.CharField(max_length=5)
+    capsule_digest = models.CharField(max_length=64, blank=True)
+    expires_at = models.DateTimeField()
+    observed_at = models.DateTimeField(null=True)

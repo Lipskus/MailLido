@@ -66,3 +66,28 @@ def recover_interrupted():
             )
             recovered += 1
     return recovered
+
+
+@shared_task(ignore_result=True)
+def synchronize_tracking():
+    from django.db.models import F
+    from django.utils import timezone
+
+    from accounts.maintenance import heartbeat
+
+    from .models import TrackingLink
+    from .services import public_client
+    from .tracking import refresh
+
+    heartbeat("tracking-sync")
+    batch = list(
+        TrackingLink.objects.filter(expires_at__gt=timezone.now()).order_by(
+            F("checked_at").asc(nulls_first=True), "pk"
+        )[:200]
+    )
+    if not batch:
+        return 0
+    edge = public_client()
+    for index in range(0, len(batch), 20):
+        refresh(batch[index : index + 20], edge)
+    return len(batch)

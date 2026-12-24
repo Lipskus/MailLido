@@ -73,6 +73,21 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         assert not marketing_allowed(client,link)
         reconcile(client)
         assert SyncState.objects.get().cursor==1
+        import hashlib, json, secrets
+        from datetime import timedelta
+        from django.utils import timezone
+        handle, token = uuid.uuid4(), secrets.token_urlsafe(32)
+        digest = hashlib.sha256(b"opaque-capsule-fixture").hexdigest()
+        result = client.call("track-provision", {"handle":str(handle), "verifier":hashlib.sha256(token.encode()).hexdigest(), "kind":"click", "capsule_digest":digest, "expires_at":(timezone.now()+timedelta(days=1)).isoformat()})
+        assert result["ready"]
+        track_url=f"http://127.0.0.1:{public_port}/t/click/{handle}/{token}/"
+        with urllib.request.urlopen(track_url,timeout=3) as response:
+            assert b"crypto.subtle" in response.read()
+        assert client.call("track-check", {"handles":[str(handle)]})["results"][0]["observed_at"] is None
+        request=urllib.request.Request(track_url, data=json.dumps({"digest":digest}).encode(), headers={"Content-Type":"application/json"}, method="POST")
+        with urllib.request.urlopen(request,timeout=3) as response:
+            assert response.status==200
+        assert client.call("track-check", {"handles":[str(handle)]})["results"][0]["observed_at"]
         second=create_link(uuid.uuid4())
         provision(client,second)
         processes[0].terminate()

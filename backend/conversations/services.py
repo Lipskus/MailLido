@@ -254,7 +254,7 @@ def record_outbound(intent):
             thread.revision += 1
             thread.save()
         SendIntent.objects.filter(pk=intent.pk).update(conversation_thread=thread)
-        Message.objects.create(
+        message = Message.objects.create(
             thread=thread,
             mailbox=mailbox,
             direction="outbound",
@@ -266,6 +266,8 @@ def record_outbound(intent):
             to_recipients=[intent.recipient, *intent.extra_to],
             cc_recipients=intent.cc,
             text=intent.text,
-            html=intent.html,
+            html=clean(intent.html),
             received_at=timezone.now(),
         )
+
+        Attachment.objects.filter(intent=intent).update(intent=None, message=message)

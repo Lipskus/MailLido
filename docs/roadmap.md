@@ -235,3 +235,7 @@ Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only f
 - Outbound file uploads/full attachment forwarding, proactive reminders, optional tracking and live deployment/provider acceptance remain unfinished. No production release is declared.
 
 [Continuation evidence, 2026-12-24](verification/continuation-2026-12-24.md): all seven jobs passed for the integrated CRM and recipient lifecycle checkpoint (`747c24d`). Follow-up commits retain the same exact-revision CI requirement. Outbound attachments, proactive reminders, optional tracking and live release acceptance remain open.
+
+### Outbound files, reminders and tracking implementation
+
+Outbound draft files now transfer atomically through the queue to conversation history, with scoped explicit forwarding, bounded MIME and shared storage quotas. Persistent in-app reminders support acknowledgement and snooze. Marketing campaigns support explicit optional open/click tracking with no destination URLs or keys stored on the public service. [Architecture, limits and verification gates](verification/files-reminders-tracking.md). These additions supersede the earlier checkpoint's unimplemented-feature list; final acceptance requires the current GitHub CI result, while real-provider and production release gates remain open.

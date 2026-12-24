@@ -21,3 +21,5 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--input);bord
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}.metric{font-size:32px;font-weight:600}.summary-grid p{min-height:44px}
 
 .composer-fields{display:grid;gap:20px;border:0;padding:0;margin:0;min-width:0}
+
+.reminder-anchor{position:relative}.reminder-panel{position:absolute;right:0;top:48px;z-index:10;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;overflow-wrap:anywhere}.reminder-panel article{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}@media(max-width:600px){.reminder-anchor{position:static}.reminder-panel{position:fixed;right:16px;top:72px}}

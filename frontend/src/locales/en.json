@@ -654,5 +654,21 @@
   "Utwórz zadanie dla szansy": "Create task for opportunity",
   "Zadanie powiązane z": "Task linked to",
   "Nie można otworzyć źródła zadania. Sprawdź dostęp.": "Cannot open the task source. Check your access.",
-  "Usuń powiązanie przed utworzeniem": "Remove link before creating"
+  "Usuń powiązanie przed utworzeniem": "Remove link before creating",
+  "Plik musi mieć od 1 bajta do 5 MiB.": "File must be between 1 byte and 5 MiB.",
+  "Dodaj załącznik": "Add attachment",
+  "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.": "Up to 20 files, 5 MiB each and 7 MiB total. Files are not scanned for malware.",
+  "Usuń załącznik": "Remove attachment",
+  "Dodaj plik z otwartej rozmowy": "Add a file from the open conversation",
+  "Przypomnienia": "Reminders",
+  "Zadania po terminie. Odświeżanie co 30 sekund przy otwartym panelu aplikacji.": "Overdue tasks. Refreshes every 30 seconds while the app is open.",
+  "Nie można pobrać lub zmienić przypomnień.": "Cannot load or update reminders.",
+  "Brak nowych przypomnień.": "No new reminders.",
+  "Przypomnij za godzinę": "Remind me in an hour",
+  "Śledź otwarcia i kliknięcia (opcjonalne)": "Track opens and clicks (optional)",
+  "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.": "Approximate results. HTTPS tracking links expire after 90 days and require JavaScript. Unsubscribe is not tracked.",
+  "Przybliżone otwarcia / kliknięcia": "Approximate opens / clicks",
+  "Wiadomości ze śledzeniem": "Tracked messages",
+  "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.": "Scanners and privacy protection affect results; this does not prove reading.",
+  "Dane śledzenia są niepełne lub nieaktualne.": "Tracking data is incomplete or stale."
 }

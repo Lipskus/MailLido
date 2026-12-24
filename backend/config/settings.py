@@ -130,7 +130,7 @@ CORE_ENCRYPTION_KEYS = list(filter(None, os.environ.get("CORE_ENCRYPTION_KEYS", 
 if ENVIRONMENT == "production" and not CORE_ENCRYPTION_KEYS:
     raise ImproperlyConfigured("CORE_ENCRYPTION_KEYS is required independently of the database")
 SESSION_COOKIE_AGE = 8 * 60 * 60
-DATA_UPLOAD_MAX_MEMORY_SIZE = 1048576
+DATA_UPLOAD_MAX_MEMORY_SIZE = 8 * 1024 * 1024
 
 CELERY_RESULT_BACKEND = os.environ.get("CORE_RESULT_BACKEND")
 
@@ -197,3 +197,10 @@ CORE_TEST_RECIPIENTS = [
     for value in os.environ.get("CORE_TEST_RECIPIENTS", "").split(",")
     if value.strip()
 ]
+
+CELERY_BEAT_SCHEDULE["task-reminders"] = {"task": "sales.tasks.task_reminders", "schedule": 60.0}
+
+CELERY_BEAT_SCHEDULE["tracking-sync"] = {
+    "task": "campaigns.tasks.synchronize_tracking",
+    "schedule": 30.0,
+}

@@ -51,11 +51,25 @@ def attachment_path(instance, filename):
 
 class Attachment(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    message = models.ForeignKey(Message, on_delete=models.CASCADE)
+    message = models.ForeignKey(Message, null=True, on_delete=models.CASCADE)
+    draft = models.ForeignKey("ComposerDraft", null=True, on_delete=models.CASCADE)
+    intent = models.ForeignKey("campaigns.SendIntent", null=True, on_delete=models.PROTECT)
     name = models.CharField(max_length=200)
     content_type = models.CharField(max_length=100)
     size = models.PositiveIntegerField()
     file = models.FileField(upload_to=attachment_path)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(message__isnull=False, draft__isnull=True, intent__isnull=True)
+                    | models.Q(message__isnull=True, draft__isnull=False, intent__isnull=True)
+                    | models.Q(message__isnull=True, draft__isnull=True, intent__isnull=False)
+                ),
+                name="attachment_has_one_owner",
+            )
+        ]
 
 
 class SyncCursor(models.Model):

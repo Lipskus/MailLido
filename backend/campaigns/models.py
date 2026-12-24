@@ -30,6 +30,7 @@ class Campaign(models.Model):
     purpose = models.CharField(
         max_length=16, choices=[("marketing", "Marketing"), ("correspondence", "Correspondence")]
     )
+    tracking_enabled = models.BooleanField(default=False)
     language_mode = models.CharField(max_length=8, default="contact")
     fixed_language = models.CharField(max_length=8, default="en")
     fallback_language = models.CharField(max_length=8, blank=True)
@@ -121,3 +122,13 @@ class AttemptReview(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     note = models.CharField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TrackingLink(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    intent = models.ForeignKey(SendIntent, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=5)
+    expires_at = models.DateTimeField()
+    observed_at = models.DateTimeField(null=True)
+    checked_at = models.DateTimeField(null=True)
+    available = models.BooleanField(default=True)
