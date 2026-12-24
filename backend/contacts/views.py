@@ -15,8 +15,15 @@ from accounts.security import audit
 from recipient_control.models import Suppression
 
 from .models import Contact, CustomField
-from .serializers import ContactInput, ContactOutput, CustomFieldInput, ImportInput
-from .services import apply_import, describe, export_csv, parse_import, save_contact
+from .serializers import ContactEdit, ContactInput, ContactOutput, CustomFieldInput, ImportInput
+from .services import (
+    apply_import,
+    company_reference,
+    describe,
+    export_csv,
+    parse_import,
+    save_contact,
+)
 
 
 def writable(request):
@@ -35,6 +42,25 @@ def filtered(request):
     )
     if language := request.query_params.get("language"):
         query = query.filter(language=language)
+    if tag := request.query_params.get("tag"):
+        # Portable JSON membership for the bounded current page is not sufficient.
+        # PostgreSQL and SQLite both support exact element lookup through JSON containment only on PostgreSQL.
+        from django.db import connection
+
+        if connection.vendor == "postgresql":
+            query = query.filter(tags__contains=[tag])
+        else:
+            query = query.filter(
+                pk__in=[c.pk for c in query.only("identity_id", "tags") if tag in c.tags]
+            )
+    if company := request.query_params.get("company"):
+        import uuid
+
+        try:
+            identifier = uuid.UUID(company)
+        except ValueError:
+            raise ValidationError("Invalid company") from None
+        query = query.filter(company_record_id=identifier)
     if search := request.query_params.get("q"):
         query = query.filter(
             Q(name__icontains=search[:200])
@@ -75,7 +101,7 @@ def collection(request):
     return Response(describe(contact), status=201 if action == "created" else 200)
 
 
-@extend_schema(request=ContactInput, responses=ContactOutput)
+@extend_schema(request=ContactEdit, responses=ContactOutput)
 @api_view(["GET", "PATCH", "DELETE"])
 def detail(request, contact_id):
     contact = get_object_or_404(Contact.objects.select_related("identity"), pk=contact_id)
@@ -100,13 +126,17 @@ def detail(request, contact_id):
             audit(request.user, "contact.deleted", key)
             # Keep minimal private recipient identity for suppression-safe re-import.
             return Response(status=204)
-        serializer = ContactInput(data=request.data, partial=True)
+        serializer = ContactEdit(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
+        if data.pop("revision", contact.revision) != contact.revision:
+            return Response({"error": {"code": "revision_conflict"}}, status=409)
+        company_reference(data)
         if "email" in data and data.pop("email") != contact.identity.email:
             raise ValidationError("Email identity cannot be changed; create another contact")
         for key, value in data.items():
             setattr(contact, key, value)
+        contact.revision += 1
         contact.save()
         if contact.state != "active":
             from campaigns.models import SendIntent
@@ -121,6 +151,7 @@ def detail(request, contact_id):
     responses=inline_serializer(
         "ImportResult",
         {
+            "headers": serializers.ListField(child=serializers.CharField(), required=False),
             "rows": serializers.ListField(required=False),
             "errors": serializers.ListField(required=False),
             "created": serializers.IntegerField(required=False),
@@ -134,6 +165,26 @@ def import_contacts(request, operation):
     writable(request)
     serializer = ImportInput(data=request.data)
     serializer.is_valid(raise_exception=True)
+    if operation == "columns":
+        import csv
+        import io
+
+        try:
+            headers = next(
+                csv.reader(
+                    io.StringIO(serializer.validated_data["csv"].lstrip("\ufeff")), strict=True
+                )
+            )
+        except (csv.Error, StopIteration):
+            raise ValidationError("Invalid CSV header") from None
+        if (
+            not headers
+            or len(headers) > 100
+            or len(headers) != len(set(headers))
+            or any(not h or len(h) > 160 for h in headers)
+        ):
+            raise ValidationError("Unique bounded headers required")
+        return Response({"headers": headers})
     if operation == "preview":
         rows, errors = parse_import(serializer.validated_data)
         return Response({"rows": rows, "errors": errors})

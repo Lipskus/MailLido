@@ -146,3 +146,21 @@ def test_task_assignment_completion_today_and_conflict(setup):
         ).status_code
         == 409
     )
+
+
+def test_thread_task_owner_needs_send_access(setup):
+    client, member, contact, mailbox, thread = setup
+    MailboxGrant.objects.create(mailbox=mailbox, user=member.user, can_send=True)
+    colleague = get_user_model().objects.create_user(username="ungranted-colleague")
+    Membership.objects.create(user=colleague, organization=member.organization, role="member")
+    data = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Private reply",
+        "thread_id": str(thread.pk),
+        "owner_id": colleague.pk,
+        "due_at": timezone.now().isoformat(),
+    }
+    assert post(client, "/api/v1/tasks/", data).status_code == 403
+    assert Task.objects.count() == 0
+    MailboxGrant.objects.create(mailbox=mailbox, user=colleague, can_send=True)
+    assert post(client, "/api/v1/tasks/", data).status_code == 201

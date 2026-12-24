@@ -58,6 +58,10 @@ class ContactInput(serializers.Serializer):
         return value
 
 
+class ContactEdit(ContactInput):
+    revision = serializers.IntegerField(min_value=1, required=False)
+
+
 class ContactOutput(serializers.Serializer):
     id = serializers.UUIDField()
     email = serializers.EmailField()
@@ -68,6 +72,8 @@ class ContactOutput(serializers.Serializer):
     custom = serializers.DictField()
     state = serializers.CharField()
     suppressed = serializers.BooleanField()
+    company_id = serializers.UUIDField(allow_null=True)
+    revision = serializers.IntegerField()
 
 
 class ImportInput(serializers.Serializer):

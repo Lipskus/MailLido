@@ -264,6 +264,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/Job'
           description: ''
+  /api/v1/companies/:
+    get:
+      operationId: companies_list
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CompanyOutput'
+          description: ''
+    post:
+      operationId: companies_create
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompanyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyOutput'
+          description: ''
+  /api/v1/companies/{company_id}/:
+    get:
+      operationId: companies_retrieve
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyOutput'
+          description: ''
+    patch:
+      operationId: companies_partial_update
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyOutput'
+          description: ''
+    delete:
+      operationId: companies_destroy
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/contacts/:
     get:
       operationId: contacts_list
@@ -339,13 +448,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedContactInput'
+              $ref: '#/components/schemas/PatchedContactEdit'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedContactInput'
+              $ref: '#/components/schemas/PatchedContactEdit'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedContactInput'
+              $ref: '#/components/schemas/PatchedContactEdit'
       security:
       - cookieAuth: []
       responses:
@@ -371,6 +480,81 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/contacts/{contact_id}/history/:
+    get:
+      operationId: contacts_history_retrieve
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactHistory'
+          description: ''
+    post:
+      operationId: contacts_history_create
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: No response body
+  /api/v1/contacts/bulk/:
+    post:
+      operationId: contacts_bulk_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Bulk'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Bulk'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Bulk'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkContactsResult'
+          description: ''
   /api/v1/contacts/export/:
     get:
       operationId: contacts_export_retrieve
@@ -458,6 +642,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImportResult'
           description: ''
+  /api/v1/contacts/tags/:
+    get:
+      operationId: contacts_tags_retrieve
+      tags:
+      - contacts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactTags'
+          description: ''
   /api/v1/conversations/:
     get:
       operationId: conversations_list
@@ -470,9 +668,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ThreadOutput'
+                $ref: '#/components/schemas/ThreadPage'
           description: ''
   /api/v1/conversations/{thread_id}/:
     get:
@@ -641,6 +837,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Mailbox'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/assignees/:
+    get:
+      operationId: mailboxes_assignees_list
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MailboxAssignee'
           description: ''
   /api/v1/mailboxes/{mailbox_id}/grants/:
     get:
@@ -1767,6 +1986,35 @@ components:
     BlankEnum:
       enum:
       - ''
+    Bulk:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 1
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        add_tag:
+          type: string
+          maxLength: 40
+        remove_tag:
+          type: string
+          maxLength: 40
+      required:
+      - ids
+    BulkContactsResult:
+      type: object
+      properties:
+        updated:
+          type: integer
+      required:
+      - updated
     CampaignInput:
       type: object
       properties:
@@ -1866,6 +2114,65 @@ components:
             additionalProperties: {}
       required:
       - messages
+    CompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
+        industry:
+          type: string
+          default: ''
+          maxLength: 160
+        notes:
+          type: string
+          default: ''
+          maxLength: 10000
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - name
+    CompanyOutput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
+        industry:
+          type: string
+          default: ''
+          maxLength: 160
+        notes:
+          type: string
+          default: ''
+          maxLength: 10000
+        revision:
+          type: integer
+          minimum: 1
+        id:
+          type: string
+          format: uuid
+        contacts:
+          type: integer
+      required:
+      - contacts
+      - id
+      - name
     Configuration:
       type: object
       properties:
@@ -1919,6 +2226,34 @@ components:
       required:
       - code
       - status
+    ContactHistory:
+      type: object
+      properties:
+        notes:
+          type: array
+          items: {}
+        conversations:
+          type: array
+          items: {}
+        submissions:
+          type: array
+          items: {}
+        opportunities:
+          type: array
+          items: {}
+        tasks:
+          type: array
+          items: {}
+        changes:
+          type: array
+          items: {}
+      required:
+      - changes
+      - conversations
+      - notes
+      - opportunities
+      - submissions
+      - tasks
     ContactInput:
       type: object
       properties:
@@ -1978,13 +2313,21 @@ components:
           type: string
         suppressed:
           type: boolean
+        company_id:
+          type: string
+          format: uuid
+          nullable: true
+        revision:
+          type: integer
       required:
       - company
+      - company_id
       - custom
       - email
       - id
       - language
       - name
+      - revision
       - state
       - suppressed
       - tags
@@ -2000,6 +2343,15 @@ components:
       required:
       - count
       - results
+    ContactTags:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+      - tags
     CorrespondenceInput:
       type: object
       properties:
@@ -2203,6 +2555,10 @@ components:
     ImportResult:
       type: object
       properties:
+        headers:
+          type: array
+          items:
+            type: string
         rows:
           type: array
           items: {}
@@ -2437,6 +2793,16 @@ components:
       - name
       - sync
       - tests
+    MailboxAssignee:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+      required:
+      - id
+      - username
     MailboxSyncRequested:
       type: object
       properties:
@@ -2463,6 +2829,14 @@ components:
       - id
       - role
       - username
+    NoteInput:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 10000
+      required:
+      - text
     OpportunityInput:
       type: object
       properties:
@@ -2575,7 +2949,31 @@ components:
       required:
       - count
       - results
-    PatchedContactInput:
+    PatchedCompanyInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        website:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
+        industry:
+          type: string
+          default: ''
+          maxLength: 160
+        notes:
+          type: string
+          default: ''
+          maxLength: 10000
+        revision:
+          type: integer
+          minimum: 1
+    PatchedContactEdit:
       type: object
       properties:
         email:
@@ -2606,6 +3004,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/StateEnum'
           default: active
+        revision:
+          type: integer
+          minimum: 1
     PatchedMembershipEdit:
       type: object
       properties:
@@ -3136,7 +3537,13 @@ components:
             additionalProperties: {}
         remote_policy:
           type: string
+        message_count:
+          type: integer
+        latest_inbound_sender:
+          type: string
       required:
+      - latest_inbound_sender
+      - message_count
       - messages
       - remote_policy
       - thread
@@ -3177,6 +3584,18 @@ components:
       - subject
       - unread
       - updated_at
+    ThreadPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreadOutput'
+      required:
+      - count
+      - results
     TlsEnum:
       enum:
       - implicit

@@ -9,7 +9,7 @@ from rest_framework.exceptions import ValidationError
 from accounts.models import Organization
 from recipient_control.models import Suppression
 
-from .models import Contact, ImportBatch, RecipientIdentity
+from .models import Company, Contact, ImportBatch, RecipientIdentity
 from .serializers import ContactInput
 
 
@@ -19,6 +19,8 @@ def describe(contact):
         "email": contact.identity.email,
         "name": contact.name,
         "company": contact.company,
+        "company_id": contact.company_record_id,
+        "revision": contact.revision,
         "language": contact.language,
         "tags": contact.tags,
         "custom": contact.custom,
@@ -27,6 +29,19 @@ def describe(contact):
         if hasattr(contact, "suppressed")
         else Suppression.objects.filter(recipient_key=contact.pk).exists(),
     }
+
+
+def company_reference(data):
+    if "company" in data:
+        name = data["company"].strip()
+        company = (
+            Company.objects.get_or_create(name_key=name.casefold(), defaults={"name": name})[0]
+            if name
+            else None
+        )
+        data["company_record"] = company
+        data["company"] = company.name if company else ""
+    return data
 
 
 def save_contact(data, duplicate_policy="skip"):
@@ -39,11 +54,13 @@ def save_contact(data, duplicate_policy="skip"):
             return contact, "skipped"
         # Import cannot silently restore trashed/archived records.
         data.pop("state", None)
+        company_reference(data)
         for key, value in data.items():
             setattr(contact, key, value)
+        contact.revision += 1
         contact.save()
         return contact, "updated"
-    return Contact.objects.create(identity=identity, **data), "created"
+    return Contact.objects.create(identity=identity, **company_reference(data)), "created"
 
 
 def parse_import(data):

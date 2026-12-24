@@ -180,6 +180,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["companies_list"];
+        put?: never;
+        post: operations["companies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["companies_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["companies_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["companies_partial_update"];
+        trace?: never;
+    };
     "/api/v1/contacts/": {
         parameters: {
             query?: never;
@@ -210,6 +242,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["contacts_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_history_retrieve"];
+        put?: never;
+        post: operations["contacts_history_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/contacts/export/": {
@@ -254,6 +318,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["contacts_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/tags/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contacts_tags_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -333,6 +413,22 @@ export interface paths {
         };
         get?: never;
         put: operations["mailboxes_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailboxes/{mailbox_id}/assignees/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mailboxes_assignees_list"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -927,6 +1023,16 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        Bulk: {
+            ids: string[];
+            state?: components["schemas"]["StateEnum"];
+            language?: components["schemas"]["LanguageEnum"];
+            add_tag?: string;
+            remove_tag?: string;
+        };
+        BulkContactsResult: {
+            updated: number;
+        };
         CampaignInput: {
             name: string;
             /** Format: uuid */
@@ -970,6 +1076,27 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        CompanyInput: {
+            name: string;
+            website?: string;
+            /** @default  */
+            industry: string;
+            /** @default  */
+            notes: string;
+            revision?: number;
+        };
+        CompanyOutput: {
+            name: string;
+            website?: string;
+            /** @default  */
+            industry: string;
+            /** @default  */
+            notes: string;
+            revision?: number;
+            /** Format: uuid */
+            id: string;
+            contacts: number;
+        };
         Configuration: {
             name: string;
             /** Format: email */
@@ -987,6 +1114,14 @@ export interface components {
         ConnectionResult: {
             status: string;
             code: string;
+        };
+        ContactHistory: {
+            notes: unknown[];
+            conversations: unknown[];
+            submissions: unknown[];
+            opportunities: unknown[];
+            tasks: unknown[];
+            changes: unknown[];
         };
         ContactInput: {
             /** Format: email */
@@ -1018,10 +1153,16 @@ export interface components {
             };
             state: string;
             suppressed: boolean;
+            /** Format: uuid */
+            company_id: string | null;
+            revision: number;
         };
         ContactPage: {
             results: components["schemas"]["ContactOutput"][];
             count: number;
+        };
+        ContactTags: {
+            tags: string[];
         };
         CorrespondenceInput: {
             /** Format: uuid */
@@ -1110,6 +1251,7 @@ export interface components {
             request_key?: string;
         };
         ImportResult: {
+            headers?: string[];
             rows?: unknown[];
             errors?: unknown[];
             created?: number;
@@ -1217,6 +1359,10 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        MailboxAssignee: {
+            id: number;
+            username: string;
+        };
         MailboxSyncRequested: {
             status: string;
         };
@@ -1226,6 +1372,9 @@ export interface components {
             role: string;
             active: boolean;
             can_export: boolean;
+        };
+        NoteInput: {
+            text: string;
         };
         OpportunityInput: {
             /** Format: uuid */
@@ -1276,7 +1425,16 @@ export interface components {
             count: number;
             results: components["schemas"]["IntentOutput"][];
         };
-        PatchedContactInput: {
+        PatchedCompanyInput: {
+            name?: string;
+            website?: string;
+            /** @default  */
+            industry: string;
+            /** @default  */
+            notes: string;
+            revision?: number;
+        };
+        PatchedContactEdit: {
             /** Format: email */
             email?: string;
             /** @default  */
@@ -1291,6 +1449,7 @@ export interface components {
             };
             /** @default active */
             state: components["schemas"]["StateEnum"];
+            revision?: number;
         };
         PatchedMembershipEdit: {
             role?: components["schemas"]["RoleEnum"];
@@ -1515,6 +1674,8 @@ export interface components {
                 [key: string]: unknown;
             }[];
             remote_policy: string;
+            message_count: number;
+            latest_inbound_sender: string;
         };
         ThreadOutput: {
             /** Format: uuid */
@@ -1530,6 +1691,10 @@ export interface components {
             assignee_id: number | null;
             /** Format: date-time */
             updated_at: string;
+        };
+        ThreadPage: {
+            count: number;
+            results: components["schemas"]["ThreadOutput"][];
         };
         /**
          * @description * `implicit` - implicit
@@ -1837,6 +2002,118 @@ export interface operations {
             };
         };
     };
+    companies_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOutput"][];
+                };
+            };
+        };
+    };
+    companies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompanyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CompanyInput"];
+                "multipart/form-data": components["schemas"]["CompanyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOutput"];
+                };
+            };
+        };
+    };
+    companies_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOutput"];
+                };
+            };
+        };
+    };
+    companies_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    companies_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCompanyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCompanyInput"];
+                "multipart/form-data": components["schemas"]["PatchedCompanyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanyOutput"];
+                };
+            };
+        };
+    };
     contacts_list: {
         parameters: {
             query?: never;
@@ -1933,9 +2210,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedContactInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedContactInput"];
-                "multipart/form-data": components["schemas"]["PatchedContactInput"];
+                "application/json": components["schemas"]["PatchedContactEdit"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedContactEdit"];
+                "multipart/form-data": components["schemas"]["PatchedContactEdit"];
             };
         };
         responses: {
@@ -1945,6 +2222,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactOutput"];
+                };
+            };
+        };
+    };
+    contacts_history_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactHistory"];
+                };
+            };
+        };
+    };
+    contacts_history_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteInput"];
+                "multipart/form-data": components["schemas"]["NoteInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contacts_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Bulk"];
+                "application/x-www-form-urlencoded": components["schemas"]["Bulk"];
+                "multipart/form-data": components["schemas"]["Bulk"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkContactsResult"];
                 };
             };
         };
@@ -2039,6 +2388,25 @@ export interface operations {
             };
         };
     };
+    contacts_tags_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactTags"];
+                };
+            };
+        };
+    };
     conversations_list: {
         parameters: {
             query?: never;
@@ -2053,7 +2421,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ThreadOutput"][];
+                    "application/json": components["schemas"]["ThreadPage"];
                 };
             };
         };
@@ -2218,6 +2586,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_assignees_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxAssignee"][];
                 };
             };
         };

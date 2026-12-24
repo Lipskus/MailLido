@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { ContactRecord, Companies, CustomFields } from "./contact-records";
 
 type Contact = {
   id: string;
@@ -46,6 +47,21 @@ export function Contacts({
   const [language, setLanguage] = useState("");
   const [state, setState] = useState("active");
   const [offset, setOffset] = useState(0);
+  const [selected, setSelected] = useState("");
+  const [checked, setChecked] = useState<string[]>([]);
+  const [tag, setTag] = useState("");
+  const [company, setCompany] = useState("");
+  const [showCompanies, setShowCompanies] = useState(false);
+  const [headers, setHeaders] = useState<string[]>([]);
+  const [mapping, setMapping] = useState<Record<string, string>>({});
+  const [bulkState, setBulkState] = useState("archived");
+  const [bulkLanguage, setBulkLanguage] = useState("pl");
+  const [bulkTag, setBulkTag] = useState("");
+  const tags = useQuery({
+    queryKey: ["contact-tags"],
+    queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
+  });
+
   const [form, setForm] = useState({
     email: "",
     name: "",
@@ -63,10 +79,12 @@ export function Contacts({
     q: query,
     language,
     state,
+    tag,
+    company,
     offset: String(offset),
   });
   const contacts = useQuery({
-    queryKey: ["contacts", query, language, state, offset],
+    queryKey: ["contacts", query, language, state, offset, tag, company],
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(`/contacts/?${params}`),
   });
@@ -76,6 +94,7 @@ export function Contacts({
     try {
       await run();
       await contacts.refetch();
+      await tags.refetch();
     } catch {
       setMessage(t("Operacja nie powiodła się. Sprawdź dane i uprawnienia."));
     } finally {
@@ -95,6 +114,9 @@ export function Contacts({
     await action(async () => {
       const data = {
         csv,
+        mapping: Object.fromEntries(
+          Object.entries(mapping).filter(([, v]) => v),
+        ),
         duplicate_policy: duplicatePolicy,
         request_key: importKey,
       };
@@ -120,7 +142,69 @@ export function Contacts({
   return (
     <section>
       {message && <p role="status">{message}</p>}
+      <div className="member-actions">
+        <button
+          className="text-button"
+          onClick={() => setShowCompanies(!showCompanies)}
+        >
+          {t(showCompanies ? "Ukryj firmy" : "Firmy")}
+        </button>
+        {company && (
+          <button
+            className="text-button"
+            onClick={() => {
+              setCompany("");
+              setOffset(0);
+              setChecked([]);
+            }}
+          >
+            {t("Wyczyść filtr firmy")}
+          </button>
+        )}
+      </div>
+      {showCompanies && (
+        <Companies
+          role={role}
+          onSelect={(id) => {
+            setCompany(id);
+            setOffset(0);
+            setChecked([]);
+            setShowCompanies(false);
+          }}
+        />
+      )}
+      {selected && (
+        <ContactRecord
+          key={selected}
+          id={selected}
+          role={role}
+          onClose={() => setSelected("")}
+          onSaved={() => {
+            void contacts.refetch();
+            void tags.refetch();
+          }}
+        />
+      )}
+
       <div className="contact-tools">
+        <label>
+          {t("Filtr tagów")}
+          <select
+            value={tag}
+            onChange={(e) => {
+              setTag(e.target.value);
+              setOffset(0);
+              setChecked([]);
+            }}
+          >
+            <option value="">{t("Wszystkie tagi")}</option>
+            {tags.data?.tags.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           {t("Szukaj kontaktów")}
           <input
@@ -129,6 +213,7 @@ export function Contacts({
             onChange={(e) => {
               setQuery(e.target.value);
               setOffset(0);
+              setChecked([]);
             }}
           />
         </label>
@@ -139,6 +224,7 @@ export function Contacts({
             onChange={(e) => {
               setLanguage(e.target.value);
               setOffset(0);
+              setChecked([]);
             }}
           >
             <option value="">{t("Wszystkie języki")}</option>
@@ -156,6 +242,7 @@ export function Contacts({
             onChange={(e) => {
               setState(e.target.value);
               setOffset(0);
+              setChecked([]);
             }}
           >
             <option value="active">{t("Aktywne")}</option>
@@ -247,7 +334,26 @@ export function Contacts({
             {contacts.data?.results.map((contact) => (
               <tr key={contact.id}>
                 <td>
-                  <strong>{contact.name || contact.email}</strong>
+                  {writable && (
+                    <input
+                      type="checkbox"
+                      aria-label={`${t("Zaznacz kontakt")} ${contact.email}`}
+                      checked={checked.includes(contact.id)}
+                      onChange={(e) =>
+                        setChecked(
+                          e.target.checked
+                            ? [...checked, contact.id]
+                            : checked.filter((id) => id !== contact.id),
+                        )
+                      }
+                    />
+                  )}
+                  <button
+                    className="text-button"
+                    onClick={() => setSelected(contact.id)}
+                  >
+                    <strong>{contact.name || contact.email}</strong>
+                  </button>
                   <br />
                   {contact.email}
                 </td>
@@ -357,6 +463,111 @@ export function Contacts({
           {t("Następna strona")}
         </button>
       </div>
+      {writable && checked.length > 0 && (
+        <section className="panel security-panel">
+          <h3>
+            {t("Zaznaczone kontakty")}: {checked.length}
+          </h3>
+          <p>
+            {t(
+              "Zmiany dotyczą wyłącznie zaznaczonych rekordów. Archiwizacja i kosz zatrzymują oczekujące wysyłki.",
+            )}
+          </p>
+          <div className="contact-tools">
+            <label>
+              {t("Stan zaznaczonych")}
+              <select
+                value={bulkState}
+                onChange={(e) => setBulkState(e.target.value)}
+              >
+                <option value="active">{t("Aktywne")}</option>
+                <option value="archived">{t("Archiwum")}</option>
+                <option value="trash">{t("Kosz")}</option>
+              </select>
+            </label>
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() => {
+                if (confirm(t("Zmienić stan zaznaczonych kontaktów?")))
+                  void action(async () => {
+                    await api("/contacts/bulk/", "POST", {
+                      ids: checked,
+                      state: bulkState,
+                    });
+                    setChecked([]);
+                  });
+              }}
+            >
+              {t("Zmień stan zaznaczonych")}
+            </button>
+            <label>
+              {t("Język zaznaczonych")}
+              <select
+                value={bulkLanguage}
+                onChange={(e) => setBulkLanguage(e.target.value)}
+              >
+                {languages.map((l) => (
+                  <option key={l} value={l}>
+                    {l.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() =>
+                void action(() =>
+                  api("/contacts/bulk/", "POST", {
+                    ids: checked,
+                    language: bulkLanguage,
+                  }),
+                )
+              }
+            >
+              {t("Zmień język zaznaczonych")}
+            </button>
+            <label>
+              {t("Tag zaznaczonych")}
+              <input
+                maxLength={40}
+                value={bulkTag}
+                onChange={(e) => setBulkTag(e.target.value)}
+              />
+            </label>
+            <button
+              className="text-button"
+              disabled={busy || !bulkTag.trim()}
+              onClick={() =>
+                void action(() =>
+                  api("/contacts/bulk/", "POST", {
+                    ids: checked,
+                    add_tag: bulkTag,
+                  }),
+                )
+              }
+            >
+              {t("Dodaj tag")}
+            </button>
+            <button
+              className="text-button"
+              disabled={busy || !bulkTag.trim()}
+              onClick={() =>
+                void action(() =>
+                  api("/contacts/bulk/", "POST", {
+                    ids: checked,
+                    remove_tag: bulkTag,
+                  }),
+                )
+              }
+            >
+              {t("Usuń tag")}
+            </button>
+          </div>
+        </section>
+      )}
+      <CustomFields role={role} />
       {writable && (
         <details className="panel security-panel">
           <summary>{t("Import kontaktów z CSV")}</summary>
@@ -377,13 +588,60 @@ export function Contacts({
                     setMessage(t("Plik jest zbyt duży."));
                     return;
                   }
-                  setCsv(await file.text());
+                  const text = await file.text();
+                  setCsv(text);
+                  try {
+                    const result = await api<{ headers: string[] }>(
+                      "/contacts/import/columns/",
+                      "POST",
+                      { csv: text },
+                    );
+                    setHeaders(result.headers);
+                    setMapping(
+                      Object.fromEntries(
+                        ["email", "name", "company", "language"].map((key) => [
+                          key,
+                          result.headers.find((h) => h.toLowerCase() === key) ??
+                            "",
+                        ]),
+                      ),
+                    );
+                  } catch {
+                    setHeaders([]);
+                    setMapping({});
+                    setMessage(t("Nie można odczytać nagłówków CSV."));
+                  }
                   setPreview(undefined);
                   setImportKey(crypto.randomUUID());
                 }
               }}
             />
           </label>
+          {headers.length > 0 && (
+            <fieldset>
+              <legend>{t("Mapowanie kolumn CSV")}</legend>
+              {["email", "name", "company", "language"].map((key) => (
+                <label key={key}>
+                  {t("Kolumna")}: {key}
+                  <select
+                    value={mapping[key] ?? ""}
+                    onChange={(e) => {
+                      setMapping({ ...mapping, [key]: e.target.value });
+                      setPreview(undefined);
+                      setImportKey(crypto.randomUUID());
+                    }}
+                  >
+                    <option value="">{t("Pomiń kolumnę")}</option>
+                    {headers.map((header) => (
+                      <option key={header} value={header}>
+                        {header}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <label>
             {t("Duplikaty")}
             <select

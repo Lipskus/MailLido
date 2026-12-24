@@ -132,3 +132,121 @@ def test_viewer_export_denied_even_with_stale_grant(member_client):
     Membership.objects.update(role="viewer", can_export=True)
     assert member_client.get("/api/v1/contacts/export/").status_code == 403
     assert member_client.get("/api/v1/session/").json()["can_export"] is False
+
+
+def test_company_records_revision_rename_and_contact_links(member_client):
+    from contacts.models import Company
+
+    client = member_client
+    contact = post(
+        client, "/api/v1/contacts/", {"email": "company@example.test", "company": "Acme"}
+    ).json()
+    company = Company.objects.get()
+    assert contact["company_id"] == str(company.pk)
+    assert post(client, "/api/v1/companies/", {"name": "acme"}).status_code == 400
+    url = f"/api/v1/companies/{company.pk}/"
+    assert (
+        client.patch(
+            url,
+            {
+                "revision": 1,
+                "name": "Acme Team",
+                "website": "https://example.test",
+                "industry": "Software",
+            },
+            content_type="application/json",
+        ).status_code
+        == 200
+    )
+    saved = client.get(f"/api/v1/contacts/{contact['id']}/").json()
+    assert saved["company"] == "Acme Team" and saved["revision"] == 2
+    assert (
+        client.patch(
+            url, {"revision": 1, "name": "Stale"}, content_type="application/json"
+        ).status_code
+        == 409
+    )
+    assert client.delete(url).status_code == 400
+    assert (
+        client.patch(
+            f"/api/v1/contacts/{contact['id']}/",
+            {"revision": 1, "name": "Stale"},
+            content_type="application/json",
+        ).status_code
+        == 409
+    )
+    assert (
+        client.patch(
+            f"/api/v1/contacts/{contact['id']}/",
+            {"revision": 2, "company": ""},
+            content_type="application/json",
+        ).status_code
+        == 200
+    )
+    assert client.delete(url).status_code == 204
+
+
+def test_contact_history_excludes_ungranted_mailbox_content(member_client):
+    from conversations.models import Thread
+    from mailboxes.models import Mailbox, MailboxGrant
+
+    client = member_client
+    contact = post(client, "/api/v1/contacts/", {"email": "history@example.test"}).json()
+    member = Membership.objects.get()
+    mailbox = Mailbox.objects.create(organization=member.organization, name="Private")
+    thread = Thread.objects.create(
+        mailbox=mailbox, contact_id=contact["id"], subject="Restricted conversation"
+    )
+    url = f"/api/v1/contacts/{contact['id']}/history/"
+    assert post(client, url, {"text": "Shared contact note"}).status_code == 201
+    response = client.get(url)
+    assert response.status_code == 200
+    assert response.json()["notes"][0]["text"] == "Shared contact note"
+    assert (
+        response.json()["conversations"] == []
+        and b"Restricted conversation" not in response.content
+    )
+    MailboxGrant.objects.create(mailbox=mailbox, user=member.user)
+    assert client.get(url).json()["conversations"][0]["id"] == str(thread.pk)
+    member.role = "viewer"
+    member.save()
+    assert post(client, url, {"text": "Forbidden"}).status_code == 403
+
+
+def test_bulk_contacts_is_atomic_and_csv_mapping_is_explicit(member_client):
+    client = member_client
+    data = {"csv": "Adres,Nazwa,Jezyk\nmap@example.test,Map,de\n"}
+    assert post(client, "/api/v1/contacts/import/columns/", data).json()["headers"] == [
+        "Adres",
+        "Nazwa",
+        "Jezyk",
+    ]
+    data.update(
+        mapping={"email": "Adres", "name": "Nazwa", "language": "Jezyk"},
+        request_key=str(uuid.uuid4()),
+    )
+    assert not post(client, "/api/v1/contacts/import/preview/", data).json()["errors"]
+    assert post(client, "/api/v1/contacts/import/apply/", data).status_code == 200
+    contact = Contact.objects.get()
+    endpoint = "/api/v1/contacts/bulk/"
+    assert (
+        post(
+            client, endpoint, {"ids": [str(contact.pk), str(uuid.uuid4())], "language": "fr"}
+        ).status_code
+        == 400
+    )
+    contact.refresh_from_db()
+    assert contact.language == "de"
+    assert post(
+        client, endpoint, {"ids": [str(contact.pk)], "language": "fr", "add_tag": "priority"}
+    ).json() == {"updated": 1}
+    assert client.get("/api/v1/contacts/?tag=priority").json()["count"] == 1
+    assert (
+        post(client, endpoint, {"ids": [str(contact.pk)], "remove_tag": "priority"}).status_code
+        == 200
+    )
+    assert client.get("/api/v1/contacts/?tag=priority").json()["count"] == 0
+    member = Membership.objects.get()
+    member.role = "viewer"
+    member.save()
+    assert post(client, endpoint, {"ids": [str(contact.pk)], "state": "trash"}).status_code == 403

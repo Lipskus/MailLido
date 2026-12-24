@@ -7,8 +7,12 @@ const Sales = lazy(() => import("./sales"));
 const Today = lazy(() => import("./sales").then((m) => ({ default: m.Today })));
 const Campaigns = lazy(() => import("./campaigns"));
 const Conversations = lazy(() => import("./conversations"));
-import { Contacts } from "./contacts";
-import { Mailboxes } from "./mailboxes";
+const Contacts = lazy(() =>
+  import("./contacts").then((m) => ({ default: m.Contacts })),
+);
+const Mailboxes = lazy(() =>
+  import("./mailboxes").then((m) => ({ default: m.Mailboxes })),
+);
 import i18n, { t } from "./i18n";
 import { useTranslation } from "react-i18next";
 import { StrictMode, useEffect, useState, type FormEvent } from "react";
@@ -395,9 +399,13 @@ function Shell({
               <Campaigns role={session.role} />
             </Suspense>
           ) : current.id === "contacts" ? (
-            <Contacts role={session.role} canExport={session.can_export} />
+            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+              <Contacts role={session.role} canExport={session.can_export} />
+            </Suspense>
           ) : current.id === "mailboxes" ? (
-            <Mailboxes role={session.role} />
+            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+              <Mailboxes role={session.role} />
+            </Suspense>
           ) : current.id === "settings" ? (
             <>
               <Workspace session={session} />

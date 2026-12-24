@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
@@ -47,7 +48,22 @@ def describe(thread):
     }
 
 
-@extend_schema(responses=ThreadOutput(many=True))
+class ThreadPage(serializers.Serializer):
+    count = serializers.IntegerField()
+    results = ThreadOutput(many=True)
+
+
+def offset(request):
+    try:
+        value = int(request.query_params.get("offset", "0"))
+    except ValueError:
+        raise ValidationError("Invalid page offset") from None
+    if not 0 <= value <= 1000000:
+        raise ValidationError("Invalid page offset")
+    return value
+
+
+@extend_schema(responses=ThreadPage, operation_id="conversations_list")
 @api_view(["GET"])
 def collection(request):
     state = request.query_params.get("state", "active")
@@ -62,7 +78,27 @@ def collection(request):
         except ValueError:
             raise ValidationError("Invalid mailbox") from None
         threads = threads.filter(mailbox_id=identifier)
-    return Response([describe(t) for t in threads.order_by("-updated_at")[:100]])
+    query = request.query_params.get("q", "").strip()
+    if len(query) > 160:
+        raise ValidationError("Search is too long")
+    if query:
+        threads = threads.filter(Q(subject__icontains=query) | Q(contact__name__icontains=query))
+    assigned = request.query_params.get("assigned", "all")
+    if assigned == "me":
+        threads = threads.filter(assignee=request.user)
+    elif assigned == "none":
+        threads = threads.filter(assignee__isnull=True)
+    elif assigned != "all":
+        raise ValidationError("Invalid assignment filter")
+    start = offset(request)
+    return Response(
+        {
+            "count": threads.count(),
+            "results": [
+                describe(t) for t in threads.order_by("-updated_at", "-id")[start : start + 100]
+            ],
+        }
+    )
 
 
 class ThreadChange(serializers.Serializer):
@@ -80,6 +116,8 @@ class ThreadChange(serializers.Serializer):
             "thread": ThreadOutput(),
             "messages": serializers.ListField(child=serializers.DictField()),
             "remote_policy": serializers.CharField(),
+            "message_count": serializers.IntegerField(),
+            "latest_inbound_sender": serializers.CharField(),
         },
     ),
 )
@@ -91,9 +129,13 @@ def detail(request, thread_id):
     if request.method == "DELETE":
         require_workspace_admin(membership_for(request.user))
     if request.method == "GET":
-        messages = thread.message_set.prefetch_related("attachment_set").order_by("received_at")[
-            :200
-        ]
+        start = offset(request)
+        messages = list(
+            thread.message_set.prefetch_related("attachment_set").order_by("-received_at", "-id")[
+                start : start + 200
+            ]
+        )
+        messages.reverse()
         return Response(
             {
                 "thread": describe(thread),
@@ -116,6 +158,14 @@ def detail(request, thread_id):
                     for m in messages
                 ],
                 "remote_policy": "local_only",
+                "message_count": thread.message_set.count(),
+                "latest_inbound_sender": thread.message_set.filter(
+                    direction="inbound", automatic=False
+                )
+                .order_by("-received_at", "-id")
+                .values_list("sender", flat=True)
+                .first()
+                or "",
             }
         )
     serializer = ThreadChange(data=request.data)
@@ -150,8 +200,12 @@ def detail(request, thread_id):
         if data.get("assignee_id") is not None:
             user = get_object_or_404(get_user_model(), pk=data["assignee_id"], is_active=True)
             if (
-                not MailboxGrant.objects.filter(mailbox_id=thread.mailbox_id, user=user).exists()
-                or not Membership.objects.filter(user=user, active=True).exists()
+                not MailboxGrant.objects.filter(
+                    mailbox_id=thread.mailbox_id, user=user, can_send=True
+                ).exists()
+                or not Membership.objects.filter(user=user, active=True)
+                .exclude(role="viewer")
+                .exists()
             ):
                 raise ValidationError("Assignee requires active mailbox access")
         for key, value in data.items():
@@ -268,3 +322,30 @@ def delete_message(request, message_id):
         thread.save()
         audit(request.user, "message.deleted", message_id)
     return Response(status=204)
+
+
+class MailboxAssignee(serializers.Serializer):
+    id = serializers.IntegerField()
+    username = serializers.CharField()
+
+
+@extend_schema(responses=MailboxAssignee(many=True))
+@api_view(["GET"])
+def assignees(request, mailbox_id):
+    mailbox = require_mailbox(request.user, mailbox_id)
+    members = (
+        Membership.objects.filter(organization=mailbox.organization, active=True)
+        .exclude(role="viewer")
+        .values_list("user_id", flat=True)
+    )
+    users = (
+        get_user_model()
+        .objects.filter(
+            is_active=True,
+            pk__in=members,
+            mailboxgrant__mailbox=mailbox,
+            mailboxgrant__can_send=True,
+        )
+        .order_by("username")
+    )
+    return Response(list(users.values("id", "username")))

@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 accepted. P1 foundation is accepted against [GitHub CI run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550); all five jobs passed. This is not a production release. Business modules and production deployment remain P2–P8. Checkboxes represent verified scope, not future capability.
+**Current state:** P0 accepted. P1 foundation is accepted against [GitHub CI run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550); all five jobs passed. This is not a production release. P2–P8 implementations are now in progress across mailboxes, contacts/companies, campaigns, conversations, sales/tasks, reports and deployment. Per-module acceptance gaps are recorded below. Checkboxes represent verified scope, not future capability.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -120,7 +120,7 @@ Dependencies: P2 + P3.
 
 ### P4 progress
 
-Campaign drafting/composition, snapshot preparation, durable attempts and conservative SMTP outcomes are implemented. [Evidence and remaining gates](verification/p4-sending-foundation.md). Sequences and inbound reply/bounce stop conditions are implemented in the API; remaining UI and recovery gates keep P4 open.
+Campaign drafting/composition, snapshot preparation, durable attempts and conservative SMTP outcomes are implemented. [Evidence and remaining gates](verification/p4-sending-foundation.md). Sequence editing, a scoped outbox and interrupted-worker recovery are implemented. Real-provider/release and remaining acceptance gates keep P4 open.
 
 ## P5 — Conversations and daily work
 

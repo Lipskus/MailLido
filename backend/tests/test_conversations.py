@@ -160,3 +160,48 @@ def test_sync_uses_peek_readonly_uidvalidity_and_deduplicates(mailbox_fixture):
     assert Message.objects.count() == 1
     assert SyncCursor.objects.get().uidvalidity == 2
     assert SyncCursor.objects.get().last_uid == 1
+
+
+def test_conversation_assignment_and_pagination_preserve_scope(mailbox_fixture):
+    from django.utils import timezone
+
+    from mailboxes.models import MailboxGrant
+
+    mailbox, client = mailbox_fixture
+    member = Membership.objects.get(role="member")
+    thread = Thread.objects.create(mailbox=mailbox, subject="Assignment fixture")
+    target = get_user_model().objects.create_user(username="assigned-reader")
+    Membership.objects.create(user=target, organization=member.organization, role="member")
+    MailboxGrant.objects.create(user=target, mailbox=mailbox, can_send=False)
+    url = f"/api/v1/conversations/{thread.pk}/"
+    change = {"revision": 1, "assignee_id": target.pk}
+    assert client.patch(url, change, content_type="application/json").status_code == 400
+    MailboxGrant.objects.filter(user=target).update(can_send=True)
+    assert client.patch(url, change, content_type="application/json").status_code == 200
+    assert client.get("/api/v1/conversations/?assigned=me").json()["count"] == 0
+    assert client.get("/api/v1/conversations/?q=Assignment").json()["count"] == 1
+    assert client.get("/api/v1/conversations/?offset=-1").status_code == 400
+    assert client.get(f"/api/v1/mailboxes/{mailbox.pk}/assignees/").json() == [
+        {"id": target.pk, "username": target.username},
+        {"id": member.user_id, "username": member.user.username},
+    ]
+    Message.objects.bulk_create(
+        [
+            Message(
+                thread=thread,
+                mailbox=mailbox,
+                direction="inbound",
+                raw_digest=f"digest-{i}",
+                sender="sender@example.test",
+                text=str(i),
+                received_at=timezone.now(),
+            )
+            for i in range(201)
+        ]
+    )
+    page = client.get(url).json()
+    assert len(page["messages"]) == 200 and page["message_count"] == 201
+    assert page["latest_inbound_sender"] == "sender@example.test"
+    older = client.get(url + "?offset=200").json()
+    assert len(older["messages"]) == 1
+    assert not {m["id"] for m in page["messages"]} & {m["id"] for m in older["messages"]}

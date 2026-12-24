@@ -1,0 +1,564 @@
+import { useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { api } from "./api";
+
+type Contact = {
+  id: string;
+  email: string;
+  name: string;
+  company: string;
+  language: string;
+  tags: string[];
+  custom: Record<string, string | number | boolean>;
+  revision: number;
+};
+type Field = { key: string; label: string; kind: string };
+type History = {
+  notes: {
+    id: number;
+    text: string;
+    created_at: string;
+    author__username: string | null;
+  }[];
+  conversations: { id: string; subject: string; state: string }[];
+  submissions: { id: string; subject: string; state: string }[];
+  opportunities: { id: string; title: string; stage: string }[];
+  tasks: {
+    id: string;
+    title: string;
+    due_at: string;
+    completed_at: string | null;
+  }[];
+  changes: { action: string; created_at: string }[];
+};
+const languages = [
+  "pl",
+  "en",
+  "de",
+  "tr",
+  "ru",
+  "lt",
+  "lv",
+  "it",
+  "fr",
+  "es",
+  "uk",
+  "nl",
+  "cs",
+  "sk",
+  "pt",
+];
+export function ContactRecord({
+  id,
+  role,
+  onClose,
+  onSaved,
+}: {
+  id: string;
+  role: string;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<Contact | null>(null);
+  const [tagText, setTagText] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const contact = useQuery({
+    queryKey: ["contact", id],
+    queryFn: () => api<Contact>(`/contacts/${id}/`),
+  });
+  const history = useQuery({
+    queryKey: ["contact-history", id],
+    queryFn: () => api<History>(`/contacts/${id}/history/`),
+  });
+  const fields = useQuery({
+    queryKey: ["contact-fields"],
+    queryFn: () => api<Field[]>("/contacts/fields/"),
+  });
+  const value = draft ?? contact.data;
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!value) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(`/contacts/${id}/`, "PATCH", {
+        name: value.name,
+        company: value.company,
+        language: value.language,
+        tags:
+          tagText === null
+            ? value.tags
+            : tagText
+                .split(",")
+                .map((v) => v.trim())
+                .filter(Boolean),
+        custom: value.custom,
+        revision: value.revision,
+      });
+      await contact.refetch();
+      await history.refetch();
+      setDraft(null);
+      setTagText(null);
+      onSaved();
+      setMessage(t("Kontakt zapisany."));
+    } catch {
+      setMessage(
+        t("Kontakt został zmieniony lub dane są niepoprawne. Odśwież kartę."),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function addNote(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await api(`/contacts/${id}/history/`, "POST", { text: note });
+      setNote("");
+      await history.refetch();
+    } catch {
+      setMessage(t("Nie udało się dodać notatki."));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel security-panel">
+      <div className="member-actions">
+        <h2>{t("Karta kontaktu")}</h2>
+        <button className="text-button" onClick={onClose}>
+          {t("Zamknij kartę")}
+        </button>
+        <button
+          className="text-button"
+          onClick={() => {
+            setDraft(null);
+            void contact.refetch();
+            void history.refetch();
+          }}
+        >
+          {t("Odśwież")}
+        </button>
+      </div>
+      {message && <p role="status">{message}</p>}
+      {contact.isError && <p role="alert">{t("Nie można pobrać kontaktu.")}</p>}
+      {value && (
+        <form onSubmit={save}>
+          <p>{value.email}</p>
+          <fieldset disabled={role === "viewer" || busy}>
+            <div className="mailbox-grid">
+              <label>
+                {t("Nazwa kontaktu")}
+                <input
+                  maxLength={160}
+                  value={value.name}
+                  onChange={(e) => setDraft({ ...value, name: e.target.value })}
+                />
+              </label>
+              <label>
+                {t("Firma")}
+                <input
+                  maxLength={160}
+                  value={value.company}
+                  onChange={(e) =>
+                    setDraft({ ...value, company: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                {t("Preferowany język")}
+                <select
+                  value={value.language}
+                  onChange={(e) =>
+                    setDraft({ ...value, language: e.target.value })
+                  }
+                >
+                  {languages.map((l) => (
+                    <option key={l} value={l}>
+                      {l.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("Tagi oddzielone przecinkami")}
+                <input
+                  value={tagText ?? value.tags.join(", ")}
+                  onChange={(e) => setTagText(e.target.value)}
+                />
+              </label>
+            </div>
+            {fields.data?.map((field) => (
+              <label key={field.key}>
+                {field.label}
+                {field.kind === "boolean" ? (
+                  <input
+                    type="checkbox"
+                    checked={!!value.custom[field.key]}
+                    onChange={(e) =>
+                      setDraft({
+                        ...value,
+                        custom: {
+                          ...value.custom,
+                          [field.key]: e.target.checked,
+                        },
+                      })
+                    }
+                  />
+                ) : (
+                  <input
+                    type={field.kind === "number" ? "number" : "text"}
+                    step="any"
+                    maxLength={2000}
+                    value={String(value.custom[field.key] ?? "")}
+                    onChange={(e) => {
+                      const custom = { ...value.custom };
+                      if (e.target.value === "") delete custom[field.key];
+                      else
+                        custom[field.key] =
+                          field.kind === "number"
+                            ? Number(e.target.value)
+                            : e.target.value;
+                      setDraft({ ...value, custom });
+                    }}
+                  />
+                )}
+              </label>
+            ))}
+            {role !== "viewer" && (
+              <button className="primary inline">{t("Zapisz kontakt")}</button>
+            )}
+          </fieldset>
+        </form>
+      )}
+      <h3>{t("Notatki zespołu")}</h3>
+      {role !== "viewer" && (
+        <form onSubmit={addNote}>
+          <label>
+            {t("Nowa notatka")}
+            <textarea
+              required
+              maxLength={10000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </label>
+          <button className="primary inline" disabled={busy}>
+            {t("Dodaj notatkę")}
+          </button>
+        </form>
+      )}
+      {history.isError && (
+        <p role="alert">{t("Nie można pobrać historii kontaktu.")}</p>
+      )}
+      {history.data?.notes.map((item) => (
+        <article key={item.id}>
+          <strong>{item.author__username ?? t("Usunięty użytkownik")}</strong>
+          <time>{new Date(item.created_at).toLocaleString()}</time>
+          <p className="message-text">{item.text}</p>
+        </article>
+      ))}
+      <h3>{t("Historia i powiązania")}</h3>
+      <p>{t("Wiadomości są widoczne zgodnie z dostępem do skrzynek.")}</p>
+      <ul className="session-list">
+        {history.data?.conversations.map((item) => (
+          <li key={item.id}>
+            <a href={`#conversations?thread=${item.id}`}>
+              {item.subject || t("Bez tematu")}
+            </a>
+            <span>{item.state}</span>
+          </li>
+        ))}
+        {history.data?.submissions.map((item) => (
+          <li key={item.id}>
+            <span>{item.subject}</span>
+            <span>{item.state}</span>
+          </li>
+        ))}
+        {history.data?.opportunities.map((item) => (
+          <li key={item.id}>
+            <span>{item.title}</span>
+            <span>{item.stage}</span>
+          </li>
+        ))}
+        {history.data?.tasks.map((item) => (
+          <li key={item.id}>
+            <span>{item.title}</span>
+            <time>{new Date(item.due_at).toLocaleString()}</time>
+          </li>
+        ))}
+        {history.data?.changes.map((item, i) => (
+          <li key={i}>
+            <span>{t("Zmiana kontaktu")}</span>
+            <time>{new Date(item.created_at).toLocaleString()}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+type Company = {
+  id: string;
+  name: string;
+  website: string;
+  industry: string;
+  notes: string;
+  revision: number;
+  contacts: number;
+};
+export function Companies({
+  role,
+  onSelect,
+}: {
+  role: string;
+  onSelect: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [editing, setEditing] = useState<Company | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const companies = useQuery({
+    queryKey: ["companies", query, offset],
+    queryFn: () =>
+      api<Company[]>(
+        `/companies/?${new URLSearchParams({ q: query, offset: String(offset) })}`,
+      ),
+  });
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setMessage("");
+    try {
+      await api(
+        editing ? `/companies/${editing.id}/` : "/companies/",
+        editing ? "PATCH" : "POST",
+        {
+          name: form.get("name"),
+          website: form.get("website"),
+          industry: form.get("industry"),
+          notes: form.get("notes"),
+          ...(editing ? { revision: editing.revision } : {}),
+        },
+      );
+      setEditing(null);
+      setAdding(false);
+      await companies.refetch();
+    } catch {
+      setMessage(t("Nie można zapisać firmy. Sprawdź nazwę i odśwież dane."));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel security-panel">
+      <h2>{t("Firmy")}</h2>
+      {message && <p role="status">{message}</p>}
+      <label>
+        {t("Szukaj firm")}
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOffset(0);
+          }}
+        />
+      </label>
+      {role !== "viewer" && (
+        <button
+          className="text-button"
+          onClick={() => {
+            setEditing(null);
+            setAdding(true);
+          }}
+        >
+          {t("Dodaj firmę")}
+        </button>
+      )}
+      {(adding || editing) && (
+        <form key={editing?.id ?? "new"} onSubmit={save}>
+          <label>
+            {t("Nazwa firmy")}
+            <input
+              required
+              maxLength={160}
+              name="name"
+              defaultValue={editing?.name}
+            />
+          </label>
+          <label>
+            {t("Strona internetowa")}
+            <input type="url" name="website" defaultValue={editing?.website} />
+          </label>
+          <label>
+            {t("Branża")}
+            <input
+              maxLength={160}
+              name="industry"
+              defaultValue={editing?.industry}
+            />
+          </label>
+          <label>
+            {t("Notatki firmy")}
+            <textarea
+              maxLength={10000}
+              name="notes"
+              defaultValue={editing?.notes}
+            />
+          </label>
+          <button className="primary inline" disabled={busy}>
+            {t("Zapisz firmę")}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setAdding(false);
+              setEditing(null);
+            }}
+          >
+            {t("Anuluj")}
+          </button>
+        </form>
+      )}
+      {companies.isError && <p role="alert">{t("Nie można pobrać firm.")}</p>}
+      <ul className="session-list">
+        {companies.data?.map((company) => (
+          <li key={company.id}>
+            <span>
+              <strong>{company.name}</strong> · {company.industry || "—"} ·{" "}
+              {company.contacts} {t("kontaktów")}
+            </span>
+            <div className="member-actions">
+              <button
+                className="text-button"
+                onClick={() => onSelect(company.id)}
+              >
+                {t("Pokaż kontakty firmy")}
+              </button>
+              {role !== "viewer" && (
+                <>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setAdding(false);
+                      setEditing(company);
+                    }}
+                  >
+                    {t("Edytuj firmę")}
+                  </button>
+                  <button
+                    className="text-button"
+                    disabled={busy || company.contacts > 0}
+                    onClick={async () => {
+                      if (!confirm(t("Usunąć firmę bez kontaktów?"))) return;
+                      setBusy(true);
+                      try {
+                        await api(`/companies/${company.id}/`, "DELETE");
+                        await companies.refetch();
+                      } catch {
+                        setMessage(t("Nie można usunąć firmy."));
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {t("Usuń firmę")}
+                  </button>
+                </>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="member-actions">
+        <button
+          className="text-button"
+          disabled={!offset}
+          onClick={() => setOffset(Math.max(0, offset - 100))}
+        >
+          {t("Poprzednia strona")}
+        </button>
+        <button
+          className="text-button"
+          disabled={(companies.data?.length ?? 0) < 100}
+          onClick={() => setOffset(offset + 100)}
+        >
+          {t("Następna strona")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function CustomFields({ role }: { role: string }) {
+  const { t } = useTranslation();
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fields = useQuery({
+    queryKey: ["contact-fields"],
+    queryFn: () => api<Field[]>("/contacts/fields/"),
+  });
+  if (!["owner", "admin"].includes(role)) return null;
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setBusy(true);
+    try {
+      await api("/contacts/fields/", "POST", {
+        key: data.get("key"),
+        label: data.get("label"),
+        kind: data.get("kind"),
+      });
+      form.reset();
+      await fields.refetch();
+    } catch {
+      setMessage(t("Nie można dodać pola. Klucz musi być unikalny."));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <details className="panel security-panel">
+      <summary>{t("Własne pola kontaktów")}</summary>
+      {message && <p role="status">{message}</p>}
+      <ul>
+        {fields.data?.map((field) => (
+          <li key={field.key}>
+            {field.label} · {field.kind}
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={add}>
+        <label>
+          {t("Klucz pola")}
+          <input required name="key" maxLength={40} pattern="[A-Za-z0-9_-]+" />
+        </label>
+        <label>
+          {t("Etykieta pola")}
+          <input required name="label" maxLength={80} />
+        </label>
+        <label>
+          {t("Typ pola")}
+          <select name="kind">
+            <option value="text">{t("Tekst")}</option>
+            <option value="number">{t("Liczba")}</option>
+            <option value="boolean">{t("Tak lub nie")}</option>
+          </select>
+        </label>
+        <button className="primary inline" disabled={busy}>
+          {t("Dodaj pole")}
+        </button>
+      </form>
+    </details>
+  );
+}

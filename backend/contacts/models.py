@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -8,10 +9,23 @@ class RecipientIdentity(models.Model):
     email = models.EmailField(unique=True)
 
 
+class Company(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=160)
+    name_key = models.CharField(max_length=320, unique=True)
+    website = models.URLField(blank=True)
+    industry = models.CharField(max_length=160, blank=True)
+    notes = models.TextField(blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class Contact(models.Model):
     identity = models.OneToOneField(RecipientIdentity, primary_key=True, on_delete=models.PROTECT)
     name = models.CharField(max_length=160, blank=True)
     company = models.CharField(max_length=160, blank=True)
+    company_record = models.ForeignKey(Company, null=True, blank=True, on_delete=models.PROTECT)
+    revision = models.PositiveIntegerField(default=1)
     language = models.CharField(max_length=8, default="en")
     tags = models.JSONField(default=list)
     custom = models.JSONField(default=dict)
@@ -37,4 +51,11 @@ class ImportBatch(models.Model):
     request_key = models.UUIDField(unique=True)
     payload_digest = models.CharField(max_length=64)
     result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ContactNote(models.Model):
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

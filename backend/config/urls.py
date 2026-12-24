@@ -6,6 +6,7 @@ from accounts import certificates, views
 from accounts import identity_views as identity
 from campaigns import operations
 from campaigns import views as campaigns
+from contacts import records as contact_records
 from contacts import views as contacts
 from conversations import views as conversations
 from mailboxes import settings_views as mailbox_settings
@@ -15,6 +16,12 @@ from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/companies/", contact_records.companies),
+    path("api/v1/companies/<uuid:company_id>/", contact_records.company),
+    path("api/v1/contacts/tags/", contact_records.tags),
+    path("api/v1/contacts/bulk/", contact_records.bulk),
+    path("api/v1/contacts/<uuid:contact_id>/history/", contact_records.history),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/assignees/", conversations.assignees),
     path("api/v1/mailboxes/<uuid:mailbox_id>/settings/", mailbox_settings.settings),
     path("api/v1/mailboxes/<uuid:mailbox_id>/signatures/", mailbox_settings.signatures),
     path("api/v1/mailboxes/<uuid:mailbox_id>/grants/", mailbox_settings.grants),

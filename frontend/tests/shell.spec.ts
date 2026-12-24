@@ -132,6 +132,35 @@ test("login, settings, theme and logout against the private API", async ({
   let contactRow = page.getByRole("row").filter({ hasText: contactEmail });
   await expect(contactRow).toContainText("DE");
   await contactRow
+    .getByRole("button", { name: "Browser contact", exact: true })
+    .click();
+  const card = page
+    .getByRole("heading", { name: "Karta kontaktu", exact: true })
+    .locator("..")
+    .locator("..");
+  await card.getByLabel("Firma", { exact: true }).fill("Browser Company");
+  await card
+    .getByLabel("Tagi oddzielone przecinkami")
+    .fill("priority, browser");
+  await card
+    .getByRole("button", { name: "Zapisz kontakt", exact: true })
+    .click();
+  await expect(card.getByRole("status")).toHaveText("Kontakt zapisany.");
+  await card.getByLabel("Nowa notatka").fill("Shared browser contact note");
+  await card
+    .getByRole("button", { name: "Dodaj notatkę", exact: true })
+    .click();
+  await expect(
+    card.getByText("Shared browser contact note", { exact: true }),
+  ).toBeVisible();
+  await card
+    .getByRole("button", { name: "Zamknij kartę", exact: true })
+    .click();
+  await page.getByLabel("Filtr tagów").selectOption("priority");
+  await expect(contactRow).toBeVisible();
+  await page.getByLabel("Filtr tagów").selectOption("");
+
+  await contactRow
     .getByRole("button", { name: "Archiwizuj", exact: true })
     .click();
   await expect(contactRow).toHaveCount(0);
@@ -147,9 +176,18 @@ test("login, settings, theme and logout against the private API", async ({
     name: "contacts.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(
-      `email,name,language\nimport-${Date.now()}@example.test,Imported,pl\n`,
+      `Adres,Nazwa,Jezyk\nimport-${Date.now()}@example.test,Imported,pl\n`,
     ),
   });
+  await page
+    .getByRole("combobox", { name: "Kolumna: email", exact: true })
+    .selectOption("Adres");
+  await page
+    .getByRole("combobox", { name: "Kolumna: name", exact: true })
+    .selectOption("Nazwa");
+  await page
+    .getByRole("combobox", { name: "Kolumna: language", exact: true })
+    .selectOption("Jezyk");
   await page
     .getByRole("button", { name: "Sprawdź import", exact: true })
     .click();
@@ -231,6 +269,15 @@ test("login, settings, theme and logout against the private API", async ({
     .click();
   await expect(
     page.getByText("Synthetic browser message.", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Osoba odpowiedzialna za rozmowę")
+    .selectOption({ label: "browser-owner" });
+  await page
+    .getByRole("combobox", { name: "Przypisanie", exact: true })
+    .selectOption("me");
+  await expect(
+    page.getByRole("button", { name: /Browser inbox fixture message/ }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Oznacz jako przeczytane", exact: true })

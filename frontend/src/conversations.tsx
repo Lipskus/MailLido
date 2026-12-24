@@ -12,6 +12,7 @@ type Thread = {
   unread: boolean;
   revision: number;
   updated_at: string;
+  assignee_id: number | null;
 };
 type Message = {
   id: string;
@@ -25,10 +26,20 @@ type Message = {
   attachment_warning: boolean;
   attachments: { id: string; name: string; size: number }[];
 };
-type Detail = { thread: Thread; messages: Message[]; remote_policy: string };
+type Detail = {
+  thread: Thread;
+  messages: Message[];
+  remote_policy: string;
+  message_count: number;
+  latest_inbound_sender: string;
+};
 export default function Conversations({ role }: { role: string }) {
   const { t } = useTranslation();
   const [state, setState] = useState("active");
+  const [offset, setOffset] = useState(0);
+  const [messageOffset, setMessageOffset] = useState(0);
+  const [query, setQuery] = useState("");
+  const [assigned, setAssigned] = useState("all");
   const [selected, setSelected] = useState(
     () =>
       new URLSearchParams(location.hash.split("?")[1] || "").get("thread") ||
@@ -47,13 +58,25 @@ export default function Conversations({ role }: { role: string }) {
   const [replyThread, setReplyThread] = useState<Thread>();
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const threads = useQuery({
-    queryKey: ["threads", state],
-    queryFn: () => api<Thread[]>(`/conversations/?state=${state}`),
+    queryKey: ["threads", state, offset, query, assigned],
+    queryFn: () =>
+      api<{ count: number; results: Thread[] }>(
+        `/conversations/?${new URLSearchParams({ state, offset: String(offset), q: query, assigned })}`,
+      ),
   });
   const detail = useQuery({
-    queryKey: ["thread", selected],
+    queryKey: ["thread", selected, messageOffset],
     enabled: !!selected,
-    queryFn: () => api<Detail>(`/conversations/${selected}/`),
+    queryFn: () =>
+      api<Detail>(`/conversations/${selected}/?offset=${messageOffset}`),
+  });
+  const assignees = useQuery({
+    queryKey: ["thread-assignees", detail.data?.thread.mailbox_id],
+    enabled: !!detail.data?.thread.mailbox_id,
+    queryFn: () =>
+      api<{ id: number; username: string }[]>(
+        `/mailboxes/${detail.data!.thread.mailbox_id}/assignees/`,
+      ),
   });
   const mailboxes = useQuery({
     queryKey: ["mailboxes"],
@@ -87,15 +110,12 @@ export default function Conversations({ role }: { role: string }) {
     });
   }
   function compose(reply = false) {
-    const incoming = detail.data?.messages
-      .filter((m) => m.direction === "inbound")
-      .at(-1);
     const thread = reply ? detail.data?.thread : undefined;
     setReplyThread(thread);
     setRequestKey(crypto.randomUUID());
     setDraft({
       mailbox_id: thread?.mailbox_id || mailboxes.data?.[0]?.id || "",
-      recipient: reply ? incoming?.sender || "" : "",
+      recipient: reply ? detail.data?.latest_inbound_sender || "" : "",
       subject: thread ? `Re: ${thread.subject}` : "",
       text: "",
       language: "pl",
@@ -125,11 +145,38 @@ export default function Conversations({ role }: { role: string }) {
       {message && <p role="status">{message}</p>}
       <div className="contact-tools">
         <label>
+          {t("Szukaj rozmów")}
+          <input
+            maxLength={160}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOffset(0);
+            }}
+          />
+        </label>
+        <label>
+          {t("Przypisanie")}
+          <select
+            value={assigned}
+            onChange={(e) => {
+              setAssigned(e.target.value);
+              setOffset(0);
+            }}
+          >
+            <option value="all">{t("Wszystkie")}</option>
+            <option value="me">{t("Przypisane do mnie")}</option>
+            <option value="none">{t("Nieprzypisane")}</option>
+          </select>
+        </label>
+        <label>
           {t("Widok rozmów")}
           <select
             value={state}
             onChange={(e) => {
               setState(e.target.value);
+              setOffset(0);
+              setMessageOffset(0);
               setSelected("");
             }}
           >
@@ -237,15 +284,18 @@ export default function Conversations({ role }: { role: string }) {
       <div className="inbox-grid">
         <div className="panel thread-list">
           <h2>{t("Wątki")}</h2>
-          {threads.data?.length === 0 && (
+          {threads.data?.results.length === 0 && (
             <p>{t("Brak rozmów w tym widoku.")}</p>
           )}
-          {threads.data?.map((thread) => (
+          {threads.data?.results.map((thread) => (
             <button
               className="thread-item"
               key={thread.id}
               aria-pressed={selected === thread.id}
-              onClick={() => setSelected(thread.id)}
+              onClick={() => {
+                setSelected(thread.id);
+                setMessageOffset(0);
+              }}
             >
               <strong>{thread.subject || t("Bez tematu")}</strong>
               <span>
@@ -254,6 +304,23 @@ export default function Conversations({ role }: { role: string }) {
               </span>
             </button>
           ))}
+          <div className="member-actions">
+            <button
+              className="text-button"
+              disabled={offset === 0}
+              onClick={() => setOffset(Math.max(0, offset - 100))}
+            >
+              {t("Poprzednia strona")}
+            </button>
+            <span>{threads.data?.count ?? 0}</span>
+            <button
+              className="text-button"
+              disabled={offset + 100 >= (threads.data?.count ?? 0)}
+              onClick={() => setOffset(offset + 100)}
+            >
+              {t("Następna strona")}
+            </button>
+          </div>
         </div>
         <div className="panel thread-reader">
           {!selected && <p>{t("Wybierz rozmowę, aby zobaczyć wiadomości.")}</p>}
@@ -263,6 +330,45 @@ export default function Conversations({ role }: { role: string }) {
           {detail.data && selected && (
             <>
               <h2>{detail.data.thread.subject}</h2>
+              <label>
+                {t("Osoba odpowiedzialna za rozmowę")}
+                <select
+                  disabled={busy || role === "viewer"}
+                  value={detail.data.thread.assignee_id ?? ""}
+                  onChange={(event) =>
+                    void change({
+                      assignee_id: event.target.value
+                        ? Number(event.target.value)
+                        : null,
+                    })
+                  }
+                >
+                  <option value="">{t("Nieprzypisane")}</option>
+                  {assignees.data?.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.username}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="member-actions">
+                <button
+                  className="text-button"
+                  disabled={messageOffset + 200 >= detail.data.message_count}
+                  onClick={() => setMessageOffset(messageOffset + 200)}
+                >
+                  {t("Starsze wiadomości")}
+                </button>
+                <button
+                  className="text-button"
+                  disabled={messageOffset === 0}
+                  onClick={() =>
+                    setMessageOffset(Math.max(0, messageOffset - 200))
+                  }
+                >
+                  {t("Nowsze wiadomości")}
+                </button>
+              </div>
               {role !== "viewer" && (
                 <div className="member-actions">
                   <a className="text-button" href={`#sales?thread=${selected}`}>

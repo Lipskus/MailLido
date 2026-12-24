@@ -40,10 +40,10 @@ with tempfile.TemporaryDirectory(prefix="maillido-certificates-ci-") as temporar
     render_production(config, fixture, "public", path)
     def openssl(*args):
         run(["openssl", *args], cwd=work)
-    openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "1", "-subj", "/CN=Disposable certificate CI CA")
+    openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "1", "-subj", "/CN=Disposable certificate CI CA", "-addext", "keyUsage=critical,keyCertSign,cRLSign")
     for name in ["bootstrap", "replacement", "client", "manager"]:
         openssl("req", "-newkey", "rsa:2048", "-nodes", "-keyout", name+".key", "-out", name+".csr", "-subj", "/CN="+name)
-        (work/(name+".ext")).write_text("subjectAltName=DNS:links.example.test,DNS:certdeploy.example.test,IP:127.0.0.1\nextendedKeyUsage="+("clientAuth" if name=="client" else "serverAuth")+"\n")
+        (work/(name+".ext")).write_text("subjectAltName=DNS:links.example.test,DNS:certdeploy.example.test,IP:127.0.0.1\nextendedKeyUsage="+("clientAuth" if name=="client" else "serverAuth")+"\nkeyUsage=critical,digitalSignature,keyEncipherment\nbasicConstraints=critical,CA:FALSE\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n")
         openssl("x509", "-req", "-in", name+".csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial", "-out", name+".pem", "-days", "1", "-extfile", name+".ext")
     for source, target in [("bootstrap.pem", "tls-cert"), ("bootstrap.key", "tls-key"), ("manager.pem", "agent-server-cert"), ("manager.key", "agent-server-key"), ("ca.pem", "agent-client-ca")]:
         shutil.copyfile(work/source, path/"secrets"/target)

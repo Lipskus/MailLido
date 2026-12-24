@@ -11,3 +11,6 @@ Matched human replies and delivery-status bounces stop queued sequence steps. Au
 Tests cover MIME sanitization, private attachment authorization, read-only IMAP commands, replay/UIDVALIDITY, local deletion and tombstones, revision conflicts, idempotent correspondence, replies/autoresponders/bounces and sequence delays. Browser CI exercises inbox read/archive/restore and a blocked reply through an unverified mailbox. All mail fixtures are synthetic.
 
 Remaining: assignment UI, pagination beyond the current bounded first page, outbox review/recovery UI, provider interoperability, storage quotas/retention, attachment malware integration, Today and the complete contact-to-sale browser flow. These are not accepted as production-ready. Two-host recovery and certificate operations remain P8 gates.
+
+
+Continued work adds conversation assignment restricted to active members with mailbox send permission, mine/unassigned/search filters, deterministic list paging and latest-message paging with access to older messages. Reply recipient selection uses the latest non-automatic inbound sender independently of the displayed page. Local tests verify scope, assignment rejection and page disjointness; the browser assigns the fixture conversation and filters it to the current user.
