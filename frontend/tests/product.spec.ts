@@ -239,15 +239,13 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       .click();
     await capture(name);
   }
-  await page
-    .getByLabel("Plik CSV", { exact: true })
-    .setInputFiles({
-      name: "sample.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(
-        "email,name,company,language\nexample@example.test,Alex,Northline,en\ninvalid,Adam,Vertex,pl",
-      ),
-    });
+  await page.getByLabel("Plik CSV", { exact: true }).setInputFiles({
+    name: "sample.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "email,name,company,language\nexample@example.test,Alex,Northline,en\ninvalid,Adam,Vertex,pl",
+    ),
+  });
   await expect(
     page.getByText("Mapowanie kolumn CSV", { exact: true }),
   ).toBeVisible();
