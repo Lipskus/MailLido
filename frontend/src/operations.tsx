@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 export default function DeliverySettings({ role }: { role: string }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const state = useQuery({
@@ -28,7 +29,10 @@ export default function DeliverySettings({ role }: { role: string }) {
     setError("");
     try {
       await api("/system/delivery/", "POST", { paused });
-      await state.refetch();
+      await Promise.all([
+        state.refetch(),
+        queryClient.invalidateQueries({ queryKey: ["setup-checklist"] }),
+      ]);
     } catch {
       setError(
         t(
@@ -187,7 +191,12 @@ export function Outbox({ role }: { role: string }) {
         <p role="alert">{t("Nie można pobrać dziennika.")}</p>
       )}
       {error && <p role="alert">{error}</p>}
-      <div className="table-scroll">
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label={t("Wiadomości dostępnych skrzynek")}
+        tabIndex={0}
+      >
         <table>
           <caption>
             {t("Wiadomości dostępnych skrzynek")}

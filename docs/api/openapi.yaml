@@ -554,6 +554,17 @@ paths:
   /api/v1/contacts/:
     get:
       operationId: contacts_list
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Page size from 1 to 100; defaults to 100
+      - in: query
+        name: offset
+        schema:
+          type: integer
+        description: Zero-based offset
       tags:
       - contacts
       security:

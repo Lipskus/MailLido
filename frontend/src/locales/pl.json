@@ -699,5 +699,7 @@
   "outbox.bounced": "Zatrzymana po zwrocie",
   "Zatrzymane po odpowiedzi": "Zatrzymane po odpowiedzi",
   "Zatrzymane po zwrocie": "Zatrzymane po zwrocie",
-  "Zablokowane": "Zablokowane"
+  "Zablokowane": "Zablokowane",
+  "Przekazać własność użytkownikowi": "Przekazać własność użytkownikowi",
+  "Odbiorca musi mieć aktywne MFA.": "Odbiorca musi mieć aktywne MFA."
 }

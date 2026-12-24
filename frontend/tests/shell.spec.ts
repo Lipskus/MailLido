@@ -704,7 +704,11 @@ test("login, settings, theme and logout against the private API", async ({
           })
           .first(),
       ).toBeVisible();
-      await expect(page.getByText(/^(Ładowanie…|Loading…)$/)).toHaveCount(0);
+      await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
+      if (id === "contacts") {
+        await expect(page.locator(".contacts-table tbody tr")).toHaveCount(25);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: testInfo.outputPath(`${id}-${variant}-desktop.png`),
         fullPage: true,
@@ -712,6 +716,17 @@ test("login, settings, theme and logout against the private API", async ({
       if (variant === "dark-en")
         await page.setViewportSize({ width: 390, height: 844 });
       await auditAccessibility(page, testInfo, `${id}-${variant}`);
+      if (id === "reports" && variant === "dark-en") {
+        const pipeline = page.getByRole("region", {
+          name: "Current sales pipeline — independent of date filters",
+          exact: true,
+        });
+        await pipeline.focus();
+        await page.keyboard.press("ArrowRight");
+        await expect
+          .poll(() => pipeline.evaluate((element) => element.scrollLeft))
+          .toBeGreaterThan(0);
+      }
       for (const width of [320, 640, 1024]) {
         await page.setViewportSize({ width, height: 900 });
         expect(
@@ -721,6 +736,20 @@ test("login, settings, theme and logout against the private API", async ({
         ).toBeTruthy();
       }
       await page.setViewportSize({ width: 390, height: 844 });
+      expect(
+        await page.locator(".contact-tools select").evaluateAll((elements) =>
+          elements.every((element) => {
+            const control = element.getBoundingClientRect();
+            const label = element.closest("label")?.getBoundingClientRect();
+            return (
+              !label ||
+              (control.left >= label.left - 1 &&
+                control.right <= label.right + 1)
+            );
+          }),
+        ),
+      ).toBeTruthy();
+      await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: testInfo.outputPath(`${id}-${variant}-mobile.png`),
         fullPage: true,

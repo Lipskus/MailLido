@@ -248,7 +248,12 @@ export default function Sales({ role }: { role: string }) {
       )}
       {deals.isError && <p role="alert">{t("Nie można pobrać szans.")}</p>}
       {deals.isPending && <p role="status">{t("Ładowanie…")}</p>}
-      <div className="panel table-scroll security-panel">
+      <div
+        className="panel table-scroll security-panel"
+        role="region"
+        aria-label={t("Szanse sprzedaży")}
+        tabIndex={0}
+      >
         <table>
           <caption>
             {t("Szanse sprzedaży")}
@@ -583,7 +588,7 @@ export function Today({ role }: { role: string }) {
       <section className="panel security-panel">
         <h2>{t("Zadania zespołu")}</h2>
         <p>{t("Lista jest podzielona na strony po 100 dostępnych zadań.")}</p>
-        <label>
+        <label className="checkbox">
           <input
             type="checkbox"
             checked={includeCompleted}

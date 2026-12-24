@@ -64,7 +64,7 @@ def checklist(request):
             "recipient_initialized": bool(recipient and recipient.generation),
             "recipient_paused": not recipient or recipient.paused,
             "operator_sending_enabled": settings.CORE_SENDING_ENABLED,
-            "delivery_paused": not control or control.paused,
+            "delivery_paused": bool(control and control.paused),
             "external_acceptance_required": True,
         }
     )

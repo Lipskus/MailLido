@@ -35,3 +35,11 @@ This exercises manifest assembly and archive contents, not GHCR publication, Git
 ## Verification status
 
 The preceding `b3fef13` documentation checkpoint passed all seven jobs in [CI 51559335346](https://github.com/Lipskus/MailLido/actions/runs/51559335346). This continuation requires its own passing GitHub run. Local installer checks: 28 passed. The local Chromium launcher has no installed browser binary and the browser download is unavailable; browser execution is delegated to the existing GitHub runner, not recorded as locally passed.
+
+## Findings from the first browser run
+
+[CI 51560889341](https://github.com/Lipskus/MailLido/actions/runs/51560889341) identified a keyboard-inaccessible horizontal report table. All table scrolling regions now have explicit focus and accessible names; the report regression also presses ArrowRight and checks movement. Review of actual screenshots additionally found a mobile filter select overlapping its adjacent action, omitted team translations, poorly aligned checkboxes, excessive contact page length and an inconsistent initial delivery status. Fixes constrain toolbar controls, use existing/new translations, align checkboxes and show 25 contacts per page with a wider identity column. The bounded API page-size parameter retains the old default for existing clients; pagination tests check no missing/duplicate rows and reject invalid sizes.
+
+The initial setup checklist used a different fallback from the delivery API when no pause record existed. Both now report the same explicit pause state and separate operator enablement; six combinations cover absent/present pause records and both operator settings. Reading status does not create a pause record or change sending policy. A successful pause/resume invalidates the setup checklist cache.
+
+Screenshot capture now waits for module-specific loading text to disappear and resets scroll position. This avoids treating a loading placeholder or previous scroll offset as the module's completed layout. Fixed bottom navigation remains visible in full-page captures at its viewport position; this is not evidence that the rest of the page is inaccessible while scrolling.

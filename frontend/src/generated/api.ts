@@ -2779,7 +2779,12 @@ export interface operations {
     };
     contacts_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page size from 1 to 100; defaults to 100 */
+                limit?: number;
+                /** @description Zero-based offset */
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;

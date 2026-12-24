@@ -3,7 +3,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -73,6 +73,10 @@ def filtered(request):
 @extend_schema(
     methods=["GET"],
     operation_id="contacts_list",
+    parameters=[
+        OpenApiParameter("offset", int, description="Zero-based offset"),
+        OpenApiParameter("limit", int, description="Page size from 1 to 100; defaults to 100"),
+    ],
     responses=inline_serializer(
         "ContactPage", {"results": ContactOutput(many=True), "count": serializers.IntegerField()}
     ),
@@ -83,13 +87,17 @@ def collection(request):
     if request.method == "GET":
         try:
             offset = int(request.query_params.get("offset", 0))
-            if offset < 0:
+            limit = int(request.query_params.get("limit", 100))
+            if offset < 0 or not 1 <= limit <= 100:
                 raise ValueError
         except ValueError:
-            raise ValidationError("Invalid offset") from None
+            raise ValidationError("Invalid pagination") from None
         query = filtered(request)
         return Response(
-            {"results": [describe(c) for c in query[offset : offset + 100]], "count": query.count()}
+            {
+                "results": [describe(c) for c in query[offset : offset + limit]],
+                "count": query.count(),
+            }
         )
     writable(request)
     serializer = ContactInput(data=request.data)

@@ -29,3 +29,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--input);bord
 /* Keep every keyboard-operated control visible, including native disclosures and editors. */
 :where(button,a,input,select,textarea,summary,[tabindex],[contenteditable]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.contacts-table td:first-child{min-width:240px;max-width:360px}.contacts-table input[type=checkbox]{width:auto;margin-right:8px}.contacts-table .text-button{text-align:left;overflow-wrap:anywhere;max-width:100%}
+/* Native selects must fit their wrapping toolbar column on narrow screens. */
+.contact-tools select{width:100%;min-width:0;max-width:100%}

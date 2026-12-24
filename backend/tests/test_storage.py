@@ -149,7 +149,7 @@ def test_setup_evidence_is_scoped_and_never_claims_external_acceptance(owner):
     result = client.get(url).json()
     assert result["visible_mailboxes"] == result["verified_mailboxes"] == 1
     assert result["external_acceptance_required"] and result["recipient_paused"]
-    assert result["delivery_paused"] and not result["workers_current"]
+    assert not result["delivery_paused"] and not result["workers_current"]
     ConnectionTest.objects.filter(mailbox=box).update(configuration_version=2)
     assert client.get(url).json()["verified_mailboxes"] == 0
     for component in ("dispatch", "mailbox-sync", "recipient-sync"):
@@ -157,3 +157,21 @@ def test_setup_evidence_is_scoped_and_never_claims_external_acceptance(owner):
     assert client.get(url).json()["workers_current"]
     Membership.objects.filter(user=user).update(role="member")
     assert client.get(url).status_code == 403
+
+
+@pytest.mark.parametrize("paused", [None, True, False])
+@pytest.mark.parametrize("operator_enabled", [True, False])
+def test_setup_and_delivery_status_agree_without_changing_sending_policy(
+    owner, settings, paused, operator_enabled
+):
+    from campaigns.models import DeliveryControl
+
+    client, _, _ = owner
+    settings.CORE_SENDING_ENABLED = operator_enabled
+    if paused is not None:
+        DeliveryControl.objects.create(pk=1, paused=paused)
+    setup = client.get("/api/v1/system/setup/").json()
+    delivery = client.get("/api/v1/system/delivery/").json()
+    assert setup["delivery_paused"] == delivery["paused"] == bool(paused)
+    assert setup["operator_sending_enabled"] == delivery["enabled_by_operator"] == operator_enabled
+    assert DeliveryControl.objects.count() == (0 if paused is None else 1)

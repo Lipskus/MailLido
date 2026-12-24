@@ -149,7 +149,12 @@ export default function Reports({ canExport }: { canExport: boolean }) {
               )}
             </p>
           </section>
-          <div className="panel table-scroll security-panel">
+          <div
+            className="panel table-scroll security-panel"
+            role="region"
+            aria-label={t("Bieżący lejek sprzedaży — niezależny od filtra dat")}
+            tabIndex={0}
+          >
             <table>
               <caption>
                 {t("Bieżący lejek sprzedaży — niezależny od filtra dat")}

@@ -89,7 +89,7 @@ export function Team({ role }: { role: string }) {
                 (role === "owner" || m.role !== "admin") && (
                   <div className="member-actions">
                     <select
-                      aria-label={`Rola: ${m.username}`}
+                      aria-label={`${t("Rola")}: ${m.username}`}
                       value={m.role}
                       onChange={(e) =>
                         void change(m.id, { role: e.target.value })
@@ -102,7 +102,7 @@ export function Team({ role }: { role: string }) {
                       )}
                     </select>
                     {m.role === "member" && (
-                      <label>
+                      <label className="checkbox">
                         <input
                           type="checkbox"
                           checked={m.can_export}
@@ -125,7 +125,7 @@ export function Team({ role }: { role: string }) {
                         onClick={async () => {
                           if (
                             !confirm(
-                              `Przekazać własność użytkownikowi ${m.username}? Musi mieć aktywne MFA.`,
+                              `${t("Przekazać własność użytkownikowi")} ${m.username}? ${t("Odbiorca musi mieć aktywne MFA.")}`,
                             )
                           )
                             return;
@@ -143,7 +143,7 @@ export function Team({ role }: { role: string }) {
                           }
                         }}
                       >
-                        Przekaż własność
+                        {t("Przekaż własność")}
                       </Button>
                     )}
                   </div>
@@ -154,8 +154,9 @@ export function Team({ role }: { role: string }) {
       )}
       <h2>{t("Zaproś osobę")}</h2>
       <p>
-        Link jest ważny 48 godzin. Przekaż go odbiorcy bezpiecznym kanałem.
-        MailLido nie wysyła jeszcze zaproszeń e-mailem.
+        {t(
+          "Link jest ważny 48 godzin. Przekaż go odbiorcy bezpiecznym kanałem. MailLido nie wysyła jeszcze zaproszeń e-mailem.",
+        )}
       </p>
       <form className="workspace-form" onSubmit={invite}>
         <label>
@@ -208,7 +209,7 @@ export function Team({ role }: { role: string }) {
                   }
                 }}
               >
-                Odwołaj zaproszenie
+                {t("Odwołaj zaproszenie")}
               </Button>
             )}
           </li>

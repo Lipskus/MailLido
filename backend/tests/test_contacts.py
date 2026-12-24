@@ -313,3 +313,18 @@ def test_bulk_failure_rolls_back_every_contact_and_history(member_client):
     assert response.status_code == 400
     assert Contact.objects.filter(state="active", revision=1).count() == 2
     assert not AuditEvent.objects.filter(action="contact.bulk_updated").exists()
+
+
+def test_bounded_contact_pages_do_not_skip_or_repeat_rows(member_client):
+    for index in range(31):
+        identity = RecipientIdentity.objects.create(email=f"page-{index}@example.test")
+        Contact.objects.create(identity=identity, name=f"Name {index:03}")
+    endpoint = "/api/v1/contacts/"
+    first = member_client.get(endpoint, {"limit": 25}).json()
+    second = member_client.get(endpoint, {"limit": 25, "offset": 25}).json()
+    assert first["count"] == second["count"] == 31
+    assert len(first["results"]) == 25 and len(second["results"]) == 6
+    assert len({row["id"] for row in first["results"] + second["results"]}) == 31
+    assert len(member_client.get(endpoint).json()["results"]) == 31
+    for query in ({"limit": 0}, {"limit": 101}, {"limit": "bad"}, {"offset": -1}):
+        assert member_client.get(endpoint, query).status_code == 400

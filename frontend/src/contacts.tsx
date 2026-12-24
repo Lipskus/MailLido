@@ -90,6 +90,7 @@ export function Contacts({
     tag,
     company,
     offset: String(offset),
+    limit: "25",
   });
   const contacts = useQuery({
     queryKey: ["contacts", query, language, state, offset, tag, company],
@@ -352,8 +353,13 @@ export function Contacts({
       {contacts.isError && (
         <p role="alert">{t("Nie można pobrać kontaktów.")}</p>
       )}
-      <div className="table-scroll panel security-panel">
-        <table>
+      <div
+        className="table-scroll panel security-panel"
+        role="region"
+        aria-label={t("Lista kontaktów")}
+        tabIndex={0}
+      >
+        <table className="contacts-table">
           <caption>
             {t("Lista kontaktów")}: {contacts.data?.count ?? 0}
           </caption>
@@ -489,14 +495,14 @@ export function Contacts({
         <button
           className="text-button"
           disabled={!offset}
-          onClick={() => setOffset(Math.max(0, offset - 100))}
+          onClick={() => setOffset(Math.max(0, offset - 25))}
         >
           {t("Poprzednia strona")}
         </button>
         <button
           className="text-button"
-          disabled={offset + 100 >= (contacts.data?.count ?? 0)}
-          onClick={() => setOffset(offset + 100)}
+          disabled={offset + 25 >= (contacts.data?.count ?? 0)}
+          onClick={() => setOffset(offset + 25)}
         >
           {t("Następna strona")}
         </button>
