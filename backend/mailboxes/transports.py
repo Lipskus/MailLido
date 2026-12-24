@@ -137,12 +137,15 @@ def submit(
     unsubscribe_url="",
     html="",
     in_reply_to="",
+    sender_name="",
 ):
     """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
     from email.message import EmailMessage
 
     message = EmailMessage()
-    message["From"] = sender
+    from email.utils import formataddr
+
+    message["From"] = formataddr((sender_name, sender)) if sender_name else sender
     message["To"] = recipient
     message["Subject"] = subject
     message["Message-ID"] = message_id

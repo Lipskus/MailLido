@@ -337,12 +337,15 @@ def tasks(request):
         ):
             raise ValidationError("Linked contacts must match")
         contact = get_object_or_404(Contact, pk=contact_id, state="active") if contact_id else None
+        assigned = owner(data.get("owner_id", request.user.pk))
+        if thread:
+            require_mailbox(assigned, thread.mailbox_id, write=True)
         task = Task.objects.create(
             request_key=data["request_key"],
             request_digest=digest(data),
             created_by=request.user,
             title=data["title"],
-            owner=owner(data.get("owner_id", request.user.pk)),
+            owner=assigned,
             contact=contact,
             opportunity=deal,
             thread=thread,
@@ -371,7 +374,9 @@ def task(request, task_id):
         if data.pop("revision") != item.revision:
             return Response({"error": {"code": "revision_conflict"}}, status=409)
         if "owner_id" in data:
-            owner(data["owner_id"])
+            assigned = owner(data["owner_id"])
+            if item.thread_id:
+                require_mailbox(assigned, item.thread.mailbox_id, write=True)
         if "completed" in data:
             data["completed_at"] = timezone.now() if data.pop("completed") else None
         for key, value in data.items():

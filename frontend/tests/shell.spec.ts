@@ -84,6 +84,39 @@ test("login, settings, theme and logout against the private API", async ({
   ).toBeVisible();
   await expect(mailbox.getByText("Wymaga sprawdzenia")).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Skrzynki", exact: true }).click();
+  await mailbox
+    .getByRole("button", { name: "Edytuj skrzynkę", exact: true })
+    .click();
+  await expect(page.getByLabel("Hasło SMTP", { exact: true })).toHaveValue("");
+  await page.getByLabel("Dzienny limit skrzynki").fill("25");
+  await page
+    .getByRole("button", { name: "Zapisz skrzynkę", exact: true })
+    .click();
+  await expect(mailbox.getByText("Wymaga sprawdzenia")).toBeVisible();
+  await mailbox
+    .getByRole("button", { name: "Stopki i dostęp", exact: true })
+    .click();
+  await mailbox
+    .getByRole("button", { name: "Dodaj stopkę językową", exact: true })
+    .click();
+  await mailbox
+    .getByLabel("Nazwa nadawcy", { exact: true })
+    .fill("MailLido team");
+  await mailbox
+    .getByLabel("Treść stopki", { exact: true })
+    .fill("Pozdrawiamy, zespół MailLido");
+  await mailbox
+    .getByRole("button", { name: "Zapisz stopki", exact: true })
+    .click();
+  await expect(
+    mailbox.getByText(
+      "Stopki zapisane. Gotowe wiadomości zachowują poprzednią treść.",
+    ),
+  ).toBeVisible();
+  await expect(
+    mailbox.getByLabel("Uprawnienia skrzynki browser-owner"),
+  ).toHaveValue("send");
   await page.getByRole("link", { name: "Kontakty", exact: true }).click();
   await page
     .getByRole("button", { name: "Dodaj kontakt", exact: true })

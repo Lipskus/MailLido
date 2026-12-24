@@ -51,3 +51,42 @@ class MaintenanceTests(unittest.TestCase):
                 item=tarfile.TarInfo(name);item.type=kind;item.linkname="/etc/passwd"
                 tar.addfile(item,io.BytesIO(b""))
             with self.assertRaises(ConfigurationError):extract_backup(archive,self.path)
+
+    def test_interrupted_configuration_can_resume_only_exact_staged_changes(self):
+        import maintenance
+        state=check_drift(self.path)
+        config=json.loads((self.path/"compose.json").read_text())
+        config["services"]["api"]["environment"]["CORE_SENDING_ENABLED"]="1"
+        target=release();target["version"]="0.2.0"
+        maintenance.stage_configuration(self.path,state,config,target)
+        real_write=maintenance.atomic_json
+        def fail_second(path,value):
+            if path.name=="release.json":raise OSError("Simulated host interruption")
+            real_write(path,value)
+        with patch("maintenance.verify"),patch("maintenance.atomic_json",side_effect=fail_second):
+            with self.assertRaises(OSError):maintenance.complete_configuration(self.path,{})
+        self.assertEqual(json.loads((self.path/"state.json").read_text())["phase"],"configuration_prepared")
+        with patch("maintenance.verify"):
+            maintenance.complete_configuration(self.path,{})
+        self.assertEqual(check_drift(self.path)["phase"],"update_prepared")
+        self.assertEqual(json.loads((self.path/"release.json").read_text())["version"],"0.2.0")
+        self.assertFalse((self.path/"configuration-transition").exists())
+
+    def test_interrupted_configuration_refuses_unrelated_drift(self):
+        import maintenance
+        maintenance.stage_configuration(self.path,check_drift(self.path),json.loads((self.path/"compose.json").read_text()),release())
+        (self.path/"nginx.conf").write_text("unexpected")
+        with patch("maintenance.verify"):
+            with self.assertRaises(ConfigurationError):maintenance.complete_configuration(self.path,{})
+
+    def test_host_enablement_keeps_delivery_pause_and_updates_all_private_processes(self):
+        import maintenance
+        state=check_drift(self.path);state["phase"]="running_sending_paused";save_state(self.path,state)
+        with patch("maintenance.verify"),patch("maintenance.stop_writers"),patch("maintenance.apply") as apply_mock:
+            result=maintenance.enable_sending(self.path,{})
+        config=json.loads((self.path/"compose.json").read_text())
+        for name in ("api","worker","scheduler"):
+            self.assertEqual(config["services"][name]["environment"]["CORE_SENDING_ENABLED"],"1")
+        self.assertIn("paused",result["application_delivery"])
+        apply_mock.assert_called_once()
+        check_drift(self.path)

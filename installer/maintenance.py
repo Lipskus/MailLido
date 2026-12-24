@@ -101,13 +101,15 @@ def apply(path,policy):
     verify(path/"release.json",policy)
     require(not doctor(path)["missing_secret_files"],"Supply all required secret files before apply")
     compose(path,"config","--quiet")
-    require(state["phase"] in {"rendered","pulling","migrating","starting","restored_sending_paused","update_prepared"}, "Use the update workflow with a backup for an existing running installation")
+    require(state["phase"] in {"rendered","pulling","migrating","starting","restored_sending_paused","update_prepared","backed_up_sending_paused","backup_stopping","backup_writers_stopped"}, "Use the update workflow with a backup for an existing running installation")
     if state["phase"] == "rendered":
         existing=command(["docker","volume","ls","--filter","label=com.docker.compose.project="+read_json(path/"compose.json")["name"],"--format","{{.Name}}"])
         require(not existing.stdout.strip(), "Existing installation volumes require the recovery/update workflow")
     phase(path,state,"pulling")
     compose(path,"pull")
     role=read_json(path/"installation.json")["role"]
+    if "certificate-agent" in read_json(path/"compose.json")["services"]:
+        compose(path,"stop","certificate-agent")
     # Stop writers before migrations. This also applies when resuming interrupted apply.
     compose(path,"stop",*( ["gateway","scheduler","worker","api"] if role=="core" else ["gateway","api","control"] ))
     phase(path,state,"migrating")
@@ -124,6 +126,8 @@ def apply(path,policy):
 
 
 def stop_writers(path):
+    if "certificate-agent" in read_json(path/"compose.json")["services"]:
+        compose(path,"stop","certificate-agent")
     role=read_json(path/"installation.json")["role"]
     if role=="core":
         compose(path,"exec","-T","api","python","manage.py","pause_delivery")
@@ -134,11 +138,13 @@ def stop_writers(path):
 
 def backup(path,destination,recipient):
     import tarfile
-    check_drift(path)
+    state=check_drift(path)
     require(recipient.startswith("age1") and len(recipient)<200,"Supply an age recipient public key")
     require(not destination.exists(),"Backup destination exists")
     require(shutil.which("age"),"Install the maintained age tool before backup")
+    phase(path,state,"backup_stopping")
     role=stop_writers(path)
+    phase(path,state,"backup_writers_stopped")
     with tempfile.TemporaryDirectory(prefix="maillido-backup-") as temporary:
         work=Path(temporary)
         with open(work/"database.dump","wb") as stream:
@@ -156,6 +162,8 @@ def backup(path,destination,recipient):
                 command(["age","-r",recipient],source=source,output=target)
         except Exception:
             destination.unlink(missing_ok=True);raise
+    state["backup"]=str(destination)
+    phase(path,state,"backed_up_sending_paused")
     return {"backup":str(destination),"role":role,"writers":"stopped","secrets":"excluded; keep recovery keys separately"}
 
 
@@ -236,11 +244,72 @@ def update(path, release_path, policy, destination, recipient):
     for name in (["api","worker","scheduler"] if role=="core" else ["api","control"]):config["services"][name]["image"]=target["images"][role]
     if role=="core":config["services"]["gateway"]["image"]=target["images"]["web"]
     if "certificate-agent" in config["services"]:config["services"]["certificate-agent"]["image"]=target["images"]["certificates"]
-    (path/"compose.json").write_text(json.dumps(config,indent=2)+"\n")
-    shutil.copyfile(release_path,path/"release.json")
-    state["files"]=fingerprint(path)
     state["backup"]=str(destination)
+    stage_configuration(path,state,config,target)
+    complete_configuration(path,policy)
+    return apply(path,policy)
+
+
+
+def enable_sending(path,policy):
+    state=check_drift(path)
+    verify(path/"release.json",policy)
+    require(read_json(path/"installation.json")["role"]=="core","Only the private role can send")
+    require(state["phase"]=="running_sending_paused","Start and verify the installation first")
+    stop_writers(path)
+    config=read_json(path/"compose.json")
+    for name in ("api","worker","scheduler"):
+        config["services"][name]["environment"]["CORE_SENDING_ENABLED"]="1"
+    stage_configuration(path,state,config,read_json(path/"release.json"))
+    complete_configuration(path,policy)
+    apply(path,policy)
+    return {"host_sending_capability":True,"application_delivery":"paused; owner must review unresolved attempts and explicitly resume in the panel"}
+
+
+
+def atomic_json(path,value):
+    temporary=path.with_name(path.name+".pending")
+    with open(temporary,"w",opener=lambda p,f:os.open(p,f|os.O_NOFOLLOW,0o600)) as stream:
+        json.dump(value,stream,indent=2);stream.write("\n");stream.flush();os.fsync(stream.fileno())
+    os.replace(temporary,path)
+
+
+def stage_configuration(path,state,config,release):
+    folder=path/"configuration-transition"
+    if folder.exists():
+        require("transition" not in state,"Resume the pending configuration transition before starting another operation")
+        require(not folder.is_symlink(),"Invalid transition directory")
+        shutil.rmtree(folder)
+    folder.mkdir(mode=0o700)
+    atomic_json(folder/"compose.json",config)
+    atomic_json(folder/"release.json",release)
+    state["transition"]={"before":state["files"],"after":{name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in ("compose.json","release.json")}}
+    phase(path,state,"configuration_prepared")
+
+
+def complete_configuration(path,policy):
+    state=read_json(path/"state.json")
+    require(state["phase"]=="configuration_prepared" and "transition" in state,"No pending configuration transition")
+    transition=state["transition"];folder=path/"configuration-transition"
+    verify(folder/"release.json",policy)
+    current=fingerprint(path)
+    for name,value in transition["before"].items():
+        require(current.get(name) in {value,transition["after"].get(name,value)},"Unexpected modification during interrupted transition")
+    require(set(current)==set(transition["before"]),"Unexpected configuration file during transition")
+    for name,value in transition["after"].items():
+        require(name in {"compose.json","release.json"} and hashlib.sha256((folder/name).read_bytes()).hexdigest()==value,"Staged configuration changed")
+    for name in ("compose.json","release.json"):
+        atomic_json(path/name,read_json(folder/name))
+    state["files"]=fingerprint(path)
+    state.pop("transition")
     phase(path,state,"update_prepared")
+    shutil.rmtree(folder)
+    return state
+
+
+def resume(path,policy):
+    state=read_json(path/"state.json")
+    if state["phase"]=="configuration_prepared":complete_configuration(path,policy)
     return apply(path,policy)
 
 
@@ -261,7 +330,7 @@ def wizard():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates"])
+    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates","enable-sending","resume"])
     parser.add_argument("--config",type=Path);parser.add_argument("--release",type=Path)
     parser.add_argument("--policy",type=Path,default=ROOT/"deploy/release-trust.json")
     parser.add_argument("--role",choices=["core","public"])
@@ -282,16 +351,21 @@ def main():
             require(path.is_dir() and not path.is_symlink(),"Installation directory missing")
             with lock(path):
                 if args.operation=="secrets":check_drift(path);result=provision_secrets(path)
+                elif args.operation=="enable-sending":
+                    require(input("Enable the host sending capability, keeping application delivery paused? Type ENABLE: ")=="ENABLE","Sending capability not enabled")
+                    result=enable_sending(path,read_json(args.policy))
                 elif args.operation=="enroll-certificates":
                     require(args.config and args.certificate_config,"Enrollment requires --config and --certificate-config")
                     require(input("Accept the configured ACME CA terms and enroll this executor? Type ACCEPT: ")=="ACCEPT","ACME terms not accepted")
                     from certificates import enroll
                     state=check_drift(path)
+                    require(state["phase"]=="rendered","Enroll certificates before the first apply")
                     manifest=verify(path/"release.json",read_json(args.policy))
                     result=enroll(path,read_json(args.config),read_json(args.certificate_config),manifest,read_json(path/"installation.json")["role"])
                     state["files"]=fingerprint(path);save_state(path,state)
                 elif args.operation=="doctor":result=doctor(path)
                 elif args.operation=="apply":result=apply(path,read_json(args.policy))
+                elif args.operation=="resume":result=resume(path,read_json(args.policy))
                 elif args.operation=="restore":
                     require(args.backup and args.age_identity,"Restore requires --backup and --age-identity")
                     result=restore(path,args.backup.resolve(),args.age_identity.resolve(),read_json(args.policy))

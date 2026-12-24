@@ -52,6 +52,7 @@ class SendIntent(models.Model):
     delay_days = models.PositiveSmallIntegerField(default=0)
     predecessor = models.ForeignKey("self", null=True, on_delete=models.PROTECT)
     sender = models.EmailField(blank=True)
+    sender_name = models.CharField(max_length=160, blank=True)
     mailbox_configuration_version = models.PositiveIntegerField(default=1)
     recipient = models.EmailField()
     subject = models.CharField(max_length=998)

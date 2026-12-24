@@ -75,7 +75,13 @@ def content(campaign, contact, variants=None):
         markup = clean(render(variant["html"], contact, html=True))
         if signature and signature.text:
             markup += "<p>" + escape(signature.text).replace("\n", "<br>") + "</p>"
-    return {"language": language, "subject": subject, "text": text, "html": markup}
+    return {
+        "language": language,
+        "subject": subject,
+        "text": text,
+        "html": markup,
+        "sender_name": signature.display_name if signature else "",
+    }
 
 
 def prepare(campaign_id, user, edge=None):
@@ -256,6 +262,7 @@ def deliver(intent_id, edge=None, transport=submit):
             unsubscribe_url=intent.unsubscribe_url,
             html=intent.html,
             in_reply_to=intent.in_reply_to,
+            sender_name=intent.sender_name,
         )
     except Exception:
         result = {"state": "unknown", "code": "interrupted_submission"}

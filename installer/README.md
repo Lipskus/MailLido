@@ -45,3 +45,9 @@ The executor runs as UID 101, with no Docker socket or host PID namespace. It sh
 Use the private settings panel for checks, issue/renew, write-only Cloudflare token replacement and custom PEM installation. Host enrollment fixes allowed hostnames and destinations; browser requests cannot add arbitrary domains/commands/paths. Preserve a separate encrypted recovery copy of the executor volume and certificate directory, alongside the separately protected application keys. Application database/attachment backups currently exclude executor secrets/state. Re-enrollment from bootstrap and replacing the DNS token is the documented fallback if that state is lost; it does not restore an ACME account.
 
 Real Let's Encrypt/Cloudflare issuance, renewal and gateway reload acceptance remains a release gate. No production CA request has been performed by CI.
+
+## Resuming maintenance and enabling sending
+
+`resume --directory PATH` verifies the pending release and accepts only the recorded old/new hashes after an interrupted configuration replacement. Unexpected edits stop recovery. It also restarts services after a completed or interrupted backup; migrations remain idempotent and private delivery remains paused. Do not edit Compose files to bypass drift checks.
+
+`enable-sending --directory CORE_PATH` is a host-operator capability switch. It requires a running verified private installation, pauses delivery, updates all private processes and restarts them. It does **not** resume campaigns or global application delivery. The owner must separately review unresolved attempts and resume delivery in the private panel after acceptance. The default installation, update and restore workflows never enable this capability themselves.

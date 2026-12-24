@@ -189,10 +189,12 @@ def test_smtp_submission_outcomes_and_unsubscribe_headers(tls_material, outcome,
                     "Plain message",
                     "<fixture@example.test>",
                     unsubscribe_url="https://links.example.test/u/fixture",
+                    sender_name="MailLido team",
                 )
             assert result["state"] == expected
             assert b"List-Unsubscribe-Post: List-Unsubscribe=One-Click" in server.message
             assert b"Date:" in server.message
+            assert b"From: MailLido team <sender@example.test>" in server.message
         finally:
             server.shutdown()
             thread.join(timeout=3)

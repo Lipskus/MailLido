@@ -69,8 +69,14 @@ def start(campaign, owner):
 
 def test_plain_correspondence_snapshot_and_duplicate_delivery(campaign_fixture):
     campaign, owner, contact = campaign_fixture
-    SenderSignature.objects.create(mailbox=campaign.mailbox, language="pl", text="Pozdrawiamy")
+    signature = SenderSignature.objects.create(
+        mailbox=campaign.mailbox, language="pl", text="Pozdrawiamy", display_name="MailLido team"
+    )
     intent = start(campaign, owner)
+    assert intent.sender_name == "MailLido team"
+    signature.display_name = "Changed after preparation"
+    signature.text = "Changed signature"
+    signature.save()
     assert intent.subject == "Witaj Ada"
     assert intent.text.endswith("Pozdrawiamy")
     assert "Unsubscribe" not in intent.text and not intent.unsubscribe_url
@@ -83,6 +89,7 @@ def test_plain_correspondence_snapshot_and_duplicate_delivery(campaign_fixture):
     assert transport.call_count == 1
     assert transport.call_args.args[3] == "Witaj Ada"
     assert transport.call_args.kwargs["unsubscribe_url"] == ""
+    assert transport.call_args.kwargs["sender_name"] == "MailLido team"
     assert SendAttempt.objects.count() == 1
 
 

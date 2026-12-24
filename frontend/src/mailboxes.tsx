@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { MailboxManagement } from "./mailbox-management";
 
 type Connection = {
   host: string;
@@ -45,6 +46,38 @@ export function Mailboxes({ role }: { role: string }) {
   });
   const [config, setConfig] = useState(initial);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<{
+    id: string;
+    configuration_version: number;
+    daily_limit: number;
+  } | null>(null);
+  const [managing, setManaging] = useState<string | null>(null);
+  async function edit(id: string) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const data = await api<
+        Config & { configuration_version: number; daily_limit: number }
+      >(`/mailboxes/${id}/settings/`);
+      setConfig({
+        name: data.name,
+        email: data.email,
+        smtp: { ...initial().smtp, ...data.smtp, password: "" },
+        imap: { ...initial().imap, ...data.imap, password: "" },
+      });
+      setEditing({
+        id,
+        configuration_version: data.configuration_version,
+        daily_limit: data.daily_limit,
+      });
+      setResults({});
+      setOpen(true);
+    } catch {
+      setMessage(t("Nie udało się pobrać ustawień skrzynki."));
+    } finally {
+      setBusy(false);
+    }
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [results, setResults] = useState<
@@ -66,7 +99,16 @@ export function Mailboxes({ role }: { role: string }) {
     setBusy(true);
     setMessage("");
     try {
-      await api("/mailboxes/", "POST", config);
+      if (editing) {
+        await api(`/mailboxes/${editing.id}/settings/`, "PUT", {
+          ...config,
+          configuration_version: editing.configuration_version,
+          daily_limit: editing.daily_limit,
+        });
+      } else {
+        await api("/mailboxes/", "POST", config);
+      }
+      setEditing(null);
       setConfig(initial());
       setResults({});
       setOpen(false);
@@ -128,13 +170,46 @@ export function Mailboxes({ role }: { role: string }) {
       )}
       {mailboxes.isPending && <p role="status">{t("Ładowanie skrzynek…")}</p>}
       {editable && (
-        <button className="primary inline" onClick={() => setOpen(!open)}>
+        <button
+          className="primary inline"
+          onClick={() => {
+            setOpen(!open);
+            setEditing(null);
+            setConfig(initial());
+            setResults({});
+          }}
+        >
           {t(open ? "Zamknij formularz" : "Dodaj skrzynkę")}
         </button>
       )}
       {open && (
         <form className="panel mailbox-form" onSubmit={save}>
-          <h2>{t("Nowa skrzynka")}</h2>
+          <h2>{t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}</h2>
+          {editing && (
+            <>
+              <p>
+                {t(
+                  "Puste hasło zachowuje zapisane dane, jeśli serwer i login nie uległy zmianie. Po zapisie ponów oba testy.",
+                )}
+              </p>
+              <label>
+                {t("Dzienny limit skrzynki")}
+                <input
+                  type="number"
+                  min={1}
+                  max={10000}
+                  required
+                  value={editing.daily_limit}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      daily_limit: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
+            </>
+          )}
           <p>
             {t(
               "Testowanie nie wysyła wiadomości. Dane logowania są szyfrowane po zapisaniu.",
@@ -214,7 +289,7 @@ export function Mailboxes({ role }: { role: string }) {
                 <label>
                   {t("Hasło")} {protocol.toUpperCase()}
                   <input
-                    required
+                    required={!editing}
                     type="password"
                     autoComplete="new-password"
                     value={config[protocol].password}
@@ -226,7 +301,11 @@ export function Mailboxes({ role }: { role: string }) {
                 <button
                   type="button"
                   className="text-button"
-                  disabled={busy}
+                  disabled={
+                    busy ||
+                    (!!editing &&
+                      (!config.smtp.password || !config.imap.password))
+                  }
                   onClick={() => void test(protocol)}
                 >
                   {t("Testuj")} {protocol.toUpperCase()}
@@ -250,6 +329,25 @@ export function Mailboxes({ role }: { role: string }) {
         <article className="panel security-panel" key={mailbox.id}>
           <h2>{mailbox.name}</h2>
           <p>{mailbox.email}</p>
+          {editable && (
+            <div className="member-actions">
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => void edit(mailbox.id)}
+              >
+                {t("Edytuj skrzynkę")}
+              </button>
+              <button
+                className="text-button"
+                onClick={() =>
+                  setManaging(managing === mailbox.id ? null : mailbox.id)
+                }
+              >
+                {t("Stopki i dostęp")}
+              </button>
+            </div>
+          )}
           <strong>
             {t(
               mailbox.active
@@ -284,6 +382,9 @@ export function Mailboxes({ role }: { role: string }) {
               );
             })}
           </div>
+          {managing === mailbox.id && (
+            <MailboxManagement key={mailbox.id} id={mailbox.id} />
+          )}
         </article>
       ))}
     </section>

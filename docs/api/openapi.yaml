@@ -642,6 +642,157 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mailbox'
           description: ''
+  /api/v1/mailboxes/{mailbox_id}/grants/:
+    get:
+      operationId: mailboxes_grants_list
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GrantOutput'
+          description: ''
+    post:
+      operationId: mailboxes_grants_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrantInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GrantInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GrantInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GrantOutput'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/settings/:
+    get:
+      operationId: mailboxes_settings_retrieve
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsOutput'
+          description: ''
+    put:
+      operationId: mailboxes_settings_update
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SettingsInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SettingsInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsOutput'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/signatures/:
+    put:
+      operationId: mailboxes_signatures_update
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Signature'
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Signature'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Signature'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Signature'
+          description: ''
   /api/v1/mailboxes/{mailbox_id}/sync/:
     post:
       operationId: mailboxes_sync_create
@@ -1558,6 +1709,16 @@ components:
           type: string
       required:
       - csrfToken
+    AccessEnum:
+      enum:
+      - none
+      - read
+      - send
+      type: string
+      description: |-
+        * `none` - none
+        * `read` - read
+        * `send` - send
     ActionEnum:
       enum:
       - check
@@ -1968,6 +2129,57 @@ components:
       description: |-
         * `skip` - skip
         * `update` - update
+    EditableConnection:
+      type: object
+      properties:
+        host:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$
+        port:
+          type: integer
+          maximum: 65535
+          minimum: 1
+        tls:
+          $ref: '#/components/schemas/TlsEnum'
+        username:
+          type: string
+          maxLength: 320
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 4096
+      required:
+      - host
+      - port
+      - tls
+      - username
+    GrantInput:
+      type: object
+      properties:
+        member_id:
+          type: integer
+          minimum: 1
+        access:
+          $ref: '#/components/schemas/AccessEnum'
+      required:
+      - access
+      - member_id
+    GrantOutput:
+      type: object
+      properties:
+        member_id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        access:
+          type: string
+      required:
+      - access
+      - member_id
+      - role
+      - username
     ImportInput:
       type: object
       properties:
@@ -2669,6 +2881,80 @@ components:
       oneOf:
       - $ref: '#/components/schemas/Session'
       - $ref: '#/components/schemas/PendingSession'
+    SettingsInput:
+      type: object
+      properties:
+        configuration_version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 160
+        email:
+          type: string
+          format: email
+        daily_limit:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        smtp:
+          $ref: '#/components/schemas/EditableConnection'
+        imap:
+          $ref: '#/components/schemas/EditableConnection'
+      required:
+      - configuration_version
+      - daily_limit
+      - email
+      - imap
+      - name
+      - smtp
+    SettingsOutput:
+      type: object
+      properties:
+        configuration_version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          maxLength: 160
+        email:
+          type: string
+          format: email
+        daily_limit:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        smtp:
+          $ref: '#/components/schemas/EditableConnection'
+        imap:
+          $ref: '#/components/schemas/EditableConnection'
+        signatures:
+          type: array
+          items:
+            $ref: '#/components/schemas/Signature'
+      required:
+      - configuration_version
+      - daily_limit
+      - email
+      - imap
+      - name
+      - signatures
+      - smtp
+    Signature:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        display_name:
+          type: string
+          maxLength: 160
+        text:
+          type: string
+          maxLength: 10000
+      required:
+      - display_name
+      - language
+      - text
     StageEnum:
       enum:
       - new

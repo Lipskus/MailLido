@@ -340,6 +340,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mailboxes/{mailbox_id}/grants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mailboxes_grants_list"];
+        put?: never;
+        post: operations["mailboxes_grants_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailboxes/{mailbox_id}/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mailboxes_settings_retrieve"];
+        put: operations["mailboxes_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailboxes/{mailbox_id}/signatures/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["mailboxes_signatures_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailboxes/{mailbox_id}/sync/": {
         parameters: {
             query?: never;
@@ -850,6 +898,13 @@ export interface components {
             csrfToken: string;
         };
         /**
+         * @description * `none` - none
+         *     * `read` - read
+         *     * `send` - send
+         * @enum {string}
+         */
+        AccessEnum: "none" | "read" | "send";
+        /**
          * @description * `check` - check
          *     * `issue` - issue
          *     * `renew` - renew
@@ -1027,6 +1082,23 @@ export interface components {
          * @enum {string}
          */
         DuplicatePolicyEnum: "skip" | "update";
+        EditableConnection: {
+            host: string;
+            port: number;
+            tls: components["schemas"]["TlsEnum"];
+            username: string;
+            password?: string;
+        };
+        GrantInput: {
+            member_id: number;
+            access: components["schemas"]["AccessEnum"];
+        };
+        GrantOutput: {
+            member_id: number;
+            username: string;
+            role: string;
+            access: string;
+        };
         ImportInput: {
             csv: string;
             mapping?: {
@@ -1336,6 +1408,30 @@ export interface components {
             current: boolean;
         };
         SessionState: components["schemas"]["Session"] | components["schemas"]["PendingSession"];
+        SettingsInput: {
+            configuration_version: number;
+            name: string;
+            /** Format: email */
+            email: string;
+            daily_limit: number;
+            smtp: components["schemas"]["EditableConnection"];
+            imap: components["schemas"]["EditableConnection"];
+        };
+        SettingsOutput: {
+            configuration_version: number;
+            name: string;
+            /** Format: email */
+            email: string;
+            daily_limit: number;
+            smtp: components["schemas"]["EditableConnection"];
+            imap: components["schemas"]["EditableConnection"];
+            signatures: components["schemas"]["Signature"][];
+        };
+        Signature: {
+            language: components["schemas"]["LanguageEnum"];
+            display_name: string;
+            text: string;
+        };
         /**
          * @description * `new` - new
          *     * `qualified` - qualified
@@ -2122,6 +2218,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Mailbox"];
+                };
+            };
+        };
+    };
+    mailboxes_grants_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantOutput"][];
+                };
+            };
+        };
+    };
+    mailboxes_grants_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["GrantInput"];
+                "multipart/form-data": components["schemas"]["GrantInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantOutput"][];
+                };
+            };
+        };
+    };
+    mailboxes_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOutput"];
+                };
+            };
+        };
+    };
+    mailboxes_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SettingsInput"];
+                "multipart/form-data": components["schemas"]["SettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOutput"];
+                };
+            };
+        };
+    };
+    mailboxes_signatures_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Signature"][];
+                "application/x-www-form-urlencoded": components["schemas"]["Signature"][];
+                "multipart/form-data": components["schemas"]["Signature"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Signature"][];
                 };
             };
         };

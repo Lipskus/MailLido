@@ -127,3 +127,4 @@ jobs:
       - run: docker build -t maillido-test:certificates certificate-agent
       - run: docker run --rm --entrypoint python maillido-test:certificates -c "import engine, server, dns_hook, http_hook; import os; assert os.getuid() == 101"
       - run: python tests/production_smoke.py
+      - run: sudo python tests/certificate_smoke.py

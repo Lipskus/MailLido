@@ -8,12 +8,16 @@ from campaigns import operations
 from campaigns import views as campaigns
 from contacts import views as contacts
 from conversations import views as conversations
+from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
 from recipient_control import views as recipient_controls
 from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/mailboxes/<uuid:mailbox_id>/settings/", mailbox_settings.settings),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/signatures/", mailbox_settings.signatures),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/grants/", mailbox_settings.grants),
     path("api/v1/certificates/", certificates.status),
     path("api/v1/certificates/jobs/", certificates.submit),
     path("api/v1/certificates/credential/", certificates.credential),
