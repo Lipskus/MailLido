@@ -402,9 +402,11 @@ def merge(request, person_id):
             target.custom = combined
             target.tags = sorted(set(source.tags + target.tags))
             target.country = target.country or source.country
-            for audience in source.audiences.all():
+            for audience in source.audiences.select_for_update().order_by("pk"):
                 audience.members.add(target)
                 audience.members.remove(source)
+                audience.revision += 1
+                audience.save(update_fields=["revision"])
             source.merged_into = target
             for person in (source, target):
                 person.revision += 1

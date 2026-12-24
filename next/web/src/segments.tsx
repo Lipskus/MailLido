@@ -17,7 +17,7 @@ import { blankAudience, members, type Rule, type Audience } from "./audience";
 import { toggle } from "./data";
 
 export function Segments() {
-  const { m, p, go, notify } = useApp();
+  const { m, p, go, ask } = useApp();
   const groups = m.audiences;
   const [index, select] = useState(
     groups.findIndex((g) => g.name === m.segment),
@@ -26,12 +26,16 @@ export function Segments() {
   const matches = members(m, draft);
   const valid =
     draft.name.trim() &&
+    draft.name.trim().length <= 100 &&
+    (!draft.manual || draft.members.length <= 500) &&
     !groups.some(
       (g, i) =>
         i !== index && g.name.toLowerCase() === draft.name.trim().toLowerCase(),
     ) &&
     (draft.manual ||
-      draft.rules.every((section) => section.every((r) => r.value.trim())));
+      draft.rules.every((section) =>
+        section.every((r) => r.value.trim() && r.value.trim().length <= 160),
+      ));
   const update = (patch: Partial<Audience>) => set({ ...draft, ...patch });
   function section(i: number, rules: Rule[]) {
     update({
@@ -39,6 +43,44 @@ export function Segments() {
         .map((s, k) => (k === i ? rules : s))
         .filter((s) => s.length),
     });
+  }
+  function relink(name: string) {
+    const old = groups[index]?.name;
+    if (!old) return {};
+    function patch(c: { segment: string; groups: boolean[] }) {
+      return c.segment === old
+        ? {
+            segment: name,
+            groups: name
+              ? c.groups
+              : c.groups.map((enabled, i) => (i === 1 ? false : enabled)),
+          }
+        : {};
+    }
+    return {
+      ...patch(m),
+      campaignStore: Object.fromEntries(
+        Object.entries(m.campaignStore).map(([key, c]) => [
+          key,
+          { ...c, ...patch(c) },
+        ]),
+      ),
+    };
+  }
+  function remove() {
+    ask(
+      "Usunąć segment?",
+      {},
+      () => {
+        const audiences = groups.filter((_, i) => i !== index);
+        p({ audiences, ...relink(""), approved: false }, "Usunięto segment");
+        select(-1);
+        set(blankAudience(""));
+      },
+      "Usuń segment",
+      groups[index].name +
+        " · Usuniesz źródło z kampanii. Kontakty pozostaną w katalogu.",
+    );
   }
   function save(use: boolean) {
     if (!valid) return;
@@ -50,6 +92,7 @@ export function Segments() {
     p(
       {
         audiences,
+        ...relink(group.name),
         approved: false,
         ...(use
           ? { groups: [false, true, false], segment: group.name }
@@ -208,6 +251,7 @@ export function Segments() {
                     })}
                     <B
                       small
+                      disabled={rules.length >= 8}
                       on={() =>
                         section(i, [...rules, ...blankAudience("").rules[0]])
                       }
@@ -219,6 +263,7 @@ export function Segments() {
               ))}
           {!draft.manual && (
             <B
+              disabled={draft.rules.length >= 8}
               on={() =>
                 update({ rules: [...draft.rules, ...blankAudience("").rules] })
               }
@@ -226,7 +271,12 @@ export function Segments() {
               Dodaj grupę LUB
             </B>
           )}
-          {!valid && <Note>Podaj unikalną nazwę i uzupełnij warunki.</Note>}
+          {!valid && (
+            <Note>
+              Podaj unikalną nazwę do 100 znaków i warunki do 160 znaków. Grupa
+              może zawierać do 500 kontaktów.
+            </Note>
+          )}
           <div className="row">
             <B primary disabled={!valid} on={() => save(false)}>
               Zapisz segment
@@ -234,6 +284,7 @@ export function Segments() {
             <B disabled={!matches.length || !valid} on={() => save(true)}>
               Użyj w kampanii
             </B>
+            {index >= 0 && <B on={remove}>Usuń segment</B>}
           </div>
         </Box>
         <Box tone="tint" title={"Podgląd kontaktów (" + matches.length + ")"}>

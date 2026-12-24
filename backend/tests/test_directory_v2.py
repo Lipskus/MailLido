@@ -342,3 +342,45 @@ def test_field_definition_roles_counts_and_revisioned_value_replacement(access):
     assert update(key=str(uuid4()), revision=2, custom={}).status_code == 200
     assert api.get(fields).json()[0]["usage_count"] == 0
     assert AuditEvent.objects.filter(action="directory.custom").count() == 2
+
+
+def test_private_audience_replacement_merge_and_delete_are_revisioned(access):
+    api, member = access
+    target, source = create(api, "Ada"), create(api, "Bea")
+    base_route = "/api/v2/audiences/"
+    group = api.post(base_route, {"name": "My list", "members": [source]}, format="json").json()
+    route = base_route + group["id"] + "/"
+    change = {
+        "name": "New",
+        "revision": 1,
+        "rules": [[{"field": "name", "value": "Ada"}]],
+        "members": [],
+    }
+    other = get_user_model().objects.create_user(username="second-owner")
+    Membership.objects.create(user=other, organization=member.organization, role="admin")
+    api.force_login(other)
+    assert api.put(route, change, format="json").status_code == 404
+    assert api.delete(route + "?revision=1").status_code == 404
+    api.force_login(member.user)
+    merge = {
+        "source": source,
+        "target_revision": 1,
+        "source_revision": 1,
+        "key": str(uuid4()),
+        "preview": False,
+        "primary": str(RecipientIdentity.objects.get(email="ada@example.org").pk),
+    }
+    assert api.post(base + target + "/merge/", merge, format="json").status_code == 200
+    updated = api.get(base_route).json()[0]
+    assert updated["revision"] == 2 and updated["members"] == [target]
+    assert api.put(route, change, format="json").status_code == 409
+    assert api.put(route, {"name": "clear", "revision": 2}, format="json").status_code == 400
+    change["revision"] = 2
+    saved = api.put(route, change, format="json").json()
+    assert saved["members"] == [] and saved["revision"] == 3
+    assert api.get(base, {"audience": group["id"]}).json()["total"] == 1
+    assert api.delete(route + "?revision=2").status_code == 409
+    assert api.delete(route + "?revision=3").status_code == 204
+    assert api.get(base, {"audience": group["id"]}).status_code == 404
+    assert api.get(base).json()["total"] == 1
+    assert AuditEvent.objects.filter(action="directory.audience_deleted").count() == 1

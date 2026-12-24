@@ -7,7 +7,7 @@ Owner: MailLido engineering. No deployment or sign-off. The browser workspace is
 | R1 | 02–03, 07, 11, 25–26. Inline campaign and signature formatting with literal HTML preview; independent reply and forwarding drafts. Review side by side or overlay. | Typography, density, inbox columns and controls differ. Review desktop, mobile keyboard and zoom. |
 | R2 | 60 routes. Chromium dimensions and captures, reference mapping, revision and disposition in manifest.json. | See [register](../../next/web/REVIEW.md). No approved baselines. Finish localized content, interaction variants and role journeys. |
 | R3 | Test-only Django URL configuration and [v2 contract](../api/directory.yaml); generated client types, session/permission and replay tests. Existing public service tested independently. | Production schema, identities, audit, new public/private integration and recovery are not accepted. |
-| R4 | Private person, addresses, explicit primary, scoped page/export, merge preview and commit in test settings. | Connect only after UI review. Finish field administration, audience lifecycle, role journeys and durable client checkpoints for live import. |
+| R4 | Private person, addresses, explicit primary, scoped page/export, merge preview and commit in test settings. | Connect only after UI review. Finish role journeys, field visibility semantics and durable client checkpoints for live import. |
 | R5 | Browser drafts and folder recovery; backend individual MIME privacy checks. | Reconcile demo with persisted drafts, attachment bytes/quarantine, IMAP and unknown-outcome recovery. |
 | R6 | Due-work selection, deferred backlog and broker failure tests in the existing worker. | Measure query cost under sustained volume, stress competing workers and reconcile captured delivery. |
 | R7 | Screen 15 daily drill-down and filtered CSV use common synthetic rows. Separately, v1 reports group by UTC attempt date, filter by permitted campaign and preserve unknown tracking. | Demo leads are synthetic. Pipeline is workspace-wide, not campaign-filtered. No live event integration. Pilot, signed upgrade, rollback and independent restore on clean hosts pending. |
@@ -41,7 +41,7 @@ Dispatch now filters eligible windows, revisions, daily quotas and follow-up cut
 
 Views 02, 06, 30, 31, 40 and 41 now share company links, primary role selection, manual lists and dynamic filters. The country field is independent from language. Groups of rules are ORed, conditions within a group are ANDed. Campaign exclusions apply after selection. The browser remains an independent demo.
 
-The private v2 contract accepts typed custom values, tags and country on person creation. PUT affiliations with the current revision, stable operation key and full company list. Conflicting roles now stop both merge preview and commit. Private audiences support create/list and scope both list and export through the audience query parameter. They are separate from v1 segments. Editing/deleting saved server definitions, live binding, full custom-field administration and resolving conflicting typed fields still need work.
+The private v2 contract accepts typed custom values, tags and country on person creation. PUT affiliations with the current revision, stable operation key and full company list. Conflicting roles now stop both merge preview and commit. Private audiences support create/list and scope both list and export through the audience query parameter. They are separate from v1 segments. See the later sections on revisioned definitions and conflict handling. Live binding remains gated.
 
 ## Recipient language and public listener
 
@@ -72,3 +72,7 @@ Invalid links use the first browser locale without exposing a stored preference.
 ## Thread recovery and removal
 
 Views 01/03/11/12/25/37/60 now select the right conversation folder and task contact. Thread task inputs are scoped to a conversation. Trash starts with no selection. Restoring preserves the reply draft. Confirming removal clears the selected local reply, forward, attachment metadata, thread history, task draft and flags. Already sent copies, saved tasks, CRM records and recipient restrictions remain separate. This does not erase provider mail, enforce a retention period or delete sample source code. Empty workspaces no longer show demo alerts.
+
+## Audience lifecycle
+
+Use PUT /api/v2/audiences/{identifier}/ with the full name, revision, members and rules; send an empty array for the unused source. DELETE takes the current revision in the query string. Both are owner-scoped, including for workspace admins. Merging a person updates affected manual memberships and advances their revision. A stale write returns 409. Deleting a group never deletes its contacts. Browser campaign drafts follow renamed groups; removal detaches that source and invalidates approval.

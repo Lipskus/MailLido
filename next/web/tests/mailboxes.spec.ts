@@ -99,3 +99,25 @@ test("segment preview and campaign audience agree after reload", async ({
   await expect(page.locator("aside")).toContainText("Thomas Berger");
   await expect(page.locator("aside")).not.toContainText("Anna Nowak");
 });
+
+test("removing a segment detaches the campaign without deleting contacts", async ({
+  page,
+}) => {
+  await page.goto("/segments");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.getByLabel("Nazwa", { exact: true }).fill("Renamed");
+  await click("Zapisz segment");
+  await page.goto("/audience");
+  await expect(page.getByLabel("Segment · Renamed")).toBeChecked();
+  await page.goto("/segments");
+  await click("Usuń segment");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Usuń segment" })
+    .click();
+  await page.goto("/audience");
+  await expect(page.getByLabel("Segment · Nie wybrano")).not.toBeChecked();
+  await page.goto("/contacts");
+  await expect(page.locator("main")).toContainText("Michael Keller");
+});

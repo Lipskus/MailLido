@@ -44,6 +44,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/Summary'
           description: ''
+  /api/v2/audiences/{identifier}/:
+    put:
+      operationId: audiences_update
+      parameters:
+      - in: path
+        name: identifier
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - audiences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Replacement'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Replacement'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Replacement'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+          description: ''
+    delete:
+      operationId: audiences_destroy
+      parameters:
+      - in: path
+        name: identifier
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: revision
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      tags:
+      - audiences
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v2/fields/:
     get:
       operationId: fields_list
@@ -995,6 +1050,35 @@ components:
       - language
       - name
       - revision
+    Replacement:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        members:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+        rules:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Rule'
+            maxItems: 8
+            minItems: 1
+          maxItems: 8
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - members
+      - name
+      - revision
+      - rules
     Result:
       type: object
       properties:

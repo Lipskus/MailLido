@@ -80,10 +80,7 @@ def collection(request):
     data = parse(Definition, request.data)
     if Audience.objects.filter(owner=request.user, name__iexact=data["name"]).exists():
         raise Conflict()
-    ids = set(data["members"])
-    visible = list(scope(request.user).filter(pk__in=ids).order_by("pk").select_for_update())
-    if len(visible) != len(ids):
-        raise Http404
+    visible = selected_people(request.user, data)
     audience = Audience.objects.create(owner=request.user, name=data["name"], rules=data["rules"])
     audience.members.add(*visible)
     audit(request.user, "directory.audience_created", audience.pk)
@@ -124,3 +121,58 @@ def filter_people(user, people, identifier):
             intersection &= ~condition if rule["negate"] else condition
         union |= intersection
     return people.filter(union)
+
+
+def selected_people(user, data):
+    ids = set(data["members"])
+    visible = list(scope(user).filter(pk__in=ids).order_by("pk").select_for_update())
+    if len(visible) != len(ids):
+        raise Http404
+    return visible
+
+
+class Version(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=1)
+
+
+class Replacement(Definition, Version):
+    members = serializers.ListField(child=serializers.UUIDField(), max_length=500)
+    rules = serializers.ListField(
+        child=serializers.ListField(child=Rule(), min_length=1, max_length=8), max_length=8
+    )
+
+
+@extend_schema(methods=["PUT"], request=Replacement, responses=Summary)
+@extend_schema(methods=["DELETE"], parameters=[Version], responses={204: None})
+@api_view(["PUT", "DELETE"])
+@transaction.atomic
+def detail(request, identifier):
+    writer(request.user)
+    deleting = request.method == "DELETE"
+    data = parse(Version, request.query_params) if deleting else parse(Replacement, request.data)
+    # Lock people before the audience, in the same order used by contact merges.
+    visible = [] if deleting else selected_people(request.user, data)
+    audience = (
+        Audience.objects.select_for_update().filter(owner=request.user, pk=identifier).first()
+    )
+    if not audience:
+        raise Http404
+    if audience.revision != data["revision"]:
+        raise Conflict()
+    if deleting:
+        audience.delete()
+        audit(request.user, "directory.audience_deleted", identifier)
+        return Response(status=204)
+    if (
+        Audience.objects.filter(owner=request.user, name__iexact=data["name"])
+        .exclude(pk=identifier)
+        .exists()
+    ):
+        raise Conflict()
+    audience.name = data["name"]
+    audience.rules = data["rules"]
+    audience.revision += 1
+    audience.save(update_fields=["name", "rules", "revision"])
+    audience.members.set(visible)
+    audit(request.user, "directory.audience_updated", identifier)
+    return Response(describe(request.user, audience))

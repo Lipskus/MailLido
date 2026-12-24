@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/audiences/{identifier}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["audiences_update"];
+        post?: never;
+        delete: operations["audiences_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/fields/": {
         parameters: {
             query?: never;
@@ -429,6 +445,12 @@ export interface components {
             addresses: components["schemas"]["AddressOutput"][];
             affiliations: components["schemas"]["CompanyOutput"][];
         };
+        Replacement: {
+            name: string;
+            members: string[];
+            rules: components["schemas"]["Rule"][][];
+            revision: number;
+        };
         Result: {
             /** Format: uuid */
             id: string;
@@ -507,6 +529,55 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Summary"];
                 };
+            };
+        };
+    };
+    audiences_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Replacement"];
+                "application/x-www-form-urlencoded": components["schemas"]["Replacement"];
+                "multipart/form-data": components["schemas"]["Replacement"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
+                };
+            };
+        };
+    };
+    audiences_destroy: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
