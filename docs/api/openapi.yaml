@@ -858,6 +858,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/CustomFieldInput'
           description: ''
+    patch:
+      operationId: contacts_fields_partial_update
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomFieldInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomFieldInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCustomFieldInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomFieldInput'
+          description: ''
   /api/v1/contacts/import/{operation}/:
     post:
       operationId: contacts_import_create
@@ -3137,9 +3161,13 @@ components:
         changes:
           type: array
           items: {}
+        exclusions:
+          type: array
+          items: {}
       required:
       - changes
       - conversations
+      - exclusions
       - notes
       - opportunities
       - submissions
@@ -3373,6 +3401,15 @@ components:
           maxLength: 80
         kind:
           $ref: '#/components/schemas/KindEnum'
+        revision:
+          type: integer
+          minimum: 1
+        options:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 50
       required:
       - key
       - kind
@@ -3837,11 +3874,13 @@ components:
       - text
       - number
       - boolean
+      - choice
       type: string
       description: |-
         * `text` - text
         * `number` - number
         * `boolean` - boolean
+        * `choice` - choice
     LanguageEnum:
       enum:
       - pl
@@ -4172,6 +4211,30 @@ components:
         revision:
           type: integer
           minimum: 1
+    PatchedCustomFieldInput:
+      type: object
+      properties:
+        usage_count:
+          type: integer
+          readOnly: true
+        key:
+          type: string
+          maxLength: 40
+          pattern: ^[-a-zA-Z0-9_]+$
+        label:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        revision:
+          type: integer
+          minimum: 1
+        options:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+          maxItems: 50
     PatchedMembershipEdit:
       type: object
       properties:

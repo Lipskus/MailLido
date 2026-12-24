@@ -262,6 +262,10 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       .locator(".section-tabs")
       .getByRole("button", { name: label, exact: true })
       .click();
+    if (name === "28-exclusions")
+      await expect(page.locator(".exclusion-history")).toContainText(
+        "Cała wysyłka",
+      );
     if (name === "31-groups")
       await expect(
         page.locator(".group-desk .session-list li").first(),
@@ -378,6 +382,28 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.locator(".field-library li").filter({ hasText: "Wielkość firmy" }),
   ).toContainText("Aktywne kontakty: 6");
+  const library = page.locator(".field-library");
+  await library.getByLabel("Klucz pola", { exact: true }).fill("priority");
+  await library
+    .getByLabel("Etykieta pola", { exact: true })
+    .first()
+    .fill("Priorytet");
+  await library.getByLabel("Typ pola", { exact: true }).selectOption("choice");
+  await library
+    .getByLabel("Opcje, każda w osobnym wierszu")
+    .fill("Wysoki\nNiski");
+  await library.getByRole("button", { name: "Utwórz pole" }).click();
+  await expect(
+    library.getByRole("button", { name: "Priorytet", exact: true }),
+  ).toBeVisible();
+  await library
+    .getByLabel("Etykieta pola", { exact: true })
+    .first()
+    .fill("Priorytet CRM");
+  await library.getByRole("button", { name: "Zapisz pole" }).click();
+  await expect(
+    library.getByRole("button", { name: "Priorytet CRM", exact: true }),
+  ).toBeVisible();
   await capture("33-fields");
   await page.goto("/#contacts");
   await page.getByLabel("Szukaj kontaktów").fill("absent-39485");

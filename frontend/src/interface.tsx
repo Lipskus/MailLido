@@ -68,17 +68,19 @@ export function EmptyState({
 }
 
 export function RecordPage({
+  opener,
   title,
   onClose,
   children,
 }: {
+  opener: { current: HTMLElement | null };
   title: string;
   onClose: () => void;
   children: ReactNode;
 }) {
   const page = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    const trigger = document.activeElement as HTMLElement | null;
+    const trigger = opener.current;
     const top = window.scrollY;
     page.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -90,7 +92,7 @@ export function RecordPage({
         }
       });
     };
-  }, []);
+  }, [opener]);
   return (
     <section
       ref={page}

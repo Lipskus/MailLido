@@ -39,10 +39,18 @@ class Contact(models.Model):
 
 
 class CustomField(models.Model):
+    revision = models.PositiveIntegerField(default=1)
+    options = models.JSONField(default=list)
     key = models.SlugField(unique=True, max_length=40)
     label = models.CharField(max_length=80)
     kind = models.CharField(
-        max_length=12, choices=[("text", "Text"), ("number", "Number"), ("boolean", "Boolean")]
+        max_length=12,
+        choices=[
+            ("text", "Text"),
+            ("number", "Number"),
+            ("boolean", "Boolean"),
+            ("choice", "Choice"),
+        ],
     )
 
 

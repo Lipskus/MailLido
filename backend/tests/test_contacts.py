@@ -423,3 +423,45 @@ def test_field_usage_is_admin_only_and_counts_false_without_trash(member_client)
     assert "usage_count" not in member_client.get(path).json()[0]
     Membership.objects.filter(user__username="contact-member").update(role="admin")
     assert member_client.get(path).json()[0]["usage_count"] == 1
+
+
+def test_choice_field_safe_edit_and_revision(member_client):
+    url = "/api/v1/contacts/fields/"
+    data = {"key": "area", "label": "Area", "kind": "choice", "options": ["North", "South"]}
+    assert post(member_client, url, data).status_code == 403
+    Membership.objects.update(role="owner")
+    assert post(member_client, url, {**data, "options": ["North", "north"]}).status_code == 400
+    field = post(member_client, url, data).json()
+    for area, status in [("West", 400), ("North", 201)]:
+        assert (
+            post(
+                member_client,
+                "/api/v1/contacts/",
+                {"email": "a@example.test", "custom": {"area": area}},
+            ).status_code
+            == status
+        )
+
+    def patch(**values):
+        return member_client.patch(url, {**field, **values}, content_type="application/json")
+
+    assert patch(options=["South"]).status_code == 400
+    assert patch(kind="text", options=[]).status_code == 400
+    assert patch(options=["North", "South", "East"], label="Region").json()["revision"] == 2
+    assert patch(label="Stale").status_code == 409
+    assert Contact.objects.get().custom == {"area": "North"}
+
+
+def test_exclusion_notes_and_actors_are_admin_only(member_client):
+    from contacts.models import OutboundBlock
+
+    identity = RecipientIdentity.objects.create(email="privacy@example.test")
+    Contact.objects.create(identity=identity)
+    OutboundBlock.objects.create(identity=identity, note="Private admin reason")
+    Suppression.objects.create(recipient_key=identity.pk)
+    path = f"/api/v1/contacts/{identity.pk}/history/"
+    rows = member_client.get(path).json()["exclusions"]
+    assert {r["scope"] for r in rows} == {"marketing", "all"}
+    assert "Private admin reason" not in str(rows)
+    Membership.objects.update(role="owner")
+    assert "Private admin reason" in str(member_client.get(path).json()["exclusions"])

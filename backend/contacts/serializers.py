@@ -40,9 +40,10 @@ class ContactInput(serializers.Serializer):
     def validate_custom(self, value):
         if len(value) > 50:
             raise serializers.ValidationError("Too many fields")
-        definitions = {field.key: field.kind for field in CustomField.objects.all()}
+        definitions = {field.key: field for field in CustomField.objects.all()}
         for key, item in value.items():
-            kind = definitions.get(key)
+            definition = definitions.get(key)
+            kind = definition.kind if definition else None
             valid = (
                 (kind == "text" and isinstance(item, str) and len(item) <= 2000)
                 or (
@@ -51,6 +52,7 @@ class ContactInput(serializers.Serializer):
                     and abs(item) <= 1e15
                     and math.isfinite(item)
                 )
+                or (kind == "choice" and isinstance(item, str) and item in definition.options)
                 or (kind == "boolean" and type(item) is bool)
             )
             if not valid:
@@ -90,4 +92,16 @@ class CustomFieldInput(serializers.Serializer):
     usage_count = serializers.IntegerField(read_only=True, required=False)
     key = serializers.SlugField(max_length=40)
     label = serializers.CharField(max_length=80)
-    kind = serializers.ChoiceField(choices=["text", "number", "boolean"])
+    kind = serializers.ChoiceField(choices=["text", "number", "boolean", "choice"])
+    revision = serializers.IntegerField(min_value=1, required=False)
+    options = serializers.ListField(
+        child=serializers.CharField(max_length=80), max_length=50, default=list
+    )
+
+    def validate(self, attrs):
+        options = attrs["options"]
+        if bool(options) != (attrs["kind"] == "choice") or len(
+            set(v.casefold() for v in options)
+        ) != len(options):
+            raise serializers.ValidationError("Provide unique choices for choice fields only")
+        return attrs

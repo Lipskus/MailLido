@@ -258,12 +258,17 @@ def export_contacts(request):
 
 @extend_schema(methods=["GET"], responses=CustomFieldInput(many=True))
 @extend_schema(methods=["POST"], request=CustomFieldInput, responses={201: CustomFieldInput})
-@api_view(["GET", "POST"])
+@extend_schema(methods=["PATCH"], request=CustomFieldInput, responses=CustomFieldInput)
+@api_view(["GET", "POST", "PATCH"])
 def custom_fields(request):
     if request.method == "GET":
         from django.db.models import Count, Q
 
-        fields = list(CustomField.objects.order_by("label", "key").values("key", "label", "kind"))
+        fields = list(
+            CustomField.objects.order_by("label", "key").values(
+                "key", "label", "kind", "revision", "options"
+            )
+        )
         if membership_for(request.user).role in {"owner", "admin"}:
             for start in range(0, len(fields), 64):
                 group = fields[start : start + 64]
@@ -279,13 +284,28 @@ def custom_fields(request):
     require_workspace_admin(membership_for(request.user))
     serializer = CustomFieldInput(data=request.data)
     serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    revision = data.pop("revision", None)
+    if request.method == "PATCH":
+        with transaction.atomic():
+            field = get_object_or_404(CustomField.objects.select_for_update(), key=data["key"])
+            if field.revision != revision:
+                return Response({"error": {"code": "revision_conflict"}}, status=409)
+            if field.kind != data["kind"] or not set(field.options).issubset(data["options"]):
+                raise ValidationError("Field types and existing choices cannot be removed")
+            field.label = data["label"]
+            field.options = data["options"]
+            field.revision += 1
+            field.save()
+            audit(request.user, "contact_field.updated", field.pk)
+            return Response(CustomFieldInput(field).data)
     field, created = CustomField.objects.get_or_create(
         key=serializer.validated_data["key"], defaults=serializer.validated_data
     )
     if not created:
         raise ValidationError("Field already exists")
     audit(request.user, "contact_field.created", field.pk)
-    return Response(serializer.validated_data, status=201)
+    return Response(CustomFieldInput(field).data, status=201)
 
 
 class SegmentData(serializers.ModelSerializer):

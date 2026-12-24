@@ -16,7 +16,14 @@ type Contact = {
   suppressed: boolean;
   outbound_blocked: boolean;
 };
-type Field = { key: string; label: string; kind: string; usage_count?: number };
+type Field = {
+  key: string;
+  label: string;
+  kind: string;
+  options: string[];
+  revision: number;
+  usage_count?: number;
+};
 type History = {
   notes: {
     id: number;
@@ -281,7 +288,23 @@ export function ContactRecord({
                 {fields.data?.map((field) => (
                   <label key={field.key}>
                     {field.label}
-                    {field.kind === "boolean" ? (
+                    {field.kind === "choice" ? (
+                      <select
+                        value={String(value.custom[field.key] ?? "")}
+                        onChange={(e) => {
+                          const custom = { ...value.custom };
+                          if (e.target.value)
+                            custom[field.key] = e.target.value;
+                          else delete custom[field.key];
+                          setDraft({ ...value, custom });
+                        }}
+                      >
+                        <option value="">—</option>
+                        {field.options.map((option) => (
+                          <option key={option}>{option}</option>
+                        ))}
+                      </select>
+                    ) : field.kind === "boolean" ? (
                       <input
                         type="checkbox"
                         checked={!!value.custom[field.key]}
@@ -733,23 +756,61 @@ export function CustomFields({ role }: { role: string }) {
     queryKey: ["contact-fields"],
     queryFn: () => api<Field[]>("/contacts/fields/"),
   });
-  if (!["owner", "admin"].includes(role)) return null;
-  async function add(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+
+  const [field, edit] = useState<Field>({
+    key: "",
+    kind: "text",
+    label: "",
+    revision: 0,
+    options: [],
+  });
+  const [choices, setChoices] = useState("");
+  function select(next?: Field) {
+    edit(
+      next ?? { key: "", kind: "text", label: "", revision: 0, options: [] },
+    );
+    setChoices(next?.options.join("\n") ?? "");
     setMessage("");
+  }
+  if (!["owner", "admin"].includes(role)) return null;
+  const options =
+    field.kind === "choice"
+      ? choices
+          .split("\n")
+          .map((x) => x.trim())
+          .filter(Boolean)
+      : [];
+  const labels: Record<string, string> = {
+    text: "Tekst",
+    number: "Liczba",
+    boolean: "Tak lub nie",
+    choice: "Lista wyboru",
+  };
+  async function save(e: FormEvent) {
+    e.preventDefault();
     setBusy(true);
     try {
-      await api("/contacts/fields/", "POST", {
-        key: data.get("key"),
-        label: data.get("label"),
-        kind: data.get("kind"),
-      });
-      form.reset();
+      const result = await api<Field>(
+        "/contacts/fields/",
+        field.revision ? "PATCH" : "POST",
+        {
+          key: field.key,
+          label: field.label,
+          kind: field.kind,
+          options,
+          ...(field.revision ? { revision: field.revision } : {}),
+        },
+      );
       await fields.refetch();
+      select(result);
+      setMessage(t("Zapisano zmiany."));
     } catch {
-      setMessage(t("Nie można dodać pola. Klucz musi być unikalny."));
+      await fields.refetch();
+      setMessage(
+        t(
+          "Sprawdź klucz, opcje i wersję pola. Otwórz pole ponownie, jeśli ktoś je zmienił.",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -757,52 +818,118 @@ export function CustomFields({ role }: { role: string }) {
   return (
     <details className="panel security-panel field-library">
       <summary>{t("Własne pola kontaktów")}</summary>
-      {message && <p role="status">{message}</p>}
       {fields.isError && (
         <p role="alert">{t("Nie można pobrać pól kontaktów.")}</p>
       )}
-      <ul>
-        {fields.data?.map((field) => (
-          <li key={field.key}>
-            <b>{field.label}</b> <code>{field.key}</code>{" "}
-            <span className="stage">
-              {t(
-                field.kind === "boolean"
-                  ? "Tak lub nie"
-                  : field.kind === "number"
-                    ? "Liczba"
-                    : "Tekst",
+      <div className="field-layout">
+        <div>
+          <div className="record-bar">
+            <h2>{t("Pola danych kontaktów")}</h2>
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() => select()}
+            >
+              + {t("Dodaj pole")}
+            </button>
+          </div>
+          <ul>
+            {fields.data?.map((f) => (
+              <li key={f.key}>
+                <button
+                  className="text-button"
+                  aria-pressed={field.key === f.key && !!field.revision}
+                  disabled={busy}
+                  onClick={() => select(f)}
+                >
+                  {f.label}
+                </button>
+                <code>{f.key}</code>
+                <span className="stage">{t(labels[f.kind])}</span>
+                {f.usage_count !== undefined && (
+                  <small>
+                    {t("Aktywne kontakty")}: {f.usage_count}
+                  </small>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <form onSubmit={save}>
+          <h2>{t(field.revision ? "Edytuj pole danych" : "Nowe pole")}</h2>
+          <label>
+            {t("Klucz pola")}
+            <input
+              required
+              readOnly={!!field.revision}
+              maxLength={40}
+              pattern="[A-Za-z0-9_\-]+"
+              value={field.key}
+              onChange={(e) => edit({ ...field, key: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("Etykieta pola")}
+            <input
+              required
+              maxLength={80}
+              value={field.label}
+              onChange={(e) => edit({ ...field, label: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("Typ pola")}
+            <select
+              disabled={!!field.revision}
+              value={field.kind}
+              onChange={(e) => edit({ ...field, kind: e.target.value })}
+            >
+              {Object.entries(labels).map(([key, title]) => (
+                <option key={key} value={key}>
+                  {t(title)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {field.kind === "choice" && (
+            <>
+              <label>
+                {t("Opcje, każda w osobnym wierszu")}
+                <textarea
+                  value={choices}
+                  required
+                  onChange={(e) => setChoices(e.target.value)}
+                />
+              </label>
+              <p>
+                {t("Możesz dopisać opcje. Zachowaj dotychczasowe wartości.")}
+              </p>
+            </>
+          )}
+          <div className="copy-proof">
+            <b>{t("Podgląd pola")}</b>
+            <label>
+              {field.label || t("Etykieta pola")}
+              {field.kind === "choice" ? (
+                <select>
+                  {options.map((option, i) => (
+                    <option key={i}>{option}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  disabled
+                  type={field.kind === "boolean" ? "checkbox" : field.kind}
+                />
               )}
-            </span>
-            {field.usage_count !== undefined && (
-              <small>
-                {t("Aktywne kontakty")}: {field.usage_count}
-              </small>
-            )}
-          </li>
-        ))}
-      </ul>
-      <form onSubmit={add}>
-        <label>
-          {t("Klucz pola")}
-          <input required name="key" maxLength={40} pattern="[A-Za-z0-9_-]+" />
-        </label>
-        <label>
-          {t("Etykieta pola")}
-          <input required name="label" maxLength={80} />
-        </label>
-        <label>
-          {t("Typ pola")}
-          <select name="kind">
-            <option value="text">{t("Tekst")}</option>
-            <option value="number">{t("Liczba")}</option>
-            <option value="boolean">{t("Tak lub nie")}</option>
-          </select>
-        </label>
-        <button className="primary inline" disabled={busy}>
-          {t("Dodaj pole")}
-        </button>
-      </form>
+            </label>
+          </div>
+          {message && <p role="status">{message}</p>}
+          <button className="primary inline" disabled={busy}>
+            {t(field.revision ? "Zapisz pole" : "Utwórz pole")}
+          </button>
+        </form>
+      </div>
     </details>
   );
 }

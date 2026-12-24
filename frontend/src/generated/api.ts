@@ -401,7 +401,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["contacts_fields_partial_update"];
         trace?: never;
     };
     "/api/v1/contacts/import/{operation}/": {
@@ -1537,6 +1537,7 @@ export interface components {
             opportunities: unknown[];
             tasks: unknown[];
             changes: unknown[];
+            exclusions: unknown[];
         };
         ContactInput: {
             /** Format: email */
@@ -1633,6 +1634,8 @@ export interface components {
             key: string;
             label: string;
             kind: components["schemas"]["KindEnum"];
+            revision?: number;
+            options?: string[];
         };
         DeliveryChange: {
             paused: boolean;
@@ -1820,9 +1823,10 @@ export interface components {
          * @description * `text` - text
          *     * `number` - number
          *     * `boolean` - boolean
+         *     * `choice` - choice
          * @enum {string}
          */
-        KindEnum: "text" | "number" | "boolean";
+        KindEnum: "text" | "number" | "boolean" | "choice";
         /**
          * @description * `pl` - pl
          *     * `en` - en
@@ -1972,6 +1976,14 @@ export interface components {
             /** @default active */
             state: components["schemas"]["StateEnum"];
             revision?: number;
+        };
+        PatchedCustomFieldInput: {
+            readonly usage_count?: number;
+            key?: string;
+            label?: string;
+            kind?: components["schemas"]["KindEnum"];
+            revision?: number;
+            options?: string[];
         };
         PatchedMembershipEdit: {
             role?: components["schemas"]["RoleEnum"];
@@ -3222,6 +3234,31 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomFieldInput"];
+                };
+            };
+        };
+    };
+    contacts_fields_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCustomFieldInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCustomFieldInput"];
+                "multipart/form-data": components["schemas"]["PatchedCustomFieldInput"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

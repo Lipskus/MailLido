@@ -10,6 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.models import AuditEvent, Organization
+from accounts.permissions import membership_for
 from accounts.security import audit
 from campaigns.models import SendIntent
 from campaigns.recipients import stop_queued
@@ -132,6 +133,7 @@ class NoteInput(serializers.Serializer):
             "opportunities": serializers.ListField(),
             "tasks": serializers.ListField(),
             "changes": serializers.ListField(),
+            "exclusions": serializers.ListField(),
         },
     ),
 )
@@ -147,9 +149,42 @@ def history(request, contact_id):
         return Response(status=201)
     from django.db.models import Q
 
+    from recipient_control.models import Suppression
+
+    from .models import OutboundBlock
+
+    exclusions = []
+    suppression = Suppression.objects.filter(recipient_key=contact.pk).first()
+    if suppression:
+        exclusions.append(
+            {"scope": "marketing", "source": suppression.source, "at": suppression.created_at}
+        )
+    block = OutboundBlock.objects.filter(identity_id=contact.pk).first()
+    if block and block.active:
+        exclusions.append({"scope": "all", "source": block.reason, "at": block.updated_at})
+    if membership_for(request.user).role in {"owner", "admin"}:
+        if block and block.active:
+            exclusions[-1]["note"] = block.note
+        for entry in (
+            AuditEvent.objects.filter(
+                target_id=str(contact.pk),
+                action__in=["recipient.outbound_blocked", "recipient.outbound_block_cleared"],
+            )
+            .select_related("actor")
+            .order_by("-created_at")[:50]
+        ):
+            exclusions.append(
+                {
+                    "scope": "history",
+                    "source": entry.action,
+                    "at": entry.created_at,
+                    "actor": entry.actor.username if entry.actor else None,
+                }
+            )
     mailboxes = visible_mailboxes(request.user)
     return Response(
         {
+            "exclusions": exclusions,
             "notes": list(
                 ContactNote.objects.filter(contact=contact)
                 .order_by("-created_at")

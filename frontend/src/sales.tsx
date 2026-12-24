@@ -2,7 +2,7 @@ import { Priorities, Updates, type Overview } from "./today";
 import { Pencil, Square, SquareCheck } from "lucide-react";
 import SetupChecklist from "./setup-checklist";
 import { RecordPage } from "./interface";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -95,6 +95,7 @@ const currencies = [
   "JPY",
 ];
 export default function Sales({ role }: { role: string }) {
+  const opener = useRef<HTMLElement | null>(null);
   const { t, i18n } = useTranslation();
   const source = new URLSearchParams(location.hash.split("?")[1] || "").get(
     "thread",
@@ -362,7 +363,10 @@ export default function Sales({ role }: { role: string }) {
                     <button
                       className="deal-card"
                       key={d.id}
-                      onClick={() => setSelected(d)}
+                      onClick={(e) => {
+                        opener.current = e.currentTarget;
+                        setSelected(d);
+                      }}
                     >
                       <strong>{d.title}</strong>
                       <span>
@@ -408,7 +412,10 @@ export default function Sales({ role }: { role: string }) {
                   <td>
                     <button
                       className="text-button"
-                      onClick={() => setSelected(d)}
+                      onClick={(e) => {
+                        opener.current = e.currentTarget;
+                        setSelected(d);
+                      }}
                     >
                       {d.title}
                     </button>
@@ -446,7 +453,7 @@ export default function Sales({ role }: { role: string }) {
         </button>
       </div>
       {selected && (
-        <RecordPage title={selected.title} onClose={closeDeal}>
+        <RecordPage opener={opener} title={selected.title} onClose={closeDeal}>
           {error && <p role="alert">{error}</p>}
           <section className="panel deal-sheet">
             <button className="text-button" onClick={closeDeal}>

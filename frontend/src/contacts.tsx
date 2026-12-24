@@ -1,5 +1,6 @@
+import { formatDateTime } from "./i18n";
 import { Sections, RecordPage, EmptyState } from "./interface";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -53,6 +54,7 @@ export function Contacts({
   role: string;
   canExport: boolean;
 }) {
+  const opener = useRef<HTMLElement | null>(null);
   const { t } = useTranslation();
   const writable = role !== "viewer";
   const [query, setQuery] = useState("");
@@ -224,6 +226,27 @@ export function Contacts({
   }
   const people = contacts.data?.results ?? [];
   const person = people.find((p) => p.id === focused) ?? people[0];
+  const exclusions = useQuery({
+    queryKey: ["exclusion-history", person?.id, role],
+    enabled: !!person && section === "suppression" && !selected,
+    queryFn: () =>
+      api<{
+        exclusions: {
+          scope: string;
+          source: string;
+          at: string;
+          actor?: string;
+          note?: string;
+        }[];
+      }>("/contacts/" + person.id + "/history/"),
+  });
+  const reasons: Record<string, string> = {
+    public_opt_out: "Rezygnacja odbiorcy",
+    manual: "Blokada ręczna",
+    delivery_failure: "Błąd dostarczenia",
+    "recipient.outbound_blocked": "Włączono blokadę",
+    "recipient.outbound_block_cleared": "Usunięto blokadę",
+  };
   return (
     <section className="contacts-page">
       {message && <p role="status">{message}</p>}
@@ -411,7 +434,10 @@ export function Contacts({
                     <li key={person.id}>
                       <button
                         className="text-button"
-                        onClick={() => setSelected(person.id)}
+                        onClick={(e) => {
+                          opener.current = e.currentTarget;
+                          setSelected(person.id);
+                        }}
                       >
                         {person.name || person.email}
                       </button>
@@ -431,7 +457,11 @@ export function Contacts({
         </section>
       )}
       {selected && (
-        <RecordPage title={t("Karta kontaktu")} onClose={() => setSelected("")}>
+        <RecordPage
+          opener={opener}
+          title={t("Karta kontaktu")}
+          onClose={() => setSelected("")}
+        >
           <ContactRecord
             key={selected}
             id={selected}
@@ -691,7 +721,10 @@ export function Contacts({
                       )}
                       <button
                         className="text-button"
-                        onClick={() => setSelected(contact.id)}
+                        onClick={(e) => {
+                          opener.current = e.currentTarget;
+                          setSelected(contact.id);
+                        }}
                       >
                         <strong>{contact.name || contact.email}</strong>
                       </button>
@@ -817,9 +850,41 @@ export function Contacts({
                   )}
                 </dd>
               </dl>
+              {section === "suppression" && (
+                <div className="exclusion-history">
+                  <h3>{t("Historia wykluczeń")}</h3>
+                  {exclusions.isError && (
+                    <p role="alert">
+                      {t("Nie można pobrać historii kontaktu.")}
+                    </p>
+                  )}
+                  <ul className="event-stream">
+                    {exclusions.data?.exclusions.map((item, i) => (
+                      <li key={i}>
+                        <b>{t(reasons[item.source] ?? item.source)}</b>
+                        <p>{formatDateTime(item.at)}</p>
+                        {item.scope !== "history" && (
+                          <span className="stage">
+                            {t(
+                              item.scope === "all"
+                                ? "Cała wysyłka"
+                                : "Marketing",
+                            )}
+                          </span>
+                        )}
+                        {item.actor && <p>{item.actor}</p>}
+                        {item.note && <p>{item.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <button
                 className="text-button"
-                onClick={() => setSelected(person.id)}
+                onClick={(e) => {
+                  opener.current = e.currentTarget;
+                  setSelected(person.id);
+                }}
               >
                 {t("Karta kontaktu")} →
               </button>
