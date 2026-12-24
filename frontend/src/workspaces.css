@@ -707,7 +707,7 @@
   overflow-wrap: anywhere;
 }
 .confirm-removal::backdrop {
-  background: #07182088;
+  background: #211f2c26;
 }
 .confirm-removal .primary.inline {
   background: #ab2234;
@@ -1550,4 +1550,101 @@
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .confirm-removal::backdrop {
+  background: #020a1080;
+}
+.confirm-removal {
+  width: min(510px, 92vw);
+  max-width: none;
+  padding: 24px 28px;
+  box-shadow: 0 12px 40px #17171724;
+}
+.confirm-removal h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.confirm-removal h2 svg {
+  color: var(--danger);
+  flex-shrink: 0;
+}
+.confirm-removal .member-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.workspace main .test-summary > div,
+.workspace main .test-summary aside,
+.identities > form,
+.identities .usage {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 20px;
+  margin-block: 12px;
+}
+.workspace main .test-summary .result-line {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+.workspace main .test-summary h3,
+.workspace main .identities h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.test-summary aside {
+  align-self: start;
+}
+.test-summary aside h3 {
+  border-left: 3px solid #be791d;
+  padding-left: 10px;
+}
+.mailbox-form .wizard-actions {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+@media (min-width: 1280px) {
+  .workspace main .detail-drawer:has(.mailbox-form, .identities) {
+    width: calc(100vw - 232px);
+    height: calc(100dvh - 58px);
+    top: 58px;
+    box-shadow: none;
+    border-left: none;
+  }
+  .detail-drawer:has(.mailbox-form, .identities)::backdrop {
+    background: transparent;
+  }
+  .workspace main .detail-drawer .drawer-heading h2 {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .workspace main .detail-drawer .drawer-heading {
+    background: var(--canvas);
+  }
+  .workspace main .detail-drawer .drawer-content {
+    padding-top: 12px;
+  }
+  .mailbox-form .milestones {
+    background: var(--surface);
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .workspace main .identities > form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 4fr);
+    gap: 20px;
+  }
+  .identities > form > .signature-nav {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+  }
+  .identities > form > .signature {
+    grid-column: 2;
+  }
+  .identities > form > .member-actions:last-child {
+    grid-column: 1/-1;
+  }
 }

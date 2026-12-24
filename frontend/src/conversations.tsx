@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { formatDateTime } from "./i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -668,6 +669,11 @@ ${forwarded.text}`
     <section className="inbox-page">
       {person.isError && <p role="alert">{t("Nie można pobrać kontaktu.")}</p>}
       {message && <p role="status">{message}</p>}
+      {state === "trash" && (
+        <p className="notice">
+          {t("Usunięcie z MailLido nie usuwa wiadomości z serwera poczty.")}
+        </p>
+      )}
       <div className="contact-tools">
         <label>
           {t("Szukaj rozmów")}
@@ -1106,6 +1112,7 @@ ${forwarded.text}`
           onCancel={() => askRemoval(undefined)}
         >
           <h2 id="remove-title">
+            <Trash2 size={24} aria-hidden="true" />
             {t(
               removal.message
                 ? "Usunąć tę wiadomość z MailLido?"

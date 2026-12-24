@@ -210,7 +210,7 @@ export function Mailboxes({ role }: { role: string }) {
       )}
       {open && (
         <Drawer
-          title={t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}
+          title={t(editing ? "Edytuj skrzynkę" : "Dodaj skrzynkę pocztową")}
           onClose={() => {
             if (!busy) setOpen(false);
           }}
@@ -387,7 +387,8 @@ export function Mailboxes({ role }: { role: string }) {
             {!editing && stage === 2 && (
               <div className="test-summary">
                 <div>
-                  <h3>{config.name}</h3>
+                  <h3>{t("Skrzynka pocztowa")}</h3>
+                  <strong>{config.name}</strong>
                   <p>{config.email}</p>
                   <h3>{t("Wyniki testów połączenia")}</h3>
                   {(["smtp", "imap"] as const).map((protocol) => (
@@ -427,6 +428,13 @@ export function Mailboxes({ role }: { role: string }) {
                   </p>
                 </aside>
               </div>
+            )}
+            {!editing && stage === 2 && (
+              <p className="notice">
+                {t(
+                  "Zapis nie uruchamia wysyłki. Po ponownym teście SMTP i IMAP możesz aktywować skrzynkę.",
+                )}
+              </p>
             )}
             <div className="wizard-actions">
               {!editing && stage > 0 && (

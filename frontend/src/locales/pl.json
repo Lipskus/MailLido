@@ -972,5 +972,8 @@
   "Ponów pobieranie tagów": "Ponów pobieranie tagów",
   "Sprawdź uprawnienia do tego widoku.": "Sprawdź uprawnienia do tego widoku.",
   "Najwcześniej": "Najwcześniej",
-  "Pobierz .ics": "Pobierz .ics"
+  "Pobierz .ics": "Pobierz .ics",
+  "Dodaj skrzynkę pocztową": "Dodaj skrzynkę pocztową",
+  "Usunięcie z MailLido nie usuwa wiadomości z serwera poczty.": "Usunięcie z MailLido nie usuwa wiadomości z serwera poczty.",
+  "Zapis nie uruchamia wysyłki. Po ponownym teście SMTP i IMAP możesz aktywować skrzynkę.": "Zapis nie uruchamia wysyłki. Po ponownym teście SMTP i IMAP możesz aktywować skrzynkę."
 }

@@ -972,5 +972,8 @@
   "Ponów pobieranie tagów": "Retry loading tags",
   "Sprawdź uprawnienia do tego widoku.": "Check your permissions for this view.",
   "Najwcześniej": "Earliest",
-  "Pobierz .ics": "Download .ics"
+  "Pobierz .ics": "Download .ics",
+  "Dodaj skrzynkę pocztową": "Add mailbox",
+  "Usunięcie z MailLido nie usuwa wiadomości z serwera poczty.": "Deleting from MailLido does not delete messages from the mail server.",
+  "Zapis nie uruchamia wysyłki. Po ponownym teście SMTP i IMAP możesz aktywować skrzynkę.": "Saving does not enable sending. Retest SMTP and IMAP before activating the mailbox."
 }
