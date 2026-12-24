@@ -114,6 +114,7 @@ test("login, settings, theme and logout against the private API", async ({
   const mailboxName = `Browser fixture ${Date.now()}`;
   await page.getByLabel("Nazwa skrzynki", { exact: true }).fill(mailboxName);
   await page.getByLabel("Adres e-mail skrzynki").fill("browser@example.test");
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
   for (const protocol of ["SMTP", "IMAP"]) {
     await page
       .getByLabel(`Serwer ${protocol}`, { exact: true })
@@ -123,6 +124,7 @@ test("login, settings, theme and logout against the private API", async ({
       .getByLabel(`Hasło ${protocol}`, { exact: true })
       .fill("test-only-password");
   }
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
   await page.getByRole("button", { name: "Testuj SMTP", exact: true }).click();
   await expect(
     page
@@ -151,7 +153,7 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
     "Nie udało się zapisać skrzynki",
   );
-  await expect(page.getByLabel("Nazwa skrzynki", { exact: true })).toHaveValue(
+  await expect(page.locator(".test-summary h3").first()).toHaveText(
     mailboxName,
   );
   await page.unroute("**/api/v1/mailboxes/");

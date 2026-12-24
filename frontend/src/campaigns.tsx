@@ -1,6 +1,6 @@
 import { EmptyState, Sections } from "./interface";
 import { CampaignTest } from "./campaign-test";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -173,32 +173,86 @@ export default function Campaigns({ role }: { role: string }) {
       setBusy(false);
     }
   }
+  const payload = {
+    ...(editing ? { revision: editing.revision } : {}),
+    name,
+    purpose,
+    tracking_enabled: purpose === "marketing" && tracking,
+    mailbox_id: mailbox,
+    contact_ids: audience,
+    language_mode: languageMode,
+    fixed_language: fixedLanguage,
+    fallback_language: fallback,
+    variants,
+    steps: steps.map(({ delay_days, variants }) => ({
+      delay_days,
+      variants,
+    })),
+    timezone: zone,
+    window_start: start,
+    window_end: end,
+    daily_limit: limit,
+  };
+  const serialized = JSON.stringify(payload);
+  const [report, setReport] = useState<{
+    eligible: number;
+    excluded: number;
+    blockers: string[];
+    windows: string[];
+    sample: {
+      subject: string;
+      text: string;
+      language: string;
+      email: string;
+    } | null;
+  }>();
+  const [invalid, setInvalid] = useState(false);
+  useEffect(() => {
+    setReport(undefined);
+    setInvalid(false);
+    if (
+      !open ||
+      !mailbox ||
+      !audience.length ||
+      !name.trim() ||
+      !variant.subject.trim() ||
+      !variant.text.trim()
+    )
+      return;
+    let stale = false;
+    const timer = window.setTimeout(() => {
+      api<NonNullable<typeof report>>(
+        "/campaigns/review/",
+        "POST",
+        JSON.parse(serialized),
+      )
+        .then((result) => {
+          if (!stale) setReport(result);
+        })
+        .catch(() => {
+          if (!stale) setInvalid(true);
+        });
+    }, 350);
+    return () => {
+      stale = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, serialized, language]);
+  const problems: Record<string, [string, number]> = {
+    mailbox: ["Ponów testy SMTP i IMAP", 0],
+    variants: ["Sprawdź wersje językowe i pola personalizacji", 1],
+    public: ["Sprawdź usługę rezygnacji", 3],
+    inactive: ["Nieaktywni odbiorcy", 0],
+    audience: ["Brak dostępnych odbiorców", 0],
+    paused: ["Wysyłka jest wstrzymana", 3],
+  };
   async function save(event: FormEvent) {
     event.preventDefault();
     await action(async () => {
       await api(
         editing ? `/campaigns/${editing.id}/draft/` : "/campaigns/",
         editing ? "PUT" : "POST",
-        {
-          ...(editing ? { revision: editing.revision } : {}),
-          name,
-          purpose,
-          tracking_enabled: purpose === "marketing" && tracking,
-          mailbox_id: mailbox,
-          contact_ids: audience,
-          language_mode: languageMode,
-          fixed_language: fixedLanguage,
-          fallback_language: fallback,
-          variants,
-          steps: steps.map(({ delay_days, variants }) => ({
-            delay_days,
-            variants,
-          })),
-          timezone: zone,
-          window_start: start,
-          window_end: end,
-          daily_limit: limit,
-        },
+        payload,
       );
       setOpen(false);
       setEditing(null);
@@ -320,6 +374,13 @@ export default function Campaigns({ role }: { role: string }) {
         steps: { delay_days: number }[];
         tracking_enabled: boolean;
       }>(`/campaigns/${current!.id}/draft/`),
+  });
+  const [showPeople, show] = useState(false);
+  const recipients = useQuery({
+    queryKey: ["campaign-people", current?.id, current?.state],
+    enabled: !!current && showPeople && !open,
+    queryFn: () =>
+      api<{ messages: Preview[] }>(`/campaigns/${current!.id}/preview/`),
   });
   const box = mailboxes.data?.find((b) => b.id === mailbox);
   const checks: [string, boolean, number][] = [
@@ -841,6 +902,25 @@ export default function Campaigns({ role }: { role: string }) {
                     />
                   </label>
                 </div>
+                {report && (
+                  <div className="window-list">
+                    <h3>{t("Okna wysyłki")}</h3>
+                    <p>
+                      {t(
+                        "Czas lokalny kampanii. Limity i blokady mogą przesunąć wysyłkę.",
+                      )}
+                    </p>
+                    {report.windows.map((v) => (
+                      <div key={v} className="result-line">
+                        <b>{v.slice(0, 10)}</b>
+                        <span>
+                          {v.slice(11, 16)} – {end}:00
+                        </span>
+                        <span>UTC{v.slice(-6)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>{" "}
               <div hidden={wizardStep !== 3} className="campaign-review">
                 <h3>{t("Podsumowanie szkicu")}</h3>
@@ -875,12 +955,69 @@ export default function Campaigns({ role }: { role: string }) {
                     {variant.subject || t("Bez tematu")}
                   </b>
                   <p>{variant.text}</p>
+                  {report?.sample && (
+                    <div className="rendered-sample">
+                      <small>
+                        {report.sample.email} ·{" "}
+                        {report.sample.language.toUpperCase()}
+                      </small>
+                      <h3>{report.sample.subject}</h3>
+                      <p>{report.sample.text}</p>
+                    </div>
+                  )}
                 </section>
               )}
               {wizardStep === 2 && (
                 <p>
                   {zone} · {start}:00–{end}:00 · {limit}
                 </p>
+              )}
+              {invalid && (
+                <p role="alert">
+                  {t("Nie można sprawdzić szkicu. Sprawdź pola i uprawnienia.")}
+                </p>
+              )}
+              {report && (
+                <div className="server-review">
+                  <div className="result-line">
+                    <b>{t("Dostępni odbiorcy")}</b>
+                    <strong>{report.eligible}</strong>
+                  </div>
+                  <div className="result-line">
+                    <b>{t("Wykluczenia")}</b>
+                    <strong>{report.excluded}</strong>
+                  </div>
+                  {wizardStep === 3 &&
+                    report.blockers.map((code) => {
+                      const [label, index] = problems[code] ?? [code, 0];
+                      const href =
+                        code === "mailbox"
+                          ? "#mailboxes"
+                          : code === "public" || code === "paused"
+                            ? "#settings?section=public"
+                            : "";
+                      return href ? (
+                        <a
+                          key={code}
+                          href={href}
+                          target="_blank"
+                          rel="noopener"
+                          className="check-line"
+                        >
+                          {t(label)} ↗
+                        </a>
+                      ) : (
+                        <button
+                          key={code}
+                          type="button"
+                          className="check-line"
+                          onClick={() => setWizardStep(index)}
+                        >
+                          {t(label)} →
+                        </button>
+                      );
+                    })}
+                </div>
               )}
               {checks.map(([label, ok, step]) => (
                 <button
@@ -893,7 +1030,12 @@ export default function Campaigns({ role }: { role: string }) {
                   <b>{ok ? "✓" : t("Wymaga sprawdzenia")}</b>
                 </button>
               ))}
-              <a className="text-button" href="#mailboxes">
+              <a
+                className="text-button"
+                href="#mailboxes"
+                target="_blank"
+                rel="noopener"
+              >
                 {t("Konfiguruj skrzynki")}
               </a>
             </aside>
@@ -964,8 +1106,15 @@ export default function Campaigns({ role }: { role: string }) {
         )}
         <div className="campaign-directory">
           <div>
+            <div className="campaign-head">
+              <b>{t("Kampanie")}</b>
+              <b>
+                {t("Stan kampanii")} · {t("Odbiorcy")}
+              </b>
+            </div>
             {campaigns.data?.results.map((campaign) => (
               <article
+                data-active={current?.id === campaign.id}
                 className="panel security-panel campaign-row"
                 key={campaign.id}
               >
@@ -1113,6 +1262,32 @@ export default function Campaigns({ role }: { role: string }) {
                   <dt>{t("Wiadomości")}</dt>
                   <dd>{1 + snapshot.data.steps.length}</dd>
                 </dl>
+              )}
+              <button
+                className="text-button"
+                aria-expanded={showPeople}
+                onClick={() => show(!showPeople)}
+              >
+                {t("Odbiorcy i kroki")}
+              </button>
+              {showPeople && (
+                <div className="recipient-steps">
+                  {recipients.isError && (
+                    <p role="alert">
+                      {t("Sprawdź wersje językowe i pola personalizacji")}
+                    </p>
+                  )}
+                  {recipients.data?.messages.map((m) => (
+                    <details key={m.recipient + ":" + m.step}>
+                      <summary>
+                        {m.recipient} · {m.step + 1} ·{" "}
+                        {m.language.toUpperCase()}
+                      </summary>
+                      <b>{m.subject}</b>
+                      <p>{m.text}</p>
+                    </details>
+                  ))}
+                </div>
               )}
               {Object.entries(current.statuses).map(([key, n]) => (
                 <p key={key}>

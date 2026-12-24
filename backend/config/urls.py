@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from accounts import certificates, demo, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
-from campaigns import operations, test_sending
+from campaigns import operations, review, test_sending
 from campaigns import views as campaigns
 from contacts import import_sessions, workbooks
 from contacts import records as contact_records
@@ -68,6 +68,7 @@ urlpatterns = [
     path("api/v1/mailboxes/<uuid:mailbox_id>/sync/", conversations.sync),
     path("api/v1/recipient-service/", recipient_controls.readiness),
     path("api/v1/recipient-service/<str:action>/", recipient_controls.check),
+    path("api/v1/campaigns/review/", review.review),
     path("api/v1/campaigns/", campaigns.collection),
     path("api/v1/campaigns/<uuid:campaign_id>/preview/", campaigns.preview),
     path("api/v1/campaigns/<uuid:campaign_id>/<str:action>/", campaigns.transition),

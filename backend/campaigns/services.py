@@ -50,7 +50,7 @@ def render(value, contact, html=False):
     return result
 
 
-def content(campaign, contact, variants=None):
+def content(campaign, contact, variants=None, *, signatures=None):
     variants = campaign.variants if variants is None else variants
     language = campaign.fixed_language if campaign.language_mode == "fixed" else contact.language
     if language not in variants:
@@ -68,7 +68,11 @@ def content(campaign, contact, variants=None):
     text = (
         variant["text"] if campaign.kind == "correspondence" else render(variant["text"], contact)
     )
-    signature = SenderSignature.objects.filter(mailbox=campaign.mailbox, language=language).first()
+    signature = (
+        signatures.get(language)
+        if signatures is not None
+        else SenderSignature.objects.filter(mailbox=campaign.mailbox, language=language).first()
+    )
     if signature and signature.text:
         text += "\n\n" + signature.text
     markup = ""

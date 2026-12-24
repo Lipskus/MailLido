@@ -112,6 +112,12 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
         );
       await expect(page.locator(".copy-proof")).toContainText("Berlinie");
     }
+    if (i === 2)
+      await expect(page.locator(".window-list .result-line")).toHaveCount(3);
+    if (i === 3)
+      await expect(page.locator(".server-review")).toContainText(
+        "Brak dostępnych odbiorców",
+      );
     await capture(label);
   }
   await page.goto("/#today");
@@ -227,9 +233,16 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page
     .getByRole("button", { name: "Zamknij formularz", exact: true })
     .click();
+  await page.getByRole("button", { name: "Do kosza", exact: true }).click();
+  await expect(page.locator(".thread-context")).toHaveCount(0);
   await page.getByLabel("Widok rozmów").selectOption("trash");
-  await expect(page.locator(".thread-list")).toContainText("Brak rozmów");
+  await page.locator(".thread-item").first().click();
+  await page.getByRole("button", { name: "Usuń trwale", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Załączniki");
   await capture("12-trash");
+  await page.getByRole("button", { name: "Anuluj", exact: true }).click();
+  await page.getByRole("button", { name: "Przywróć", exact: true }).click();
+  await expect(page.locator(".thread-list")).toContainText("Brak rozmów");
   await page.goto("/#contacts");
   for (const [label, name] of [
     ["Firmy", "30-companies"],
@@ -291,12 +304,33 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     await page.locator(".campaign-row h2").nth(1).innerText(),
   );
   await expect(page.locator(".campaign-info")).toContainText("Europe/Warsaw");
+  await page.getByRole("button", { name: "Odbiorcy i kroki" }).click();
+  await expect(page.locator(".recipient-steps details")).toHaveCount(4);
   await capture("10-campaign");
   await page.goto("/#mailboxes");
   await page
     .getByRole("button", { name: "Dodaj skrzynkę", exact: true })
     .click();
   await expect(page.locator(".mailbox-form")).toBeVisible();
+  await page
+    .getByLabel("Nazwa skrzynki", { exact: true })
+    .fill("MailLido Team");
+  await page.getByLabel("Adres e-mail skrzynki").fill("team@example.test");
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  for (const protocol of ["SMTP", "IMAP"]) {
+    await page
+      .getByLabel("Serwer " + protocol, { exact: true })
+      .fill("localhost");
+    await page.getByLabel("Login " + protocol, { exact: true }).fill("fixture");
+    await page
+      .getByLabel("Hasło " + protocol, { exact: true })
+      .fill("test-only-password");
+  }
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
+  await page.getByRole("button", { name: "Testuj IMAP", exact: true }).click();
+  await expect(page.locator(".test-summary")).toContainText(
+    "Ten serwer wymaga zgody",
+  );
   await capture("17-mailbox");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Stopki i dostęp" }).first().click();

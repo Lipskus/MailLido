@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaigns/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["campaigns_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/certificates/": {
         parameters: {
             query?: never;
@@ -2070,6 +2086,15 @@ export interface components {
         ReviewInput: {
             note: string;
         };
+        ReviewOutput: {
+            blockers: string[];
+            windows: string[];
+            excluded: number;
+            eligible: number;
+            sample: {
+                [key: string]: unknown;
+            } | null;
+        };
         /**
          * @description * `admin` - admin
          *     * `member` - member
@@ -2265,6 +2290,7 @@ export interface components {
             }[];
             remote_policy: string;
             message_count: number;
+            attachment_count: number;
             latest_inbound_sender: string;
             latest_inbound_to: string[];
             latest_inbound_cc: string[];
@@ -2613,6 +2639,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestMessageResult"];
+                };
+            };
+        };
+    };
+    campaigns_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignInput"];
+                "multipart/form-data": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOutput"];
                 };
             };
         };

@@ -286,6 +286,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/TestMessageResult'
           description: ''
+  /api/v1/campaigns/review/:
+    post:
+      operationId: campaigns_review_create
+      tags:
+      - campaigns
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewOutput'
+          description: ''
   /api/v1/certificates/:
     get:
       operationId: certificates_retrieve
@@ -4426,6 +4452,31 @@ components:
           minLength: 10
       required:
       - note
+    ReviewOutput:
+      type: object
+      properties:
+        blockers:
+          type: array
+          items:
+            type: string
+        windows:
+          type: array
+          items:
+            type: string
+        excluded:
+          type: integer
+        eligible:
+          type: integer
+        sample:
+          type: object
+          additionalProperties: {}
+          nullable: true
+      required:
+      - blockers
+      - eligible
+      - excluded
+      - sample
+      - windows
     RoleEnum:
       enum:
       - admin
@@ -4894,6 +4945,8 @@ components:
           type: string
         message_count:
           type: integer
+        attachment_count:
+          type: integer
         latest_inbound_sender:
           type: string
         latest_inbound_to:
@@ -4905,6 +4958,7 @@ components:
           items:
             type: string
       required:
+      - attachment_count
       - latest_inbound_cc
       - latest_inbound_sender
       - latest_inbound_to

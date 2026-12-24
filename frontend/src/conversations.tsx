@@ -52,6 +52,7 @@ type Detail = {
   messages: Message[];
   remote_policy: string;
   message_count: number;
+  attachment_count: number;
   latest_inbound_sender: string;
   latest_inbound_to: string[];
   latest_inbound_cc: string[];
@@ -69,6 +70,11 @@ export default function Conversations({ role }: { role: string }) {
       new URLSearchParams(location.hash.split("?")[1] || "").get("thread") ||
       "",
   );
+  const [removal, askRemoval] = useState<{
+    id: string;
+    revision: number;
+    message?: Message;
+  }>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [composing, setComposing] = useState(false);
@@ -906,10 +912,12 @@ ${forwarded.text}`
                       <button
                         className="text-button"
                         disabled={busy || detail.isFetching}
-                        onClick={() => {
-                          if (confirm(t("Trwale usunąć rozmowę z MailLido?")))
-                            void change({}, true);
-                        }}
+                        onClick={() =>
+                          askRemoval({
+                            id: selected,
+                            revision: detail.data!.thread.revision,
+                          })
+                        }
                       >
                         {t("Usuń trwale")}
                       </button>
@@ -950,14 +958,13 @@ ${forwarded.text}`
                     <button
                       className="text-button"
                       disabled={busy || detail.isFetching}
-                      onClick={() => {
-                        if (confirm(t("Usunąć tę wiadomość z MailLido?")))
-                          void action(() =>
-                            api(`/messages/${item.id}/`, "DELETE", {
-                              revision: detail.data!.thread.revision,
-                            }),
-                          );
-                      }}
+                      onClick={() =>
+                        askRemoval({
+                          id: selected,
+                          revision: detail.data!.thread.revision,
+                          message: item,
+                        })
+                      }
                     >
                       {t("Usuń wiadomość")}
                     </button>
@@ -1061,6 +1068,67 @@ ${forwarded.text}`
           </aside>
         )}
       </div>
+      {removal && detail.data && (
+        <dialog
+          className="confirm-removal"
+          aria-labelledby="remove-title"
+          ref={(el) => {
+            if (el && !el.open) el.showModal();
+          }}
+          onCancel={() => askRemoval(undefined)}
+        >
+          <h2 id="remove-title">
+            {t(
+              removal.message
+                ? "Usunąć tę wiadomość z MailLido?"
+                : "Trwale usunąć rozmowę z MailLido?",
+            )}
+          </h2>
+          <p>{detail.data.thread.subject}</p>
+          <p>
+            {t("Wiadomości")}: {removal.message ? 1 : detail.data.message_count}{" "}
+            · {t("Załączniki")}:{" "}
+            {removal.message
+              ? removal.message.attachments.length
+              : detail.data.attachment_count}
+          </p>
+          <p>
+            {t(
+              "Usuwasz lokalną kopię wraz z załącznikami. Nie można tego cofnąć.",
+            )}
+          </p>
+          <div className="member-actions">
+            <button
+              className="text-button"
+              autoFocus
+              onClick={() => askRemoval(undefined)}
+            >
+              {t("Anuluj")}
+            </button>
+            <button
+              className="primary inline"
+              disabled={
+                busy ||
+                selected !== removal.id ||
+                removal.revision !== detail.data.thread.revision
+              }
+              onClick={() => {
+                const item = removal.message;
+                askRemoval(undefined);
+                if (item)
+                  void action(() =>
+                    api(`/messages/${item.id}/`, "DELETE", {
+                      revision: removal.revision,
+                    }),
+                  );
+                else void change({}, true);
+              }}
+            >
+              {t("Usuń trwale")}
+            </button>
+          </div>
+        </dialog>
+      )}
       <Outbox role={role} />
     </section>
   );

@@ -47,6 +47,7 @@ export function Mailboxes({ role }: { role: string }) {
     queryFn: () => api<Mailbox[]>("/mailboxes/"),
   });
   const [config, setConfig] = useState(initial);
+  const [stage, setStage] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<{
     id: string;
@@ -175,6 +176,8 @@ export function Mailboxes({ role }: { role: string }) {
         <button
           className="primary inline"
           onClick={() => {
+            setStage(0);
+            setMessage("");
             setOpen(!open);
             setEditing(null);
             setConfig(initial());
@@ -187,22 +190,40 @@ export function Mailboxes({ role }: { role: string }) {
       {open && (
         <Drawer
           title={t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            if (!busy) setOpen(false);
+          }}
         >
-          <form className="panel mailbox-form" onSubmit={save}>
+          <form
+            className="panel mailbox-form"
+            onSubmit={(e) => {
+              if (!editing && stage < 2) {
+                e.preventDefault();
+                setStage(stage + 1);
+              } else void save(e);
+            }}
+          >
             {message && <p role="alert">{message}</p>}
-            <ol className="milestones">
-              {[
-                ["Nazwa skrzynki", !!config.name && !!config.email],
-                ["SMTP", results.smtp?.status === "passed"],
-                ["IMAP", results.imap?.status === "passed"],
-              ].map(([label, ok]) => (
-                <li key={String(label)}>
-                  {ok ? "✓ " : ""}
-                  {t(String(label))}
-                </li>
-              ))}
-            </ol>
+            {!editing && (
+              <ol className="milestones">
+                {["Skrzynka pocztowa", "Połączenie", "Testy"].map(
+                  (title, index) => (
+                    <li
+                      key={title}
+                      aria-current={index === stage ? "step" : undefined}
+                    >
+                      <button
+                        disabled={busy || index > stage}
+                        type="button"
+                        onClick={() => setStage(index)}
+                      >
+                        {index < stage ? "✓" : index + 1} · {t(title)}
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ol>
+            )}
             {editing && (
               <>
                 <p>
@@ -233,7 +254,7 @@ export function Mailboxes({ role }: { role: string }) {
                 "Testowanie nie wysyła wiadomości. Dane logowania są szyfrowane po zapisaniu.",
               )}
             </p>
-            <div className="mailbox-grid">
+            <div className="mailbox-grid" hidden={!editing && stage !== 0}>
               <label>
                 {t("Nazwa skrzynki")}
                 <input
@@ -257,9 +278,12 @@ export function Mailboxes({ role }: { role: string }) {
                 />
               </label>
             </div>
-            <div className="mailbox-grid">
+            <div className="mailbox-grid" hidden={!editing && stage !== 1}>
               {(["smtp", "imap"] as const).map((protocol) => (
-                <fieldset key={protocol}>
+                <fieldset
+                  disabled={busy || (!editing && stage !== 1)}
+                  key={protocol}
+                >
                   <legend>
                     {protocol.toUpperCase()} —{" "}
                     {t(protocol === "smtp" ? "Wysyłanie" : "Odbieranie")}
@@ -318,25 +342,89 @@ export function Mailboxes({ role }: { role: string }) {
                       }
                     />
                   </label>
-                  <button
-                    type="button"
-                    className="text-button"
-                    disabled={
-                      busy ||
-                      (!!editing &&
-                        (!config.smtp.password || !config.imap.password))
-                    }
-                    onClick={() => void test(protocol)}
-                  >
-                    {t("Testuj")} {protocol.toUpperCase()}
-                  </button>
-                  <p role="status">{status(results[protocol])}</p>
+                  {editing && (
+                    <>
+                      {" "}
+                      <button
+                        type="button"
+                        className="text-button"
+                        disabled={
+                          busy ||
+                          (!!editing &&
+                            (!config.smtp.password || !config.imap.password))
+                        }
+                        onClick={() => void test(protocol)}
+                      >
+                        {t("Testuj")} {protocol.toUpperCase()}
+                      </button>
+                      <p role="status">{status(results[protocol])}</p>
+                    </>
+                  )}{" "}
                 </fieldset>
               ))}
             </div>
-            <button className="primary inline" disabled={busy}>
-              {t("Zapisz skrzynkę")}
-            </button>
+            {!editing && stage === 2 && (
+              <div className="test-summary">
+                <div>
+                  <h3>{config.name}</h3>
+                  <p>{config.email}</p>
+                  <h3>{t("Wyniki testów połączenia")}</h3>
+                  {(["smtp", "imap"] as const).map((protocol) => (
+                    <div className="result-line" key={protocol}>
+                      <div>
+                        <b>
+                          {protocol.toUpperCase()} · {config[protocol].host}:
+                          {config[protocol].port}
+                        </b>
+                        <p
+                          role="status"
+                          data-result={results[protocol]?.status}
+                        >
+                          {status(results[protocol])}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void test(protocol)}
+                      >
+                        {t("Testuj")} {protocol.toUpperCase()}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <aside>
+                  <h3>{t("Rozwiązywanie problemów")}</h3>
+                  <p>
+                    {t(
+                      "Sprawdź adres serwera, port i tryb TLS. Jeśli dostawca wymaga hasła aplikacji, użyj go zamiast zwykłego hasła.",
+                    )}
+                  </p>
+                  <p>
+                    {t("Po zapisie ponów oba testy, aby aktywować skrzynkę.")}
+                  </p>
+                </aside>
+              </div>
+            )}
+            <div className="wizard-actions">
+              {!editing && stage > 0 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="text-button"
+                  onClick={() => {
+                    setStage(stage - 1);
+                    setMessage("");
+                  }}
+                >
+                  {t("Wstecz")}
+                </button>
+              )}
+              <button className="primary inline" disabled={busy}>
+                {t(editing || stage === 2 ? "Zapisz skrzynkę" : "Dalej")}
+              </button>
+            </div>
           </form>
         </Drawer>
       )}

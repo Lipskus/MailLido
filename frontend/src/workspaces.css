@@ -695,3 +695,113 @@
     order: -1;
   }
 }
+
+.confirm-removal {
+  margin: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  max-width: min(420px, 90vw);
+  overflow-wrap: anywhere;
+}
+.confirm-removal::backdrop {
+  background: #07182088;
+}
+.confirm-removal .primary.inline {
+  background: #ab2234;
+  color: white;
+}
+.confirm-removal .member-actions {
+  justify-content: flex-end;
+}
+.server-review .check-line {
+  color: var(--danger);
+  border-left: 3px solid currentColor;
+  padding: 10px;
+  font-weight: 600;
+}
+.rendered-sample,
+.window-list,
+.test-summary aside {
+  padding: 12px;
+  margin-block: 12px;
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.rendered-sample p,
+.recipient-steps p {
+  white-space: pre-wrap;
+}
+.recipient-steps,
+.rendered-sample {
+  max-height: 325px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.recipient-steps summary {
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.campaign-head,
+.workspace main .campaign-directory .campaign-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.campaign-head {
+  padding: 8px 12px;
+  font-size: 12px;
+  background: var(--subtle);
+  border-radius: 6px;
+}
+.workspace main .campaign-row > p {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.workspace main .campaign-row > :not(h2, p) {
+  grid-column: 1/-1;
+}
+.mailbox-form .mailbox-grid[hidden] {
+  display: none !important;
+}
+.milestones button {
+  color: inherit;
+  font: inherit;
+}
+.test-summary {
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.test-summary .result-line {
+  flex-wrap: wrap;
+}
+.test-summary [data-result="passed"] {
+  color: var(--action);
+}
+.test-summary [data-result="failed"] {
+  color: var(--danger);
+}
+@media (min-width: 900px) {
+  .test-summary {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .campaign-head {
+    display: none;
+  }
+  .workspace main .campaign-directory .campaign-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace main .campaign-row > p {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

@@ -987,3 +987,35 @@ def test_saved_campaign_test_is_designated_revision_bound_and_idempotent(campaig
         ).status_code
         == 403
     )
+
+
+def test_preview_uses_real_content_and_never_queues(campaign_fixture, client):
+    from contacts.models import OutboundBlock
+
+    c, user, contact = campaign_fixture
+    client.force_login(user)
+    data = client.get(f"/api/v1/campaigns/{c.pk}/draft/").json()
+    endpoint = "/api/v1/campaigns/review/"
+    report = client.post(endpoint, data, content_type="application/json").json()
+    assert report["eligible"] == 1 and report["sample"]["subject"] == "Witaj Ada"
+    OutboundBlock.objects.create(identity=contact.identity, note="Do not send")
+    report = client.post(endpoint, data, content_type="application/json").json()
+    assert report["eligible"] == 0 and report["excluded"] == 1 and "audience" in report["blockers"]
+    assert not SendIntent.objects.exists()
+    c.mailbox.mailboxgrant_set.all().delete()
+    assert client.post(endpoint, data, content_type="application/json").status_code == 403
+
+
+def test_nonexistent_spring_window_and_repeated_fall_hour():
+    from datetime import datetime
+
+    from campaigns.review import windows
+
+    assert (
+        windows("Europe/Warsaw", 2, 3, datetime.fromisoformat("2026-03-29T00:00:00+00:00"))[0]
+        == "2026-03-30T02:00:00+02:00"
+    )
+    assert (
+        windows("Europe/Warsaw", 2, 3, datetime.fromisoformat("2026-10-24T23:00:00+00:00"))[0]
+        == "2026-10-25T02:00:00+02:00"
+    )

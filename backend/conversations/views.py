@@ -117,6 +117,7 @@ class ThreadChange(serializers.Serializer):
             "messages": serializers.ListField(child=serializers.DictField()),
             "remote_policy": serializers.CharField(),
             "message_count": serializers.IntegerField(),
+            "attachment_count": serializers.IntegerField(),
             "latest_inbound_sender": serializers.CharField(),
             "latest_inbound_to": serializers.ListField(child=serializers.CharField()),
             "latest_inbound_cc": serializers.ListField(child=serializers.CharField()),
@@ -169,6 +170,7 @@ def detail(request, thread_id):
                 ],
                 "remote_policy": "local_only",
                 "message_count": thread.message_set.count(),
+                "attachment_count": Attachment.objects.filter(message__thread=thread).count(),
                 "latest_inbound_to": (latest.to_recipients or latest.recipients) if latest else [],
                 "latest_inbound_cc": latest.cc_recipients if latest else [],
                 "latest_inbound_sender": thread.message_set.filter(
