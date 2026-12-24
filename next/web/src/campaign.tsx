@@ -533,7 +533,7 @@ export function Campaigns() {
             />
             <Entry title="Firma">{m.companies[index]}</Entry>
             <h3>{m.topic.replaceAll("{{firma}}", m.companies[index])}</h3>
-            <pre>
+            <pre tabIndex={0} role="region" aria-label="Podgląd treści">
               {tab
                 ? (m.values[tab + m.lang] || "").replaceAll(
                     "{{firma}}",
