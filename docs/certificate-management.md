@@ -1,6 +1,6 @@
 # Panel-managed certificates and private/public identity separation
 
-Status: approved design amendment, 2026-12-24. Not implemented. Complements [installation design](installation-design.md) and [security boundaries](security-boundaries.md).
+Status: implementation in progress, 2026-12-24. Private panel, constrained mTLS executor, HTTP-01/DNS-01 adapters, custom PEM deployment and host enrollment are implemented; live CA/provider and packaged executor acceptance remain open. Complements [installation design](installation-design.md) and [security boundaries](security-boundaries.md).
 
 ## Operator experience
 
@@ -19,7 +19,7 @@ Administrator actions: add domain, select method, check configuration, preview c
 
 For HTTP-01 expose only the required challenge route; never expose the CRM as a side effect. Reject wildcard requests with HTTP-01. For DNS-01 keep the private HTTPS listener VPN-only; no public A/AAAA route to the CRM is required. Public certificate hostnames can appear in certificate-transparency logs.
 
-Use maintained ACME tooling, initially Certbot with its Cloudflare DNS plugin or an equivalently reviewed maintained adapter. Do not implement ACME or cryptographic primitives ourselves. Pin and test actual supported versions during implementation.
+Use maintained ACME tooling, Certbot with a narrowly scoped, journaled Cloudflare API hook. Do not implement ACME or cryptographic primitives ourselves. Pin and test actual supported versions during implementation.
 
 ## Cloudflare DNS lifecycle
 

@@ -1,6 +1,6 @@
-# Installation planner (P1)
+# Installation and host maintenance
 
-The standalone Python 3.12 CLI validates the versioned topology/access/TLS contract and renders separate role manifests. It does not install software, alter DNS/firewalls, deploy certificates or apply updates. Those mutating operations remain P8 work.
+The standalone Python 3.12 CLI validates the versioned topology/access/TLS contract and renders separate role manifests. It does not install software, alter DNS/firewalls, deploy certificates or apply updates. Use the separate maintenance CLI below for the implemented P8 operations.
 
 ```sh
 python installer/configurator.py inspect
@@ -26,4 +26,22 @@ No production credentials belong in the repository. `secrets` generates only mis
 
 `backup --backup PATH.age --age-recipient age1...` pauses/stops writers and leaves them stopped. `restore --backup PATH.age --age-identity IDENTITY_FILE` is restricted to a clean database/store, the same installation/role and the exact backed-up release. It does not overwrite live data. `update --release release.json --backup PATH.age --age-recipient age1...` verifies the newer release and backs up before replacing images. Migrations never automatically downgrade; failure leaves the recorded phase and paused writers for recovery.
 
-Managed TLS expects supplied certificate material until the ACME executor is accepted. Existing proxy/tunnel mode accepts only loopback HTTP origins; HTTPS must already terminate at the trusted host proxy. Firewall, VPN, Cloudflare Access policies and external IPv4/IPv6 exposure still require real deployment verification. Do not treat generated Compose as proof of that configuration.
+Managed TLS requires a supplied trusted bootstrap certificate before executor enrollment. Existing proxy/tunnel mode accepts only loopback HTTP origins; HTTPS must already terminate at the trusted host proxy. Firewall, VPN, Cloudflare Access policies and external IPv4/IPv6 exposure still require real deployment verification. Do not treat generated Compose as proof of that configuration.
+
+## Certificate executor enrollment
+
+The optional fourth release image is `certificates`. After rendering a role bundle, supplying trusted bootstrap TLS and preparing the management mTLS material, the host operator can enroll it:
+
+```sh
+sudo python installer/maintenance.py enroll-certificates --directory /srv/maillido/core --config installation-config.json --certificate-config installer/examples/certificates.json
+```
+
+Replace example hostnames, interface addresses, contact email and Cloudflare zone ID. Enrollment requests acceptance of the configured CA terms. Staging is the default; staging certificates are not browser-trusted. Never replace the only production management certificate with a staging certificate: use a disposable staging installation first. The current CLI enrolls only a managed gateway, before initial `apply`.
+
+Supply the listed `agent-server-cert`, `agent-server-key`, `agent-client-ca` files independently for each role. Private management additionally needs `agent-server-ca`, `agent-client-cert` and `agent-client-key`; the CA bundle must trust the enrolled private issuer and public deployer. Server certificate SANs must match their configured management hostname. The private issuer resolves its local management alias in Docker. Its public deployer hostname must resolve to the public host's VPN/private address. Firewall port 8445 so only the private issuer can connect; mTLS remains mandatory.
+
+The executor runs as UID 101, with no Docker socket or host PID namespace. It shares only the gateway PID namespace to reload that gateway and a role-specific certificate directory. The private executor retains DNS tokens/ACME accounts in its own named volume. The public executor receives only its public leaf certificate/key, challenge files and minimal job metadata; it cannot issue certificates or accept DNS credentials. CRM services do not mount the executor state volume.
+
+Use the private settings panel for checks, issue/renew, write-only Cloudflare token replacement and custom PEM installation. Host enrollment fixes allowed hostnames and destinations; browser requests cannot add arbitrary domains/commands/paths. Preserve a separate encrypted recovery copy of the executor volume and certificate directory, alongside the separately protected application keys. Application database/attachment backups currently exclude executor secrets/state. Re-enrollment from bootstrap and replacing the DNS token is the documented fallback if that state is lost; it does not restore an ACME account.
+
+Real Let's Encrypt/Cloudflare issuance, renewal and gateway reload acceptance remains a release gate. No production CA request has been performed by CI.

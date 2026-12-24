@@ -37,7 +37,9 @@ def compose(path, *args, **kwargs):
 
 
 def fingerprint(path):
-    return {name:hashlib.sha256((path/name).read_bytes()).hexdigest() for name in ("compose.json","nginx.conf","release.json","installation.json")}
+    names = ["compose.json", "nginx.conf", "release.json", "installation.json"]
+    if (path/"secrets/certificate-policy").exists(): names.append("secrets/certificate-policy")
+    return {name:hashlib.sha256((path/name).read_bytes()).hexdigest() for name in names}
 
 
 def save_state(path, state):
@@ -233,6 +235,7 @@ def update(path, release_path, policy, destination, recipient):
     config=read_json(path/"compose.json");role=read_json(path/"installation.json")["role"]
     for name in (["api","worker","scheduler"] if role=="core" else ["api","control"]):config["services"][name]["image"]=target["images"][role]
     if role=="core":config["services"]["gateway"]["image"]=target["images"]["web"]
+    if "certificate-agent" in config["services"]:config["services"]["certificate-agent"]["image"]=target["images"]["certificates"]
     (path/"compose.json").write_text(json.dumps(config,indent=2)+"\n")
     shutil.copyfile(release_path,path/"release.json")
     state["files"]=fingerprint(path)
@@ -258,10 +261,11 @@ def wizard():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update"])
+    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates"])
     parser.add_argument("--config",type=Path);parser.add_argument("--release",type=Path)
     parser.add_argument("--policy",type=Path,default=ROOT/"deploy/release-trust.json")
     parser.add_argument("--role",choices=["core","public"])
+    parser.add_argument("--certificate-config",type=Path)
     parser.add_argument("--directory",type=Path,required=True)
     parser.add_argument("--backup",type=Path);parser.add_argument("--age-recipient");parser.add_argument("--age-identity",type=Path)
     args=parser.parse_args()
@@ -278,6 +282,14 @@ def main():
             require(path.is_dir() and not path.is_symlink(),"Installation directory missing")
             with lock(path):
                 if args.operation=="secrets":check_drift(path);result=provision_secrets(path)
+                elif args.operation=="enroll-certificates":
+                    require(args.config and args.certificate_config,"Enrollment requires --config and --certificate-config")
+                    require(input("Accept the configured ACME CA terms and enroll this executor? Type ACCEPT: ")=="ACCEPT","ACME terms not accepted")
+                    from certificates import enroll
+                    state=check_drift(path)
+                    manifest=verify(path/"release.json",read_json(args.policy))
+                    result=enroll(path,read_json(args.config),read_json(args.certificate_config),manifest,read_json(path/"installation.json")["role"])
+                    state["files"]=fingerprint(path);save_state(path,state)
                 elif args.operation=="doctor":result=doctor(path)
                 elif args.operation=="apply":result=apply(path,read_json(args.policy))
                 elif args.operation=="restore":

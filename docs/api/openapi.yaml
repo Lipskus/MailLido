@@ -202,6 +202,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignPreview'
           description: ''
+  /api/v1/certificates/:
+    get:
+      operationId: certificates_retrieve
+      tags:
+      - certificates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+          description: ''
+  /api/v1/certificates/credential/:
+    post:
+      operationId: certificates_credential_create
+      tags:
+      - certificates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CredentialInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CredentialInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/certificates/jobs/:
+    post:
+      operationId: certificates_jobs_create
+      tags:
+      - certificates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
   /api/v1/contacts/:
     get:
       operationId: contacts_list
@@ -676,6 +738,49 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/outbox/:
+    get:
+      operationId: outbox_retrieve
+      tags:
+      - outbox
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboxPage'
+          description: ''
+  /api/v1/outbox/attempts/{attempt_id}/review/:
+    post:
+      operationId: outbox_attempts_review_create
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - outbox
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/recipient-service/:
     get:
       operationId: recipient_service_retrieve
@@ -1065,6 +1170,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessionState'
           description: ''
+  /api/v1/system/delivery/:
+    get:
+      operationId: system_delivery_retrieve
+      tags:
+      - system
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryState'
+          description: ''
+    post:
+      operationId: system_delivery_create
+      tags:
+      - system
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeliveryChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeliveryChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryState'
+          description: ''
   /api/v1/tasks/:
     get:
       operationId: tasks_retrieve
@@ -1414,6 +1558,18 @@ components:
           type: string
       required:
       - csrfToken
+    ActionEnum:
+      enum:
+      - check
+      - issue
+      - renew
+      - install
+      type: string
+      description: |-
+        * `check` - check
+        * `issue` - issue
+        * `renew` - renew
+        * `install` - install
     Assignee:
       type: object
       properties:
@@ -1728,6 +1884,18 @@ components:
       required:
       - intent_id
       - status
+    CredentialInput:
+      type: object
+      properties:
+        target:
+          $ref: '#/components/schemas/TargetEnum'
+        token:
+          type: string
+          writeOnly: true
+          pattern: ^[A-Za-z0-9_-]{20,200}$
+      required:
+      - target
+      - token
     CurrencyEnum:
       enum:
       - EUR
@@ -1772,6 +1940,26 @@ components:
       - key
       - kind
       - label
+    DeliveryChange:
+      type: object
+      properties:
+        paused:
+          type: boolean
+      required:
+      - paused
+    DeliveryState:
+      type: object
+      properties:
+        enabled_by_operator:
+          type: boolean
+        paused:
+          type: boolean
+        version:
+          type: string
+      required:
+      - enabled_by_operator
+      - paused
+      - version
     DuplicatePolicyEnum:
       enum:
       - skip
@@ -1815,6 +2003,43 @@ components:
           type: integer
         skipped:
           type: integer
+    IntentOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        campaign_id:
+          type: string
+          format: uuid
+        recipient:
+          type: string
+          format: email
+        subject:
+          type: string
+        state:
+          type: string
+        step:
+          type: integer
+        attempt_id:
+          type: string
+          format: uuid
+          nullable: true
+        reviewed:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - attempt_id
+      - campaign_id
+      - created_at
+      - id
+      - recipient
+      - reviewed
+      - state
+      - step
+      - subject
     Invitation:
       type: object
       properties:
@@ -1855,6 +2080,47 @@ components:
       required:
       - expires_at
       - token
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        target:
+          type: string
+        action:
+          type: string
+        status:
+          type: string
+        error:
+          type: string
+      required:
+      - action
+      - id
+      - status
+      - target
+    JobInput:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        target:
+          $ref: '#/components/schemas/TargetEnum'
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        certificate:
+          type: string
+          writeOnly: true
+          maxLength: 131072
+        key:
+          type: string
+          writeOnly: true
+          maxLength: 32768
+      required:
+      - action
+      - request_key
+      - target
     KindEnum:
       enum:
       - text
@@ -2082,6 +2348,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OpportunityOutput'
+      required:
+      - count
+      - results
+    OutboxPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntentOutput'
       required:
       - count
       - results
@@ -2335,6 +2613,15 @@ components:
       - tracking
       - unknown
       - unsubscribe_window
+    ReviewInput:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 1000
+          minLength: 10
+      required:
+      - note
     RoleEnum:
       enum:
       - admin
@@ -2408,6 +2695,68 @@ components:
         * `active` - active
         * `archived` - archived
         * `trash` - trash
+    Status:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        available:
+          type: boolean
+        cleanup_pending:
+          type: boolean
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Target'
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+      required:
+      - available
+      - cleanup_pending
+      - configured
+      - jobs
+      - targets
+    Target:
+      type: object
+      properties:
+        id:
+          type: string
+        hostname:
+          type: string
+        method:
+          type: string
+        zone:
+          type: string
+        status:
+          type: string
+        credential_configured:
+          type: boolean
+        staging:
+          type: boolean
+        issuer:
+          type: string
+        expires_at:
+          type: string
+        fingerprint:
+          type: string
+      required:
+      - credential_configured
+      - hostname
+      - id
+      - method
+      - staging
+      - status
+      - zone
+    TargetEnum:
+      enum:
+      - core
+      - public
+      type: string
+      description: |-
+        * `core` - core
+        * `public` - public
     TaskInput:
       type: object
       properties:

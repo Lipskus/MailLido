@@ -329,3 +329,56 @@ def test_dsn_failure_stops_followups_once(campaign_fixture):
     followup.refresh_from_db()
     assert followup.state == "bounced"
     assert RecipientEvent.objects.filter(kind="bounced").count() == 1
+
+
+def test_interrupted_attempt_recovery_records_unknown_and_never_resends(campaign_fixture, client):
+    import time
+
+    from campaigns.models import AttemptReview, DeliveryControl
+    from campaigns.tasks import recover_interrupted
+
+    campaign, owner, contact = campaign_fixture
+    intent = start(campaign, owner)
+    intent.state = "submitting"
+    intent.save()
+    attempt = SendAttempt.objects.create(intent=intent)
+    SendAttempt.objects.filter(pk=attempt.pk).update(
+        started_at=timezone.now() - timedelta(minutes=6)
+    )
+    assert recover_interrupted() == 1
+    assert recover_interrupted() == 0
+    intent.refresh_from_db()
+    assert intent.state == "unknown"
+    transport = Mock()
+    assert deliver(intent.pk, transport=transport) == "not_claimed"
+    transport.assert_not_called()
+    client.force_login(owner)
+    session = client.session
+    session["mfa_verified_at"] = time.time()
+    session["authenticated_at"] = time.time()
+    session.save()
+    DeliveryControl.objects.update_or_create(pk=1, defaults={"paused": True})
+    assert (
+        client.post(
+            "/api/v1/system/delivery/", {"paused": False}, content_type="application/json"
+        ).status_code
+        == 400
+    )
+    result = client.post(
+        f"/api/v1/outbox/attempts/{attempt.pk}/review/",
+        {"note": "Provider log reviewed; delivery remains uncertain"},
+        content_type="application/json",
+    )
+    assert result.status_code == 204
+    assert AttemptReview.objects.count() == 1
+    assert (
+        client.post(
+            "/api/v1/system/delivery/", {"paused": False}, content_type="application/json"
+        ).status_code
+        == 200
+    )
+    intent.refresh_from_db()
+    assert intent.state == "unknown"
+    assert client.get("/api/v1/outbox/").json()["results"][0]["reviewed"] is True
+    campaign.mailbox.mailboxgrant_set.all().delete()
+    assert client.get("/api/v1/outbox/").json()["count"] == 0

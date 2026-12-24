@@ -1,5 +1,7 @@
+import DeliverySettings from "./operations";
 import { RecipientService } from "./recipient-service";
 import { lazy, Suspense } from "react";
+const Certificates = lazy(() => import("./certificates"));
 const Reports = lazy(() => import("./reports"));
 const Sales = lazy(() => import("./sales"));
 const Today = lazy(() => import("./sales").then((m) => ({ default: m.Today })));
@@ -404,6 +406,10 @@ function Shell({
                 <>
                   <Team role={session.role} />
                   <RecipientService />
+                  <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                    <Certificates />
+                  </Suspense>
+                  <DeliverySettings role={session.role} />
                 </>
               )}
             </>

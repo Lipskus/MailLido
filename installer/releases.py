@@ -24,7 +24,7 @@ def validate_release(data):
     version(data["version"])
     require(re.fullmatch(r"[0-9a-f]{40}", data["source_sha"]), "Invalid source commit")
     require(isinstance(data["platforms"], list) and data["platforms"] and set(data["platforms"]) <= {"linux/amd64","linux/arm64"}, "Unsupported platforms")
-    exact_keys(data["images"], {"core","public","web"}, "images")
+    exact_keys(data["images"], {"core","public","web","certificates"}, "images")
     for role, image in data["images"].items():
         require(isinstance(image, str) and re.fullmatch(rf"ghcr\.io/lipskus/maillido-{role}@sha256:[0-9a-f]{{64}}", image), "Image must use the exact publisher and immutable digest")
     require(type(data["configuration_schema"]) is int and data["configuration_schema"] == 1, "Unsupported installation schema")

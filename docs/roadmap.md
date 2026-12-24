@@ -208,4 +208,8 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** continue P6 sales/Today and P7 reports, then P8 deployment and remaining acceptance gaps, retaining automatic GitHub CI gates throughout. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+**Next action:** finish packaged certificate execution, safe operator recovery and remaining module/UI acceptance gaps, retaining automatic GitHub CI gates throughout. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+
+### Continued implementation after P1
+
+P2–P8 implementation has continued in the same work stream. Latest local additions cover campaign sequence editing, the scoped outbox, global delivery pause/review, interrupted-worker recovery without blind retries, and private-panel certificate management. The executor uses mTLS, fixed enrolled targets, crash-safe owned TXT cleanup, HTTP challenge ownership and staged leaf installation with rollback. Unit/integration tests cover secret redaction, role/recent-auth enforcement and rejection of certificate API clients without mTLS. Live CA/provider and final release gates remain unchecked until actual evidence exists.

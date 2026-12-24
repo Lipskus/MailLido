@@ -262,11 +262,14 @@ def deliver(intent_id, edge=None, transport=submit):
     with transaction.atomic():
         campaign = Campaign.objects.select_for_update().get(pk=campaign.pk)
         attempt = SendAttempt.objects.select_for_update().get(pk=attempt.pk)
+        recovered = attempt.state == "unknown" and attempt.code == "worker_interrupted"
         attempt.state = result["state"]
         attempt.code = result["code"]
         attempt.finished_at = timezone.now()
         attempt.save()
-        SendIntent.objects.filter(pk=intent.pk, state="submitting").update(state=result["state"])
+        SendIntent.objects.filter(
+            pk=intent.pk, state__in=["submitting", "unknown"] if recovered else ["submitting"]
+        ).update(state=result["state"])
         if result["state"] in {"unknown", "rejected", "failed"}:
             campaign.sendintent_set.filter(contact_id=intent.contact_id, state="queued").update(
                 state="blocked"

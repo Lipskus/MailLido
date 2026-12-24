@@ -18,6 +18,8 @@ def test_release_schema_rejects_mutable_images_and_unknown_fields():
         "images": {
             "core": "ghcr.io/lipskus/maillido-core@sha256:" + "0" * 64,
             "public": "ghcr.io/lipskus/maillido-public@sha256:" + "1" * 64,
+            "web": "ghcr.io/lipskus/maillido-web@sha256:" + "2" * 64,
+            "certificates": "ghcr.io/lipskus/maillido-certificates@sha256:" + "3" * 64,
         },
         "configuration_schema": 1,
         "protocol": {"current": 1, "accepts": [1]},

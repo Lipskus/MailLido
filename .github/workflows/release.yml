@@ -39,6 +39,8 @@ jobs:
             context: public-service
           - role: web
             context: frontend
+          - role: certificates
+            context: certificate-agent
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f

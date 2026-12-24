@@ -180,3 +180,14 @@ CELERY_BEAT_SCHEDULE["recover-outbound-history"] = {
 CORE_SENDING_ENABLED = (
     os.environ.get("CORE_SENDING_ENABLED", "0" if ENVIRONMENT == "production" else "1") == "1"
 )
+
+CORE_VERSION = os.environ.get("CORE_VERSION", "development")
+CELERY_BEAT_SCHEDULE["recover-interrupted-submissions"] = {
+    "task": "campaigns.tasks.recover_interrupted",
+    "schedule": 60.0,
+}
+
+CERTIFICATE_AGENT_ORIGIN = os.environ.get("CERTIFICATE_AGENT_ORIGIN", "")
+CERTIFICATE_AGENT_CA = os.environ.get("CERTIFICATE_AGENT_CA", "")
+CERTIFICATE_AGENT_CERT = os.environ.get("CERTIFICATE_AGENT_CERT", "")
+CERTIFICATE_AGENT_KEY = os.environ.get("CERTIFICATE_AGENT_KEY", "")

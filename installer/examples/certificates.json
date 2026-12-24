@@ -1,0 +1,6 @@
+{
+  "email": "operator@example.test",
+  "staging": true,
+  "core": {"hostname": "certificates.example.test", "bind": "100.100.10.2", "zone_id": "00000000000000000000000000000000"},
+  "public": {"hostname": "certdeploy.example.test", "bind": "100.100.10.3", "zone_id": null}
+}

@@ -6,6 +6,7 @@ jobs:
   python:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         service: [backend, public-service]
     services:
@@ -38,6 +39,8 @@ jobs:
       - run: uv sync --directory ${{ matrix.service }} --frozen
       - run: uv run --directory ${{ matrix.service }} ruff check .
       - run: uv run --directory ${{ matrix.service }} ruff format --check .
+      - if: matrix.service == 'backend'
+        run: uv run --directory backend ruff check ../certificate-agent
       - run: uv run --directory ${{ matrix.service }} pytest -q
       - run: docker build -t maillido-test:${{ matrix.service }} ${{ matrix.service }}
   frontend:
@@ -121,4 +124,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y age
+      - run: docker build -t maillido-test:certificates certificate-agent
+      - run: docker run --rm --entrypoint python maillido-test:certificates -c "import engine, server, dns_hook, http_hook; import os; assert os.getuid() == 101"
       - run: python tests/production_smoke.py

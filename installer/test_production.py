@@ -10,7 +10,7 @@ from releases import validate_release, verify
 
 
 def release():
-    return {"schema_version":1,"version":"0.1.0","source_sha":"a"*40,"platforms":["linux/amd64","linux/arm64"],"images":{role:f"ghcr.io/lipskus/maillido-{role}@sha256:"+"a"*64 for role in ("core","public","web")},"configuration_schema":1,"protocol":{"current":1,"accepts":[1]},"minimum_updater":"0.1.0","migration_order":["public","core"],"rollback":"restore-required"}
+    return {"schema_version":1,"version":"0.1.0","source_sha":"a"*40,"platforms":["linux/amd64","linux/arm64"],"images":{role:f"ghcr.io/lipskus/maillido-{role}@sha256:"+"a"*64 for role in ("core","public","web","certificates")},"configuration_schema":1,"protocol":{"current":1,"accepts":[1]},"minimum_updater":"0.1.0","migration_order":["public","core"],"rollback":"restore-required"}
 
 
 class ProductionTests(unittest.TestCase):
@@ -52,7 +52,7 @@ class ProductionTests(unittest.TestCase):
             policy["enabled"]=True
             commands=[]
             self.assertEqual(verify(path,policy,runner=commands.append),release())
-            self.assertEqual(len(commands),4)
+            self.assertEqual(len(commands),5)
             for command in commands:
                 self.assertIn("--source-ref",command)
                 self.assertIn("refs/tags/v0.1.0",command)

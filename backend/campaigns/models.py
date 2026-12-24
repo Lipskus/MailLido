@@ -107,3 +107,10 @@ class DeliveryControl(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(id=1), name="one_delivery_control")
         ]
+
+
+class AttemptReview(models.Model):
+    attempt = models.OneToOneField(SendAttempt, on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    note = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)

@@ -132,6 +132,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/certificates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["certificates_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/certificates/credential/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["certificates_credential_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/certificates/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["certificates_jobs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/": {
         parameters: {
             query?: never;
@@ -356,6 +404,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/outbox/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["outbox_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outbox/attempts/{attempt_id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["outbox_attempts_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recipient-service/": {
         parameters: {
             query?: never;
@@ -548,6 +628,22 @@ export interface paths {
         get: operations["session_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/delivery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system_delivery_retrieve"];
+        put?: never;
+        post: operations["system_delivery_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -753,6 +849,14 @@ export interface components {
         AcceptedInvitation: {
             csrfToken: string;
         };
+        /**
+         * @description * `check` - check
+         *     * `issue` - issue
+         *     * `renew` - renew
+         *     * `install` - install
+         * @enum {string}
+         */
+        ActionEnum: "check" | "issue" | "renew" | "install";
         Assignee: {
             user_id: number;
             user__username: string;
@@ -884,6 +988,10 @@ export interface components {
             intent_id: string;
             status: string;
         };
+        CredentialInput: {
+            target: components["schemas"]["TargetEnum"];
+            token: string;
+        };
         /**
          * @description * `EUR` - EUR
          *     * `PLN` - PLN
@@ -904,6 +1012,14 @@ export interface components {
             key: string;
             label: string;
             kind: components["schemas"]["KindEnum"];
+        };
+        DeliveryChange: {
+            paused: boolean;
+        };
+        DeliveryState: {
+            enabled_by_operator: boolean;
+            paused: boolean;
+            version: string;
         };
         /**
          * @description * `skip` - skip
@@ -928,6 +1044,22 @@ export interface components {
             updated?: number;
             skipped?: number;
         };
+        IntentOutput: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            campaign_id: string;
+            /** Format: email */
+            recipient: string;
+            subject: string;
+            state: string;
+            step: number;
+            /** Format: uuid */
+            attempt_id: string | null;
+            reviewed: boolean;
+            /** Format: date-time */
+            created_at: string;
+        };
         Invitation: {
             /** Format: email */
             email: string;
@@ -942,6 +1074,22 @@ export interface components {
             token: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        Job: {
+            /** Format: uuid */
+            id: string;
+            target: string;
+            action: string;
+            status: string;
+            error?: string;
+        };
+        JobInput: {
+            /** Format: uuid */
+            request_key: string;
+            target: components["schemas"]["TargetEnum"];
+            action: components["schemas"]["ActionEnum"];
+            certificate?: string;
+            key?: string;
         };
         /**
          * @description * `text` - text
@@ -1052,6 +1200,10 @@ export interface components {
             count: number;
             results: components["schemas"]["OpportunityOutput"][];
         };
+        OutboxPage: {
+            count: number;
+            results: components["schemas"]["IntentOutput"][];
+        };
         PatchedContactInput: {
             /** Format: email */
             email?: string;
@@ -1160,6 +1312,9 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        ReviewInput: {
+            note: string;
+        };
         /**
          * @description * `admin` - admin
          *     * `member` - member
@@ -1198,6 +1353,31 @@ export interface components {
          * @enum {string}
          */
         StateEnum: "active" | "archived" | "trash";
+        Status: {
+            configured: boolean;
+            available: boolean;
+            cleanup_pending: boolean;
+            targets: components["schemas"]["Target"][];
+            jobs: components["schemas"]["Job"][];
+        };
+        Target: {
+            id: string;
+            hostname: string;
+            method: string;
+            zone: string;
+            status: string;
+            credential_configured: boolean;
+            staging: boolean;
+            issuer?: string;
+            expires_at?: string;
+            fingerprint?: string;
+        };
+        /**
+         * @description * `core` - core
+         *     * `public` - public
+         * @enum {string}
+         */
+        TargetEnum: "core" | "public";
         TaskInput: {
             /** Format: uuid */
             request_key: string;
@@ -1489,6 +1669,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignPreview"];
+                };
+            };
+        };
+    };
+    certificates_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    certificates_credential_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CredentialInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CredentialInput"];
+                "multipart/form-data": components["schemas"]["CredentialInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    certificates_jobs_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["JobInput"];
+                "multipart/form-data": components["schemas"]["JobInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
                 };
             };
         };
@@ -1968,6 +2216,51 @@ export interface operations {
             };
         };
     };
+    outbox_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutboxPage"];
+                };
+            };
+        };
+    };
+    outbox_attempts_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewInput"];
+                "multipart/form-data": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     recipient_service_retrieve: {
         parameters: {
             query?: never;
@@ -2267,6 +2560,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionState"];
+                };
+            };
+        };
+    };
+    system_delivery_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryState"];
+                };
+            };
+        };
+    };
+    system_delivery_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeliveryChange"];
+                "multipart/form-data": components["schemas"]["DeliveryChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryState"];
                 };
             };
         };

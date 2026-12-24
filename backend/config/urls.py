@@ -2,8 +2,9 @@ from django.urls import path
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAuthenticated
 
+from accounts import certificates, views
 from accounts import identity_views as identity
-from accounts import views
+from campaigns import operations
 from campaigns import views as campaigns
 from contacts import views as contacts
 from conversations import views as conversations
@@ -13,6 +14,12 @@ from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/certificates/", certificates.status),
+    path("api/v1/certificates/jobs/", certificates.submit),
+    path("api/v1/certificates/credential/", certificates.credential),
+    path("api/v1/system/delivery/", operations.control),
+    path("api/v1/outbox/", operations.ledger),
+    path("api/v1/outbox/attempts/<uuid:attempt_id>/review/", operations.review),
     path("api/v1/reports/", reports.overview),
     path("api/v1/reports/export/", reports.export),
     path("api/v1/sales/assignees/", sales.assignees),

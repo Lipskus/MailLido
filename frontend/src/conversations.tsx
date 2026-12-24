@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { Outbox } from "./operations";
 
 type Thread = {
   id: string;
@@ -389,6 +390,7 @@ export default function Conversations({ role }: { role: string }) {
           )}
         </div>
       </div>
+      <Outbox role={role} />
     </section>
   );
 }

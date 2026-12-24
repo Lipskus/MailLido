@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { Outbox } from "./operations";
 import { Composer } from "./composer";
 
 type Variant = { subject: string; text: string; html?: string };
@@ -14,6 +15,8 @@ type Campaign = {
   statuses: Record<string, number>;
 };
 type Preview = {
+  step: number;
+  delay_days: number;
   recipient: string;
   language: string;
   subject: string;
@@ -52,6 +55,9 @@ export default function Campaigns({ role }: { role: string }) {
   const [variants, setVariants] = useState<Record<string, Variant>>({
     pl: { subject: "", text: "" },
   });
+  const [steps, setSteps] = useState<
+    { key: string; delay_days: number; variants: Record<string, Variant> }[]
+  >([]);
   const [limit, setLimit] = useState(20);
   const [zone, setZone] = useState("Europe/Warsaw");
   const [start, setStart] = useState(9);
@@ -122,6 +128,10 @@ export default function Campaigns({ role }: { role: string }) {
         fixed_language: fixedLanguage,
         fallback_language: fallback,
         variants,
+        steps: steps.map(({ delay_days, variants }) => ({
+          delay_days,
+          variants,
+        })),
         timezone: zone,
         window_start: start,
         window_end: end,
@@ -309,6 +319,116 @@ export default function Campaigns({ role }: { role: string }) {
             </label>
           )}
           <fieldset>
+            <legend>{t("Kolejne wiadomości sekwencji")}</legend>
+            <p>
+              {t(
+                "Opóźnienie liczymy od przyjęcia poprzedniej wiadomości przez SMTP. Odpowiedź odbiorcy lub zwrotka zatrzymuje dalsze kroki.",
+              )}
+            </p>
+            {steps.map((step, index) => {
+              const current = step.variants[language] || {
+                subject: "",
+                text: "",
+              };
+              const change = (v: Partial<Variant>) =>
+                setSteps((old) =>
+                  old.map((item) =>
+                    item.key === step.key
+                      ? {
+                          ...item,
+                          variants: {
+                            ...item.variants,
+                            [language]: { ...current, ...v },
+                          },
+                        }
+                      : item,
+                  ),
+                );
+              return (
+                <section className="message-preview" key={step.key}>
+                  <h3>
+                    {t("Krok")} {index + 2} · {language.toUpperCase()}
+                  </h3>
+                  <label>
+                    {t("Opóźnienie w dniach")}
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      required
+                      value={step.delay_days}
+                      onChange={(e) =>
+                        setSteps((old) =>
+                          old.map((item) =>
+                            item.key === step.key
+                              ? { ...item, delay_days: Number(e.target.value) }
+                              : item,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <label>
+                    {t("Temat kolejnej wiadomości")}
+                    <input
+                      required
+                      maxLength={200}
+                      value={current.subject}
+                      onChange={(e) => change({ subject: e.target.value })}
+                    />
+                  </label>
+                  {purpose === "marketing" ? (
+                    <Composer
+                      key={`${step.key}-${language}`}
+                      initial={current.html || ""}
+                      onChange={(text, html) => change({ text, html })}
+                    />
+                  ) : (
+                    <label>
+                      {t("Treść kolejnej wiadomości")}
+                      <textarea
+                        required
+                        rows={5}
+                        value={current.text}
+                        onChange={(e) =>
+                          change({ text: e.target.value, html: "" })
+                        }
+                      />
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      setSteps((old) =>
+                        old.filter((item) => item.key !== step.key),
+                      )
+                    }
+                  >
+                    {t("Usuń krok")}
+                  </button>
+                </section>
+              );
+            })}
+            <button
+              type="button"
+              className="text-button"
+              disabled={steps.length >= 5}
+              onClick={() =>
+                setSteps((old) => [
+                  ...old,
+                  {
+                    key: crypto.randomUUID(),
+                    delay_days: 3,
+                    variants: { [language]: { subject: "", text: "" } },
+                  },
+                ])
+              }
+            >
+              {t("Dodaj kolejny krok")}
+            </button>
+          </fieldset>
+          <fieldset>
             <legend>{t("Odbiorcy")}</legend>
             <p>{t("Wybierz kontakty do tej kampanii.")}</p>
             {(contacts.data?.count || 0) > 100 && (
@@ -483,9 +603,16 @@ export default function Campaigns({ role }: { role: string }) {
             {t("Zamknij podgląd")}
           </button>
           {preview.map((item) => (
-            <article className="message-preview" key={item.recipient}>
+            <article
+              className="message-preview"
+              key={`${item.recipient}-${item.step}`}
+            >
               <p>
-                {item.recipient} · {item.language.toUpperCase()}
+                {item.recipient} · {item.language.toUpperCase()} · {t("Krok")}{" "}
+                {item.step + 1}{" "}
+                {item.delay_days
+                  ? `· ${item.delay_days} ${t("dni po poprzedniej wiadomości")}`
+                  : ""}
               </p>
               <h3>{item.subject}</h3>
               <pre>{item.text}</pre>
@@ -506,6 +633,7 @@ export default function Campaigns({ role }: { role: string }) {
           ))}
         </section>
       )}
+      <Outbox role={role} />
     </section>
   );
 }
