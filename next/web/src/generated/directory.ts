@@ -68,6 +68,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/people/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Retry a chunk using stable per-row keys; invalid rows can be corrected in place. */
+        post: operations["import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -80,6 +97,9 @@ export interface components {
             primary: boolean;
             blocked: boolean;
             opted_out: boolean;
+        };
+        Batch: {
+            rows: components["schemas"]["Create"][];
         };
         Create: {
             /** Format: uuid */
@@ -118,6 +138,19 @@ export interface components {
             key: string;
             /** @default true */
             preview: boolean;
+        };
+        Outcome: {
+            /** Format: uuid */
+            key: string;
+            /**
+             * @description * `saved` - saved
+             *     * `invalid` - invalid
+             *     * `conflict` - conflict
+             * @enum {string}
+             */
+            status: "saved" | "invalid" | "conflict";
+            result?: components["schemas"]["Result"];
+            fields?: string[];
         };
         Page: {
             total: number;
@@ -239,6 +272,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page"];
+                };
+            };
+        };
+    };
+    import_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Batch"];
+                "application/x-www-form-urlencoded": components["schemas"]["Batch"];
+                "multipart/form-data": components["schemas"]["Batch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outcome"][];
                 };
             };
         };

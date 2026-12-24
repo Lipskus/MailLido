@@ -170,18 +170,60 @@ def create(request):
     writer(request.user)
     data = parse(Create, request.data)
 
-    def run():
-        person = Person.objects.create(
-            name=data["name"], language=data["language"], owner=request.user
-        )
-        for address in sorted(data["addresses"]):
-            identity, _ = RecipientIdentity.objects.get_or_create(email=address)
-            PersonAddress.objects.create(
-                person=person, identity=identity, primary=address == data["addresses"][0]
-            )
-        return {"id": str(person.pk), "revision": 1, "address_count": len(data["addresses"])}
+    return once(request.user, "create", data, lambda: insert(request.user, data))
 
-    return once(request.user, "create", data, run)
+
+def insert(user, data):
+    person = Person.objects.create(name=data["name"], language=data["language"], owner=user)
+    for address in sorted(data["addresses"]):
+        identity, _ = RecipientIdentity.objects.get_or_create(email=address)
+        PersonAddress.objects.create(
+            person=person, identity=identity, primary=address == data["addresses"][0]
+        )
+    return {"id": str(person.pk), "revision": 1, "address_count": len(data["addresses"])}
+
+
+class Batch(serializers.Serializer):
+    rows = Create(many=True, min_length=1, max_length=50)
+
+
+class Outcome(serializers.Serializer):
+    key = serializers.UUIDField()
+    status = serializers.ChoiceField(choices=["saved", "invalid", "conflict"])
+    result = Result(required=False)
+    fields = serializers.ListField(child=serializers.CharField(), required=False)
+
+
+@extend_schema(request=Batch, responses=Outcome(many=True))
+@api_view(["POST"])
+@transaction.atomic
+def batch(request):
+    """Retry a chunk using stable per-row keys; invalid rows can be corrected in place."""
+    writer(request.user)
+    rows = request.data.get("rows") if isinstance(request.data, dict) else None
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 50 or set(request.data) != {"rows"}:
+        raise ValidationError("Supply 1–50 mapped rows")
+    keys = [
+        serializers.UUIDField().run_validation(row.get("key") if isinstance(row, dict) else None)
+        for row in rows
+    ]
+    if len(set(keys)) != len(keys):
+        raise ValidationError("Duplicate row key")
+    outcomes = []
+    for row, key in zip(rows, keys, strict=True):
+        try:
+            data = parse(Create, row)
+        except ValidationError as error:
+            fields = list(error.detail) if isinstance(error.detail, dict) else ["row"]
+            outcomes.append({"key": key, "status": "invalid", "fields": fields})
+            continue
+        try:
+            saved = once(request.user, "import", data, lambda d=data: insert(request.user, d))
+        except (Conflict, Http404):
+            outcomes.append({"key": key, "status": "conflict"})
+        else:
+            outcomes.append({"key": key, "status": "saved", "result": saved.data})
+    return Response(outcomes)
 
 
 @extend_schema(request=Merge, responses=Result)

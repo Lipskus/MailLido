@@ -1,3 +1,4 @@
+import { languageCode, personPayload } from "./directory";
 import { useState } from "react";
 import {
   B,
@@ -87,9 +88,11 @@ export function ImportContacts() {
           ? "E-mail"
           : ["name", "nazwa", "kontakt"].includes(key)
             ? "Imię i nazwisko"
-            : key === "company"
-              ? "Firma"
-              : (fields.find((f) => f.toLowerCase() === key) ?? fields[0]);
+            : ["language", "lang"].includes(key)
+              ? "Język"
+              : key === "company"
+                ? "Firma"
+                : (fields.find((f) => f.toLowerCase() === key) ?? fields[0]);
       });
       update({ rows: data, file: file.name, mapping, skip: [], step: 0 });
     } catch {
@@ -112,13 +115,18 @@ export function ImportContacts() {
     const get = (field: string) => row[b.mapping.indexOf(field)]?.trim() || "";
     const address = get("E-mail").toLowerCase(),
       skip = b.skip.includes(i);
+    const language = get("Język").toUpperCase() || "PL";
     const reason = skip
       ? "Pominięto"
-      : !/^[^ @]+@[^ @]+[.][^ @]+$/.test(address)
+      : address.length > 254 || !/^[^ @]+@[^ @]+[.][^ @]+$/.test(address)
         ? "Niepoprawny adres"
-        : seen.has(address)
-          ? "Duplikat"
-          : "";
+        : languageCode(language) === null
+          ? "Nieobsługiwany język"
+          : (get("Imię i nazwisko") || address).length > 160
+            ? "Za długa nazwa"
+            : seen.has(address)
+              ? "Duplikat"
+              : "";
     if (!reason) seen.add(address);
     return {
       i,
@@ -126,7 +134,7 @@ export function ImportContacts() {
       address,
       name: get("Imię i nazwisko") || address,
       company: get("Firma") || "—",
-      language: get("Język") || "PL",
+      language,
       reason,
       skip,
     };
@@ -138,7 +146,9 @@ export function ImportContacts() {
     const values = { ...m.values },
       start = m.contactNames.length;
     valid.forEach((r, j) => {
-      values["email" + (j + start)] = r.address;
+      const person = personPayload(r.name, r.address, r.language);
+      values["email" + (j + start)] = person.addresses[0];
+
       values["source" + (j + start)] = JSON.stringify([columns, r.row]);
     });
     p(
@@ -161,15 +171,13 @@ export function ImportContacts() {
     );
     go(2);
   }
-  const edit = (i: number, address: string) =>
+  const edit = (i: number, address: string, field = "E-mail") =>
     update({
       rows: [
         columns,
         ...rows.map((row, j) =>
           j === i
-            ? row.map((v, k) =>
-                k === b.mapping.indexOf("E-mail") ? address : v,
-              )
+            ? row.map((v, k) => (k === b.mapping.indexOf(field) ? address : v))
             : row,
         ),
       ],
@@ -316,15 +324,32 @@ export function ImportContacts() {
           </Box>
         ) : (
           <Table
-            head="Wiersz|Kontakt|E-mail|Wynik|Pomiń"
+            head="Wiersz|Kontakt|E-mail|Język|Wynik|Pomiń"
             rows={records.map((r) => [
               r.i + 2,
-              r.name,
+              b.mapping.includes("Imię i nazwisko") ? (
+                <F
+                  label={"Kontakt " + (r.i + 2)}
+                  value={r.row[b.mapping.indexOf("Imię i nazwisko")]}
+                  change={(v) => edit(r.i, v, "Imię i nazwisko")}
+                />
+              ) : (
+                r.name
+              ),
               <F
                 label={"Adres " + (r.i + 2)}
                 value={r.row[b.mapping.indexOf("E-mail")] || ""}
                 change={(v) => edit(r.i, v)}
               />,
+              b.mapping.includes("Język") ? (
+                <F
+                  label={"Język " + (r.i + 2)}
+                  value={r.row[b.mapping.indexOf("Język")]}
+                  change={(v) => edit(r.i, v, "Język")}
+                />
+              ) : (
+                r.language
+              ),
               r.reason || "Gotowy",
               <Toggle
                 label={"Pomiń " + (r.i + 2)}

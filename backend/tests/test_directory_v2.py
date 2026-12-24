@@ -1,3 +1,7 @@
+import json
+import resource
+import time
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -93,3 +97,76 @@ def test_access_and_export(access):
     secured = APIClient(enforce_csrf_checks=True)
     secured.force_login(member.user)
     assert secured.post(base + "create/", {}, format="json").status_code == 403
+
+
+def test_resume_mapped_import_with_correction_and_permission_change(access):
+    api, member = access
+    rows = [
+        {"key": str(uuid4()), "name": "First", "addresses": ["user@example.org"], "language": "de"},
+        {"key": str(uuid4()), "name": "Next", "addresses": ["invalid"], "language": "xx"},
+    ]
+
+    def send(items):
+        return api.post(base + "import/", {"rows": items}, format="json")
+
+    assert send([rows[0], rows[0]]).status_code == 400
+    assert send([rows[0]] * 51).status_code == 400
+    assert not Person.objects.exists()
+    first = send(rows).json()
+    assert first[0]["status"] == "saved"
+    assert first[1]["status"] == "invalid"
+    assert set(first[1]["fields"]) == {"addresses", "language"}
+    assert send(rows).json() == first
+    rows[1].update(language="pl", addresses=["next@example.org"])
+    second = send(rows).json()
+    assert second[0] == first[0] and second[1]["status"] == "saved"
+    rows[0]["name"] = "Unexpected overwrite"
+    assert send(rows).json()[0]["status"] == "conflict"
+    assert (
+        Person.objects.count() == AuditEvent.objects.filter(action="directory.import").count() == 2
+    )
+    member.active = False
+    member.save()
+    assert send(rows).status_code == 403
+
+
+def test_import_export_measurement(access, settings):
+    from django.db import connection
+
+    api, member = access
+    member.can_export = True
+    member.save()
+    start = time.perf_counter()
+    for chunk in range(10):
+        rows = [
+            {
+                "key": str(uuid4()),
+                "addresses": [f"sample{i}@example.test"],
+                "name": f"Sample {i:03d}",
+                "language": "pl",
+            }
+            for i in range(chunk * 50, (chunk + 1) * 50)
+        ]
+        response = api.post(base + "import/", {"rows": rows}, format="json")
+        assert response.status_code == 200 and all(r["status"] == "saved" for r in response.json())
+    imported = time.perf_counter()
+    ids = set()
+    for offset in range(0, 500, 50):
+        query = {"offset": offset, "q": "Sample"}
+        listed = api.get(base, query).json()
+        exported = api.get(base + "export/", query).json()
+        assert listed == exported
+        assert listed["next_offset"] == (offset + 50 if offset < 450 else None)
+        ids.update(person["id"] for person in listed["items"])
+    assert len(ids) == 500
+    metrics = {
+        "database": connection.vendor,
+        "rows": len(ids),
+        "batch": 50,
+        "import_seconds": round(imported - start, 3),
+        "list_and_export_seconds": round(time.perf_counter() - imported, 3),
+        "pytest_process_peak_rss_kib_linux": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    }
+    out = Path(settings.BASE_DIR) / "test-results" / "directory.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(metrics, indent=2))

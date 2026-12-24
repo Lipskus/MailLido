@@ -88,3 +88,55 @@ test("navigation translations survive reload without changing campaign language"
     }
   }
 });
+
+test("all four default campaign steps expose their actions at reference size", async ({
+  page,
+}) => {
+  for (const route of ["audience", "editor", "schedule", "review"]) {
+    await page.goto("/" + route);
+    await page.locator(".footer").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const actions = page.locator(".footer button");
+    await expect(actions).toHaveCount(3);
+    for (const action of await actions.all()) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+      expect(
+        await action.evaluate((e) => {
+          const rect = e.getBoundingClientRect();
+          return e.contains(
+            document.elementFromPoint(rect.right - 5, rect.bottom - 5),
+          );
+        }),
+      ).toBe(true);
+    }
+  }
+});
+
+test("unsupported language stops import and repair persists", async ({
+  page,
+}) => {
+  await page.goto("/import");
+  await page
+    .getByLabel("Wybierz plik")
+    .setInputFiles({
+      name: "lang.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Name;Email;Language\nDemo;demo@example.test;xx"),
+    });
+  await page.getByText("lang.csv").waitFor();
+  for (const label of ["Dalej: podgląd", "Dalej: import", "Popraw błędy"])
+    await page.getByText(label, { exact: true }).click();
+  const resume = page.getByText("Wznów import", { exact: true });
+  await expect(resume).toBeDisabled();
+  await page.getByLabel("Język 2").fill("de");
+  await page.reload();
+  await resume.click();
+  await expect(page).toHaveURL(/contacts$/);
+  expect(
+    await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("maillido-r2-demo-5")!).languages.at(
+        -1,
+      ),
+    ),
+  ).toBe("DE");
+});

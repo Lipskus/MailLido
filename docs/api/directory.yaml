@@ -116,6 +116,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/Page'
           description: ''
+  /api/v2/people/import/:
+    post:
+      operationId: import_create
+      description: Retry a chunk using stable per-row keys; invalid rows can be corrected
+        in place.
+      tags:
+      - import
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Batch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Batch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Batch'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Outcome'
+          description: ''
 components:
   schemas:
     AddressOutput:
@@ -139,6 +169,15 @@ components:
       - id
       - opted_out
       - primary
+    Batch:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Create'
+      required:
+      - rows
     Create:
       type: object
       properties:
@@ -224,6 +263,32 @@ components:
       - source
       - source_revision
       - target_revision
+    Outcome:
+      type: object
+      properties:
+        key:
+          type: string
+          format: uuid
+        status:
+          enum:
+          - saved
+          - invalid
+          - conflict
+          type: string
+          description: |-
+            * `saved` - saved
+            * `invalid` - invalid
+            * `conflict` - conflict
+          x-spec-enum-id: 4fa83e11de5093fd
+        result:
+          $ref: '#/components/schemas/Result'
+        fields:
+          type: array
+          items:
+            type: string
+      required:
+      - key
+      - status
     Page:
       type: object
       properties:

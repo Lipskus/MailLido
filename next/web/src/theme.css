@@ -1714,3 +1714,88 @@ main[data-view="15"] select {
     font-size: clamp(14px, 1.18vw, 22px);
   }
 }
+
+@media (min-width: 1300px) {
+  main:has(> .steps) {
+    padding-block: 18px 10px;
+  }
+  main:has(> .steps) .footer {
+    padding: 12px 0;
+    margin-top: 12px;
+    padding-right: 98px;
+  }
+  main:has(> .steps) .steps + p {
+    margin-block: 8px;
+  }
+  main[data-view="6"] .split {
+    grid-template-columns: minmax(0, 1fr) 40%;
+  }
+  main[data-view="6"] .entry {
+    padding-block: 6px;
+  }
+  main[data-view="7"] .three > section:first-child .tag {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  main[data-view="7"] .three > section:last-child .field,
+  main[data-view="7"] .three > div > .field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  main[data-view="7"] .three > section:last-child .field select {
+    padding: 6px;
+  }
+  main[data-view="7"] .three > section:last-child pre {
+    margin: 8px 0;
+  }
+  main[data-view="7"] .three > section:last-child h3 {
+    line-height: 1.26;
+  }
+  main[data-view="7"] .three > section:last-child h2 {
+    font-size: 26px;
+  }
+  main[data-view="7"] .three > section:last-child .entry {
+    padding: 4px 0;
+  }
+  main[data-view="7"] .draft-editor textarea {
+    min-height: clamp(245px, 32vh, 380px);
+  }
+  main[data-view="15"] {
+    padding-bottom: 18px;
+  }
+  main[data-view="15"] td {
+    padding-block: 6px;
+  }
+  main[data-view="15"] .stats {
+    margin: 12px 0;
+  }
+  main[data-view="15"] .split {
+    margin-bottom: 10px;
+  }
+  main:is([data-view="11"], [data-view="25"]) .four .letter {
+    padding: 11px 6px;
+  }
+  main:is([data-view="11"], [data-view="25"]) .four .letter strong {
+    font-size: 19px;
+  }
+  main:is([data-view="11"], [data-view="25"]) .four .letter small {
+    float: right;
+  }
+  main:is([data-view="11"], [data-view="25"]) {
+    padding-bottom: 18px;
+  }
+}
+
+@media (min-width: 1300px) {
+  main[data-view="15"] .heading {
+    margin-bottom: 12px;
+  }
+  main[data-view="15"] .stats > div {
+    padding-block: 6px;
+  }
+  main[data-view="15"] .split .sectionTitle {
+    margin-bottom: 4px;
+  }
+}
