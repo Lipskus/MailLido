@@ -114,7 +114,7 @@ jobs:
       - name: Assemble manifest and host tools
         run: |
           python installer/build_release.py
-          tar -czf maillido-operator.tar.gz installer deploy LICENSE docs/releases-and-updates.md docs/security-boundaries.md docs/dependency-inventory.json
+          python installer/package_operator.py
           git archive --format=tar.gz --prefix=maillido-source/ --output=maillido-source.tar.gz HEAD
           tar -czf maillido-dependency-notices.tar.gz dependency-notices
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a

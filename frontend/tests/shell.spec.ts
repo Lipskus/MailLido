@@ -1,11 +1,14 @@
+import { auditAccessibility } from "./accessibility";
 import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 
 test("login, settings, theme and logout against the private API", async ({
   page,
-}) => {
-  test.setTimeout(120_000);
+}, testInfo) => {
+  test.setTimeout(240_000);
   await page.goto("/");
+  await expect(page.getByLabel("Nazwa użytkownika")).toBeVisible();
+  await auditAccessibility(page, testInfo, "login");
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
     .getByLabel("Hasło", { exact: true })
@@ -658,36 +661,82 @@ test("login, settings, theme and logout against the private API", async ({
     ).toBeTruthy();
     await expect(page.getByLabel("Nazwa przestrzeni")).toBeVisible();
   }
-  for (const module of [
-    "Dzisiaj",
-    "Kontakty",
-    "Kampanie",
-    "Rozmowy",
-    "Sprzedaż",
-    "Raporty",
-    "Skrzynki",
-    "Ustawienia",
-  ]) {
-    await page.setViewportSize({ width: 1920, height: 900 });
-    await page.getByRole("link", { name: module, exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: module, exact: true }).first(),
-    ).toBeVisible();
-    await expect(page.getByText("Ładowanie…", { exact: true })).toHaveCount(0);
-    for (const width of [320, 640, 1024]) {
-      await page.setViewportSize({ width, height: 900 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBeTruthy();
-    }
+  const modules = [
+    ["today", "Dzisiaj", "Today"],
+    ["contacts", "Kontakty", "Contacts"],
+    ["campaigns", "Kampanie", "Campaigns"],
+    ["conversations", "Rozmowy", "Conversations"],
+    ["sales", "Sprzedaż", "Sales"],
+    ["reports", "Raporty", "Reports"],
+    ["mailboxes", "Skrzynki", "Mailboxes"],
+    ["settings", "Ustawienia", "Settings"],
+  ];
+  for (const variant of ["light-pl", "dark-en"]) {
     await page
-      .getByRole("link", { name: "Przejdź do treści", exact: true })
-      .focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#main")).toBeFocused();
+      .getByLabel(/Język interfejsu|Interface language/)
+      .selectOption(variant === "light-pl" ? "pl" : "en");
+    await page
+      .getByRole("button", {
+        name:
+          variant === "light-pl" ? "Włącz jasny motyw" : "Switch to dark theme",
+      })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "lang",
+      variant === "light-pl" ? "pl" : "en",
+    );
+    for (const [id, pl, en] of modules) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page
+        .getByRole("navigation", {
+          name: variant === "light-pl" ? "Nawigacja główna" : "Main navigation",
+        })
+        .getByRole("link", {
+          name: variant === "light-pl" ? pl : en,
+          exact: true,
+        })
+        .click();
+      await expect(
+        page
+          .getByRole("heading", {
+            name: variant === "light-pl" ? pl : en,
+            exact: true,
+          })
+          .first(),
+      ).toBeVisible();
+      await expect(page.getByText(/^(Ładowanie…|Loading…)$/)).toHaveCount(0);
+      await page.screenshot({
+        path: testInfo.outputPath(`${id}-${variant}-desktop.png`),
+        fullPage: true,
+      });
+      if (variant === "dark-en")
+        await page.setViewportSize({ width: 390, height: 844 });
+      await auditAccessibility(page, testInfo, `${id}-${variant}`);
+      for (const width of [320, 640, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBeTruthy();
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({
+        path: testInfo.outputPath(`${id}-${variant}-mobile.png`),
+        fullPage: true,
+      });
+      await page
+        .getByRole("link", {
+          name:
+            variant === "light-pl" ? "Przejdź do treści" : "Skip to content",
+          exact: true,
+        })
+        .focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#main")).toBeFocused();
+    }
   }
+  await page.getByLabel("Interface language").selectOption("pl");
   await page.setViewportSize({ width: 1920, height: 900 });
   await page.screenshot({
     path: "test-results/workspace-desktop.png",
@@ -700,7 +749,22 @@ test("login, settings, theme and logout against the private API", async ({
       .getByRole("navigation", { name: "Nawigacja główna" })
       .getByRole("link", { name: "Kontakty", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.locator("#primary-navigation [aria-current=page]"),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Otwórz menu" })).toBeFocused();
+  const more = page.getByRole("button", { name: "Więcej", exact: true });
+  await more.click();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  const reminders = page.getByRole("button", { name: /^Przypomnienia:/ });
+  await reminders.click();
+  await expect(
+    page.getByRole("region", { name: "Przypomnienia", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(reminders).toBeFocused();
   await page.screenshot({
     path: "test-results/workspace-mobile.png",
     fullPage: true,

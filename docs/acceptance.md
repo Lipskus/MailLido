@@ -73,3 +73,5 @@ P8 must satisfy the [certificate acceptance scenarios](certificate-management.md
 ## Implementation audit and external handoff
 
 The [roadmap closeout record](verification/roadmap-closeout.md) maps remaining implementation work to tests and lists the concrete provider/host/domain/release inputs needed for live acceptance. CLI release discovery does not confer trust, a public probe from the CRM is not an external-network test, and cancelled imports retain completed chunks.
+
+The [offline acceptance evidence index](verification/offline-acceptance.md) maps each requirement to executable suites and identifies the remaining live/manual checks. Full axe scan JSON and 32 module screenshots are retained with each browser CI artifact.

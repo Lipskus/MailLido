@@ -1,0 +1,37 @@
+# Offline acceptance continuation
+
+This continuation closes checks that do not require designated deployment hosts. It does not claim provider interoperability, public-CA acceptance, a production release or complete WCAG conformance.
+
+## Browser evidence
+
+The existing authenticated Chromium workflow now scans login plus all eight modules using axe-core WCAG A/AA rules, without suppressed violations. Module scans cover Polish/light at desktop width and English/dark at mobile width. Each module retains desktop and mobile PNGs for both variants (32 screenshots), and each scan attaches its full JSON result to the browser report, including inconclusive checks. Evidence contains synthetic fixtures only and expires with the 14-day CI artifact retention.
+
+The workflow also checks 320, 640 and 1024 CSS-pixel reflow, language metadata, the keyboard skip link, mobile navigation focus on opening, return to either menu trigger on Escape and reminder panel focus/return. Reflow viewport checks are not a claim of testing operating-system magnification or every browser's zoom implementation. Human review with assistive technology, native zoom and P0 visual comparison remains necessary. Reference: [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing).
+
+Implemented corrections: translate the workspace breadcrumb, update the document language with the interface language, identify navigation controlled by both menu buttons, move focus into opened navigation/reminders and return it on Escape, and provide visible focus for selects, textareas, disclosures and editors.
+
+## Distribution rehearsal
+
+Installer tests assemble an exact-version manifest from four independent immutable image references, reject cross-role artifact substitution, mutable tags, missing artifacts and branch/prerelease version labels. The operator packager uses `git archive HEAD`: local credentials, bytecode caches and other untracked files cannot enter the archive. Its real-archive test checks essential installation/recovery/certificate documents and the disabled trust policy. The package includes the full committed documentation and brand files; the separate source archive remains available in the draft release workflow.
+
+This exercises manifest assembly and archive contents, not GHCR publication, GitHub OIDC attestation issuance or installation from a real published release. No release tag is created and publisher trust stays disabled.
+
+## Acceptance evidence index
+
+| Requirement | Executable coverage | Remaining external/manual check |
+| --- | --- | --- |
+| Authentication, sessions, MFA and grants | `backend/tests/test_identity.py`, `test_identity_concurrency.py`, `test_access.py`, `test_mailbox_scope.py`; Chromium login/recovery | Final role walkthrough |
+| Public/private containment and opt-out | `tests/container_smoke.py`, `tests/recipient_e2e.py`, `backend/tests/test_recipient_control.py` | Two-host external IPv4/IPv6, VPN/Cloudflare ingress |
+| SMTP/IMAP, MIME, replies | `backend/tests/test_mailbox_tls.py`, `test_mailbox_connections.py`, `test_conversations.py`, `test_group_transport.py` | Designated real provider and recipient |
+| Imports, contacts and suppression | `backend/tests/test_contacts.py`, `test_import_sessions.py`; Chromium resume/cancel | Representative operator CSV review |
+| Language, sending and unknown outcomes | `backend/tests/test_campaign_delivery.py`; Chromium saved-campaign test | Localized real-provider receipt |
+| Files, reminders and sales | `backend/tests/test_outbound_files.py`, `test_reminders.py`, `test_sales.py`; Chromium workflow | Operator product acceptance |
+| Reports and tracking | `backend/tests/test_reports.py`, public-service tests, Chromium capsule flow | Recipient-client image/proxy behavior remains approximate |
+| Accessibility and responsive UI | `frontend/tests/shell.spec.ts`, `accessibility.ts`; attached JSON/PNG | Screen reader, native zoom and approved P0 visual review |
+| Backup, restore and update | `tests/production_smoke.py`, `installer/test_maintenance.py`, `test_production.py` | Clean designated hosts, actual release upgrade |
+| Certificates | `tests/certificate_smoke.py`, `backend/tests/test_certificate_agent.py`, `installer/test_certificates.py` | Public CA staging renewal and delegated DNS lifecycle |
+| Distribution | `installer/test_build_release.py`, `test_notices.py`; draft workflow | First real artifact attestations and dependency notice review |
+
+## Verification status
+
+The preceding `b3fef13` documentation checkpoint passed all seven jobs in [CI 51559335346](https://github.com/Lipskus/MailLido/actions/runs/51559335346). This continuation requires its own passing GitHub run. Local installer checks: 28 passed. The local Chromium launcher has no installed browser binary and the browser download is unavailable; browser execution is delegated to the existing GitHub runner, not recorded as locally passed.

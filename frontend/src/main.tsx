@@ -18,7 +18,7 @@ const Mailboxes = lazy(() =>
 );
 import i18n, { t } from "./i18n";
 import { useTranslation } from "react-i18next";
-import { StrictMode, useEffect, useState, type FormEvent } from "react";
+import { StrictMode, useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -240,6 +240,8 @@ function Shell({
     location.hash.slice(1).split("?")[0] || "today",
   );
   const [menu, setMenu] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement | null>(null);
+  const navigation = useRef<HTMLElement | null>(null);
   const [dark, setDark] = useState(
     localStorage.getItem("maillido-theme") === "dark",
   );
@@ -258,11 +260,20 @@ function Shell({
   }, [dark]);
   useEffect(() => {
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenu(false);
+      if (e.key === "Escape" && menu) {
+        setMenu(false);
+        menuTrigger.current?.focus();
+      }
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, []);
+  }, [menu]);
+  useEffect(() => {
+    if (menu)
+      navigation.current
+        ?.querySelector<HTMLAnchorElement>('[aria-current="page"]')
+        ?.focus();
+  }, [menu]);
   const current = modules.find((m) => m.id === route) || modules[0];
   const Icon = current.icon;
   return (
@@ -280,11 +291,21 @@ function Shell({
       <aside className={menu ? "sidebar open" : "sidebar"}>
         <Brand />
         <p className="workspace-label">{session.workspace}</p>
-        <nav aria-label={t("Nawigacja główna")}>
+        <nav
+          id="primary-navigation"
+          ref={navigation}
+          aria-label={t("Nawigacja główna")}
+        >
           {modules.map(({ id, name, icon: ItemIcon }) => (
             <a
               key={id}
               href={`#${id}`}
+              onClick={() => {
+                if (menu) {
+                  setMenu(false);
+                  document.getElementById("main")?.focus();
+                }
+              }}
               aria-current={current.id === id ? "page" : undefined}
               className={id === "settings" ? "settings-link" : ""}
             >
@@ -320,12 +341,17 @@ function Shell({
             className="mobile-toggle icon-button"
             aria-label={menu ? t("Zamknij menu") : t("Otwórz menu")}
             aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
+            aria-controls="primary-navigation"
+            onClick={(event) => {
+              menuTrigger.current = event.currentTarget;
+              setMenu(!menu);
+            }}
           >
             {menu ? <X /> : <Menu />}
           </button>
           <span className="breadcrumb">
-            Przestrzeń zespołu <span>/</span> <strong>{t(current.name)}</strong>
+            {t("Przestrzeń zespołu")} <span>/</span>{" "}
+            <strong>{t(current.name)}</strong>
           </span>
           <div className="header-actions">
             <Reminders />
@@ -477,7 +503,14 @@ function Shell({
                 {t(name)}
               </a>
             ))}
-          <button aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <button
+            aria-expanded={menu}
+            aria-controls="primary-navigation"
+            onClick={(event) => {
+              menuTrigger.current = event.currentTarget;
+              setMenu(!menu);
+            }}
+          >
             <Menu size={20} />
             {t("Więcej")}
           </button>

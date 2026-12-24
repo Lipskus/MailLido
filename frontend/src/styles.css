@@ -25,3 +25,7 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--input);bord
 .reminder-anchor{position:relative}.reminder-panel{position:absolute;right:0;top:48px;z-index:10;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;overflow-wrap:anywhere}.reminder-panel article{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}@media(max-width:600px){.reminder-anchor{position:static}.reminder-panel{position:fixed;right:16px;top:72px}}
 
 @media(max-width:600px){.header-actions{gap:4px}.logout-button span{display:none}.reminder-anchor>.icon-button{position:relative;width:44px}.reminder-anchor>.icon-button>span{position:absolute;right:0;top:0;font-size:10px;max-width:32px;overflow:hidden}}
+
+/* Keep every keyboard-operated control visible, including native disclosures and editors. */
+:where(button,a,input,select,textarea,summary,[tabindex],[contenteditable]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

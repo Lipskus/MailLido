@@ -10,5 +10,9 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
   initAsync: false,
 });
+document.documentElement.lang = i18n.resolvedLanguage || "pl";
+i18n.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
 export const t = (key: string): string => String(i18n.t(key));
 export default i18n;

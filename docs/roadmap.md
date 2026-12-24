@@ -183,7 +183,8 @@ Dependencies: P0–P7 exit gates.
 - [x] Test disposable-container encrypted restore, migration failure/resume, interrupted configuration recovery, protocol compatibility and opt-out reconciliation; restored sending stays paused.
 - [ ] Repeat restore/update acceptance on the designated clean core/public hosts.
 - [x] Add retention configuration, storage limits and job/mailbox health diagnostics.
-- [ ] Complete the acceptance matrix, accessibility/layout review and provider interoperability checks.
+- [x] Map acceptance requirements to executable suites and add automated accessibility/layout evidence for all eight modules; see [offline acceptance](verification/offline-acceptance.md).
+- [ ] Complete human accessibility/P0 visual review and real-provider interoperability acceptance.
 - [ ] Publish a release with honest feature scope, known limitations and recovery instructions.
 
 **Exit gate:** a clean host can install, complete a controlled campaign/reply/sales workflow, back up, restore and update using documented procedures. No critical acceptance failure remains. Release version is assigned when those gates pass; the planning baseline is not version 1.0.
@@ -209,7 +210,7 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** obtain designated provider/deployment resources and execute the release gates in the implementation audit after the current GitHub CI passes. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+**Next action:** verify the offline acceptance continuation in GitHub CI, review its browser artifacts, then obtain designated provider/deployment resources for the remaining release gates. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
 
 ### Continued implementation after P1
 
@@ -246,3 +247,7 @@ The three-block implementation checkpoint `55fed76` passed all seven jobs in [CI
 ### Roadmap closeout continuation
 
 Implemented durable CSV resume/cancel, saved-campaign test sends, separate public HTTPS diagnostics, accurate tracking readiness, stable-release checks and verified update preflight. Added assignment/bulk/DST/broker-restart and module-wide browser checks. [Audit, evidence scope and required external inputs](verification/roadmap-closeout.md); [mail authentication matrix](provider-matrix.md). Final acceptance of this continuation requires its GitHub run.
+
+### Offline acceptance continuation
+
+Automated accessibility scans and PL/EN light/dark screenshot coverage, keyboard focus corrections, exact-role release manifest assembly and a committed-files-only operator archive are implemented. [Evidence index, scope and remaining manual checks](verification/offline-acceptance.md). Automated scans do not replace assistive-technology or final P0 visual acceptance.
