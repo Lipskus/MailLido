@@ -112,9 +112,13 @@ export function Fields() {
     if (
       draft.kind === "Lista wyboru" &&
       (!opts.length ||
+        opts.length > 50 ||
+        opts.some((x) => x.length > 80) ||
         new Set(opts.map((x) => x.toLowerCase())).size !== opts.length)
     )
-      return fail("Podaj różne opcje oddzielone przecinkiem.");
+      return fail(
+        "Podaj 1–50 różnych opcji do 80 znaków, oddzielonych przecinkiem.",
+      );
     if (index < 0 && fields.length >= 50)
       return fail("Limit 50 pól został osiągnięty.");
     if (

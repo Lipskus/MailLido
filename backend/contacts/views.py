@@ -335,6 +335,10 @@ def export_contacts(request):
 @extend_schema(methods=["PATCH"], request=CustomFieldInput, responses=CustomFieldInput)
 @api_view(["GET", "POST", "PATCH"])
 def custom_fields(request):
+    return field_collection(request, Contact.objects.filter(state="active"))
+
+
+def field_collection(request, active_records):
     if request.method == "GET":
         from django.db.models import Count, Q
 
@@ -346,7 +350,7 @@ def custom_fields(request):
         if membership_for(request.user).role in {"owner", "admin"}:
             for start in range(0, len(fields), 64):
                 group = fields[start : start + 64]
-                counts = Contact.objects.filter(state="active").aggregate(
+                counts = active_records.aggregate(
                     **{
                         f"field_{i}": Count("pk", filter=Q(custom__has_key=f["key"]))
                         for i, f in enumerate(group)

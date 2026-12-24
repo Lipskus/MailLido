@@ -5,6 +5,8 @@ from mailboxes import views as legacy
 from . import audiences, mailbox, views
 
 urlpatterns = [
+    path("api/v2/fields/", views.fields),
+    path("api/v2/people/<uuid:person_id>/custom/", views.custom),
     path("api/v2/audiences/", audiences.collection),
     path("api/v2/mailboxes/", legacy.collection),
     path("api/v2/mailboxes/draft/test/<str:protocol>/", legacy.draft_test),

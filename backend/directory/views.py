@@ -14,7 +14,8 @@ from accounts.models import Membership
 from accounts.permissions import membership_for, require_export
 from accounts.security import audit
 from contacts.models import Company, OutboundBlock, RecipientIdentity
-from contacts.serializers import LANGUAGES, ContactInput
+from contacts.serializers import LANGUAGES, ContactInput, CustomFieldInput
+from contacts.views import field_collection
 from recipient_control.models import Suppression
 
 from .models import Affiliation, Person, PersonAddress, Receipt
@@ -411,3 +412,54 @@ def merge(request, person_id):
         return {"id": str(target.pk), "revision": target.revision, "address_count": len(identities)}
 
     return Response(run()) if data["preview"] else once(request.user, "merge", data, run)
+
+
+class FieldDefinition(CustomFieldInput):
+    # Counts are included only for administrators listing the directory.
+    usage_count = serializers.IntegerField(required=False)
+
+
+@extend_schema(methods=["GET"], responses=FieldDefinition(many=True))
+@extend_schema(methods=["POST"], request=FieldDefinition, responses={201: FieldDefinition})
+@extend_schema(methods=["PATCH"], request=FieldDefinition, responses=FieldDefinition)
+@api_view(["GET", "POST", "PATCH"])
+@transaction.atomic
+def fields(request):
+    if request.method != "GET":
+        writer(request.user)
+    return field_collection(request, scope(request.user))
+
+
+class FieldValues(serializers.Serializer):
+    key = serializers.UUIDField()
+    revision = serializers.IntegerField(min_value=1)
+    custom = serializers.DictField()
+
+    def validate_custom(self, value):
+        return ContactInput().validate_custom(value)
+
+
+@extend_schema(request=FieldValues, responses=Result)
+@api_view(["PUT"])
+@transaction.atomic
+def custom(request, person_id):
+    writer(request.user)
+    data = parse(FieldValues, request.data)
+    data["target"] = person_id
+
+    def run():
+        person = scope(request.user).select_for_update().filter(pk=person_id).first()
+        if not person:
+            raise Http404
+        if data["revision"] != person.revision:
+            raise Conflict()
+        person.custom = data["custom"]
+        person.revision += 1
+        person.save(update_fields=["custom", "revision"])
+        return {
+            "id": str(person.pk),
+            "revision": person.revision,
+            "address_count": person.addresses.count(),
+        }
+
+    return once(request.user, "custom", data, run)

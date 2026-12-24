@@ -304,3 +304,41 @@ def test_merge_requires_exact_field_choices_and_preserves_false_and_zero(access)
         "score": 0,
         "extra": "only",
     }
+
+
+def test_field_definition_roles_counts_and_revisioned_value_replacement(access):
+    api, member = access
+    target = create(api, "FieldTest")
+    route = base + target + "/custom/"
+    fields = "/api/v2/fields/"
+    definition = {"key": "priority", "label": "Priority", "kind": "choice", "options": ["A", "B"]}
+
+    def role(name):
+        member.role = name
+        member.save(update_fields=["role"])
+
+    assert api.post(fields, definition, format="json").status_code == 403
+    role("admin")
+    assert api.post(fields, definition, format="json").status_code == 201
+    role("member")
+    payload = {"key": str(uuid4()), "revision": 1, "custom": {"priority": "A"}}
+
+    def update(**changes):
+        return api.put(route, dict(payload, **changes), format="json")
+
+    assert update(custom={"priority": "C"}).status_code == 400
+    assert update().json()["revision"] == 2
+    assert update().json()["revision"] == 2
+    assert update(key=str(uuid4())).status_code == 409
+    assert "usage_count" not in api.get(fields).json()[0]
+    role("viewer")
+    assert update().status_code == 403
+    role("admin")
+    assert api.get(fields).json()[0]["usage_count"] == 1
+    change = dict(definition, revision=1, label="Renamed")
+    assert api.patch(fields, dict(change, options=["B"]), format="json").status_code == 400
+    assert api.patch(fields, change, format="json").status_code == 200
+    assert api.patch(fields, change, format="json").status_code == 409
+    assert update(key=str(uuid4()), revision=2, custom={}).status_code == 200
+    assert api.get(fields).json()[0]["usage_count"] == 0
+    assert AuditEvent.objects.filter(action="directory.custom").count() == 2

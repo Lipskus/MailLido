@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/fields/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fields_list"];
+        put?: never;
+        post: operations["fields_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["fields_partial_update"];
+        trace?: never;
+    };
     "/api/v2/mailboxes/": {
         parameters: {
             query?: never;
@@ -125,6 +141,22 @@ export interface paths {
         };
         get?: never;
         put: operations["people_affiliations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/people/{person_id}/custom/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_custom_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -288,6 +320,29 @@ export interface components {
             members?: string[];
             rules?: components["schemas"]["Rule"][][];
         };
+        FieldDefinition: {
+            usage_count?: number;
+            key: string;
+            label: string;
+            /**
+             * @description * `text` - text
+             *     * `number` - number
+             *     * `boolean` - boolean
+             *     * `choice` - choice
+             * @enum {string}
+             */
+            kind: "text" | "number" | "boolean" | "choice";
+            revision?: number;
+            options?: string[];
+        };
+        FieldValues: {
+            /** Format: uuid */
+            key: string;
+            revision: number;
+            custom: {
+                [key: string]: unknown;
+            };
+        };
         LinkChange: {
             revision: number;
             /** Format: uuid */
@@ -344,6 +399,21 @@ export interface components {
             total: number;
             items: components["schemas"]["PersonOutput"][];
             next_offset: number | null;
+        };
+        PatchedFieldDefinition: {
+            usage_count?: number;
+            key?: string;
+            label?: string;
+            /**
+             * @description * `text` - text
+             *     * `number` - number
+             *     * `boolean` - boolean
+             *     * `choice` - choice
+             * @enum {string}
+             */
+            kind?: "text" | "number" | "boolean" | "choice";
+            revision?: number;
+            options?: string[];
         };
         PersonOutput: {
             country?: string;
@@ -436,6 +506,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Summary"];
+                };
+            };
+        };
+    };
+    fields_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldDefinition"][];
+                };
+            };
+        };
+    };
+    fields_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldDefinition"];
+                "application/x-www-form-urlencoded": components["schemas"]["FieldDefinition"];
+                "multipart/form-data": components["schemas"]["FieldDefinition"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldDefinition"];
+                };
+            };
+        };
+    };
+    fields_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFieldDefinition"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFieldDefinition"];
+                "multipart/form-data": components["schemas"]["PatchedFieldDefinition"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldDefinition"];
                 };
             };
         };
@@ -624,6 +763,33 @@ export interface operations {
                 "application/json": components["schemas"]["LinkChange"];
                 "application/x-www-form-urlencoded": components["schemas"]["LinkChange"];
                 "multipart/form-data": components["schemas"]["LinkChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    people_custom_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldValues"];
+                "application/x-www-form-urlencoded": components["schemas"]["FieldValues"];
+                "multipart/form-data": components["schemas"]["FieldValues"];
             };
         };
         responses: {
