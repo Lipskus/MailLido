@@ -307,9 +307,36 @@ function App() {
             </div>
           ) : menu === "Powiadomienia" ? (
             <div className="stack">
-              <B to={17}>Błąd połączenia IMAP</B>
-              <B to={11}>Nowe odpowiedzi</B>
-              <B to={46}>Wynik SMTP wymaga sprawdzenia</B>
+              {m.accounts.map((account, i) =>
+                account.imap.status === "failed" ? (
+                  <B
+                    key={i}
+                    on={() => {
+                      p({ editAccount: i });
+                      go(17);
+                    }}
+                  >
+                    Błąd połączenia IMAP · {account.email}
+                  </B>
+                ) : null,
+              )}
+              {m.inbox.some((x) => m.unread.includes(x)) && (
+                <B
+                  on={() => {
+                    const thread = m.inbox.find((x) => m.unread.includes(x))!;
+                    p({ thread, person: thread, folder: 0 });
+                    go(11);
+                  }}
+                >
+                  Nowe odpowiedzi
+                </B>
+              )}
+              {m.demo && !m.values.result && (
+                <B to={46}>Wynik SMTP wymaga sprawdzenia</B>
+              )}
+              {!m.accounts.some((a) => a.imap.status === "failed") &&
+                !m.inbox.some((x) => m.unread.includes(x)) &&
+                (!m.demo || m.values.result) && <p>Brak nowych powiadomień</p>}
             </div>
           ) : (
             menu && (

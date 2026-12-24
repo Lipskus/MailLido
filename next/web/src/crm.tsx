@@ -41,6 +41,7 @@ import {
   langs,
   times,
   subjects,
+  excerpts,
   tasks,
   email,
   toggle,
@@ -112,7 +113,21 @@ export function CRM() {
       },
     );
   const openThread = (j: number) => {
-    p({ thread: j });
+    const thread = linked(m, j).find(
+      (k) => m.inbox.includes(k) || m.archive.includes(k),
+    );
+    if (thread === undefined)
+      return notify(
+        m.trash.includes(j)
+          ? "Rozmowa jest w koszu"
+          : "Brak rozmowy dla tego kontaktu",
+      );
+    p({
+      thread,
+      person: thread,
+      folder: m.archive.includes(thread) ? 5 : 0,
+      unread: m.unread.filter((k) => k !== thread),
+    });
     go(11);
   };
   if (id === 1) {
@@ -202,13 +217,9 @@ export function CRM() {
                     <b>{names[j]}</b> — {firms[j]}
                     <strong>{subjects[j]}</strong>
                     <small>
-                      {[
-                        "Dziękuję za zaktualizowaną ofertę. Omówimy…",
-                        "Czy 4 lutego pasuje na warsztaty wdrożeniowe?",
-                        "Przesyłam finalne kreacje do kampanii.",
-                        "Chciałbym porozmawiać o kolejnym etapie.",
-                        "Kiedy możemy ustalić termin?",
-                      ][j] ?? subjects[j]}
+                      {excerpts[j].length > 70
+                        ? excerpts[j].slice(0, 68) + "…"
+                        : excerpts[j]}
                     </small>
                   </span>
                   <span>

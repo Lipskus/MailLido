@@ -68,3 +68,7 @@ The prototype stores per-language template entries and immutable revisions withi
 ## Public failure recovery
 
 Invalid links use the first browser locale without exposing a stored preference. A database error returns 503 with a read-only retry (GET) to check durable state before another confirmation. The decision and outgoing event roll back together when event creation fails. The browser test matrix includes confirm, saved, already saved, invalid and unavailable in all 15 languages at phone and desktop widths.
+
+## Thread recovery and removal
+
+Views 01/03/11/12/25/37/60 now select the right conversation folder and task contact. Thread task inputs are scoped to a conversation. Trash starts with no selection. Restoring preserves the reply draft. Confirming removal clears the selected local reply, forward, attachment metadata, thread history, task draft and flags. Already sent copies, saved tasks, CRM records and recipient restrictions remain separate. This does not erase provider mail, enforce a retention period or delete sample source code. Empty workspaces no longer show demo alerts.

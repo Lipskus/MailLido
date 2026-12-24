@@ -52,14 +52,34 @@ export function Sales() {
     day = Number(m.day.slice(-2)),
     month = Number(m.day.slice(5, 7)) - 1,
     year = Number(m.day.slice(0, 4)),
-    defaultTitle = m.demo ? "Przygotować ofertę dla Northline" : "",
+    defaultTitle =
+      m.demo && m.companies[m.person]
+        ? "Przygotować ofertę dla " + m.companies[m.person]
+        : "",
     owners = m.demo ? ["Adam", "Marta"] : m.users,
     [q, Q] = useState(""),
     [owner, O] = useState("Wszyscy");
+  const cleanTask = () =>
+    Object.fromEntries(
+      Object.entries(m.values).filter(([k]) => !k.startsWith("60")),
+    );
   if (id === 60)
     return (
       <>
-        <Heading actions={<B to={32}>Anuluj</B>}>Nowe zadanie</Heading>
+        <Heading
+          actions={
+            <B
+              on={() => {
+                p({ values: cleanTask() });
+                go(32);
+              }}
+            >
+              Anuluj
+            </B>
+          }
+        >
+          Nowe zadanie
+        </Heading>
         <Side
           rail={
             <Box title="Powiązania" tone="tint">
@@ -122,11 +142,7 @@ export function Sales() {
                         m.values["60Przypomnienie"] || "15 minut wcześniej",
                     },
                   },
-                  values: Object.fromEntries(
-                    Object.entries(m.values).filter(
-                      ([k]) => !k.startsWith("60"),
-                    ),
-                  ),
+                  values: cleanTask(),
                   jobs: [
                     ...m.jobs,
                     (m.values["60Tytuł"] ?? defaultTitle).trim(),

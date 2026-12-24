@@ -32,6 +32,7 @@ import {
   langs,
   times,
   subjects,
+  excerpts,
   tasks,
   email,
   toggle,
@@ -53,9 +54,20 @@ export function Mail() {
     [q, Q] = useState(""),
     [tab, T] = useState(id === 11 || id === 25 ? m.folder : 0),
     [mode, M] = useState(0),
-    [selected, S] = useState(m.trash.slice(0, 2)),
+    [selected, S] = useState<number[]>([]),
     [failed, E] = useState(true),
     [scope, Filter] = useState(0);
+  if (
+    [26, 37, 45].includes(id) &&
+    !m.inbox.includes(m.thread) &&
+    !m.archive.includes(m.thread)
+  )
+    return (
+      <>
+        <Heading>Rozmowa niedostępna</Heading>
+        <B to={11}>Rozmowy</B>
+      </>
+    );
   const addressKey = id === 38 ? "new" : "forward" + m.thread;
   const to =
       m.values[addressKey + "To"] ??
@@ -65,7 +77,9 @@ export function Mail() {
     topic =
       m.values[addressKey + "Subject"] ??
       (id === 38
-        ? "Propozycja rozszerzenia współpracy"
+        ? m.demo
+          ? "Propozycja rozszerzenia współpracy"
+          : ""
         : "Fwd: " + subjects[m.thread]);
   const saveField = (k: string, v: string) =>
     p({ values: { ...m.values, [addressKey + k]: v } });
@@ -288,10 +302,7 @@ export function Mail() {
         <small>{times[j]}</small>
       </Row>
       <p>Dzień dobry Panie Adamie,</p>
-      <p>
-        Dziękuję za zaktualizowaną ofertę MailLido. Warunki są dla nas
-        akceptowalne. Czy możemy ustalić termin wdrożenia na 4 lutego?
-      </p>
+      <p>{excerpts[j]}</p>
       <p>
         Pozdrawiam,
         <br />
@@ -326,10 +337,38 @@ export function Mail() {
     );
   if (id === 12) {
     const remove = (restore: boolean) => {
+      const keys = selected.flatMap((k) => [String(k), "forward" + k]);
+      const clear = <T,>(record: Record<string, T>) =>
+        Object.fromEntries(
+          Object.entries(record).filter(([key]) => !keys.includes(key)),
+        );
+      const keep = (k: number) => !selected.includes(k);
       p(
         {
-          trash: m.trash.filter((x) => !selected.includes(x)),
-          ...(restore ? { inbox: [...m.inbox, ...selected] } : {}),
+          trash: m.trash.filter(keep),
+          ...(restore
+            ? { inbox: [...new Set([...m.inbox, ...selected])] }
+            : {
+                replies: clear(m.replies),
+                history: clear(m.history),
+                attachments: clear(m.attachments),
+                reply: selected.includes(0) ? "" : m.reply,
+                stars: m.stars.filter(keep),
+                unread: m.unread.filter(keep),
+                later: m.later.filter(keep),
+                values: Object.fromEntries(
+                  Object.entries(m.values).filter(
+                    ([key]) =>
+                      !selected.some(
+                        (k) =>
+                          key.startsWith("task:" + k + ":") ||
+                          ["To", "Subject", "CC", "BCC"].some(
+                            (field) => key === "forward" + k + field,
+                          ),
+                      ),
+                  ),
+                ),
+              }),
         },
         restore ? "Przywrócono" : "Usunięto lokalnie",
       );
@@ -346,7 +385,7 @@ export function Mail() {
         >
           Kosz
         </Heading>
-        <p>Rozmowy pozostają w koszu przez 30 dni.</p>
+        <p>Przywróć rozmowy do odebranych lub usuń lokalne kopie.</p>
         <div className="three">
           {folders}
           <div>
@@ -356,6 +395,7 @@ export function Mail() {
                 Przywróć
               </B>
             </Row>
+            {!m.trash.length && <p>Kosz jest pusty</p>}
             {m.trash.map((x) => (
               <Entry
                 key={x}
@@ -368,18 +408,22 @@ export function Mail() {
                 }
                 sub={names[x]}
               >
-                {(x % 2) + 1} wiad.
+                {1 + (m.history[String(x)]?.length ?? 0)} wiad.
               </Entry>
             ))}
           </div>
           <Box tone="tint" title="Trwałe usunięcie">
             <p>
               {selected.length} wątków ·{" "}
-              {selected.reduce((n, x) => n + (x % 2) + 1, 0)} wiadomości
+              {selected.reduce(
+                (n, x) => n + 1 + (m.history[String(x)]?.length ?? 0),
+                0,
+              )}{" "}
+              wiadomości
             </p>
             <p>
-              Odzyskasz {selected.reduce((n, x) => n + ((x % 2) + 1) * 84, 0)}{" "}
-              KB. Dotyczy wyłącznie kopii lokalnej.
+              Usuniesz lokalne wątki, szkice odpowiedzi i załączniki. Kopie w
+              wysłanych pozostaną.
             </p>
             <B on={() => S([])}>Anuluj wybór</B>
             <B
@@ -499,37 +543,59 @@ export function Mail() {
         </Side>
       </>
     );
+  const taskPrefix = "task:" + j + ":";
   if (id === 37)
     return (
       <>
         <Link to={11}>← Wróć do rozmów</Link>
-        <Heading actions={<B to={38}>Przekaż dalej</B>}>
-          Współpraca w regionie DACH
+        <Heading actions={<B on={() => M(2)}>Przekaż dalej</B>}>
+          {subjects[j]}
         </Heading>
         <Side
           rail={
             <Box tone="tint" title="Zadanie do wątku">
-              <Field label="Nazwa" init="Potwierdzić zakres i harmonogram" />
-              <Field label="Termin" type="date" init={m.day} />
-              <Field label="Priorytet" options={["Wysoki", "Normalny"]} />
+              <Field
+                k={taskPrefix + "Nazwa"}
+                label="Nazwa"
+                init="Potwierdzić zakres i harmonogram"
+              />
+              <Field
+                k={taskPrefix + "Termin"}
+                label="Termin"
+                type="date"
+                init={m.day}
+              />
+              <Field
+                k={taskPrefix + "Priorytet"}
+                label="Priorytet"
+                options={["Wysoki", "Normalny"]}
+              />
               <B
                 primary
                 on={() =>
                   p(
                     {
+                      values: Object.fromEntries(
+                        Object.entries(m.values).filter(
+                          ([key]) => !key.startsWith(taskPrefix),
+                        ),
+                      ),
                       jobs: [
                         ...m.jobs,
-                        m.values["37Nazwa"] ||
+                        m.values[taskPrefix + "Nazwa"] ||
                           "Potwierdzić zakres i harmonogram",
                       ],
-                      day: m.values["37Termin"] || m.day,
+                      day: m.values[taskPrefix + "Termin"] || m.day,
                       events: {
                         ...m.events,
                         [m.jobs.length]: {
                           person: j,
-                          date: m.values["37Termin"] || m.day,
+                          date: m.values[taskPrefix + "Termin"] || m.day,
                           time: "09:00",
-                          description: subjects[j],
+                          description:
+                            subjects[j] +
+                            " · Priorytet: " +
+                            (m.values[taskPrefix + "Priorytet"] || "Wysoki"),
                           owner: m.account,
                           reminder: "15 minut wcześniej",
                         },
@@ -545,7 +611,7 @@ export function Mail() {
           }
         >
           {message}
-          {!m.values.removed && (
+          {j === 0 && !m.values.removed && (
             <B to={45}>
               <Paperclip /> oferta.zip
             </B>
@@ -573,11 +639,12 @@ export function Mail() {
       (names[x] + subjects[x]).toLowerCase().includes(q.toLowerCase()),
   );
   const move = (trash: boolean) => {
+    M(0);
     const left = m.inbox.filter((x) => x !== j);
     p(
       {
         inbox: left,
-        thread: left[0] ?? 0,
+        thread: rows.find((x) => x !== j) ?? left[0] ?? -1,
         ...(trash
           ? { trash: [...new Set([...m.trash, j])] }
           : { archive: [...new Set([...m.archive, j])] }),
@@ -585,6 +652,7 @@ export function Mail() {
       trash ? "Przeniesiono do kosza" : "Zarchiwizowano",
     );
   };
+  const deal = m.deals.findIndex((d) => d.person === j);
   return (
     <>
       <Heading>Rozmowy</Heading>
@@ -724,16 +792,37 @@ export function Mail() {
               <Person i={j} />
               <p>{firms[j]}</p>
               <small>{email(j)}</small>
-              <Entry title="Etap">Negocjacje</Entry>
-              <Entry title="Wartość">18 000 EUR</Entry>
+              {deal >= 0 && (
+                <Entry title="Wartość">
+                  {m.deals[deal].amount.toLocaleString("pl-PL")} EUR
+                </Entry>
+              )}
               <Entry title="Kampania">
                 <span>
                   {m.stopped.includes(j) ? "Zatrzymano" : "Partnerzy DACH"}
                 </span>
               </Entry>
-              <Routes
-                links={{ "Otwórz szansę": 14, "Nowe zadanie": 60, Wątek: 37 }}
-              />
+              <div className="stack">
+                {deal >= 0 && (
+                  <Link
+                    on={() => {
+                      p({ deal, person: j });
+                      go(14);
+                    }}
+                  >
+                    Otwórz szansę
+                  </Link>
+                )}
+                <Link
+                  on={() => {
+                    p({ person: j });
+                    go(60);
+                  }}
+                >
+                  Nowe zadanie
+                </Link>
+                <Link to={37}>Wątek</Link>
+              </div>
             </Box>
           )}
         </div>

@@ -119,6 +119,16 @@ export const subjects = [
   "Prezentacja produktu",
   "Spotkanie zespołu",
 ];
+export const excerpts = [
+  "Dziękuję za zaktualizowaną ofertę MailLido. Warunki są dla nas akceptowalne. Czy możemy ustalić termin wdrożenia na 4 lutego?",
+  "Czy 4 lutego pasuje na warsztaty wdrożeniowe?",
+  "Przesyłam finalne kreacje do kampanii.",
+  "Chciałbym porozmawiać o kolejnym etapie.",
+  "Kiedy możemy ustalić termin?",
+  "Czy integracja obsługuje synchronizację w obie strony?",
+  "Czy możemy przełożyć prezentację na przyszły tydzień?",
+  "Potwierdzam udział w spotkaniu zespołu.",
+];
 export const tasks = [
   "Spotkanie z Northline",
   "Przegląd kampanii Q1",

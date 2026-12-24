@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test";
+test("trash restores drafts, permanent removal clears only selected local copies", async ({
+  page,
+}) => {
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/inbox");
+  const input = page.getByLabel("Treść wiadomości");
+  await input.fill("Poufny szkic numer 31");
+  await click("Do kosza");
+  await input.fill("Osobny szkic numer 27");
+  await page.goto("/trash");
+  await expect(
+    page.getByRole("button", { name: "Usuń trwale" }),
+  ).toBeDisabled();
+  const select = page.getByLabel("Re: Oferta – wdrożenie MailLido");
+  await select.check();
+  await click("Przywróć");
+  await page.goto("/inbox");
+  await page.locator(".letter").filter({ hasText: "Anna Nowak" }).click();
+  await expect(input).toHaveValue("Poufny szkic numer 31");
+  await click("Do kosza");
+  await page.goto("/trash");
+  await select.check();
+  await click("Usuń trwale");
+  await click("Usuń lokalnie");
+  await page.reload();
+  await expect(select).toHaveCount(0);
+  const state = await page.evaluate(() => JSON.stringify(sessionStorage));
+  expect(state).not.toContain("Poufny szkic numer 31");
+  expect(state).toContain("Osobny szkic numer 27");
+  await expect(page.getByText("Prezentacja produktu")).toBeVisible();
+});
+test("today opens an inbox thread even after visiting sent mail", async ({
+  page,
+}) => {
+  await page.goto("/inbox");
+  await page.getByRole("button", { name: /Wysłane/ }).click();
+  await page.goto("/today");
+  await page.locator(".letter").filter({ hasText: "Michael Keller" }).click();
+  await expect(page.getByLabel("Treść wiadomości")).toBeVisible();
+  await expect(page.locator("main")).toContainText("Czy 4 lutego pasuje");
+  await page.getByText("Nowe zadanie", { exact: true }).click();
+  await expect(page.locator("aside")).toContainText("Michael Keller");
+  await expect(page.getByLabel("Tytuł")).toHaveValue(
+    "Przygotować ofertę dla Keller & Partner",
+  );
+  await page.getByLabel("Tytuł").fill("Nie zapisuj tego zadania");
+  await page.getByRole("button", { name: "Anuluj", exact: true }).click();
+  await page.goto("/task");
+  await expect(page.getByLabel("Tytuł")).not.toHaveValue(
+    "Nie zapisuj tego zadania",
+  );
+});
