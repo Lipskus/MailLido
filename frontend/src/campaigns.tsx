@@ -14,6 +14,9 @@ type Campaign = {
   purpose: string;
   state: string;
   audience_count: number;
+  mailbox_name: string;
+  languages: string[];
+  creator: string;
   statuses: Record<string, number>;
 };
 type Preview = {
@@ -128,12 +131,31 @@ export default function Campaigns({ role }: { role: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<Preview[]>([]);
+  const [boxFilter, filterBox] = useState("");
+  const [langFilter, filterLang] = useState("");
+  const [creator, filterCreator] = useState("");
+  function clearFilters() {
+    setCampaignSearch("");
+    setCampaignOffset(0);
+    filterBox("");
+    filterLang("");
+    filterCreator("");
+    setStateFilter("");
+  }
   const campaigns = useQuery({
     refetchInterval: !open && inspected ? 30000 : false,
-    queryKey: ["campaigns", campaignOffset, campaignSearch, stateFilter],
+    queryKey: [
+      "campaigns",
+      campaignOffset,
+      campaignSearch,
+      stateFilter,
+      boxFilter,
+      langFilter,
+      creator,
+    ],
     queryFn: () =>
       api<{ count: number; results: Campaign[] }>(
-        `/campaigns/?offset=${campaignOffset}&state=${stateFilter}&q=${encodeURIComponent(campaignSearch)}`,
+        `/campaigns/?offset=${campaignOffset}&state=${stateFilter}&q=${encodeURIComponent(campaignSearch)}&${new URLSearchParams({ mailbox: boxFilter, language: langFilter, creator })}`,
       ),
   });
   const mailboxes = useQuery({
@@ -268,6 +290,7 @@ export default function Campaigns({ role }: { role: string }) {
         editing ? "PUT" : "POST",
         payload,
       );
+      if (!editing) clearFilters();
       setOpen(false);
       setEditing(null);
       setMessage(
@@ -1268,21 +1291,93 @@ export default function Campaigns({ role }: { role: string }) {
         {campaigns.isError && (
           <p role="alert">{t("Nie można pobrać kampanii.")}</p>
         )}
-        <label>
-          {t("Szukaj kampanii")}
-          <input
-            type="search"
-            value={campaignSearch}
-            onChange={(e) => {
-              setCampaignSearch(e.target.value);
-              setCampaignOffset(0);
-            }}
-          />
-        </label>
+        <div className="campaign-filters">
+          <label>
+            {t("Szukaj kampanii")}
+            <input
+              type="search"
+              value={campaignSearch}
+              onChange={(e) => {
+                setCampaignSearch(e.target.value);
+                setCampaignOffset(0);
+              }}
+            />
+          </label>
+          <label>
+            {t("Język")}
+            <select
+              aria-label={t("Filtr języka kampanii")}
+              value={langFilter}
+              onChange={(e) => {
+                filterLang(e.target.value);
+                setCampaignOffset(0);
+              }}
+            >
+              <option value="">{t("Wszystkie")}</option>
+              {[
+                "pl",
+                "en",
+                "de",
+                "fr",
+                "it",
+                "es",
+                "tr",
+                "ru",
+                "lt",
+                "lv",
+                "uk",
+                "nl",
+                "cs",
+                "sk",
+                "pt",
+              ].map((l) => (
+                <option value={l} key={l}>
+                  {l.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Skrzynka")}
+            <select
+              aria-label={t("Filtr skrzynki")}
+              value={boxFilter}
+              onChange={(e) => {
+                filterBox(e.target.value);
+                setCampaignOffset(0);
+              }}
+            >
+              <option value="">{t("Wszystkie")}</option>
+              {mailboxes.data?.map((m) => (
+                <option value={m.id} key={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Autor kampanii")}
+            <input
+              type="search"
+              value={creator}
+              onChange={(e) => {
+                filterCreator(e.target.value);
+                setCampaignOffset(0);
+              }}
+            />
+          </label>
+          <button className="text-button" onClick={clearFilters}>
+            {t("Wyczyść filtry")}
+          </button>
+        </div>
         {campaigns.data?.count === 0 && (
           <EmptyState
             title={
-              campaignSearch
+              campaignSearch ||
+              creator ||
+              boxFilter ||
+              langFilter ||
+              stateFilter
                 ? "Brak wyników wyszukiwania"
                 : "Nie masz jeszcze kampanii"
             }
@@ -1300,6 +1395,10 @@ export default function Campaigns({ role }: { role: string }) {
               <b>
                 {t("Stan kampanii")} · {t("Odbiorcy")}
               </b>
+              <b>{t("Język")}</b>
+              <b>{t("Skrzynka")}</b>
+              <b>{t("Autor kampanii")}</b>
+              <b>{t("Działania")}</b>
             </div>
             {campaigns.data?.results.map((campaign) => (
               <article
@@ -1326,6 +1425,21 @@ export default function Campaigns({ role }: { role: string }) {
                   {t(stateNames[campaign.state] || campaign.state)} ·{" "}
                   {t("Odbiorcy")}: {campaign.audience_count}
                 </p>
+                <div className="row-meta">
+                  <span>{campaign.languages.join(", ").toUpperCase()}</span>
+                  <span>{campaign.mailbox_name}</span>
+                  <span>{campaign.creator}</span>
+                  <button
+                    className="text-button"
+                    onClick={(e) => {
+                      opener.current = e.currentTarget;
+                      inspect(campaign.id);
+                      setDetail(campaign.id);
+                    }}
+                  >
+                    {t("Otwórz")}
+                  </button>
+                </div>
                 <div className="member-actions campaign-statuses">
                   {Object.entries(campaign.statuses).map(([state, count]) => (
                     <span className="stage" key={state}>

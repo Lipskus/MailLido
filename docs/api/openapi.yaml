@@ -117,6 +117,19 @@ paths:
   /api/v1/campaigns/:
     get:
       operationId: campaigns_retrieve
+      parameters:
+      - in: query
+        name: creator
+        schema:
+          type: string
+      - in: query
+        name: language
+        schema:
+          type: string
+      - in: query
+        name: mailbox
+        schema:
+          type: string
       tags:
       - campaigns
       security:
@@ -3009,6 +3022,14 @@ components:
     CampaignOutput:
       type: object
       properties:
+        mailbox_name:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        creator:
+          type: string
         id:
           type: string
           format: uuid
@@ -3025,7 +3046,10 @@ components:
           additionalProperties: {}
       required:
       - audience_count
+      - creator
       - id
+      - languages
+      - mailbox_name
       - name
       - purpose
       - state

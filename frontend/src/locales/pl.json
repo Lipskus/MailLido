@@ -964,5 +964,8 @@
   "Powód": "Powód",
   "Otwórz": "Otwórz",
   "Brak wykluczeń": "Brak wykluczeń",
-  "Nie znaleziono blokad dla wybranych filtrów.": "Nie znaleziono blokad dla wybranych filtrów."
+  "Nie znaleziono blokad dla wybranych filtrów.": "Nie znaleziono blokad dla wybranych filtrów.",
+  "Autor kampanii": "Autor kampanii",
+  "Filtr języka kampanii": "Filtr języka kampanii",
+  "Filtr skrzynki": "Filtr skrzynki"
 }

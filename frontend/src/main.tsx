@@ -49,6 +49,7 @@ import {
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import {
   api,
   ApiError,
@@ -485,6 +486,20 @@ function Shell({
               <LogOut size={17} />
               <span>{t("Wyloguj")}</span>
             </button>
+            <a
+              className="user-badge"
+              href="#settings"
+              title={session.username + " · " + session.workspace}
+              aria-label={t("Ustawienia") + ": " + session.username}
+            >
+              {session.username
+                .split(/[. _-]/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((v) => v[0])
+                .join("")
+                .toUpperCase() || session.username[0]}
+            </a>
           </div>
         </header>
         <main id="main" tabIndex={-1}>

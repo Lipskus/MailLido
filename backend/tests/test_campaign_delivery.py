@@ -509,6 +509,14 @@ def test_campaign_pages_are_stable_scoped_and_searchable(campaign_fixture, clien
     Campaign.objects.create(name="Paged hidden", mailbox=hidden, created_by=owner)
     first = client.get("/api/v1/campaigns/?q=Paged").json()
     second = client.get("/api/v1/campaigns/?q=Paged&offset=100").json()
+    assert client.get(f"/api/v1/campaigns/?mailbox={hidden.pk}").json()["count"] == 0
+    assert client.get("/api/v1/campaigns/?mailbox=bad").status_code == 400
+    language = next(iter(campaign.variants))
+    filtered = client.get(
+        "/api/v1/campaigns/", {"creator": owner.username, "language": language}
+    ).json()
+    assert filtered["count"] == 1
+    assert filtered["results"][0]["mailbox_name"] == campaign.mailbox.name
     assert first["count"] == 101 and len(first["results"]) == 100
     assert len(second["results"]) == 1
     assert not {c["id"] for c in first["results"]} & {c["id"] for c in second["results"]}

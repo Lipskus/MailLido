@@ -402,6 +402,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.locator(".deal-body .next-action").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/#campaigns");
+  await page.getByLabel("Autor kampanii").fill("missing-author-123");
+  await expect(
+    page.getByText("Brak wyników wyszukiwania", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Wyczyść filtry", exact: true })
+    .click();
+  await expect(page.locator(".campaign-row")).toHaveCount(3);
   await page.locator(".campaign-row h2 button").nth(1).click();
   await expect(page.locator(".campaign-directory .inspector h2")).toHaveText(
     await page.locator(".campaign-row h2").nth(1).innerText(),

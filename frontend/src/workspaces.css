@@ -1387,3 +1387,160 @@
     grid-column: 1/-1;
   }
 }
+
+:root:not([data-theme="dark"]) {
+  --canvas: #fbf9f8;
+  --text: #191d21;
+  --border: #dfdfdd;
+  --muted: #545956;
+  --action: #006b3e;
+  --subtle: #eef6ee;
+}
+.user-badge {
+  display: none;
+}
+.workspace .page-heading h1,
+.workspace .record-page h1 {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.workspace main .desk-cap h2,
+.workspace main .inspector h2 {
+  font-weight: 700;
+  font-size: 18px;
+}
+.campaign-filters {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.campaign-filters label {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.campaign-filters label:first-child {
+  flex-grow: 2;
+}
+.campaign-row .row-meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.workspace
+  main
+  .campaign-row[data-active="false"]
+  > :is(.member-actions, details) {
+  display: none;
+}
+.workspace main .campaign-directory .campaign-row {
+  margin: 0;
+}
+@media (min-width: 1280px) {
+  .app .sidebar {
+    background: #12191e;
+    padding: 18px 12px;
+  }
+  .app .sidebar .brand {
+    font-size: 26px;
+    font-weight: 700;
+    padding-left: 16px;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .app .sidebar :is(.workspace-label, .profile) {
+    display: none;
+  }
+  .app .sidebar .settings-link {
+    border-top: 1px solid #3b4346;
+  }
+  .app .sidebar nav a {
+    font-size: 16px;
+    color: #f6f7f7;
+    gap: 16px;
+  }
+  .workspace > header .global-search {
+    max-width: none;
+  }
+  .workspace > header .logout-button span {
+    display: none;
+  }
+  .user-badge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #006b3e;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .workspace .page-heading h1 {
+    font-size: 30px;
+    margin-bottom: 3px;
+  }
+  .workspace .page-heading p {
+    font-size: 14px;
+  }
+  .workspace main .section-tabs {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--surface);
+    padding: 3px;
+  }
+  .workspace main .section-tabs button {
+    font-weight: 600;
+    border: 0;
+  }
+  .workspace main .section-tabs button[aria-current="page"] {
+    box-shadow: none;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--action) 13%, var(--surface));
+  }
+  .workspace main .settings-page .section-tabs {
+    width: 100%;
+  }
+  .workspace main .campaign-head,
+  .workspace main .campaign-directory .campaign-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(
+        0,
+        0.6fr
+      ) minmax(0, 1fr) minmax(0, 0.8fr) 76px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+  .workspace main .campaign-row .row-meta {
+    display: contents;
+  }
+  .workspace main .campaign-row h2 {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .campaign-row .row-meta > * {
+    grid-row: 1;
+    min-width: 0;
+  }
+  .campaign-row .row-meta > :nth-child(1) {
+    grid-column: 3;
+  }
+  .campaign-row .row-meta > :nth-child(2) {
+    grid-column: 4;
+  }
+  .campaign-row .row-meta > :nth-child(3) {
+    grid-column: 5;
+  }
+  .campaign-row .row-meta > :nth-child(4) {
+    grid-column: 6;
+  }
+}
+@media (max-width: 1279px) {
+  .campaign-head b:nth-child(n + 3) {
+    display: none;
+  }
+}

@@ -81,6 +81,9 @@ class CampaignInput(serializers.Serializer):
 
 
 class CampaignOutput(serializers.Serializer):
+    mailbox_name = serializers.CharField()
+    languages = serializers.ListField(child=serializers.CharField())
+    creator = serializers.CharField()
     id = serializers.UUIDField()
     name = serializers.CharField()
     purpose = serializers.CharField()

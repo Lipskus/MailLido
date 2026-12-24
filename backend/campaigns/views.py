@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
@@ -20,6 +20,9 @@ def describe(campaign):
     return {
         "id": campaign.pk,
         "name": campaign.name,
+        "mailbox_name": campaign.mailbox.name,
+        "languages": sorted(campaign.variants),
+        "creator": campaign.created_by.get_username(),
         "purpose": campaign.purpose,
         "state": campaign.state,
         "audience_count": campaign.audience.count(),
@@ -30,7 +33,15 @@ def describe(campaign):
     }
 
 
-@extend_schema(methods=["GET"], responses=CampaignPage)
+@extend_schema(
+    methods=["GET"],
+    responses=CampaignPage,
+    parameters=[
+        OpenApiParameter("mailbox", str),
+        OpenApiParameter("language", str),
+        OpenApiParameter("creator", str),
+    ],
+)
 @extend_schema(methods=["POST"], request=CampaignInput, responses={201: CampaignOutput})
 @api_view(["GET", "POST"])
 def collection(request):
@@ -44,6 +55,13 @@ def collection(request):
                 raise ValueError
         except ValueError:
             raise ValidationError("Invalid page offset") from None
+        query = query.select_related("mailbox", "created_by")
+        if mailbox := request.query_params.get("mailbox"):
+            query = query.filter(mailbox_id=serializers.UUIDField().run_validation(mailbox))
+        if language := request.query_params.get("language"):
+            query = query.filter(variants__has_key=language)
+        if creator := request.query_params.get("creator"):
+            query = query.filter(created_by__username__icontains=creator[:150])
         if state := request.query_params.get("state", "").strip():
             query = query.filter(state=state)
         if search := request.query_params.get("q", "").strip():

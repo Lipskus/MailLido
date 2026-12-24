@@ -1486,6 +1486,9 @@ export interface components {
             daily_limit: number;
         };
         CampaignOutput: {
+            mailbox_name: string;
+            languages: string[];
+            creator: string;
             /** Format: uuid */
             id: string;
             name: string;
@@ -2607,7 +2610,11 @@ export interface operations {
     };
     campaigns_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                creator?: string;
+                language?: string;
+                mailbox?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
