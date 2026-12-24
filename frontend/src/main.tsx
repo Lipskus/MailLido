@@ -1,5 +1,8 @@
 import { RecipientService } from "./recipient-service";
 import { lazy, Suspense } from "react";
+const Reports = lazy(() => import("./reports"));
+const Sales = lazy(() => import("./sales"));
+const Today = lazy(() => import("./sales").then((m) => ({ default: m.Today })));
 const Campaigns = lazy(() => import("./campaigns"));
 const Conversations = lazy(() => import("./conversations"));
 import { Contacts } from "./contacts";
@@ -224,7 +227,9 @@ function Shell({
   session: Session;
   onLogout: () => Promise<void>;
 }) {
-  const [route, setRoute] = useState(location.hash.slice(1) || "today");
+  const [route, setRoute] = useState(
+    location.hash.slice(1).split("?")[0] || "today",
+  );
   const [menu, setMenu] = useState(false);
   const [dark, setDark] = useState(
     localStorage.getItem("maillido-theme") === "dark",
@@ -232,7 +237,7 @@ function Shell({
   const [error, setError] = useState("");
   useEffect(() => {
     const update = () => {
-      setRoute(location.hash.slice(1) || "today");
+      setRoute(location.hash.slice(1).split("?")[0] || "today");
       setMenu(false);
     };
     window.addEventListener("hashchange", update);
@@ -365,7 +370,19 @@ function Shell({
               {error}
             </p>
           )}
-          {current.id === "conversations" ? (
+          {current.id === "reports" ? (
+            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+              <Reports canExport={session.can_export} />
+            </Suspense>
+          ) : current.id === "sales" || current.id === "today" ? (
+            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+              {current.id === "sales" ? (
+                <Sales role={session.role} />
+              ) : (
+                <Today role={session.role} />
+              )}
+            </Suspense>
+          ) : current.id === "conversations" ? (
             <Suspense fallback={<p role="status">{t("Ładowanie rozmów…")}</p>}>
               <Conversations role={session.role} />
             </Suspense>

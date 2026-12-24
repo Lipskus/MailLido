@@ -710,6 +710,155 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecipientCheck'
           description: ''
+  /api/v1/reports/:
+    get:
+      operationId: reports_retrieve
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: mailbox
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOutput'
+          description: ''
+  /api/v1/reports/export/:
+    get:
+      operationId: reports_export_retrieve
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/sales/assignees/:
+    get:
+      operationId: sales_assignees_retrieve
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignees'
+          description: ''
+  /api/v1/sales/opportunities/:
+    get:
+      operationId: sales_opportunities_list
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityPage'
+          description: ''
+    post:
+      operationId: sales_opportunities_create
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpportunityInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpportunityInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityOutput'
+          description: ''
+  /api/v1/sales/opportunities/{opportunity_id}/:
+    get:
+      operationId: sales_opportunities_retrieve
+      parameters:
+      - in: path
+        name: opportunity_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityOutput'
+          description: ''
+    patch:
+      operationId: sales_opportunities_partial_update
+      parameters:
+      - in: path
+        name: opportunity_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOpportunityChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOpportunityChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOpportunityChange'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpportunityOutput'
+          description: ''
   /api/v1/schema/:
     get:
       operationId: schema_retrieve
@@ -916,6 +1065,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessionState'
           description: ''
+  /api/v1/tasks/:
+    get:
+      operationId: tasks_retrieve
+      tags:
+      - tasks
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskPage'
+          description: ''
+    post:
+      operationId: tasks_create
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskOutput'
+          description: ''
+  /api/v1/tasks/{task_id}/:
+    patch:
+      operationId: tasks_partial_update
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - tasks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTaskChange'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskOutput'
+          description: ''
   /api/v1/team/:
     get:
       operationId: team_list
@@ -1042,6 +1262,20 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/today/:
+    get:
+      operationId: today_retrieve
+      tags:
+      - today
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayOutput'
+          description: ''
   /api/v1/workspace/:
     get:
       operationId: workspace_retrieve
@@ -1180,6 +1414,25 @@ components:
           type: string
       required:
       - csrfToken
+    Assignee:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        user__username:
+          type: string
+      required:
+      - user__username
+      - user_id
+    Assignees:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assignee'
+      required:
+      - results
     AuditEntry:
       type: object
       properties:
@@ -1475,6 +1728,34 @@ components:
       required:
       - intent_id
       - status
+    CurrencyEnum:
+      enum:
+      - EUR
+      - PLN
+      - USD
+      - GBP
+      - CHF
+      - CZK
+      - SEK
+      - NOK
+      - DKK
+      - CAD
+      - AUD
+      - JPY
+      type: string
+      description: |-
+        * `EUR` - EUR
+        * `PLN` - PLN
+        * `USD` - USD
+        * `GBP` - GBP
+        * `CHF` - CHF
+        * `CZK` - CZK
+        * `SEK` - SEK
+        * `NOK` - NOK
+        * `DKK` - DKK
+        * `CAD` - CAD
+        * `AUD` - AUD
+        * `JPY` - JPY
     CustomFieldInput:
       type: object
       properties:
@@ -1704,6 +1985,106 @@ components:
       - id
       - role
       - username
+    OpportunityInput:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 160
+        contact_id:
+          type: string
+          format: uuid
+        source_thread_id:
+          type: string
+          format: uuid
+        owner_id:
+          type: integer
+          minimum: 1
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          default: '0.00'
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          default: EUR
+        expected_close:
+          type: string
+          format: date
+          nullable: true
+        follow_up_days:
+          type: integer
+          maximum: 365
+          minimum: 1
+      required:
+      - request_key
+      - title
+    OpportunityOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        contact_id:
+          type: string
+          format: uuid
+        owner_id:
+          type: integer
+        source_thread_id:
+          type: string
+          format: uuid
+          nullable: true
+        stage:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        currency:
+          type: string
+        expected_close:
+          type: string
+          format: date
+          nullable: true
+        lost_reason:
+          type: string
+        revision:
+          type: integer
+        history:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - contact_id
+      - currency
+      - expected_close
+      - id
+      - lost_reason
+      - owner_id
+      - revision
+      - source_thread_id
+      - stage
+      - title
+      - value
+    OpportunityPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpportunityOutput'
+      required:
+      - count
+      - results
     PatchedContactInput:
       type: object
       properties:
@@ -1743,6 +2124,50 @@ components:
         active:
           type: boolean
         can_export:
+          type: boolean
+    PatchedOpportunityChange:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          maxLength: 160
+        owner_id:
+          type: integer
+          minimum: 1
+        stage:
+          $ref: '#/components/schemas/StageEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
+        expected_close:
+          type: string
+          format: date
+          nullable: true
+        lost_reason:
+          type: string
+          maxLength: 500
+    PatchedTaskChange:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          maxLength: 200
+        owner_id:
+          type: integer
+          minimum: 1
+        due_at:
+          type: string
+          format: date-time
+        completed:
           type: boolean
     PatchedThreadChange:
       type: object
@@ -1821,6 +2246,95 @@ components:
       - initialized
       - paused
       - tracking_enabled
+    ReportOutput:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        timezone:
+          type: string
+        cohort:
+          type: string
+        attempts:
+          type: integer
+        accepted:
+          type: integer
+        rejected:
+          type: integer
+        failed:
+          type: integer
+        unknown:
+          type: integer
+        submitting:
+          type: integer
+        replied_intents:
+          type: integer
+        bounced_intents:
+          type: integer
+        reply_rate:
+          type: number
+          format: double
+          nullable: true
+        reply_denominator:
+          type: string
+        currently_unsubscribed_contacts:
+          type: integer
+        unsubscribe_window:
+          type: string
+        delivered:
+          type: integer
+          nullable: true
+        delivery_evidence:
+          type: string
+        tracking:
+          type: string
+        opens:
+          type: integer
+          nullable: true
+        clicks:
+          type: integer
+          nullable: true
+        mailboxes:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        pipeline_scope:
+          type: string
+        pipeline:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - accepted
+      - attempts
+      - bounced_intents
+      - clicks
+      - cohort
+      - currently_unsubscribed_contacts
+      - delivered
+      - delivery_evidence
+      - end
+      - failed
+      - mailboxes
+      - opens
+      - pipeline
+      - pipeline_scope
+      - rejected
+      - replied_intents
+      - reply_denominator
+      - reply_rate
+      - start
+      - submitting
+      - timezone
+      - tracking
+      - unknown
+      - unsubscribe_window
     RoleEnum:
       enum:
       - admin
@@ -1868,6 +2382,22 @@ components:
       oneOf:
       - $ref: '#/components/schemas/Session'
       - $ref: '#/components/schemas/PendingSession'
+    StageEnum:
+      enum:
+      - new
+      - qualified
+      - proposal
+      - negotiation
+      - won
+      - lost
+      type: string
+      description: |-
+        * `new` - new
+        * `qualified` - qualified
+        * `proposal` - proposal
+        * `negotiation` - negotiation
+        * `won` - won
+        * `lost` - lost
     StateEnum:
       enum:
       - active
@@ -1878,6 +2408,87 @@ components:
         * `active` - active
         * `archived` - archived
         * `trash` - trash
+    TaskInput:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        owner_id:
+          type: integer
+          minimum: 1
+        contact_id:
+          type: string
+          format: uuid
+        opportunity_id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+        due_at:
+          type: string
+          format: date-time
+      required:
+      - due_at
+      - request_key
+      - title
+    TaskOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        owner_id:
+          type: integer
+        contact_id:
+          type: string
+          format: uuid
+          nullable: true
+        opportunity_id:
+          type: string
+          format: uuid
+          nullable: true
+        thread_id:
+          type: string
+          format: uuid
+          nullable: true
+        due_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        revision:
+          type: integer
+      required:
+      - completed_at
+      - contact_id
+      - due_at
+      - id
+      - opportunity_id
+      - owner_id
+      - revision
+      - thread_id
+      - title
+    TaskPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskOutput'
+      required:
+      - count
+      - results
     ThreadDetail:
       type: object
       properties:
@@ -1939,6 +2550,36 @@ components:
       description: |-
         * `implicit` - implicit
         * `starttls` - starttls
+    TodayOutput:
+      type: object
+      properties:
+        due_count:
+          type: integer
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskOutput'
+        unanswered_count:
+          type: integer
+        unanswered:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        mailbox_attention_count:
+          type: integer
+        send_attention_count:
+          type: integer
+        window:
+          type: string
+      required:
+      - due_count
+      - mailbox_attention_count
+      - send_attention_count
+      - tasks
+      - unanswered
+      - unanswered_count
+      - window
     Token:
       type: object
       properties:

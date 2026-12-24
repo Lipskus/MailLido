@@ -1,0 +1,161 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { api } from "./api";
+type Report = {
+  start: string;
+  end: string;
+  attempts: number;
+  accepted: number;
+  rejected: number;
+  failed: number;
+  unknown: number;
+  submitting: number;
+  replied_intents: number;
+  bounced_intents: number;
+  reply_rate: number | null;
+  currently_unsubscribed_contacts: number;
+  pipeline: { currency: string; stage: string; count: number; value: string }[];
+};
+export default function Reports({ canExport }: { canExport: boolean }) {
+  const { t } = useTranslation();
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [mailbox, setMailbox] = useState("");
+  const params = new URLSearchParams();
+  if (start) params.set("start", start);
+  if (end) params.set("end", end);
+  if (mailbox) params.set("mailbox", mailbox);
+  const reports = useQuery({
+    queryKey: ["reports", start, end, mailbox],
+    queryFn: () => api<Report>(`/reports/?${params}`),
+  });
+  const boxes = useQuery({
+    queryKey: ["mailboxes"],
+    queryFn: () => api<{ id: string; name: string }[]>("/mailboxes/"),
+  });
+  return (
+    <section>
+      <div className="contact-tools">
+        <label>
+          {t("Od dnia (UTC)")}
+          <input
+            type="date"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+        </label>
+        <label>
+          {t("Do dnia (UTC)")}
+          <input
+            type="date"
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+        </label>
+        <label>
+          {t("Skrzynka w raporcie")}
+          <select value={mailbox} onChange={(e) => setMailbox(e.target.value)}>
+            <option value="">{t("Wszystkie dostępne skrzynki")}</option>
+            {boxes.data?.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {canExport && (
+          <a className="text-button" href={`/api/v1/reports/export/?${params}`}>
+            {t("Eksport CSV")}
+          </a>
+        )}
+      </div>
+      {reports.isPending && <p role="status">{t("Ładowanie…")}</p>}
+      {reports.isError && (
+        <p role="alert">
+          {t("Nie można pobrać raportu. Sprawdź zakres dat i uprawnienia.")}
+        </p>
+      )}
+      {reports.data && (
+        <>
+          <p className="security-panel">
+            {reports.data.start} — {reports.data.end} UTC.{" "}
+            {t(
+              "Raport obejmuje wiadomości, których próba wysyłki rozpoczęła się w tym okresie.",
+            )}
+          </p>
+          <div className="summary-grid">
+            {[
+              ["Próby wysyłki", reports.data.attempts],
+              ["Przyjęte przez SMTP", reports.data.accepted],
+              ["Odpowiedzi na wiadomości", reports.data.replied_intents],
+              ["Zwrotki błędów", reports.data.bounced_intents],
+              ["Nieznany wynik wysyłki", reports.data.unknown],
+              ["Odrzucone", reports.data.rejected],
+              ["Błędy przed wysyłką", reports.data.failed],
+              ["W trakcie przekazywania", reports.data.submitting],
+            ].map(([label, value]) => (
+              <article className="panel" key={label}>
+                <p>{t(String(label))}</p>
+                <strong className="metric">{value}</strong>
+              </article>
+            ))}
+          </div>
+          <section className="panel security-panel">
+            <h2>{t("Jak czytać wyniki")}</h2>
+            <p>
+              {t(
+                "Przyjęcie przez SMTP nie potwierdza doręczenia. Brak danych o doręczeniu.",
+              )}
+            </p>
+            <p>
+              {t("Wskaźnik odpowiedzi")}:{" "}
+              {reports.data.reply_rate === null
+                ? "—"
+                : `${(reports.data.reply_rate * 100).toFixed(1)}%`}
+              .{" "}
+              {t(
+                "Mianownik: wszystkie wiadomości z próbą wysyłki w okresie. Powtórne odpowiedzi na tę samą wiadomość liczymy raz.",
+              )}
+            </p>
+            <p>
+              {t("Obecnie wypisane kontakty z tego zbioru")}:{" "}
+              {reports.data.currently_unsubscribed_contacts}
+            </p>
+            <p>
+              {t(
+                "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
+              )}
+            </p>
+          </section>
+          <div className="panel table-scroll security-panel">
+            <table>
+              <caption>
+                {t("Bieżący lejek sprzedaży — niezależny od filtra dat")}
+              </caption>
+              <thead>
+                <tr>
+                  <th>{t("Waluta")}</th>
+                  <th>{t("Etap sprzedaży")}</th>
+                  <th>{t("Liczba szans")}</th>
+                  <th>{t("Wartość")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.data.pipeline.map((p) => (
+                  <tr key={`${p.currency}-${p.stage}`}>
+                    <td>{p.currency}</td>
+                    <td>{t(`stage.${p.stage}`)}</td>
+                    <td>{p.count}</td>
+                    <td>{p.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>{t("Kwoty w różnych walutach nie są sumowane.")}</p>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

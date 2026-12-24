@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, inline_serializer
@@ -132,7 +133,16 @@ def detail(request, thread_id):
                     mailbox=thread.mailbox, raw_digest=message.raw_digest
                 )
             files = [a.file for a in Attachment.objects.filter(message__thread=thread)]
-            thread.delete()
+            from campaigns.models import SendIntent
+
+            if SendIntent.objects.filter(
+                conversation_thread=thread, state__in=["queued", "submitting"]
+            ).exists():
+                raise ValidationError("Cancel pending replies before deleting the conversation")
+            try:
+                thread.delete()
+            except ProtectedError:
+                raise ValidationError("Conversation has retained linked records") from None
             for file in files:
                 transaction.on_commit(lambda file=file: file.delete(save=False))
             audit(request.user, "conversation.deleted", thread_id)

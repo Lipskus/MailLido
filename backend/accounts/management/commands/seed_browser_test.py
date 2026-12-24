@@ -25,6 +25,7 @@ class Command(BaseCommand):
         )
 
         from accounts.security import cipher
+        from contacts.models import Contact, RecipientIdentity
         from conversations.models import RemoteMessage, Thread, Tombstone
         from conversations.services import ingest
         from mailboxes.access import grant_access
@@ -44,6 +45,8 @@ class Command(BaseCommand):
         Thread.objects.filter(mailbox=mailbox).delete()
         RemoteMessage.objects.filter(mailbox=mailbox).delete()
         Tombstone.objects.filter(mailbox=mailbox).delete()
+        identity, _ = RecipientIdentity.objects.get_or_create(email="fixture@example.test")
+        Contact.objects.get_or_create(identity=identity, defaults={"name": "Browser inbox contact"})
         ingest(
             mailbox.pk,
             "INBOX",

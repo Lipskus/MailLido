@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "contacts",
     "campaigns",
     "conversations",
+    "sales",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

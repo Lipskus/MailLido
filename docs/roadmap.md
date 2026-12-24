@@ -150,6 +150,10 @@ Dependencies: P3 + P5.
 
 **Exit gate:** a team member can take an opportunity from reply to won/lost with an auditable history. Repeated events do not create duplicate deals/tasks unintentionally.
 
+### P6 progress
+
+Opportunities, tasks, explicit follow-up task creation, activity history and Today are implemented. [Evidence and remaining UI/acceptance gaps](verification/p6-sales-and-p7-reports.md).
+
 ## P7 — Reports and optional tracking
 
 Dependencies: P4 + P5 + P6; public infrastructure from P2.
@@ -162,6 +166,10 @@ Dependencies: P4 + P5 + P6; public infrastructure from P2.
 - [ ] Add report filters and export.
 
 **Exit gate:** fixture event histories reproduce report totals; duplicate events do not inflate counts; no tracking resources are inserted when tracking is disabled.
+
+### P7 progress
+
+Event-based submission/reply/bounce reports, current pipeline summaries, date/mailbox filters and permission-gated CSV export are implemented. Tracking remains disabled. [Metric definitions and remaining gates](verification/p6-sales-and-p7-reports.md).
 
 ## P8 — Deployment, recovery and first production release
 

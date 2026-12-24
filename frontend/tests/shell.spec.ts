@@ -234,6 +234,54 @@ test("login, settings, theme and logout against the private API", async ({
     }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Sprzedaż", exact: true }).click();
+  await page.getByRole("button", { name: "Dodaj szansę", exact: true }).click();
+  const dealName = `Browser opportunity ${Date.now()}`;
+  await page.getByLabel("Nazwa szansy", { exact: true }).fill(dealName);
+  await page
+    .getByLabel("Kontakt szansy")
+    .selectOption({ label: "Browser inbox contact" });
+  await page.getByLabel("Wartość szansy").fill("125.50");
+  await page.getByLabel("Zadanie kontrolne za dni (opcjonalne)").fill("2");
+  await page
+    .getByRole("button", { name: "Zapisz szansę", exact: true })
+    .click();
+  await page.getByRole("button", { name: dealName, exact: true }).click();
+  await page.getByLabel("Zmień etap").selectOption("won");
+  await page
+    .getByRole("button", { name: "Zapisz zmiany szansy", exact: true })
+    .click();
+  await expect(
+    page.getByRole("row").filter({ hasText: dealName }),
+  ).toContainText("Wygrana");
+  await page
+    .getByRole("link", { name: "Dzisiaj", exact: true })
+    .first()
+    .click();
+  const taskName = `Browser task ${Date.now()}`;
+  await page.getByLabel("Nazwa zadania").fill(taskName);
+  await page.getByLabel("Termin zadania").fill("2026-12-24T12:00");
+  await page
+    .getByRole("button", { name: "Dodaj zadanie", exact: true })
+    .click();
+  const taskRow = page.getByRole("listitem").filter({ hasText: taskName });
+  await taskRow.getByRole("button", { name: "Zakończ zadanie" }).click();
+  await expect(taskRow).toHaveCount(0);
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Raporty", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Jak czytać wyniki", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("row").filter({ hasText: "Wygrana" }),
+  ).toContainText("EUR");
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByLabel("Język interfejsu").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Settings", exact: true }),

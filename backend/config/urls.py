@@ -9,8 +9,18 @@ from contacts import views as contacts
 from conversations import views as conversations
 from mailboxes import views as mailboxes
 from recipient_control import views as recipient_controls
+from sales import reports
+from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/reports/", reports.overview),
+    path("api/v1/reports/export/", reports.export),
+    path("api/v1/sales/assignees/", sales.assignees),
+    path("api/v1/sales/opportunities/", sales.opportunities),
+    path("api/v1/sales/opportunities/<uuid:opportunity_id>/", sales.opportunity),
+    path("api/v1/tasks/", sales.tasks),
+    path("api/v1/tasks/<uuid:task_id>/", sales.task),
+    path("api/v1/today/", sales.today),
     path("api/v1/messages/<uuid:message_id>/", conversations.delete_message),
     path("api/v1/correspondence/", conversations.send),
     path("api/v1/conversations/", conversations.collection),

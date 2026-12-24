@@ -388,6 +388,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/assignees/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sales_assignees_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/opportunities/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sales_opportunities_list"];
+        put?: never;
+        post: operations["sales_opportunities_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/opportunities/{opportunity_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sales_opportunities_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["sales_opportunities_partial_update"];
+        trace?: never;
+    };
     "/api/v1/schema/": {
         parameters: {
             query?: never;
@@ -474,6 +554,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tasks_retrieve"];
+        put?: never;
+        post: operations["tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["tasks_partial_update"];
+        trace?: never;
+    };
     "/api/v1/team/": {
         parameters: {
             query?: never;
@@ -554,6 +666,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/today/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["today_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspace/": {
         parameters: {
             query?: never;
@@ -624,6 +752,13 @@ export interface components {
     schemas: {
         AcceptedInvitation: {
             csrfToken: string;
+        };
+        Assignee: {
+            user_id: number;
+            user__username: string;
+        };
+        Assignees: {
+            results: components["schemas"]["Assignee"][];
         };
         AuditEntry: {
             action: string;
@@ -749,6 +884,22 @@ export interface components {
             intent_id: string;
             status: string;
         };
+        /**
+         * @description * `EUR` - EUR
+         *     * `PLN` - PLN
+         *     * `USD` - USD
+         *     * `GBP` - GBP
+         *     * `CHF` - CHF
+         *     * `CZK` - CZK
+         *     * `SEK` - SEK
+         *     * `NOK` - NOK
+         *     * `DKK` - DKK
+         *     * `CAD` - CAD
+         *     * `AUD` - AUD
+         *     * `JPY` - JPY
+         * @enum {string}
+         */
+        CurrencyEnum: "EUR" | "PLN" | "USD" | "GBP" | "CHF" | "CZK" | "SEK" | "NOK" | "DKK" | "CAD" | "AUD" | "JPY";
         CustomFieldInput: {
             key: string;
             label: string;
@@ -856,6 +1007,51 @@ export interface components {
             active: boolean;
             can_export: boolean;
         };
+        OpportunityInput: {
+            /** Format: uuid */
+            request_key: string;
+            title: string;
+            /** Format: uuid */
+            contact_id?: string;
+            /** Format: uuid */
+            source_thread_id?: string;
+            owner_id?: number;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            value: string;
+            /** @default EUR */
+            currency: components["schemas"]["CurrencyEnum"];
+            /** Format: date */
+            expected_close?: string | null;
+            follow_up_days?: number;
+        };
+        OpportunityOutput: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            contact_id: string;
+            owner_id: number;
+            /** Format: uuid */
+            source_thread_id: string | null;
+            stage: string;
+            /** Format: decimal */
+            value: string;
+            currency: string;
+            /** Format: date */
+            expected_close: string | null;
+            lost_reason: string;
+            revision: number;
+            history?: {
+                [key: string]: unknown;
+            }[];
+        };
+        OpportunityPage: {
+            count: number;
+            results: components["schemas"]["OpportunityOutput"][];
+        };
         PatchedContactInput: {
             /** Format: email */
             email?: string;
@@ -876,6 +1072,26 @@ export interface components {
             role?: components["schemas"]["RoleEnum"];
             active?: boolean;
             can_export?: boolean;
+        };
+        PatchedOpportunityChange: {
+            revision?: number;
+            title?: string;
+            owner_id?: number;
+            stage?: components["schemas"]["StageEnum"];
+            /** Format: decimal */
+            value?: string;
+            currency?: components["schemas"]["CurrencyEnum"];
+            /** Format: date */
+            expected_close?: string | null;
+            lost_reason?: string;
+        };
+        PatchedTaskChange: {
+            revision?: number;
+            title?: string;
+            owner_id?: number;
+            /** Format: date-time */
+            due_at?: string;
+            completed?: boolean;
         };
         PatchedThreadChange: {
             revision?: number;
@@ -911,6 +1127,39 @@ export interface components {
             paused: boolean;
             tracking_enabled: boolean;
         };
+        ReportOutput: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            timezone: string;
+            cohort: string;
+            attempts: number;
+            accepted: number;
+            rejected: number;
+            failed: number;
+            unknown: number;
+            submitting: number;
+            replied_intents: number;
+            bounced_intents: number;
+            /** Format: double */
+            reply_rate: number | null;
+            reply_denominator: string;
+            currently_unsubscribed_contacts: number;
+            unsubscribe_window: string;
+            delivered: number | null;
+            delivery_evidence: string;
+            tracking: string;
+            opens: number | null;
+            clicks: number | null;
+            mailboxes: {
+                [key: string]: unknown;
+            }[];
+            pipeline_scope: string;
+            pipeline: {
+                [key: string]: unknown;
+            }[];
+        };
         /**
          * @description * `admin` - admin
          *     * `member` - member
@@ -933,12 +1182,57 @@ export interface components {
         };
         SessionState: components["schemas"]["Session"] | components["schemas"]["PendingSession"];
         /**
+         * @description * `new` - new
+         *     * `qualified` - qualified
+         *     * `proposal` - proposal
+         *     * `negotiation` - negotiation
+         *     * `won` - won
+         *     * `lost` - lost
+         * @enum {string}
+         */
+        StageEnum: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+        /**
          * @description * `active` - active
          *     * `archived` - archived
          *     * `trash` - trash
          * @enum {string}
          */
         StateEnum: "active" | "archived" | "trash";
+        TaskInput: {
+            /** Format: uuid */
+            request_key: string;
+            title: string;
+            owner_id?: number;
+            /** Format: uuid */
+            contact_id?: string;
+            /** Format: uuid */
+            opportunity_id?: string;
+            /** Format: uuid */
+            thread_id?: string;
+            /** Format: date-time */
+            due_at: string;
+        };
+        TaskOutput: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            owner_id: number;
+            /** Format: uuid */
+            contact_id: string | null;
+            /** Format: uuid */
+            opportunity_id: string | null;
+            /** Format: uuid */
+            thread_id: string | null;
+            /** Format: date-time */
+            due_at: string;
+            /** Format: date-time */
+            completed_at: string | null;
+            revision: number;
+        };
+        TaskPage: {
+            count: number;
+            results: components["schemas"]["TaskOutput"][];
+        };
         ThreadDetail: {
             thread: components["schemas"]["ThreadOutput"];
             messages: {
@@ -967,6 +1261,17 @@ export interface components {
          * @enum {string}
          */
         TlsEnum: "implicit" | "starttls";
+        TodayOutput: {
+            due_count: number;
+            tasks: components["schemas"]["TaskOutput"][];
+            unanswered_count: number;
+            unanswered: {
+                [key: string]: unknown;
+            }[];
+            mailbox_attention_count: number;
+            send_attention_count: number;
+            window: string;
+        };
         Token: {
             token: string;
             /** @default false */
@@ -1703,6 +2008,159 @@ export interface operations {
             };
         };
     };
+    reports_retrieve: {
+        parameters: {
+            query?: {
+                end?: string;
+                mailbox?: string;
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOutput"];
+                };
+            };
+        };
+    };
+    reports_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    sales_assignees_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assignees"];
+                };
+            };
+        };
+    };
+    sales_opportunities_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityPage"];
+                };
+            };
+        };
+    };
+    sales_opportunities_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["OpportunityInput"];
+                "multipart/form-data": components["schemas"]["OpportunityInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOutput"];
+                };
+            };
+        };
+    };
+    sales_opportunities_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOutput"];
+                };
+            };
+        };
+    };
+    sales_opportunities_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOpportunityChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOpportunityChange"];
+                "multipart/form-data": components["schemas"]["PatchedOpportunityChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOutput"];
+                };
+            };
+        };
+    };
     schema_retrieve: {
         parameters: {
             query?: {
@@ -1809,6 +2267,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionState"];
+                };
+            };
+        };
+    };
+    tasks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskPage"];
+                };
+            };
+        };
+    };
+    tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TaskInput"];
+                "multipart/form-data": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    tasks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTaskChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTaskChange"];
+                "multipart/form-data": components["schemas"]["PatchedTaskChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
                 };
             };
         };
@@ -1944,6 +2473,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    today_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayOutput"];
+                };
             };
         };
     };

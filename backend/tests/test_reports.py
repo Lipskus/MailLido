@@ -1,0 +1,58 @@
+import uuid
+from datetime import timedelta
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from accounts.models import Membership, Organization
+from campaigns.models import Campaign, RecipientEvent, SendAttempt, SendIntent
+from contacts.models import Contact, RecipientIdentity
+from mailboxes.models import Mailbox, MailboxGrant
+
+pytestmark = pytest.mark.django_db
+
+
+def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
+    user = get_user_model().objects.create_user(username="analyst")
+    org = Organization.objects.create(name="Reports")
+    membership = Membership.objects.create(user=user, organization=org, role="member")
+    client.force_login(user)
+    contact = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="recipient@example.test")
+    )
+    for i in range(2):
+        mailbox = Mailbox.objects.create(organization=org, name=f"Mailbox {i}")
+        campaign = Campaign.objects.create(
+            mailbox=mailbox, created_by=user, name="Fixture", purpose="correspondence"
+        )
+        intent = SendIntent.objects.create(
+            campaign=campaign,
+            contact=contact,
+            recipient=contact.identity.email,
+            subject="Fixture",
+            text="Fixture",
+            language="en",
+            message_id=f"<{i}@example.test>",
+            state="accepted",
+        )
+        SendAttempt.objects.create(intent=intent, state="accepted", finished_at=timezone.now())
+        for _ in range(2):
+            RecipientEvent.objects.create(intent=intent, kind="replied", source_id=uuid.uuid4())
+        if i == 0:
+            MailboxGrant.objects.create(user=user, mailbox=mailbox)
+    payload = client.get("/api/v1/reports/").json()
+    assert payload["attempts"] == payload["accepted"] == payload["replied_intents"] == 1
+    assert payload["reply_rate"] == 1
+    assert payload["delivered"] is payload["opens"] is payload["clicks"] is None
+    assert payload["tracking"] == "disabled"
+    assert client.get(f"/api/v1/reports/?mailbox={mailbox.pk}").status_code == 403
+    assert client.get("/api/v1/reports/export/").status_code == 403
+    membership.can_export = True
+    membership.save()
+    export = client.get("/api/v1/reports/export/")
+    assert export.status_code == 200 and b"not_collected" in export.content
+    yesterday = (timezone.now() - timedelta(days=1)).date().isoformat()
+    empty = client.get(f"/api/v1/reports/?start={yesterday}&end={yesterday}").json()
+    assert empty["attempts"] == 0 and empty["reply_rate"] is None
+    assert client.get("/api/v1/reports/?start=2026-12-24&end=2026-01-01").status_code == 400

@@ -1,5 +1,7 @@
 # P5 conversations implementation
 
+The inbox/sequence checkpoint passed all six jobs in [GitHub CI 51487998955](https://github.com/Lipskus/MailLido/actions/runs/51487998955), including 64 PostgreSQL backend tests. The earlier failed test closed a streaming response outside the test-client lifecycle; the regression now consumes the attachment body through the client.
+
 Implemented: incremental read-only IMAP UID synchronization, UIDVALIDITY reset, bounded MIME literals, private attachment storage, sanitized HTML, mailbox-scoped threads, duplicate suppression, revision conflicts, read/unread, archive/trash/restore, local message/thread deletion, new plain correspondence and replies through the durable outbox. Remote mailbox messages are never expunged. Local tombstones prevent deleted content being re-imported. Ordinary messages have no injected unsubscribe or tracking.
 
 Only Owner/Admin with explicit mailbox send access may permanently delete messages. Export requires Owner/Admin or an explicit Member export grant; Viewer export is denied. Deactivating a member removes mailbox grants. Reactivation does not restore access silently.

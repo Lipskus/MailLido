@@ -28,7 +28,11 @@ type Detail = { thread: Thread; messages: Message[]; remote_policy: string };
 export default function Conversations({ role }: { role: string }) {
   const { t } = useTranslation();
   const [state, setState] = useState("active");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(
+    () =>
+      new URLSearchParams(location.hash.split("?")[1] || "").get("thread") ||
+      "",
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [composing, setComposing] = useState(false);
@@ -260,6 +264,9 @@ export default function Conversations({ role }: { role: string }) {
               <h2>{detail.data.thread.subject}</h2>
               {role !== "viewer" && (
                 <div className="member-actions">
+                  <a className="text-button" href={`#sales?thread=${selected}`}>
+                    {t("Utwórz szansę sprzedaży")}
+                  </a>
                   <button
                     className="text-button"
                     disabled={busy || state !== "active"}

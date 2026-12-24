@@ -1,0 +1,445 @@
+import hashlib
+import json
+from datetime import timedelta
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import OuterRef, Q, Subquery
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
+
+from accounts.models import Membership, Organization
+from accounts.permissions import membership_for
+from accounts.security import audit
+from campaigns.models import Campaign, SendIntent
+from contacts.models import Contact
+from conversations.models import Message, Thread
+from mailboxes.access import require_mailbox, visible_mailboxes
+
+from .models import Activity, Opportunity, Task
+from .serializers import (
+    Assignees,
+    OpportunityOutput,
+    OpportunityPage,
+    TaskOutput,
+    TaskPage,
+    TodayOutput,
+)
+
+STAGES = ["new", "qualified", "proposal", "negotiation", "won", "lost"]
+CURRENCIES = ["EUR", "PLN", "USD", "GBP", "CHF", "CZK", "SEK", "NOK", "DKK", "CAD", "AUD", "JPY"]
+
+
+def writable(user):
+    member = membership_for(user)
+    if member.role == "viewer":
+        raise PermissionDenied("Read-only workspace access")
+    return member
+
+
+def owner(identifier):
+    user = get_object_or_404(get_user_model(), pk=identifier, is_active=True)
+    if not Membership.objects.filter(
+        user=user, active=True, role__in=["owner", "admin", "member"]
+    ).exists():
+        raise ValidationError("Assignee requires active workspace write access")
+    return user
+
+
+def digest(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def task_scope(user):
+    return Task.objects.filter(
+        Q(thread__isnull=True) | Q(thread__mailbox__in=visible_mailboxes(user))
+    )
+
+
+def task_description(task):
+    return {
+        key: getattr(task, key)
+        for key in [
+            "id",
+            "title",
+            "owner_id",
+            "contact_id",
+            "opportunity_id",
+            "thread_id",
+            "due_at",
+            "completed_at",
+            "revision",
+        ]
+    }
+
+
+def describe(opportunity, user):
+    result = {
+        key: getattr(opportunity, key)
+        for key in [
+            "id",
+            "title",
+            "contact_id",
+            "owner_id",
+            "stage",
+            "value",
+            "currency",
+            "expected_close",
+            "lost_reason",
+            "revision",
+        ]
+    }
+    # Shared sales records do not disclose the source mailbox or its message subject.
+    result["source_thread_id"] = None
+    if (
+        opportunity.source_thread_id
+        and Thread.objects.filter(
+            pk=opportunity.source_thread_id, mailbox__in=visible_mailboxes(user)
+        ).exists()
+    ):
+        result["source_thread_id"] = opportunity.source_thread_id
+    return result
+
+
+def page(request, queryset):
+    try:
+        offset = int(request.query_params.get("offset", "0"))
+        if offset < 0 or offset > 1000000:
+            raise ValueError
+    except ValueError:
+        raise ValidationError("Invalid page offset") from None
+    return queryset[offset : offset + 100]
+
+
+class OpportunityInput(serializers.Serializer):
+    request_key = serializers.UUIDField()
+    title = serializers.CharField(max_length=160)
+    contact_id = serializers.UUIDField(required=False)
+    source_thread_id = serializers.UUIDField(required=False)
+    owner_id = serializers.IntegerField(min_value=1, required=False)
+    value = serializers.DecimalField(
+        max_digits=14, decimal_places=2, min_value=Decimal(0), default=0
+    )
+    currency = serializers.ChoiceField(choices=CURRENCIES, default="EUR")
+    expected_close = serializers.DateField(allow_null=True, required=False)
+    follow_up_days = serializers.IntegerField(min_value=1, max_value=365, required=False)
+
+
+class OpportunityChange(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=1)
+    title = serializers.CharField(max_length=160, required=False)
+    owner_id = serializers.IntegerField(min_value=1, required=False)
+    stage = serializers.ChoiceField(choices=STAGES, required=False)
+    value = serializers.DecimalField(
+        max_digits=14, decimal_places=2, min_value=Decimal(0), required=False
+    )
+    currency = serializers.ChoiceField(choices=CURRENCIES, required=False)
+    expected_close = serializers.DateField(allow_null=True, required=False)
+    lost_reason = serializers.CharField(max_length=500, allow_blank=True, required=False)
+
+
+@extend_schema(methods=["GET"], operation_id="sales_opportunities_list", responses=OpportunityPage)
+@extend_schema(methods=["POST"], request=OpportunityInput, responses=OpportunityOutput)
+@api_view(["GET", "POST"])
+def opportunities(request):
+    if request.method == "GET":
+        query = Opportunity.objects.all().order_by("-updated_at", "id")
+        if stage := request.query_params.get("stage"):
+            if stage not in STAGES:
+                raise ValidationError("Invalid stage")
+            query = query.filter(stage=stage)
+        return Response(
+            {
+                "count": query.count(),
+                "results": [describe(o, request.user) for o in page(request, query)],
+            }
+        )
+    member = writable(request.user)
+    serializer = OpportunityInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=member.organization_id)
+        existing = Opportunity.objects.filter(request_key=data["request_key"]).first()
+        if existing:
+            if existing.created_by_id != request.user.pk or existing.request_digest != digest(data):
+                raise ValidationError("Request key already used")
+            return Response(describe(existing, request.user))
+        thread = None
+        if data.get("source_thread_id"):
+            thread = get_object_or_404(Thread, pk=data["source_thread_id"])
+            require_mailbox(request.user, thread.mailbox_id, write=True)
+            if not thread.contact_id:
+                raise ValidationError("Conversation requires a linked contact")
+            if Opportunity.objects.filter(source_thread=thread).exists():
+                raise ValidationError("Conversation already has an opportunity")
+            if data.get("contact_id", thread.contact_id) != thread.contact_id:
+                raise ValidationError("Conversation contact mismatch")
+        contact = get_object_or_404(
+            Contact, pk=thread.contact_id if thread else data.get("contact_id"), state="active"
+        )
+        assigned = owner(data.get("owner_id", request.user.pk))
+        deal = Opportunity.objects.create(
+            request_key=data["request_key"],
+            request_digest=digest(data),
+            created_by=request.user,
+            contact=contact,
+            source_thread=thread,
+            title=data["title"],
+            owner=assigned,
+            value=data["value"],
+            currency=data["currency"],
+            expected_close=data.get("expected_close"),
+        )
+        Activity.objects.create(
+            opportunity=deal,
+            actor=request.user,
+            action="opportunity.created",
+            changes={"stage": "new"},
+        )
+        if data.get("follow_up_days"):
+            # This explicit per-create rule creates exactly one task in the same transaction.
+            task = Task.objects.create(
+                request_key=data["request_key"],
+                request_digest=digest(data),
+                created_by=request.user,
+                title=deal.title,
+                owner=assigned,
+                contact=contact,
+                opportunity=deal,
+                due_at=timezone.now() + timedelta(days=data["follow_up_days"]),
+            )
+            Activity.objects.create(
+                opportunity=deal,
+                task=task,
+                actor=request.user,
+                action="rule.follow_up_created",
+                changes={"delay_days": data["follow_up_days"]},
+            )
+        audit(request.user, "opportunity.created", deal.pk)
+    return Response(describe(deal, request.user), status=201)
+
+
+@extend_schema(methods=["GET"], responses=OpportunityOutput)
+@extend_schema(methods=["PATCH"], request=OpportunityChange, responses=OpportunityOutput)
+@api_view(["GET", "PATCH"])
+def opportunity(request, opportunity_id):
+    deal = get_object_or_404(Opportunity, pk=opportunity_id)
+    if request.method == "GET":
+        result = describe(deal, request.user)
+        result["history"] = list(
+            Activity.objects.filter(opportunity=deal)
+            .filter(Q(task__isnull=True) | Q(task__in=task_scope(request.user)))
+            .order_by("-created_at")
+            .values("action", "changes", "created_at", "actor_id")[:100]
+        )
+        return Response(result)
+    writable(request.user)
+    serializer = OpportunityChange(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        deal = Opportunity.objects.select_for_update().get(pk=deal.pk)
+        if data.pop("revision") != deal.revision:
+            return Response({"error": {"code": "revision_conflict"}}, status=409)
+        if "owner_id" in data:
+            owner(data["owner_id"])
+        if (
+            data.get("stage", deal.stage) == "lost"
+            and not data.get("lost_reason", deal.lost_reason).strip()
+        ):
+            raise ValidationError("A loss reason is required")
+        if data.get("stage", deal.stage) != "lost":
+            data["lost_reason"] = ""
+        changes = {
+            key: {"before": str(getattr(deal, key)), "after": str(value)}
+            for key, value in data.items()
+            if getattr(deal, key) != value
+        }
+        for key, value in data.items():
+            setattr(deal, key, value)
+        deal.revision += 1
+        deal.save()
+        Activity.objects.create(
+            opportunity=deal, actor=request.user, action="opportunity.updated", changes=changes
+        )
+        audit(request.user, "opportunity.updated", deal.pk)
+    return Response(describe(deal, request.user))
+
+
+class TaskInput(serializers.Serializer):
+    request_key = serializers.UUIDField()
+    title = serializers.CharField(max_length=200)
+    owner_id = serializers.IntegerField(min_value=1, required=False)
+    contact_id = serializers.UUIDField(required=False)
+    opportunity_id = serializers.UUIDField(required=False)
+    thread_id = serializers.UUIDField(required=False)
+    due_at = serializers.DateTimeField()
+
+
+class TaskChange(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=1)
+    title = serializers.CharField(max_length=200, required=False)
+    owner_id = serializers.IntegerField(min_value=1, required=False)
+    due_at = serializers.DateTimeField(required=False)
+    completed = serializers.BooleanField(required=False)
+
+
+@extend_schema(methods=["GET"], responses=TaskPage)
+@extend_schema(methods=["POST"], request=TaskInput, responses=TaskOutput)
+@api_view(["GET", "POST"])
+def tasks(request):
+    if request.method == "GET":
+        query = task_scope(request.user).order_by("due_at", "id")
+        if request.query_params.get("completed") != "all":
+            query = query.filter(completed_at__isnull=True)
+        return Response(
+            {"count": query.count(), "results": [task_description(t) for t in page(request, query)]}
+        )
+    member = writable(request.user)
+    serializer = TaskInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=member.organization_id)
+        existing = Task.objects.filter(request_key=data["request_key"]).first()
+        if existing:
+            if (
+                existing.created_by_id != request.user.pk
+                or existing.request_digest != digest(data)
+                or not task_scope(request.user).filter(pk=existing.pk).exists()
+            ):
+                raise ValidationError("Request key already used")
+            return Response(task_description(existing))
+        thread = get_object_or_404(Thread, pk=data["thread_id"]) if data.get("thread_id") else None
+        if thread:
+            require_mailbox(request.user, thread.mailbox_id, write=True)
+        deal = (
+            get_object_or_404(Opportunity, pk=data["opportunity_id"])
+            if data.get("opportunity_id")
+            else None
+        )
+        contact_id = data.get("contact_id") or (
+            deal.contact_id if deal else thread.contact_id if thread else None
+        )
+        if any(
+            identifier and identifier != contact_id
+            for identifier in [
+                deal.contact_id if deal else None,
+                thread.contact_id if thread else None,
+            ]
+        ):
+            raise ValidationError("Linked contacts must match")
+        contact = get_object_or_404(Contact, pk=contact_id, state="active") if contact_id else None
+        task = Task.objects.create(
+            request_key=data["request_key"],
+            request_digest=digest(data),
+            created_by=request.user,
+            title=data["title"],
+            owner=owner(data.get("owner_id", request.user.pk)),
+            contact=contact,
+            opportunity=deal,
+            thread=thread,
+            due_at=data["due_at"],
+        )
+        Activity.objects.create(
+            opportunity=deal, task=task, actor=request.user, action="task.created"
+        )
+        audit(request.user, "task.created", task.pk)
+    return Response(task_description(task), status=201)
+
+
+@extend_schema(request=TaskChange, responses=TaskOutput)
+@api_view(["PATCH"])
+def task(request, task_id):
+    writable(request.user)
+    serializer = TaskChange(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        item = get_object_or_404(
+            task_scope(request.user).select_for_update(of=("self",)), pk=task_id
+        )
+        if item.thread_id:
+            require_mailbox(request.user, item.thread.mailbox_id, write=True)
+        if data.pop("revision") != item.revision:
+            return Response({"error": {"code": "revision_conflict"}}, status=409)
+        if "owner_id" in data:
+            owner(data["owner_id"])
+        if "completed" in data:
+            data["completed_at"] = timezone.now() if data.pop("completed") else None
+        for key, value in data.items():
+            setattr(item, key, value)
+        item.revision += 1
+        item.save()
+        Activity.objects.create(
+            opportunity=item.opportunity,
+            task=item,
+            actor=request.user,
+            action="task.updated",
+            changes={key: str(value) for key, value in data.items()},
+        )
+        audit(request.user, "task.updated", item.pk)
+    return Response(task_description(item))
+
+
+@extend_schema(responses=Assignees)
+@api_view(["GET"])
+def assignees(request):
+    return Response(
+        {
+            "results": list(
+                Membership.objects.filter(
+                    active=True, user__is_active=True, role__in=["owner", "admin", "member"]
+                ).values("user_id", "user__username")
+            )
+        }
+    )
+
+
+@extend_schema(responses=TodayOutput)
+@api_view(["GET"])
+def today(request):
+    mailboxes = visible_mailboxes(request.user)
+    due = (
+        task_scope(request.user)
+        .filter(
+            owner=request.user,
+            completed_at__isnull=True,
+            due_at__lte=timezone.now() + timedelta(hours=24),
+        )
+        .order_by("due_at", "id")
+    )
+    last_direction = (
+        Message.objects.filter(thread_id=OuterRef("pk"), automatic=False)
+        .order_by("-received_at", "-id")
+        .values("direction")[:1]
+    )
+    unanswered = (
+        Thread.objects.filter(mailbox__in=mailboxes, state="active")
+        .annotate(last_direction=Subquery(last_direction))
+        .filter(last_direction="inbound")
+    )
+    campaigns = Campaign.objects.filter(mailbox__in=mailboxes)
+    issues = SendIntent.objects.filter(
+        campaign__in=campaigns, state__in=["unknown", "failed", "rejected", "blocked"]
+    )
+    return Response(
+        {
+            "due_count": due.count(),
+            "tasks": [task_description(t) for t in due[:20]],
+            "unanswered_count": unanswered.count(),
+            "unanswered": list(
+                unanswered.order_by("-updated_at").values("id", "subject", "assignee_id")[:20]
+            ),
+            "mailbox_attention_count": mailboxes.filter(active=False).count(),
+            "send_attention_count": issues.count(),
+            "window": "next_24_hours_and_overdue",
+        }
+    )

@@ -1,0 +1,138 @@
+import csv
+import io
+from datetime import datetime, time, timedelta
+from datetime import timezone as tz
+
+from django.db.models import Count, Sum
+from django.http import HttpResponse
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from accounts.permissions import require_export
+from campaigns.models import RecipientEvent, SendAttempt
+from mailboxes.access import require_mailbox, visible_mailboxes
+from recipient_control.models import Suppression
+
+from .models import Opportunity
+from .serializers import ReportOutput
+
+
+class Filters(serializers.Serializer):
+    start = serializers.DateField(required=False)
+    end = serializers.DateField(required=False)
+    mailbox = serializers.UUIDField(required=False)
+
+
+def report(request):
+    params = Filters(data=request.query_params)
+    params.is_valid(raise_exception=True)
+    end = params.validated_data.get("end", timezone.now().date())
+    start = params.validated_data.get("start", end - timedelta(days=29))
+    if end < start or (end - start).days > 365:
+        raise ValidationError("Report window must be between 1 and 366 days")
+    lower = datetime.combine(start, time.min, tz.utc)
+    upper = datetime.combine(end + timedelta(days=1), time.min, tz.utc)
+    mailboxes = visible_mailboxes(request.user)
+    if identifier := params.validated_data.get("mailbox"):
+        require_mailbox(request.user, identifier)
+        mailboxes = mailboxes.filter(pk=identifier)
+    attempts = SendAttempt.objects.filter(
+        intent__campaign__mailbox__in=mailboxes, started_at__gte=lower, started_at__lt=upper
+    )
+    totals = {
+        row["state"]: row["count"] for row in attempts.values("state").annotate(count=Count("id"))
+    }
+    events = RecipientEvent.objects.filter(intent__sendattempt__in=attempts, created_at__lt=upper)
+    total = sum(totals.values())
+    replied = events.filter(kind="replied").values("intent_id").distinct().count()
+    bounced = events.filter(kind="bounced").values("intent_id").distinct().count()
+    unsubscribed = (
+        attempts.filter(
+            intent__contact_id__in=Suppression.objects.filter(source="public_opt_out").values(
+                "recipient_key"
+            )
+        )
+        .values("intent__contact_id")
+        .distinct()
+        .count()
+    )
+    return {
+        "start": start,
+        "end": end,
+        "timezone": "UTC",
+        "cohort": "attempt_started_in_window",
+        "attempts": total,
+        "accepted": totals.get("accepted", 0),
+        "rejected": totals.get("rejected", 0),
+        "failed": totals.get("failed", 0),
+        "unknown": totals.get("unknown", 0),
+        "submitting": totals.get("submitting", 0),
+        "replied_intents": replied,
+        "bounced_intents": bounced,
+        "reply_rate": round(replied / total, 4) if total else None,
+        "reply_denominator": "all_attempted_messages",
+        "currently_unsubscribed_contacts": unsubscribed,
+        "unsubscribe_window": "current_state_of_contacts_in_attempt_cohort",
+        "delivered": None,
+        "delivery_evidence": "not_collected",
+        "tracking": "disabled",
+        "opens": None,
+        "clicks": None,
+        "mailboxes": list(
+            attempts.values("intent__campaign__mailbox_id", "state")
+            .annotate(count=Count("id"))
+            .order_by("intent__campaign__mailbox_id", "state")
+        ),
+        "pipeline_scope": "current_shared_workspace_not_date_filtered",
+        "pipeline": list(
+            Opportunity.objects.values("currency", "stage")
+            .annotate(count=Count("id"), value=Sum("value"))
+            .order_by("currency", "stage")
+        ),
+    }
+
+
+@extend_schema(parameters=[Filters], responses=ReportOutput)
+@api_view(["GET"])
+def overview(request):
+    return Response(report(request))
+
+
+@extend_schema(responses={(200, "text/csv"): str})
+@api_view(["GET"])
+def export(request):
+    require_export(request.user)
+    data = report(request)
+    out = io.StringIO(newline="")
+    writer = csv.writer(out)
+    writer.writerow(["metric", "value", "start_utc", "end_utc", "scope"])
+    for key in [
+        "attempts",
+        "accepted",
+        "rejected",
+        "failed",
+        "unknown",
+        "submitting",
+        "replied_intents",
+        "bounced_intents",
+        "reply_rate",
+    ]:
+        writer.writerow(
+            [
+                key,
+                data[key] if data[key] is not None else "unavailable",
+                data["start"],
+                data["end"],
+                data["cohort"],
+            ]
+        )
+    writer.writerow(["delivered", "not_collected", data["start"], data["end"], data["cohort"]])
+    writer.writerow(["tracking", "disabled", data["start"], data["end"], data["cohort"]])
+    response = HttpResponse(out.getvalue(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="maillido-report.csv"'
+    response["Cache-Control"] = "no-store"
+    return response

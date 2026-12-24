@@ -1,0 +1,17 @@
+# Sales, Today and event report implementation
+
+## P6
+
+Shared opportunities link the existing contact without copying contact data. Explicit conversion from a conversation requires write access to its mailbox. Source conversation identifiers are hidden from viewers without that mailbox grant. Stages are new, qualified, proposal, negotiation, won and lost; loss requires a reason. Value/currency, expected close and active workspace assignees are editable with revision checks and activity history. A record owner is not an authorization bypass.
+
+Tasks support due dates, completion, contact/opportunity/conversation links and assignments. Conversation-linked tasks are scoped to mailbox access. Opportunity creation can explicitly request a follow-up task; both commit atomically, and replaying the same request key does not duplicate either. Changed payloads cannot reuse the key. Viewer mutation is denied. Current UI includes opportunity creation/detail/outcome and task create/complete; richer task assignment/link editing, stage customization, bulk actions and reminders remain open.
+
+Today shows the current user's overdue/next-24-hour tasks, accessible active conversations whose latest non-automatic message is inbound, inactive mailboxes and failed/unknown/blocked submissions. Counts and details apply mailbox grants. It is not a promise that an accepted message was delivered.
+
+## P7
+
+Reports use attempts whose start timestamp falls within an inclusive UTC date window (default 30 days, maximum 366). Reply and bounce counts are distinct intent IDs in that cohort, with events before the end of the window. Multiple replies to one message count once. Reply rate denominator is all attempted messages, including failures; an empty denominator yields unavailable, not zero percent. SMTP acceptance, rejection, failure, unknown and submitting remain separate. Delivery is unavailable without evidence.
+
+Unsubscribe count is the current public-opt-out state of distinct contacts in the attempted cohort, explicitly not a historic event count. Pipeline summaries are current shared sales records, independent of date/mailbox filters, grouped by stage and currency; currencies are never added together. Reports and CSV exports apply mailbox scope; exports additionally require the explicit export capability. Optional tracking is still disabled and not implemented. Opens/clicks are unavailable, never misleading zeroes.
+
+Local tests cover idempotent creation/rules, revision conflicts, won/lost validation, assignment, Viewer denial, hidden source conversations/tasks, report scope, duplicate reply events, dates and unavailable delivery/tracking. Browser tests cover creation, won outcome, task completion and report labels. This slice does not close all P6/P7 acceptance gates.
