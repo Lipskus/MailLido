@@ -36,9 +36,14 @@ function App() {
   const nav = useNavigate(),
     loc = useLocation(),
     id = routes.indexOf(loc.pathname.slice(1)) + 1 || 1;
-  const [m, set] = useState<Model>(
-    () => JSON.parse(sessionStorage.getItem(key) || "null") || initial,
-  );
+  const [m, set] = useState<Model>(() => {
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (!saved) return initial;
+    const defaults = saved.demo
+      ? initial
+      : { ...initial, accounts: [], audiences: [], segment: "" };
+    return { ...defaults, ...saved };
+  });
   const { pages: titles, code } = navigation(m.navigation);
   const [modal, open] = useState<Modal | null>(null),
     [menu, show] = useState(""),

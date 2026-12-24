@@ -1,3 +1,4 @@
+import { examples } from "./audience";
 import { sample } from "./accounts";
 export const titles = [
   "Dzisiaj",
@@ -123,6 +124,7 @@ export const tasks = [
   "Finalizacja umowy",
 ];
 export type CampaignState = {
+  segment: string;
   drafts: Record<string, string>;
   topic: string;
   groups: boolean[];
@@ -180,7 +182,7 @@ export const initial = {
   filter: "",
   owner: "Adam",
   segment: "Niemcy – aktywni",
-  segmentCountry: "DE",
+  audiences: examples,
   days: [0, 1, 2, 3, 4],
   start: "09:00",
   end: "17:00",

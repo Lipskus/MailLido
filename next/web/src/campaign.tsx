@@ -1,3 +1,4 @@
+import { members } from "./audience";
 import { linked, primary, original } from "./merge";
 import { Editor, Formatted } from "./editor";
 import { useState } from "react";
@@ -67,6 +68,7 @@ export function Campaigns() {
     k.startsWith("subject:");
   const capture = (v: typeof m): CampaignState => ({
     drafts: v.drafts,
+    segment: v.segment,
     topic: v.topic,
     groups: v.groups,
     days: v.days,
@@ -96,6 +98,7 @@ export function Campaigns() {
         ? {
             ...capture(initial),
             topic: "",
+            segment: m.segment,
             drafts: { PL: "", EN: "", DE: "" },
             selected: [],
             groups: [true, false, false],
@@ -150,14 +153,21 @@ export function Campaigns() {
         (author === "Wszyscy" || author === x.who) &&
         (segment === "Wszystkie" || segment === x.group),
     );
+  const segmentIds = members(
+    m,
+    m.audiences.find((g) => g.name === m.segment),
+  );
+  const importedIds = m.contactNames
+    .map((_, j) => j)
+    .filter((j) => m.values["source" + j] && !m.values["merged:" + j]);
   const candidates = m.contactNames
     .map((_, i) => i)
     .filter((i) => !m.values["merged:" + i])
     .filter(
       (i) =>
         (m.groups[0] && m.selected.includes(i)) ||
-        (m.groups[1] && i > 1) ||
-        (m.groups[2] && i > 4),
+        (m.groups[1] && segmentIds.includes(i)) ||
+        (m.groups[2] && importedIds.includes(i)),
     );
   const unique = candidates.filter((i) => {
     const key = address(i);
@@ -562,11 +572,14 @@ export function Campaigns() {
             </Box>
           }
         >
-          <Box title="Źródła odbiorców">
+          <Box
+            title="Źródła odbiorców"
+            action={<Link to={31}>Grupy i segmenty</Link>}
+          >
             {[
               "Wybrane kontakty",
-              "Segment · " + m.segment,
-              "Import z pliku · partnerzy.csv",
+              "Segment · " + (m.segment || "Nie wybrano"),
+              "Zaimportowane kontakty",
             ].map((x, j) => (
               <Entry
                 key={j}
@@ -582,7 +595,7 @@ export function Campaigns() {
                   />
                 }
               >
-                {[m.selected.length, names.length - 2, 3][j]}
+                {[m.selected.length, segmentIds.length, importedIds.length][j]}
               </Entry>
             ))}
           </Box>

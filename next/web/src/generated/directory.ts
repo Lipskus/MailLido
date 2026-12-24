@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v2/audiences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["audiences_list"];
+        put?: never;
+        post: operations["audiences_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/mailboxes/": {
         parameters: {
             query?: never;
@@ -100,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/people/{person_id}/affiliations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["people_affiliations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/people/{person_id}/merge/": {
         parameters: {
             query?: never;
@@ -185,6 +217,18 @@ export interface components {
         Batch: {
             rows: components["schemas"]["Create"][];
         };
+        CompanyLink: {
+            name: string;
+            role: string;
+            primary: boolean;
+        };
+        CompanyOutput: {
+            name: string;
+            role: string;
+            primary: boolean;
+            /** Format: uuid */
+            id: string;
+        };
         Configuration: {
             name: string;
             /** Format: email */
@@ -209,6 +253,11 @@ export interface components {
             code: string;
         };
         Create: {
+            country?: string;
+            tags?: string[];
+            custom?: {
+                [key: string]: unknown;
+            };
             /** Format: uuid */
             key: string;
             name: string;
@@ -233,6 +282,17 @@ export interface components {
              */
             language: "pl" | "en" | "de" | "tr" | "ru" | "lt" | "lv" | "it" | "fr" | "es" | "uk" | "nl" | "cs" | "sk" | "pt" | "";
             addresses: string[];
+        };
+        Definition: {
+            name: string;
+            members?: string[];
+            rules?: components["schemas"]["Rule"][][];
+        };
+        LinkChange: {
+            revision: number;
+            /** Format: uuid */
+            key: string;
+            companies: components["schemas"]["CompanyLink"][];
         };
         Mailbox: {
             /** Format: uuid */
@@ -283,18 +343,46 @@ export interface components {
             next_offset: number | null;
         };
         PersonOutput: {
+            country?: string;
+            tags?: string[];
+            custom?: {
+                [key: string]: unknown;
+            };
             /** Format: uuid */
             id: string;
             name: string;
             language: string;
             revision: number;
             addresses: components["schemas"]["AddressOutput"][];
+            affiliations: components["schemas"]["CompanyOutput"][];
         };
         Result: {
             /** Format: uuid */
             id: string;
             revision: number;
             address_count: number;
+        };
+        Rule: {
+            /**
+             * @description * `name` - name
+             *     * `country` - country
+             *     * `language` - language
+             *     * `company` - company
+             *     * `blocked` - blocked
+             * @enum {string}
+             */
+            field: "name" | "country" | "language" | "company" | "blocked";
+            value: string;
+            /** @default false */
+            negate: boolean;
+        };
+        Summary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            revision: number;
+            rules: unknown;
+            members: string[];
         };
     };
     responses: never;
@@ -305,6 +393,50 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    audiences_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"][];
+                };
+            };
+        };
+    };
+    audiences_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Definition"];
+                "application/x-www-form-urlencoded": components["schemas"]["Definition"];
+                "multipart/form-data": components["schemas"]["Definition"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Summary"];
+                };
+            };
+        };
+    };
     mailboxes_list: {
         parameters: {
             query?: never;
@@ -455,6 +587,7 @@ export interface operations {
     people_retrieve: {
         parameters: {
             query?: {
+                audience?: string;
                 offset?: number;
                 q?: string;
             };
@@ -470,6 +603,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page"];
+                };
+            };
+        };
+    };
+    people_affiliations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinkChange"];
+                "multipart/form-data": components["schemas"]["LinkChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
                 };
             };
         };
@@ -529,6 +689,7 @@ export interface operations {
     people_export_retrieve: {
         parameters: {
             query?: {
+                audience?: string;
                 offset?: number;
                 q?: string;
             };

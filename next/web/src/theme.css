@@ -2063,3 +2063,59 @@ main:is([data-view="53"], [data-view="54"]) .public section {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+main[data-view="41"] .two {
+  margin-block: 22px;
+  border-block: 1px solid var(--l);
+  padding-block: 20px;
+  align-items: center;
+}
+main[data-view="41"] .two section {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+main[data-view="41"] td {
+  padding-block: 9px;
+}
+main[data-view="41"] td input:not([type="radio"]) {
+  width: 100%;
+  min-width: 170px;
+}
+main[data-view="16"] td {
+  padding-block: 10px;
+}
+
+.rule-set {
+  border-left: 4px solid var(--green);
+  padding: 10px 16px 16px;
+  background: var(--shade);
+  margin-block: 14px;
+}
+.rule-line {
+  display: grid;
+  grid-template-columns: 42px 1.1fr 1fr 1fr 42px;
+  gap: 10px;
+  align-items: end;
+}
+.rule-line strong {
+  padding-bottom: 10px;
+  color: var(--green);
+}
+.rule-line .field {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.rule-line button {
+  margin-bottom: 8px;
+}
+main[data-view="31"] .row {
+  margin-top: 16px;
+}
+@media (max-width: 1280px) {
+  .rule-line {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rule-line strong {
+    grid-column: 1/-1;
+  }
+}

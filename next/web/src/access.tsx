@@ -162,6 +162,8 @@ export function Access() {
           ? {}
           : {
               accounts: [],
+              audiences: [],
+              segment: "",
               mail: "",
               signed: false,
               signature: { PL: "", EN: "", DE: "" },

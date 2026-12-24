@@ -1,3 +1,7 @@
+import { country as countryOf, members } from "./audience";
+import { Segments } from "./segments";
+import { Affiliations } from "./affiliations";
+import { organizations, roleFor, roleKey } from "./companies";
 import { Merge, primary, linked, original } from "./merge";
 import { ImportContacts } from "./importer";
 import { useState } from "react";
@@ -52,7 +56,7 @@ export function CRM() {
     [input, setInput] = useState(""),
     [choice, C] = useState(""),
     [sub, S] = useState(""),
-    [matches, M] = useState(false);
+    [segmentFilter, selectSegment] = useState("");
   const q = id === 2 ? m.query : input,
     Q = (v: string) => (id === 2 ? p({ query: v }) : setInput(v));
   const i = m.person,
@@ -62,20 +66,20 @@ export function CRM() {
       .map((_, j) => j)
       .filter((j) => !m.values["merged:" + j]);
   const address = (j: number) => (id === 28 ? original(m, j) : primary(m, j));
-  const affiliates = m.values["orgs" + i]
-    ? (JSON.parse(m.values["orgs" + i]) as string[])
-    : Array.from(new Set([f, ...(i === 0 ? m.affiliations : [])]));
   const notes = m.contactNotes[i] ?? [],
     [org, G] = useState("Wszystkie"),
     [blocked, Z] = useState("Wszystkie"),
     [country, K] = useState("Dowolny");
+  const selectedGroup = m.audiences.find((g) => g.name === segmentFilter);
+  const groupIds = members(m, selectedGroup);
   const filtered = ids.filter(
     (j) =>
+      (!selectedGroup || groupIds.includes(j)) &&
       (m.contactNames[j] + m.companies[j])
         .toLowerCase()
         .includes(q.toLowerCase()) &&
       (org === "Wszystkie" || m.companies[j] === org) &&
-      (country === "Dowolny" || m.languages[j] === country) &&
+      (country === "Dowolny" || countryOf(m, j) === country) &&
       (blocked === "Wszystkie" ||
         linked(m, j).some((k) => m.blocks.includes(k)) ===
           (blocked === "Zablokowane")) &&
@@ -235,8 +239,15 @@ export function CRM() {
     />
   );
   if (id === 30) {
-    const company = m.companies[tab],
-      related = ids.filter((j) => m.companies[j] === company),
+    const all = [
+      ...new Set(
+        [...m.companies, ...ids.flatMap((j) => organizations(m, j))].filter(
+          (x) => x && x !== "—",
+        ),
+      ),
+    ];
+    const company = all[tab] || all[0] || "",
+      related = ids.filter((j) => organizations(m, j).includes(company)),
       first = related[0];
     return (
       <>
@@ -246,16 +257,36 @@ export function CRM() {
             <>
               <B
                 on={() =>
-                  ask("Edytuj firmę", { Nazwa: company }, (r) =>
+                  ask("Edytuj firmę", { Nazwa: company }, (r) => {
+                    const name = r.Nazwa.trim();
+                    if (
+                      !name ||
+                      name.length > 160 ||
+                      all.some(
+                        (x) =>
+                          x !== company &&
+                          x.toLowerCase() === name.toLowerCase(),
+                      )
+                    )
+                      return notify("Nieprawidłowa lub zajęta nazwa");
+                    const rename = (v: string) => (v === company ? name : v);
+                    const values = { ...m.values };
+                    for (const j of related) {
+                      values["orgs" + j] = JSON.stringify(
+                        organizations(m, j).map(rename),
+                      );
+                      delete values[roleKey(j, company)];
+                      values[roleKey(j, name)] = roleFor(m, j, company);
+                    }
                     p(
                       {
-                        companies: m.companies.map((x) =>
-                          x === company ? r.Nazwa : x,
-                        ),
+                        values,
+                        companies: m.companies.map(rename),
+                        affiliations: m.affiliations.map(rename),
                       },
                       "Zapisano firmę",
-                    ),
-                  )
+                    );
+                  })
                 }
               >
                 Edytuj firmę
@@ -279,15 +310,28 @@ export function CRM() {
           <F
             label="Firma"
             value={company}
-            options={[...new Set(m.companies)]}
-            change={(v) => T(m.companies.indexOf(v))}
+            options={all}
+            change={(v) => T(all.indexOf(v))}
           />
           <B
             add
             on={() =>
               ask("Dodaj firmę", { Nazwa: "" }, (r) => {
-                p({ companies: [...m.companies, r.Nazwa] });
-                T(m.companies.length);
+                const name = r.Nazwa.trim();
+                if (
+                  !name ||
+                  name.length > 160 ||
+                  all.some((x) => x.toLowerCase() === name.toLowerCase())
+                )
+                  return notify("Nieprawidłowa lub zajęta nazwa");
+                p({ companies: [...m.companies, name] });
+                T(
+                  [
+                    ...new Set(
+                      [...m.companies, name].filter((x) => x && x !== "—"),
+                    ),
+                  ].indexOf(name),
+                );
               })
             }
           >
@@ -301,7 +345,11 @@ export function CRM() {
               tone="tint"
             >
               {related.map((j) => (
-                <Entry key={j} title={<Person i={j} />} sub={roles[j]}>
+                <Entry
+                  key={j}
+                  title={<Person i={j} />}
+                  sub={roleFor(m, j, company)}
+                >
                   <Link
                     on={() => {
                       p({ person: j });
@@ -315,12 +363,25 @@ export function CRM() {
               <B
                 on={() =>
                   ask("Powiąż kontakt", { "Imię i nazwisko": "" }, (r) => {
-                    const k = m.contactNames.indexOf(r["Imię i nazwisko"]);
-                    if (k < 0) return notify("Nie znaleziono kontaktu");
+                    const found = ids.filter(
+                      (j) => m.contactNames[j] === r["Imię i nazwisko"],
+                    );
+                    if (found.length !== 1)
+                      return notify(
+                        "Wybierz jednoznaczny kontakt z listy kontaktów.",
+                      );
+                    const k = found[0],
+                      orgs = organizations(m, k);
+                    if (orgs.includes(company) || orgs.length >= 50)
+                      return notify("Nie można dodać powiązania.");
                     p(
                       {
+                        values: {
+                          ...m.values,
+                          ["orgs" + k]: JSON.stringify([...orgs, company]),
+                        },
                         companies: m.companies.map((v, j) =>
-                          j === k ? company : v,
+                          j === k && !orgs.length ? company : v,
                         ),
                       },
                       "Powiązano kontakt",
@@ -409,27 +470,26 @@ export function CRM() {
           rail={
             <>
               <Box tone="tint" title="Zapisane segmenty">
-                {[
-                  "Kluczowi klienci",
-                  "Szanse sprzedaży",
-                  "Niemcy – aktywni",
-                  "Nowe kontakty",
-                ].map((s, j) => (
+                {m.audiences.map((group) => (
                   <Entry
-                    key={s}
+                    key={group.name}
                     title={
                       <Link
                         on={() => {
-                          C(j === 2 ? "DE" : "");
-                          S(j === 2 ? "" : String(j % 2));
+                          selectSegment(group.name);
+                          C("");
+                          S("");
                           Q("");
+                          G("Wszystkie");
+                          K("Dowolny");
+                          Z("Wszystkie");
                         }}
                       >
-                        {s}
+                        {group.name}
                       </Link>
                     }
                   >
-                    {j === 2 ? 2 : 4}
+                    {members(m, group).length}
                   </Entry>
                 ))}
                 <p />
@@ -441,6 +501,9 @@ export function CRM() {
             </>
           }
         >
+          {selectedGroup && (
+            <Link on={() => selectSegment("")}>{selectedGroup.name} ×</Link>
+          )}
           <Row>
             <SearchBox value={q} on={Q} />
             <F
@@ -463,7 +526,10 @@ export function CRM() {
             />
             <F
               label="Kraj"
-              options={["Dowolny", ...new Set(langs)]}
+              options={[
+                "Dowolny",
+                ...new Set(ids.map((j) => countryOf(m, j)).filter(Boolean)),
+              ]}
               value={country}
               change={K}
             />
@@ -475,6 +541,7 @@ export function CRM() {
             />
             <Link
               on={() => {
+                selectSegment("");
                 G("Wszystkie");
                 K("Dowolny");
                 Z("Wszystkie");
@@ -499,7 +566,7 @@ export function CRM() {
                 <Person i={j} />,
                 m.companies[j],
                 roles[j] || "—",
-                langs[j] || "—",
+                countryOf(m, j) || "—",
                 m.languages[j],
                 j % 2 ? "Marta" : "Adam",
                 times[j] || "Teraz",
@@ -614,7 +681,7 @@ export function CRM() {
               <div>
                 <h2>{n}</h2>
                 {f}
-                <small>{roles[i]}</small>
+                <small>{roleFor(m, i, f)}</small>
               </div>
             </Row>
             <Entry title={f}>
@@ -721,160 +788,9 @@ export function CRM() {
       </>
     );
   if (id === 4 || id === 59) return <ImportContacts />;
-  if (id === 31)
-    return (
-      <>
-        <Heading
-          actions={
-            <B primary to={6}>
-              Utwórz kampanię
-            </B>
-          }
-        >
-          Grupy i segmenty
-        </Heading>
-        <div className="three">
-          <Box title="Segmenty">
-            {[
-              "Niemcy – aktywni",
-              "Kluczowi klienci",
-              "Nowe kontakty",
-              "Polska",
-            ].map((s, j) => (
-              <Entry
-                key={s}
-                title={
-                  <Link
-                    on={() =>
-                      p({ segment: s, segmentCountry: j === 0 ? "DE" : "PL" })
-                    }
-                  >
-                    {s}
-                  </Link>
-                }
-              />
-            ))}
-          </Box>
-          <Box title={m.segment}>
-            <F
-              label="Kraj jest równy"
-              value={m.segmentCountry}
-              options={["DE", "PL", "IT", "EN"]}
-              change={(v) => p({ segmentCountry: v })}
-            />
-            <Toggle
-              label="I · aktywność w ostatnich 90 dniach"
-              value={matches}
-              on={() => M(!matches)}
-            />
-            <Box tone="tint" title="LUB">
-              <Field
-                label="Otwarcia"
-                options={["Bez warunku", "Co najmniej raz"]}
-              />
-              <Field
-                label="Kliknięcia"
-                options={["Bez warunku", "Co najmniej raz"]}
-              />
-            </Box>
-            <p />
-            <B
-              primary
-              on={() =>
-                ask("Zapisz segment", { Nazwa: m.segment }, (r) =>
-                  p(
-                    {
-                      segment: r.Nazwa,
-                      selected: ids.filter(
-                        (j) => m.languages[j] === m.segmentCountry,
-                      ),
-                    },
-                    "Zapisano segment",
-                  ),
-                )
-              }
-            >
-              Zapisz segment
-            </B>
-          </Box>
-          <Box tone="tint" title="Podgląd kontaktów">
-            {ids
-              .filter(
-                (j) =>
-                  m.languages[j] === m.segmentCountry && (!matches || j < 5),
-              )
-              .map((j) => (
-                <Entry key={j} title={<Person i={j} />} />
-              ))}
-          </Box>
-        </div>
-      </>
-    );
+  if (id === 31) return <Segments />;
   if (id === 40) return <Merge />;
-  if (id === 41)
-    return (
-      <>
-        <Heading
-          actions={
-            <B
-              add
-              on={() =>
-                ask("Dodaj firmę", { Firma: "" }, (r) =>
-                  p({
-                    values: {
-                      ...m.values,
-                      ["orgs" + i]: JSON.stringify([
-                        ...new Set([...affiliates, r.Firma]),
-                      ]),
-                    },
-                  }),
-                )
-              }
-            >
-              Dodaj powiązanie
-            </B>
-          }
-        >
-          Powiązania z firmami
-        </Heading>
-        <div className="two">
-          <Box title={n}>
-            <Row>
-              <Avatar i={i} big={!i} />
-              <strong>{roles[i]}</strong>
-              {address(i)}
-            </Row>
-          </Box>
-          <Box tone="tint" title="Firma główna">
-            <h2>{f}</h2>
-            <p>Wybierz firmę główną na liście powiązań.</p>
-          </Box>
-        </div>
-        <h2>Powiązane firmy</h2>
-        <Table
-          head="Firma|Rola|Główna"
-          rows={affiliates.map((x, j) => [
-            x,
-            roles[j],
-            <input
-              aria-label={x}
-              type="radio"
-              checked={f === x}
-              onChange={() =>
-                p({
-                  values: {
-                    ...m.values,
-                    ["orgs" + i]: JSON.stringify(affiliates),
-                  },
-                  companies: m.companies.map((y, k) => (k === i ? x : y)),
-                })
-              }
-            />,
-          ])}
-        />
-        <B to={3}>Wróć do kontaktu</B>
-      </>
-    );
+  if (id === 41) return <Affiliations />;
   if (id === 33)
     return (
       <>

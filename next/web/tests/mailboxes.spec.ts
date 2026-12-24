@@ -52,3 +52,44 @@ test("sender signature fallback, validation and campaign preview", async ({
   await page.getByText("DE", { exact: true }).click();
   await expect(page.locator("pre strong")).toHaveText("Vertrieb");
 });
+
+test("company roles and secondary links survive changing primary", async ({
+  page,
+}) => {
+  await page.goto("/affiliation");
+  const role = page.getByLabel("Rola · Keller & Partner");
+  await role.fill("Zakupy");
+  await page.getByRole("radio", { name: "Keller & Partner" }).check();
+  await page.getByText("Zapisz zmiany", { exact: true }).click();
+  await page.reload();
+  await expect(role).toHaveValue("Zakupy");
+  await expect(
+    page.getByRole("radio", { name: "Keller & Partner" }),
+  ).toBeChecked();
+  await page.goto("/companies");
+  const company = page.getByRole("combobox", { name: "Firma" });
+  await company.selectOption("Northline");
+  await expect(page.locator("aside")).toContainText("Anna Nowak");
+  await company.selectOption("Keller & Partner");
+  await expect(page.locator("aside")).toContainText("Zakupy");
+});
+
+test("segment preview and campaign audience agree after reload", async ({
+  page,
+}) => {
+  await page.goto("/segments");
+  await page.getByText("Nowy segment", { exact: true }).click();
+  await page.getByLabel("Nazwa", { exact: true }).fill("NL plus DE");
+  await page.getByRole("combobox", { name: "Pole" }).selectOption("Kraj");
+  await page.getByLabel("Wartość").fill("NL");
+  await page.getByText("Dodaj grupę LUB").click();
+  await page.getByLabel("Wartość").last().fill("DE");
+  await expect(page.getByText("Podgląd kontaktów (3)")).toBeVisible();
+  await page.getByText("Użyj w kampanii").click();
+  await expect(page).toHaveURL(/audience$/);
+  await page.reload();
+  await expect(page.locator("aside")).toContainText("Jan de Vries");
+  await expect(page.locator("aside")).toContainText("Michael Keller");
+  await expect(page.locator("aside")).toContainText("Thomas Berger");
+  await expect(page.locator("aside")).not.toContainText("Anna Nowak");
+});

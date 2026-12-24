@@ -3,6 +3,47 @@ info:
   title: MailLido private API
   version: 2.0.0
 paths:
+  /api/v2/audiences/:
+    get:
+      operationId: audiences_list
+      tags:
+      - audiences
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Summary'
+          description: ''
+    post:
+      operationId: audiences_create
+      tags:
+      - audiences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Definition'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Definition'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Definition'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+          description: ''
   /api/v2/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -173,6 +214,11 @@ paths:
       operationId: people_retrieve
       parameters:
       - in: query
+        name: audience
+        schema:
+          type: string
+          format: uuid
+      - in: query
         name: offset
         schema:
           type: integer
@@ -195,6 +241,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Page'
+          description: ''
+  /api/v2/people/{person_id}/affiliations/:
+    put:
+      operationId: people_affiliations_update
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinkChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinkChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
           description: ''
   /api/v2/people/{person_id}/merge/:
     post:
@@ -259,6 +338,11 @@ paths:
     get:
       operationId: people_export_retrieve
       parameters:
+      - in: query
+        name: audience
+        schema:
+          type: string
+          format: uuid
       - in: query
         name: offset
         schema:
@@ -356,6 +440,39 @@ components:
             $ref: '#/components/schemas/Create'
       required:
       - rows
+    CompanyLink:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        role:
+          type: string
+          maxLength: 160
+        primary:
+          type: boolean
+      required:
+      - name
+      - primary
+      - role
+    CompanyOutput:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          maxLength: 160
+        primary:
+          type: boolean
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - name
+      - primary
+      - role
     Configuration:
       type: object
       properties:
@@ -419,6 +536,21 @@ components:
     Create:
       type: object
       properties:
+        country:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 30
+        custom:
+          type: object
+          additionalProperties: {}
         key:
           type: string
           format: uuid
@@ -474,6 +606,46 @@ components:
       - addresses
       - key
       - name
+    Definition:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        members:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+        rules:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Rule'
+            maxItems: 8
+            minItems: 1
+          maxItems: 8
+      required:
+      - name
+    LinkChange:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        key:
+          type: string
+          format: uuid
+        companies:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyLink'
+      required:
+      - companies
+      - key
+      - revision
     Mailbox:
       type: object
       properties:
@@ -587,6 +759,21 @@ components:
     PersonOutput:
       type: object
       properties:
+        country:
+          oneOf:
+          - type: string
+            pattern: ^[A-Za-z]{2}$
+          - type: string
+            maxLength: 0
+        tags:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 30
+        custom:
+          type: object
+          additionalProperties: {}
         id:
           type: string
           format: uuid
@@ -600,8 +787,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AddressOutput'
+        affiliations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyOutput'
       required:
       - addresses
+      - affiliations
       - id
       - language
       - name
@@ -620,6 +812,55 @@ components:
       - address_count
       - id
       - revision
+    Rule:
+      type: object
+      properties:
+        field:
+          enum:
+          - name
+          - country
+          - language
+          - company
+          - blocked
+          type: string
+          description: |-
+            * `name` - name
+            * `country` - country
+            * `language` - language
+            * `company` - company
+            * `blocked` - blocked
+          x-spec-enum-id: c704bf348648525c
+        value:
+          type: string
+          maxLength: 160
+        negate:
+          type: boolean
+          default: false
+      required:
+      - field
+      - value
+    Summary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        revision:
+          type: integer
+        rules: {}
+        members:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - id
+      - members
+      - name
+      - revision
+      - rules
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -13,8 +13,8 @@ from rest_framework.response import Response
 from accounts.models import Membership
 from accounts.permissions import membership_for, require_export
 from accounts.security import audit
-from contacts.models import OutboundBlock, RecipientIdentity
-from contacts.serializers import LANGUAGES
+from contacts.models import Company, OutboundBlock, RecipientIdentity
+from contacts.serializers import LANGUAGES, ContactInput
 from recipient_control.models import Suppression
 
 from .models import Affiliation, Person, PersonAddress, Receipt
@@ -26,7 +26,24 @@ class Conflict(APIException):
     default_detail = "Reload the affected records"
 
 
-class Create(serializers.Serializer):
+class Attributes(serializers.Serializer):
+    country = serializers.RegexField(r"^[A-Za-z]{2}$", allow_blank=True, required=False)
+    tags = serializers.ListField(
+        child=serializers.CharField(max_length=40), max_length=30, required=False
+    )
+    custom = serializers.DictField(required=False)
+
+    def validate_custom(self, value):
+        return ContactInput().validate_custom(value)
+
+    def validate_tags(self, value):
+        return sorted({item.casefold() for item in value})
+
+    def validate_country(self, value):
+        return value.upper()
+
+
+class Create(Attributes):
     key = serializers.UUIDField()
     name = serializers.CharField(max_length=160)
     language = serializers.ChoiceField(choices=LANGUAGES, allow_blank=True, default="")
@@ -52,6 +69,7 @@ class Merge(serializers.Serializer):
 
 class Query(serializers.Serializer):
     offset = serializers.IntegerField(min_value=0, default=0, max_value=1000000)
+    audience = serializers.UUIDField(required=False)
     q = serializers.CharField(allow_blank=True, default="", max_length=160)
 
 
@@ -63,12 +81,37 @@ class AddressOutput(serializers.Serializer):
     opted_out = serializers.BooleanField()
 
 
-class PersonOutput(serializers.Serializer):
+class CompanyLink(serializers.Serializer):
+    name = serializers.CharField(max_length=160)
+    role = serializers.CharField(max_length=160, allow_blank=True)
+    primary = serializers.BooleanField()
+
+
+class CompanyOutput(CompanyLink):
+    name = serializers.CharField(source="company.name")
+    id = serializers.UUIDField(source="company_id")
+
+
+class LinkChange(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=1)
+    key = serializers.UUIDField()
+    companies = CompanyLink(many=True, max_length=50)
+
+    def validate_companies(self, rows):
+        if rows and sum(item["primary"] for item in rows) != 1:
+            raise ValidationError("Choose exactly one primary company")
+        if len({item["name"].casefold() for item in rows}) != len(rows):
+            raise ValidationError("Duplicate company")
+        return rows
+
+
+class PersonOutput(Attributes):
     id = serializers.UUIDField()
     name = serializers.CharField()
     language = serializers.CharField(allow_blank=True)
     revision = serializers.IntegerField()
     addresses = AddressOutput(many=True)
+    affiliations = CompanyOutput(many=True)
 
 
 class Page(serializers.Serializer):
@@ -112,9 +155,21 @@ def page(request):
     people = (
         scope(request.user)
         .filter(name__icontains=data["q"])
-        .prefetch_related(Prefetch("addresses", queryset=links))
+        .prefetch_related(
+            Prefetch("addresses", queryset=links),
+            Prefetch(
+                "affiliations",
+                queryset=Affiliation.objects.select_related("company").order_by(
+                    "-primary", "company_id"
+                ),
+            ),
+        )
         .order_by("name", "id")
     )
+    if "audience" in data:
+        from .audiences import filter_people
+
+        people = filter_people(request.user, people, data["audience"])
     total = people.count()
     start = data["offset"]
     return Response(
@@ -174,7 +229,14 @@ def create(request):
 
 
 def insert(user, data):
-    person = Person.objects.create(name=data["name"], language=data["language"], owner=user)
+    person = Person.objects.create(
+        name=data["name"],
+        language=data["language"],
+        owner=user,
+        country=data.get("country", ""),
+        custom=data.get("custom", {}),
+        tags=data.get("tags", []),
+    )
     for address in sorted(data["addresses"]):
         identity, _ = RecipientIdentity.objects.get_or_create(email=address)
         PersonAddress.objects.create(
@@ -226,6 +288,39 @@ def batch(request):
     return Response(outcomes)
 
 
+@extend_schema(request=LinkChange, responses=Result)
+@api_view(["PUT"])
+@transaction.atomic
+def affiliations(request, person_id):
+    writer(request.user)
+    data = parse(LinkChange, request.data)
+    data["target"] = person_id
+
+    def run():
+        person = scope(request.user).select_for_update().filter(pk=person_id).first()
+        if not person:
+            raise Http404
+        if data["revision"] != person.revision:
+            raise Conflict()
+        person.affiliations.all().delete()
+        for row in sorted(data["companies"], key=lambda item: item["name"].casefold()):
+            company, _ = Company.objects.get_or_create(
+                name_key=row["name"].casefold(), defaults={"name": row["name"]}
+            )
+            Affiliation.objects.create(
+                person=person, company=company, role=row["role"], primary=row["primary"]
+            )
+        person.revision += 1
+        person.save(update_fields=["revision"])
+        return {
+            "id": str(person.pk),
+            "revision": person.revision,
+            "address_count": person.addresses.count(),
+        }
+
+    return once(request.user, "affiliations", data, run)
+
+
 @extend_schema(request=Merge, responses=Result)
 @api_view(["POST"])
 @transaction.atomic
@@ -257,6 +352,22 @@ def merge(request, person_id):
         )
         if data["primary"] not in identities:
             raise ValidationError("Choose a primary address from these records")
+        if any(
+            target.custom[key] != value
+            for key, value in source.custom.items()
+            if key in target.custom
+        ):
+            raise Conflict("Resolve conflicting custom fields before merging")
+        if len(set(target.tags + source.tags)) > 30 or len(target.custom | source.custom) > 50:
+            raise Conflict("Combined metadata exceeds limits")
+        existing = {link.company_id: link for link in target.affiliations.all()}
+        incoming = list(source.affiliations.all())
+        for link in incoming:
+            previous = existing.get(link.company_id)
+            if previous and previous.role and link.role and previous.role != link.role:
+                raise Conflict("Resolve conflicting company roles before merging")
+        if len(set(existing) | {link.company_id for link in incoming}) > 50:
+            raise Conflict("Too many company affiliations")
         if not data["preview"]:
             target.addresses.update(primary=False)
             for identity in identities:
@@ -265,12 +376,24 @@ def merge(request, person_id):
                     identity_id=identity,
                     defaults={"primary": identity == data["primary"]},
                 )
-            for link in source.affiliations.all():
-                other, created = Affiliation.objects.get_or_create(
-                    person=target, company=link.company, defaults={"role": link.role}
-                )
-                if not created and other.role != link.role:
-                    raise Conflict()
+            for link in incoming:
+                previous = existing.get(link.company_id)
+                if previous is None:
+                    Affiliation.objects.create(
+                        person=target,
+                        company_id=link.company_id,
+                        role=link.role,
+                        primary=link.primary and not existing,
+                    )
+                elif not previous.role and link.role:
+                    previous.role = link.role
+                    previous.save(update_fields=["role"])
+            target.custom = source.custom | target.custom
+            target.tags = sorted(set(source.tags + target.tags))
+            target.country = target.country or source.country
+            for audience in source.audiences.all():
+                audience.members.add(target)
+                audience.members.remove(source)
             source.merged_into = target
             for person in (source, target):
                 person.revision += 1

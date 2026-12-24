@@ -1,3 +1,4 @@
+import { organizations, roleFor, roleKey } from "./companies";
 import { useState } from "react";
 import {
   B,
@@ -65,6 +66,17 @@ export function Merge() {
   const restricted = group.filter(
     (i) => m.blocks.includes(i) || m.stopped.includes(i),
   );
+  const companies = [
+    ...new Set([target, source].flatMap((i) => organizations(m, i))),
+  ];
+  const conflicts = companies.filter(
+    (c) =>
+      organizations(m, target).includes(c) &&
+      organizations(m, source).includes(c) &&
+      roleFor(m, target, c) &&
+      roleFor(m, source, c) &&
+      roleFor(m, target, c) !== roleFor(m, source, c),
+  );
   const save = () => {
     const replace = (xs: string[], value: string) =>
       xs.map((x, j) => (j === target ? value : x));
@@ -74,11 +86,9 @@ export function Merge() {
         group.find((i) => original(m, i) === result[3]),
       ),
     };
-    const companies = group.flatMap((i) => [
-      m.companies[i],
-      ...JSON.parse(m.values["orgs" + i] || "[]"),
-      ...(i === 0 ? m.affiliations : []),
-    ]);
+    for (const c of companies)
+      values[roleKey(target, c)] =
+        roleFor(m, target, c) || roleFor(m, source, c);
     values["orgs" + target] = JSON.stringify([
       ...new Set([result[1], ...companies]),
     ]);
@@ -139,7 +149,14 @@ export function Merge() {
                 Wysyłka kampanii do scalonego kontaktu będzie wstrzymana.
               </Note>
             )}
+            {conflicts.length > 0 && (
+              <Note>Uzgodnij role przed scaleniem: {conflicts.join(", ")}</Note>
+            )}
+            {companies.length > 50 && (
+              <Note>Limit 50 powiązań został przekroczony.</Note>
+            )}
             <B
+              disabled={!!conflicts.length || companies.length > 50}
               primary
               on={() =>
                 ask(

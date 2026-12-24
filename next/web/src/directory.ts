@@ -27,7 +27,7 @@ export function personPayload(
   name: string,
   address: string,
   language: string,
-): Omit<Create, "key"> {
+): Pick<Create,"name"|"addresses"|"language"> {
   const normalized = languageCode(language);
   if (normalized === null) throw new RangeError("Invalid contact language");
   return {

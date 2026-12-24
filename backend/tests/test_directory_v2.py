@@ -170,3 +170,99 @@ def test_import_export_measurement(access, settings):
     out = Path(settings.BASE_DIR) / "test-results" / "directory.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(metrics, indent=2))
+
+
+def test_primary_company_and_role_conflicts_in_preview(access):
+    api, member = access
+    first, second = create(api, "First"), create(api, "Second")
+    route = base + first + "/affiliations/"
+    a = {"name": "Alfa", "role": "Buyer", "primary": True}
+    b = {"name": "Beta", "role": "Owner", "primary": False}
+    payload = {"revision": 1, "key": str(uuid4()), "companies": [a, b]}
+
+    def put(items):
+        return api.put(route, dict(payload, companies=items), format="json")
+
+    assert put([b]).status_code == 400
+    assert put([a, dict(b, name="ALFA")]).status_code == 400
+    assert put([a, b]).json()["revision"] == 2
+    assert put([a, b]).json()["revision"] == 2
+    assert api.put(route, dict(payload, key=str(uuid4())), format="json").status_code == 409
+    route = base + second + "/affiliations/"
+    payload["key"] = str(uuid4())
+    assert put([dict(a, role="Director")]).status_code == 200
+    before = api.get(base).json()["items"]
+    assert before[0]["affiliations"][0]["primary"]
+    merge = {
+        "key": str(uuid4()),
+        "source": second,
+        "target_revision": 2,
+        "source_revision": 2,
+        "primary": before[0]["addresses"][0]["id"],
+    }
+    for preview in (True, False):
+        assert (
+            api.post(
+                base + first + "/merge/", dict(merge, preview=preview), format="json"
+            ).status_code
+            == 409
+        )
+    assert api.get(base).json()["items"] == before
+    member.role = "viewer"
+    member.save()
+    assert put([]).status_code == 403
+
+
+def test_private_audiences_filter_scoped_export_and_blocked_addresses(access):
+    from contacts.models import CustomField
+
+    api, member = access
+    member.can_export = True
+    member.save()
+    CustomField.objects.create(key="score", label="Score", kind="number")
+    payload = {
+        "key": str(uuid4()),
+        "name": "Beta",
+        "addresses": ["beta@example.org"],
+        "country": "nl",
+        "language": "en",
+        "custom": {"score": True},
+    }
+    assert api.post(base + "create/", payload, format="json").status_code == 400
+    payload.update(custom={"score": 5}, tags=["VIP", "vip"])
+    first = api.post(base + "create/", payload, format="json").json()["id"]
+    second = create(api, "Second")
+    route = "/api/v2/audiences/"
+
+    def save(name, **kwargs):
+        return api.post(route, dict(name=name, **kwargs), format="json")
+
+    manual = save("Manual", members=[first, second]).json()["id"]
+    dynamic = save(
+        "Dynamic",
+        rules=[
+            [{"field": "country", "value": "NL"}, {"field": "blocked", "value": "no"}],
+            [{"field": "name", "value": "second"}],
+        ],
+    ).json()["id"]
+    assert save("Bad", rules=[[]]).status_code == 400
+
+    def read(group):
+        data = api.get(base, {"audience": group}).json()
+        assert api.get(base + "export/", {"audience": group}).json() == data
+        return data["items"]
+
+    assert len(read(dynamic)) == 2
+    assert read(manual)[0]["tags"] == ["vip"]
+    assert read(manual)[0]["custom"] == {"score": 5}
+    Suppression.objects.create(
+        recipient_key=RecipientIdentity.objects.get(email="beta@example.org").pk
+    )
+    assert [row["id"] for row in read(dynamic)] == [second]
+    assert len(read(manual)) == 2
+    other = get_user_model().objects.create_user(username="outsider")
+    Membership.objects.create(user=other, organization=member.organization, role="member")
+    api.force_login(other)
+    assert api.get(route).json() == []
+    assert api.get(base, {"audience": manual}).status_code == 404
+    assert save("Hidden", members=[first]).status_code == 404

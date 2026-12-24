@@ -134,6 +134,7 @@ export function ImportContacts() {
       address,
       name: get("Imię i nazwisko") || address,
       company: get("Firma") || "—",
+      country: get("Kraj").toUpperCase(),
       language,
       reason,
       skip,
@@ -149,6 +150,7 @@ export function ImportContacts() {
       const person = personPayload(r.name, r.address, r.language);
       values["email" + (j + start)] = person.addresses[0];
 
+      values["country" + (j + start)] = r.country;
       values["source" + (j + start)] = JSON.stringify([columns, r.row]);
     });
     p(
