@@ -72,10 +72,10 @@ export function Mail() {
   const j = m.thread,
     plain = id === 38,
     mobile = id === 26;
-  const draftKey = plain ? "plain" : String(j);
+  const draftKey = plain ? "plain" : mode === 2 ? addressKey : String(j);
   const body = plain
     ? m.plain
-    : (m.replies[draftKey] ?? (j === 0 ? m.reply : ""));
+    : (m.replies[draftKey] ?? (j === 0 && mode !== 2 ? m.reply : ""));
   const files = m.attachments[draftKey] ?? [];
   const setFiles = (v: string[]) =>
     p({ attachments: { ...m.attachments, [draftKey]: v } });
@@ -100,7 +100,13 @@ export function Mail() {
           ...m.sent,
         ],
         values: Object.fromEntries(
-          Object.entries(m.values).filter(([k]) => !k.startsWith(addressKey)),
+          Object.entries(m.values).filter(
+            ([k]) =>
+              !(plain || mode === 2) ||
+              !["To", "Subject", "CC", "BCC"].some(
+                (field) => k === addressKey + field,
+              ),
+          ),
         ),
         ...(plain
           ? { plain: "" }
@@ -113,6 +119,7 @@ export function Mail() {
       },
       "Zapisano w wysłanych · tylko demo",
     );
+    M(0);
     if (plain || mobile) go(11);
   };
   const compose = (
@@ -193,6 +200,26 @@ export function Mail() {
       </Row>
     </div>
   );
+  const drafts = [...m.inbox, ...m.archive].flatMap((thread) =>
+    [0, 2].flatMap((kind) => {
+      const key = kind ? "forward" + thread : String(thread);
+      const text = m.replies[key] ?? (!kind && thread === 0 ? m.reply : "");
+      const count = m.attachments[key]?.length || 0;
+      return text ||
+        count ||
+        (kind && ["To", "Subject", "CC", "BCC"].some((f) => m.values[key + f]))
+        ? [{ thread, kind, text, count, key }]
+        : [];
+    }),
+  );
+  const standalone = !!(
+    m.plain ||
+    m.attachments.plain?.length ||
+    m.values.newTo ||
+    m.values.newSubject ||
+    m.values.newCC ||
+    m.values.newBCC
+  );
   const folders = (
     <div className="stack">
       <B primary add to={38}>
@@ -212,6 +239,7 @@ export function Mail() {
           on={() => {
             if (k === 6) go(12);
             else {
+              M(0);
               T(k);
               Filter(0);
               Q("");
@@ -239,7 +267,7 @@ export function Mail() {
               m.stars.filter((x) => m.inbox.includes(x)).length,
               m.later.filter((x) => m.inbox.includes(x)).length,
               m.sent.length,
-              Number(!!body),
+              drafts.length + Number(standalone),
               m.archive.length,
               m.trash.length,
             ][k]
@@ -562,18 +590,49 @@ export function Mail() {
       <div className="four">
         <div>{folders}</div>
         <div>
-          <Tabs
-            items={["Wszystkie", "Nieprzeczytane", "★"]}
-            value={scope}
-            on={Filter}
-          />
-          <SearchBox value={q} on={Q} />
+          {tab !== 3 && tab !== 4 && (
+            <Tabs
+              items={["Wszystkie", "Nieprzeczytane", "★"]}
+              value={scope}
+              on={Filter}
+            />
+          )}
+          {tab !== 3 && <SearchBox value={q} on={Q} />}
           {tab === 3 ? (
             <DetailList title="Wysłane" lines={m.sent} />
           ) : tab === 4 ? (
             <>
-              <Link to={38}>Szkic wiadomości</Link>
-              <pre>{body}</pre>
+              {standalone && <Link to={38}>Szkic wiadomości</Link>}
+              {drafts
+                .filter((d) =>
+                  (d.text + names[d.thread])
+                    .toLowerCase()
+                    .includes(q.toLowerCase()),
+                )
+                .map((d) => (
+                  <button
+                    className="letter"
+                    key={d.key}
+                    onClick={() => {
+                      const folder = m.archive.includes(d.thread) ? 5 : 0;
+                      T(folder);
+                      Q("");
+                      Filter(0);
+                      M(d.kind);
+                      p({ folder, thread: d.thread, person: d.thread });
+                    }}
+                  >
+                    <Avatar i={d.thread} />
+                    <span>
+                      <strong>
+                        {d.kind ? "Przekaż" : "Odpowiedź"} · {names[d.thread]}
+                      </strong>
+                      {d.text.slice(0, 60)}
+                      {d.count > 0 && <small>Załączniki: {d.count}</small>}
+                    </span>
+                  </button>
+                ))}
+              {!standalone && !drafts.length && <p>Brak szkiców</p>}
             </>
           ) : (
             rows.map((x) => (

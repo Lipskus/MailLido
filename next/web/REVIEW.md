@@ -1,6 +1,6 @@
 # Browser review register
 
-The approved art defines visual intent. No route is signed off as a pixel match. The browser captures use the quadrant IDs below; comparison is visual, not a screenshot equality claim. Desktop: 1672 × 941 (full scroll captured); mobile reply: 390 × 844. The browser job also probes 320, 390, 768, 1024, 1440 and 1920 CSS px and saves a second full-page phone capture. The 390 px link in evidence/index.html opens it. evidence/views.json records the source SHA, dimensions and controls. These checks detect page overflow, not exact visual parity or hidden controls. Polish is the current implementation language. English, full keyboard and role scenarios, complete dark and narrow layouts and acceptance goldens are still pending.
+The approved art defines visual intent. No route is signed off as a pixel match. The browser captures use the quadrant IDs below; comparison is visual, not a screenshot equality claim. Desktop: 1672 × 941 (full scroll captured); mobile reply: 390 × 844. The browser job also probes 320, 390, 768, 1024, 1440 and 1920 CSS px and saves a second full-page phone capture. The 390 px link in evidence/index.html opens it. evidence/views.json records the source SHA, dimensions and controls. These checks detect page overflow, not exact visual parity or hidden controls. Polish is the content language. Main navigation, route search labels and browser titles also support EN, DE and RU. English, full keyboard and role scenarios, complete dark and narrow layouts and acceptance goldens are still pending.
 
 | ID | Route | Art / quadrant | Disposition |
 |---|---|---|---|
@@ -68,9 +68,9 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 ## Remaining differences by board
 
 - 01: Density, typography, table controls and fixture differences; verify long labels and avatar fallbacks.
-- 02: Editor formatting, audience rules and localized follow-ups need fuller coverage.
+- 02: Nested formatting, audience rules and localized follow-ups need fuller coverage.
 - 03: Review blockers, thread actions, status totals and trash controls differ.
-- 04: Independent deal stages, scoped totals and list view are implemented. Reporting drill-downs and inbox permissions need refinement.
+- 04: Independent deal stages, scoped totals and list view are implemented. Daily and campaign report filters use synthetic totals. Event provenance and inbox permissions need refinement.
 - 05: Validate provider-specific errors, grants and settings persistence.
 - 06: Host actions simulated. Onboarding uses the harbor illustration. Review asset crop at intermediate widths.
 - 07: Mobile keyboard not represented; device and zoom review required.

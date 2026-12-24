@@ -52,6 +52,14 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
     assert {e["intent__campaign_id"] for e in payload["recent_events"]} == {
         visible["intent__campaign_id"]
     }
+    assert len(payload["daily"]) == 30
+    assert sum(day["replied"] for day in payload["daily"]) == payload["replied_intents"]
+    assert sum(day["attempts"] for day in payload["daily"]) == payload["attempts"]
+    hidden = client.get(f"/api/v1/reports/?campaign={campaign.pk}").json()
+    assert hidden["attempts"] == 0 and not hidden["recent_events"]
+    assert all(day["replied"] == 0 for day in hidden["daily"])
+    selected = client.get("/api/v1/reports/", {"campaign": visible["intent__campaign_id"]}).json()
+    assert selected["daily"] == payload["daily"]
     assert payload["reply_rate"] == 1
     assert payload["delivered"] is payload["opens"] is payload["clicks"] is None
     assert payload["tracking"] == "disabled"
@@ -61,6 +69,8 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
     membership.save()
     export = client.get("/api/v1/reports/export/")
     assert export.status_code == 200 and b"not_collected" in export.content
+    hidden_export = client.get(f"/api/v1/reports/export/?campaign={campaign.pk}")
+    assert b"attempts,0," in hidden_export.content
     yesterday = (timezone.now() - timedelta(days=1)).date().isoformat()
     empty = client.get(f"/api/v1/reports/?start={yesterday}&end={yesterday}").json()
     assert empty["recent_events"] == []

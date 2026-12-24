@@ -1,3 +1,4 @@
+import { Editor, Formatted } from "./editor";
 import { useState } from "react";
 import {
   useApp,
@@ -633,37 +634,7 @@ export function Campaigns() {
                 })
               }
             />
-            <Row>
-              {["{{firma}}", "{{imię}}"].map((x) => (
-                <B
-                  key={x}
-                  on={() =>
-                    update(
-                      tab
-                        ? {
-                            values: {
-                              ...m.values,
-                              [tab + m.lang]:
-                                (m.values[tab + m.lang] || "") + x,
-                            },
-                          }
-                        : {
-                            drafts: {
-                              ...m.drafts,
-                              [m.lang]: m.drafts[m.lang] + x,
-                            },
-                          },
-                    )
-                  }
-                >
-                  {x}
-                </B>
-              ))}
-              <B to={18}>Stopka</B>
-            </Row>
-            <F
-              label="Treść wiadomości"
-              type="area"
+            <Editor
               value={tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang]}
               change={(v) =>
                 update(
@@ -708,7 +679,7 @@ export function Campaigns() {
             <Entry title="Firma">{m.companies[index]}</Entry>
             <h3>{subject.replaceAll("{{firma}}", m.companies[index])}</h3>
             <pre tabIndex={0} role="region" aria-label="Podgląd treści">
-              {preview}
+              <Formatted text={preview} />
             </pre>
             <pre>{m.signature[m.lang] || m.signature.PL}</pre>
           </Box>

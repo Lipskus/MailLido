@@ -2156,7 +2156,15 @@ export interface components {
             count: number;
             results: components["schemas"]["ReminderItem"][];
         };
+        ReportDay: {
+            /** Format: date */
+            day: string;
+            attempts: number;
+            accepted: number;
+            replied: number;
+        };
         ReportOutput: {
+            daily: components["schemas"]["ReportDay"][];
             /** Format: date */
             start: string;
             /** Format: date */
@@ -4254,6 +4262,7 @@ export interface operations {
     reports_retrieve: {
         parameters: {
             query?: {
+                campaign?: string;
                 end?: string;
                 mailbox?: string;
                 start?: string;
@@ -4276,7 +4285,12 @@ export interface operations {
     };
     reports_export_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                campaign?: string;
+                end?: string;
+                mailbox?: string;
+                start?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

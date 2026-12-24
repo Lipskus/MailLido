@@ -239,6 +239,7 @@ export const initial = {
   demo: true,
   english: false,
   theme: "Jasny",
+  navigation: "Polski",
   account: "Adam Nowak",
   access: true,
   imported: 0,

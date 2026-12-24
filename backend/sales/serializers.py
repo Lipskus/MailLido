@@ -68,7 +68,15 @@ class TodayOutput(serializers.Serializer):
     window = serializers.CharField()
 
 
+class ReportDay(serializers.Serializer):
+    day = serializers.DateField()
+    attempts = serializers.IntegerField()
+    accepted = serializers.IntegerField()
+    replied = serializers.IntegerField()
+
+
 class ReportOutput(serializers.Serializer):
+    daily = ReportDay(many=True)
     start = serializers.DateField()
     end = serializers.DateField()
     timezone = serializers.CharField()

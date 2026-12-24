@@ -1,8 +1,9 @@
+import { navigation } from "./navigation";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation, useNavigate } from "react-router";
 import { Bell, ChevronDown, Search, Grid2X2, X } from "lucide-react";
-import { initial, Model, Patch, titles, routes } from "./data";
+import { initial, Model, Patch, routes } from "./data";
 import {
   Box,
   Context,
@@ -38,6 +39,7 @@ function App() {
   const [m, set] = useState<Model>(
     () => JSON.parse(sessionStorage.getItem(key) || "null") || initial,
   );
+  const { pages: titles, code } = navigation(m.navigation);
   const [modal, open] = useState<Modal | null>(null),
     [menu, show] = useState(""),
     [q, query] = useState(""),
@@ -95,7 +97,7 @@ function App() {
     window.scrollTo(0, 0);
     show("");
     open(null);
-  }, [loc]);
+  }, [loc, titles]);
   useEffect(() => {
     if (modal || menu) dialog.current?.showModal();
     else dialog.current?.close();
@@ -111,14 +113,7 @@ function App() {
     [13, 14],
     [15],
   ];
-  const labels = [
-    "Dzisiaj",
-    "Kontakty",
-    "Kampanie",
-    "Rozmowy",
-    "Sprzedaż",
-    "Raporty",
-  ];
+  const labels = areas.map((area) => titles[area[0] - 1]);
   const active = areas.findIndex((xs) => xs.includes(id));
   const gallery = () => {
     query("");
@@ -147,7 +142,7 @@ function App() {
             <button onClick={() => go(1)}>
               <img src={logo} alt="MailLido" />
             </button>
-            <nav>
+            <nav lang={code}>
               {areas.map((a, i) => (
                 <button
                   key={i}
@@ -308,7 +303,7 @@ function App() {
             menu && (
               <>
                 <SearchBox value={q} on={query} />
-                <div className="directory">
+                <div className="directory" lang={code}>
                   {titles.map((t, i) => {
                     const label =
                       String(i + 1).padStart(2, "0") +

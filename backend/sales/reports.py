@@ -4,6 +4,7 @@ from datetime import datetime, time, timedelta
 from datetime import timezone as tz
 
 from django.db.models import Count, Q, Sum
+from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -25,6 +26,7 @@ class Filters(serializers.Serializer):
     start = serializers.DateField(required=False)
     end = serializers.DateField(required=False)
     mailbox = serializers.UUIDField(required=False)
+    campaign = serializers.UUIDField(required=False)
 
 
 def report(request):
@@ -43,6 +45,8 @@ def report(request):
     attempts = SendAttempt.objects.filter(
         intent__campaign__mailbox__in=mailboxes, started_at__gte=lower, started_at__lt=upper
     )
+    if campaign := params.validated_data.get("campaign"):
+        attempts = attempts.filter(intent__campaign_id=campaign)
     totals = {
         row["state"]: row["count"] for row in attempts.values("state").annotate(count=Count("id"))
     }
@@ -72,7 +76,24 @@ def report(request):
         )
         .exists()
     )
+    by_day = {
+        row["day"]: row
+        for row in attempts.annotate(day=TruncDate("started_at", tzinfo=tz.utc))
+        .values("day")
+        .annotate(
+            attempts=Count("id"),
+            accepted=Count("id", filter=Q(state="accepted")),
+            replied=Count(
+                "id", filter=Q(intent_id__in=events.filter(kind="replied").values("intent_id"))
+            ),
+        )
+    }
+    days = [start + timedelta(days=n) for n in range((end - start).days + 1)]
     return {
+        "daily": [
+            by_day.get(day, {"day": day, "attempts": 0, "accepted": 0, "replied": 0})
+            for day in days
+        ],
         "tracked_intents": tracked.values("intent_id").distinct().count(),
         "tracking_health": "current"
         if tracking_enabled and fresh
@@ -156,7 +177,7 @@ def overview(request):
     return Response(report(request))
 
 
-@extend_schema(responses={(200, "text/csv"): str})
+@extend_schema(parameters=[Filters], responses={(200, "text/csv"): str})
 @api_view(["GET"])
 def export(request):
     require_export(request.user)

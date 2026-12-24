@@ -1817,6 +1817,11 @@ paths:
       operationId: reports_retrieve
       parameters:
       - in: query
+        name: campaign
+        schema:
+          type: string
+          format: uuid
+      - in: query
         name: end
         schema:
           type: string
@@ -1845,6 +1850,27 @@ paths:
   /api/v1/reports/export/:
     get:
       operationId: reports_export_retrieve
+      parameters:
+      - in: query
+        name: campaign
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: mailbox
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
       tags:
       - reports
       security:
@@ -4648,9 +4674,30 @@ components:
       required:
       - count
       - results
+    ReportDay:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        attempts:
+          type: integer
+        accepted:
+          type: integer
+        replied:
+          type: integer
+      required:
+      - accepted
+      - attempts
+      - day
+      - replied
     ReportOutput:
       type: object
       properties:
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDay'
         start:
           type: string
           format: date
@@ -4734,6 +4781,7 @@ components:
       - clicks
       - cohort
       - currently_unsubscribed_contacts
+      - daily
       - delivered
       - delivery_evidence
       - end

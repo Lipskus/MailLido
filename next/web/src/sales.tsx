@@ -1,3 +1,4 @@
+import { Reports } from "./reports";
 import { useState } from "react";
 import {
   useApp,
@@ -234,107 +235,7 @@ export function Sales() {
       </>
     );
   }
-  if (id === 15) {
-    const values = [
-      46, 69, 80, 57, 85, 62, 120, 93, 110, 130, 142, 87, 112, 144, 152, 115,
-      127, 169, 185,
-    ].slice(tab ? 12 : 0);
-    return (
-      <>
-        <Heading
-          actions={
-            <>
-              <Tabs items={["Ostatnie 30 dni", "7 dni"]} value={tab} on={T} />
-              <B
-                primary
-                on={() =>
-                  csv(
-                    "raport",
-                    values.map((v, i) => [String(i + 1), String(v)]),
-                  )
-                }
-              >
-                Eksportuj raport
-              </B>
-            </>
-          }
-        >
-          Raporty
-        </Heading>
-        <div className="stats">
-          {[
-            "Wysłane",
-            "Otwarcia",
-            "Odpowiedzi",
-            "Kliknięcia",
-            "Pozyskane leady",
-          ].map((x, i) => (
-            <div key={x}>
-              {x}
-              <strong>
-                {
-                  [
-                    tab ? "9 100" : "18 240",
-                    m.tracking ? "5 982" : "—",
-                    values.reduce((a, b) => a + b),
-                    m.tracking ? "2 466" : "—",
-                    tab ? 87 : 248,
-                  ][i]
-                }
-              </strong>
-            </div>
-          ))}
-        </div>
-        <Side
-          rail={
-            <>
-              <Box title="Wskaźnik odpowiedzi" tone="tint">
-                <h1>
-                  {(
-                    (100 * values.reduce((a, b) => a + b)) /
-                    (tab ? 9100 : 18240)
-                  ).toFixed(1)}
-                  %
-                </h1>
-                Odpowiedzi / wysłane
-              </Box>
-              <Box tone="tint" title="Wartość wg waluty">
-                <Entry title="EUR">184 000</Entry>
-                <Entry title="PLN">138 000</Entry>
-              </Box>
-            </>
-          }
-        >
-          <Box title="Odpowiedzi w czasie">
-            <div className="chart">
-              {values.map((x, i) => (
-                <button
-                  key={i}
-                  onClick={() => go(10)}
-                  style={{ height: x + 40 }}
-                >
-                  {x}
-                </button>
-              ))}
-            </div>
-          </Box>
-        </Side>
-        <Table
-          head="Kampania|Wiadomości|Odpowiedzi|Szczegóły"
-          rows={[
-            "Partnerzy DACH",
-            "Dystrybutorzy PL",
-            "Modernizacja linii",
-          ].map((x, i) => [
-            x,
-            4500 - i * 500,
-            420 - i * 40,
-            <Link to={10}>Otwórz</Link>,
-          ])}
-        />
-      </>
-    );
-  }
+  if (id === 15) return <Reports />;
   const deal = m.deals[m.deal];
   const euro = (n: number) => n.toLocaleString("pl-PL") + " EUR";
   const change = (stage: number, reason = "") => {

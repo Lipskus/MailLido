@@ -1,3 +1,4 @@
+import { languages } from "./navigation";
 import { useState } from "react";
 import {
   useApp,
@@ -624,6 +625,12 @@ export function Settings() {
                   <Field
                     label="Początek tygodnia"
                     options={["Poniedziałek", "Niedziela"]}
+                  />
+                  <F
+                    label="Język nawigacji"
+                    value={m.navigation || "Polski"}
+                    options={[...languages]}
+                    change={(navigation) => p({ navigation })}
                   />
                   <F
                     label="Motyw"

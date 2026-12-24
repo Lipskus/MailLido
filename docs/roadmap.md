@@ -8,7 +8,7 @@ Read the [comparison](restart/assessment.md), [technical decisions](restart/arch
 
 Goal: a team can import the right people, send a reviewed message, handle replies and follow through to a sale without losing context or exposing the private workspace. Start with an empty installation. No legacy data migration. Keep the current build runnable and isolated until the replacement is accepted.
 
-The [independent demo](../next/web/README.md) covers 60 routes. The owner approved the generator art as the target, not the browser implementation. See [open differences](../next/web/REVIEW.md). R3 remains gated.
+The [independent demo](../next/web/README.md) covers 60 routes. The owner approved the generator art as the target, not the browser implementation. See [open differences](../next/web/REVIEW.md). Live integration remains gated. See the [offline work register](restart/offline-status.md) for isolated R3–R8 changes and outstanding checks.
 
 ## R0 — Decide what to keep (documented)
 
