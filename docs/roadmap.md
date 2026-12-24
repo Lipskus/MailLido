@@ -124,7 +124,7 @@ Dependencies: P0–P7 exit gates.
 
 - [ ] Finish single-host/two-host Compose packaging and the Python configurator: inspect/wizard/plan/render/apply/doctor, role-specific bundles, drift detection and safe resume; implement GitHub release distribution and the host-local updater.
 - [ ] Implement and test private/public ingress profiles: LAN/VPN/NetBird, Cloudflare Tunnel + Access, proxied HTTPS and existing Nginx/aaPanel; verify Docker/IPv6 exposure and authenticated control traffic.
-- [ ] Implement ACME DNS-01/HTTP-01 as appropriate, supplied PEM/internal-CA/Origin-CA profiles, expiry monitoring and validated certificate replacement; preserve existing services and management access.
+- [ ] Implement private-panel certificate management with a constrained executor, Let's Encrypt HTTP-01 and Cloudflare API DNS-01 (including scoped tokens and crash-safe TXT cleanup), supplied PEM/internal-CA/Origin-CA profiles, expiry monitoring and validated certificate replacement; preserve existing services and management access.
 - [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
 - [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
 - [ ] Test restoration on clean core/public hosts, migration failure and interrupted-update recovery, protocol-version compatibility and public/private opt-out reconciliation; restored sending stays paused.
@@ -148,5 +148,7 @@ The items below are explicitly deferred and require prioritization, not automati
 ## Progress recording
 
 For each milestone, record the implementation commit/PR, completed checklist items, acceptance evidence and remaining defects in this file. Keep unfinished items unchecked. Passing unit tests alone does not close an integration or deployment gate.
+
+See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
 **Next action:** implement P1 using the approved P0 direction and the three amendments; start with core/public isolation, authentication and shared components. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.

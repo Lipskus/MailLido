@@ -64,3 +64,7 @@ Host encryption status must be based on evidence or labeled external/unknown; th
 Store actual results with the tested commit, environment, commands/scenarios, pass/fail outcome and known limitations. Include provider-specific checks and restore evidence. Redact secrets and personal message content from logs and screenshots.
 
 Release requires relevant CI checks, browser workflow evidence and a successful recovery exercise. Documentation-only changes require link/consistency checks, not a fabricated application test run.
+
+## Panel-managed ACME gate
+
+P8 must satisfy the [certificate acceptance scenarios](certificate-management.md#acceptance-evidence), including HTTP-01, Cloudflare DNS-01 without public CRM exposure, automatic renewal, scoped secret storage, crash-safe TXT cleanup, constrained certificate deployment and panel-independent recovery. Documentation is not evidence that these flows run.

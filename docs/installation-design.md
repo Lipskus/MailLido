@@ -102,6 +102,10 @@ The wizard takes certificate, private-key and optional chain/CA file paths; neve
 
 Stage replacement → validate proxy configuration → atomically activate → graceful reload → test actual connection → retain previous valid files for controlled rollback. Failed renewal/replacement must alert and preserve working configuration where still valid. Monitor expiry for manually supplied and Origin CA certificates too. Use ACME staging during tests, and record who renews every certificate. The configurator must not silently install a private root CA into user devices.
 
+## Panel-managed certificate operations
+
+Routine certificate issuance, renewal status and replacement are managed from the private panel; the CLI remains for bootstrap and recovery. Both Let's Encrypt HTTP-01 and automated DNS-01 through Cloudflare are required. DNS-01 is the default for VPN-only CRM. See [certificate management](certificate-management.md) for UI, secret isolation, scoped executor, TXT cleanup and acceptance requirements. This adds an optional management role beyond the baseline runtime count above.
+
 ## Configurator contract
 
 Implement one Python CLI with reusable planning/validation logic, not a long sequence of shell commands. Proposed operations are **inspect, wizard, plan, render, apply, doctor, certificate-replace, update, backup and restore**; these names are not runnable commands yet.

@@ -85,3 +85,7 @@ P2: public schema/payload allowlist, unauthorized control access denied, durable
 P8: isolated-host deployment exercise, encrypted backup/key recovery, incident pause/reprovision procedure and scope-correct export/deletion.
 
 Sources checked 2026-12-24: [GDPR, Recital 26 and Articles 4(5), 25, 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), [Docker security boundaries](https://docs.docker.com/engine/security/). This design is a risk-reduction architecture, not a legal certification or a promise of zero data exposure.
+
+## Certificate and identity-boundary amendment
+
+Follow [certificate management](certificate-management.md) for the VPN-only private panel/public recipient profile, random non-personal handles, panel-driven ACME and isolated certificate execution. Public recipient application/database must never hold DNS API tokens, ACME account secrets or private-core certificate keys. Public gateway holds only its own TLS material. A database-only leak without external context must not reveal a contact mapping; do not promise anonymity against request observation or someone possessing an original email link.
