@@ -602,12 +602,23 @@ export function Today({ role }: { role: string }) {
     queryKey: ["today"],
     queryFn: () => api<Overview>("/today/"),
   });
+  const taskParams = new URLSearchParams({
+    offset: String(taskOffset),
+    completed: includeCompleted ? "all" : "open",
+  });
+  if (agenda && ownerFilter) taskParams.set("owner", ownerFilter);
+  if (agenda && dateFilter) {
+    const day = new Date(dateFilter + "T00:00:00");
+    if (Number.isFinite(day.getTime())) {
+      taskParams.set("after", day.toISOString());
+      day.setDate(day.getDate() + 1);
+      taskParams.set("before", day.toISOString());
+    }
+  }
   const tasks = useQuery({
-    queryKey: ["tasks", taskOffset, includeCompleted],
+    queryKey: ["tasks", taskParams.toString()],
     queryFn: () =>
-      api<{ count: number; results: Task[] }>(
-        `/tasks/?offset=${taskOffset}&completed=${includeCompleted ? "all" : "open"}`,
-      ),
+      api<{ count: number; results: Task[] }>(`/tasks/?${taskParams}`),
   });
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -677,7 +688,10 @@ export function Today({ role }: { role: string }) {
             <button
               className="text-button"
               aria-expanded={agenda}
-              onClick={() => expand(!agenda)}
+              onClick={() => {
+                setTaskOffset(0);
+                expand(!agenda);
+              }}
             >
               {t(agenda ? "Dzisiaj" : "Zadania")} →
             </button>
@@ -700,7 +714,10 @@ export function Today({ role }: { role: string }) {
                 {t("Opiekun zadania")}
                 <select
                   value={ownerFilter}
-                  onChange={(e) => owner(e.target.value)}
+                  onChange={(e) => {
+                    setTaskOffset(0);
+                    owner(e.target.value);
+                  }}
                 >
                   <option value="">{t("Wszystkie")}</option>
                   {assignees.data?.results.map((u) => (
@@ -715,12 +732,16 @@ export function Today({ role }: { role: string }) {
                 <input
                   type="date"
                   value={dateFilter}
-                  onChange={(e) => date(e.target.value)}
+                  onChange={(e) => {
+                    setTaskOffset(0);
+                    date(e.target.value);
+                  }}
                 />
               </label>
               <button
                 className="text-button"
                 onClick={() => {
+                  setTaskOffset(0);
                   date("");
                   owner("");
                 }}
@@ -735,103 +756,91 @@ export function Today({ role }: { role: string }) {
             tabIndex={0}
             aria-label={t("Plan zespołu")}
           >
-            {tasks.data?.results
-              .filter((task) => {
-                const d = new Date(task.due_at);
-                return (
-                  !agenda ||
-                  ((!ownerFilter || String(task.owner_id) === ownerFilter) &&
-                    (!dateFilter ||
-                      new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-                        .toISOString()
-                        .slice(0, 10) === dateFilter))
-                );
-              })
-              .map((task) => (
-                <li key={task.id} className="plan-row">
-                  <time
-                    title={new Date(task.due_at).toLocaleString(i18n.language)}
-                  >
-                    {new Date(task.due_at).toLocaleTimeString(i18n.language, {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: false,
-                    })}
-                  </time>
-                  <strong>
-                    {task.title}
-                    {agenda && (
-                      <small>
-                        {" "}
-                        ·{" "}
-                        {
-                          assignees.data?.results.find(
-                            (u) => u.user_id === task.owner_id,
-                          )?.user__username
-                        }
-                        {task.thread_id && (
-                          <a href={"#conversations?thread=" + task.thread_id}>
-                            {" "}
-                            · {t("Rozmowy")} →
-                          </a>
-                        )}
-                        {task.contact_id && (
-                          <a href={"#contacts?contact=" + task.contact_id}>
-                            {" "}
-                            · {t("Karta kontaktu")} →
-                          </a>
-                        )}
-                      </small>
-                    )}
-                    {task.completed_at && " ✓"}
-                  </strong>
-                  <small>
-                    {new Date(task.due_at).toLocaleDateString(i18n.language, {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </small>
-                  {role !== "viewer" && (
-                    <>
-                      <button
-                        aria-label={t("Edytuj zadanie")}
-                        title={t("Edytuj zadanie")}
-                        onClick={() => setEditing(task)}
-                      >
-                        <Pencil size={15} />
-                      </button>
-                      <button
-                        className="plan-check"
-                        aria-label={t(
-                          task.completed_at
-                            ? "Otwórz ponownie"
-                            : "Zakończ zadanie",
-                        )}
-                        title={t(
-                          task.completed_at
-                            ? "Otwórz ponownie"
-                            : "Zakończ zadanie",
-                        )}
-                        disabled={busy}
-                        onClick={() =>
-                          void run(() =>
-                            api(`/tasks/${task.id}/`, "PATCH", {
-                              revision: task.revision,
-                              completed: !task.completed_at,
-                            }),
-                          )
-                        }
-                      >
-                        {task.completed_at ? (
-                          <SquareCheck size={17} />
-                        ) : (
-                          <Square size={17} />
-                        )}
-                      </button>
-                    </>
+            {tasks.data?.results.map((task) => (
+              <li key={task.id} className="plan-row">
+                <time
+                  title={new Date(task.due_at).toLocaleString(i18n.language)}
+                >
+                  {new Date(task.due_at).toLocaleTimeString(i18n.language, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
+                </time>
+                <strong>
+                  {task.title}
+                  {agenda && (
+                    <small>
+                      {" "}
+                      ·{" "}
+                      {
+                        assignees.data?.results.find(
+                          (u) => u.user_id === task.owner_id,
+                        )?.user__username
+                      }
+                      {task.thread_id && (
+                        <a href={"#conversations?thread=" + task.thread_id}>
+                          {" "}
+                          · {t("Rozmowy")} →
+                        </a>
+                      )}
+                      {task.contact_id && (
+                        <a href={"#contacts?contact=" + task.contact_id}>
+                          {" "}
+                          · {t("Karta kontaktu")} →
+                        </a>
+                      )}
+                    </small>
                   )}
-                </li>
-              ))}
+                  {task.completed_at && " ✓"}
+                </strong>
+                <small>
+                  {new Date(task.due_at).toLocaleDateString(i18n.language, {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </small>
+                {role !== "viewer" && (
+                  <>
+                    <button
+                      aria-label={t("Edytuj zadanie")}
+                      title={t("Edytuj zadanie")}
+                      onClick={() => setEditing(task)}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      className="plan-check"
+                      aria-label={t(
+                        task.completed_at
+                          ? "Otwórz ponownie"
+                          : "Zakończ zadanie",
+                      )}
+                      title={t(
+                        task.completed_at
+                          ? "Otwórz ponownie"
+                          : "Zakończ zadanie",
+                      )}
+                      disabled={busy}
+                      onClick={() =>
+                        void run(() =>
+                          api(`/tasks/${task.id}/`, "PATCH", {
+                            revision: task.revision,
+                            completed: !task.completed_at,
+                          }),
+                        )
+                      }
+                    >
+                      {task.completed_at ? (
+                        <SquareCheck size={17} />
+                      ) : (
+                        <Square size={17} />
+                      )}
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
           </ul>
           {(taskOffset > 0 || (tasks.data?.count ?? 0) > 100) && (
             <div className="member-actions">

@@ -107,3 +107,26 @@ def test_dashboard_is_scoped_and_shows_real_drafts(owner, client):
     hidden = client.get("/api/v1/today/").json()
     for key in ("unanswered", "campaign_rows", "recent"):
         assert hidden[key] == []
+
+
+def test_worklists_filter_before_paging(owner, client):
+    from accounts.models import AuditEvent
+    from sales.models import Task
+
+    seed(owner)
+    client.force_login(owner)
+    log = "/api/v1/security/audit/"
+    AuditEvent.objects.bulk_create([AuditEvent(action="other") for _ in range(101)])
+    assert not any(e["action"] == "demo.created" for e in client.get(log).json())
+    assert client.get(log, {"q": "demo.created"}).json()[0]["action"] == "demo.created"
+    assert client.get(log, {"offset": -1}).status_code == 400
+    tasks = "/api/v1/tasks/"
+    first = Task.objects.order_by("due_at").first()
+    assert client.get(tasks, {"before": first.due_at.isoformat()}).json()["count"] == 0
+    assert (
+        client.get(tasks, {"owner": owner.pk, "after": first.due_at.isoformat()}).json()["count"]
+        == 8
+    )
+    assert client.get(tasks, {"owner": "abc"}).status_code == 400
+    Membership.objects.filter(user=owner).update(role="member")
+    assert client.get(log, {"q": "demo"}).status_code == 403

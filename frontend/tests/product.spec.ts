@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { test, expect } from "@playwright/test";
 import { auditAccessibility } from "./accessibility";
 
@@ -249,4 +250,51 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.locator(".empty-state")).toBeVisible();
   await capture("34-filtered-empty");
   expect(errors).toEqual([]);
+});
+
+test("isolated recipient confirmation and saved state", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  const render = (saved: boolean) =>
+    JSON.parse(
+      execFileSync(
+        "../backend/.venv/bin/python",
+        [
+          "-c",
+          `
+import django,json
+django.setup()
+from preferences.views import preference_page
+r=preference_page("pl",${saved ? "True" : "False"})
+print(json.dumps({"body":r.content.decode(),"headers":dict(r.items())}))
+`,
+        ],
+        {
+          cwd: "../public-service",
+          env: {
+            ...process.env,
+            DJANGO_SETTINGS_MODULE: "recipient.test_settings",
+          },
+        },
+      ).toString(),
+    );
+  const requests: string[] = [];
+  await page.route("**/*", async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill(render(route.request().method() === "POST"));
+  });
+  await page.goto("https://recipient.invalid/confirmation/");
+  await expect(page.getByRole("button")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("24-public.png") });
+  await page.getByRole("button").click();
+  await expect(page.getByRole("heading")).toContainText("Zapisano rezygnację");
+  await page.screenshot({ path: info.outputPath("24-saved.png") });
+  expect(requests).toEqual(
+    Array(2).fill("https://recipient.invalid/confirmation/"),
+  );
+  await context.close();
 });

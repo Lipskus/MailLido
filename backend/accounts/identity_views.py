@@ -8,6 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.sessions.models import Session as StoredSession
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_protect
@@ -422,10 +423,25 @@ def accept_invitation(request):
 @api_view(["GET"])
 def audit_log(request):
     require_workspace_admin(membership_for(request.user))
+    params = request.query_params
+    try:
+        offset = int(params.get("offset", "0"))
+    except ValueError:
+        raise APIValidationError("Invalid offset") from None
+    search = params.get("q", "").strip()
+    if not 0 <= offset <= 1000000 or len(search) > 160:
+        raise APIValidationError("Invalid audit filter")
+    rows = AuditEvent.objects.order_by("-pk")
+    if search:
+        rows = rows.filter(
+            Q(action__icontains=search)
+            | Q(actor__username__icontains=search)
+            | Q(target_id__icontains=search)
+        )
     return Response(
         list(
-            AuditEvent.objects.order_by("-pk").values(
-                "id", "actor__username", "action", "target_id", "created_at"
-            )[:100]
+            rows.values("id", "actor__username", "action", "target_id", "created_at")[
+                offset : offset + 100
+            ]
         )
     )

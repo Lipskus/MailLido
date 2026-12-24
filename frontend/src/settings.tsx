@@ -18,9 +18,10 @@ const Mailboxes = lazy(() =>
 
 function Audit() {
   const { t } = useTranslation();
+  const [offset, setOffset] = useState(0);
   const [filter, setFilter] = useState("");
   const query = useQuery({
-    queryKey: ["audit"],
+    queryKey: ["audit", filter, offset],
     queryFn: () =>
       api<
         {
@@ -30,7 +31,7 @@ function Audit() {
           target_id: string;
           created_at: string;
         }[]
-      >("/security/audit/"),
+      >(`/security/audit/?q=${encodeURIComponent(filter)}&offset=${offset}`),
   });
   return (
     <section className="panel">
@@ -41,7 +42,11 @@ function Audit() {
         <input
           type="search"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          maxLength={160}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setOffset(0);
+          }}
         />
       </label>
       {query.isError && <p role="alert">{t("Nie można pobrać dziennika.")}</p>}
@@ -62,22 +67,33 @@ function Audit() {
             </tr>
           </thead>
           <tbody>
-            {query.data
-              ?.filter((e) =>
-                `${e.action} ${e.actor__username || ""}`
-                  .toLowerCase()
-                  .includes(filter.toLowerCase()),
-              )
-              .map((e) => (
-                <tr key={e.id}>
-                  <td>{formatDateTime(e.created_at)}</td>
-                  <td>{e.actor__username || t("System")}</td>
-                  <td>{e.action}</td>
-                  <td>{e.target_id || "—"}</td>
-                </tr>
-              ))}
+            {query.data?.map((e) => (
+              <tr key={e.id}>
+                <td>{formatDateTime(e.created_at)}</td>
+                <td>{e.actor__username || t("System")}</td>
+                <td>{e.action}</td>
+                <td>{e.target_id || "—"}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
+      </div>
+      <div className="member-actions">
+        <button
+          className="text-button"
+          disabled={!offset}
+          onClick={() => setOffset(offset - 100)}
+        >
+          {t("Poprzednia strona")}
+        </button>
+        <span>{offset / 100 + 1}</span>
+        <button
+          className="text-button"
+          disabled={query.data?.length !== 100}
+          onClick={() => setOffset(offset + 100)}
+        >
+          {t("Następna strona")}
+        </button>
       </div>
     </section>
   );

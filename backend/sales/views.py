@@ -298,6 +298,13 @@ class TaskChange(serializers.Serializer):
 def tasks(request):
     if request.method == "GET":
         query = task_scope(request.user).order_by("due_at", "id")
+        for param, lookup, field in (
+            ("owner", "owner_id", serializers.IntegerField(min_value=1, max_value=2147483647)),
+            ("after", "due_at__gte", serializers.DateTimeField()),
+            ("before", "due_at__lt", serializers.DateTimeField()),
+        ):
+            if param in request.query_params:
+                query = query.filter(**{lookup: field.run_validation(request.query_params[param])})
         if request.query_params.get("completed") != "all":
             query = query.filter(completed_at__isnull=True)
         return Response(
