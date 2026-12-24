@@ -64,3 +64,21 @@ For each screen: test its data and permission boundary, capture deterministic fi
 [Reference above, Chromium below](today-comparison.jpg) — [CI evidence for 245dbb6](https://github.com/Lipskus/MailLido/actions/runs/51579877275). Images are scaled to a common width from different viewports. This checks information hierarchy, not pixel parity. At 1440 × 900, the reply queue and plan now appear together and the first campaign and activity rows are visible. At 390 px, the preview is stacked below the contact; compact rows omit the company and assignee. The desktop plan still consumes more height than the reference. The header, task controls, alert detail, campaign progress and cross-module activity remain different. Demo contains drafts, not live sending campaigns.
 
 Next, exercise a complete contact → conversation → reply → follow-up flow. Verify each step with a restricted mailbox account and an owner, including an empty workspace. Then cover audience → campaign → preflight → delivery status. Fix verified setup and error recovery alongside these flows. A screen with the right labels but no working transition fails acceptance.
+
+## Cross-module rebuild — browser review
+
+Source: [a743366](https://github.com/Lipskus/MailLido/commit/a743366ad9cbe835719e12b16e568bab1d0f5a13), [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/51583208801). The product test exercises the eight primary routes in both themes at 320, 390, 768, 1024, 1440 and 1920 CSS pixels. Secondary captures use selected desktop or mobile viewports. The full-size PNGs and accessibility results are in the product-ui-evidence artifact during its retention period.
+
+
+The following pairs show the original P0 reference on the left and a Playwright Chromium capture on the right. Screens are fitted to common cells, not stretched or pixel matched. The captures exercise demo data, not real providers. Matching a numbered view is not a claim that all its states and workflows have passed.
+
+| References | Implementation and limitations |
+|---|---|
+| [01–06](screens-1-6.jpg) | Today, contacts with selection summary, three-column contact detail, mixed CSV preview, campaign selection and audience. Active campaigns show SMTP acceptance per message and a configured window, not a prediction of the next send. Import is CSV only. Selection is page-scoped. |
+| [07–12](screens-7-12.jpg) | Language-specific draft preview, local schedule checks, review, campaign inspector with revision, language and schedule, three-pane conversation and trash. Draft checks do not replace server preflight. The campaign inspector lacks a full recipient timeline. The trash fixture is empty, not a deletion confirmation. |
+| [13–18](screens-13-18.jpg) | Four active sales stages, separate won/lost lanes, totals per currency on the current page, deal path, mailbox results and up to 50 campaigns ranked by attempts, connection status, simultaneous SMTP/IMAP forms and text footer preview. No real provider login or signed mail is claimed. |
+| [19–24](screens-19-24.jpg) | Team and invite split, recipient service and certificate controls, storage and host-only backup guidance, login, initial setup and isolated public opt-out. No live backup evidence or external ingress test. The public browser test renders Django responses on an intercepted test origin; Django tests separately exercise GET/POST and event idempotence. |
+| [25–30](screens-25-30.jpg) | Dark reader, mobile inline reply, workspace settings, exclusions, server-filtered audit history and company contacts. A real software keyboard and accessibility tools still need manual verification. |
+| [31–34](screens-31-34.jpg) | Tag-based group preview and selection, expanded team agenda with owner and local-day filters, field definitions and a filtered empty list. Saved rule segments, meeting calendar, field usage counts, denied/offline and stale-state comparisons remain open. |
+
+Keep the baseline gap table above as a checklist, not a completion report. In particular, do not infer support for XLSX merge, OAuth providers, S/MIME or remote backup scheduling from these UI changes.

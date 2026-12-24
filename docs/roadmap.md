@@ -4,6 +4,8 @@ Baseline: 2026-12-24.
 
 **Product acceptance reopened:** The approved P0 designs remain the target. See the [34-screen audit and rebuild plan](verification/rebuild-audit.md) for missing workflows and visual acceptance gates.
 
+**Cross-module UI pass:** [Browser comparisons 01–34](verification/rebuild-audit.md#cross-module-rebuild--browser-review). Use the remaining workflow gaps and actual screen differences as exit criteria; this pass does not certify visual parity.
+
 **Engineering state:** P2–P7 application workflows and P8 host tooling are implemented with the verification boundaries below. The [implementation audit](verification/roadmap-closeout.md) records the remaining release gates and supersedes stale feature-gap lists in historical checkpoints. Live-provider, two-host ingress, public-CA and first-release trust acceptance remain open; this is not a production release.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
