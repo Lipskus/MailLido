@@ -67,7 +67,7 @@ Next, exercise a complete contact → conversation → reply → follow-up flow.
 
 ## Cross-module rebuild — browser review
 
-Source: [8cdc523](https://github.com/Lipskus/MailLido/commit/8cdc523e851e456b7f0a5566a2c93cef7150fc8c), [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/51586854117). The product test exercises the eight primary routes in both themes at 320, 390, 768, 1024, 1440 and 1920 CSS pixels. Secondary captures use selected desktop or mobile viewports. The full-size PNGs and accessibility results are in the product-ui-evidence artifact during its retention period.
+Source: [b65768c](https://github.com/Lipskus/MailLido/commit/b65768c8828d78abc99f1f4ceceddd2c33450709), [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/51592985121). The product test exercises the eight primary routes in both themes at 320, 390, 768, 1024, 1440, 1672 and 1920 CSS pixels. Secondary captures use selected desktop or mobile viewports. The full-size PNGs and accessibility results are in the product-ui-evidence artifact during its retention period.
 
 
 The following pairs show the original P0 reference on the left and a Playwright Chromium capture on the right. Screens are fitted to common cells, not stretched or pixel matched. The captures exercise demo data, not real providers. Matching a numbered view is not a claim that all its states and workflows have passed.
@@ -75,20 +75,36 @@ The following pairs show the original P0 reference on the left and a Playwright 
 | References | Implementation and limitations |
 |---|---|
 | [01–06](screens-1-6.jpg) | Today, contacts with selection summary, three-column contact detail, mixed CSV preview, campaign selection and audience. Active campaigns show SMTP acceptance per message and a configured window, not a prediction of the next send. CSV and single-sheet XLSX share mapping, duplicate preview and blank-only merge. Selection is page-scoped. The capture uses CSV. Saved segment rules filter the audience; selected addresses are a snapshot. |
-| [07–12](screens-7-12.jpg) | Language-specific draft preview, three local send windows with UTC offsets, read-only server review, campaign inspector with revision, language and schedule, three-pane conversation and trash. Draft checks do not replace server preflight. The inspector lists rendered steps by recipient, not a delivery timeline. The trash fixture exercises moving a thread, checking the local deletion scope, cancelling and restoring. No permanent deletion is performed in this capture. |
-| [13–18](screens-13-18.jpg) | Four active sales stages, separate won/lost lanes, totals per currency on the current page, deal path, mailbox results and up to 50 campaigns ranked by attempts, connection status, three-step setup with separate SMTP and IMAP results and troubleshooting and text footer preview. No real provider login or signed mail is claimed. |
-| [19–24](screens-19-24.jpg) | Team and invite split with mailbox grant counts and last login, recipient service and certificate controls, storage and host-only backup guidance, login (including a wrong-password test), initial setup and isolated public opt-out. No live backup evidence or external ingress test. The public browser test renders Django responses on an intercepted test origin; Django tests separately exercise GET/POST and event idempotence. |
+| [07–12](screens-7-12.jpg) | Language-specific draft preview, three local send windows with UTC offsets, read-only server review, campaign inspector with revision, language and schedule, three-pane conversation and trash. Draft checks do not replace server preflight. The inspector links recipient steps to recorded SMTP attempts, replies and failures. SMTP acceptance does not prove delivery. The trash fixture exercises moving a thread, checking the local deletion scope, cancelling and restoring. No permanent deletion is performed in this capture. |
+| [13–18](screens-13-18.jpg) | Four active sales stages, separate won/lost lanes, totals per currency on the current page, deal path, mailbox results and up to 50 campaigns ranked by attempts, connection status, three-step setup with separate SMTP and IMAP results and troubleshooting and text footer preview. The signature editor lists affected drafts. OpenSSL checks the outbound S/MIME fixture separately; no external provider login or client trust is claimed. |
+| [19–24](screens-19-24.jpg) | Team and invite split with mailbox grant counts and last login, recipient service and certificate controls, storage with recorded backup, transfer and recovery dates, login (including a wrong-password test), initial setup and isolated public opt-out. No live backup evidence or external ingress test. The public browser test renders Django responses on an intercepted test origin; Django tests separately exercise GET/POST and event idempotence. |
 | [25–30](screens-25-30.jpg) | Dark reader, mobile inline reply, personal language and theme, attachment quota, exclusions, server-filtered audit history and company contacts. A real software keyboard and accessibility tools still need manual verification. |
-| [31–34](screens-31-34.jpg) | Tags and saved rule segments, monthly agenda with date and owner filters, meeting location and duration, field definitions with admin-only usage counts, filtered empty list. CI also interrupts the contacts request and retries. Denied, stale and partial-state comparisons are still open. |
+| [31–34](screens-31-34.jpg) | Tags and saved rule segments, monthly agenda with date and owner filters, meeting location and duration, versioned field definitions with append-only choices and admin-only usage counts, filtered empty list. CI also interrupts the contacts request and retries. Denied, stale and partial-state comparisons are still open. |
+
+## Implementation checkpoint
+
+- Contacts and deals now have full pages with scoped activity and linked next actions. Start a message from a contact without placing their address in the URL. Company details include accessible tasks and deals. Exclusion history distinguishes source and privileged details. Mapped import values can be repaired and revalidated before applying.
+- Today uses recorded activity and progress, including mailbox checks. Reports expose recent recipient events. Connection results age out after 24 hours. The first-run view separates service readiness from setup steps, and login explains recovery.
+- [S/MIME](../mail-signing.md) is per mailbox, separate from translated text footers. The operator imports a PKCS#12 file. Tests check failure handling, rotation, signed text and attachments. Configure trusted certificates separately.
+- [Recovery operations](../../installer/README.md) include a scheduled transfer option for the latest encrypted archive to a mounted destination. A successful copy is not a restore. Recovery dates are operator evidence, not continuous integrity checks.
 
 ## Remaining acceptance work
 
-The sheets show layout and flow differences. The contact and deal details still use overlays; the demo reports have no delivery history; settings tabs, the mobile reply and the first-run steps do not reproduce the reference geometry. Secondary settings captures may use the dark theme. The reference and implementation use different viewport sizes and dates. This is not visual sign-off.
+Desktop comparisons use 1672 × 941 CSS pixels (1671 × 941 for initial setup); mobile reply uses 390 × 844, not the reference image's physical resolution. Live dates, fixture data, typography and control placement differ. This is not visual sign-off.
 
-- Contacts: field choices and safe definition edits, exclusion source/history, manual group membership beyond tags, import correction and resume.
-- Campaigns and inbox: exact next eligible send, per-recipient delivery history, restricted-role end-to-end flow, file handling with a real mobile keyboard.
-- Sales and reports: linked deal history and next action, event drill-down, calendar invitations. The calendar currently stores local tasks, not external attendee invitations.
-- Administration: sender usage impact, provider OAuth, S/MIME, remote backup scheduling and verified recovery status, DE/RU interface coverage, live ingress and provider tests.
+| P0 | Visible difference in the current browser fixtures |
+|---|---|
+| 01–04 | Today shows drafts and a taller planner; the contact table uses persistent filters and a selection inspector. Contact editing is inline. The import preview does not match P0 row density. |
+| 05–10 | Drafts do not populate all status tabs. The wizard has different control heights and button positions. The detail view remains a side inspector rather than a dedicated campaign page. |
+| 11–15 | The inbox has a top filter row. Trash is a confirmation dialog. Won/lost lanes sit below the board; the sample reports have no live campaign activity. |
+| 16–21 | Mailboxes use a selection inspector and setup drawers. Team and infrastructure cards have different widths and diagnostic content. |
+| 22–26 | Login accepts a username, not necessarily an email. First run includes operator and demo controls. Public opt-out is minimal. Mobile reply retains the app navigation. |
+| 27–34 | Exclusions share contact filters and rows; segment management uses tags and rules. Agenda and custom fields show different fixture counts. The final pair covers one of several required error/empty states. |
+
+- Contacts: manual groups independent of tags, more partial/denied/stale states and interrupted import scenarios.
+- Campaigns and inbox: next eligible send after all limits, restricted-role end-to-end comparison and attachments with a real mobile keyboard.
+- Sales and reporting: external calendar invitations and live delivery evidence. Meetings are local tasks.
+- Administration: Gmail API and Microsoft Graph consent/refresh, automated creation of quiesced backups, DE/RU interface coverage, live ingress and provider checks.
 
 ### Updating a WSL development install
 
@@ -101,4 +117,4 @@ git pull --ff-only
 ./secrets/manage.sh up -d
 ```
 
-This includes contacts 0007 (segments) and sales 0003 (task duration and location). Existing demo workspaces are not reseeded. New demo workspaces get two sample field definitions. The XLSX reader accepts one visible sheet, a header and up to 1,000 contiguous data rows, up to 100 columns, and a file up to 500,000 bytes. It reads raw values, does not interpret Excel date formatting, and rejects formulas and hidden rows. Review the preview before applying.
+This includes contacts 0007 (segments), contacts 0008 (choice fields and revisions), mailboxes 0004 (signing) and sales 0003 (task duration and location). Existing demo workspaces are not reseeded. New demo workspaces get two sample field definitions. The XLSX reader accepts one visible sheet, a header and up to 1,000 contiguous data rows, up to 100 columns, and a file up to 500,000 bytes. It reads raw values, does not interpret Excel date formatting, and rejects formulas and hidden rows. Review the preview before applying.

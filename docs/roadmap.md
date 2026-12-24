@@ -281,3 +281,8 @@ The Settings remount loop is fixed and the product-polish implementation is reco
 Earlier pending product-polish bullets are superseded by that implementation/evidence record. Final user, assistive-technology and live deployment/provider acceptance remain open; no production release is declared by an automated test result.
 
 The interface implementation passed all eight jobs in [CI 51575021296](https://github.com/Lipskus/MailLido/actions/runs/51575021296), tested source `dbc6a5d`. This includes 169 backend tests, four Chromium scenarios and 43 successful accessibility scans. [Evidence and remaining live/manual gates](verification/product-polish.md).
+
+
+### Cross-module rebuild — b65768c
+
+[34 reference pairs, verification scope, remaining work and WSL update](verification/rebuild-audit.md) · [CI for application source](https://github.com/Lipskus/MailLido/actions/runs/51592985121). Includes full contact and deal records, import repair, delivery events, first-run diagnostics, mailbox signing and off-site archive transfer. Apply migrations before restarting workers. Browser coverage is not visual or production sign-off.
