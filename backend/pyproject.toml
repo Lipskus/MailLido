@@ -3,8 +3,14 @@ name = "maillido-core"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "Django==5.2.20", "djangorestframework>=3.16,<4", "drf-spectacular>=0.28,<1",
-  "psycopg[binary]>=3.2,<4", "celery[redis]>=5.5,<6", "gunicorn>=23,<26"
+  "Django==5.2.20",
+  "djangorestframework>=3.16,<4",
+  "drf-spectacular>=0.28,<1",
+  "psycopg[binary]>=3.2,<4",
+  "celery[redis]>=5.5,<6",
+  "gunicorn>=23,<26",
+  "pyotp>=2.9,<3",
+  "cryptography>=46,<50",
 ]
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-django>=4.11,<5", "ruff>=0.11,<1"]

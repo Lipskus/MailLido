@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 
 test('login, settings, theme and logout against the private API', async ({page})=>{
@@ -5,11 +6,19 @@ test('login, settings, theme and logout against the private API', async ({page})
   await page.getByLabel('Nazwa użytkownika').fill('browser-owner');
   await page.getByLabel('Hasło',{exact:true}).fill('browser-test-password-only');
   await page.getByRole('button',{name:'Zaloguj się',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Weryfikacja dwuetapowa'})).toBeVisible();
+  await page.getByRole('button',{name:'Skonfiguruj MFA'}).click();
+  const secret=await page.getByLabel('Klucz konfiguracji').inputValue();
+  const token=execFileSync('../backend/.venv/bin/python',['-c','import pyotp,sys; print(pyotp.TOTP(sys.argv[1]).now())',secret],{encoding:'utf8'}).trim();
+  await page.getByLabel('Kod jednorazowy').fill(token);
+  await page.getByRole('button',{name:'Potwierdź kod',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Zapisz kody odzyskiwania'})).toBeVisible();
+  await page.getByRole('button',{name:'Kody zapisane — przejdź dalej'}).click();
   await expect(page.getByRole('heading',{name:'Dzisiaj',exact:true})).toBeVisible();
   await page.getByRole('link',{name:'Ustawienia',exact:true}).click();
   await page.getByLabel('Nazwa przestrzeni').fill('Testowy zespół MailLido');
   await page.getByRole('button',{name:'Zapisz zmiany'}).click();
-  await expect(page.getByRole('status')).toContainText('Zapisano');
+  await expect(page.getByRole('status').filter({hasText:'Zapisano'})).toContainText('Zapisano');
   await page.getByRole('button',{name:'Włącz ciemny motyw'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   for(const width of [320,390,768,1024,1440,1920]){
@@ -20,7 +29,7 @@ test('login, settings, theme and logout against the private API', async ({page})
   await page.screenshot({path:'test-results/workspace-desktop.png',fullPage:true});
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Otwórz menu'}).click();
-  await expect(page.getByRole('link',{name:'Kontakty',exact:true})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Nawigacja główna'}).getByRole('link',{name:'Kontakty',exact:true})).toBeVisible();
   await page.keyboard.press('Escape');
   await page.screenshot({path:'test-results/workspace-mobile.png',fullPage:true});
   await page.getByRole('button',{name:'Wyloguj',exact:true}).click();

@@ -2,9 +2,21 @@ from django.urls import path
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAuthenticated
 
+from accounts import identity_views as identity
 from accounts import views
 
 urlpatterns = [
+    path("api/v1/auth/mfa/enroll/", identity.enroll),
+    path("api/v1/auth/mfa/verify/", identity.verify),
+    path("api/v1/auth/reauthenticate/", identity.reauthenticate),
+    path("api/v1/security/sessions/", identity.sessions),
+    path("api/v1/security/sessions/<int:session_id>/", identity.sessions),
+    path("api/v1/team/", identity.members),
+    path("api/v1/team/<int:member_id>/", identity.members),
+    path("api/v1/team/transfer/", identity.transfer),
+    path("api/v1/team/invitations/", identity.invite),
+    path("api/v1/auth/invitations/accept/", identity.accept_invitation),
+    path("api/v1/security/audit/", identity.audit_log),
     path("health/live/", views.live),
     path("health/ready/", views.ready),
     path("api/v1/auth/csrf/", views.csrf),

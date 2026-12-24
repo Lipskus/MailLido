@@ -50,6 +50,13 @@ Dependencies: P0 component and navigation direction.
 
 Evidence and limitations: [P1 foundation verification](verification/p1-foundation.md). Checked items describe delivered code and local evidence, not completed production deployment or a green remote CI run.
 
+### P1.2 — Identity and executable CI coverage
+
+- [x] Add mandatory administrator TOTP enrollment/challenge, encrypted seeds, replay checks, recovery codes and throttling.
+- [x] Add private session listing/revocation, audited membership edits, guarded ownership transfer and one-use invitations.
+- [x] Extend browser tests through MFA enrollment and add a container-runtime job covering PostgreSQL, Redis task execution and cross-network denial.
+- [ ] Verify the new GitHub workflow run before accepting this slice.
+
 ### Remaining P1 exit work
 
 - [ ] Verify container builds, PostgreSQL and Redis-backed worker behavior in the supported runtime; exercise actual single-host/two-host reachability boundaries.

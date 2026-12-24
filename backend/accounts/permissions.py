@@ -1,4 +1,5 @@
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import BasePermission
 
 from .models import Membership
 
@@ -17,3 +18,13 @@ def membership_for(user):
 def require_workspace_admin(membership):
     if membership.role not in {Membership.Role.OWNER, Membership.Role.ADMIN}:
         raise PermissionDenied("Workspace administration denied")
+
+
+class WorkspaceAccess(BasePermission):
+    def has_permission(self, request, view):
+        from .security import mfa_verified, needs_mfa
+
+        member = membership_for(request.user)
+        if needs_mfa(request.user, member) and not mfa_verified(request):
+            raise PermissionDenied("MFA verification required")
+        return True

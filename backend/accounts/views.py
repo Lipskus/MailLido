@@ -9,11 +9,13 @@ from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 from drf_spectacular.utils import extend_schema
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Membership
+from .models import Membership, MFADevice
 from .permissions import membership_for, require_workspace_admin
+from .security import audit, establish_session, mfa_verified, needs_mfa
 from .serializers import SessionSerializer, WorkspaceSerializer
 
 
@@ -65,6 +67,8 @@ def sign_in(request):
     if user is None or not Membership.objects.filter(user=user, active=True).exists():
         return JsonResponse({"error": {"code": "invalid_credentials"}}, status=401)
     login(request, user)
+    establish_session(request, user, Membership.objects.get(user=user))
+    audit(user, "session.login")
     return JsonResponse({"csrfToken": get_token(request)})
 
 
@@ -77,8 +81,18 @@ def sign_out(request):
 
 @extend_schema(responses=SessionSerializer)
 @api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def session(request):
     membership = membership_for(request.user)
+    if needs_mfa(request.user, membership) and not mfa_verified(request):
+        return Response(
+            {
+                "mfa_required": True,
+                "mfa_enrolled": MFADevice.objects.filter(
+                    user=request.user, confirmed=True
+                ).exists(),
+            }
+        )
     return Response(
         {
             "username": request.user.username,
@@ -99,4 +113,5 @@ def workspace(request):
         serializer.is_valid(raise_exception=True)
         organization.name = serializer.validated_data["name"]
         organization.save(update_fields=["name"])
+        audit(request.user, "workspace.updated", organization.pk)
     return Response({"name": organization.name})

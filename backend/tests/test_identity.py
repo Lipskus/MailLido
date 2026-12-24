@@ -1,0 +1,189 @@
+import time
+from datetime import timedelta
+
+import pyotp
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import Client
+from django.utils import timezone
+
+from accounts.models import (
+    AuditEvent,
+    Invitation,
+    LoginSession,
+    Membership,
+    MFADevice,
+    Organization,
+)
+from accounts.security import cipher, token_digest
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def owner():
+    cache.clear()
+    user = get_user_model().objects.create_user(username="owner", password="test-password-only")
+    org = Organization.objects.create(name="Workspace")
+    Membership.objects.create(user=user, organization=org, role="owner")
+    return user
+
+
+def post(client, path, data=None):
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    return client.post(path, data or {}, content_type="application/json", HTTP_X_CSRFTOKEN=token)
+
+
+def password_login(client, username="owner"):
+    return post(
+        client, "/api/v1/auth/login/", {"username": username, "password": "test-password-only"}
+    )
+
+
+def enrolled(owner):
+    client = Client(enforce_csrf_checks=True)
+    assert password_login(client).status_code == 200
+    result = post(client, "/api/v1/auth/mfa/enroll/")
+    assert result.status_code == 200
+    secret = result.json()["secret"]
+    result = post(client, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(secret).now()})
+    assert result.status_code == 200
+    return client, secret, result.json()["recovery_codes"]
+
+
+def test_admin_mfa_is_required_and_secret_is_encrypted(owner):
+    client = Client(enforce_csrf_checks=True)
+    password_login(client)
+    assert client.get("/api/v1/session/").json() == {"mfa_required": True, "mfa_enrolled": False}
+    assert client.get("/api/v1/workspace/").status_code == 403
+    payload = post(client, "/api/v1/auth/mfa/enroll/").json()
+    device = MFADevice.objects.get(user=owner)
+    assert payload["secret"] not in device.secret_ciphertext
+    assert cipher().decrypt(device.secret_ciphertext.encode()).decode() == payload["secret"]
+    assert (
+        post(
+            client, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(payload["secret"]).now()}
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/v1/workspace/").status_code == 200
+    assert post(client, "/api/v1/auth/mfa/enroll/").status_code == 403
+
+
+def test_code_cannot_be_replayed_and_recovery_is_single_use(owner):
+    client, secret, codes = enrolled(owner)
+    assert len(codes) == 8
+    second = Client(enforce_csrf_checks=True)
+    password_login(second)
+    assert (
+        post(second, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(secret).now()}).status_code
+        == 403
+    )
+    MFADevice.objects.filter(user=owner).update(locked_until=None)
+    assert (
+        post(second, "/api/v1/auth/mfa/verify/", {"token": codes[0], "recovery": True}).status_code
+        == 200
+    )
+    third = Client(enforce_csrf_checks=True)
+    password_login(third)
+    assert (
+        post(third, "/api/v1/auth/mfa/verify/", {"token": codes[0], "recovery": True}).status_code
+        == 403
+    )
+    assert not any(code in str(list(AuditEvent.objects.values())) for code in codes)
+
+
+def test_pending_mfa_expires_and_failure_is_throttled(owner):
+    client = Client(enforce_csrf_checks=True)
+    password_login(client)
+    post(client, "/api/v1/auth/mfa/enroll/")
+    assert post(client, "/api/v1/auth/mfa/verify/", {"token": "invalid"}).status_code == 403
+    assert MFADevice.objects.get(user=owner).locked_until > timezone.now()
+    session = client.session
+    session["authenticated_at"] = time.time() - 301
+    session.save()
+    assert post(client, "/api/v1/auth/mfa/enroll/").status_code == 403
+
+
+def test_revoke_session_cannot_target_another_user(owner):
+    client, _, _ = enrolled(owner)
+    record = LoginSession.objects.get(user=owner)
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    assert (
+        client.delete(f"/api/v1/security/sessions/{record.pk}/", HTTP_X_CSRFTOKEN=token).status_code
+        == 204
+    )
+    assert client.get("/api/v1/workspace/").status_code == 403
+
+
+def test_invitation_replay_and_strong_password(owner):
+    client, _, _ = enrolled(owner)
+    invitation = post(
+        client, "/api/v1/team/invitations/", {"email": "member@example.test", "role": "member"}
+    ).json()
+    guest = Client(enforce_csrf_checks=True)
+    data = {"token": invitation["token"], "username": "new-member", "password": "weak"}
+    assert post(guest, "/api/v1/auth/invitations/accept/", data).status_code == 400
+    data["password"] = "a-strong-fixture-password-782"
+    assert post(guest, "/api/v1/auth/invitations/accept/", data).status_code == 201
+    assert (
+        post(Client(enforce_csrf_checks=True), "/api/v1/auth/invitations/accept/", data).status_code
+        == 400
+    )
+    assert Invitation.objects.get().token_digest == token_digest(invitation["token"])
+    assert guest.get("/api/v1/team/").status_code == 403
+
+
+def test_expired_invitation_rejected(owner):
+    Invitation.objects.create(
+        email="nobody@example.test",
+        role="member",
+        token_digest=token_digest("expired"),
+        created_by=owner,
+        expires_at=timezone.now() - timedelta(seconds=1),
+    )
+    client = Client(enforce_csrf_checks=True)
+    assert (
+        post(
+            client,
+            "/api/v1/auth/invitations/accept/",
+            {
+                "token": "expired",
+                "username": "new-user",
+                "password": "a-long-enough-fixture-password",
+            },
+        ).status_code
+        == 400
+    )
+
+
+def test_cannot_demote_owner_and_member_change_revokes_sessions(owner):
+    client, _, _ = enrolled(owner)
+    member = get_user_model().objects.create_user(username="member", password="test-password-only")
+    target = Membership.objects.create(
+        user=member, organization=owner.membership.organization, role="member"
+    )
+    guest = Client(enforce_csrf_checks=True)
+    password_login(guest, "member")
+    assert guest.get("/api/v1/workspace/").status_code == 200
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    assert (
+        client.patch(
+            f"/api/v1/team/{owner.membership.pk}/",
+            {"role": "viewer"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.patch(
+            f"/api/v1/team/{target.pk}/",
+            {"active": False},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 200
+    )
+    assert guest.get("/api/v1/workspace/").status_code == 403

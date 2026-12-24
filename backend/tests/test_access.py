@@ -24,12 +24,18 @@ def csrf(client):
 
 
 def sign_in(client):
-    return client.post(
+    response = client.post(
         "/api/v1/auth/login/",
         {"username": "test-owner", "password": "test-password-only"},
         content_type="application/json",
         HTTP_X_CSRFTOKEN=csrf(client),
     )
+    if response.status_code == 200:
+        # Role/CSRF tests begin after MFA. Real enrollment/challenge is tested separately.
+        session = client.session
+        session["mfa_verified_at"] = 1
+        session.save()
+    return response
 
 
 def test_login_requires_csrf_even_before_session(member):

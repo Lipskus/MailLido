@@ -22,3 +22,12 @@ Docker is not installed in the execution environment. Container images, Compose 
 ## Known scope limits
 
 The shell follows P0 colors, sidebar width and typography but does not implement business views or the final mobile bottom navigation. Authentication is a foundation, not a finished production identity system. Public database has no recipient schema yet. Production release trust, dependency license inventory, image digest pins and installer rendering remain P1/P8 gates.
+
+
+## P1.2 identity and CI expansion
+
+The previous GitHub run [51474577474](https://github.com/Lipskus/MailLido/actions/runs/51474577474) passed all three jobs for c930aee: core/public tests on PostgreSQL, both Docker builds, frontend build and browser test.
+
+New local evidence: 20 core tests and 6 public tests pass; the browser test now enrolls mandatory administrator TOTP using a real authenticator code and displays recovery codes before entering the shell. Identity tests cover pre-MFA denial, encrypted seed storage, OTP/recovery replay rejection, throttling, expired pending authentication, session revocation, invitations and owner protection. Container runtime/Redis/network tests are now in GitHub CI; results for this revision are pending.
+
+MFA uses PyOTP and cryptography Fernet/MultiFernet, not custom cryptography. Separate CORE_ENCRYPTION_KEYS is mandatory in production and development Compose; local test/dev_settings use explicitly non-production material. Retain encryption keys outside database backups. Invitations currently return a one-time token for manual delivery; automatic invitation email waits for P2.

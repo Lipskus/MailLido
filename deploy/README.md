@@ -2,7 +2,7 @@
 
 These two Compose projects are development-only and intentionally have separate default networks, databases, volumes and credential names. They do not yet implement production ingress, host firewall rules, VPN, certificates, the control protocol or the installer. No shared external network is declared. Different networks alone are not proof of host-compromise or host-routing containment.
 
-Create independent secrets in local, ignored files using your secret manager. Set CORE_SECRET_KEY and PUBLIC_SECRET_KEY to separate random strings of at least 50 characters. Set separate CORE_DB_PASSWORD and PUBLIC_DB_PASSWORD. Never reuse production credentials here. Pass the respective file with --env-file; do not copy core credentials into the public file.
+Create independent secrets in local, ignored files using your secret manager. Set CORE_SECRET_KEY and PUBLIC_SECRET_KEY to separate random strings of at least 50 characters. Set separate CORE_DB_PASSWORD and PUBLIC_DB_PASSWORD. Set CORE_ENCRYPTION_KEYS to a separately generated Fernet key (cryptography.fernet.Fernet.generate_key()); keep recovery copies outside database backups. Never reuse production credentials here. Pass the respective file with --env-file; do not copy core credentials into the public file.
 
 From the repository root:
 

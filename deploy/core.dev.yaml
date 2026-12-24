@@ -4,6 +4,8 @@ services:
     build: ../backend
     environment: &core-env
       MAILLIDO_ENV: development
+      CORE_ENCRYPTION_KEYS: ${CORE_ENCRYPTION_KEYS:?Generate a Fernet key separately}
+      CORE_RESULT_BACKEND: redis://broker:6379/2
       CORE_SECRET_KEY: ${CORE_SECRET_KEY:?Generate a core secret}
       CORE_DB_PASSWORD: ${CORE_DB_PASSWORD:?Generate a core database password}
       CORE_DB_HOST: database

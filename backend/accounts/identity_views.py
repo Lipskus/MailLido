@@ -1,0 +1,341 @@
+import secrets
+import time
+from datetime import timedelta
+
+import pyotp
+from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.middleware.csrf import get_token
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_protect
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import ValidationError as APIValidationError
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+
+from .models import AuditEvent, Invitation, LoginSession, Membership, MFADevice, Organization
+from .permissions import membership_for, require_workspace_admin
+from .security import (
+    audit,
+    cipher,
+    establish_session,
+    require_pending,
+    require_recent,
+    token_digest,
+    verify_mfa,
+)
+
+
+class TokenSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=128, trim_whitespace=True)
+    recovery = serializers.BooleanField(default=False)
+
+
+class ReauthSerializer(serializers.Serializer):
+    password = serializers.CharField(max_length=1024, write_only=True)
+    token = serializers.CharField(max_length=128, required=False, default="")
+
+
+@extend_schema(
+    request=None,
+    responses=inline_serializer(
+        "MFAEnrollment", {"secret": serializers.CharField(), "uri": serializers.CharField()}
+    ),
+)
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def enroll(request):
+    require_pending(request)
+    with transaction.atomic():
+        get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        if MFADevice.objects.filter(user=request.user, confirmed=True).exists():
+            raise PermissionDenied("MFA already configured")
+        existing = MFADevice.objects.filter(user=request.user).first()
+        if existing:
+            secret = cipher().decrypt(existing.secret_ciphertext.encode()).decode()
+        else:
+            secret = pyotp.random_base32()
+            MFADevice.objects.create(
+                user=request.user, secret_ciphertext=cipher().encrypt(secret.encode()).decode()
+            )
+            audit(request.user, "mfa.enrollment_started")
+    return Response(
+        {
+            "secret": secret,
+            "uri": pyotp.TOTP(secret).provisioning_uri(
+                request.user.username, issuer_name="MailLido"
+            ),
+        }
+    )
+
+
+@extend_schema(
+    request=TokenSerializer,
+    responses=inline_serializer(
+        "MFAVerified", {"recovery_codes": serializers.ListField(child=serializers.CharField())}
+    ),
+)
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def verify(request):
+    require_pending(request)
+    serializer = TokenSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    accepted, codes = verify_mfa(request.user, **serializer.validated_data)
+    if not accepted:
+        raise PermissionDenied("Invalid or temporarily unavailable verification")
+    request.session["mfa_verified_at"] = time.time()
+    return Response({"recovery_codes": codes})
+
+
+@extend_schema(request=ReauthSerializer, responses=None)
+@api_view(["POST"])
+def reauthenticate(request):
+    serializer = ReauthSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    user = authenticate(
+        request, username=request.user.username, password=serializer.validated_data["password"]
+    )
+    if user is None:
+        raise PermissionDenied("Authentication failed")
+    if MFADevice.objects.filter(user=user, confirmed=True).exists():
+        accepted, _ = verify_mfa(user, serializer.validated_data["token"])
+        if not accepted:
+            raise PermissionDenied("Authentication failed")
+        request.session["mfa_verified_at"] = time.time()
+    request.session["authenticated_at"] = time.time()
+    audit(user, "session.reauthenticated")
+    return Response({"status": "ok"})
+
+
+@extend_schema(
+    responses=inline_serializer(
+        "SessionEntry",
+        {
+            "id": serializers.IntegerField(),
+            "created_at": serializers.DateTimeField(),
+            "current": serializers.BooleanField(),
+        },
+        many=True,
+    )
+)
+@api_view(["GET", "DELETE"])
+def sessions(request, session_id=None):
+    if request.method == "DELETE":
+        require_recent(request)
+        record = LoginSession.objects.filter(
+            pk=session_id, user=request.user, revoked=False
+        ).first()
+        if not record:
+            raise PermissionDenied("Session unavailable")
+        record.revoked = True
+        record.save(update_fields=["revoked"])
+        audit(request.user, "session.revoked", record.pk)
+        return Response(status=204)
+    return Response(
+        [
+            {
+                "id": s.pk,
+                "created_at": s.created_at,
+                "current": s.session_key == request.session.session_key,
+            }
+            for s in LoginSession.objects.filter(user=request.user, revoked=False).order_by(
+                "-created_at"
+            )
+        ]
+    )
+
+
+class MembershipEditSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["admin", "member", "viewer"], required=False)
+    active = serializers.BooleanField(required=False)
+
+
+@extend_schema(
+    request=MembershipEditSerializer,
+    responses=inline_serializer(
+        "Member",
+        {
+            "id": serializers.IntegerField(),
+            "username": serializers.CharField(),
+            "role": serializers.CharField(),
+            "active": serializers.BooleanField(),
+        },
+        many=True,
+    ),
+)
+@api_view(["GET", "PATCH"])
+def members(request, member_id=None):
+    actor = membership_for(request.user)
+    require_workspace_admin(actor)
+    if request.method == "PATCH":
+        require_recent(request)
+        data = MembershipEditSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        with transaction.atomic():
+            Organization.objects.select_for_update().get(pk=actor.organization_id)
+            target = (
+                Membership.objects.select_for_update()
+                .filter(pk=member_id, organization=actor.organization)
+                .first()
+            )
+            if not target or target.role == "owner" or target.user_id == request.user.pk:
+                raise PermissionDenied("Membership change denied")
+            role = data.validated_data.get("role", target.role)
+            if actor.role != "owner" and (target.role == "admin" or role == "admin"):
+                raise PermissionDenied("Only owner can manage administrators")
+            target.role = role
+            target.active = data.validated_data.get("active", target.active)
+            target.security_version += 1
+            target.save()
+            LoginSession.objects.filter(user=target.user).update(revoked=True)
+            audit(request.user, "membership.changed", target.pk)
+    return Response(
+        [
+            {"id": m.pk, "username": m.user.username, "role": m.role, "active": m.active}
+            for m in Membership.objects.filter(organization=actor.organization).select_related(
+                "user"
+            )
+        ]
+    )
+
+
+@extend_schema(
+    request=inline_serializer("TransferOwnership", {"member_id": serializers.IntegerField()}),
+    responses=None,
+)
+@api_view(["POST"])
+def transfer(request):
+    actor = membership_for(request.user)
+    require_recent(request)
+    if actor.role != "owner":
+        raise PermissionDenied("Owner required")
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=actor.organization_id)
+        actor = Membership.objects.select_for_update().get(pk=actor.pk)
+        if actor.role != "owner":
+            raise PermissionDenied("Owner required")
+        target = (
+            Membership.objects.select_for_update()
+            .filter(pk=request.data.get("member_id"), active=True, organization=actor.organization)
+            .exclude(pk=actor.pk)
+            .first()
+        )
+        if not target or not MFADevice.objects.filter(user=target.user, confirmed=True).exists():
+            raise APIValidationError("Select another active member with MFA configured")
+        actor.role = "admin"
+        actor.save(update_fields=["role"])
+        target.role = "owner"
+        target.security_version += 1
+        target.save()
+        LoginSession.objects.filter(user=target.user).update(revoked=True)
+        audit(request.user, "ownership.transferred", target.pk)
+    return Response({"status": "ok"})
+
+
+class InvitationSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=["admin", "member", "viewer"])
+
+
+@extend_schema(
+    request=InvitationSerializer,
+    responses=inline_serializer(
+        "InvitationCreated",
+        {"token": serializers.CharField(), "expires_at": serializers.DateTimeField()},
+    ),
+)
+@api_view(["POST"])
+def invite(request):
+    actor = membership_for(request.user)
+    require_workspace_admin(actor)
+    require_recent(request)
+    data = InvitationSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    if data.validated_data["role"] == "admin" and actor.role != "owner":
+        raise PermissionDenied("Owner required")
+    token = secrets.token_urlsafe(32)
+    invitation = Invitation.objects.create(
+        **data.validated_data,
+        created_by=request.user,
+        token_digest=token_digest(token),
+        expires_at=timezone.now() + timedelta(days=2),
+    )
+    audit(request.user, "invitation.created", invitation.pk)
+    # Display once for manual delivery; automatic mail is not enabled in P1.
+    return Response({"token": token, "expires_at": invitation.expires_at}, status=201)
+
+
+class InvitationAcceptSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=128)
+    username = serializers.RegexField(r"^[\w.@+-]+$", max_length=150)
+    password = serializers.CharField(max_length=1024, write_only=True)
+
+
+@extend_schema(request=InvitationAcceptSerializer, responses=None)
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@csrf_protect
+def accept_invitation(request):
+    data = InvitationAcceptSerializer(data=request.data)
+    data.is_valid(raise_exception=True)
+    try:
+        with transaction.atomic():
+            inv = (
+                Invitation.objects.select_for_update()
+                .filter(
+                    token_digest=token_digest(data.validated_data["token"]),
+                    revoked=False,
+                    accepted_at__isnull=True,
+                    expires_at__gt=timezone.now(),
+                )
+                .first()
+            )
+            if not inv:
+                raise APIValidationError("Invitation unavailable")
+            creator = Membership.objects.filter(user=inv.created_by, active=True).first()
+            if (
+                not creator
+                or creator.role not in {"owner", "admin"}
+                or (inv.role == "admin" and creator.role != "owner")
+            ):
+                raise APIValidationError("Invitation unavailable")
+            user = get_user_model()(username=data.validated_data["username"], email=inv.email)
+            validate_password(data.validated_data["password"], user)
+            user.set_password(data.validated_data["password"])
+            user.save()
+            member = Membership.objects.create(
+                user=user, organization=creator.organization, role=inv.role
+            )
+            inv.accepted_at = timezone.now()
+            inv.save(update_fields=["accepted_at"])
+            audit(user, "invitation.accepted", inv.pk)
+    except (IntegrityError, ValidationError) as exc:
+        raise APIValidationError("Unable to create account; review username and password") from exc
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    establish_session(request, user, member)
+    return Response({"csrfToken": get_token(request)}, status=201)
+
+
+@extend_schema(
+    responses=inline_serializer(
+        "AuditEntry",
+        {
+            "action": serializers.CharField(),
+            "target_id": serializers.CharField(),
+            "created_at": serializers.DateTimeField(),
+        },
+        many=True,
+    )
+)
+@api_view(["GET"])
+def audit_log(request):
+    require_workspace_admin(membership_for(request.user))
+    return Response(
+        list(AuditEvent.objects.order_by("-pk").values("action", "target_id", "created_at")[:100])
+    )

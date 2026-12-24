@@ -27,6 +27,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.RequestLogMiddleware",
+    "accounts.security.SessionBoundaryMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -75,7 +76,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_PERMISSION_CLASSES": ["accounts.permissions.WorkspaceAccess"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "accounts.api.exception_handler",
 }
@@ -106,3 +107,11 @@ LOGGING = {
         "django.security": {"handlers": ["null"], "propagate": False},
     },
 }
+
+CORE_ENCRYPTION_KEYS = list(filter(None, os.environ.get("CORE_ENCRYPTION_KEYS", "").split(",")))
+if ENVIRONMENT == "production" and not CORE_ENCRYPTION_KEYS:
+    raise ImproperlyConfigured("CORE_ENCRYPTION_KEYS is required independently of the database")
+SESSION_COOKIE_AGE = 8 * 60 * 60
+DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
+
+CELERY_RESULT_BACKEND = os.environ.get("CORE_RESULT_BACKEND")

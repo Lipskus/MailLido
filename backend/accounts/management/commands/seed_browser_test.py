@@ -2,7 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
-from accounts.models import Membership, Organization
+from accounts.models import LoginSession, Membership, MFADevice, Organization, RecoveryCode
 
 
 class Command(BaseCommand):
@@ -14,6 +14,9 @@ class Command(BaseCommand):
         user, _ = get_user_model().objects.get_or_create(username="browser-owner")
         user.set_password("browser-test-password-only")
         user.save()
+        MFADevice.objects.filter(user=user).delete()
+        RecoveryCode.objects.filter(user=user).delete()
+        LoginSession.objects.filter(user=user).delete()
         organization, _ = Organization.objects.get_or_create(
             pk=1, defaults={"name": "Test workspace"}
         )

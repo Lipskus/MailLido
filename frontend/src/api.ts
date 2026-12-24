@@ -18,4 +18,5 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   if (data.csrfToken) csrfToken = data.csrfToken;
   return data;
 }
-export type Session = { username: string; workspace: string; role: string };
+export type Session = { username: string; workspace: string; role: string; mfa_required?:false };
+export type PendingSession = {mfa_required:true;mfa_enrolled:boolean};
