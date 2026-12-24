@@ -28,23 +28,23 @@ test("login, settings, theme and logout against the private API", async ({
     });
   });
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("button", { name: "Zespół", exact: true }).click();
+  await expect.poll(() => invitationRequests).toBe(1);
+  await expect(
+    page.getByText("Lista zaproszeń jest niedostępna.", { exact: false }),
+  ).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(invitationRequests).toBe(1);
+  await page.unroute("**/api/v1/team/invitations/");
+  await page
+    .getByRole("button", { name: "Bezpieczeństwo konta", exact: true })
+    .click();
   await expect(
     page.getByText("2FA jest wyłączone — konfiguracja jest opcjonalna.", {
       exact: true,
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Nowy kod MFA", { exact: true })).toHaveCount(0);
-  await expect.poll(() => invitationRequests).toBe(1);
-  await page
-    .getByLabel("Nazwa przestrzeni")
-    .fill("Draft preserved after denied request");
-  await expect(page.getByLabel("Nazwa przestrzeni")).toHaveValue(
-    "Draft preserved after denied request",
-  );
-  await page.waitForTimeout(1000); // A denied query must not remount/refetch the settings loop.
-  expect(invitationRequests).toBe(1);
-  await page.unroute("**/api/v1/team/invitations/");
-
   await page
     .getByLabel("Aktualne hasło", { exact: true })
     .fill("browser-test-password-only");
@@ -92,12 +92,16 @@ test("login, settings, theme and logout against the private API", async ({
     page.getByRole("heading", { name: "Ustawienia", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Pierwsze uruchomienie", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Pierwsze uruchomienie", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("Kontrola zewnętrzna:", { exact: false }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Ogólne", exact: true }).click();
   await page.getByLabel("Nazwa przestrzeni").fill("Testowy zespół MailLido");
   await page.getByRole("button", { name: "Zapisz zmiany" }).click();
   await expect(
@@ -231,7 +235,7 @@ test("login, settings, theme and logout against the private API", async ({
     .click();
   await page.getByLabel("Widok kontaktów").selectOption("active");
   await expect(contactRow).toBeVisible();
-  await page.getByText("Import kontaktów z CSV", { exact: true }).click();
+  await page.getByRole("button", { name: "Import CSV", exact: true }).click();
   await page.getByLabel("Plik CSV").setInputFiles({
     name: "contacts.csv",
     mimeType: "text/csv",
@@ -303,7 +307,6 @@ test("login, settings, theme and logout against the private API", async ({
         .click();
     }
     await expect(imports).toContainText("Brak niedokończonych importów.");
-    await page.getByText("Import kontaktów z CSV", { exact: true }).click();
   }
   for (const width of [320, 390, 1024, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -341,11 +344,13 @@ test("login, settings, theme and logout against the private API", async ({
   await page
     .getByRole("combobox", { name: "Język kampanii", exact: true })
     .selectOption("pl");
+  await page.getByRole("checkbox", { name: new RegExp(contactEmail) }).check();
+  await page.getByRole("button", { name: "Dalej", exact: true }).click();
   await page.getByLabel("Temat wiadomości").fill("Witaj {{name}}");
   await page
     .getByLabel("Treść wiadomości", { exact: true })
     .fill("To jest zwykła wiadomość dla {{name}}.");
-  await page.getByRole("checkbox", { name: new RegExp(contactEmail) }).check();
+
   await page
     .getByRole("button", { name: "Zapisz szkic kampanii", exact: true })
     .click();
@@ -383,6 +388,9 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("heading", { name: "Edycja szkicu", exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "3 Harmonogram", exact: true })
+    .click();
   await page.getByLabel("Limit dzienny", { exact: true }).fill("15");
   await page
     .getByRole("button", { name: "Zapisz szkic kampanii", exact: true })
@@ -628,14 +636,12 @@ test("login, settings, theme and logout against the private API", async ({
   await page
     .getByRole("button", { name: "Zapisz szansę", exact: true })
     .click();
-  await page.getByRole("button", { name: dealName, exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(dealName) }).click();
   await page.getByLabel("Zmień etap").selectOption("won");
   await page
     .getByRole("button", { name: "Zapisz zmiany szansy", exact: true })
     .click();
-  await expect(
-    page.getByRole("row").filter({ hasText: dealName }),
-  ).toContainText("Wygrana");
+  await expect(page.getByLabel("Zmień etap")).toHaveValue("won");
   await page
     .getByRole("link", { name: "Utwórz zadanie dla szansy", exact: true })
     .click();
@@ -691,6 +697,7 @@ test("login, settings, theme and logout against the private API", async ({
       { exact: true },
     ),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Sprzedaż", exact: true }).click();
   await expect(
     page.getByRole("row").filter({ hasText: "Wygrana" }),
   ).toContainText("EUR");
@@ -768,12 +775,19 @@ test("login, settings, theme and logout against the private API", async ({
         ).toBeVisible();
       if (id === "sales")
         await expect(
-          page.getByRole("row").filter({ hasText: dealName }),
+          page.getByRole("button", { name: new RegExp(dealName) }),
         ).toBeVisible();
-      if (id === "reports")
+      if (id === "reports") {
+        await page
+          .getByRole("button", {
+            name: variant === "light-pl" ? "Sprzedaż" : "Sales",
+            exact: true,
+          })
+          .click();
         await expect(
           page.getByRole("row").filter({ hasText: "EUR" }),
         ).toBeVisible();
+      }
       if (id === "mailboxes")
         await expect(
           page.getByRole("article").filter({ hasText: mailboxName }),

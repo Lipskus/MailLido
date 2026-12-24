@@ -85,3 +85,9 @@ class StoragePolicy(models.Model):
 class ServiceHeartbeat(models.Model):
     component = models.CharField(max_length=40, unique=True)
     checked_at = models.DateTimeField()
+
+
+class DemoDataset(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

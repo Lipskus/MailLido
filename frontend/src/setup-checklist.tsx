@@ -1,6 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import {
+  CheckCircle2,
+  Circle,
+  ArrowRight,
+  Mail,
+  Users,
+  Send,
+} from "lucide-react";
 import { api } from "./api";
+import { DemoLoader } from "./demo";
 type Setup = {
   mfa_confirmed: boolean;
   verified_mailboxes: number;
@@ -11,7 +20,11 @@ type Setup = {
   operator_sending_enabled: boolean;
   delivery_paused: boolean;
 };
-export default function SetupChecklist() {
+export default function SetupChecklist({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const { t } = useTranslation();
   const query = useQuery({
     queryKey: ["setup-checklist"],
@@ -19,61 +32,133 @@ export default function SetupChecklist() {
     refetchInterval: 30000,
   });
   const data = query.data;
-  const status = (ok: boolean) =>
-    t(ok ? "Potwierdzone" : "Wymaga konfiguracji");
+  if (compact && data && data.visible_mailboxes > 0) return null;
+  const steps = [
+    {
+      title: "Podłącz pierwszą skrzynkę",
+      description: "Dodaj konto i sprawdź osobno połączenie SMTP oraz IMAP.",
+      href: "#mailboxes",
+      done: !!data?.verified_mailboxes,
+      icon: Mail,
+    },
+    {
+      title: "Przygotuj kontakty",
+      description:
+        "Dodaj osoby lub zaimportuj CSV. Ustaw język każdego kontaktu.",
+      href: "#contacts",
+      icon: Users,
+    },
+    {
+      title: "Przygotuj pierwszą kampanię",
+      description:
+        "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.",
+      href: "#campaigns",
+      icon: Send,
+    },
+  ];
   return (
-    <section className="panel security-panel">
-      <h2>{t("Pierwsze uruchomienie")}</h2>
-      <p>
-        {t(
-          "Lista pokazuje lokalne dowody konfiguracji. Nie zastępuje testu na docelowej instalacji.",
+    <section
+      className={`panel onboarding ${compact ? "onboarding-compact" : ""}`}
+    >
+      <div className="section-heading">
+        <div>
+          <h2>{t("Pierwsze uruchomienie")}</h2>
+          <p>
+            {t("Od pustej przestrzeni do pierwszej rozmowy — krok po kroku.")}
+          </p>
+        </div>
+        {compact && (
+          <a className="text-button" href="#settings?section=setup">
+            {t("Pełna konfiguracja")}
+            <ArrowRight size={16} />
+          </a>
         )}
-      </p>
+      </div>
       {query.isError && (
         <p role="alert">{t("Nie można pobrać stanu konfiguracji.")}</p>
       )}
-      {data && (
-        <ol>
-          <li>
-            {t("Uwierzytelnianie MFA")}:{" "}
-            {t(data.mfa_confirmed ? "Potwierdzone" : "Wyłączone (opcjonalne)")}
-          </li>
-          <li>
-            {t("Skrzynki z aktualnym testem SMTP i IMAP")}:{" "}
-            {data.verified_mailboxes} / {data.visible_mailboxes}.{" "}
-            <a href="#mailboxes">{t("Konfiguruj skrzynki")}</a>
-          </li>
-          <li>
-            {t("Zadania w tle — aktywność w ostatnich 5 minutach")}:{" "}
-            {status(data.workers_current)}
-          </li>
-          <li>
-            {t("Usługa rezygnacji z marketingu")}:{" "}
-            {status(data.recipient_initialized && !data.recipient_paused)}.{" "}
-            {t("Sprawdź połączenie w sekcji usługi publicznej poniżej.")}
-          </li>
-          <li>
-            {t("Zgoda operatora na wysyłkę")}:{" "}
-            {status(data.operator_sending_enabled)}.{" "}
-            {t("Zmienia ją operator na hoście instalacji.")}
-          </li>
-          <li>
-            {t("Globalna wysyłka")}:{" "}
-            {t(data.delivery_paused ? "Wstrzymana" : "Włączona")}.{" "}
-            {t("Uruchom ją dopiero po zakończeniu kontroli.")}
-          </li>
-          <li>
-            {t(
-              "Kontrola zewnętrzna: certyfikaty, prywatny dostęp do CRM, publiczny link rezygnacji i odtworzenie kopii zapasowej.",
-            )}
-          </li>
-          <li>
-            {t(
-              "Wyślij wiadomość testową do dozwolonego adresu, odbierz odpowiedź i potwierdź cały przepływ przed uruchomieniem kampanii.",
-            )}
-          </li>
-        </ol>
+      <div className="setup-steps">
+        {steps.map(({ title, description, href, done, icon: Icon }, index) => (
+          <a className="setup-step" href={href} key={title}>
+            <span className="setup-number">
+              {done ? <CheckCircle2 size={20} /> : index + 1}
+            </span>
+            <div>
+              <h3>
+                <Icon size={18} />
+                {t(title)}
+              </h3>
+              <p>{t(description)}</p>
+            </div>
+            <ArrowRight size={16} />
+          </a>
+        ))}
+      </div>
+      {!compact && data && (
+        <div className="readiness-grid">
+          <section>
+            <h3>{t("Gotowość korespondencji")}</h3>
+            <ul className="readiness-list">
+              {[
+                [
+                  "Skrzynki z aktualnym testem SMTP i IMAP",
+                  data.verified_mailboxes > 0,
+                ],
+                [
+                  "Zadania w tle — aktywność w ostatnich 5 minutach",
+                  data.workers_current,
+                ],
+                ["Zgoda operatora na wysyłkę", data.operator_sending_enabled],
+                ["Globalna wysyłka", !data.delivery_paused],
+              ].map(([label, ok]) => (
+                <li key={String(label)}>
+                  {ok ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                  <span>
+                    {t(String(label))}
+                    <small>
+                      {t(ok ? "Potwierdzone" : "Wymaga konfiguracji")}
+                    </small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h3>{t("Marketing i bezpieczeństwo")}</h3>
+            <p>
+              {t(
+                "Zwykła korespondencja nie wymaga publicznej usługi rezygnacji. Marketing wymaga jej poprawnej konfiguracji.",
+              )}
+            </p>
+            <p>
+              {t("Usługa rezygnacji z marketingu")}:{" "}
+              {t(
+                data.recipient_initialized && !data.recipient_paused
+                  ? "Potwierdzone"
+                  : "Wymaga konfiguracji",
+              )}
+            </p>
+            <p>
+              {t("Uwierzytelnianie MFA")}:{" "}
+              {t(
+                data.mfa_confirmed ? "Potwierdzone" : "Wyłączone (opcjonalne)",
+              )}
+            </p>
+            <a className="text-button" href="#settings?section=public">
+              {t("Usługi publiczne")}
+              <ArrowRight size={16} />
+            </a>
+          </section>
+        </div>
       )}
+      {!compact && (
+        <p className="notice">
+          {t(
+            "Kontrola zewnętrzna: certyfikaty, prywatny dostęp do CRM, publiczny link rezygnacji i odtworzenie kopii zapasowej.",
+          )}
+        </p>
+      )}
+      <DemoLoader />
     </section>
   );
 }

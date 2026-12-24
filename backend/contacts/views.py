@@ -40,6 +40,8 @@ def filtered(request):
         .filter(state=state)
         .annotate(suppressed=Exists(Suppression.objects.filter(recipient_key=OuterRef("pk"))))
     )
+    if request.query_params.get("excluded") == "1":
+        query = query.filter(Q(suppressed=True) | Q(identity__outboundblock__active=True))
     if language := request.query_params.get("language"):
         query = query.filter(language=language)
     if tag := request.query_params.get("tag"):

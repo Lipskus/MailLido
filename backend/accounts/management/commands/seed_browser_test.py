@@ -8,6 +8,9 @@ from accounts.models import LoginSession, Membership, MFADevice, Organization, R
 class Command(BaseCommand):
     help = "Create a synthetic account only in the local development settings."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--empty", action="store_true")
+
     def handle(self, *args, **options):
         if settings.SETTINGS_MODULE != "config.dev_settings":
             raise CommandError("Only available with isolated local development settings")
@@ -23,6 +26,9 @@ class Command(BaseCommand):
         Membership.objects.update_or_create(
             user=user, defaults={"organization": organization, "role": "owner", "active": True}
         )
+
+        if options["empty"]:
+            return
 
         from accounts.security import cipher
         from contacts.models import Contact, RecipientIdentity

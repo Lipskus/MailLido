@@ -1,0 +1,77 @@
+import pytest
+from django.contrib.auth import get_user_model
+from django.test import Client
+from rest_framework.exceptions import PermissionDenied, ValidationError
+
+from accounts.demo import seed
+from accounts.models import DemoDataset, Membership, Organization
+from campaigns.models import Campaign, DeliveryControl, SendIntent
+from contacts.models import Contact, OutboundBlock, RecipientIdentity
+from conversations.models import Message
+from mailboxes.models import Mailbox
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def owner(settings):
+    settings.ENVIRONMENT = "development"
+    settings.CORE_SENDING_ENABLED = False
+    user = get_user_model().objects.create_user(
+        username="demo-owner", password="test-password-only"
+    )
+    org = Organization.objects.create(name="Test")
+    Membership.objects.create(user=user, organization=org, role="owner")
+    return user
+
+
+def test_demo_is_explicit_idempotent_and_never_queues(owner):
+    seed(owner)
+    seed(owner)
+    assert DemoDataset.objects.count() == 1
+    assert Contact.objects.count() == 12
+    assert Message.objects.count() == 6
+    assert Campaign.objects.count() == 3
+    assert not Mailbox.objects.filter(active=True).exists()
+    assert not Campaign.objects.exclude(state="draft").exists()
+    assert not SendIntent.objects.exists()
+    assert OutboundBlock.objects.filter(active=True).count() == 12
+    assert DeliveryControl.objects.get(pk=1).paused
+    assert all(
+        e.endswith(".example.test")
+        for e in RecipientIdentity.objects.values_list("email", flat=True)
+    )
+
+
+@pytest.mark.parametrize("guard", ["production", "sending", "member"])
+def test_demo_refuses_unsafe_context(owner, settings, guard):
+    if guard == "production":
+        settings.ENVIRONMENT = "production"
+    if guard == "sending":
+        settings.CORE_SENDING_ENABLED = True
+    if guard == "member":
+        Membership.objects.filter(user=owner).update(role="member")
+    with pytest.raises(PermissionDenied):
+        seed(owner)
+    assert not Contact.objects.exists()
+
+
+def test_demo_never_overwrites_existing_data(owner):
+    identity = RecipientIdentity.objects.create(email="existing@example.test")
+    Contact.objects.create(identity=identity, name="Keep this")
+    with pytest.raises(ValidationError):
+        seed(owner)
+    assert Contact.objects.get().name == "Keep this"
+    assert not DemoDataset.objects.exists()
+
+
+def test_demo_api_requires_confirmation_and_recent_auth(owner):
+    client = Client()
+    client.force_login(owner)
+    assert (
+        client.post(
+            "/api/v1/system/demo/", {"confirm": True}, content_type="application/json"
+        ).status_code
+        == 403
+    )
+    assert not DemoDataset.objects.exists()

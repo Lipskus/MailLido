@@ -1,10 +1,9 @@
+import GlobalSearch from "./search";
 import { Reminders } from "./reminders";
-import SetupChecklist from "./setup-checklist";
-import DeliverySettings from "./operations";
-import { RecipientService } from "./recipient-service";
+import SettingsPage from "./settings";
+import { ScreenBoundary } from "./interface";
+import { useDemo } from "./demo";
 import { lazy, Suspense } from "react";
-const Storage = lazy(() => import("./storage"));
-const Certificates = lazy(() => import("./certificates"));
 const Reports = lazy(() => import("./reports"));
 const Sales = lazy(() => import("./sales"));
 const Today = lazy(() => import("./sales").then((m) => ({ default: m.Today })));
@@ -53,8 +52,8 @@ import {
   type PendingSession,
 } from "./api";
 import "./styles.css";
-import { Team, AcceptInvitation } from "./team";
-import { MFA, SecuritySettings } from "./security";
+import { AcceptInvitation } from "./team";
+import { MFA } from "./security";
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 0 } },
@@ -236,9 +235,8 @@ function Shell({
   session: Session;
   onLogout: () => Promise<void>;
 }) {
-  const [route, setRoute] = useState(
-    location.hash.slice(1).split("?")[0] || "today",
-  );
+  const demo = useDemo();
+  const [route, setRoute] = useState(location.hash.slice(1) || "today");
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement | null>(null);
   const navigation = useRef<HTMLElement | null>(null);
@@ -248,7 +246,7 @@ function Shell({
   const [error, setError] = useState("");
   useEffect(() => {
     const update = () => {
-      setRoute(location.hash.slice(1).split("?")[0] || "today");
+      setRoute(location.hash.slice(1) || "today");
       setMenu(false);
     };
     window.addEventListener("hashchange", update);
@@ -274,7 +272,8 @@ function Shell({
         ?.querySelector<HTMLAnchorElement>('[aria-current="page"]')
         ?.focus();
   }, [menu]);
-  const current = modules.find((m) => m.id === route) || modules[0];
+  const current =
+    modules.find((m) => m.id === route.split("?")[0]) || modules[0];
   const Icon = current.icon;
   return (
     <div className="app">
@@ -349,10 +348,7 @@ function Shell({
           >
             {menu ? <X /> : <Menu />}
           </button>
-          <span className="breadcrumb">
-            {t("Przestrzeń zespołu")} <span>/</span>{" "}
-            <strong>{t(current.name)}</strong>
-          </span>
+          <GlobalSearch />
           <div className="header-actions">
             <Reminders />
             <select
@@ -400,89 +396,82 @@ function Shell({
               <h1>{t(current.name)}</h1>
               <p>{t(current.description)}</p>
             </div>
-            <span className="stage">{t("Wersja rozwojowa")}</span>
+            {demo.data?.active && (
+              <span className="stage demo-badge">
+                {t("Dane demonstracyjne")}
+              </span>
+            )}
           </div>
           {error && (
             <p role="alert" className="error">
               {error}
             </p>
           )}
-          {current.id === "reports" ? (
-            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-              <Reports canExport={session.can_export} />
-            </Suspense>
-          ) : current.id === "sales" || current.id === "today" ? (
-            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-              {current.id === "sales" ? (
-                <Sales role={session.role} />
-              ) : (
-                <Today role={session.role} />
-              )}
-            </Suspense>
-          ) : current.id === "conversations" ? (
-            <Suspense fallback={<p role="status">{t("Ładowanie rozmów…")}</p>}>
-              <Conversations role={session.role} />
-            </Suspense>
-          ) : current.id === "campaigns" ? (
-            <Suspense
-              fallback={<p role="status">{t("Ładowanie kampanii…")}</p>}
-            >
-              <Campaigns role={session.role} />
-            </Suspense>
-          ) : current.id === "contacts" ? (
-            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-              <Contacts role={session.role} canExport={session.can_export} />
-            </Suspense>
-          ) : current.id === "mailboxes" ? (
-            <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-              <Mailboxes role={session.role} />
-            </Suspense>
-          ) : current.id === "settings" ? (
-            <>
-              <Workspace session={session} />
-              <SecuritySettings enrolled={session.mfa_enrolled} />
-              {["owner", "admin"].includes(session.role) && (
-                <>
-                  <SetupChecklist />
-                  <Team role={session.role} />
-                  <RecipientService />
-                  <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-                    <Certificates />
-                  </Suspense>
-                  <DeliverySettings role={session.role} />
-                  <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-                    <Storage role={session.role} />
-                  </Suspense>
-                </>
-              )}
-            </>
-          ) : (
-            <section className="panel module-state">
-              <span className="module-icon">
-                <Icon size={28} />
-              </span>
-              <div>
-                <h2>
-                  {current.id === "today"
-                    ? t("Zaczynamy od Twojej przestrzeni")
-                    : t("Ten moduł jest w przygotowaniu")}
-                </h2>
-                <p>
-                  {current.id === "today"
-                    ? t(
-                        "Ustaw nazwę zespołu. Kolejnym krokiem będzie podłączenie skrzynek i kontaktów.",
-                      )
-                    : t(
-                        "Funkcje tego widoku pojawią się w kolejnych etapach. Nie ma tu jeszcze danych ani aktywnych operacji.",
-                      )}
-                </p>
-                <a className="primary inline" href="#settings">
-                  {t("Ustawienia przestrzeni")}
-                  <ArrowRight size={17} />
-                </a>
-              </div>
-            </section>
-          )}
+          <ScreenBoundary key={route}>
+            {current.id === "reports" ? (
+              <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                <Reports canExport={session.can_export} />
+              </Suspense>
+            ) : current.id === "sales" || current.id === "today" ? (
+              <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                {current.id === "sales" ? (
+                  <Sales role={session.role} />
+                ) : (
+                  <Today role={session.role} />
+                )}
+              </Suspense>
+            ) : current.id === "conversations" ? (
+              <Suspense
+                fallback={<p role="status">{t("Ładowanie rozmów…")}</p>}
+              >
+                <Conversations role={session.role} />
+              </Suspense>
+            ) : current.id === "campaigns" ? (
+              <Suspense
+                fallback={<p role="status">{t("Ładowanie kampanii…")}</p>}
+              >
+                <Campaigns role={session.role} />
+              </Suspense>
+            ) : current.id === "contacts" ? (
+              <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                <Contacts role={session.role} canExport={session.can_export} />
+              </Suspense>
+            ) : current.id === "mailboxes" ? (
+              <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                <Mailboxes role={session.role} />
+              </Suspense>
+            ) : current.id === "settings" ? (
+              <SettingsPage session={session}>
+                <Workspace session={session} />
+              </SettingsPage>
+            ) : (
+              <section className="panel module-state">
+                <span className="module-icon">
+                  <Icon size={28} />
+                </span>
+                <div>
+                  <h2>
+                    {current.id === "today"
+                      ? t("Zaczynamy od Twojej przestrzeni")
+                      : t("Ten moduł jest w przygotowaniu")}
+                  </h2>
+                  <p>
+                    {current.id === "today"
+                      ? t(
+                          "Ustaw nazwę zespołu. Kolejnym krokiem będzie podłączenie skrzynek i kontaktów.",
+                        )
+                      : t(
+                          "Funkcje tego widoku pojawią się w kolejnych etapach. Nie ma tu jeszcze danych ani aktywnych operacji.",
+                        )}
+                  </p>
+                  <a className="primary inline" href="#settings">
+                    {t("Ustawienia przestrzeni")}
+                    <ArrowRight size={17} />
+                  </a>
+                </div>
+              </section>
+            )}
+          </ScreenBoundary>
           <div className="foundation-note">
             <ShieldCheck size={18} />
             <span>{t("Pracujesz w prywatnej części MailLido.")}</span>

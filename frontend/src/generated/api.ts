@@ -970,6 +970,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/demo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system_demo_retrieve"];
+        put?: never;
+        post: operations["system_demo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/diagnostics/": {
         parameters: {
             query?: never;
@@ -1258,6 +1274,8 @@ export interface components {
             results: components["schemas"]["Assignee"][];
         };
         AuditEntry: {
+            id: number;
+            actor__username: string | null;
             action: string;
             target_id: string;
             /** Format: date-time */
@@ -1558,6 +1576,14 @@ export interface components {
             enabled_by_operator: boolean;
             paused: boolean;
             version: string;
+        };
+        DemoInput: {
+            confirm: boolean;
+        };
+        DemoStatus: {
+            active: boolean;
+            available: boolean;
+            empty: boolean;
         };
         Diagnostics: {
             heartbeats: {
@@ -4092,6 +4118,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryState"];
+                };
+            };
+        };
+    };
+    system_demo_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoStatus"];
+                };
+            };
+        };
+    };
+    system_demo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DemoInput"];
+                "multipart/form-data": components["schemas"]["DemoInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoStatus"];
                 };
             };
         };

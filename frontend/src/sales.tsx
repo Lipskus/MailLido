@@ -1,3 +1,5 @@
+import SetupChecklist from "./setup-checklist";
+import { Drawer } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -54,6 +56,7 @@ export default function Sales({ role }: { role: string }) {
   const source = new URLSearchParams(location.hash.split("?")[1] || "").get(
     "thread",
   );
+  const [view, setView] = useState("board");
   const [stage, setStage] = useState("");
   const [offset, setOffset] = useState(0);
   const [adding, setAdding] = useState(!!source);
@@ -151,6 +154,24 @@ export default function Sales({ role }: { role: string }) {
     <section>
       {error && <p role="alert">{error}</p>}
       <div className="contact-tools">
+        <div className="segmented">
+          <button
+            type="button"
+            className="text-button"
+            aria-pressed={view === "board"}
+            onClick={() => setView("board")}
+          >
+            {t("Tablica")}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            aria-pressed={view === "list"}
+            onClick={() => setView("list")}
+          >
+            {t("Lista")}
+          </button>
+        </div>
         <label>
           {t("Etap sprzedaży")}
           <select
@@ -248,49 +269,94 @@ export default function Sales({ role }: { role: string }) {
       )}
       {deals.isError && <p role="alert">{t("Nie można pobrać szans.")}</p>}
       {deals.isPending && <p role="status">{t("Ładowanie…")}</p>}
-      <div
-        className="panel table-scroll security-panel"
-        role="region"
-        aria-label={t("Szanse sprzedaży")}
-        tabIndex={0}
-      >
-        <table>
-          <caption>
-            {t("Szanse sprzedaży")}
-            {deals.data ? ` (${deals.data.count})` : ""}
-          </caption>
-          <thead>
-            <tr>
-              <th>{t("Nazwa")}</th>
-              <th>{t("Etap sprzedaży")}</th>
-              <th>{t("Wartość")}</th>
-              <th>{t("Planowane zamknięcie")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {deals.data?.results.map((d) => (
-              <tr key={d.id}>
-                <td>
-                  <button
-                    className="text-button"
-                    onClick={() => setSelected(d)}
-                  >
-                    {d.title}
-                  </button>
-                </td>
-                <td>{t(stages[d.stage as keyof typeof stages] || d.stage)}</td>
-                <td>
-                  {d.value} {d.currency}
-                </td>
-                <td>{d.expected_close || "—"}</td>
+      {view === "board" && (
+        <div
+          className="pipeline-board"
+          role="region"
+          aria-label={t("Tablica sprzedaży")}
+          tabIndex={0}
+        >
+          {Object.entries(stages)
+            .filter(([key]) => !stage || key === stage)
+            .map(([key, label]) => {
+              const rows =
+                deals.data?.results.filter((d) => d.stage === key) || [];
+              return (
+                <section className="pipeline-stage" key={key}>
+                  <h2>
+                    {t(label)}{" "}
+                    <span className="count-badge">{rows.length}</span>
+                  </h2>
+                  {rows.map((d) => (
+                    <button
+                      className="deal-card"
+                      key={d.id}
+                      onClick={() => setSelected(d)}
+                    >
+                      <strong>{d.title}</strong>
+                      <span>
+                        {Number(d.value).toLocaleString()} {d.currency}
+                      </span>
+                      <small>{d.expected_close || t("Bez terminu")}</small>
+                    </button>
+                  ))}
+                  {!rows.length && (
+                    <p className="stage-empty">
+                      {t("Brak szans w tym etapie")}
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+        </div>
+      )}
+      {view === "list" && (
+        <div
+          className="panel table-scroll security-panel"
+          role="region"
+          aria-label={t("Szanse sprzedaży")}
+          tabIndex={0}
+        >
+          <table>
+            <caption>
+              {t("Szanse sprzedaży")}
+              {deals.data ? ` (${deals.data.count})` : ""}
+            </caption>
+            <thead>
+              <tr>
+                <th>{t("Nazwa")}</th>
+                <th>{t("Etap sprzedaży")}</th>
+                <th>{t("Wartość")}</th>
+                <th>{t("Planowane zamknięcie")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {deals.data?.count === 0 && (
-          <p>{t("Nie ma jeszcze szans sprzedaży.")}</p>
-        )}
-      </div>
+            </thead>
+            <tbody>
+              {deals.data?.results.map((d) => (
+                <tr key={d.id}>
+                  <td>
+                    <button
+                      className="text-button"
+                      onClick={() => setSelected(d)}
+                    >
+                      {d.title}
+                    </button>
+                  </td>
+                  <td>
+                    {t(stages[d.stage as keyof typeof stages] || d.stage)}
+                  </td>
+                  <td>
+                    {d.value} {d.currency}
+                  </td>
+                  <td>{d.expected_close || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {deals.data?.count === 0 && (
+            <p>{t("Nie ma jeszcze szans sprzedaży.")}</p>
+          )}
+        </div>
+      )}
       <div className="member-actions">
         <button
           className="text-button"
@@ -308,105 +374,107 @@ export default function Sales({ role }: { role: string }) {
         </button>
       </div>
       {selected && (
-        <section className="panel security-panel">
-          <h2>{selected.title}</h2>
-          {role !== "viewer" && (
-            <a
-              className="text-button"
-              href={`#today?opportunity=${selected.id}`}
-            >
-              {t("Utwórz zadanie dla szansy")}
-            </a>
-          )}
-          {role !== "viewer" && (
-            <form key={`${selected.id}-${selected.revision}`} onSubmit={save}>
-              <label>
-                {t("Nazwa szansy")}
-                <input
-                  name="title"
-                  defaultValue={selected.title}
-                  required
-                  maxLength={160}
-                />
-              </label>
-              <div className="mailbox-grid">
+        <Drawer title={selected.title} onClose={() => setSelected(undefined)}>
+          <section className="panel">
+            <h2>{selected.title}</h2>
+            {role !== "viewer" && (
+              <a
+                className="text-button"
+                href={`#today?opportunity=${selected.id}`}
+              >
+                {t("Utwórz zadanie dla szansy")}
+              </a>
+            )}
+            {role !== "viewer" && (
+              <form key={`${selected.id}-${selected.revision}`} onSubmit={save}>
                 <label>
-                  {t("Zmień etap")}
-                  <select name="stage" defaultValue={selected.stage}>
-                    {Object.entries(stages).map(([v, label]) => (
-                      <option value={v} key={v}>
-                        {t(label)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("Opiekun szansy")}
-                  <select name="owner" defaultValue={selected.owner_id}>
-                    {assignees.data?.results.map((m) => (
-                      <option key={m.user_id} value={m.user_id}>
-                        {m.user__username}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("Wartość szansy")}
+                  {t("Nazwa szansy")}
                   <input
-                    name="value"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    defaultValue={selected.value}
+                    name="title"
+                    defaultValue={selected.title}
                     required
+                    maxLength={160}
                   />
                 </label>
+                <div className="mailbox-grid">
+                  <label>
+                    {t("Zmień etap")}
+                    <select name="stage" defaultValue={selected.stage}>
+                      {Object.entries(stages).map(([v, label]) => (
+                        <option value={v} key={v}>
+                          {t(label)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Opiekun szansy")}
+                    <select name="owner" defaultValue={selected.owner_id}>
+                      {assignees.data?.results.map((m) => (
+                        <option key={m.user_id} value={m.user_id}>
+                          {m.user__username}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Wartość szansy")}
+                    <input
+                      name="value"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      defaultValue={selected.value}
+                      required
+                    />
+                  </label>
+                  <label>
+                    {t("Waluta")}
+                    <select name="currency" defaultValue={selected.currency}>
+                      {currencies.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Planowane zamknięcie")}
+                    <input
+                      name="expected"
+                      type="date"
+                      defaultValue={selected.expected_close || ""}
+                    />
+                  </label>
+                </div>
                 <label>
-                  {t("Waluta")}
-                  <select name="currency" defaultValue={selected.currency}>
-                    {currencies.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("Planowane zamknięcie")}
+                  {t("Powód przegranej")}
                   <input
-                    name="expected"
-                    type="date"
-                    defaultValue={selected.expected_close || ""}
+                    name="reason"
+                    maxLength={500}
+                    defaultValue={selected.lost_reason}
                   />
                 </label>
-              </div>
-              <label>
-                {t("Powód przegranej")}
-                <input
-                  name="reason"
-                  maxLength={500}
-                  defaultValue={selected.lost_reason}
-                />
-              </label>
-              <button className="primary inline" disabled={busy}>
-                {t("Zapisz zmiany szansy")}
-              </button>
-            </form>
-          )}
-          <h3>{t("Historia szansy")}</h3>
-          <ul className="session-list">
-            {detail.data?.history?.map((h, i) => (
-              <li key={i}>
-                <span>{t(h.action)}</span>
-                <time>{new Date(h.created_at).toLocaleString()}</time>
-              </li>
-            ))}
-          </ul>
-          <button
-            className="text-button"
-            onClick={() => setSelected(undefined)}
-          >
-            {t("Zamknij szczegóły")}
-          </button>
-        </section>
+                <button className="primary inline" disabled={busy}>
+                  {t("Zapisz zmiany szansy")}
+                </button>
+              </form>
+            )}
+            <h3>{t("Historia szansy")}</h3>
+            <ul className="session-list">
+              {detail.data?.history?.map((h, i) => (
+                <li key={i}>
+                  <span>{t(h.action)}</span>
+                  <time>{new Date(h.created_at).toLocaleString()}</time>
+                </li>
+              ))}
+            </ul>
+            <button
+              className="text-button"
+              onClick={() => setSelected(undefined)}
+            >
+              {t("Zamknij szczegóły")}
+            </button>
+          </section>
+        </Drawer>
       )}
     </section>
   );
@@ -542,7 +610,8 @@ export function Today({ role }: { role: string }) {
     });
   }
   return (
-    <section>
+    <section className="today-page">
+      {["owner", "admin"].includes(role) && <SetupChecklist compact />}
       {error && <p role="alert">{error}</p>}
       {overview.isError && (
         <p role="alert">{t("Nie można pobrać podsumowania.")}</p>
@@ -568,7 +637,7 @@ export function Today({ role }: { role: string }) {
               </article>
             ))}
           </div>
-          <section className="panel security-panel">
+          <section className="panel security-panel today-conversations">
             <h2>{t("Rozmowy bez odpowiedzi")}</h2>
             {overview.data.unanswered.length === 0 && (
               <p>{t("Brak rozmów oczekujących na odpowiedź.")}</p>
@@ -585,7 +654,7 @@ export function Today({ role }: { role: string }) {
           </section>
         </>
       )}
-      <section className="panel security-panel">
+      <section className="panel security-panel today-tasks">
         <h2>{t("Zadania zespołu")}</h2>
         <p>{t("Lista jest podzielona na strony po 100 dostępnych zadań.")}</p>
         <label className="checkbox">
@@ -730,68 +799,71 @@ export function Today({ role }: { role: string }) {
         )}
         {tasks.data?.count === 0 && <p>{t("Brak otwartych zadań.")}</p>}
         {role !== "viewer" && (
-          <form
-            className="workspace-form"
-            onSubmit={create}
-            onChange={() => setKey(crypto.randomUUID())}
-          >
-            {linked && (
-              <section>
-                <p>
-                  {t("Zadanie powiązane z")}:{" "}
-                  {source.data?.title || t("Ładowanie…")}
-                </p>
-                {source.isError && (
-                  <p role="alert">
-                    {t("Nie można otworzyć źródła zadania. Sprawdź dostęp.")}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    setLinked(null);
-                    setKey(crypto.randomUUID());
-                    history.replaceState(null, "", "#today");
-                  }}
-                >
-                  {t("Usuń powiązanie przed utworzeniem")}
-                </button>
-              </section>
-            )}
-            <label>
-              {t("Nazwa zadania")}
-              <input name="title" maxLength={200} required />
-            </label>
-            <label>
-              {t("Termin zadania")}
-              <input type="datetime-local" name="due" required />
-            </label>
-            <label>
-              {t("Opiekun nowego zadania")}
-              <select
-                name="owner"
-                key={`${linked?.kind}-${linked?.id}`}
-                disabled={!!linked && !source.data}
-              >
-                <option value="">{t("Przypisz do mnie")}</option>
-                {(linked?.kind === "thread"
-                  ? source.data?.members
-                  : assignees.data?.results
-                )?.map((m) => (
-                  <option key={m.user_id} value={m.user_id}>
-                    {m.user__username}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="primary inline"
-              disabled={busy || (!!linked && !source.data)}
+          <details className="task-create" open={linked ? true : undefined}>
+            <summary>{t("Nowe zadanie")}</summary>
+            <form
+              className="workspace-form"
+              onSubmit={create}
+              onChange={() => setKey(crypto.randomUUID())}
             >
-              {t("Dodaj zadanie")}
-            </button>
-          </form>
+              {linked && (
+                <section>
+                  <p>
+                    {t("Zadanie powiązane z")}:{" "}
+                    {source.data?.title || t("Ładowanie…")}
+                  </p>
+                  {source.isError && (
+                    <p role="alert">
+                      {t("Nie można otworzyć źródła zadania. Sprawdź dostęp.")}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setLinked(null);
+                      setKey(crypto.randomUUID());
+                      history.replaceState(null, "", "#today");
+                    }}
+                  >
+                    {t("Usuń powiązanie przed utworzeniem")}
+                  </button>
+                </section>
+              )}
+              <label>
+                {t("Nazwa zadania")}
+                <input name="title" maxLength={200} required />
+              </label>
+              <label>
+                {t("Termin zadania")}
+                <input type="datetime-local" name="due" required />
+              </label>
+              <label>
+                {t("Opiekun nowego zadania")}
+                <select
+                  name="owner"
+                  key={`${linked?.kind}-${linked?.id}`}
+                  disabled={!!linked && !source.data}
+                >
+                  <option value="">{t("Przypisz do mnie")}</option>
+                  {(linked?.kind === "thread"
+                    ? source.data?.members
+                    : assignees.data?.results
+                  )?.map((m) => (
+                    <option key={m.user_id} value={m.user_id}>
+                      {m.user__username}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="primary inline"
+                disabled={busy || (!!linked && !source.data)}
+              >
+                {t("Dodaj zadanie")}
+              </button>
+            </form>
+          </details>
         )}
       </section>
     </section>

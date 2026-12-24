@@ -738,7 +738,7 @@ ${forwarded.text}`
         )}
       </p>
       {threads.isError && <p role="alert">{t("Nie można pobrać rozmów.")}</p>}
-      <div className="inbox-grid">
+      <div className={`inbox-grid ${selected ? "has-selection" : ""}`}>
         <div className="panel thread-list">
           <h2>{t("Wątki")}</h2>
           {threads.data?.results.length === 0 && (
@@ -780,6 +780,14 @@ ${forwarded.text}`
           </div>
         </div>
         <div className="panel thread-reader">
+          {selected && (
+            <button
+              className="text-button inbox-back"
+              onClick={() => setSelected("")}
+            >
+              {t("Wróć do listy rozmów")}
+            </button>
+          )}
           {!selected && <p>{t("Wybierz rozmowę, aby zobaczyć wiadomości.")}</p>}
           {detail.isError && selected && (
             <p role="alert">{t("Nie można otworzyć rozmowy.")}</p>

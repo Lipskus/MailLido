@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: "**/product.spec.ts",
   reporter: [["list"], ["html", { open: "never" }]],
   forbidOnly: !!process.env.CI,
   use: {

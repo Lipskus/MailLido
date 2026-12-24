@@ -1,8 +1,9 @@
+import { Sections, Drawer } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
-import { ContactRecord, Companies, CustomFields } from "./contact-records";
+import { ContactRecord, Companies } from "./contact-records";
 
 type Contact = {
   id: string;
@@ -55,11 +56,16 @@ export function Contacts({
   const [language, setLanguage] = useState("");
   const [state, setState] = useState("active");
   const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(
+    new URLSearchParams(location.hash.split("?")[1] || "").get("contact") || "",
+  );
   const [checked, setChecked] = useState<string[]>([]);
   const [tag, setTag] = useState("");
   const [company, setCompany] = useState("");
-  const [showCompanies, setShowCompanies] = useState(false);
+  const [section, setSection] = useState(
+    new URLSearchParams(location.hash.split("?")[1] || "").get("section") ||
+      "people",
+  );
   const [headers, setHeaders] = useState<string[]>([]);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [bulkState, setBulkState] = useState("archived");
@@ -91,9 +97,19 @@ export function Contacts({
     company,
     offset: String(offset),
     limit: "25",
+    excluded: section === "suppression" ? "1" : "",
   });
   const contacts = useQuery({
-    queryKey: ["contacts", query, language, state, offset, tag, company],
+    queryKey: [
+      "contacts",
+      query,
+      language,
+      state,
+      offset,
+      tag,
+      company,
+      section,
+    ],
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(`/contacts/?${params}`),
   });
@@ -179,602 +195,661 @@ export function Contacts({
   return (
     <section>
       {message && <p role="status">{message}</p>}
-      <div className="member-actions">
-        <button
-          className="text-button"
-          onClick={() => setShowCompanies(!showCompanies)}
-        >
-          {t(showCompanies ? "Ukryj firmy" : "Firmy")}
-        </button>
-        {company && (
-          <button
-            className="text-button"
-            onClick={() => {
-              setCompany("");
-              setOffset(0);
-              setChecked([]);
-            }}
-          >
-            {t("Wyczyść filtr firmy")}
-          </button>
-        )}
-      </div>
-      {showCompanies && (
+      <Sections
+        label="Sekcje kontaktów"
+        value={section}
+        onChange={(value) => {
+          setSection(value);
+          history.replaceState(null, "", `#contacts?section=${value}`);
+          setOffset(0);
+          setChecked([]);
+        }}
+        items={[
+          { id: "people", label: "Osoby" },
+          { id: "companies", label: "Firmy" },
+          { id: "groups", label: "Grupy" },
+          { id: "suppression", label: "Wykluczenia" },
+          ...(writable ? [{ id: "import", label: "Import CSV" }] : []),
+        ]}
+      />
+      {section === "companies" && (
         <Companies
           role={role}
           onSelect={(id) => {
             setCompany(id);
             setOffset(0);
             setChecked([]);
-            setShowCompanies(false);
+            setSection("people");
           }}
         />
+      )}
+      {section === "groups" && (
+        <section className="panel">
+          <h2>{t("Grupy kontaktów")}</h2>
+          <p>
+            {t(
+              "Tagi grupują kontakty. Wybierz grupę, aby zobaczyć jej członków; dodawaj tagi na karcie kontaktu lub zbiorczo.",
+            )}
+          </p>
+          <div className="group-list">
+            {tags.data?.tags.map((value) => (
+              <button
+                className="group-button"
+                key={value}
+                onClick={() => {
+                  setTag(value);
+                  setOffset(0);
+                  setSection("people");
+                }}
+              >
+                {value}
+                <span>→</span>
+              </button>
+            ))}
+          </div>
+          {!tags.data?.tags.length && (
+            <p>{t("Nie ma jeszcze grup. Dodaj tag do pierwszego kontaktu.")}</p>
+          )}
+        </section>
       )}
       {selected && (
-        <ContactRecord
-          key={selected}
-          id={selected}
-          role={role}
-          onClose={() => setSelected("")}
-          onSaved={() => {
-            void contacts.refetch();
-            void tags.refetch();
-          }}
-        />
-      )}
-
-      <div className="contact-tools">
-        <label>
-          {t("Filtr tagów")}
-          <select
-            value={tag}
-            onChange={(e) => {
-              setTag(e.target.value);
-              setOffset(0);
-              setChecked([]);
-            }}
-          >
-            <option value="">{t("Wszystkie tagi")}</option>
-            {tags.data?.tags.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Szukaj kontaktów")}
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOffset(0);
-              setChecked([]);
+        <Drawer title={t("Karta kontaktu")} onClose={() => setSelected("")}>
+          <ContactRecord
+            key={selected}
+            id={selected}
+            role={role}
+            onClose={() => setSelected("")}
+            onSaved={() => {
+              void contacts.refetch();
+              void tags.refetch();
             }}
           />
-        </label>
-        <label>
-          {t("Język kontaktu")}
-          <select
-            value={language}
-            onChange={(e) => {
-              setLanguage(e.target.value);
-              setOffset(0);
-              setChecked([]);
-            }}
-          >
-            <option value="">{t("Wszystkie języki")}</option>
-            {languages.map((code) => (
-              <option key={code} value={code}>
-                {code.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("Widok kontaktów")}
-          <select
-            value={state}
-            onChange={(e) => {
-              setState(e.target.value);
-              setOffset(0);
-              setChecked([]);
-            }}
-          >
-            <option value="active">{t("Aktywne")}</option>
-            <option value="archived">{t("Archiwum")}</option>
-            <option value="trash">{t("Kosz")}</option>
-          </select>
-        </label>
-        {writable && (
-          <button className="primary inline" onClick={() => setAdding(!adding)}>
-            {t("Dodaj kontakt")}
-          </button>
-        )}
-        {canExport && (
-          <a
+        </Drawer>
+      )}
+
+      <div hidden={!["people", "suppression"].includes(section)}>
+        {company && (
+          <button
             className="text-button"
-            href={`/api/v1/contacts/export/?${params}`}
+            onClick={() => {
+              setCompany("");
+              setOffset(0);
+            }}
           >
-            {t("Eksport CSV")}
-          </a>
-        )}
-      </div>
-      {adding && (
-        <form className="panel security-panel" onSubmit={create}>
-          <h2>{t("Nowy kontakt")}</h2>
-          <div className="mailbox-grid">
-            <label>
-              {t("E-mail kontaktu")}
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("Nazwa kontaktu")}
-              <input
-                maxLength={160}
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("Firma")}
-              <input
-                maxLength={160}
-                value={form.company}
-                onChange={(e) => setForm({ ...form, company: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("Preferowany język")}
-              <select
-                value={form.language}
-                onChange={(e) => setForm({ ...form, language: e.target.value })}
-              >
-                {languages.map((code) => (
-                  <option key={code} value={code}>
-                    {code.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <button className="primary inline" disabled={busy}>
-            {t("Zapisz kontakt")}
+            {t("Wyczyść filtr firmy")}
           </button>
-        </form>
-      )}
-      {contacts.isPending && <p role="status">{t("Ładowanie kontaktów…")}</p>}
-      {contacts.isError && (
-        <p role="alert">{t("Nie można pobrać kontaktów.")}</p>
-      )}
-      <div
-        className="table-scroll panel security-panel"
-        role="region"
-        aria-label={t("Lista kontaktów")}
-        tabIndex={0}
-      >
-        <table className="contacts-table">
-          <caption>
-            {t("Lista kontaktów")}: {contacts.data?.count ?? 0}
-          </caption>
-          <thead>
-            <tr>
-              <th>{t("Kontakt")}</th>
-              <th>{t("Firma")}</th>
-              <th>{t("Język")}</th>
-              <th>{t("Preferencje")}</th>
-              <th>{t("Działania")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contacts.data?.results.map((contact) => (
-              <tr key={contact.id}>
-                <td>
-                  {writable && (
-                    <input
-                      type="checkbox"
-                      aria-label={`${t("Zaznacz kontakt")} ${contact.email}`}
-                      checked={checked.includes(contact.id)}
-                      onChange={(e) =>
-                        setChecked(
-                          e.target.checked
-                            ? [...checked, contact.id]
-                            : checked.filter((id) => id !== contact.id),
-                        )
-                      }
-                    />
-                  )}
-                  <button
-                    className="text-button"
-                    onClick={() => setSelected(contact.id)}
-                  >
-                    <strong>{contact.name || contact.email}</strong>
-                  </button>
-                  <br />
-                  {contact.email}
-                </td>
-                <td>{contact.company || "—"}</td>
-                <td>{contact.language.toUpperCase()}</td>
-                <td>
-                  {t(
-                    contact.outbound_blocked
-                      ? "Cała wysyłka zablokowana"
-                      : contact.suppressed
-                        ? "Zrezygnował z wiadomości"
-                        : "Brak zapisanej rezygnacji",
-                  )}
-                </td>
-                <td>
-                  {writable && (
-                    <div className="member-actions">
-                      {contact.state !== "archived" &&
-                        contact.state !== "trash" && (
+        )}
+        {section === "suppression" && (
+          <p className="notice">
+            {t(
+              "Wykluczenia pozostają aktywne po usunięciu kontaktu. Otwórz kartę, aby sprawdzić zakres blokady.",
+            )}
+          </p>
+        )}
+        <div className="contact-tools">
+          <label>
+            {t("Filtr tagów")}
+            <select
+              value={tag}
+              onChange={(e) => {
+                setTag(e.target.value);
+                setOffset(0);
+                setChecked([]);
+              }}
+            >
+              <option value="">{t("Wszystkie tagi")}</option>
+              {tags.data?.tags.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Szukaj kontaktów")}
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOffset(0);
+                setChecked([]);
+              }}
+            />
+          </label>
+          <label>
+            {t("Język kontaktu")}
+            <select
+              value={language}
+              onChange={(e) => {
+                setLanguage(e.target.value);
+                setOffset(0);
+                setChecked([]);
+              }}
+            >
+              <option value="">{t("Wszystkie języki")}</option>
+              {languages.map((code) => (
+                <option key={code} value={code}>
+                  {code.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Widok kontaktów")}
+            <select
+              value={state}
+              onChange={(e) => {
+                setState(e.target.value);
+                setOffset(0);
+                setChecked([]);
+              }}
+            >
+              <option value="active">{t("Aktywne")}</option>
+              <option value="archived">{t("Archiwum")}</option>
+              <option value="trash">{t("Kosz")}</option>
+            </select>
+          </label>
+          {writable && (
+            <button
+              className="primary inline"
+              onClick={() => setAdding(!adding)}
+            >
+              {t("Dodaj kontakt")}
+            </button>
+          )}
+          {canExport && (
+            <a
+              className="text-button"
+              href={`/api/v1/contacts/export/?${params}`}
+            >
+              {t("Eksport CSV")}
+            </a>
+          )}
+        </div>
+        {adding && (
+          <form className="panel security-panel" onSubmit={create}>
+            <h2>{t("Nowy kontakt")}</h2>
+            <div className="mailbox-grid">
+              <label>
+                {t("E-mail kontaktu")}
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </label>
+              <label>
+                {t("Nazwa kontaktu")}
+                <input
+                  maxLength={160}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+              </label>
+              <label>
+                {t("Firma")}
+                <input
+                  maxLength={160}
+                  value={form.company}
+                  onChange={(e) =>
+                    setForm({ ...form, company: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                {t("Preferowany język")}
+                <select
+                  value={form.language}
+                  onChange={(e) =>
+                    setForm({ ...form, language: e.target.value })
+                  }
+                >
+                  {languages.map((code) => (
+                    <option key={code} value={code}>
+                      {code.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button className="primary inline" disabled={busy}>
+              {t("Zapisz kontakt")}
+            </button>
+          </form>
+        )}
+        {contacts.isPending && <p role="status">{t("Ładowanie kontaktów…")}</p>}
+        {contacts.isError && (
+          <p role="alert">{t("Nie można pobrać kontaktów.")}</p>
+        )}
+        <div
+          className="table-scroll panel security-panel"
+          role="region"
+          aria-label={t("Lista kontaktów")}
+          tabIndex={0}
+        >
+          <table className="contacts-table">
+            <caption>
+              {t("Lista kontaktów")}: {contacts.data?.count ?? 0}
+            </caption>
+            <thead>
+              <tr>
+                <th>{t("Kontakt")}</th>
+                <th>{t("Firma")}</th>
+                <th>{t("Język")}</th>
+                <th>{t("Preferencje")}</th>
+                <th>{t("Działania")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {contacts.data?.results.map((contact) => (
+                <tr key={contact.id}>
+                  <td>
+                    {writable && (
+                      <input
+                        type="checkbox"
+                        aria-label={`${t("Zaznacz kontakt")} ${contact.email}`}
+                        checked={checked.includes(contact.id)}
+                        onChange={(e) =>
+                          setChecked(
+                            e.target.checked
+                              ? [...checked, contact.id]
+                              : checked.filter((id) => id !== contact.id),
+                          )
+                        }
+                      />
+                    )}
+                    <button
+                      className="text-button"
+                      onClick={() => setSelected(contact.id)}
+                    >
+                      <strong>{contact.name || contact.email}</strong>
+                    </button>
+                    <br />
+                    {contact.email}
+                  </td>
+                  <td>{contact.company || "—"}</td>
+                  <td>{contact.language.toUpperCase()}</td>
+                  <td>
+                    {t(
+                      contact.outbound_blocked
+                        ? "Cała wysyłka zablokowana"
+                        : contact.suppressed
+                          ? "Zrezygnował z wiadomości"
+                          : "Brak zapisanej rezygnacji",
+                    )}
+                  </td>
+                  <td>
+                    {writable && (
+                      <div className="member-actions">
+                        {contact.state !== "archived" &&
+                          contact.state !== "trash" && (
+                            <button
+                              className="text-button"
+                              disabled={busy}
+                              onClick={() =>
+                                void action(() =>
+                                  api(`/contacts/${contact.id}/`, "PATCH", {
+                                    state: "archived",
+                                  }),
+                                )
+                              }
+                            >
+                              {t("Archiwizuj")}
+                            </button>
+                          )}
+                        {contact.state !== "active" && (
                           <button
                             className="text-button"
                             disabled={busy}
                             onClick={() =>
                               void action(() =>
                                 api(`/contacts/${contact.id}/`, "PATCH", {
-                                  state: "archived",
+                                  state: "active",
                                 }),
                               )
                             }
                           >
-                            {t("Archiwizuj")}
+                            {t("Przywróć")}
                           </button>
                         )}
-                      {contact.state !== "active" && (
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() =>
-                            void action(() =>
-                              api(`/contacts/${contact.id}/`, "PATCH", {
-                                state: "active",
-                              }),
-                            )
-                          }
-                        >
-                          {t("Przywróć")}
-                        </button>
-                      )}
-                      {contact.state !== "trash" ? (
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() =>
-                            void action(() =>
-                              api(`/contacts/${contact.id}/`, "PATCH", {
-                                state: "trash",
-                              }),
-                            )
-                          }
-                        >
-                          {t("Do kosza")}
-                        </button>
-                      ) : (
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() => {
-                            if (
-                              confirm(
-                                t(
-                                  "Usunąć kontakt? Zapisana rezygnacja pozostanie aktywna.",
-                                ),
-                              )
-                            )
+                        {contact.state !== "trash" ? (
+                          <button
+                            className="text-button"
+                            disabled={busy}
+                            onClick={() =>
                               void action(() =>
-                                api(`/contacts/${contact.id}/`, "DELETE"),
-                              );
-                          }}
-                        >
-                          {t("Usuń trwale")}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {contacts.data?.count === 0 && (
-              <tr>
-                <td colSpan={5}>{t("Brak kontaktów w tym widoku.")}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      <div className="member-actions">
-        <button
-          className="text-button"
-          disabled={!offset}
-          onClick={() => setOffset(Math.max(0, offset - 25))}
-        >
-          {t("Poprzednia strona")}
-        </button>
-        <button
-          className="text-button"
-          disabled={offset + 25 >= (contacts.data?.count ?? 0)}
-          onClick={() => setOffset(offset + 25)}
-        >
-          {t("Następna strona")}
-        </button>
-      </div>
-      {writable && checked.length > 0 && (
-        <section className="panel security-panel">
-          <h3>
-            {t("Zaznaczone kontakty")}: {checked.length}
-          </h3>
-          <p>
-            {t(
-              "Zmiany dotyczą wyłącznie zaznaczonych rekordów. Archiwizacja i kosz zatrzymują oczekujące wysyłki.",
-            )}
-          </p>
-          <div className="contact-tools">
-            <label>
-              {t("Stan zaznaczonych")}
-              <select
-                value={bulkState}
-                onChange={(e) => setBulkState(e.target.value)}
-              >
-                <option value="active">{t("Aktywne")}</option>
-                <option value="archived">{t("Archiwum")}</option>
-                <option value="trash">{t("Kosz")}</option>
-              </select>
-            </label>
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() => {
-                if (confirm(t("Zmienić stan zaznaczonych kontaktów?")))
-                  void action(async () => {
-                    await api("/contacts/bulk/", "POST", {
-                      ids: checked,
-                      state: bulkState,
-                    });
-                    setChecked([]);
-                  });
-              }}
-            >
-              {t("Zmień stan zaznaczonych")}
-            </button>
-            <label>
-              {t("Język zaznaczonych")}
-              <select
-                value={bulkLanguage}
-                onChange={(e) => setBulkLanguage(e.target.value)}
-              >
-                {languages.map((l) => (
-                  <option key={l} value={l}>
-                    {l.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() =>
-                void action(() =>
-                  api("/contacts/bulk/", "POST", {
-                    ids: checked,
-                    language: bulkLanguage,
-                  }),
-                )
-              }
-            >
-              {t("Zmień język zaznaczonych")}
-            </button>
-            <label>
-              {t("Tag zaznaczonych")}
-              <input
-                maxLength={40}
-                value={bulkTag}
-                onChange={(e) => setBulkTag(e.target.value)}
-              />
-            </label>
-            <button
-              className="text-button"
-              disabled={busy || !bulkTag.trim()}
-              onClick={() =>
-                void action(() =>
-                  api("/contacts/bulk/", "POST", {
-                    ids: checked,
-                    add_tag: bulkTag,
-                  }),
-                )
-              }
-            >
-              {t("Dodaj tag")}
-            </button>
-            <button
-              className="text-button"
-              disabled={busy || !bulkTag.trim()}
-              onClick={() =>
-                void action(() =>
-                  api("/contacts/bulk/", "POST", {
-                    ids: checked,
-                    remove_tag: bulkTag,
-                  }),
-                )
-              }
-            >
-              {t("Usuń tag")}
-            </button>
-          </div>
-        </section>
-      )}
-      {writable && (
-        <section
-          className="panel security-panel"
-          aria-label={t("Niedokończone importy")}
-        >
-          <h2>{t("Niedokończone importy")}</h2>
-          <p>
-            {t(
-              "Import zapisuje do 100 wierszy na krok. Możesz wrócić po zamknięciu przeglądarki. Anulowanie nie cofa zapisanych kontaktów.",
-            )}
-          </p>
-          {imports.isError && (
-            <p role="alert">{t("Nie można pobrać importów.")}</p>
-          )}
-          {imports.data?.length === 0 && (
-            <p>{t("Brak niedokończonych importów.")}</p>
-          )}
-          {imports.data?.map((item) => (
-            <article key={item.id}>
-              <p>
-                {t("Zapisane wiersze")}: {item.cursor} / {item.total}
-              </p>
-              <div className="member-actions">
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => void continueImport(item, "advance")}
-                >
-                  {t("Kontynuuj import")}
-                </button>
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => void continueImport(item, "cancel")}
-                >
-                  {t("Anuluj pozostałe wiersze")}
-                </button>
-              </div>
-            </article>
-          ))}
-        </section>
-      )}
-      <CustomFields role={role} />
-      {writable && (
-        <details className="panel security-panel">
-          <summary>{t("Import kontaktów z CSV")}</summary>
-          <fieldset disabled={busy}>
+                                api(`/contacts/${contact.id}/`, "PATCH", {
+                                  state: "trash",
+                                }),
+                              )
+                            }
+                          >
+                            {t("Do kosza")}
+                          </button>
+                        ) : (
+                          <button
+                            className="text-button"
+                            disabled={busy}
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  t(
+                                    "Usunąć kontakt? Zapisana rezygnacja pozostanie aktywna.",
+                                  ),
+                                )
+                              )
+                                void action(() =>
+                                  api(`/contacts/${contact.id}/`, "DELETE"),
+                                );
+                            }}
+                          >
+                            {t("Usuń trwale")}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {contacts.data?.count === 0 && (
+                <tr>
+                  <td colSpan={5}>{t("Brak kontaktów w tym widoku.")}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="member-actions">
+          <button
+            className="text-button"
+            disabled={!offset}
+            onClick={() => setOffset(Math.max(0, offset - 25))}
+          >
+            {t("Poprzednia strona")}
+          </button>
+          <button
+            className="text-button"
+            disabled={offset + 25 >= (contacts.data?.count ?? 0)}
+            onClick={() => setOffset(offset + 25)}
+          >
+            {t("Następna strona")}
+          </button>
+        </div>
+        {writable && checked.length > 0 && (
+          <section className="panel security-panel">
+            <h3>
+              {t("Zaznaczone kontakty")}: {checked.length}
+            </h3>
             <p>
               {t(
-                "Kolumny: email, name, company, language. Maksymalnie 1000 wierszy. Najpierw sprawdź podgląd.",
+                "Zmiany dotyczą wyłącznie zaznaczonych rekordów. Archiwizacja i kosz zatrzymują oczekujące wysyłki.",
               )}
             </p>
-            <label>
-              {t("Plik CSV")}
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  if (file.size > 500000) {
-                    setMessage(t("Plik jest zbyt duży."));
-                    return;
-                  }
-                  void action(async () => {
-                    setPreview(undefined);
-                    setHeaders([]);
-                    setMapping({});
-                    setImportKey(crypto.randomUUID());
-                    const text = await file.text();
-                    setCsv(text);
-                    const result = await api<{ headers: string[] }>(
-                      "/contacts/import/columns/",
-                      "POST",
-                      { csv: text },
-                    );
-                    setHeaders(result.headers);
-                    setMapping(
-                      Object.fromEntries(
-                        ["email", "name", "company", "language"].map((key) => [
-                          key,
-                          result.headers.find((h) => h.toLowerCase() === key) ??
-                            "",
-                        ]),
-                      ),
-                    );
-                  });
-                }}
-              />
-            </label>
-            {headers.length > 0 && (
-              <fieldset>
-                <legend>{t("Mapowanie kolumn CSV")}</legend>
-                {["email", "name", "company", "language"].map((key) => (
-                  <label key={key}>
-                    {t("Kolumna")}: {key}
-                    <select
-                      value={mapping[key] ?? ""}
-                      onChange={(e) => {
-                        setMapping({ ...mapping, [key]: e.target.value });
-                        setPreview(undefined);
-                        setImportKey(crypto.randomUUID());
-                      }}
-                    >
-                      <option value="">{t("Pomiń kolumnę")}</option>
-                      {headers.map((header) => (
-                        <option key={header} value={header}>
-                          {header}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            <label>
-              {t("Duplikaty")}
-              <select
-                value={duplicatePolicy}
-                onChange={(e) => {
-                  setDuplicatePolicy(e.target.value);
-                  setPreview(undefined);
-                  setImportKey(crypto.randomUUID());
+            <div className="contact-tools">
+              <label>
+                {t("Stan zaznaczonych")}
+                <select
+                  value={bulkState}
+                  onChange={(e) => setBulkState(e.target.value)}
+                >
+                  <option value="active">{t("Aktywne")}</option>
+                  <option value="archived">{t("Archiwum")}</option>
+                  <option value="trash">{t("Kosz")}</option>
+                </select>
+              </label>
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => {
+                  if (confirm(t("Zmienić stan zaznaczonych kontaktów?")))
+                    void action(async () => {
+                      await api("/contacts/bulk/", "POST", {
+                        ids: checked,
+                        state: bulkState,
+                      });
+                      setChecked([]);
+                    });
                 }}
               >
-                <option value="skip">{t("Pomiń istniejące")}</option>
-                <option value="update">{t("Aktualizuj istniejące")}</option>
-              </select>
-            </label>
-            <button
-              className="text-button"
-              disabled={busy || !csv}
-              onClick={() => void importCsv(false)}
-            >
-              {t("Sprawdź import")}
-            </button>
-            {preview && (
-              <div>
-                <p>
-                  {t("Poprawne wiersze")}: {preview.rows.length}; {t("Błędy")}:{" "}
-                  {preview.errors.length}
-                </p>
-                <ul>
-                  {preview.errors.slice(0, 20).map((error) => (
-                    <li key={error.row}>
-                      {t("Wiersz")} {error.row}:{" "}
-                      {Object.keys(error.fields).join(", ")}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  className="primary inline"
-                  disabled={
-                    busy || !!preview.errors.length || !preview.rows.length
-                  }
-                  onClick={() => void importCsv(true)}
+                {t("Zmień stan zaznaczonych")}
+              </button>
+              <label>
+                {t("Język zaznaczonych")}
+                <select
+                  value={bulkLanguage}
+                  onChange={(e) => setBulkLanguage(e.target.value)}
                 >
-                  {t("Zatwierdź import")}
-                </button>
-              </div>
+                  {languages.map((l) => (
+                    <option key={l} value={l}>
+                      {l.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() =>
+                  void action(() =>
+                    api("/contacts/bulk/", "POST", {
+                      ids: checked,
+                      language: bulkLanguage,
+                    }),
+                  )
+                }
+              >
+                {t("Zmień język zaznaczonych")}
+              </button>
+              <label>
+                {t("Tag zaznaczonych")}
+                <input
+                  maxLength={40}
+                  value={bulkTag}
+                  onChange={(e) => setBulkTag(e.target.value)}
+                />
+              </label>
+              <button
+                className="text-button"
+                disabled={busy || !bulkTag.trim()}
+                onClick={() =>
+                  void action(() =>
+                    api("/contacts/bulk/", "POST", {
+                      ids: checked,
+                      add_tag: bulkTag,
+                    }),
+                  )
+                }
+              >
+                {t("Dodaj tag")}
+              </button>
+              <button
+                className="text-button"
+                disabled={busy || !bulkTag.trim()}
+                onClick={() =>
+                  void action(() =>
+                    api("/contacts/bulk/", "POST", {
+                      ids: checked,
+                      remove_tag: bulkTag,
+                    }),
+                  )
+                }
+              >
+                {t("Usuń tag")}
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
+      <div hidden={section !== "import"}>
+        {writable && (
+          <section
+            className="panel security-panel"
+            aria-label={t("Niedokończone importy")}
+          >
+            <h2>{t("Niedokończone importy")}</h2>
+            <p>
+              {t(
+                "Import zapisuje do 100 wierszy na krok. Możesz wrócić po zamknięciu przeglądarki. Anulowanie nie cofa zapisanych kontaktów.",
+              )}
+            </p>
+            {imports.isError && (
+              <p role="alert">{t("Nie można pobrać importów.")}</p>
             )}
-          </fieldset>
-        </details>
-      )}
+            {imports.data?.length === 0 && (
+              <p>{t("Brak niedokończonych importów.")}</p>
+            )}
+            {imports.data?.map((item) => (
+              <article key={item.id}>
+                <p>
+                  {t("Zapisane wiersze")}: {item.cursor} / {item.total}
+                </p>
+                <div className="member-actions">
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void continueImport(item, "advance")}
+                  >
+                    {t("Kontynuuj import")}
+                  </button>
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void continueImport(item, "cancel")}
+                  >
+                    {t("Anuluj pozostałe wiersze")}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+        {writable && (
+          <details className="panel security-panel" open>
+            <summary>{t("Import kontaktów z CSV")}</summary>
+            <fieldset disabled={busy}>
+              <p>
+                {t(
+                  "Kolumny: email, name, company, language. Maksymalnie 1000 wierszy. Najpierw sprawdź podgląd.",
+                )}
+              </p>
+              <label>
+                {t("Plik CSV")}
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 500000) {
+                      setMessage(t("Plik jest zbyt duży."));
+                      return;
+                    }
+                    void action(async () => {
+                      setPreview(undefined);
+                      setHeaders([]);
+                      setMapping({});
+                      setImportKey(crypto.randomUUID());
+                      const text = await file.text();
+                      setCsv(text);
+                      const result = await api<{ headers: string[] }>(
+                        "/contacts/import/columns/",
+                        "POST",
+                        { csv: text },
+                      );
+                      setHeaders(result.headers);
+                      setMapping(
+                        Object.fromEntries(
+                          ["email", "name", "company", "language"].map(
+                            (key) => [
+                              key,
+                              result.headers.find(
+                                (h) => h.toLowerCase() === key,
+                              ) ?? "",
+                            ],
+                          ),
+                        ),
+                      );
+                    });
+                  }}
+                />
+              </label>
+              {headers.length > 0 && (
+                <fieldset>
+                  <legend>{t("Mapowanie kolumn CSV")}</legend>
+                  {["email", "name", "company", "language"].map((key) => (
+                    <label key={key}>
+                      {t("Kolumna")}: {key}
+                      <select
+                        value={mapping[key] ?? ""}
+                        onChange={(e) => {
+                          setMapping({ ...mapping, [key]: e.target.value });
+                          setPreview(undefined);
+                          setImportKey(crypto.randomUUID());
+                        }}
+                      >
+                        <option value="">{t("Pomiń kolumnę")}</option>
+                        {headers.map((header) => (
+                          <option key={header} value={header}>
+                            {header}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <label>
+                {t("Duplikaty")}
+                <select
+                  value={duplicatePolicy}
+                  onChange={(e) => {
+                    setDuplicatePolicy(e.target.value);
+                    setPreview(undefined);
+                    setImportKey(crypto.randomUUID());
+                  }}
+                >
+                  <option value="skip">{t("Pomiń istniejące")}</option>
+                  <option value="update">{t("Aktualizuj istniejące")}</option>
+                </select>
+              </label>
+              <button
+                className="text-button"
+                disabled={busy || !csv}
+                onClick={() => void importCsv(false)}
+              >
+                {t("Sprawdź import")}
+              </button>
+              {preview && (
+                <div>
+                  <p>
+                    {t("Poprawne wiersze")}: {preview.rows.length}; {t("Błędy")}
+                    : {preview.errors.length}
+                  </p>
+                  <ul>
+                    {preview.errors.slice(0, 20).map((error) => (
+                      <li key={error.row}>
+                        {t("Wiersz")} {error.row}:{" "}
+                        {Object.keys(error.fields).join(", ")}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    className="primary inline"
+                    disabled={
+                      busy || !!preview.errors.length || !preview.rows.length
+                    }
+                    onClick={() => void importCsv(true)}
+                  >
+                    {t("Zatwierdź import")}
+                  </button>
+                </div>
+              )}
+            </fieldset>
+          </details>
+        )}
+      </div>
     </section>
   );
 }

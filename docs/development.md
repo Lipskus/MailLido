@@ -84,3 +84,15 @@ Checked 2026-12-24. Package versions are recorded by the locks, not inferred fro
 ## First-owner password errors
 
 `python manage.py bootstrap_owner --username YOUR_USERNAME --workspace "Your team"` creates the initial user and Owner membership together. It displays the configured password requirements before asking for hidden input (currently at least 12 characters plus the configured Django validators). Invalid passwords and mismatched confirmation can be corrected in the same command, up to three attempts. Cancellation, exhausted retries and database failure roll back creation; existing workspaces are never overwritten. Expected validation and cancellation errors produce a short command error, not a Python traceback. Database error details are not printed. Run interactively with `docker compose exec` or `run` without `-T`; the command refuses password entry when it would be echoed.
+
+## Optional demonstration workspace
+
+Demo records are available only in `MAILLIDO_ENV=development` with `CORE_SENDING_ENABLED=0`, in an empty workspace, to its owner. After migrations, use **Today → Add demo data** (recent password verification may be required), or:
+
+```sh
+./secrets/manage.sh exec api python manage.py seed_demo --owner adam --confirm
+```
+
+This creates 12 fictional contacts, five companies, six inbound conversations, eight opportunities/tasks and three draft campaigns. All addresses end in `.example.test`; the mailbox is inactive, contacts are blocked for outbound delivery, no send intents are created and delivery stays paused. The interface labels the installation as demonstration data. Running the command again is idempotent. It refuses to mix samples into existing business data and never changes the owner's credentials. Use a separate installation for a clean real-data workspace; there is no automatic bulk deletion of demo-linked business records.
+
+This update adds a database migration. On an existing WSL installation, build the images, run `./secrets/manage.sh run --rm api python manage.py migrate`, then start the services. Preserve existing secrets and volumes.

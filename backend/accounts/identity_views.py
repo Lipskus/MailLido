@@ -410,6 +410,8 @@ def accept_invitation(request):
     responses=inline_serializer(
         "AuditEntry",
         {
+            "id": serializers.IntegerField(),
+            "actor__username": serializers.CharField(allow_null=True),
             "action": serializers.CharField(),
             "target_id": serializers.CharField(),
             "created_at": serializers.DateTimeField(),
@@ -421,5 +423,9 @@ def accept_invitation(request):
 def audit_log(request):
     require_workspace_admin(membership_for(request.user))
     return Response(
-        list(AuditEvent.objects.order_by("-pk").values("action", "target_id", "created_at")[:100])
+        list(
+            AuditEvent.objects.order_by("-pk").values(
+                "id", "actor__username", "action", "target_id", "created_at"
+            )[:100]
+        )
     )
