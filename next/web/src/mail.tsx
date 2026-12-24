@@ -57,7 +57,8 @@ export function Mail() {
     [mode, M] = useState(0),
     [selected, S] = useState<number[]>([]),
     [failed, E] = useState(true),
-    [scope, Filter] = useState(0);
+    [scope, Filter] = useState(0),
+    [foldersOpen, expand] = useState(false);
   if (
     [26, 37, 45].includes(id) &&
     !m.inbox.includes(m.thread) &&
@@ -254,6 +255,8 @@ export function Mail() {
           aria-current={(id === 12 ? 6 : tab) === k ? "page" : undefined}
           key={x}
           onClick={() => {
+            expand(false);
+            p({ openMessage: false });
             if (k === 6) go(12);
             else {
               M(0);
@@ -646,6 +649,7 @@ export function Mail() {
   );
   const move = (trash: boolean) => {
     M(0);
+    p({ openMessage: false });
     const left = m.inbox.filter((x) => x !== j);
     p(
       {
@@ -661,9 +665,46 @@ export function Mail() {
   const deal = m.deals.findIndex((d) => d.person === j);
   return (
     <>
-      <Heading>Rozmowy</Heading>
-      <div className="four">
-        <div>{folders}</div>
+      <Heading
+        actions={
+          <div className="phone-mail">
+            {m.openMessage && rows.includes(j) ? (
+              <B
+                on={() => {
+                  p({ openMessage: false });
+                }}
+              >
+                ← Lista rozmów
+              </B>
+            ) : (
+              <Row>
+                <button
+                  type="button"
+                  aria-expanded={foldersOpen}
+                  aria-controls="folders"
+                  onClick={() => expand(!foldersOpen)}
+                >
+                  Foldery
+                </button>
+                <B primary add to={38}>
+                  Nowa rozmowa
+                </B>
+              </Row>
+            )}
+          </div>
+        }
+      >
+        Rozmowy
+      </Heading>
+      <div
+        className={
+          "four mail-panes" +
+          (m.openMessage && rows.includes(j) ? " show-message" : "")
+        }
+      >
+        <div id="folders" className={foldersOpen ? "expanded" : ""}>
+          {folders}
+        </div>
         <div>
           {tab !== 3 && tab !== 4 && (
             <Tabs
@@ -694,7 +735,13 @@ export function Mail() {
                       Q("");
                       Filter(0);
                       M(d.kind);
-                      p({ folder, thread: d.thread, person: d.thread });
+                      expand(false);
+                      p({
+                        folder,
+                        thread: d.thread,
+                        person: d.thread,
+                        openMessage: true,
+                      });
                     }}
                   >
                     <Avatar i={d.thread} />
@@ -716,7 +763,9 @@ export function Mail() {
                 key={x}
                 onClick={() => {
                   M(0);
+                  expand(false);
                   p({
+                    openMessage: true,
                     thread: x,
                     person: x,
                     unread: scope ? m.unread : m.unread.filter((y) => y !== x),
@@ -780,6 +829,7 @@ export function Mail() {
                         inbox: [...m.inbox, j],
                       });
                       T(0);
+                      p({ openMessage: false });
                     }}
                   >
                     Przywróć

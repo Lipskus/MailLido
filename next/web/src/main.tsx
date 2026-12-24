@@ -324,7 +324,7 @@ function App() {
                 <B
                   on={() => {
                     const thread = m.inbox.find((x) => m.unread.includes(x))!;
-                    p({ thread, person: thread, folder: 0 });
+                    p({ thread, person: thread, folder: 0, openMessage: true });
                     go(11);
                   }}
                 >

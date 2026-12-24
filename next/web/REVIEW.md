@@ -95,4 +95,4 @@ Views 07 and 18 share a Tiptap editor. The demo retains structured content separ
 
 ### Conversations
 
-11/25: shared folder highlight, unread indicator, message excerpt, subject heading and linked deal stage. Search matches fixture sender, company, address, subject and message. The phone list now scrolls within a limited height; a dedicated phone conversation workflow and on-device keyboard acceptance remain open. Local removal and restore have separate browser tests. No server mailbox is mutated.
+11/25: shared folder highlight, unread indicator, message excerpt, subject heading and linked deal stage. Search matches fixture sender, company, address, subject and message. At 1024 px and below the folder picker, list and reader no longer stack into one continuous page. The selected conversation and reply draft survive reload. On-device keyboard acceptance remains open. Local removal and restore have separate browser tests. No server mailbox is mutated.

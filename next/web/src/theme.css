@@ -2249,10 +2249,29 @@ main:is([data-view="11"], [data-view="25"], [data-view="12"])
     padding: 0;
   }
 }
+.phone-mail {
+  display: none;
+}
 @media (max-width: 1024px) {
-  .four > div:nth-child(2) {
-    max-height: 52vh;
-    overflow: auto;
-    overscroll-behavior: contain;
+  .phone-mail {
+    display: block;
+  }
+  .mail-panes:not(.show-message) > :nth-child(n + 3),
+  .mail-panes.show-message > :nth-child(-n + 2),
+  .mail-panes #folders:not(.expanded),
+  .mail-panes #folders .stack > button:first-child {
+    display: none;
+  }
+  .mail-panes .reading-pane h2 {
+    margin-top: 0;
+  }
+  .mail-panes .tabs {
+    margin-top: 0;
+  }
+  .mail-panes .thread-summary {
+    font-size: 14px;
+  }
+  .mail-panes .letter .avatar {
+    zoom: 1.55;
   }
 }

@@ -169,6 +169,7 @@ export const initial = {
   later: [1],
   unread: [0, 1, 2],
   folder: 0,
+  openMessage: false,
   events: {} as Record<
     number,
     {

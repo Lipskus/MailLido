@@ -125,6 +125,7 @@ export function CRM() {
     p({
       thread,
       person: thread,
+      openMessage: true,
       folder: m.archive.includes(thread) ? 5 : 0,
       unread: m.unread.filter((k) => k !== thread),
     });

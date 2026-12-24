@@ -68,3 +68,29 @@ test("search covers the sender company and body, including in dark mode", async 
   await expect(page.locator(".letter")).toHaveCount(1);
   await expect(page.locator(".letter")).toContainText("Anna Nowak");
 });
+
+test("phone inbox switches panes and preserves the reply while navigating folders", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/inbox");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const first = page.locator(".letter").first();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await first.click();
+  await expect(first).not.toBeVisible();
+  const body = page.getByLabel("Treść wiadomości");
+  await body.fill("Szkic z telefonu");
+  await click("← Lista rozmów");
+  await expect(body).not.toBeVisible();
+  await click("Foldery");
+  await page.getByRole("button", { name: /Wersje robocze/ }).click();
+  await page.getByRole("button", { name: /Odpowiedź · Anna/ }).click();
+  await expect(body).toHaveValue("Szkic z telefonu");
+  await page.reload();
+  await expect(body).toBeVisible();
+  await expect(body).toHaveValue("Szkic z telefonu");
+  await click("Archiwizuj");
+  await expect(page.getByRole("button", { name: "Foldery" })).toBeVisible();
+});
