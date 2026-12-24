@@ -70,9 +70,11 @@ def attach(intent, edge):
         if len(destination) > 2048 or not parsed.hostname or parsed.username or parsed.password:
             raise ValidationError("Invalid tracking destination")
         urls.append((raw, destination))
-    if len(urls) > 19:
+    destinations = {destination for _, destination in urls}
+    if len(destinations) > 19:
         raise ValidationError("At most 19 tracked HTTPS links per message")
-    replacements = {raw: link("click", dest) for raw, dest in urls}
+    tracked_urls = {destination: link("click", destination) for destination in sorted(destinations)}
+    replacements = {raw: tracked_urls[dest] for raw, dest in urls}
     if replacements:
         pattern = re.compile(
             "|".join(re.escape(raw) for raw in sorted(replacements, key=len, reverse=True))

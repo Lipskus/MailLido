@@ -11,6 +11,9 @@ from mailboxes.models import Mailbox, MailboxGrant
 pytestmark = pytest.mark.django_db
 
 
+# Streaming responses emit request_finished and close database connections.
+# Exercise their complete lifecycle outside pytest-django's wrapping transaction.
+@pytest.mark.django_db(transaction=True)
 def test_private_file_revision_scope_copy_and_delete(client):
     user = get_user_model().objects.create_user(username="author")
     org = Organization.objects.create(name="Files")

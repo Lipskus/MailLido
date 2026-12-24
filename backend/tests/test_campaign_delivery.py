@@ -819,7 +819,7 @@ def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, cli
     campaign, user, _ = campaign_fixture
     campaign.purpose = "marketing"
     campaign.tracking_enabled = True
-    destination = "https://destination.example.test/private?customer=secret-person"
+    destination = "https://destination.example.test/private?customer=secret-person&lang=pl"
     campaign.variants = {
         "pl": {
             "subject": "Track",

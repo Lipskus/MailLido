@@ -4,21 +4,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('preferences', '0001_initial'),
+        ("preferences", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='TrackingCapability',
+            name="TrackingCapability",
             fields=[
-                ('handle', models.UUIDField(primary_key=True, serialize=False)),
-                ('verifier', models.CharField(max_length=64)),
-                ('kind', models.CharField(max_length=5)),
-                ('capsule_digest', models.CharField(blank=True, max_length=64)),
-                ('expires_at', models.DateTimeField()),
-                ('observed_at', models.DateTimeField(null=True)),
+                ("handle", models.UUIDField(primary_key=True, serialize=False)),
+                ("verifier", models.CharField(max_length=64)),
+                ("kind", models.CharField(max_length=5)),
+                ("capsule_digest", models.CharField(blank=True, max_length=64)),
+                ("expires_at", models.DateTimeField()),
+                ("observed_at", models.DateTimeField(null=True)),
             ],
         ),
     ]

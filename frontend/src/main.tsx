@@ -350,7 +350,8 @@ function Shell({
               {dark ? <Sun size={19} /> : <Moon size={19} />}
             </button>
             <button
-              className="text-button"
+              className="text-button logout-button"
+              aria-label={t("Wyloguj")}
               onClick={async () => {
                 try {
                   await onLogout();
@@ -362,7 +363,7 @@ function Shell({
               }}
             >
               <LogOut size={17} />
-              {t("Wyloguj")}
+              <span>{t("Wyloguj")}</span>
             </button>
           </div>
         </header>
