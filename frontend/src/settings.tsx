@@ -184,145 +184,154 @@ export default function Settings({
           history.replaceState(null, "", `#settings?section=${id}`);
         }}
       />
-      <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
-        {current === "general" && (
-          <div className="settings-grid">
-            <div>
-              {children}
-              <section className="panel personal-options">
-                <h2>{t("Preferencje osobiste")}</h2>
-                <label>
-                  {t("Język panelu")}
-                  <select
-                    value={i18n.language}
-                    onChange={(e) => {
-                      localStorage.setItem("maillido-language", e.target.value);
-                      void i18n.changeLanguage(e.target.value);
-                    }}
-                  >
-                    <option value="pl">Polski</option>
-                    <option value="en">English</option>
-                  </select>
-                </label>
-                <div className="member-actions">
-                  {[false, true].map((choice) => (
-                    <button
-                      className="text-button"
-                      key={String(choice)}
-                      aria-pressed={dark === choice}
-                      onClick={() => setDark(choice)}
+      <div className="settings-body">
+        <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+          {current === "general" && (
+            <div className="settings-grid">
+              <div>
+                {children}
+                <section className="panel personal-options">
+                  <h2>{t("Preferencje osobiste")}</h2>
+                  <label>
+                    {t("Język panelu")}
+                    <select
+                      value={i18n.language}
+                      onChange={(e) => {
+                        localStorage.setItem(
+                          "maillido-language",
+                          e.target.value,
+                        );
+                        void i18n.changeLanguage(e.target.value);
+                      }}
                     >
-                      {t(choice ? "Ciemny" : "Jasny")}
-                    </button>
-                  ))}
-                </div>
-                <p>{t("Język panelu nie zmienia języka korespondencji.")}</p>
-              </section>
-              {admin && <CustomFields role={session.role} />}
-            </div>
-            <div className="panel">
-              {admin && (
-                <section className="quota-card">
-                  <h2>{t("Magazyn załączników")}</h2>
-                  {quota.isError && (
-                    <p role="alert">{t("Nie można pobrać danych magazynu.")}</p>
-                  )}
-                  {quota.data && (
-                    <>
-                      <p>
-                        {(quota.data.attachment_bytes / 1048576).toFixed(1)} MB
-                        / {quota.data.attachment_limit_mb} MB
+                      <option value="pl">Polski</option>
+                      <option value="en">English</option>
+                    </select>
+                  </label>
+                  <div className="member-actions">
+                    {[false, true].map((choice) => (
+                      <button
+                        className="text-button"
+                        key={String(choice)}
+                        aria-pressed={dark === choice}
+                        onClick={() => setDark(choice)}
+                      >
+                        {t(choice ? "Ciemny" : "Jasny")}
+                      </button>
+                    ))}
+                  </div>
+                  <p>{t("Język panelu nie zmienia języka korespondencji.")}</p>
+                </section>
+                {admin && <CustomFields role={session.role} />}
+              </div>
+              <div className="panel">
+                {admin && (
+                  <section className="quota-card">
+                    <h2>{t("Magazyn załączników")}</h2>
+                    {quota.isError && (
+                      <p role="alert">
+                        {t("Nie można pobrać danych magazynu.")}
                       </p>
-                      <progress
-                        aria-label={t("Magazyn załączników")}
-                        value={quota.data.attachment_bytes}
-                        max={Math.max(
-                          1,
-                          quota.data.attachment_limit_mb * 1048576,
-                        )}
-                      />
+                    )}
+                    {quota.data && (
+                      <>
+                        <p>
+                          {(quota.data.attachment_bytes / 1048576).toFixed(1)}{" "}
+                          MB / {quota.data.attachment_limit_mb} MB
+                        </p>
+                        <progress
+                          aria-label={t("Magazyn załączników")}
+                          value={quota.data.attachment_bytes}
+                          max={Math.max(
+                            1,
+                            quota.data.attachment_limit_mb * 1048576,
+                          )}
+                        />
+                      </>
+                    )}
+                    <a href="#settings?section=storage">
+                      {t("Dane i kopie")} →
+                    </a>
+                  </section>
+                )}
+                <h2>{t("Twoja przestrzeń pracy")}</h2>
+                <div className="quick-links">
+                  <a href="#settings?section=security">
+                    {t("Bezpieczeństwo konta")}
+                  </a>
+                  {admin && (
+                    <>
+                      <a href="#settings?section=setup">
+                        {t("Pierwsze uruchomienie")}
+                      </a>
+                      <a href="#settings?section=mailboxes">
+                        {t("Skrzynki i nadawcy")}
+                      </a>
+                      <a href="#settings?section=team">{t("Zespół")}</a>
                     </>
                   )}
-                  <a href="#settings?section=storage">{t("Dane i kopie")} →</a>
-                </section>
-              )}
-              <h2>{t("Twoja przestrzeń pracy")}</h2>
-              <div className="quick-links">
-                <a href="#settings?section=security">
-                  {t("Bezpieczeństwo konta")}
-                </a>
-                {admin && (
-                  <>
-                    <a href="#settings?section=setup">
-                      {t("Pierwsze uruchomienie")}
-                    </a>
-                    <a href="#settings?section=mailboxes">
-                      {t("Skrzynki i nadawcy")}
-                    </a>
-                    <a href="#settings?section=team">{t("Zespół")}</a>
-                  </>
-                )}
+                </div>
               </div>
             </div>
-          </div>
-        )}
-        {current === "security" && (
-          <SecuritySettings enrolled={session.mfa_enrolled} />
-        )}
-        {current === "setup" && <SetupChecklist />}
-        {current === "mailboxes" && <Mailboxes role={session.role} />}
-        {current === "team" && <Team role={session.role} />}
-        {current === "public" && (
-          <div className="service-desk">
-            <RecipientService />
-            <Certificates />
-            <DeliverySettings role={session.role} />
-          </div>
-        )}
-        {current === "storage" && (
-          <div className="storage-desk">
-            <section className="panel">
-              <h2>{t("Kopie zapasowe")}</h2>
-              <h3>{t("Ostatnie operacje części prywatnej")}</h3>
-              {receipts.isError && (
-                <p role="alert">{t("Nie można pobrać danych magazynu.")}</p>
-              )}
-              {receipts.data &&
-                [
-                  ["backup", "Szyfrowana kopia"],
-                  ["offsite", "Sprawdzony transfer"],
-                  ["restore", "Odtworzenie danych"],
-                ].map(([kind, label]) => (
-                  <div key={kind} className="result-line">
-                    <b>{t(label)}</b>
-                    <span>
-                      {receipts.data.recovery[kind]
-                        ? formatDateTime(receipts.data.recovery[kind]!)
-                        : t("Brak potwierdzenia")}
-                    </span>
-                  </div>
-                ))}
-              <p>
-                {t(
-                  "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.",
+          )}
+          {current === "security" && (
+            <SecuritySettings enrolled={session.mfa_enrolled} />
+          )}
+          {current === "setup" && <SetupChecklist />}
+          {current === "mailboxes" && <Mailboxes role={session.role} />}
+          {current === "team" && <Team role={session.role} />}
+          {current === "public" && (
+            <div className="service-desk">
+              <RecipientService />
+              <Certificates />
+              <DeliverySettings role={session.role} />
+            </div>
+          )}
+          {current === "storage" && (
+            <div className="storage-desk">
+              <section className="panel">
+                <h2>{t("Kopie zapasowe")}</h2>
+                <h3>{t("Ostatnie operacje części prywatnej")}</h3>
+                {receipts.isError && (
+                  <p role="alert">{t("Nie można pobrać danych magazynu.")}</p>
                 )}
-              </p>
-              <p>
-                {t(
-                  "Kopie i odtwarzanie uruchamia administrator na hoście. Panel nie ma dostępu do Dockera ani kluczy kopii.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Przed aktualizacją wykonaj szyfrowaną kopię części prywatnej i publicznej. Procedura znajduje się w dokumentacji instalacji.",
-                )}
-              </p>
-            </section>
-            <Storage role={session.role} />
-          </div>
-        )}
-        {current === "audit" && <Audit />}
-      </Suspense>
+                {receipts.data &&
+                  [
+                    ["backup", "Szyfrowana kopia"],
+                    ["offsite", "Sprawdzony transfer"],
+                    ["restore", "Odtworzenie danych"],
+                  ].map(([kind, label]) => (
+                    <div key={kind} className="result-line">
+                      <b>{t(label)}</b>
+                      <span>
+                        {receipts.data.recovery[kind]
+                          ? formatDateTime(receipts.data.recovery[kind]!)
+                          : t("Brak potwierdzenia")}
+                      </span>
+                    </div>
+                  ))}
+                <p>
+                  {t(
+                    "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "Kopie i odtwarzanie uruchamia administrator na hoście. Panel nie ma dostępu do Dockera ani kluczy kopii.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "Przed aktualizacją wykonaj szyfrowaną kopię części prywatnej i publicznej. Procedura znajduje się w dokumentacji instalacji.",
+                  )}
+                </p>
+              </section>
+              <Storage role={session.role} />
+            </div>
+          )}
+          {current === "audit" && <Audit />}
+        </Suspense>
+      </div>
     </div>
   );
 }

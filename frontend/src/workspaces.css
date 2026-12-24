@@ -1267,3 +1267,43 @@
   height: 6px;
   accent-color: var(--action);
 }
+
+.settings-body {
+  min-width: 0;
+}
+@media (min-width: 1280px) {
+  .workspace main .settings-page {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .settings-page > .section-navigation {
+    padding-right: 14px;
+    border-right: 1px solid var(--border);
+  }
+  .settings-page > .section-navigation .section-tabs {
+    flex-direction: column;
+    border: 0;
+  }
+  .workspace main .settings-page > .section-navigation .section-tabs button {
+    text-align: left;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 6px;
+    min-height: 42px;
+  }
+  .workspace
+    main
+    .settings-page
+    > .section-navigation
+    .section-tabs
+    button[aria-current="page"] {
+    box-shadow: inset 3px 0 var(--action);
+    font-weight: 650;
+    background: color-mix(in srgb, var(--action) 10%, var(--surface));
+  }
+}

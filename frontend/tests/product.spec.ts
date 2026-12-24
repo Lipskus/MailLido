@@ -214,6 +214,12 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     await page.goto(`/#settings?section=${section}`);
     await expect(page.locator(".settings-page")).toBeVisible();
     await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
+    const nav = page.locator(".settings-page > .section-navigation");
+    const body = page.locator(".settings-body");
+    await expect(body).toBeVisible();
+    expect(
+      (await nav.boundingBox())!.x + (await nav.boundingBox())!.width,
+    ).toBeLessThan((await body.boundingBox())!.x);
     if (section === "audit") {
       await page.locator(".audit-list tbody button").first().click();
       await expect(page.locator(".audit-info")).toContainText("UTC");
