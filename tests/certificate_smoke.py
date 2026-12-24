@@ -73,10 +73,13 @@ with tempfile.TemporaryDirectory(prefix="maillido-certificates-ci-") as temporar
             try:
                 call("status")
                 break
-            except (OSError, urllib.error.URLError):
+            except (OSError, urllib.error.URLError) as error:
+                last_error = str(error)
                 time.sleep(1)
         else:
-            raise AssertionError("Certificate executor did not start")
+            print(compose("ps", "--all").stdout.decode())
+            print(compose("logs", "--no-color", "--tail", "60", "certificate-agent", "gateway").stdout.decode())
+            raise AssertionError("Certificate executor did not start: " + last_error)
         job_id = str(uuid.uuid4())
         token = "T"*43
         call("challenge", {"target":"public", "job_id":job_id, "token":token, "validation":token+"."+"V"*43})
