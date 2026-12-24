@@ -31,3 +31,5 @@ Regression coverage now includes marketing versus ordinary correspondence, persi
 - [51498925387](https://github.com/Lipskus/MailLido/actions/runs/51498925387): all seven jobs passed for `e676dbfd610fa141b84f4895af7c42c3a30ef482`, covering recipient restrictions, individual message purpose, storage policy, draft editing and certificate inspection.
 
 CI retains JUnit backend/public-service results and browser HTML reports/screenshots for 14 days. Failed browser runs retain traces for diagnosis. These artifacts contain only isolated test fixtures, not production credentials or customer messages; never point this workflow at a production installation.
+
+- [51547391877](https://github.com/Lipskus/MailLido/actions/runs/51547391877): all seven jobs passed for `747c24d`, including 121 PostgreSQL backend tests and the extended browser task workflow. [Continuation record](verification/continuation-2026-12-24.md) documents the diagnosed selector failure, recipient lifecycle corrections and remaining release boundaries.

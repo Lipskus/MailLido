@@ -233,3 +233,5 @@ Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only f
 - Added the synthetic campaign → reply → assigned conversation → task → won opportunity scenario, including IMAP replay, follow-up cancellation, report totals and revoked mailbox access.
 - Corrected the task owner selector after the first linked-task browser run exposed a remount during asynchronous loading. Final CI evidence is recorded separately when completed.
 - Outbound file uploads/full attachment forwarding, proactive reminders, optional tracking and live deployment/provider acceptance remain unfinished. No production release is declared.
+
+[Continuation evidence, 2026-12-24](verification/continuation-2026-12-24.md): all seven jobs passed for the integrated CRM and recipient lifecycle checkpoint (`747c24d`). Follow-up commits retain the same exact-revision CI requirement. Outbound attachments, proactive reminders, optional tracking and live release acceptance remain open.
