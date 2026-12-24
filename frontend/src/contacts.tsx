@@ -15,6 +15,7 @@ type Contact = {
   state: string;
   suppressed: boolean;
   outbound_blocked: boolean;
+  restrictions?: { scope: string; at: string; source: string }[];
 };
 type ImportSession = {
   id: string;
@@ -71,6 +72,7 @@ export function Contacts({
   const [focused, focusRow] = useState("");
   const [checked, setChecked] = useState<string[]>([]);
   const [hoveredTag, peek] = useState("");
+  const [scope, setScope] = useState("");
   const [tag, setTag] = useState("");
   const [company, setCompany] = useState("");
   const [section, setSection] = useState(
@@ -136,6 +138,7 @@ export function Contacts({
     company,
     offset: String(offset),
     limit: "25",
+    scope: section === "suppression" ? scope : "",
     excluded: section === "suppression" ? "1" : "",
   });
   const contacts = useQuery({
@@ -148,6 +151,7 @@ export function Contacts({
       tag,
       company,
       section,
+      scope,
     ],
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(`/contacts/?${params}`),
@@ -284,6 +288,15 @@ export function Contacts({
         label="Sekcje kontaktów"
         value={section}
         onChange={(value) => {
+          if (value === "suppression" || section === "suppression") {
+            setCompany("");
+            setTag("");
+            setQuery("");
+            setState("active");
+            setLanguage("");
+            setScope("");
+            setAdding(false);
+          }
           setSection(value);
           history.replaceState(null, "", `#contacts?section=${value}`);
           setOffset(0);
@@ -618,31 +631,53 @@ export function Contacts({
           </button>
         )}
         {section === "suppression" && (
-          <p className="notice">
-            {t(
-              "Wykluczenia pozostają aktywne po usunięciu kontaktu. Otwórz kartę, aby sprawdzić zakres blokady.",
-            )}
-          </p>
+          <div>
+            <h2>{t("Wykluczenia")}</h2>
+            <p>
+              {t(
+                "Wykluczenia pozostają aktywne po usunięciu kontaktu. Otwórz kartę, aby sprawdzić zakres blokady.",
+              )}
+            </p>
+          </div>
         )}
         <div className="contact-tools">
-          <label>
-            {t("Filtr tagów")}
-            <select
-              value={tag}
-              onChange={(e) => {
-                setTag(e.target.value);
-                setOffset(0);
-                setChecked([]);
-              }}
-            >
-              <option value="">{t("Wszystkie tagi")}</option>
-              {tags.data?.tags.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
+          {section === "suppression" ? (
+            <label>
+              {t("Zakres blokady")}
+              <select
+                aria-label={t("Zakres blokady")}
+                value={scope}
+                onChange={(e) => {
+                  setScope(e.target.value);
+                  setOffset(0);
+                  setChecked([]);
+                }}
+              >
+                <option value="">{t("Wszystkie")}</option>
+                <option value="all">{t("Cała wysyłka")}</option>
+                <option value="marketing">{t("Marketing")}</option>
+              </select>
+            </label>
+          ) : (
+            <label>
+              {t("Filtr tagów")}
+              <select
+                value={tag}
+                onChange={(e) => {
+                  setTag(e.target.value);
+                  setOffset(0);
+                  setChecked([]);
+                }}
+              >
+                <option value="">{t("Wszystkie tagi")}</option>
+                {tags.data?.tags.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             {t("Szukaj kontaktów")}
             <input
@@ -688,7 +723,7 @@ export function Contacts({
               <option value="trash">{t("Kosz")}</option>
             </select>
           </label>
-          {writable && (
+          {writable && section !== "suppression" && (
             <button
               className="primary inline"
               onClick={() => setAdding(!adding)}
@@ -775,37 +810,57 @@ export function Contacts({
             </button>
           </div>
         )}
-        {!contacts.isError && contacts.data?.count === 0 && (
-          <EmptyState
-            title={
-              query || language || tag || company
-                ? "Brak wyników wyszukiwania"
-                : "Dodaj pierwszy kontakt"
-            }
-            description="Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości."
-          >
-            {writable && (
-              <button
-                className="primary inline"
-                onClick={() => setAdding(true)}
-              >
-                {t("Dodaj kontakt")}
-              </button>
-            )}
-            <button
-              className="text-button"
-              onClick={() => {
-                setQuery("");
-                setLanguage("");
-                setTag("");
-                setCompany("");
-                setOffset(0);
-              }}
+        {!contacts.isError &&
+          contacts.data?.count === 0 &&
+          (section === "suppression" ? (
+            <EmptyState
+              title="Brak wykluczeń"
+              description="Nie znaleziono blokad dla wybranych filtrów."
             >
-              {t("Wyczyść filtry")}
-            </button>
-          </EmptyState>
-        )}
+              <button
+                className="text-button"
+                onClick={() => {
+                  setQuery("");
+                  setScope("");
+                  setLanguage("");
+                  setState("active");
+                  setOffset(0);
+                }}
+              >
+                {t("Wyczyść filtry")}
+              </button>
+            </EmptyState>
+          ) : (
+            <EmptyState
+              title={
+                query || language || tag || company
+                  ? "Brak wyników wyszukiwania"
+                  : "Dodaj pierwszy kontakt"
+              }
+              description="Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości."
+            >
+              {writable && (
+                <button
+                  className="primary inline"
+                  onClick={() => setAdding(true)}
+                >
+                  {t("Dodaj kontakt")}
+                </button>
+              )}
+              <button
+                className="text-button"
+                onClick={() => {
+                  setQuery("");
+                  setLanguage("");
+                  setTag("");
+                  setCompany("");
+                  setOffset(0);
+                }}
+              >
+                {t("Wyczyść filtry")}
+              </button>
+            </EmptyState>
+          ))}
         <div className="directory">
           <div
             className="table-scroll panel security-panel"
@@ -819,11 +874,23 @@ export function Contacts({
               </caption>
               <thead>
                 <tr>
-                  <th>{t("Kontakt")}</th>
-                  <th>{t("Firma")}</th>
-                  <th>{t("Język")}</th>
-                  <th>{t("Preferencje")}</th>
-                  <th>{t("Działania")}</th>
+                  {section === "suppression" ? (
+                    <>
+                      <th>{t("E-mail kontaktu")}</th>
+                      <th>{t("Zakres blokady")}</th>
+                      <th>{t("Powód")}</th>
+                      <th>{t("Data")}</th>
+                      <th>{t("Działania")}</th>
+                    </>
+                  ) : (
+                    <>
+                      <th>{t("Kontakt")}</th>
+                      <th>{t("Firma")}</th>
+                      <th>{t("Język")}</th>
+                      <th>{t("Preferencje")}</th>
+                      <th>{t("Działania")}</th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -834,119 +901,180 @@ export function Contacts({
                     onClick={() => focusRow(contact.id)}
                     onFocus={() => focusRow(contact.id)}
                   >
-                    <td>
-                      {writable && (
-                        <input
-                          type="checkbox"
-                          aria-label={`${t("Zaznacz kontakt")} ${contact.email}`}
-                          checked={checked.includes(contact.id)}
-                          onChange={(e) =>
-                            setChecked(
-                              e.target.checked
-                                ? [...checked, contact.id]
-                                : checked.filter((id) => id !== contact.id),
-                            )
-                          }
-                        />
-                      )}
-                      <button
-                        className="text-button"
-                        onClick={(e) => {
-                          opener.current = e.currentTarget;
-                          setSelected(contact.id);
-                        }}
-                      >
-                        <strong>{contact.name || contact.email}</strong>
-                      </button>
-                      <br />
-                      {contact.email}
-                    </td>
-                    <td>{contact.company || "—"}</td>
-                    <td>
-                      <span className="stage">
-                        {contact.language.toUpperCase()}
-                      </span>
-                    </td>
-                    <td>
-                      {t(
-                        contact.outbound_blocked
-                          ? "Cała wysyłka zablokowana"
-                          : contact.suppressed
-                            ? "Zrezygnował z wiadomości"
-                            : "Brak zapisanej rezygnacji",
-                      )}
-                    </td>
-                    <td>
-                      {writable && (
-                        <div className="member-actions">
-                          {contact.state !== "archived" &&
-                            contact.state !== "trash" && (
-                              <button
-                                className="text-button"
-                                disabled={busy}
-                                onClick={() =>
-                                  void action(() =>
-                                    api(`/contacts/${contact.id}/`, "PATCH", {
-                                      state: "archived",
-                                    }),
-                                  )
-                                }
-                              >
-                                {t("Archiwizuj")}
-                              </button>
-                            )}
-                          {contact.state !== "active" && (
-                            <button
-                              className="text-button"
-                              disabled={busy}
-                              onClick={() =>
-                                void action(() =>
-                                  api(`/contacts/${contact.id}/`, "PATCH", {
-                                    state: "active",
-                                  }),
+                    {section === "suppression" ? (
+                      <>
+                        <td>
+                          <button
+                            className="text-button"
+                            aria-pressed={person?.id === contact.id}
+                            onClick={() => focusRow(contact.id)}
+                          >
+                            {contact.email}
+                          </button>
+                          <br />
+                          {contact.name}
+                        </td>
+                        <td>
+                          {contact.restrictions?.map((item) => (
+                            <p key={item.scope}>
+                              <span className="stage">
+                                {t(
+                                  item.scope === "all"
+                                    ? "Cała wysyłka"
+                                    : "Marketing",
+                                )}
+                              </span>
+                            </p>
+                          ))}
+                        </td>
+                        <td>
+                          {contact.restrictions?.map((item) => (
+                            <p key={item.scope}>
+                              {t(reasons[item.source] ?? item.source)}
+                            </p>
+                          ))}
+                        </td>
+                        <td>
+                          {contact.restrictions?.map((item) => (
+                            <p key={item.scope}>{formatDateTime(item.at)}</p>
+                          ))}
+                        </td>
+                        <td>
+                          <button
+                            className="text-button"
+                            onClick={(e) => {
+                              opener.current = e.currentTarget;
+                              setSelected(contact.id);
+                            }}
+                          >
+                            {t("Otwórz")}
+                          </button>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td>
+                          {writable && (
+                            <input
+                              type="checkbox"
+                              aria-label={`${t("Zaznacz kontakt")} ${contact.email}`}
+                              checked={checked.includes(contact.id)}
+                              onChange={(e) =>
+                                setChecked(
+                                  e.target.checked
+                                    ? [...checked, contact.id]
+                                    : checked.filter((id) => id !== contact.id),
                                 )
                               }
-                            >
-                              {t("Przywróć")}
-                            </button>
+                            />
                           )}
-                          {contact.state !== "trash" ? (
-                            <button
-                              className="text-button"
-                              disabled={busy}
-                              onClick={() =>
-                                void action(() =>
-                                  api(`/contacts/${contact.id}/`, "PATCH", {
-                                    state: "trash",
-                                  }),
-                                )
-                              }
-                            >
-                              {t("Do kosza")}
-                            </button>
-                          ) : (
-                            <button
-                              className="text-button"
-                              disabled={busy}
-                              onClick={() => {
-                                if (
-                                  confirm(
-                                    t(
-                                      "Usunąć kontakt? Zapisana rezygnacja pozostanie aktywna.",
-                                    ),
-                                  )
-                                )
-                                  void action(() =>
-                                    api(`/contacts/${contact.id}/`, "DELETE"),
-                                  );
-                              }}
-                            >
-                              {t("Usuń trwale")}
-                            </button>
+                          <button
+                            className="text-button"
+                            onClick={(e) => {
+                              opener.current = e.currentTarget;
+                              setSelected(contact.id);
+                            }}
+                          >
+                            <strong>{contact.name || contact.email}</strong>
+                          </button>
+                          <br />
+                          {contact.email}
+                        </td>
+                        <td>{contact.company || "—"}</td>
+                        <td>
+                          <span className="stage">
+                            {contact.language.toUpperCase()}
+                          </span>
+                        </td>
+                        <td>
+                          {t(
+                            contact.outbound_blocked
+                              ? "Cała wysyłka zablokowana"
+                              : contact.suppressed
+                                ? "Zrezygnował z wiadomości"
+                                : "Brak zapisanej rezygnacji",
                           )}
-                        </div>
-                      )}
-                    </td>
+                        </td>
+                        <td>
+                          {writable && (
+                            <div className="member-actions">
+                              {contact.state !== "archived" &&
+                                contact.state !== "trash" && (
+                                  <button
+                                    className="text-button"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      void action(() =>
+                                        api(
+                                          `/contacts/${contact.id}/`,
+                                          "PATCH",
+                                          {
+                                            state: "archived",
+                                          },
+                                        ),
+                                      )
+                                    }
+                                  >
+                                    {t("Archiwizuj")}
+                                  </button>
+                                )}
+                              {contact.state !== "active" && (
+                                <button
+                                  className="text-button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void action(() =>
+                                      api(`/contacts/${contact.id}/`, "PATCH", {
+                                        state: "active",
+                                      }),
+                                    )
+                                  }
+                                >
+                                  {t("Przywróć")}
+                                </button>
+                              )}
+                              {contact.state !== "trash" ? (
+                                <button
+                                  className="text-button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void action(() =>
+                                      api(`/contacts/${contact.id}/`, "PATCH", {
+                                        state: "trash",
+                                      }),
+                                    )
+                                  }
+                                >
+                                  {t("Do kosza")}
+                                </button>
+                              ) : (
+                                <button
+                                  className="text-button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    if (
+                                      confirm(
+                                        t(
+                                          "Usunąć kontakt? Zapisana rezygnacja pozostanie aktywna.",
+                                        ),
+                                      )
+                                    )
+                                      void action(() =>
+                                        api(
+                                          `/contacts/${contact.id}/`,
+                                          "DELETE",
+                                        ),
+                                      );
+                                  }}
+                                >
+                                  {t("Usuń trwale")}
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))}
                 {contacts.data?.count === 0 && (
@@ -1018,7 +1146,7 @@ export function Contacts({
               >
                 {t("Karta kontaktu")} →
               </button>
-              {writable && (
+              {writable && section !== "suppression" && (
                 <button
                   className="text-button"
                   onClick={() =>
@@ -1073,6 +1201,7 @@ export function Contacts({
                   <label>
                     {t("Grupa ręczna")}
                     <select
+                      aria-label={t("Grupa ręczna")}
                       value={targetGroup}
                       onChange={(e) => target(e.target.value)}
                     >

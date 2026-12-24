@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -48,7 +48,20 @@ def filtered(request):
         .annotate(suppressed=Exists(Suppression.objects.filter(recipient_key=OuterRef("pk"))))
     )
     if request.query_params.get("excluded") == "1":
-        query = query.filter(Q(suppressed=True) | Q(identity__outboundblock__active=True))
+        suppression = Suppression.objects.filter(recipient_key=OuterRef("pk"))
+        query = query.select_related("identity__outboundblock").annotate(
+            opt_out_at=Subquery(suppression.values("created_at")[:1]),
+            opt_out_source=Subquery(suppression.values("source")[:1]),
+        )
+        scopes = {
+            "": Q(suppressed=True) | Q(identity__outboundblock__active=True),
+            "marketing": Q(suppressed=True),
+            "all": Q(identity__outboundblock__active=True),
+        }
+        scope = request.query_params.get("scope", "")
+        if scope not in scopes:
+            raise ValidationError("Unknown exclusion scope")
+        query = query.filter(scopes[scope])
     if language := request.query_params.get("language"):
         query = query.filter(language=language)
     tag = request.query_params.get("tag")
@@ -97,6 +110,8 @@ def filtered(request):
     parameters=[
         OpenApiParameter("offset", int, description="Zero-based offset"),
         OpenApiParameter("segment", str),
+        OpenApiParameter("excluded", str, enum=["1"]),
+        OpenApiParameter("scope", str, enum=["all", "marketing"]),
         OpenApiParameter("limit", int, description="Page size from 1 to 100; defaults to 100"),
     ],
     responses=inline_serializer(

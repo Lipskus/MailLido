@@ -14,7 +14,20 @@ from .serializers import ContactInput
 
 
 def describe(contact):
+    extra = {}
+    if hasattr(contact, "opt_out_at"):
+        block = getattr(contact.identity, "outboundblock", None)
+        extra["restrictions"] = []
+        if block and block.active:
+            extra["restrictions"].append(
+                {"scope": "all", "source": block.reason, "at": block.updated_at}
+            )
+        if contact.opt_out_at:
+            extra["restrictions"].append(
+                {"scope": "marketing", "source": contact.opt_out_source, "at": contact.opt_out_at}
+            )
     return {
+        **extra,
         "id": contact.pk,
         "email": contact.identity.email,
         "name": contact.name,
@@ -25,9 +38,9 @@ def describe(contact):
         "tags": contact.tags,
         "custom": contact.custom,
         "state": contact.state,
-        "outbound_blocked": OutboundBlock.objects.filter(
-            identity_id=contact.pk, active=True
-        ).exists(),
+        "outbound_blocked": bool(block and block.active)
+        if extra
+        else OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists(),
         "suppressed": contact.suppressed
         if hasattr(contact, "suppressed")
         else Suppression.objects.filter(recipient_key=contact.pk).exists(),

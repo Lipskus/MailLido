@@ -1606,6 +1606,7 @@ export interface components {
             state: components["schemas"]["StateEnum"];
         };
         ContactOutput: {
+            restrictions?: components["schemas"]["Restriction"][];
             /** Format: uuid */
             id: string;
             /** Format: email */
@@ -2192,6 +2193,12 @@ export interface components {
             pipeline: {
                 [key: string]: unknown;
             }[];
+        };
+        Restriction: {
+            scope: string;
+            source: string;
+            /** Format: date-time */
+            at: string;
         };
         ReviewInput: {
             note: string;
@@ -3060,10 +3067,12 @@ export interface operations {
     contacts_list: {
         parameters: {
             query?: {
+                excluded?: "1";
                 /** @description Page size from 1 to 100; defaults to 100 */
                 limit?: number;
                 /** @description Zero-based offset */
                 offset?: number;
+                scope?: "all" | "marketing";
                 segment?: string;
             };
             header?: never;

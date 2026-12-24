@@ -521,3 +521,22 @@ def test_manual_group_is_independent_atomic_and_read_only_for_viewers(member_cli
     assert Contact.objects.get(pk=person.pk).tags == ["VIP"]
     Membership.objects.update(role="viewer")
     assert post(client, members, add).status_code == 403
+
+
+def test_exclusions_show_both_sources_without_admin_notes(member_client):
+    from contacts.models import OutboundBlock
+
+    identity = RecipientIdentity.objects.create(email="excluded@example.test")
+    Contact.objects.create(identity=identity)
+    Suppression.objects.create(recipient_key=identity.pk)
+    block = OutboundBlock.objects.create(identity=identity, note="private note")
+    url = "/api/v1/contacts/?excluded=1&scope="
+    for scope in ("all", "marketing", ""):
+        row = member_client.get(url + scope).json()["results"][0]
+        assert [item["scope"] for item in row["restrictions"]] == ["all", "marketing"]
+        assert "private note" not in str(row)
+    assert member_client.get(url + "invalid").status_code == 400
+    block.active = False
+    block.save()
+    assert member_client.get(url + "all").json()["count"] == 0
+    assert member_client.get(url + "marketing").json()["count"] == 1

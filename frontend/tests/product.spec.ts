@@ -264,7 +264,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .click();
   await page.locator(".contacts-table input[type=checkbox]").first().check();
   await page
-    .getByLabel("Grupa ręczna", { exact: true })
+    .getByRole("combobox", { name: "Grupa ręczna", exact: true })
     .selectOption({ label: "Pilotaż" });
   await page
     .getByRole("button", { name: "Dodaj do grupy", exact: true })
@@ -282,7 +282,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.getByRole("button", { name: /Partnerzy/ }).click();
   await expect(page.getByLabel("Filtr tagów")).toHaveValue("Partnerzy");
   await page.getByRole("button", { name: "Wykluczenia", exact: true }).click();
-  await expect(page.locator(".contacts-table tbody tr")).not.toHaveCount(0);
+  await page.getByLabel("Zakres blokady", { exact: true }).selectOption("all");
+  await expect(page.locator(".contacts-table tbody tr").first()).toContainText(
+    "Cała wysyłka",
+  );
+  await expect(page.locator(".contacts-table tbody tr").first()).toContainText(
+    /\d{4}/,
+  );
+  await page.getByLabel("Zakres blokady", { exact: true }).selectOption("");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#conversations");
   await page.getByRole("button", { name: /Demo · Współpraca/ }).click();

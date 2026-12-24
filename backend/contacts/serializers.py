@@ -64,7 +64,14 @@ class ContactEdit(ContactInput):
     revision = serializers.IntegerField(min_value=1, required=False)
 
 
+class Restriction(serializers.Serializer):
+    scope = serializers.CharField()
+    source = serializers.CharField()
+    at = serializers.DateTimeField()
+
+
 class ContactOutput(serializers.Serializer):
+    restrictions = Restriction(many=True, required=False)
     id = serializers.UUIDField()
     email = serializers.EmailField()
     name = serializers.CharField()

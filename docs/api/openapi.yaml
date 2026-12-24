@@ -582,6 +582,12 @@ paths:
       operationId: contacts_list
       parameters:
       - in: query
+        name: excluded
+        schema:
+          type: string
+          enum:
+          - '1'
+      - in: query
         name: limit
         schema:
           type: integer
@@ -591,6 +597,13 @@ paths:
         schema:
           type: integer
         description: Zero-based offset
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - all
+          - marketing
       - in: query
         name: segment
         schema:
@@ -3308,6 +3321,10 @@ components:
     ContactOutput:
       type: object
       properties:
+        restrictions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Restriction'
         id:
           type: string
           format: uuid
@@ -4714,6 +4731,20 @@ components:
       - tracking_health
       - unknown
       - unsubscribe_window
+    Restriction:
+      type: object
+      properties:
+        scope:
+          type: string
+        source:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - scope
+      - source
     ReviewInput:
       type: object
       properties:

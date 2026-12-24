@@ -959,5 +959,10 @@
   "Dodaj do grupy": "Add to group",
   "Dodano kontakty do grupy.": "Contacts added to group.",
   "Szukaj odbiorcy": "Search recipients",
-  "Historia prób wysyłki": "Delivery attempts"
+  "Historia prób wysyłki": "Delivery attempts",
+  "Zakres blokady": "Restriction scope",
+  "Powód": "Reason",
+  "Otwórz": "Open",
+  "Brak wykluczeń": "No exclusions",
+  "Nie znaleziono blokad dla wybranych filtrów.": "No restrictions match these filters."
 }
