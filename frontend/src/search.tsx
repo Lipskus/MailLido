@@ -35,22 +35,18 @@ export default function GlobalSearch() {
           kind: "Kontakty",
           href: `#contacts?contact=${c.id}`,
         })),
-        ...campaigns.results
-          .slice(0, 5)
-          .map((c) => ({
-            id: c.id,
-            label: c.name,
-            kind: "Kampanie",
-            href: `#campaigns?q=${encodeURIComponent(c.name)}`,
-          })),
-        ...threads.results
-          .slice(0, 5)
-          .map((c) => ({
-            id: c.id,
-            label: c.subject,
-            kind: "Rozmowy",
-            href: `#conversations?thread=${c.id}`,
-          })),
+        ...campaigns.results.slice(0, 5).map((c) => ({
+          id: c.id,
+          label: c.name,
+          kind: "Kampanie",
+          href: `#campaigns?q=${encodeURIComponent(c.name)}`,
+        })),
+        ...threads.results.slice(0, 5).map((c) => ({
+          id: c.id,
+          label: c.subject,
+          kind: "Rozmowy",
+          href: `#conversations?thread=${c.id}`,
+        })),
       ];
     },
   });
