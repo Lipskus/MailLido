@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
+from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, inline_serializer
@@ -90,7 +91,12 @@ def detail(request, contact_id):
             if contact.state != "trash":
                 raise ValidationError("Move the contact to trash before permanent deletion")
             key = contact.pk
-            contact.delete()
+            try:
+                contact.delete()
+            except ProtectedError:
+                raise ValidationError(
+                    "Contact has retained message history; keep it archived"
+                ) from None
             audit(request.user, "contact.deleted", key)
             # Keep minimal private recipient identity for suppression-safe re-import.
             return Response(status=204)
@@ -102,6 +108,10 @@ def detail(request, contact_id):
         for key, value in data.items():
             setattr(contact, key, value)
         contact.save()
+        if contact.state != "active":
+            from campaigns.models import SendIntent
+
+            SendIntent.objects.filter(contact=contact, state="queued").update(state="cancelled")
         audit(request.user, "contact.updated", contact.pk)
     return Response(describe(contact))
 

@@ -8,6 +8,6 @@ Imports are bounded to 1000 rows and 500000 text characters; invalid rows block 
 
 A minimal recipient identity survives contact deletion so existing suppression cannot be erased by re-importing the same case-normalized address. This is retained personal data in the private zone, not anonymized deletion. Retention and legal erasure procedures remain P8 work. The UI reports recorded opt-out state; absence of an opt-out is not a claim of consent.
 
-Tests cover preview-before-write, invalid rows, duplicate updates/retries, typed custom fields, viewer denial, archival state preservation, formula-safe export and suppression after delete/re-import. The browser test creates a contact, archives/restores it and applies a CSV import. Current local checks pass; remote evidence for this slice is pending.
+Tests cover preview-before-write, invalid rows, duplicate updates/retries, typed custom fields, viewer denial, archival state preservation, formula-safe export and suppression after delete/re-import. The browser test creates a contact, archives/restores it and applies a CSV import. [GitHub run 51483343093](https://github.com/Lipskus/MailLido/actions/runs/51483343093) passed all six jobs after fixing the browser-test formatting gate.
 
 Remaining: full company records, group/tag management, contact detail/history and bulk UI, localized sender signatures/footers, mapping/custom fields UI and retention-aware cleanup.

@@ -1,0 +1,510 @@
+import { useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { api } from "./api";
+import { Composer } from "./composer";
+
+type Variant = { subject: string; text: string; html?: string };
+type Campaign = {
+  id: string;
+  name: string;
+  purpose: string;
+  state: string;
+  audience_count: number;
+  statuses: Record<string, number>;
+};
+type Preview = {
+  recipient: string;
+  language: string;
+  subject: string;
+  text: string;
+  html: string;
+  unsubscribe_required: boolean;
+};
+const codes = [
+  "pl",
+  "en",
+  "de",
+  "tr",
+  "ru",
+  "lt",
+  "lv",
+  "it",
+  "fr",
+  "es",
+  "uk",
+  "nl",
+  "cs",
+  "sk",
+  "pt",
+];
+export default function Campaigns({ role }: { role: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [purpose, setPurpose] = useState("correspondence");
+  const [mailbox, setMailbox] = useState("");
+  const [audience, setAudience] = useState<string[]>([]);
+  const [languageMode, setLanguageMode] = useState("contact");
+  const [language, setLanguage] = useState("pl");
+  const [fixedLanguage, setFixedLanguage] = useState("pl");
+  const [fallback, setFallback] = useState("");
+  const [variants, setVariants] = useState<Record<string, Variant>>({
+    pl: { subject: "", text: "" },
+  });
+  const [limit, setLimit] = useState(20);
+  const [zone, setZone] = useState("Europe/Warsaw");
+  const [start, setStart] = useState(9);
+  const [end, setEnd] = useState(17);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [preview, setPreview] = useState<Preview[]>([]);
+  const campaigns = useQuery({
+    queryKey: ["campaigns"],
+    queryFn: () => api<Campaign[]>("/campaigns/"),
+  });
+  const mailboxes = useQuery({
+    queryKey: ["mailboxes"],
+    queryFn: () =>
+      api<{ id: string; name: string; active: boolean }[]>("/mailboxes/"),
+  });
+  const contacts = useQuery({
+    queryKey: ["campaign-audience"],
+    queryFn: () =>
+      api<{
+        results: {
+          id: string;
+          email: string;
+          name: string;
+          language: string;
+          suppressed: boolean;
+        }[];
+        count: number;
+      }>("/contacts/"),
+  });
+  const variant = variants[language] || { subject: "", text: "" };
+  function updateVariant(value: Partial<Variant>) {
+    setVariants((current) => ({
+      ...current,
+      [language]: {
+        ...current[language],
+        subject: current[language]?.subject || "",
+        text: current[language]?.text || "",
+        ...value,
+      },
+    }));
+  }
+  async function action(run: () => Promise<unknown>) {
+    setBusy(true);
+    setMessage("");
+    try {
+      await run();
+      await campaigns.refetch();
+    } catch {
+      setMessage(
+        t(
+          "Operacja zablokowana. Sprawdź tłumaczenia, testy skrzynki i usługę rezygnacji.",
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    await action(async () => {
+      await api("/campaigns/", "POST", {
+        name,
+        purpose,
+        mailbox_id: mailbox,
+        contact_ids: audience,
+        language_mode: languageMode,
+        fixed_language: fixedLanguage,
+        fallback_language: fallback,
+        variants,
+        timezone: zone,
+        window_start: start,
+        window_end: end,
+        daily_limit: limit,
+      });
+      setOpen(false);
+      setMessage(
+        t("Szkic kampanii zapisany. Sprawdź podgląd przed przygotowaniem."),
+      );
+    });
+  }
+  async function transition(campaign: Campaign, operation: string) {
+    if (
+      ["start", "resume"].includes(operation) &&
+      !confirm(t("Uruchomić wysyłkę do wybranych odbiorców?"))
+    )
+      return;
+    await action(() => api(`/campaigns/${campaign.id}/${operation}/`, "POST"));
+  }
+  const stateNames: Record<string, string> = {
+    draft: "Szkic",
+    prepared: "Przygotowana",
+    running: "Wysyłanie",
+    paused: "Wstrzymana",
+    cancelled: "Anulowana",
+    queued: "W kolejce",
+    accepted: "Przyjęte przez SMTP",
+    rejected: "Odrzucone",
+    unknown: "Wynik nieznany",
+    failed: "Nieudane",
+    suppressed: "Zablokowane preferencją",
+    submitting: "Przekazywane do SMTP",
+  };
+  return (
+    <section>
+      {message && <p role="status">{message}</p>}
+      {role !== "viewer" && (
+        <button className="primary inline" onClick={() => setOpen(!open)}>
+          {t("Nowa kampania")}
+        </button>
+      )}
+      {open && (
+        <form className="panel security-panel" onSubmit={save}>
+          <div className="mailbox-grid">
+            <label>
+              {t("Nazwa kampanii")}
+              <input
+                required
+                maxLength={160}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <label>
+              {t("Skrzynka nadawcza")}
+              <select
+                required
+                value={mailbox}
+                onChange={(e) => setMailbox(e.target.value)}
+              >
+                <option value="">{t("Wybierz skrzynkę")}</option>
+                {mailboxes.data?.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                    {item.active ? "" : ` — ${t("Wymaga sprawdzenia")}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Cel wiadomości")}
+              <select
+                value={purpose}
+                onChange={(e) => setPurpose(e.target.value)}
+              >
+                <option value="correspondence">
+                  {t("Zwykła korespondencja — sam tekst")}
+                </option>
+                <option value="marketing">
+                  {t("Marketing — z rezygnacją")}
+                </option>
+              </select>
+            </label>
+            <label>
+              {t("Dobór języka")}
+              <select
+                value={languageMode}
+                onChange={(e) => setLanguageMode(e.target.value)}
+              >
+                <option value="contact">{t("Według kontaktu")}</option>
+                <option value="fixed">{t("Jeden język kampanii")}</option>
+              </select>
+            </label>
+            {languageMode === "fixed" && (
+              <label>
+                {t("Język kampanii")}
+                <select
+                  value={fixedLanguage}
+                  onChange={(e) => setFixedLanguage(e.target.value)}
+                >
+                  {codes.map((code) => (
+                    <option key={code}>{code}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              {t("Brakujące tłumaczenie")}
+              <select
+                value={fallback}
+                onChange={(e) => setFallback(e.target.value)}
+              >
+                <option value="">{t("Zablokuj przygotowanie")}</option>
+                {codes.map((code) => (
+                  <option key={code}>{code}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="member-actions">
+            {Object.keys(variants).map((code) => (
+              <button
+                type="button"
+                className="text-button"
+                aria-pressed={language === code}
+                key={code}
+                onClick={() => setLanguage(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+            <label>
+              {t("Edytowany wariant")}
+              <select
+                value={language}
+                onChange={(e) => {
+                  setLanguage(e.target.value);
+                  setVariants((old) => ({
+                    ...old,
+                    [e.target.value]: old[e.target.value] || {
+                      subject: "",
+                      text: "",
+                    },
+                  }));
+                }}
+              >
+                {codes.map((code) => (
+                  <option key={code}>{code}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label>
+            {t("Temat wiadomości")}
+            <input
+              required
+              maxLength={200}
+              value={variant.subject}
+              onChange={(e) => updateVariant({ subject: e.target.value })}
+            />
+          </label>
+          <p>
+            {t("Personalizacja: {{name}}, {{company}}, {{email}}.", {
+              interpolation: { skipOnVariables: true },
+            })}
+          </p>
+          {purpose === "marketing" ? (
+            <Composer
+              key={language}
+              initial={variant.html || ""}
+              onChange={(text, html) => updateVariant({ text, html })}
+            />
+          ) : (
+            <label>
+              {t("Treść wiadomości")}
+              <textarea
+                required
+                rows={8}
+                value={variant.text}
+                onChange={(e) =>
+                  updateVariant({ text: e.target.value, html: "" })
+                }
+              />
+            </label>
+          )}
+          <fieldset>
+            <legend>{t("Odbiorcy")}</legend>
+            <p>{t("Wybierz kontakty do tej kampanii.")}</p>
+            {(contacts.data?.count || 0) > 100 && (
+              <p>{t("Lista pokazuje pierwszych 100 kontaktów.")}</p>
+            )}
+            <div className="audience-list">
+              {contacts.data?.results.map((contact) => (
+                <label className="checkbox" key={contact.id}>
+                  <input
+                    type="checkbox"
+                    checked={audience.includes(contact.id)}
+                    onChange={(e) =>
+                      setAudience((old) =>
+                        e.target.checked
+                          ? [...old, contact.id]
+                          : old.filter((id) => id !== contact.id),
+                      )
+                    }
+                  />
+                  {contact.name
+                    ? `${contact.name} (${contact.email})`
+                    : contact.email}{" "}
+                  · {contact.language.toUpperCase()}
+                  {contact.suppressed && purpose === "marketing"
+                    ? ` · ${t("Zrezygnował z wiadomości")}`
+                    : ""}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mailbox-grid">
+            <label>
+              {t("Limit dzienny")}
+              <input
+                type="number"
+                min="1"
+                max="500"
+                value={limit}
+                onChange={(e) => setLimit(Number(e.target.value))}
+              />
+            </label>
+            <label>
+              {t("Strefa czasowa")}
+              <input
+                required
+                value={zone}
+                onChange={(e) => setZone(e.target.value)}
+              />
+            </label>
+            <label>
+              {t("Od godziny")}
+              <input
+                type="number"
+                min="0"
+                max="23"
+                value={start}
+                onChange={(e) => setStart(Number(e.target.value))}
+              />
+            </label>
+            <label>
+              {t("Do godziny")}
+              <input
+                type="number"
+                min="1"
+                max="24"
+                value={end}
+                onChange={(e) => setEnd(Number(e.target.value))}
+              />
+            </label>
+          </div>
+          <button
+            className="primary inline"
+            disabled={busy || !audience.length}
+          >
+            {t("Zapisz szkic kampanii")}
+          </button>
+        </form>
+      )}
+      {campaigns.isError && (
+        <p role="alert">{t("Nie można pobrać kampanii.")}</p>
+      )}
+      {campaigns.data?.length === 0 && (
+        <div className="panel security-panel">
+          <h2>{t("Nie masz jeszcze kampanii")}</h2>
+        </div>
+      )}
+      {campaigns.data?.map((campaign) => (
+        <article className="panel security-panel" key={campaign.id}>
+          <h2>{campaign.name}</h2>
+          <p>
+            {t(stateNames[campaign.state] || campaign.state)} · {t("Odbiorcy")}:{" "}
+            {campaign.audience_count}
+          </p>
+          <div className="member-actions">
+            {Object.entries(campaign.statuses).map(([state, count]) => (
+              <span className="stage" key={state}>
+                {t(stateNames[state] || state)}: {count}
+              </span>
+            ))}
+          </div>
+          <div className="member-actions">
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() =>
+                void action(async () => {
+                  const result = await api<{ messages: Preview[] }>(
+                    `/campaigns/${campaign.id}/preview/`,
+                  );
+                  setPreview(result.messages);
+                })
+              }
+            >
+              {t("Podgląd wiadomości")}
+            </button>
+            {role !== "viewer" && (
+              <>
+                {campaign.state === "draft" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void transition(campaign, "prepare")}
+                  >
+                    {t("Przygotuj wysyłkę")}
+                  </button>
+                )}
+                {campaign.state === "prepared" && (
+                  <button
+                    className="primary inline"
+                    disabled={busy}
+                    onClick={() => void transition(campaign, "start")}
+                  >
+                    {t("Uruchom wysyłkę")}
+                  </button>
+                )}
+                {campaign.state === "running" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void transition(campaign, "pause")}
+                  >
+                    {t("Wstrzymaj")}
+                  </button>
+                )}
+                {campaign.state === "paused" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void transition(campaign, "resume")}
+                  >
+                    {t("Wznów")}
+                  </button>
+                )}
+                {campaign.state !== "cancelled" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void transition(campaign, "cancel")}
+                  >
+                    {t("Anuluj kampanię")}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+      {preview.length > 0 && (
+        <section className="panel security-panel">
+          <h2>{t("Podgląd wiadomości")}</h2>
+          <button className="text-button" onClick={() => setPreview([])}>
+            {t("Zamknij podgląd")}
+          </button>
+          {preview.map((item) => (
+            <article className="message-preview" key={item.recipient}>
+              <p>
+                {item.recipient} · {item.language.toUpperCase()}
+              </p>
+              <h3>{item.subject}</h3>
+              <pre>{item.text}</pre>
+              {item.unsubscribe_required && (
+                <p>
+                  {t("Link rezygnacji zostanie dodany podczas przygotowania.")}
+                </p>
+              )}
+              {item.html && (
+                <iframe
+                  title={`${t("Podgląd HTML")} ${item.recipient}`}
+                  sandbox=""
+                  referrerPolicy="no-referrer"
+                  srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font-family:system-ui;overflow-wrap:anywhere}</style>${item.html}`}
+                />
+              )}
+            </article>
+          ))}
+        </section>
+      )}
+    </section>
+  );
+}

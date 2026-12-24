@@ -92,6 +92,94 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/v1/campaigns/:
+    get:
+      operationId: campaigns_list
+      tags:
+      - campaigns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampaignOutput'
+          description: ''
+    post:
+      operationId: campaigns_create
+      tags:
+      - campaigns
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignOutput'
+          description: ''
+  /api/v1/campaigns/{campaign_id}/{action}/:
+    post:
+      operationId: campaign_transition
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - campaigns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignOutput'
+          description: ''
+  /api/v1/campaigns/{campaign_id}/preview/:
+    get:
+      operationId: campaigns_preview_retrieve
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - campaigns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignPreview'
+          description: ''
   /api/v1/contacts/:
     get:
       operationId: contacts_list
@@ -417,6 +505,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConnectionResult'
+          description: ''
+  /api/v1/recipient-service/:
+    get:
+      operationId: recipient_service_retrieve
+      tags:
+      - recipient-service
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipientReadiness'
+          description: ''
+  /api/v1/recipient-service/{action}/:
+    post:
+      operationId: recipient_service_create
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+        required: true
+      tags:
+      - recipient-service
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipientCheck'
           description: ''
   /api/v1/schema/:
     get:
@@ -902,6 +1024,102 @@ components:
       - action
       - created_at
       - target_id
+    BlankEnum:
+      enum:
+      - ''
+    CampaignInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        mailbox_id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        language_mode:
+          allOf:
+          - $ref: '#/components/schemas/LanguageModeEnum'
+          default: contact
+        fixed_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        fallback_language:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        variants:
+          type: object
+          additionalProperties: {}
+        contact_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+        timezone:
+          type: string
+          default: Europe/Warsaw
+          maxLength: 64
+        window_start:
+          type: integer
+          maximum: 23
+          minimum: 0
+          default: 9
+        window_end:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 17
+        daily_limit:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 20
+      required:
+      - contact_ids
+      - mailbox_id
+      - name
+      - purpose
+      - variants
+    CampaignOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        purpose:
+          type: string
+        state:
+          type: string
+        audience_count:
+          type: integer
+        statuses:
+          type: object
+          additionalProperties: {}
+      required:
+      - audience_count
+      - id
+      - name
+      - purpose
+      - state
+      - statuses
+    CampaignPreview:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - messages
     Configuration:
       type: object
       properties:
@@ -1179,6 +1397,14 @@ components:
         * `cs` - cs
         * `sk` - sk
         * `pt` - pt
+    LanguageModeEnum:
+      enum:
+      - fixed
+      - contact
+      type: string
+      description: |-
+        * `fixed` - fixed
+        * `contact` - contact
     MFAEnrollment:
       type: object
       properties:
@@ -1295,6 +1521,14 @@ components:
       required:
       - mfa_enrolled
       - mfa_required
+    PurposeEnum:
+      enum:
+      - marketing
+      - correspondence
+      type: string
+      description: |-
+        * `marketing` - marketing
+        * `correspondence` - correspondence
     Reauth:
       type: object
       properties:
@@ -1308,6 +1542,32 @@ components:
           maxLength: 128
       required:
       - password
+    RecipientCheck:
+      type: object
+      properties:
+        status:
+          type: string
+        ready:
+          type: boolean
+      required:
+      - ready
+      - status
+    RecipientReadiness:
+      type: object
+      properties:
+        configured:
+          type: boolean
+        initialized:
+          type: boolean
+        paused:
+          type: boolean
+        tracking_enabled:
+          type: boolean
+      required:
+      - configured
+      - initialized
+      - paused
+      - tracking_enabled
     RoleEnum:
       enum:
       - admin

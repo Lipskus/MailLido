@@ -70,6 +70,19 @@ class Fixture(socketserver.BaseRequestHandler):
                     elif verb == "AUTH":
                         valid = base64.b64decode(parts[2]) == b"\0fixture\0correct-password"
                         send("235 Authenticated" if valid else "535 Credentials rejected")
+                    elif verb in {"MAIL", "RCPT"}:
+                        send("250 OK")
+                    elif verb == "DATA":
+                        send("354 Continue")
+                        body = []
+                        while (line := stream.readline(65536)) != b".\r\n":
+                            if not line:
+                                return
+                            body.append(line)
+                        self.server.message = b"".join(body)
+                        if self.server.outcome == "disconnect":
+                            return
+                        send("550 Rejected" if self.server.outcome == "reject" else "250 Accepted")
                     elif verb == "NOOP":
                         send("250 OK")
                     elif verb == "QUIT":
@@ -137,6 +150,49 @@ def test_verified_tls_authentication_and_bad_credentials(tls_material, protocol,
             with override_settings(MAILBOX_PRIVATE_HOST_ALLOWLIST=["localhost"]):
                 with pytest.raises(TransportFailure, match="certificate_or_tls_failed"):
                     check(protocol, config)
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+
+
+@pytest.mark.parametrize(
+    "outcome,expected", [("accept", "accepted"), ("reject", "rejected"), ("disconnect", "unknown")]
+)
+def test_smtp_submission_outcomes_and_unsubscribe_headers(tls_material, outcome, expected):
+    from mailboxes.transports import submit
+
+    server_context, trusted = tls_material
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Fixture) as server:
+        server.protocol = "smtp"
+        server.mode = "implicit"
+        server.tls = server_context
+        server.outcome = outcome
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        config = {
+            "host": "localhost",
+            "port": server.server_address[1],
+            "tls": "implicit",
+            "username": "fixture",
+            "password": "correct-password",
+        }
+        try:
+            with (
+                override_settings(MAILBOX_PRIVATE_HOST_ALLOWLIST=["localhost"]),
+                patch("mailboxes.transports.ssl.create_default_context", return_value=trusted),
+            ):
+                result = submit(
+                    config,
+                    "sender@example.test",
+                    "recipient@example.test",
+                    "Fixture",
+                    "Plain message",
+                    "<fixture@example.test>",
+                    unsubscribe_url="https://links.example.test/u/fixture",
+                )
+            assert result["state"] == expected
+            assert b"List-Unsubscribe-Post: List-Unsubscribe=One-Click" in server.message
+            assert b"Date:" in server.message
         finally:
             server.shutdown()
             thread.join(timeout=3)

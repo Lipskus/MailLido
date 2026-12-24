@@ -118,6 +118,10 @@ Dependencies: P2 + P3.
 
 **Exit gate:** a small controlled campaign sends correct localized content within limits. Duplicate task delivery, worker crashes and Redis restart do not trigger blind duplicate sends. Missing required translations or unavailable unsubscribe service block launch.
 
+### P4 progress
+
+Campaign drafting/composition, snapshot preparation, durable attempts and conservative SMTP outcomes are implemented. [Evidence and remaining gates](verification/p4-sending-foundation.md). Work continues on sequences and inbound stop conditions; P4 is not yet accepted.
+
 ## P5 — Conversations and daily work
 
 Dependencies: P2 + P4.

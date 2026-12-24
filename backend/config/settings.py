@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "mailboxes",
     "recipient_control",
     "contacts",
+    "campaigns",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -143,3 +144,18 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 MAILBOX_PRIVATE_HOST_ALLOWLIST = list(
     filter(None, os.environ.get("MAILBOX_PRIVATE_HOST_ALLOWLIST", "").split(","))
 )
+
+PUBLIC_CONTROL_ORIGIN = os.environ.get("PUBLIC_CONTROL_ORIGIN", "")
+PUBLIC_CONTROL_CA = os.environ.get("PUBLIC_CONTROL_CA", "")
+PUBLIC_CONTROL_CLIENT_CERT = os.environ.get("PUBLIC_CONTROL_CLIENT_CERT", "")
+PUBLIC_CONTROL_CLIENT_KEY = os.environ.get("PUBLIC_CONTROL_CLIENT_KEY", "")
+PUBLIC_RECIPIENT_ORIGIN = os.environ.get("PUBLIC_RECIPIENT_ORIGIN", "")
+
+CELERY_BEAT_SCHEDULE = {"dispatch-mail": {"task": "campaigns.tasks.dispatch", "schedule": 60.0}}
+
+SPECTACULAR_SETTINGS["ENUM_NAME_OVERRIDES"] = {"LanguageEnum": "contacts.serializers.LANGUAGES"}
+
+CELERY_BEAT_SCHEDULE["reconcile-recipient-preferences"] = {
+    "task": "recipient_control.tasks.synchronize",
+    "schedule": 60.0,
+}

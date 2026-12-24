@@ -5,6 +5,8 @@ import re
 import uuid
 from datetime import datetime
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
@@ -29,6 +31,14 @@ def state_locked():
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 def unsubscribe(request, handle, token):
+    source = request.META.get("REMOTE_ADDR", "")
+    key = "recipient-rate:" + hashlib.sha256((settings.SECRET_KEY + source).encode()).hexdigest()
+    cache.add(key, 0, timeout=60)
+    try:
+        if cache.incr(key) > 60:
+            return response({"error": "rate_limited"}, 429)
+    except ValueError:
+        return response({"error": "temporarily_unavailable"}, 503)
     # The unguessable URL is a bearer capability. GET never changes recipient state.
     if len(token) != 43 or not re.fullmatch(r"[A-Za-z0-9_-]+", token):
         return HttpResponse("Link unavailable", status=404)

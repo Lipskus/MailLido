@@ -61,7 +61,9 @@ test("login, settings, theme and logout against the private API", async ({
   }
   await page.getByRole("button", { name: "Testuj SMTP", exact: true }).click();
   await expect(
-    page.getByText("Ten serwer wymaga zgody administratora hosta."),
+    page
+      .locator(".mailbox-form")
+      .getByText("Ten serwer wymaga zgody administratora hosta."),
   ).toBeVisible();
   for (const width of [320, 390, 1024, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -135,6 +137,60 @@ test("login, settings, theme and logout against the private API", async ({
       ),
     ).toBeTruthy();
   }
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByRole("link", { name: "Kampanie", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Nowa kampania", exact: true })
+    .click();
+  const campaignName = `Browser campaign ${Date.now()}`;
+  await page.getByLabel("Nazwa kampanii").fill(campaignName);
+  await page
+    .getByLabel("Skrzynka nadawcza")
+    .selectOption({ label: `${mailboxName} — Wymaga sprawdzenia` });
+  await page.getByLabel("Dobór języka").selectOption("fixed");
+  await page
+    .getByRole("combobox", { name: "Język kampanii", exact: true })
+    .selectOption("pl");
+  await page.getByLabel("Temat wiadomości").fill("Witaj {{name}}");
+  await page
+    .getByLabel("Treść wiadomości", { exact: true })
+    .fill("To jest zwykła wiadomość dla {{name}}.");
+  await page.getByRole("checkbox", { name: new RegExp(contactEmail) }).check();
+  await page
+    .getByRole("button", { name: "Zapisz szkic kampanii", exact: true })
+    .click();
+  const campaignCard = page
+    .getByRole("article")
+    .filter({ hasText: campaignName });
+  await expect(
+    campaignCard.getByText("Szkic · Odbiorcy: 1", { exact: true }),
+  ).toBeVisible();
+  await campaignCard
+    .getByRole("button", { name: "Podgląd wiadomości", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Witaj Browser contact" }),
+  ).toBeVisible();
+  await campaignCard
+    .getByRole("button", { name: "Przygotuj wysyłkę", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Operacja zablokowana" }),
+  ).toBeVisible();
+  await expect(
+    campaignCard.getByText("Szkic · Odbiorcy: 1", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Nowa kampania", exact: true })
+    .click();
+  await page.getByLabel("Cel wiadomości").selectOption("marketing");
+  await expect(
+    page.getByRole("toolbar", { name: "Formatowanie wiadomości" }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Treść wiadomości", exact: true })
+    .fill("Wiadomość testowa edytora");
+  await page.getByRole("button", { name: "Pogrubienie", exact: true }).click();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByLabel("Język interfejsu").selectOption("en");
   await expect(

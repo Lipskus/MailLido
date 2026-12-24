@@ -118,3 +118,54 @@ def check(protocol, config):
     except (smtplib.SMTPException, OSError):
         raise TransportFailure("connection_or_protocol_failed") from None
     return {"status": "passed", "code": "authenticated"}
+
+
+def submit(config, sender, recipient, subject, text, message_id, unsubscribe_url="", html=""):
+    """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
+    from email.message import EmailMessage
+
+    message = EmailMessage()
+    message["From"] = sender
+    message["To"] = recipient
+    message["Subject"] = subject
+    message["Message-ID"] = message_id
+    from email.utils import formatdate
+
+    message["Date"] = formatdate(localtime=False)
+    if unsubscribe_url:
+        message["List-Unsubscribe"] = "<" + unsubscribe_url + ">"
+        message["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    message.set_content(text)
+    if html:
+        message.add_alternative(html, subtype="html")
+    client = None
+    submitting = False
+    try:
+        context = ssl.create_default_context()
+        cls = SMTPSSL if config["tls"] == "implicit" else SMTP
+        kwargs = {"context": context} if config["tls"] == "implicit" else {}
+        client = cls(config["host"], config["port"], timeout=5, **kwargs)
+        client.ehlo()
+        if config["tls"] == "starttls":
+            client.starttls(context=context)
+            client.ehlo()
+        client.login(config["username"], config["password"])
+        submitting = True
+        refused = client.send_message(message)
+        return {
+            "state": "rejected" if refused else "accepted",
+            "code": "recipient_rejected" if refused else "smtp_accepted",
+        }
+    except (smtplib.SMTPRecipientsRefused, smtplib.SMTPResponseException):
+        return {"state": "rejected", "code": "smtp_rejected"}
+    except Exception:
+        return {
+            "state": "unknown" if submitting else "failed",
+            "code": "submission_uncertain" if submitting else "connection_or_authentication_failed",
+        }
+    finally:
+        if client is not None:
+            try:
+                client.quit()
+            except Exception:
+                client.close()

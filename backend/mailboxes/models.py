@@ -11,6 +11,7 @@ class Mailbox(models.Model):
     organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
     name = models.CharField(max_length=160)
     active = models.BooleanField(default=False)
+    daily_limit = models.PositiveSmallIntegerField(default=20)
     email = models.EmailField(blank=True)
     configuration_ciphertext = models.TextField(blank=True)
     configuration_version = models.PositiveIntegerField(default=1)

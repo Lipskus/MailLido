@@ -68,6 +68,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaigns/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["campaigns_list"];
+        put?: never;
+        post: operations["campaigns_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}/{action}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["campaign_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaigns/{campaign_id}/preview/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["campaigns_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/": {
         parameters: {
             query?: never;
@@ -206,6 +254,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["mailboxes_draft_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipient-service/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipient_service_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipient-service/{action}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recipient_service_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -455,6 +535,48 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        /** @enum {unknown} */
+        BlankEnum: "";
+        CampaignInput: {
+            name: string;
+            /** Format: uuid */
+            mailbox_id: string;
+            purpose: components["schemas"]["PurposeEnum"];
+            /** @default contact */
+            language_mode: components["schemas"]["LanguageModeEnum"];
+            /** @default en */
+            fixed_language: components["schemas"]["LanguageEnum"];
+            /** @default  */
+            fallback_language: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
+            variants: {
+                [key: string]: unknown;
+            };
+            contact_ids: string[];
+            /** @default Europe/Warsaw */
+            timezone: string;
+            /** @default 9 */
+            window_start: number;
+            /** @default 17 */
+            window_end: number;
+            /** @default 20 */
+            daily_limit: number;
+        };
+        CampaignOutput: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            purpose: string;
+            state: string;
+            audience_count: number;
+            statuses: {
+                [key: string]: unknown;
+            };
+        };
+        CampaignPreview: {
+            messages: {
+                [key: string]: unknown;
+            }[];
+        };
         Configuration: {
             name: string;
             /** Format: email */
@@ -577,6 +699,12 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "pl" | "en" | "de" | "tr" | "ru" | "lt" | "lv" | "it" | "fr" | "es" | "uk" | "nl" | "cs" | "sk" | "pt";
+        /**
+         * @description * `fixed` - fixed
+         *     * `contact` - contact
+         * @enum {string}
+         */
+        LanguageModeEnum: "fixed" | "contact";
         MFAEnrollment: {
             secret: string;
             uri: string;
@@ -629,10 +757,26 @@ export interface components {
             mfa_required: boolean;
             mfa_enrolled: boolean;
         };
+        /**
+         * @description * `marketing` - marketing
+         *     * `correspondence` - correspondence
+         * @enum {string}
+         */
+        PurposeEnum: "marketing" | "correspondence";
         Reauth: {
             password: string;
             /** @default  */
             token: string;
+        };
+        RecipientCheck: {
+            status: string;
+            ready: boolean;
+        };
+        RecipientReadiness: {
+            configured: boolean;
+            initialized: boolean;
+            paused: boolean;
+            tracking_enabled: boolean;
         };
         /**
          * @description * `admin` - admin
@@ -777,6 +921,93 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    campaigns_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOutput"][];
+                };
+            };
+        };
+    };
+    campaigns_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignInput"];
+                "multipart/form-data": components["schemas"]["CampaignInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOutput"];
+                };
+            };
+        };
+    };
+    campaign_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action: string;
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOutput"];
+                };
+            };
+        };
+    };
+    campaigns_preview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPreview"];
+                };
             };
         };
     };
@@ -1098,6 +1329,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConnectionResult"];
+                };
+            };
+        };
+    };
+    recipient_service_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientReadiness"];
+                };
+            };
+        };
+    };
+    recipient_service_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientCheck"];
                 };
             };
         };

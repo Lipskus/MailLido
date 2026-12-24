@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Campaigns = lazy(() => import("./campaigns"));
 import { Contacts } from "./contacts";
 import { Mailboxes } from "./mailboxes";
 import i18n, { t } from "./i18n";
@@ -361,7 +363,13 @@ function Shell({
               {error}
             </p>
           )}
-          {current.id === "contacts" ? (
+          {current.id === "campaigns" ? (
+            <Suspense
+              fallback={<p role="status">{t("Ładowanie kampanii…")}</p>}
+            >
+              <Campaigns role={session.role} />
+            </Suspense>
+          ) : current.id === "contacts" ? (
             <Contacts role={session.role} />
           ) : current.id === "mailboxes" ? (
             <Mailboxes role={session.role} />
@@ -402,11 +410,7 @@ function Shell({
           )}
           <div className="foundation-note">
             <ShieldCheck size={18} />
-            <span>
-              {t(
-                "Pracujesz w prywatnej części MailLido. Wysyłka wiadomości nie jest jeszcze dostępna.",
-              )}
-            </span>
+            <span>{t("Pracujesz w prywatnej części MailLido.")}</span>
           </div>
         </main>
         <nav className="bottom-nav" aria-label={t("Nawigacja mobilna")}>

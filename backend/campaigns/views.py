@@ -1,0 +1,106 @@
+from django.db import transaction
+from django.db.models import Count
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from accounts.security import audit
+from contacts.models import Contact
+from mailboxes.access import require_mailbox, visible_mailboxes
+
+from .models import Campaign
+from .serializers import CampaignInput, CampaignOutput
+from .services import content, prepare
+
+
+def describe(campaign):
+    return {
+        "id": campaign.pk,
+        "name": campaign.name,
+        "purpose": campaign.purpose,
+        "state": campaign.state,
+        "audience_count": campaign.audience.count(),
+        "statuses": {
+            row["state"]: row["total"]
+            for row in campaign.sendintent_set.values("state").annotate(total=Count("pk"))
+        },
+    }
+
+
+@extend_schema(methods=["GET"], responses=CampaignOutput(many=True))
+@extend_schema(methods=["POST"], request=CampaignInput, responses={201: CampaignOutput})
+@api_view(["GET", "POST"])
+def collection(request):
+    if request.method == "GET":
+        query = Campaign.objects.filter(mailbox__in=visible_mailboxes(request.user)).order_by(
+            "-created_at"
+        )[:200]
+        return Response([describe(c) for c in query])
+    serializer = CampaignInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = dict(serializer.validated_data)
+    mailbox = require_mailbox(request.user, data.pop("mailbox_id"), write=True)
+    ids = data.pop("contact_ids")
+    contacts = list(Contact.objects.filter(pk__in=ids, state="active"))
+    if len(contacts) != len(ids):
+        raise ValidationError("Audience includes unavailable contacts")
+    with transaction.atomic():
+        campaign = Campaign.objects.create(mailbox=mailbox, created_by=request.user, **data)
+        campaign.audience.set(contacts)
+        audit(request.user, "campaign.created", campaign.pk)
+    return Response(describe(campaign), status=201)
+
+
+@extend_schema(
+    request=None,
+    responses=inline_serializer(
+        "CampaignPreview", {"messages": serializers.ListField(child=serializers.DictField())}
+    ),
+)
+@api_view(["GET"])
+def preview(request, campaign_id):
+    campaign = get_object_or_404(Campaign, pk=campaign_id)
+    require_mailbox(request.user, campaign.mailbox_id)
+    messages = []
+    for contact in campaign.audience.select_related("identity"):
+        messages.append(
+            {
+                "recipient": contact.identity.email,
+                **content(campaign, contact),
+                "unsubscribe_required": campaign.purpose == "marketing",
+            }
+        )
+    return Response({"messages": messages})
+
+
+@extend_schema(operation_id="campaign_transition", request=None, responses=CampaignOutput)
+@api_view(["POST"])
+def transition(request, campaign_id, action):
+    campaign = get_object_or_404(Campaign, pk=campaign_id)
+    require_mailbox(request.user, campaign.mailbox_id, write=True)
+    if action == "prepare":
+        prepare(campaign.pk, request.user)
+    else:
+        with transaction.atomic():
+            campaign = Campaign.objects.select_for_update().get(pk=campaign.pk)
+            transitions = {
+                "start": ({"prepared"}, "running"),
+                "pause": ({"running"}, "paused"),
+                "resume": ({"paused"}, "running"),
+                "cancel": ({"draft", "prepared", "paused", "running"}, "cancelled"),
+            }
+            if action not in transitions:
+                return Response(status=404)
+            sources, target = transitions[action]
+            if campaign.state not in sources:
+                raise ValidationError("Invalid campaign transition")
+            campaign.state = target
+            campaign.save(update_fields=["state"])
+            if target == "cancelled":
+                campaign.sendintent_set.filter(state="queued").update(state="cancelled")
+            audit(request.user, "campaign." + action, campaign.pk)
+    campaign.refresh_from_db()
+    return Response(describe(campaign))

@@ -1,6 +1,6 @@
 # Local development
 
-Status: P1 foundation. Do not expose this development configuration to the internet or enter production mailbox/DNS credentials. Sending and recipient opt-out are not implemented. See [remaining P1 gates](roadmap.md#p1-final-acceptance).
+Status: P1 foundation. Do not expose this development configuration to the internet or enter production mailbox/DNS credentials. Recipient opt-out and campaign submission are implemented in development; real-provider and production acceptance remain open. See [remaining P1 gates](roadmap.md#p1-final-acceptance).
 
 ## Requirements
 
@@ -59,7 +59,7 @@ The synthetic browser account is restricted to config.dev_settings. The test cha
 
 ## Current boundaries
 
-Public service is built only from public-service/, with no core models/auth/admin. Its only routes are liveness and database readiness. It returns 404 for recipient actions until P2; never pretend an opt-out succeeded. Its database schema is empty at this stage.
+Public service is built only from public-service/, with no core models/auth/admin. Its recipient listener exposes health and confirmation routes. Control routes are available only in the dedicated mTLS process; see the P2 verification record.
 
 Frontend stores only theme/language preferences locally; session cookies are HttpOnly and CSRF tokens stay in memory. Workspace, security and team screens work; business modules remain explicitly unavailable. Owner/Admin must enroll MFA before entering the workspace. Other roles may opt in. Invitations are manually delivered one-time links, not automatic email. The mailbox grant model grants no implicit access to owners/admins; protocol adapters follow in P2.
 

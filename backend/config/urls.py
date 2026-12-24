@@ -4,10 +4,17 @@ from rest_framework.permissions import IsAuthenticated
 
 from accounts import identity_views as identity
 from accounts import views
+from campaigns import views as campaigns
 from contacts import views as contacts
 from mailboxes import views as mailboxes
+from recipient_control import views as recipient_controls
 
 urlpatterns = [
+    path("api/v1/recipient-service/", recipient_controls.readiness),
+    path("api/v1/recipient-service/<str:action>/", recipient_controls.check),
+    path("api/v1/campaigns/", campaigns.collection),
+    path("api/v1/campaigns/<uuid:campaign_id>/preview/", campaigns.preview),
+    path("api/v1/campaigns/<uuid:campaign_id>/<str:action>/", campaigns.transition),
     path("api/v1/contacts/", contacts.collection),
     path("api/v1/contacts/export/", contacts.export_contacts),
     path("api/v1/contacts/fields/", contacts.custom_fields),

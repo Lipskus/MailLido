@@ -2,7 +2,7 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status:** P0 accepted; P1 foundation accepted with all five GitHub CI jobs passing. Private sessions, administrator MFA, team/invitation controls, PL/EN shell and separate core/public packages are implemented. Business modules, production installation and certificate management remain planned. This is not a production release.
+**Status:** P1 foundation accepted. Development implementations now include mailbox connection testing, isolated recipient controls, contacts/imports and campaign composition/submission. P2–P4 acceptance remains open and subsequent milestones are in progress. This is not a production release; see the roadmap and verification records.
 
 Start with [local development](docs/development.md) and [verification evidence](docs/verification/p1-foundation.md).
 
