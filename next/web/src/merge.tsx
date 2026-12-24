@@ -1,3 +1,4 @@
+import { customKey, customValue } from "./fields";
 import { organizations, roleFor, roleKey } from "./companies";
 import { useState } from "react";
 import {
@@ -77,7 +78,20 @@ export function Merge() {
       roleFor(m, source, c) &&
       roleFor(m, target, c) !== roleFor(m, source, c),
   );
+  const custom = m.fieldNames
+    .map((name, i) => ({
+      name,
+      i,
+      a: customValue(m, target, i),
+      b: customValue(m, source, i),
+      key: customKey(target, i),
+    }))
+    .filter((x) => x.a || x.b);
+  const unresolved = custom.some(
+    (x) => x.a && x.b && x.a !== x.b && !choices[x.key],
+  );
   const save = () => {
+    if (unresolved) return;
     const replace = (xs: string[], value: string) =>
       xs.map((x, j) => (j === target ? value : x));
     const values = {
@@ -86,6 +100,7 @@ export function Merge() {
         group.find((i) => original(m, i) === result[3]),
       ),
     };
+    for (const x of custom) values[x.key] = choices[x.key] || x.a || x.b;
     for (const c of companies)
       values[roleKey(target, c)] =
         roleFor(m, target, c) || roleFor(m, source, c);
@@ -155,8 +170,13 @@ export function Merge() {
             {companies.length > 50 && (
               <Note>Limit 50 powiązań został przekroczony.</Note>
             )}
+            {unresolved && (
+              <Note>Wybierz wartości pól własnych przed scaleniem.</Note>
+            )}
             <B
-              disabled={!!conflicts.length || companies.length > 50}
+              disabled={
+                unresolved || !!conflicts.length || companies.length > 50
+              }
               primary
               on={() =>
                 ask(
@@ -212,6 +232,26 @@ export function Merge() {
             />,
           ])}
         />
+        {custom.length > 0 && (
+          <Table
+            head="Pole własne|Rekord A|Rekord B|Po scaleniu"
+            rows={custom.map((x) => [
+              x.name,
+              x.a,
+              x.b,
+              x.a && x.b && x.a !== x.b ? (
+                <F
+                  label={x.name}
+                  value={choices[x.key] ?? ""}
+                  options={["", x.a, x.b]}
+                  change={(value) => set({ ...choices, [x.key]: value })}
+                />
+              ) : (
+                x.a || x.b
+              ),
+            ])}
+          />
+        )}
       </Side>
     </>
   );

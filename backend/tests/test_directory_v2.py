@@ -266,3 +266,41 @@ def test_private_audiences_filter_scoped_export_and_blocked_addresses(access):
     assert api.get(route).json() == []
     assert api.get(base, {"audience": manual}).status_code == 404
     assert save("Hidden", members=[first]).status_code == 404
+
+
+def test_merge_requires_exact_field_choices_and_preserves_false_and_zero(access):
+    api, _ = access
+    target = create(api, "Left")
+    source = create(api, "Right")
+    left = {"region": "PL", "active": True, "score": 0}
+    right = {"region": "DE", "active": False, "score": 2, "extra": "only"}
+    Person.objects.filter(pk=target).update(custom=left)
+    Person.objects.filter(pk=source).update(custom=right)
+    route = base + target + "/merge/"
+    payload = {
+        "source": source,
+        "key": str(uuid4()),
+        "primary": str(RecipientIdentity.objects.get(email="left@example.org").pk),
+        "target_revision": 1,
+        "source_revision": 1,
+    }
+    choices = {"region": "source", "active": "source", "score": "target"}
+
+    def send(mapping, preview):
+        data = dict(payload, custom_choices=mapping, preview=preview)
+        return api.post(route, data, format="json")
+
+    for preview in (True, False):
+        assert send({}, preview).status_code == 409
+        assert send(dict(choices, extra="target"), preview).status_code == 409
+        assert send(dict(choices, score="other"), preview).status_code == 400
+    assert send(choices, True).status_code == 200
+    assert Person.objects.get(pk=target).custom == left
+    assert send(choices, False).status_code == 200
+    assert send(dict(choices, score="source"), False).status_code == 409
+    assert Person.objects.get(pk=target).custom == {
+        "region": "DE",
+        "active": False,
+        "score": 0,
+        "extra": "only",
+    }

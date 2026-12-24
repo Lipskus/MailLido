@@ -1,3 +1,4 @@
+import { Fields, PersonFields } from "./fields";
 import { agenda, today, nextTask } from "./agenda";
 import { campaigns, campaignStatus } from "./campaignStatus";
 import { country as countryOf, members } from "./audience";
@@ -747,6 +748,7 @@ export function CRM() {
                 )}
               </Entry>
             </Box>
+            <PersonFields key={i} />
           </div>
           <div>
             <Tabs
@@ -852,65 +854,7 @@ export function CRM() {
   if (id === 31) return <Segments />;
   if (id === 40) return <Merge />;
   if (id === 41) return <Affiliations />;
-  if (id === 33)
-    return (
-      <>
-        <Heading
-          actions={
-            <B
-              add
-              on={() =>
-                ask("Dodaj pole", { Nazwa: "" }, (r) =>
-                  p({ fieldNames: [...m.fieldNames, r.Nazwa] }, "Dodano pole"),
-                )
-              }
-            >
-              Dodaj pole
-            </B>
-          }
-        >
-          Pola własne
-        </Heading>
-        <Side
-          rail={
-            <Box tone="tint" title="Edytuj pole">
-              <F
-                label="Nazwa"
-                value={m.fieldNames[tab]}
-                change={(v) =>
-                  p({
-                    fieldNames: m.fieldNames.map((x, j) => (tab === j ? v : x)),
-                  })
-                }
-              />
-              <Field
-                label="Typ pola"
-                k={"fieldType" + tab}
-                options={["Lista wyboru", "Tekst", "Liczba", "Data"]}
-              />
-              <Field
-                k={"fieldOptions" + tab}
-                label="Opcje"
-                init="Wysoki, Średni, Niski"
-              />
-              <B primary on={() => notify("Zapisano zmiany")}>
-                Zapisz zmiany
-              </B>
-            </Box>
-          }
-        >
-          <Table
-            head="Pole|Typ|Użycie|Akcja"
-            rows={m.fieldNames.map((x, j) => [
-              x,
-              m.values["fieldType" + j] || "Lista wyboru",
-              Math.max(0, 284 - j * 13),
-              <Link on={() => T(j)}>Edytuj</Link>,
-            ])}
-          />
-        </Side>
-      </>
-    );
+  if (id === 33) return <Fields />;
   return (
     <>
       <Heading

@@ -708,6 +708,17 @@ components:
         preview:
           type: boolean
           default: true
+        custom_choices:
+          type: object
+          additionalProperties:
+            enum:
+            - source
+            - target
+            type: string
+            description: |-
+              * `source` - source
+              * `target` - target
+            x-spec-enum-id: 3b2c18a337088b61
       required:
       - key
       - primary

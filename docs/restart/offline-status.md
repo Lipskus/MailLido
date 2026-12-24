@@ -52,3 +52,9 @@ The public service renders its own server-side HTML and inline vector mark, with
 ## Today and agenda
 
 The browser demo anchors Today at 2025-01-21. Empty workspaces use the local date and actual owner. The briefing counts unread inbox threads, open tasks due that day and active campaigns using the list rules. Calendar navigation persists the selected date into the creation form. Contact and thread tasks carry a person reference. Completion changes the plan and day counters; reminders are labels in this prototype, not background notifications.
+
+## Custom fields and merge decisions
+
+The independent browser stores contact values by stable field index; renaming a definition preserves the values. A used type cannot be changed and an in-use option cannot be removed. Hidden fields retain data and participate in conflict resolution. Date and URL checks are browser-only refinements, not new private server kinds.
+
+The private v2 merge endpoint accepts an optional custom_choices map of field key to source or target. Both preview and commit require the exact set of conflicting keys. Unilateral values are preserved. No arbitrary replacement values are accepted. Server-side definition editing, conflict resolution for affiliation roles, and the browser-to-API adapter are still outstanding.

@@ -82,3 +82,9 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 - 13: No host mutation, ACME or signed release verification.
 - 14: Public recovery cards and six-digit verification use synthetic states. No account or recipient identifiers required.
 - 15: Throttle is synthetic; CSV/XLSX mapping and repair run in the browser. Calendar sync not implemented.
+
+### Briefing, agenda and field review
+
+01/03/14/32/37/60: task relationships, date selection and completion are interactive. The briefing uses current session counts rather than fabricated percentage deltas. Trend charts and historical activity remain unverified. Checked Today, calendar and task in Chromium at 320, 390, 1024, 1440 and 1672.
+
+33/03/40: board 09's three-column field editor now filters by type, counts actual usage and separates edits from saved definitions. Contact values and conflict choices survive a confirmed merge. Browser review included the same five widths. The choice editor still uses a comma-separated input rather than draggable options. No visual acceptance inferred.

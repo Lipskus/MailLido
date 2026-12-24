@@ -65,6 +65,9 @@ class Merge(serializers.Serializer):
     primary = serializers.UUIDField()
     key = serializers.UUIDField()
     preview = serializers.BooleanField(default=True)
+    custom_choices = serializers.DictField(
+        child=serializers.ChoiceField(choices=["source", "target"]), required=False
+    )
 
 
 class Query(serializers.Serializer):
@@ -352,12 +355,19 @@ def merge(request, person_id):
         )
         if data["primary"] not in identities:
             raise ValidationError("Choose a primary address from these records")
-        if any(
-            target.custom[key] != value
+        conflicts = {
+            key
             for key, value in source.custom.items()
             if key in target.custom
-        ):
-            raise Conflict("Resolve conflicting custom fields before merging")
+            and (target.custom[key] != value or type(target.custom[key]) is not type(value))
+        }
+        choices = data.get("custom_choices", {})
+        if set(choices) != conflicts:
+            raise Conflict("Choose the source or target for each conflicting custom field")
+        combined = source.custom | target.custom
+        for key, side in choices.items():
+            if side == "source":
+                combined[key] = source.custom[key]
         if len(set(target.tags + source.tags)) > 30 or len(target.custom | source.custom) > 50:
             raise Conflict("Combined metadata exceeds limits")
         existing = {link.company_id: link for link in target.affiliations.all()}
@@ -388,7 +398,7 @@ def merge(request, person_id):
                 elif not previous.role and link.role:
                     previous.role = link.role
                     previous.save(update_fields=["role"])
-            target.custom = source.custom | target.custom
+            target.custom = combined
             target.tags = sorted(set(source.tags + target.tags))
             target.country = target.country or source.country
             for audience in source.audiences.all():

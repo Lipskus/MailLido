@@ -323,6 +323,9 @@ export interface components {
             key: string;
             /** @default true */
             preview: boolean;
+            custom_choices?: {
+                [key: string]: "source" | "target";
+            };
         };
         Outcome: {
             /** Format: uuid */
