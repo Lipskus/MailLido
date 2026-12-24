@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.sessions.models import Session as StoredSession
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_protect
@@ -178,6 +178,8 @@ class MembershipEditSerializer(serializers.Serializer):
             "role": serializers.CharField(),
             "active": serializers.BooleanField(),
             "can_export": serializers.BooleanField(),
+            "mailbox_count": serializers.IntegerField(),
+            "last_login": serializers.DateTimeField(allow_null=True),
         },
         many=True,
     ),
@@ -227,10 +229,18 @@ def members(request, member_id=None):
                 "role": m.role,
                 "active": m.active,
                 "can_export": m.can_export,
+                "mailbox_count": m.mailbox_count,
+                "last_login": m.user.last_login,
             }
-            for m in Membership.objects.filter(organization=actor.organization).select_related(
-                "user"
+            for m in Membership.objects.filter(organization=actor.organization)
+            .select_related("user")
+            .annotate(
+                mailbox_count=Count(
+                    "user__mailboxgrant",
+                    filter=Q(user__mailboxgrant__mailbox__organization=actor.organization),
+                )
             )
+            .order_by("user__username")
         ]
     )
 

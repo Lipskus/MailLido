@@ -880,5 +880,7 @@
   "Jasny": "Light",
   "Język panelu nie zmienia języka korespondencji.": "Panel language does not change correspondence language.",
   "Magazyn załączników": "Attachment storage",
-  "Nie można pobrać danych magazynu.": "Failed to load storage data."
+  "Nie można pobrać danych magazynu.": "Failed to load storage data.",
+  "Widzisz poprzednie wyniki. Dane mogą być nieaktualne.": "Showing previous results. Data may be out of date.",
+  "Ostatnie logowanie": "Last login"
 }

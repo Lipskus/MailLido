@@ -599,9 +599,23 @@ export function Contacts({
         )}
         {contacts.isPending && <p role="status">{t("Ładowanie kontaktów…")}</p>}
         {contacts.isError && (
-          <p role="alert">{t("Nie można pobrać kontaktów.")}</p>
+          <div role="alert" className="panel">
+            <strong>{t("Nie można pobrać kontaktów.")}</strong>
+            {contacts.data && (
+              <p>
+                {t("Widzisz poprzednie wyniki. Dane mogą być nieaktualne.")}
+              </p>
+            )}
+            <button
+              className="text-button"
+              disabled={contacts.isFetching}
+              onClick={() => void contacts.refetch()}
+            >
+              {t("Spróbuj ponownie")}
+            </button>
+          </div>
         )}
-        {contacts.data?.count === 0 && (
+        {!contacts.isError && contacts.data?.count === 0 && (
           <EmptyState
             title={
               query || language || tag || company

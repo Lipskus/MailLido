@@ -13,7 +13,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from campaigns.models import Campaign, DeliveryControl
-from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
+from contacts.models import Company, Contact, CustomField, OutboundBlock, RecipientIdentity
 from conversations.models import Message, Thread
 from mailboxes.access import grant_access
 from mailboxes.models import Mailbox
@@ -30,7 +30,8 @@ def available():
 
 def populated():
     return any(
-        model.objects.exists() for model in (Contact, Company, Mailbox, Campaign, Opportunity, Task)
+        model.objects.exists()
+        for model in (Contact, Company, CustomField, Mailbox, Campaign, Opportunity, Task)
     )
 
 
@@ -105,6 +106,8 @@ def seed(user):
         "Pytania dotyczące wdrożenia",
         "Podsumowanie spotkania",
     ]
+    CustomField.objects.create(key="sector", label="Branża", kind="text")
+    CustomField.objects.create(key="team_size", label="Wielkość firmy", kind="number")
     contacts = []
     for i, name in enumerate(names):
         identity = RecipientIdentity.objects.create(email=f"contact-{i + 1}@maillido.example.test")
@@ -112,6 +115,10 @@ def seed(user):
         contact = Contact.objects.create(
             identity=identity,
             name=name,
+            custom={
+                "sector": ["IT", "Handel", "Usługi"][i % 3],
+                **({"team_size": (i + 1) * 15} if i % 2 == 0 else {}),
+            },
             company=company.name,
             company_record=company,
             language=["pl", "en", "de"][i % 3],

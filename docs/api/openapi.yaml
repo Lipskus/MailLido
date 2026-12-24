@@ -3966,10 +3966,18 @@ components:
           type: boolean
         can_export:
           type: boolean
+        mailbox_count:
+          type: integer
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
       required:
       - active
       - can_export
       - id
+      - last_login
+      - mailbox_count
       - role
       - username
     NoteInput:

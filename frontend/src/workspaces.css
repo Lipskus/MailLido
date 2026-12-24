@@ -837,3 +837,16 @@
   margin-left: auto;
   color: var(--muted);
 }
+
+.team-directory li {
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-block: 14px;
+}
+.team-directory small {
+  color: var(--muted);
+}
+.team-directory .member-actions {
+  width: 100%;
+}

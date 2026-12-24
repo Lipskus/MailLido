@@ -29,6 +29,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
     .getByLabel("Hasło", { exact: true })
+    .fill("wrong-fixture-password");
+  await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Nie udało się zalogować",
+  );
+  await capture("22-login-error");
+  await page
+    .getByLabel("Hasło", { exact: true })
     .fill("browser-test-password-only");
   await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
   await expect(
@@ -362,11 +370,29 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator(".field-library summary").click();
+  await expect(
+    page.locator(".field-library li").filter({ hasText: "Wielkość firmy" }),
+  ).toContainText("Aktywne kontakty: 6");
   await capture("33-fields");
   await page.goto("/#contacts");
   await page.getByLabel("Szukaj kontaktów").fill("absent-39485");
   await expect(page.locator(".empty-state")).toBeVisible();
   await capture("34-filtered-empty");
+  const outage = "**/api/v1/contacts/?*";
+  await page.route(outage, (route) => route.abort("internetdisconnected"));
+  await page.getByLabel("Szukaj kontaktów").fill("Anna");
+  await expect(page.getByRole("alert")).toContainText(
+    "Nie można pobrać kontaktów",
+  );
+  await expect(page.locator(".empty-state")).toHaveCount(0);
+  await capture("34-disconnected");
+  await page.unroute(outage);
+  await page
+    .getByRole("button", { name: "Spróbuj ponownie", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Anna Nowak", exact: true }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });
 

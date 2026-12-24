@@ -1883,6 +1883,9 @@ export interface components {
             role: string;
             active: boolean;
             can_export: boolean;
+            mailbox_count: number;
+            /** Format: date-time */
+            last_login: string | null;
         };
         NoteInput: {
             text: string;

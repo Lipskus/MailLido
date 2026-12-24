@@ -1,4 +1,4 @@
-import { t } from "./i18n";
+import { t, formatDateTime } from "./i18n";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
@@ -10,6 +10,8 @@ type Member = {
   role: string;
   active: boolean;
   can_export: boolean;
+  mailbox_count: number;
+  last_login: string | null;
 };
 type Invite = {
   id: number;
@@ -79,7 +81,7 @@ export function Team({ role }: { role: string }) {
         {members.isError ? (
           <p>{t("Nie można pobrać zespołu.")}</p>
         ) : (
-          <ul className="session-list">
+          <ul className="session-list team-directory">
             {members.data?.map((m) => (
               <li key={m.id}>
                 <span>
@@ -96,6 +98,13 @@ export function Team({ role }: { role: string }) {
                   )}{" "}
                   · {m.active ? t("Aktywny") : t("Nieaktywny")}
                 </span>
+                <span className="stage">
+                  {t("Skrzynki")}: {m.mailbox_count}
+                </span>
+                <small>
+                  {t("Ostatnie logowanie")}:{" "}
+                  {m.last_login ? formatDateTime(m.last_login) : "—"}
+                </small>
                 {m.role !== "owner" &&
                   (role === "owner" || m.role !== "admin") && (
                     <div className="member-actions">
