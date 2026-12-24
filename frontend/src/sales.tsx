@@ -383,6 +383,7 @@ export default function Sales({ role }: { role: string }) {
       </div>
       {selected && (
         <Drawer title={selected.title} onClose={() => setSelected(undefined)}>
+          {error && <p role="alert">{error}</p>}
           <section className="panel">
             {role !== "viewer" && (
               <a

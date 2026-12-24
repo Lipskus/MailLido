@@ -137,6 +137,24 @@ test("login, settings, theme and logout against the private API", async ({
       ),
     ).toBeTruthy();
   }
+  await page.route("**/api/v1/mailboxes/", async (route) => {
+    if (route.request().method() === "POST")
+      await route.fulfill({
+        status: 400,
+        json: { error: { code: "invalid_request" } },
+      });
+    else await route.continue();
+  });
+  await page
+    .getByRole("button", { name: "Zapisz skrzynkę", exact: true })
+    .click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "Nie udało się zapisać skrzynki",
+  );
+  await expect(page.getByLabel("Nazwa skrzynki", { exact: true })).toHaveValue(
+    mailboxName,
+  );
+  await page.unroute("**/api/v1/mailboxes/");
   await page
     .getByRole("button", { name: "Zapisz skrzynkę", exact: true })
     .click();

@@ -1,11 +1,38 @@
 # Product interface acceptance
 
-Work in progress against the accepted P0 gallery; this document is not a release declaration.
+This pass implements the accepted P0 visual direction across the existing product workflows. It is not a declaration of production-provider or target-host acceptance.
 
-The implementation uses the P0 tokens, sidebar, compact work surfaces and responsive section navigation. This pass replaces the long Settings page with General, Security, Setup, Mailboxes/senders, Team, Public services, Data/backups and Audit. Backup execution stays host-local as required by the security architecture; the panel must not pretend to execute it.
+## Implemented surfaces
 
-Today has a two-column conversation/task layout and actionable first-run steps. Contacts separate people, companies, tag-based groups, exclusions and CSV import; record details open in a keyboard-accessible native dialog. Sales offers a pipeline board and table alternative. Campaign editing follows audience/language, content, schedule and summary. Conversations use separate list/detail views on narrow screens. Reports separate communication and sales. Optional synthetic demo records make the existing workflows explorable without real delivery.
+| P0 references | Implemented experience |
+| --- | --- |
+| 01 Today | Two-column conversations/tasks, real summary counts, recent campaigns, linked actions and explicit first-run checklist. |
+| 02–04, 30–33 Contacts | People, companies, tag-based groups, exclusions and CSV import sections; searchable/paged table, bulk actions, contact drawer and timeline. Custom fields live in Settings. |
+| 05–10 Campaigns | Server-filtered status navigation, compact rows, four-step audience/content/schedule/summary editor, language variants, preview, test, launch/pause and scoped outbox. |
+| 11–12 Conversations | Joined list/reader workspace, mobile list/detail switch, composing, drafts, reply/forward, files, archive/trash and linked CRM actions. |
+| 13–14 Sales | Six-stage pipeline, table alternative, editable opportunity drawer and linked tasks. |
+| 15 Reports | Communication, mailbox and sales sections, bounded responsive metric grid, accessible scrollable tables and explicit tracking limitations. |
+| 16–19, 27 Settings | Mailbox creation/edit and sender/access drawers; General, Security, Setup, Mailboxes/senders, Team, Public services, Data/backups and Audit navigation. Validated timezone/currency defaults apply to new UI drafts/opportunities. |
+| 20–26, 28–29, 34 Shared | Existing private authentication/public recipient boundaries retained; optional MFA, permission-aware screens, locale/theme controls, global search, explicit empty/error/loading states and mobile navigation. |
 
-Verification includes the existing full browser workflow and a separate `product-ui` GitHub job starting from an empty database. That job opts into demo data, checks all eight modules in light/dark at 320/390/768/1024/1440/1920 CSS pixels, captures desktop/mobile PNGs, checks accessibility and reviews all Settings sections. Generated PNG concepts are layout references, not pixel-identical exports. Final screenshot review and exact-source CI results are recorded after the run.
+The generated PNGs are visual references; implemented fields and security requirements follow the written product architecture. Groups currently use existing contact tags, pipeline stages are the existing fixed stages, and backup execution stays host-local. This pass does not introduce a dynamic segmentation engine, custom pipeline administration or browser-triggered backup execution. It does not claim pixel equivalence with every concept.
 
-Known architecture decisions retained: SMTP acceptance is not delivery; there are no fake sent-message statistics in demo; public services remain separated; MFA enrollment is optional; ordinary correspondence does not require the marketing unsubscribe service. Native dialogs handle focus containment and Escape.
+## First-run and demonstration data
+
+No sample records are inserted automatically. An owner can explicitly load the synthetic dataset on an empty development installation with sending disabled, either through Today/Setup or `seed_demo --owner USER --confirm`. Existing business records are never overwritten. Demo creates twelve blocked contacts, five companies, six received conversations, eight tasks/opportunities and three draft campaigns. Its mailbox is inactive, delivery is paused and no send intents are created. An application-wide badge identifies the dataset. See [development setup](../development.md).
+
+Updating an existing installation requires `manage.py migrate`: migrations 0005 and 0006 add the demo marker and workspace defaults. Existing credentials, MFA devices, contacts and volumes remain intact.
+
+## Verification
+
+The existing GitHub browser scenario exercises persisted changes, optional MFA, settings reauthentication, mailbox tests and visible save failures, CSV continuation, campaigns, conversations/files, CRM tasks and reports. A separate `product-ui` job starts from an empty database, opts into demo, visits all eight modules in light/dark at 320/390/768/1024/1440/1920 CSS pixels and captures desktop/mobile PNGs. It also visits every Settings section, runs axe accessibility checks, verifies dialog keyboard/focus behavior and checks the mobile conversation switch.
+
+Backend regressions verify demo context/role/confirmation guards and idempotency, campaign status filtering, recipient exclusions and validated workspace preferences. Existing PostgreSQL, public-service, installer, container isolation, public recovery, recipient integration and production packaging checks remain enabled.
+
+Actual Chromium screenshots from CI were inspected for all eight module families, first run and Settings, including narrow light/dark views. Findings corrected during this pass: header overflow at 320px, dialog focus restoration, hidden modal save errors, repeated card headings, redundant campaign dividers, uneven report columns, insufficient action spacing and locale-inconsistent timestamps. Automated accessibility is not a substitute for a screen-reader/native-zoom review.
+
+Exact final CI source and run are recorded below after completion. GitHub screenshot/trace artifacts have a fourteen-day retention period; test sources remain in the repository.
+
+## Remaining release gates
+
+The interface implementation does not close live SMTP/IMAP provider acceptance, designated-host ingress/update/recovery, real CA/DNS lifecycle or final user review. These remain tracked in the roadmap. Ordinary correspondence still does not require marketing unsubscribe infrastructure; SMTP acceptance still does not assert recipient delivery. Demo never fabricates delivery statistics.

@@ -206,9 +206,13 @@ function Workspace({ session }: { session: Session }) {
         queryKey: ["workspace-preferences"],
       });
       await queryClient.invalidateQueries({ queryKey: ["session"] });
-      setStatus(t("Zapisano nazwę przestrzeni."));
+      setStatus(t("Zapisano ustawienia przestrzeni."));
     } catch {
-      setStatus(t("Nie udało się zapisać. Sprawdź połączenie i uprawnienia."));
+      setStatus(
+        t(
+          "Nie udało się zapisać. Sprawdź strefę czasową, połączenie i uprawnienia.",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -218,6 +222,11 @@ function Workspace({ session }: { session: Session }) {
     <section className="panel">
       <h2>{t("Przestrzeń zespołu")}</h2>
       <p>{t("Nazwa widoczna dla członków zespołu.")}</p>
+      {preferences.isError && (
+        <p role="alert">
+          {t("Nie można pobrać ustawień przestrzeni. Odśwież ekran.")}
+        </p>
+      )}
       <form onSubmit={save} className="workspace-form">
         <label>
           {t("Nazwa przestrzeni")}
@@ -270,7 +279,7 @@ function Workspace({ session }: { session: Session }) {
           )}
         </p>
         {canEdit && (
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy || !preferences.data}>
             {busy ? t("Zapisywanie…") : t("Zapisz zmiany")}
           </button>
         )}

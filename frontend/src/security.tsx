@@ -224,10 +224,12 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
     );
   return (
     <section className="panel security-panel">
-      {!enrolled && (
-        <Button onClick={() => setSetup(true)}>{t("Włącz MFA")}</Button>
-      )}
-      <h2>{t("Bezpieczeństwo konta")}</h2>
+      <div className="section-heading">
+        <h2>{t("Bezpieczeństwo konta")}</h2>
+        {!enrolled && (
+          <Button onClick={() => setSetup(true)}>{t("Włącz MFA")}</Button>
+        )}
+      </div>
       <p>
         {t(
           enrolled

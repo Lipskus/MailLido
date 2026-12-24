@@ -166,7 +166,7 @@ export function Mailboxes({ role }: { role: string }) {
   }
   return (
     <section className="mailboxes">
-      {message && <p role="status">{message}</p>}
+      {message && !open && <p role="status">{message}</p>}
       {mailboxes.isError && (
         <p role="alert">{t("Nie można pobrać skrzynek.")}</p>
       )}
@@ -190,6 +190,7 @@ export function Mailboxes({ role }: { role: string }) {
           onClose={() => setOpen(false)}
         >
           <form className="panel mailbox-form" onSubmit={save}>
+            {message && <p role="alert">{message}</p>}
             <h2>{t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}</h2>
             {editing && (
               <>

@@ -804,5 +804,8 @@
   "Szkice": "Drafts",
   "Przygotowane": "Prepared",
   "Wstrzymane": "Paused",
-  "Anulowane": "Cancelled"
+  "Anulowane": "Cancelled",
+  "Zapisano ustawienia przestrzeni.": "Workspace settings saved.",
+  "Nie udało się zapisać. Sprawdź strefę czasową, połączenie i uprawnienia.": "Could not save. Check the timezone, connection and permissions.",
+  "Nie można pobrać ustawień przestrzeni. Odśwież ekran.": "Could not load workspace settings. Refresh the page."
 }

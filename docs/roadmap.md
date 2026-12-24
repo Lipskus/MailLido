@@ -268,3 +268,10 @@ The current build is a development preview, not a final product release. Passing
 - Pending product work: compare implemented screens with approved P0 designs; make the empty workspace actionable with mailbox/contact/campaign onboarding and clear next steps; organize Settings into navigable account, workspace and infrastructure sections instead of a long technical form; review loading, empty, unavailable and error states for every module.
 - Do not fill real installations with fabricated contacts, conversations or statistics to disguise empty states. Any future demonstration dataset must be explicit and separate.
 - Final acceptance requires user review of these first-run flows as well as the existing live/manual gates. This feedback reopens product polish; previous automated completion checkpoints remain test evidence only.
+
+
+### P0 interface implementation and explicit first-run demo
+
+The Settings remount loop is fixed and the product-polish implementation is recorded in [product interface acceptance](verification/product-polish.md). This continuation organizes every existing module around the accepted P0 layout direction, adds first-run actions, opt-in inert demo records, responsive section navigation, native detail drawers, a sales board, campaign wizard/status tabs and separated reports/settings. It adds a dedicated empty-installation/demo GitHub browser job in addition to the existing full workflow. Database migrations are required when updating.
+
+Earlier pending product-polish bullets are superseded by that implementation/evidence record. Final user, assistive-technology and live deployment/provider acceptance remain open; no production release is declared by an automated test result.

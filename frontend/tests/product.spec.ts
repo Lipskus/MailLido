@@ -93,6 +93,12 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.goto("/#contacts");
   await page.getByRole("button", { name: "Anna Nowak", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByLabel("Nowa notatka")).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("contact-detail.png"),
+    fullPage: true,
+  });
+  await auditAccessibility(page, info, "contact-detail");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(

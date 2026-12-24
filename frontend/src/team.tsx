@@ -82,8 +82,18 @@ export function Team({ role }: { role: string }) {
           {members.data?.map((m) => (
             <li key={m.id}>
               <span>
-                <strong>{m.username}</strong> · {m.role} ·{" "}
-                {m.active ? t("Aktywny") : t("Nieaktywny")}
+                <strong>{m.username}</strong> ·{" "}
+                {t(
+                  (
+                    {
+                      owner: "Właściciel",
+                      admin: "Administrator",
+                      member: "Członek",
+                      viewer: "Obserwator",
+                    } as Record<string, string>
+                  )[m.role] || m.role,
+                )}{" "}
+                · {m.active ? t("Aktywny") : t("Nieaktywny")}
               </span>
               {m.role !== "owner" &&
                 (role === "owner" || m.role !== "admin") && (
