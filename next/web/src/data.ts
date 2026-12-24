@@ -1,3 +1,4 @@
+import { examples as templates } from "./templateData";
 import type { JSONContent } from "@tiptap/core";
 import { examples } from "./audience";
 import { sample } from "./accounts";
@@ -147,6 +148,9 @@ export const email = (i: number) =>
   firms[i % 8].toLowerCase().split(" ")[0] +
   ".example";
 export const initial = {
+  templates,
+  editorStep: 0,
+  templateStep: 0,
   rich: {} as Record<string, JSONContent>,
   campaignStore: {} as Record<string, CampaignState>,
   pausedNames: ["Targi Hannover"] as string[],

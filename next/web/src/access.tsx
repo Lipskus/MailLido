@@ -193,6 +193,7 @@ export function Access() {
               blocks: [],
               affiliations: [],
               fieldNames: [],
+              templates: initial.templates.filter((t) => t.folder === 2),
             }),
       });
       go(demo ? 1 : 58);

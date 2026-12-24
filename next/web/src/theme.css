@@ -2152,3 +2152,23 @@ main[data-view="31"] .row {
     height: clamp(245px, 32vh, 380px);
   }
 }
+
+@media (min-width: 1280px) {
+  main[data-view="39"] .two {
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  }
+  main[data-view="39"] .two > div:first-child > .row {
+    align-items: end;
+    margin-bottom: 12px;
+  }
+  main[data-view="39"] .two .search {
+    min-width: 150px;
+    flex: 1;
+  }
+  main[data-view="39"] .two .field {
+    margin: 0;
+  }
+}
+main[data-view="39"] tr:has(.link strong) {
+  background: var(--t);
+}

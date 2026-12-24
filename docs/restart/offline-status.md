@@ -60,3 +60,7 @@ The independent browser stores contact values by stable field index; renaming a 
 The private v2 merge endpoint accepts an optional custom_choices map of field key to source or target. Both preview and commit require the exact set of conflicting keys. Unilateral values are preserved. No arbitrary replacement values are accepted. Conflict resolution for affiliation roles and the browser-to-API adapter are still outstanding.
 
 The private v2 fields collection shares the single-workspace definition registry with v1. Only active v2 people are counted for v2 administrators. Other members do not receive counts. POST creates a definition. PATCH requires key, label, kind, current revision and the full option set for choices; existing options and type are immutable. PUT /api/v2/people/{id}/custom/ replaces the complete custom map using the current person revision and a UUID operation key. Send an empty map to clear values. The client must preserve hidden values. A stale revision or changed replay returns 409. Definition visibility is a browser preference only.
+
+## Template revisions
+
+The prototype stores per-language template entries and immutable revisions within the current session. A revision has a subject, plain body, optional editor document and date. Applying it replaces one language and step after confirmation and clears approval. Shared folders are samples. No claim is made about durable server-side version storage or concurrent collaborative editing.

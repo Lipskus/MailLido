@@ -1,3 +1,4 @@
+import { Templates } from "./templates";
 import { members } from "./audience";
 import { linked, primary, original } from "./merge";
 import { RichEditor } from "./rich";
@@ -46,7 +47,7 @@ import { campaigns, campaignStatus } from "./campaignStatus";
 export function Campaigns() {
   const { id, m, p, go, ask, notify } = useApp(),
     [q, Q] = useState(""),
-    [tab, T] = useState(0),
+    [tab, T] = useState(id === 7 ? m.editorStep : 0),
     [show, S] = useState(false),
     [index, J] = useState(0);
   const languages = Object.keys(m.drafts),
@@ -115,6 +116,7 @@ export function Campaigns() {
           ...extra,
         },
       });
+    p({ editorStep: 0 });
     go(route);
   }
   const [author, Author] = useState("Wszyscy"),
@@ -208,7 +210,14 @@ export function Campaigns() {
         <Heading
           actions={
             <>
-              <B to={39}>Szablony</B>
+              <B
+                on={() => {
+                  p({ templateStep: 0 });
+                  go(39);
+                }}
+              >
+                Szablony
+              </B>
               <B
                 on={() =>
                   csv(
@@ -387,87 +396,7 @@ export function Campaigns() {
         )}
       </>
     );
-  if (id === 39)
-    return (
-      <>
-        <Heading
-          actions={
-            <B
-              add
-              on={() =>
-                ask("Nowy szablon", { Nazwa: "", Treść: "" }, (r) =>
-                  p(
-                    {
-                      values: {
-                        ...m.values,
-                        template: r.Nazwa,
-                        content: r.Treść,
-                      },
-                    },
-                    "Dodano szablon",
-                  ),
-                )
-              }
-            >
-              Nowy szablon
-            </B>
-          }
-        >
-          Szablony wiadomości
-        </Heading>
-        <Tabs
-          items={["Moje szablony", "Szablony zespołu", "Biblioteka MailLido"]}
-          value={tab}
-          on={T}
-        />
-        <Side
-          rail={
-            <Box tone="tint" title="Podgląd szablonu">
-              <h3>{m.values.template || campaigns[index]}</h3>
-              <pre>{m.values.content || initial.drafts.PL}</pre>
-              <B
-                primary
-                on={() => {
-                  update({
-                    topic: m.values.template || campaigns[index],
-                    rich: Object.fromEntries(
-                      Object.entries(m.rich).filter(
-                        ([key]) => key !== "0:" + m.lang,
-                      ),
-                    ),
-                    drafts: {
-                      ...m.drafts,
-                      [m.lang]: m.values.content || initial.drafts.PL,
-                    },
-                  });
-                  go(7);
-                }}
-              >
-                Użyj szablonu
-              </B>
-            </Box>
-          }
-        >
-          <SearchBox value={q} on={Q} />
-          <Table
-            head="Nazwa|Język|Wersja|Zmodyfikowano"
-            rows={campaigns.flatMap((x, j) =>
-              x.toLowerCase().includes(q.toLowerCase()) &&
-              (tab === 0 || j % 2 === tab - 1)
-                ? [
-                    [
-                      <Link on={() => J(j)}>{x}</Link>,
-                      langs[j],
-                      "v" + (j + 1) + ".0",
-                      times[j],
-                    ],
-                  ]
-                : [],
-            )}
-          />
-        </Side>
-      </>
-    );
+  if (id === 39) return <Templates />;
   if (id === 46)
     return (
       <>
@@ -627,7 +556,11 @@ export function Campaigns() {
                 <Entry
                   key={s}
                   title={
-                    <Link on={() => T(j)}>
+                    <Link
+                      on={() => {
+                        T(j);
+                      }}
+                    >
                       {j + 1} · {s}
                     </Link>
                   }
@@ -637,7 +570,14 @@ export function Campaigns() {
               ),
             )}
             <p />
-            <B to={39}>Szablony</B>
+            <B
+              on={() => {
+                p({ templateStep: tab });
+                go(39);
+              }}
+            >
+              Szablony
+            </B>
           </Box>
           <div>
             <Tabs
@@ -852,7 +792,7 @@ export function Campaigns() {
               <Entry key={l} title={"Brak języka " + l}>
                 <Link
                   on={() => {
-                    p({ lang: l });
+                    p({ lang: l, editorStep: 0 });
                     go(7);
                   }}
                 >

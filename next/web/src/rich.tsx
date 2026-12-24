@@ -25,11 +25,13 @@ function fromText(text: string): JSONContent {
 export function RichEditor({
   text,
   signature = false,
+  hideSignature = false,
   doc,
   change,
 }: {
   text: string;
   signature?: boolean;
+  hideSignature?: boolean;
   doc?: JSONContent;
   change: (text: string, doc: JSONContent) => void;
 }) {
@@ -132,7 +134,7 @@ export function RichEditor({
               {x}
             </button>
           ))}
-        {!signature && <B to={18}>Stopka</B>}
+        {!signature && !hideSignature && <B to={18}>Stopka</B>}
       </div>
       <EditorContent editor={editor} />
     </div>

@@ -9,18 +9,23 @@ test("selection, recipient fields and literal HTML survive reload", async ({
   await body.click();
   await body.press("Control+a");
   await page.keyboard.insertText("Hej <img src=x>");
-  await body.press("Home");
-  for (let i = 0; i < 3; i++) await body.press("Shift+ArrowRight");
+  const preview = page.getByLabel("Podgląd treści");
+  await expect(preview).toHaveText("Hej <img src=x>");
+  await page.keyboard.press("Control+Home");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect
+    .poll(() => page.evaluate(() => window.getSelection()?.toString()))
+    .toBe("Hej");
   await page.getByRole("button", { name: "Pogrubienie" }).click();
   await expect(page.locator("pre strong")).toHaveText("Hej");
   await expect(body.locator("strong")).toHaveText("Hej");
-  await body.press("Home");
-  for (let i = 0; i < 4; i++) await body.press("ArrowRight");
+  await page.keyboard.press("Control+Home");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await page.getByText("{{firma}}", { exact: true }).click();
+  await expect(preview).toHaveText("Hej Northline<img src=x>");
   await page.reload();
   await expect(body).toHaveText("Hej {{firma}}<img src=x>");
   await expect(body.locator("strong")).toHaveText("Hej");
-  const preview = page.getByLabel("Podgląd treści");
   await expect(preview).toContainText("Hej Northline<img src=x>");
   await expect(preview.locator("img")).toHaveCount(0);
 });
