@@ -387,8 +387,8 @@ export function Mailboxes({ role }: { role: string }) {
             {!editing && stage === 2 && (
               <div className="test-summary">
                 <div>
-                  <h3>{t("Skrzynka pocztowa")}</h3>
-                  <strong>{config.name}</strong>
+                  <span className="stage">{t("Skrzynka pocztowa")}</span>
+                  <h3>{config.name}</h3>
                   <p>{config.email}</p>
                   <h3>{t("Wyniki testów połączenia")}</h3>
                   {(["smtp", "imap"] as const).map((protocol) => (
