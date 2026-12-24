@@ -583,7 +583,20 @@ export function Settings() {
         {id === 47 ? "Przekaż własność organizacji" : titles[id - 1]}
       </Heading>
       <div className="settings">
-        {nav}
+        {id === 35 || id === 36 ? (
+          <div className="stack">
+            <h2>Wybierz dostawcę</h2>
+            <B primary={id === 35} to={35}>
+              Google Workspace
+            </B>
+            <B primary={id === 36} to={36}>
+              Microsoft 365
+            </B>
+            <B to={17}>Inny dostawca (IMAP/SMTP)</B>
+          </div>
+        ) : (
+          nav
+        )}
         <div>
           {id === 27 && (
             <>
@@ -801,6 +814,29 @@ export function Settings() {
                 <Box title="Zakresy dostępu" tone="tint">
                   <p>Odczyt i wysyłanie poczty</p>
                   <p>Identyfikacja konta</p>
+                  {id === 35 ? (
+                    <>
+                      <Toggle
+                        label="Synchronizacja kontaktów"
+                        value={verified}
+                        on={() => V(!verified)}
+                      />
+                      <Toggle
+                        label="Dostęp do kalendarza"
+                        value={details}
+                        on={() => S(!details)}
+                      />
+                      <p>Możesz odmówić dodatkowych uprawnień.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h3>Wpływ na kampanie</h3>
+                      <Entry title={m.campaign || "Brak kampanii"}>
+                        <Tag warn>Wstrzymanie</Tag>
+                      </Entry>
+                      <p>Przed wznowieniem wybierz innego nadawcę.</p>
+                    </>
+                  )}
                 </Box>
               }
             >
@@ -808,6 +844,15 @@ export function Settings() {
                 <p>
                   Symulacja dostawcy · bez przekierowania do prawdziwego konta.
                 </p>
+                <DetailList
+                  title={id === 35 ? "Co zyskasz?" : "Co zostanie wyłączone?"}
+                  lines={[
+                    "Synchronizacja poczty|Odbieranie wiadomości",
+                    "Wysyłanie|Konto nadawcy",
+                    "Kontakty i kalendarz|Opcjonalne",
+                  ]}
+                />
+                <p></p>
                 {id === 36 && (
                   <Note>
                     Synchronizacja i wysyłka zostaną zatrzymane. Historia
@@ -826,6 +871,23 @@ export function Settings() {
                           p(
                             {
                               provider: id === 35 ? "Google" : "",
+                              approved: false,
+                              sender: false,
+                              values: {
+                                ...m.values,
+                                providerContacts: String(id === 35 && verified),
+                                providerCalendar: String(id === 35 && details),
+                              },
+                              ...(id === 36
+                                ? {
+                                    pausedNames: [
+                                      ...new Set([
+                                        ...m.pausedNames,
+                                        m.campaign,
+                                      ]),
+                                    ],
+                                  }
+                                : {}),
                               active: false,
                             },
                             "Zmieniono integrację demo",
@@ -963,16 +1025,40 @@ export function Settings() {
           {id === 50 && (
             <>
               <Note>Weryfikacja podpisu wydania nie powiodła się</Note>
-              <DetailList
-                title="Status aktualizacji"
-                lines={[
-                  "Aktywna wersja|Poprzednie wydanie",
-                  "Suma kontrolna|Zgodna",
-                  "Podpis|Błąd",
-                  "Przełączenie wersji|Zablokowane",
-                ]}
-              />
+              <div className="two">
+                <DetailList
+                  title="Status aktualizacji"
+                  lines={[
+                    "Aktywna wersja|Poprzednie wydanie",
+                    "Suma kontrolna|Zgodna",
+                    "Podpis|Błąd",
+                    "Przełączenie wersji|Zablokowane",
+                  ]}
+                />
+                <DetailList
+                  title="Etapy aktualizacji"
+                  lines={[
+                    "Pobranie wydania|Zakończono",
+                    "Weryfikacja sumy kontrolnej|Zakończono",
+                    "Weryfikacja podpisu|Niepowodzenie",
+                    "Przygotowanie migracji|Nie rozpoczęto",
+                    "Aktywacja|Nie rozpoczęto",
+                  ]}
+                />
+              </div>
               <Row>
+                <B
+                  on={() =>
+                    csv("aktualizacja", [
+                      ["Etap", "Wynik"],
+                      ["Suma kontrolna", "Zgodna"],
+                      ["Podpis", "Błąd"],
+                      ["Przełączenie", "Zablokowane"],
+                    ])
+                  }
+                >
+                  Pobierz raport
+                </B>
                 <B on={() => S(!details)}>Szczegóły błędu</B>
                 <B
                   on={() =>

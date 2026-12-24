@@ -70,15 +70,15 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 - 01: Density, typography, table controls and fixture differences; verify long labels and avatar fallbacks.
 - 02: Editor formatting, audience rules and localized follow-ups need fuller coverage.
 - 03: Review blockers, thread actions, status totals and trash controls differ.
-- 04: Pipeline stages, reporting detail and inbox permissions need refinement.
+- 04: Independent deal stages, scoped totals and list view are implemented. Reporting drill-downs and inbox permissions need refinement.
 - 05: Validate provider-specific errors, grants and settings persistence.
 - 06: Host actions simulated. Onboarding uses the harbor illustration. Review asset crop at intermediate widths.
 - 07: Mobile keyboard not represented; device and zoom review required.
 - 08: Company profiles and per-task calendar dates implemented; nested segment expressions and calendar recurrence pending.
-- 09: Representative states only. Consent is simulated.
+- 09: Representative states only. Provider scope selection and disconnect are simulated.
 - 10: Plain text only. Merge preview and template version operations are partial.
 - 11: Invitation, affiliation and MFA flows use synthetic data.
-- 12: No real scans or host access. Owner and SMTP decisions are simulated.
+- 12: Quarantine rescan, release, cancellation and local deletion are simulated. Owner and SMTP decisions are simulated.
 - 13: No host mutation, ACME or signed release verification.
 - 14: Illustrated placeholders; no account or recipient identifiers required.
 - 15: Throttle is synthetic; CSV/XLSX mapping and repair run in the browser. Calendar sync not implemented.

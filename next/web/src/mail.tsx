@@ -373,6 +373,13 @@ export function Mail() {
       </>
     );
   }
+  if (id === 45 && m.values.removed)
+    return (
+      <>
+        <Heading>Załącznik usunięty</Heading>
+        <B to={37}>Wróć do wątku</B>
+      </>
+    );
   if (id === 45)
     return (
       <>
@@ -389,6 +396,58 @@ export function Mail() {
               >
                 Ponów skanowanie
               </B>
+              <p />
+              <B
+                on={() =>
+                  csv("kwarantanna", [
+                    ["Nazwa", "Wynik"],
+                    [
+                      "oferta.zip",
+                      m.scanned ? "Skan demo zakończony" : "Limit czasu",
+                    ],
+                  ])
+                }
+              >
+                Pobierz raport
+              </B>
+              <p />
+              <B
+                disabled={!m.scanned || !!m.values.released}
+                on={() =>
+                  ask(
+                    "Zwolnić z kwarantanny?",
+                    {},
+                    () =>
+                      p(
+                        { values: { ...m.values, released: "1" } },
+                        "Zwolniono w demo",
+                      ),
+                    "Zwolnij",
+                  )
+                }
+              >
+                Zwolnij z kwarantanny
+              </B>
+              <p />
+              <B
+                disabled={!!m.values.removed}
+                on={() =>
+                  ask(
+                    "Usunąć lokalną kopię?",
+                    {},
+                    () =>
+                      p(
+                        { values: { ...m.values, removed: "1" } },
+                        "Usunięto lokalną kopię",
+                      ),
+                    "Usuń",
+                  )
+                }
+              >
+                Usuń plik
+              </B>
+              <Entry title="Limit czasu">300 s</Entry>
+              <Entry title="Rozmiar">12,4 MB</Entry>
             </Box>
           }
         >
@@ -404,7 +463,8 @@ export function Mail() {
                 "Wiadomość|Oferta handlowa",
                 "Nadawca|Piotr Grabowski",
                 "Skanowanie|300 sekund",
-                "Lokalizacja|Kwarantanna",
+                "Lokalizacja|" +
+                  (m.values.released ? "Zwolniono" : "Kwarantanna"),
               ]}
             />
           </Box>
@@ -422,7 +482,7 @@ export function Mail() {
           rail={
             <Box tone="tint" title="Zadanie do wątku">
               <Field label="Nazwa" init="Potwierdzić zakres i harmonogram" />
-              <Field label="Termin" type="date" />
+              <Field label="Termin" type="date" init={m.day} />
               <Field label="Priorytet" options={["Wysoki", "Normalny"]} />
               <B
                 primary
@@ -430,9 +490,21 @@ export function Mail() {
                   p(
                     {
                       jobs: [
-                        m.values["37Nazwa"] || "Potwierdzić zakres",
                         ...m.jobs,
+                        m.values["37Nazwa"] ||
+                          "Potwierdzić zakres i harmonogram",
                       ],
+                      day: m.values["37Termin"] || m.day,
+                      events: {
+                        ...m.events,
+                        [m.jobs.length]: {
+                          date: m.values["37Termin"] || m.day,
+                          time: "09:00",
+                          description: subjects[j],
+                          owner: m.account,
+                          reminder: "15 minut wcześniej",
+                        },
+                      },
                     },
                     "Dodano zadanie",
                   )
@@ -444,9 +516,11 @@ export function Mail() {
           }
         >
           {message}
-          <B to={45}>
-            <Paperclip /> oferta.zip
-          </B>
+          {!m.values.removed && (
+            <B to={45}>
+              <Paperclip /> oferta.zip
+            </B>
+          )}
           {sent.map((s, k) => (
             <pre key={k}>{s}</pre>
           ))}

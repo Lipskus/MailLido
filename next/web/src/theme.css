@@ -1586,3 +1586,58 @@ main[data-view="3"] .entry {
     font-size: clamp(46px, 4.2vw, 78px);
   }
 }
+
+.pipelineMetrics {
+  display: flex;
+  gap: 2vw;
+  flex-wrap: wrap;
+}
+.pipelineMetrics > div {
+  padding-inline: 1.6vw;
+  border-left: 1px solid var(--l);
+}
+.pipelineMetrics strong {
+  display: block;
+  font-size: clamp(17px, 1.6vw, 29px);
+}
+.lane h2 small {
+  display: inline;
+}
+.lane .card small {
+  margin: 6px 0;
+}
+@media (min-width: 1200px) {
+  [data-view="13"] .lane .card {
+    padding: 14px 10px;
+  }
+  [data-view="13"] .lane .avatar {
+    zoom: 1.65;
+  }
+}
+
+@media (min-width: 1200px) {
+  :is([data-view="35"], [data-view="36"]) .settings {
+    grid-template-columns: 24% minmax(0, 1fr);
+  }
+  :is([data-view="35"], [data-view="36"]) .settings > .stack {
+    order: 0;
+    background: transparent;
+  }
+  :is([data-view="35"], [data-view="36"]) .settings > .stack button.primary {
+    background: var(--g);
+  }
+  :is([data-view="35"], [data-view="36"]) .split {
+    grid-template-columns: minmax(0, 1fr) 37%;
+  }
+  [data-view="34"] .board {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-view="34"] .card {
+    padding: 22px 18px;
+    border-radius: 4px;
+  }
+  [data-view="34"] .card:nth-child(2),
+  [data-view="34"] .card:nth-child(3) {
+    background: var(--t);
+  }
+}

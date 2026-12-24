@@ -335,6 +335,30 @@ export function Sales() {
       </>
     );
   }
+  const deal = m.deals[m.deal];
+  const euro = (n: number) => n.toLocaleString("pl-PL") + " EUR";
+  const change = (stage: number, reason = "") => {
+    const event = phases[stage] + (reason ? " · " + reason : "");
+    p(
+      {
+        deals: m.deals.map((d, k) =>
+          k === m.deal ? { ...d, stage, history: [event, ...d.history] } : d,
+        ),
+      },
+      "Zmieniono etap: " + event,
+    );
+  };
+  function transition(stage: number) {
+    if (stage === deal.stage) return;
+    if (stage >= 4)
+      ask(
+        "Zamknij szansę · " + phases[stage],
+        { Powód: "" },
+        (r) => change(stage, r.Powód),
+        "Potwierdź",
+      );
+    else change(stage);
+  }
   if (id === 14)
     return (
       <>
@@ -343,32 +367,22 @@ export function Sales() {
           actions={
             <B
               primary
-              on={() =>
-                ask(
-                  "Zamknij szansę",
-                  { Powód: "" },
-                  (r) =>
-                    p({ stage: tab === 2 ? 5 : 4 }, "Zamknięto: " + r.Powód),
-                  "Potwierdź",
-                )
-              }
+              disabled={deal.stage >= 4}
+              on={() => transition(tab === 2 ? 5 : 4)}
             >
               Zamknij szansę
             </B>
           }
         >
-          Oferta dla {m.companies[m.person]}
+          Oferta dla {deal.company}
         </Heading>
-        <Tabs
-          items={phases}
-          value={m.stage}
-          on={(stage) => p({ stage }, "Zmieniono etap: " + phases[stage])}
-        />
+        <Tabs items={phases} value={deal.stage} on={transition} />
         <div className="three">
           <Box title="Szczegóły szansy" tone="tint">
-            <Entry title="Wartość">18 000 EUR</Entry>
-            <Entry title="Etap">{phases[m.stage]}</Entry>
-            <Person i={m.person} />
+            <Entry title="Wartość">{euro(deal.amount)}</Entry>
+            <Entry title="Właściciel">{deal.owner}</Entry>
+            <Entry title="Etap">{phases[deal.stage]}</Entry>
+            {m.contactNames[deal.person] && <Person i={deal.person} />}
           </Box>
           <div>
             <Tabs
@@ -385,7 +399,7 @@ export function Sales() {
                   tab
                     ? (m.contactNotes[m.person] ?? [])
                     : [
-                        ...m.log.slice(0, 5),
+                        ...deal.history,
                         "Odpowiedź na ofertę|Dzisiaj 08:42",
                         "Rozmowa handlowa|Wczoraj 15:30",
                         "Wysłano ofertę|20 stycznia",
@@ -404,30 +418,69 @@ export function Sales() {
         </div>
       </>
     );
+  const visible = m.deals
+    .map((d, k) => ({ ...d, k }))
+    .filter(
+      (d) =>
+        d.company.toLowerCase().includes(q.toLowerCase()) &&
+        (owner === "Wszyscy" || d.owner === owner),
+    );
+  const sum = (stage: number) =>
+    euro(
+      visible
+        .filter((d) => (stage === -1 ? d.stage < 4 : d.stage === stage))
+        .reduce((n, d) => n + d.amount, 0),
+    );
+  const openDeal = (k: number) => {
+    p({ deal: k, person: m.deals[k].person });
+    go(14);
+  };
+  const create = (stage: number) =>
+    ask("Nowa szansa", { Firma: "", Wartość: "18000" }, (r) => {
+      const amount = Number(r.Wartość);
+      if (!Number.isFinite(amount) || amount <= 0 || !r.Firma.trim())
+        return notify("Podaj firmę i dodatnią wartość");
+      p(
+        {
+          deals: [
+            ...m.deals,
+            {
+              amount,
+              company: r.Firma.trim(),
+              stage,
+              person: Math.max(0, m.companies.indexOf(r.Firma)),
+              owner: owner === "Wszyscy" ? "Adam" : owner,
+              history: ["Dodano szansę"],
+            },
+          ],
+        },
+        "Dodano szansę",
+      );
+      Q("");
+    });
   return (
     <>
       <Heading
         actions={
-          <B
-            add
-            primary
-            on={() =>
-              ask("Nowa szansa", { Firma: "", Wartość: "18000" }, (r) => {
-                p(
-                  {
-                    values: {
-                      ...m.values,
-                      newDeal: r.Firma + " · " + r.Wartość + " EUR",
-                    },
-                    stage: 0,
-                  },
-                  "Dodano szansę",
-                );
-              })
-            }
-          >
-            Nowa szansa
-          </B>
+          <>
+            <div className="pipelineMetrics">
+              {["Aktywne szanse", "Wartość szans", "Propozycje", "Wygrane"].map(
+                (title, i) => (
+                  <div key={title}>
+                    <small>{title}</small>
+                    <strong>
+                      {i === 0
+                        ? visible.filter((d) => d.stage < 4).length
+                        : sum([-1, -1, 2, 4][i])}
+                    </strong>
+                  </div>
+                ),
+              )}
+            </div>
+            <B add primary on={() => create(0)}>
+              Nowa szansa
+            </B>
+          </>
         }
       >
         Sprzedaż
@@ -443,41 +496,45 @@ export function Sales() {
         <B to={32}>Kalendarz</B>
         <B on={() => T(tab ? 0 : 1)}>{tab ? "Tablica" : "Lista"}</B>
       </Row>
-      <div className={tab ? "" : "board"}>
-        {phases.slice(0, m.stage === 5 ? 6 : 5).map((x, j) => (
-          <div key={x} className="lane">
-            <h2>{x}</h2>
-            <small>{[56, 78, 86, 92, 92, 18][j]} 000 EUR</small>
-            {[0, 1, 2].map((k) => {
-              let i = (j * 3 + k + 2) % 8;
-              const title = k === 0 ? "Northline" : firms[i];
-              return (
-                (k !== 0 || m.stage === j) &&
-                title.toLowerCase().includes(q.toLowerCase()) &&
-                (owner === "Wszyscy" ||
-                  i % 2 === Number(owner === "Marta")) && (
-                  <div key={k} className="card">
-                    <Link
-                      on={() => {
-                        p({ person: k ? i : 0, stage: j });
-                        go(14);
-                      }}
-                    >
-                      <Avatar i={k ? i : 0} />
-                      {title}
+      {tab ? (
+        <Table
+          head="Firma|Właściciel|Etap|Wartość"
+          rows={visible.map((d) => [
+            <Link on={() => openDeal(d.k)}>{d.company}</Link>,
+            d.owner,
+            phases[d.stage],
+            euro(d.amount),
+          ])}
+        />
+      ) : (
+        <div className="board">
+          {phases.map((x, j) => {
+            const lane = visible.filter((d) => d.stage === j);
+            if (j === 5 && !lane.length) return null;
+            return (
+              <div key={x} className="lane">
+                <h2>
+                  {x} <small>({lane.length})</small>
+                </h2>
+                <strong>{sum(j)}</strong>
+                {lane.map((d) => (
+                  <div key={d.k} className="card">
+                    <Link on={() => openDeal(d.k)}>
+                      <Avatar i={d.person} />
+                      {d.company}
                     </Link>
-                    <p>{["Kompleksowa oferta", "Wdrożenie", "Wsparcie"][k]}</p>
-                    <strong>{[18, 24, 12][k]} 000 EUR</strong>
+                    <small>
+                      {d.owner} · {m.contactNames[d.person]}
+                    </small>
+                    <strong>{euro(d.amount)}</strong>
                   </div>
-                )
-              );
-            })}
-            {j === 0 && m.values.newDeal && (
-              <div className="card">{m.values.newDeal}</div>
-            )}
-          </div>
-        ))}
-      </div>
+                ))}
+                {j < 4 && <Link on={() => create(j)}>+ Dodaj szansę</Link>}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

@@ -307,3 +307,41 @@ test("empty organization is restored after a separate demo", async ({
   await p.goto("/contacts");
   await expect(p.locator("main")).not.toContainText("Anna Nowak");
 });
+
+test("moving one deal updates its lane and preserves other deals", async ({
+  page: p,
+}) => {
+  await p.goto("/pipeline");
+  await click(p, "Nowa szansa");
+  await p.getByLabel("Firma", { exact: true }).fill("Delta Pilot");
+  await p.getByLabel("Wartość", { exact: true }).fill("6100");
+  await click(p, "Zapisz");
+  await click(p, "Delta Pilot");
+  await click(p, "Negocjacje");
+  await click(p, "← Wróć do sprzedaży");
+  await p.reload();
+  await expect(
+    p.locator(".lane").filter({ hasText: "Negocjacje" }),
+  ).toContainText("Delta Pilot");
+  await click(p, "Lista");
+  await expect(p.locator("tbody tr")).toHaveCount(16);
+});
+
+test("quarantine blocks early release and supports cancel before removal", async ({
+  page: p,
+}) => {
+  await p.goto("/quarantine");
+  const release = p.getByRole("button", { name: "Zwolnij z kwarantanny" });
+  await expect(release).toBeDisabled();
+  await click(p, "Ponów skanowanie");
+  await release.click();
+  await click(p, "Zwolnij");
+  await expect(p.locator("main")).toContainText("Zwolniono");
+  await click(p, "Usuń plik");
+  await p.keyboard.press("Escape");
+  await expect(p.locator("main")).toContainText("oferta.zip");
+  await click(p, "Usuń plik");
+  await click(p, "Usuń");
+  await click(p, "Wróć do wątku");
+  await expect(p.locator("main")).not.toContainText("oferta.zip");
+});

@@ -169,6 +169,7 @@ export function Access() {
               trash: [],
               selected: [],
               jobs: [],
+              deals: [],
               users: [owner.trim()],
               optOuts: [],
               blocks: [],

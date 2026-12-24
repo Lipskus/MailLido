@@ -23,7 +23,7 @@ import { Access } from "./access";
 import { Sales } from "./sales";
 import logo from "../../../assets/brand/maillido-logo-dark.svg";
 import "./theme.css";
-const key = "maillido-r2-demo-4";
+const key = "maillido-r2-demo-5";
 type Modal = {
   title: string;
   fields: Record<string, string>;
@@ -181,7 +181,8 @@ function App() {
           className={signedOut ? "outside" : id === 26 ? "mobile" : ""}
         >
           {!m.demo &&
-          ([10, 13, 14, 15, 26, 37, 45, 46].includes(id) ||
+          ([10, 15, 26, 37, 45, 46].includes(id) ||
+            (id === 14 && !m.deals.length) ||
             (!m.contactNames.length &&
               [3, 6, 7, 8, 9, 30, 40, 41].includes(id))) ? (
             <>
