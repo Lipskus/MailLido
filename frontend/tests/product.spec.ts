@@ -203,6 +203,10 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     await page.goto(`/#settings?section=${section}`);
     await expect(page.locator(".settings-page")).toBeVisible();
     await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
+    if (section === "audit") {
+      await page.locator(".audit-list tbody button").first().click();
+      await expect(page.locator(".audit-info")).toContainText("UTC");
+    }
     await page.screenshot({
       path: info.outputPath(`settings-${section}.png`),
       fullPage: true,
@@ -317,6 +321,17 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     page.getByRole("region", { name: "Podgląd", exact: true }),
   ).toContainText("Alex");
   await capture("04-import-preview");
+  await page
+    .getByLabel("Wiersz 3 · email", { exact: true })
+    .fill("corrected@example.test");
+  await page.getByRole("button", { name: "Popraw i sprawdź" }).click();
+  await expect(
+    page.getByRole("region", { name: "Podgląd", exact: true }),
+  ).toContainText("corrected@example.test");
+  await expect(
+    page.getByRole("button", { name: "Zatwierdź import" }),
+  ).toBeEnabled();
+  await capture("04-corrected");
   await page.goto("/#sales");
   await page.locator(".deal-card").first().click();
   await expect(page.locator(".deal-sheet")).toBeVisible();

@@ -75,6 +75,7 @@ urlpatterns = [
     path("api/v1/contacts/", contacts.collection),
     path("api/v1/contacts/export/", contacts.export_contacts),
     path("api/v1/contacts/fields/", contacts.custom_fields),
+    path("api/v1/contacts/import/correct/", contacts.correct_row),
     path("api/v1/contacts/import/xlsx/", workbooks.workbook),
     path("api/v1/contacts/import/<str:operation>/", contacts.import_contacts),
     path("api/v1/contacts/<uuid:contact_id>/", contacts.detail),

@@ -465,3 +465,28 @@ def test_exclusion_notes_and_actors_are_admin_only(member_client):
     assert "Private admin reason" not in str(rows)
     Membership.objects.update(role="owner")
     assert "Private admin reason" in str(member_client.get(path).json()["exclusions"])
+
+
+def test_repair_import_preserves_unmapped_columns_and_multiline_values(member_client):
+    import csv
+    import io
+
+    url = "/api/v1/contacts/import/"
+    data = {
+        "mapping": {"email": "address", "name": "person"},
+        "csv": 'address,person,other\na@example.test,"Test, Anna",1\ninvalid,"Two\nlines",2\n',
+    }
+    error = post(member_client, url + "preview/", data).json()["errors"][0]
+    assert error["values"]["name"] == "Two\nlines"
+    correction = {**data, "row": 3, "values": {"email": "b@example.test"}}
+    assert post(member_client, url + "correct/", {**correction, "row": 2}).status_code == 400
+    assert (
+        post(
+            member_client, url + "correct/", {**correction, "values": {"other": "changed"}}
+        ).status_code
+        == 400
+    )
+    result = post(member_client, url + "correct/", correction).json()["csv"]
+    assert list(csv.reader(io.StringIO(result)))[2] == ["b@example.test", "Two\nlines", "2"]
+    assert post(member_client, url + "preview/", {**data, "csv": result}).json()["errors"] == []
+    assert not Contact.objects.exists()

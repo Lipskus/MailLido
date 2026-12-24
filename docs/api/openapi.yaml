@@ -914,6 +914,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImportResult'
           description: ''
+  /api/v1/contacts/import/correct/:
+    post:
+      operationId: contacts_import_correct_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Correction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Correction'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CorrectedCSV'
+          description: ''
   /api/v1/contacts/import/xlsx/:
     post:
       operationId: contacts_import_xlsx_create
@@ -3318,6 +3344,44 @@ components:
             type: string
       required:
       - tags
+    CorrectedCSV:
+      type: object
+      properties:
+        csv:
+          type: string
+      required:
+      - csv
+    Correction:
+      type: object
+      properties:
+        csv:
+          type: string
+          maxLength: 500000
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 160
+        duplicate_policy:
+          allOf:
+          - $ref: '#/components/schemas/DuplicatePolicyEnum'
+          default: skip
+        request_key:
+          type: string
+          format: uuid
+        row:
+          type: integer
+          maximum: 1001
+          minimum: 2
+        values:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 2048
+      required:
+      - csv
+      - row
+      - values
     CorrespondenceInput:
       type: object
       properties:

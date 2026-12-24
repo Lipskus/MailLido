@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts/import/correct/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_import_correct_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/import/xlsx/": {
         parameters: {
             query?: never;
@@ -1598,6 +1614,23 @@ export interface components {
         };
         ContactTags: {
             tags: string[];
+        };
+        CorrectedCSV: {
+            csv: string;
+        };
+        Correction: {
+            csv: string;
+            mapping?: {
+                [key: string]: string;
+            };
+            /** @default skip */
+            duplicate_policy: components["schemas"]["DuplicatePolicyEnum"];
+            /** Format: uuid */
+            request_key?: string;
+            row: number;
+            values: {
+                [key: string]: string;
+            };
         };
         CorrespondenceInput: {
             extra_to?: string[];
@@ -3315,6 +3348,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+        };
+    };
+    contacts_import_correct_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+                "application/x-www-form-urlencoded": components["schemas"]["Correction"];
+                "multipart/form-data": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectedCSV"];
                 };
             };
         };

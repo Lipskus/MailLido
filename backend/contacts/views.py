@@ -174,6 +174,49 @@ def detail(request, contact_id):
     return Response(describe(contact))
 
 
+class Correction(ImportInput):
+    row = serializers.IntegerField(min_value=2, max_value=1001)
+    values = serializers.DictField(
+        child=serializers.CharField(allow_blank=True, max_length=2048, trim_whitespace=False)
+    )
+
+
+@extend_schema(
+    request=Correction,
+    responses=inline_serializer("CorrectedCSV", {"csv": serializers.CharField()}),
+)
+@api_view(["POST"])
+def correct_row(request):
+    import csv
+    import io
+
+    writable(request)
+    payload = Correction(data=request.data)
+    payload.is_valid(raise_exception=True)
+    data = payload.validated_data
+    _, errors = parse_import(data)
+    if not any(e["row"] == data["row"] and "csv" not in e["fields"] for e in errors):
+        raise ValidationError("Select a row with invalid mapped fields")
+    mapping = data["mapping"]
+    if not data["values"] or not set(data["values"]) <= mapping.keys():
+        raise ValidationError("Only mapped columns may be corrected")
+    reader = csv.DictReader(io.StringIO(data["csv"].lstrip("\ufeff")), strict=True)
+    out = io.StringIO()
+    writer = csv.writer(out)
+    headers = reader.fieldnames
+    writer.writerow(headers)
+    for n, row in enumerate(reader, 2):
+        if None in row or None in row.values():
+            raise ValidationError("Repair column counts in the original file")
+        if n == data["row"]:
+            for key, value in data["values"].items():
+                row[mapping[key]] = value
+        writer.writerow([row[h] for h in headers])
+    if out.tell() > 500000:
+        raise ValidationError("Corrected file too large")
+    return Response({"csv": out.getvalue()})
+
+
 @extend_schema(
     request=ImportInput,
     responses=inline_serializer(
@@ -215,6 +258,20 @@ def import_contacts(request, operation):
         return Response({"headers": headers})
     if operation == "preview":
         rows, errors = parse_import(serializer.validated_data)
+        if errors:
+            import csv
+            import io
+
+            mapping = serializer.validated_data["mapping"]
+            problems = {e["row"]: e for e in errors}
+            for n, row in enumerate(
+                csv.DictReader(
+                    io.StringIO(serializer.validated_data["csv"].lstrip("\ufeff")), strict=True
+                ),
+                2,
+            ):
+                if n in problems and "csv" not in problems[n]["fields"]:
+                    problems[n]["values"] = {key: row[source] for key, source in mapping.items()}
         existing = {
             c.identity.email: c
             for c in Contact.objects.select_related("identity").filter(

@@ -28,7 +28,11 @@ type Preview = {
     outcome: string;
     changes?: Record<string, { before: string; after: string }>;
   })[];
-  errors: { row: number; fields: Record<string, string[]> }[];
+  errors: {
+    row: number;
+    values?: Record<string, string>;
+    fields: Record<string, string[]>;
+  }[];
 };
 const languages = [
   "pl",
@@ -187,6 +191,29 @@ export function Contacts({
       setForm({ email: "", name: "", company: "", language: "pl" });
       setAdding(false);
       setMessage(t("Kontakt zapisany."));
+    });
+  }
+  async function repair(row: number, values: Record<string, string>) {
+    await action(async () => {
+      const data = {
+        csv,
+        mapping: Object.fromEntries(
+          Object.entries(mapping).filter(([, v]) => v),
+        ),
+        duplicate_policy: duplicatePolicy,
+      };
+      const fixed = await api<{ csv: string }>(
+        "/contacts/import/correct/",
+        "POST",
+        { ...data, row, values },
+      );
+      const next = await api<Preview>("/contacts/import/preview/", "POST", {
+        ...data,
+        csv: fixed.csv,
+      });
+      setImportKey(crypto.randomUUID());
+      setCsv(fixed.csv);
+      setPreview(next);
     });
   }
   async function importCsv(apply: boolean) {
@@ -1289,7 +1316,7 @@ export function Contacts({
                   </div>
                   <ul>
                     {preview.errors.slice(0, 20).map((error) => (
-                      <li key={error.row}>
+                      <li key={error.row + JSON.stringify(error.values)}>
                         {t("Wiersz")} {error.row}:{" "}
                         {Object.entries(error.fields)
                           .map(
@@ -1297,6 +1324,39 @@ export function Contacts({
                               field + ": " + reasons.join(", "),
                           )
                           .join(" · ")}
+                        {error.values &&
+                          Object.keys(error.values).length > 0 && (
+                            <form
+                              className="row-repair"
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                const values = Object.fromEntries(
+                                  Array.from(
+                                    new FormData(e.currentTarget),
+                                    ([key, value]) => [key, String(value)],
+                                  ),
+                                );
+                                void repair(error.row, values);
+                              }}
+                            >
+                              {Object.keys(error.fields)
+                                .filter((key) => key in error.values!)
+                                .map((key) => (
+                                  <label key={key}>
+                                    {t("Wiersz")} {error.row} · {key}
+                                    <input
+                                      name={key}
+                                      required
+                                      maxLength={2048}
+                                      defaultValue={error.values![key]}
+                                    />
+                                  </label>
+                                ))}
+                              <button disabled={busy} className="text-button">
+                                {t("Popraw i sprawdź")}
+                              </button>
+                            </form>
+                          )}
                       </li>
                     ))}
                   </ul>

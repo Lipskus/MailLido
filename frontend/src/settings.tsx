@@ -20,6 +20,7 @@ function Audit() {
   const { t } = useTranslation();
   const [offset, setOffset] = useState(0);
   const [filter, setFilter] = useState("");
+  const [selected, inspect] = useState<number | null>(null);
   const query = useQuery({
     queryKey: ["audit", filter, offset],
     queryFn: () =>
@@ -34,7 +35,7 @@ function Audit() {
       >(`/security/audit/?q=${encodeURIComponent(filter)}&offset=${offset}`),
   });
   return (
-    <section className="panel">
+    <section className="panel audit-list">
       <h2>{t("Dziennik zdarzeń")}</h2>
       <p>{t("Ostatnie zdarzenia bezpieczeństwa i zmian w przestrzeni.")}</p>
       <label>
@@ -71,7 +72,27 @@ function Audit() {
               <tr key={e.id}>
                 <td>{formatDateTime(e.created_at)}</td>
                 <td>{e.actor__username || t("System")}</td>
-                <td>{e.action}</td>
+                <td>
+                  <button
+                    className="text-button"
+                    aria-expanded={selected === e.id}
+                    onClick={() => inspect(selected === e.id ? null : e.id)}
+                  >
+                    {e.action}
+                  </button>
+                  {selected === e.id && (
+                    <dl className="audit-info">
+                      <dt>ID</dt>
+                      <dd>{e.id}</dd>
+                      <dt>UTC</dt>
+                      <dd>{new Date(e.created_at).toISOString()}</dd>
+                      <dt>{t("Użytkownik")}</dt>
+                      <dd>{e.actor__username || t("System")}</dd>
+                      <dt>{t("Obiekt")}</dt>
+                      <dd>{e.target_id || "—"}</dd>
+                    </dl>
+                  )}
+                </td>
                 <td>{e.target_id || "—"}</td>
               </tr>
             ))}
