@@ -32,11 +32,11 @@ Dependencies: P0 component and navigation direction.
 
 - [ ] Create frontend/, backend/, deploy/ and test structure with pinned supported dependencies and lockfiles.
 - [ ] Bootstrap React/Vite, Django/DRF, private PostgreSQL, Celery and Redis; create an isolated public-service package with its own PostgreSQL/configuration/build context.
-- [ ] Add separate core/public Compose projects and a development-only shared-host profile, development mail sink and isolated test configuration; no public-to-private network route or shared credentials/volumes.
+- [ ] Add separate core/public Compose projects, explicit lower-isolation single-host and recommended two-host profiles, development mail sink and isolated test configuration; no shared private/public credentials or data volumes.
 - [ ] Implement application authentication, CSRF/session configuration, organization context and object-level permissions.
 - [ ] Implement application shell, themes, translation infrastructure, shared components and API error handling.
 - [ ] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds for both images; define release manifest/provenance trust policy without production credentials.
-- [ ] Document local setup and the initial role/permission matrix.
+- [ ] Document local setup and the initial role/permission matrix; define the versioned installer configuration and profile renderer with independent topology, ingress and TLS choices.
 
 **Exit gate:** a fresh checkout starts from documented steps; an authenticated user reaches the shell; unauthorized requests fail; worker smoke job succeeds; CI passes. Test runs cannot send to arbitrary real recipients.
 
@@ -122,8 +122,9 @@ Dependencies: P4 + P5 + P6; public infrastructure from P2.
 
 Dependencies: P0–P7 exit gates.
 
-- [ ] Finish two-host production Compose packaging, GitHub Release manifest and verified GHCR images; implement a host-local updater with plan/backup/quiesce/migrate/verify/recovery phases.
-- [ ] Document private panel/API and public endpoint routing with TLS, including NetBird/Cloudflare deployment examples.
+- [ ] Finish single-host/two-host Compose packaging and the Python configurator: inspect/wizard/plan/render/apply/doctor, role-specific bundles, drift detection and safe resume; implement GitHub release distribution and the host-local updater.
+- [ ] Implement and test private/public ingress profiles: LAN/VPN/NetBird, Cloudflare Tunnel + Access, proxied HTTPS and existing Nginx/aaPanel; verify Docker/IPv6 exposure and authenticated control traffic.
+- [ ] Implement ACME DNS-01/HTTP-01 as appropriate, supplied PEM/internal-CA/Origin-CA profiles, expiry monitoring and validated certificate replacement; preserve existing services and management access.
 - [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
 - [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
 - [ ] Test restoration on clean core/public hosts, migration failure and interrupted-update recovery, protocol-version compatibility and public/private opt-out reconciliation; restored sending stays paused.

@@ -12,6 +12,8 @@ A versioned manifest binds source commit, version, supported platforms, core/pub
 
 Use maintained verification tools and an explicit trusted repository/workflow/issuer/ref policy, not a new verification algorithm. Verify each OCI digest and expected provenance identity; never accept “some valid signature” from an arbitrary publisher. If GitHub attestation availability/plan is unsuitable, select an established signed-bundle alternative before release; never silently skip verification.
 
+Deployment profiles and installer behavior are specified in [installation-design.md](installation-design.md). Installer and updater share the versioned installation manifest, resource ownership, secret references and phase journal. A release manifest enumerates every image needed for each role; core/public zones do not imply exactly two images or containers.
+
 ## Installation-side updater
 
 A host-local, operator-controlled utility performs updates using outbound HTTPS only. It is separate from the Django web process. The web UI may check versions and show a plan, but cannot execute arbitrary shell commands or access the Docker socket. Until a narrowly scoped privileged updater is implemented and reviewed, applying an update is a local CLI action.

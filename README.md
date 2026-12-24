@@ -21,6 +21,7 @@ Additional implementation decisions:
 - [Correspondence and marketing policy](docs/messaging-policy.md).
 - [Private core / public service isolation](docs/security-boundaries.md).
 - [GitHub Releases, GHCR and controlled updates](docs/releases-and-updates.md).
+- [Installation profiles, configurator and risk analysis](docs/installation-design.md).
 
 ## Accepted technology stack
 

@@ -38,6 +38,12 @@ Default CI uses a mail sink or simulated providers. External-provider checks use
 | Recovery consistency | Public/private restore or cursor-generation mismatch pauses marketing; private suppression never cleared by stale public state | P2/P8 |
 | Update trust and recovery | Manifest/image provenance and identity checked; mismatch rejected; interrupted update, incompatible schema and core/public version mismatch recover safely | P8 |
 
+## Installer and certificate acceptance
+
+The [installation matrix](installation-design.md#supported-combinations-and-acceptance) is part of the P8 gate. Verify single-host and two-host deployments, explicit profile risk labels, protected private ingress, recipient access without login challenges, custom/renewed certificates, IPv4/IPv6 port exposure, existing-proxy preservation and interrupted/repeated apply. An unsupported or untested provider/certificate combination must not display readiness as passed.
+
+Host encryption status must be based on evidence or labeled external/unknown; the installer must not reformat an existing disk to satisfy a checkbox. Changes to DNS, Access, VPN policies and existing gateways must be scoped to the concrete installation plan and preserve administrative recovery access.
+
 ## End-to-end release scenario
 
 1. Install on a clean host and create the administrator and a second user.

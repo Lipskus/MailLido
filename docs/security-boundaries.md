@@ -4,14 +4,14 @@ Decision: 2026-12-24. This replaces the earlier shared-database/schema public-se
 
 ## Deployment boundary
 
-Use **two independently deployable Compose projects on separate hosts/VMs** for the production security profile. These are two trust zones, not necessarily two containers.
+Use **two independently deployable Compose projects, preferably on separate hosts/VMs**, for the recommended production security profile. The configurator also supports an explicitly selected single-host profile with reduced isolation. These are two application zones, not necessarily two containers. See [installation profiles and risk analysis](installation-design.md).
 
 | Zone | Processes and data | Network boundary |
 | --- | --- | --- |
 | Private core | React panel, Django API, workers, scheduler, private PostgreSQL, Redis, attachments and backups | VPN/private ingress or authenticated Cloudflare Access; origin bypass closed |
 | Public recipient service | Minimal Django service, separate minimal PostgreSQL and HTTPS ingress | Public unsubscribe routes only; authenticated control routes require private-core client identity |
 
-Separate Docker networks on one host are a development profile, not equivalent to this boundary: shared host/kernel/daemon compromise can cross it. Separate VMs still rely on their hypervisor. The public zone has no private network route, private database credentials, SMTP/IMAP credentials, Redis access, attachment mount, private backup or private decryption key.
+Separate Docker networks on one host are the supported lower-isolation profile, not equivalent to the two-host boundary: shared host/kernel/daemon compromise can cross it. Separate VMs still rely on their hypervisor. The public zone has no private network route, private database credentials, SMTP/IMAP credentials, Redis access, attachment mount, private backup or private decryption key.
 
 The core initiates outbound HTTPS to the public control interface to provision opaque tokens and fetch events. The public service never initiates a callback into the core. Authenticate control calls with established mTLS/service-identity tooling; client credentials live only in the private zone. Public ingress cannot list or provision tokens/events. The public process/image contains no CRM models, private migrations, admin site or general-purpose private API.
 
@@ -57,7 +57,7 @@ Restores and cursor/generation mismatches require pause and reconciliation, neve
 | --- | --- |
 | Public database copied | No direct CRM identifiers or message content; handles, timestamps and linkability still exposed |
 | Public app/host controlled | No route/credentials to CRM; attacker can observe requests, forge/drop opt-out events and deny service; pause, rotate/reprovision and reconcile |
-| Host shared with core | Isolation claim no longer holds; not the production profile |
+| Host shared with core | Supported single-host profile, but host-compromise isolation is not claimed; public compromise may cross the common host boundary |
 | Core application controlled | It may access decrypted working data; encryption at rest alone does not prevent this |
 | Release publisher/workflow compromised | Image provenance alone does not prove code is benign; release controls and recovery remain necessary |
 

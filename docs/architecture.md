@@ -82,7 +82,7 @@ Tracking remains disabled by default and has independent configuration and healt
 
 ## ADR-008: Operations and dependency policy
 
-Docker Compose packages separate private-core and public-recipient projects. The production security profile uses separate hosts/VMs; a single-host profile is for development and does not provide equivalent isolation. Keep persistent volumes explicit, expose only required ingress, run services with least privilege and provide readiness/liveness checks. Production sending starts disabled until the administrator completes preflight.
+Docker Compose packages separate private-core and public-recipient projects. The recommended production security profile uses separate hosts/VMs. A supported single-host profile uses two Compose projects but explicitly retains shared-host/kernel risk; it does not provide equivalent isolation. Keep persistent volumes explicit, expose only required ingress, run services with least privilege and provide readiness/liveness checks. Production sending starts disabled until the administrator completes preflight.
 
 Use supported compatible runtime/framework versions selected and pinned during P1, not unverified version numbers in this planning document. Commit dependency lockfiles, review third-party licenses and select an appropriately licensed Redis distribution/version. Reassess licensed Tiptap extensions before adoption; do not assume paid features are included.
 
@@ -95,6 +95,10 @@ Ordinary non-marketing messages/replies live in Conversations and may be plain t
 ## ADR-010: Versioned, installation-controlled updates
 
 GitHub Releases distributes version metadata/manifests; GHCR stores core/public images pinned by digest. Actions builds/tests/publishes without production access. A separate local operator-controlled updater verifies provenance/compatibility, backs up, pauses/drains sending, applies migrations and checks health. No web-app Docker socket, blind latest-tag update or automatic irreversible rollback. See [release and update design](releases-and-updates.md).
+
+## ADR-011: Configurator and independent deployment choices
+
+A Python CLI will inspect, plan, render and apply a versioned installation configuration. Support explicit single-host and two-host profiles, then validated advanced placements. Keep topology, private/public access paths and TLS/certificate ownership independent. Managed gateways or existing Nginx/aaPanel integration, VPN/NetBird, Cloudflare Tunnel/Access, direct HTTPS and custom certificates require profile-specific validation. Do not equate proxied DNS with private access or custom origin TLS with secrecy from the terminating proxy. See [installation design and risk register](installation-design.md).
 
 ## Implementation decisions still to close
 
