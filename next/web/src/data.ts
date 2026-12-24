@@ -155,6 +155,7 @@ export const initial = {
   events: {} as Record<
     number,
     {
+      person?: number;
       date: string;
       time: string;
       owner: string;

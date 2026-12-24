@@ -41,15 +41,7 @@ import {
   toggle,
 } from "./data";
 import { Send, Clock, Plus } from "lucide-react";
-const campaigns = [
-  "Partnerzy DACH",
-  "Modernizacja linii",
-  "Nowy cennik Q1",
-  "Targi Hannover",
-  "Rozszerzenie oferty",
-  "Serwis i wsparcie",
-  "Zaproszenie na webinar",
-];
+import { campaigns, campaignStatus } from "./campaignStatus";
 export function Campaigns() {
   const { id, m, p, go, ask, notify } = useApp(),
     [q, Q] = useState(""),
@@ -138,13 +130,7 @@ export function Campaigns() {
       i,
       who: i % 2 ? "Marta" : "Adam",
       group: segments[i % 3],
-      status: m.pausedNames.includes(name)
-        ? "Wstrzymana"
-        : !m.demo || i >= campaigns.length
-          ? "Szkic"
-          : i === 2 || i === 5
-            ? "Zakończona"
-            : "Aktywna",
+      status: campaignStatus(m, name, i),
     }))
     .filter(
       (x) =>

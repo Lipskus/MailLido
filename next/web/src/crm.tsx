@@ -1,3 +1,5 @@
+import { agenda, today, nextTask } from "./agenda";
+import { campaigns, campaignStatus } from "./campaignStatus";
 import { country as countryOf, members } from "./audience";
 import { Segments } from "./segments";
 import { Affiliations } from "./affiliations";
@@ -112,7 +114,38 @@ export function CRM() {
     p({ thread: j });
     go(11);
   };
-  if (id === 1)
+  if (id === 1) {
+    const date = today(m),
+      plan = agenda(m).filter((x) => x.date === date && !x.done),
+      active = campaigns.filter(
+        (name, i) => campaignStatus(m, name, i) === "Aktywna",
+      );
+    const calendar = () => {
+      p({ day: date });
+      go(32);
+    };
+    const schedule = (
+      <Box
+        title="Dzisiejszy plan"
+        action={<Link on={calendar}>Zobacz kalendarz →</Link>}
+      >
+        {!plan.length && <p>Brak zadań na dziś</p>}
+        {plan.slice(0, 5).map((x) => (
+          <div className="event" key={x.i}>
+            <b>{x.time}</b>
+            <Link on={calendar}>{x.title}</Link>
+            <Gap />
+            <button
+              className="link"
+              aria-label={"Ukończ: " + x.title}
+              onClick={() => p({ done: toggle(m.done, x.i) })}
+            >
+              <CheckCircle />
+            </button>
+          </div>
+        ))}
+      </Box>
+    );
     return (
       <>
         {!m.demo && (
@@ -122,31 +155,32 @@ export function CRM() {
         )}
         <div className="brief">
           <div>
-            <b>Wtorek, 21 stycznia</b>
+            <b>
+              {new Date(date + "T12:00").toLocaleDateString("pl", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+            </b>
             <h1>Poranny briefing</h1>
           </div>
           {["Odpowiedzi", "Zadania", "Kampanie"].map((x, j) => (
-            <button key={x} onClick={() => go([11, 32, 5][j])}>
+            <button
+              key={x}
+              onClick={() => (j === 1 ? calendar() : go([11, 32, 5][j]))}
+            >
               <span>
                 {[<Mail />, <CalendarDays />, <Megaphone />][j]} {x}
                 <strong>
-                  {m.demo ? [8, m.jobs.length + 1 - m.done.length, 3][j] : 0}{" "}
-                  <small>{["+33%", "+25%", "+50%"][j]}</small>
+                  {
+                    [
+                      m.inbox.filter((k) => m.unread.includes(k)).length,
+                      plan.length,
+                      active.length,
+                    ][j]
+                  }
                 </strong>
               </span>
-              <svg viewBox="0 0 90 35" aria-hidden>
-                <path
-                  d="M1 30 Q15 32 24 25 T42 17 T59 12 T78 7 L87 2 V35H1"
-                  fill="#dcf0d1"
-                  stroke="none"
-                />
-                <path
-                  d="M1 30 Q15 32 24 25 T42 17 T59 12 T78 7 L87 2"
-                  stroke="#369834"
-                  fill="none"
-                  strokeWidth="3"
-                />
-              </svg>
             </button>
           ))}
         </div>
@@ -167,15 +201,13 @@ export function CRM() {
                     <b>{names[j]}</b> — {firms[j]}
                     <strong>{subjects[j]}</strong>
                     <small>
-                      {
-                        [
-                          "Dziękuję za zaktualizowaną ofertę. Omówimy…",
-                          "Czy 4 lutego pasuje na warsztaty wdrożeniowe?",
-                          "Przesyłam finalne kreacje do kampanii.",
-                          "Chciałbym porozmawiać o kolejnym etapie.",
-                          "Kiedy możemy ustalić termin?",
-                        ][k]
-                      }
+                      {[
+                        "Dziękuję za zaktualizowaną ofertę. Omówimy…",
+                        "Czy 4 lutego pasuje na warsztaty wdrożeniowe?",
+                        "Przesyłam finalne kreacje do kampanii.",
+                        "Chciałbym porozmawiać o kolejnym etapie.",
+                        "Kiedy możemy ustalić termin?",
+                      ][j] ?? subjects[j]}
                     </small>
                   </span>
                   <span>
@@ -187,33 +219,20 @@ export function CRM() {
               ))}
             </Box>
             <div>
+              {schedule}
               <Box
-                title="Dzisiejszy plan"
-                action={<Link to={32}>Zobacz kalendarz →</Link>}
-              >
-                {m.jobs.slice(0, 5).map((t, j) => (
-                  <div className="event" key={j}>
-                    <b>{["09:30", "11:00", "13:00", "15:00", "16:00"][j]}</b>
-                    <Link to={32}>{t}</Link>
-                    <Gap />
-                    {m.done.includes(j) && <CheckCircle />}
-                  </div>
-                ))}
-              </Box>
-              <Box
-                title="Aktywna kampania"
+                title="Aktywne kampanie"
                 action={<Link to={5}>Zobacz kampanie →</Link>}
               >
-                <Entry
-                  title="Wprowadzenie MailLido"
-                  sub="B2B · aktywna od 12 stycznia"
-                >
-                  <h2>68%</h2>
-                </Entry>
-                <Row>
-                  <progress value={68} max={100} />
-                  <Link to={10}>2 720 / 4 000</Link>
-                </Row>
+                {active.length ? (
+                  active.slice(0, 3).map((name) => (
+                    <Entry key={name} title={name}>
+                      <Tag>Aktywna</Tag>
+                    </Entry>
+                  ))
+                ) : (
+                  <p>Brak aktywnych kampanii</p>
+                )}
               </Box>
               {!m.edge && (
                 <Note>
@@ -223,10 +242,16 @@ export function CRM() {
             </div>
           </div>
         ) : (
-          <B to={58}>Skonfiguruj przestrzeń</B>
+          <div className="two">
+            {schedule}
+            <div>
+              <B to={58}>Skonfiguruj przestrzeń</B>
+            </div>
+          </div>
         )}
       </>
     );
+  }
   const crmNav = (
     <Routes
       links={{
@@ -744,7 +769,37 @@ export function CRM() {
             ) : tab === 1 ? (
               <B on={() => openThread(i)}>Otwórz rozmowę</B>
             ) : tab === 2 ? (
-              <B to={32}>Plan dnia</B>
+              <Box title="Zadania kontaktu">
+                {agenda(m)
+                  .filter(
+                    (x) =>
+                      x.person !== undefined && linked(m, i).includes(x.person),
+                  )
+                  .map((x) => (
+                    <Entry
+                      key={x.i}
+                      title={x.title}
+                      sub={[x.date, x.time].join(" · ")}
+                    >
+                      <Link
+                        on={() => {
+                          p({ day: x.date });
+                          go(32);
+                        }}
+                      >
+                        {x.done ? "Ukończone" : "Plan dnia"}
+                      </Link>
+                    </Entry>
+                  ))}
+                <B
+                  on={() => {
+                    p({ day: today(m) });
+                    go(32);
+                  }}
+                >
+                  Kalendarz
+                </B>
+              </Box>
             ) : (
               <DetailList title="Notatki" lines={notes} />
             )}
@@ -776,8 +831,14 @@ export function CRM() {
               <Link to={14}>Otwórz szansę →</Link>
             </Box>
             <Box tone="tint" title="Najbliższe zadanie">
-              <p>{m.jobs[0]}</p>
-              <B primary to={60}>
+              <p>{nextTask(m, i)}</p>
+              <B
+                primary
+                on={() => {
+                  p({ day: today(m) });
+                  go(60);
+                }}
+              >
                 Dodaj zadanie
               </B>
             </Box>

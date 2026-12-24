@@ -526,6 +526,7 @@ export function Mail() {
                       events: {
                         ...m.events,
                         [m.jobs.length]: {
+                          person: j,
                           date: m.values["37Termin"] || m.day,
                           time: "09:00",
                           description: subjects[j],

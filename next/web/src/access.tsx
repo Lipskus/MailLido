@@ -1,3 +1,4 @@
+import { localDate } from "./agenda";
 import { useState } from "react";
 import {
   useApp,
@@ -185,6 +186,7 @@ export function Access() {
               trash: [],
               selected: [],
               jobs: [],
+              day: localDate(),
               deals: [],
               users: [owner.trim()],
               optOuts: [],

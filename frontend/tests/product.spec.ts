@@ -637,7 +637,7 @@ print(json.dumps({"body":r.content.decode(),"headers":dict(r.items())}))
   await page.setViewportSize({ width: 1672, height: 941 });
   await page.screenshot({ path: info.outputPath("24-public.png") });
   await page.getByRole("button").click();
-  await expect(page.getByRole("heading")).toContainText("Zapisano rezygnację");
+  await expect(page.getByRole("heading")).toHaveText("Rezygnacja zapisana");
   await page.screenshot({ path: info.outputPath("24-saved.png") });
   expect(requests).toEqual(
     Array(2).fill("https://recipient.invalid/confirmation/"),
