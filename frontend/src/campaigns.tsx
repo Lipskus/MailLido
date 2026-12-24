@@ -648,6 +648,7 @@ export default function Campaigns({ role }: { role: string }) {
           </button>
         </form>
       )}
+      {campaigns.isPending && <p role="status">{t("Ładowanie kampanii…")}</p>}
       {campaigns.isError && (
         <p role="alert">{t("Nie można pobrać kampanii.")}</p>
       )}

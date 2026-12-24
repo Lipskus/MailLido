@@ -708,6 +708,26 @@ test("login, settings, theme and logout against the private API", async ({
       if (id === "contacts") {
         await expect(page.locator(".contacts-table tbody tr")).toHaveCount(25);
       }
+      if (id === "campaigns")
+        await expect(
+          page.getByRole("article").filter({ hasText: campaignName }),
+        ).toBeVisible();
+      if (id === "conversations")
+        await expect(
+          page.getByRole("button", { name: /Browser inbox fixture message/ }),
+        ).toBeVisible();
+      if (id === "sales")
+        await expect(
+          page.getByRole("row").filter({ hasText: dealName }),
+        ).toBeVisible();
+      if (id === "reports")
+        await expect(
+          page.getByRole("row").filter({ hasText: "EUR" }),
+        ).toBeVisible();
+      if (id === "mailboxes")
+        await expect(
+          page.getByRole("article").filter({ hasText: mailboxName }),
+        ).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({
         path: testInfo.outputPath(`${id}-${variant}-desktop.png`),
