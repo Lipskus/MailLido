@@ -1,3 +1,5 @@
+> Historical design evidence. The [current workflow proposal](../product-pl/README.md) takes precedence for future screens.
+
 # Experience contract and prototype acceptance
 
 > [Current visual review: original B + C image boards](../design/generator/README.md). Previous HTML studies document coverage only. Generator artwork approved; browser acceptance is pending.

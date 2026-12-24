@@ -1,3 +1,5 @@
+> Historical design evidence. The [current workflow proposal](../product-pl/README.md) takes precedence for future screens.
+
 # Offline work register · 24 December 2026
 
 Owner: MailLido engineering. No deployment or sign-off. The browser workspace is a session-scoped demo; its messages and files never go to an SMTP server or the private API.

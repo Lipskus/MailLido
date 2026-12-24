@@ -1,3 +1,5 @@
+> Historical design evidence. The [current workflow proposal](../../product-pl/README.md) takes precedence for future screens.
+
 # MailLido · B + C visual proposals
 
 Review the **original image-generator output** below. No HTML renderer, compositing or retouching was used for these PNGs. Each numbered board contains four proposed screens in reading order, not four native-size browser screenshots. Board 16 replaces the signed-out treatment in earlier mixed boards. The [earlier browser studies](../bc/README.md) remain a workflow inventory only. The owner approved the visual direction. Browser implementation approval remains separate.
