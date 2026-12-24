@@ -11,7 +11,7 @@ Default CI uses a mail sink or simulated providers. External-provider checks use
 | Area | Evidence required | Milestone |
 | --- | --- | --- |
 | Authentication/permissions | Anonymous access denied; role and object boundaries enforced on reads, writes and exports | P1 |
-| Public/private boundary | Only designated public routes reachable; restricted DB role cannot read private mailbox/message data | P2 |
+| Public/private boundary | Separate deployments/databases; no public-to-private route/credential; public data allowlist and protected control endpoints | P1/P2 |
 | Mailbox setup | Bad credentials, TLS failure and timeout show distinct results; save does not imply tested; retest updates status | P2 |
 | Opt-out | Durable confirmation, idempotent repeated requests, suppression honored during delayed event processing and re-import | P2/P3 |
 | Contacts/import | Mapping preview, duplicate policy, malformed rows, cancellation/retry and export correctness | P3 |
@@ -26,6 +26,17 @@ Default CI uses a mail sink or simulated providers. External-provider checks use
 | Reports | Known event fixtures reconcile totals; duplicate events do not inflate metrics; disabled tracking is explicit | P7 |
 | UI | Long names/translations, narrow layouts, zoom, keyboard/focus, dark mode and error/empty/loading states | P0–P8 |
 | Operations | Clean install, public URL failure, worker outage, backup, clean-host restore and migration/update recovery | P8 |
+
+## Additional gates from the approved P0 amendments
+
+| Area | Evidence required | Milestone |
+| --- | --- | --- |
+| Ordinary correspondence | Plain text body/signature preserved; no injected unsubscribe/header/pixel; public-service absence does not block legitimate correspondence | P2/P5 |
+| Purpose and preference scope | Individual marketing and campaigns honor opt-out; all-outbound blocks affect both modes; UI/API agree | P3/P5 |
+| Isolated opt-out | Core offline during public confirmation; durable public state, replay-safe private reconciliation; failed current checks pause marketing | P2 |
+| Public compromise containment | Public image/config/DB/log fixtures contain no private identity/content/credentials; no private route; malformed control payloads rejected | P1/P2 |
+| Recovery consistency | Public/private restore or cursor-generation mismatch pauses marketing; private suppression never cleared by stale public state | P2/P8 |
+| Update trust and recovery | Manifest/image provenance and identity checked; mismatch rejected; interrupted update, incompatible schema and core/public version mismatch recover safely | P8 |
 
 ## End-to-end release scenario
 
@@ -47,4 +58,3 @@ Default CI uses a mail sink or simulated providers. External-provider checks use
 Store actual results with the tested commit, environment, commands/scenarios, pass/fail outcome and known limitations. Include provider-specific checks and restore evidence. Redact secrets and personal message content from logs and screenshots.
 
 Release requires relevant CI checks, browser workflow evidence and a successful recovery exercise. Documentation-only changes require link/consistency checks, not a fabricated application test run.
-

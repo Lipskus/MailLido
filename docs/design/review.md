@@ -1,6 +1,6 @@
 # P0 review and evidence
 
-Date: 2026-12-24. Status: design package prepared for product review. This is not application release evidence, and no new-screen approval by the user is implied.
+Date: 2026-12-24. Status: product owner accepted the P0 visual direction, then supplied correspondence, isolation and update requirements. This is not application release evidence.
 
 ## Delivered
 
@@ -43,9 +43,9 @@ Generated PNGs are visual references, not synchronized data fixtures or pixel-pe
 
 ## Remaining gates
 
-The product owner can review the gallery before P1 component implementation. P1 must validate long Polish/German text, 320/390/768/1024/1440/1920 layouts, 200% zoom, keyboard/focus, dark mode and error behavior in real browser components. P2–P8 must supply integration, permission, delivery, recovery and release evidence from the roadmap.
+The product owner accepted the gallery; proceed to P1 with the amendments recorded in screens.md. P1 must validate long Polish/German text, 320/390/768/1024/1440/1920 layouts, 200% zoom, keyboard/focus, dark mode and error behavior in real browser components. P2–P8 must supply integration, permission, delivery, recovery and release evidence from the roadmap.
 
-P0 assets/specifications are prepared; implementation and final interactive acceptance remain unchecked. No deployments, real-recipient sends or data migration were performed.
+P0 visual direction is accepted and amended specifications are recorded; implementation and final interactive acceptance remain unchecked. No deployments, real-recipient sends or data migration were performed.
 
 
 ## Token contrast calculation

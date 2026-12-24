@@ -88,3 +88,20 @@ Demo report: accepted 60 + 40 = 100; replied 8 + 4 = 12; bounced 2 + 1 = 3; opte
 
 Manual CRM email and language fields are validated server-side. Contact language and country remain separate. Custom marketing-related flags are descriptive fields, not proof of permission or an override of authoritative unsubscribe/suppression. Rich content preview must render the same approved language/body/footer as the send pipeline. Model/API limits, provider support and quotas are closed in their implementation milestones, not inferred from illustrative screenshots.
 
+
+
+## Accepted P0 amendments
+
+The product owner accepted the visual direction and added three requirements on 2026-12-24. Existing PNGs remain layout references; the following written behavior supersedes conflicting incidental copy.
+
+| View | Amendment |
+| --- | --- |
+| 11 / 25 / 26 Conversations | Purpose control, plain-text correspondence, optional ordinary signature, no automatic unsubscribe/tracking for non-marketing messages; persist CRM history |
+| 03 / 28 Contact / suppression | Display preference reason and scope: marketing-only versus all outbound |
+| 08 / 09 Campaigns | Marketing policy unchanged by plain-text formatting; public current-state check required |
+| 20 Public services | Separate public deployment/database, outbound private sync/check status, last reconciled event and protocol version; no private data exported |
+| 23 Setup | Ordinary correspondence readiness is separate from marketing readiness; public unsubscribe required only for marketing capability |
+| 21 Backups | Separate core/public backup state and reconciliation before resuming marketing |
+| 27 General / System | Core/public versions, release channel/check, notes and compatibility/update plan; host-local apply, no web Docker socket |
+
+See [messaging policy](../messaging-policy.md), [security boundaries](../security-boundaries.md) and [release/update design](../releases-and-updates.md).

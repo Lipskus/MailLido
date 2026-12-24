@@ -2,6 +2,12 @@
 
 P0 baseline, 2026-12-24. These rules take precedence over illustrative names, dates, counts and incidental copy in PNGs.
 
+## Ordinary correspondence and amended boundaries
+
+See [message-purpose policy](../messaging-policy.md), [isolated public-service design](../security-boundaries.md) and [update design](../releases-and-updates.md). The campaign requirements below apply to marketing, not to all messages stored in MailLido.
+
+Conversations composer adds “Korespondencja” / “Wiadomość marketingowa”. Ordinary correspondence supports plain text, optional normal signature, CRM history and explicit recipients without automatically injected unsubscribe or tracking. A campaign/plain-text format switch cannot bypass marketing controls. Scope-aware preferences replace an ambiguous universal opt-out flag.
+
 ## Mailbox setup and readiness
 
 Three steps: **Dane → Połączenie → Testy**. Data: address, display name, owner and mailbox access. Connection: SMTP host/port/TLS/auth plus IMAP host/port/TLS/auth; secret inputs are masked and existing secrets are never returned to the browser. Validate required fields before test.
@@ -53,9 +59,11 @@ Manual groups have explicit membership; dynamic segments store bounded filter ru
 
 ## Public recipient pages
 
-Public GET displays a localized confirmation without login or address disclosure. No authenticated search/navigation. Confirm POST writes suppression durably, then shows “Rezygnacja zapisana. Nie otrzymasz kolejnych wiadomości marketingowych od tego zespołu.” Repeated confirmation is idempotent and shows the same success. Failure to persist shows “Nie udało się zapisać rezygnacji. Spróbuj ponownie.” and never a success tick.
+Public GET displays a localized confirmation without login or address disclosure. No authenticated search/navigation. Confirm POST commits opt-out state and its event durably in the isolated public database, then shows “Rezygnacja zapisana. Nie otrzymasz kolejnych wiadomości marketingowych od tego zespołu.” Repeated confirmation is idempotent and shows the same success. Failure to persist shows “Nie udało się zapisać rezygnacji. Spróbuj ponownie.” and never a success tick.
 
-Invalid token shows a generic unavailable-link message with configured sender contact, not recipient details. Implement provider-compatible one-click POST separately during P2; check current standards there. Tracking disabled does not block unsubscribe or sending. Tracking data is approximate because bots/proxies can trigger it; never promise to identify who read an email.
+Invalid token shows a generic unavailable-link message without recipient details or a personalized sender contact. Implement provider-compatible one-click POST separately during P2; check current standards there. Tracking disabled does not block unsubscribe or sending. Tracking data is approximate because bots/proxies can trigger it; never promise to identify who read an email.
+
+The private core pulls and reconciles events through an outbound authenticated connection. Before marketing submission it must successfully check current public opt-out state; failed or inconsistent checks pause marketing. Core-side suppression remains authoritative negative state even after a public restore. The public zone has no CRM connection. See the security boundary document for race and compromise limitations.
 
 ## Backup and recovery
 
@@ -82,4 +90,3 @@ Keys are stored/recovered separately through established tooling; never show sec
 | Disabled action | Explain unmet prerequisite beside control | No tooltip-only explanation |
 
 English translations are required with equivalent meaning in implementation. Avoid hard-coded dates, promises of delivery, or unsupported capabilities from demonstration data.
-

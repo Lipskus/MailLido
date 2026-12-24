@@ -33,6 +33,10 @@ MailLido replaces the Sekaro product direction. No legacy data migration, legacy
 
 ## Essential product rules
 
+### Ordinary correspondence
+
+Conversations also supports plain, individual non-marketing messages and replies without automatically injected unsubscribe links/headers, marketing footers or tracking. Keep the optional normal signature, thread and CRM history. Campaigns and individual marketing sends use separate policy; text-only or cold outreach is not automatically non-marketing. Preferences distinguish marketing opt-out from all-outbound blocking. See [message purpose policy](messaging-policy.md).
+
 ### Mailboxes
 
 Provide a guided connection flow with explicit SMTP and IMAP tests before activation and a persistent **Test connection** action after saving. Show what was tested, when, the last synchronization and actionable errors. Saving credentials is not evidence that a mailbox works.
@@ -64,4 +68,3 @@ The first production release includes the six core modules, settings, SMTP/IMAP,
 Optional S3-compatible attachment storage, remote S3/SFTP backup destinations, Graph/Gmail provider integrations, POP support and S/MIME are follow-on work, not silent promises of initial feature parity. Their priority and scope must be confirmed before implementation.
 
 AI assistance, hosted SaaS billing, a visual automation builder, mobile native apps, Elasticsearch and Kubernetes are outside the initial release. Basic follow-up and task rules are in scope; an AI provider is not required to operate MailLido.
-

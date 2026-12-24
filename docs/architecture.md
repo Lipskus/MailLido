@@ -34,9 +34,9 @@ Package these roles with Docker Compose; worker and scheduler can reuse the back
 
 Private access may use NetBird or Cloudflare Access. Application authentication and authorization are still required. Prefer same-origin, secure HttpOnly session cookies with CSRF protection for the browser; do not store long-lived access tokens in browser local storage.
 
-The public service uses a separate Django entry point with only public routes installed, no admin/API routes and no mailbox credentials. Use a restricted database role/schema for opaque link lookup, durable public-event intake and suppression writes. It must not be able to read contacts, messages or credentials generally. Verify those grants in integration tests.
+The production design has two independent deployment zones with separate databases and preferably separate hosts/VMs. The public service contains no CRM models, mailbox credentials or private database connection. Its minimal database stores only opaque handles/token verifiers, opt-out state and limited event metadata; identity mapping exists only in the private core. A shared restricted schema is no longer the selected design.
 
-A successful unsubscribe response requires a durable suppression write. Sending workers consult that same authoritative suppression state, even if background event processing is delayed. During a public-service/database outage, do not claim success or silently drop requests.
+Only the core initiates authenticated outbound connections to provision tokens, pull events and check marketing suppression. The public service never calls into the private core. A successful unsubscribe durably commits public opt-out state; marketing workers require a current public check and apply negative state privately before submission. Unavailable/inconsistent public state pauses marketing rather than allowing stale preference checks. Genuine correspondence is independent of the public service. See [security boundaries](security-boundaries.md) for the threat model, race limits, restore protocol and required checks.
 
 ## ADR-004: Durable jobs and sending
 
@@ -66,7 +66,7 @@ Secrets use established encryption libraries and externally supplied keys; keys 
 
 PostgreSQL is the source of truth. Start with one organization per installation and multiple users, with organization-scoped data and tested object authorization. Do not imply that hosted multi-tenant isolation is delivered.
 
-Proposed entities: Organization, User/Membership, Mailbox, SenderIdentity, Contact, Company, Group, CustomField, Suppression, Campaign, ContentVariant, SequenceStep, Enrollment, SendIntent, SendAttempt, Message, Thread, Assignment, Deal, Stage, Task and AuditEvent.
+Proposed private entities: MessagePurpose, RecipientPreference, PublicHandleMapping, PublicSyncCursor, Organization, User/Membership, Mailbox, SenderIdentity, Contact, Company, Group, CustomField, Suppression, Campaign, ContentVariant, SequenceStep, Enrollment, SendIntent, SendAttempt, Message, Thread, Assignment, Deal, Stage, Task and AuditEvent.
 
 Use indexed relational columns for identity, ownership, language, status and scheduling. Reserve JSON for validated custom fields and bounded provider metadata. Start with PostgreSQL search; reassess only after measured need.
 
@@ -82,11 +82,19 @@ Tracking remains disabled by default and has independent configuration and healt
 
 ## ADR-008: Operations and dependency policy
 
-Docker Compose targets one VPS initially. Keep persistent volumes explicit, expose only required ingress, run services with least privilege and provide readiness/liveness checks. Production sending starts disabled until the administrator completes preflight.
+Docker Compose packages separate private-core and public-recipient projects. The production security profile uses separate hosts/VMs; a single-host profile is for development and does not provide equivalent isolation. Keep persistent volumes explicit, expose only required ingress, run services with least privilege and provide readiness/liveness checks. Production sending starts disabled until the administrator completes preflight.
 
 Use supported compatible runtime/framework versions selected and pinned during P1, not unverified version numbers in this planning document. Commit dependency lockfiles, review third-party licenses and select an appropriately licensed Redis distribution/version. Reassess licensed Tiptap extensions before adoption; do not assume paid features are included.
 
 CI will run static checks, meaningful tests and container builds. Publish versioned images and release notes only after release gates pass. Database migration and rollback policies must account for irreversible schema changes; an image rollback alone is not a restore strategy.
+
+## ADR-009: Correspondence and marketing are separate workflows
+
+Ordinary non-marketing messages/replies live in Conversations and may be plain text, with an optional normal signature and no automatically injected unsubscribe block or tracking. Campaigns and individual marketing sends retain opt-out enforcement regardless of text/HTML format. Cold outreach is not inherently non-marketing. Preferences distinguish marketing-only and all-outbound scope. See [message purpose policy](messaging-policy.md).
+
+## ADR-010: Versioned, installation-controlled updates
+
+GitHub Releases distributes version metadata/manifests; GHCR stores core/public images pinned by digest. Actions builds/tests/publishes without production access. A separate local operator-controlled updater verifies provenance/compatibility, backs up, pauses/drains sending, applies migrations and checks health. No web-app Docker socket, blind latest-tag update or automatic irreversible rollback. See [release and update design](releases-and-updates.md).
 
 ## Implementation decisions still to close
 
@@ -95,8 +103,7 @@ These are engineering checkpoints, not blockers to the accepted stack:
 - Exact supported runtime/dependency versions and package managers: P1.
 - Initial roles and mailbox visibility matrix: specified in [P0](design/roles.md); server enforcement and verification in P1.
 - SMTP/IMAP provider and authentication support matrix: P2.
-- Detailed public-service database grants and outage behavior: P2, before real sends.
+- Separate public storage, authenticated outbound synchronization, data allowlist and outage/restore enforcement: P1/P2, before real marketing sends.
 - Attachment quotas, retention periods and deletion policy: P3/P5.
 - Production logo assets and component specifications: [P0 package](design/README.md) prepared; component implementation and browser verification in P1.
 - Backup destination priorities and later integration scope: P8 and post-release planning.
-

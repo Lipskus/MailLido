@@ -1,6 +1,6 @@
 # MailLido P0 — design package
 
-Prepared 2026-12-24. **Ready for design review; not an implemented application.** New screens have not yet been approved by the product owner.
+Prepared 2026-12-24. **Visual direction accepted; not an implemented application.** The product owner's correspondence, isolated-public-service and update requirements are recorded in [the screen amendments](screens.md#accepted-p0-amendments).
 
 34 PNGs cover the six core modules, settings, first run, authentication, public unsubscribe, a dark inbox, a mobile conversation and shared states. Desktop concepts are approximately 1672 × 941 px; the mobile concept is 889 × 1769 px. Exact dimensions and checksums are in [manifest.json](manifest.json). These are native image-generation outputs, not 1920 px browser captures.
 

@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 screen/identity package prepared for review. No application implementation milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
+**Current state:** P0 screen/identity direction accepted by the product owner; correspondence, two-zone security and update requirements recorded. No application implementation milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -24,18 +24,18 @@ Dependencies: accepted stack and product direction.
 
 **Exit gate:** a reviewable screen set covers every core workflow, including long labels and narrow layouts; the user-facing terminology is consistent. A generated logo concept alone is not a production asset package.
 
-**Evidence:** [34 PNG concepts and design contracts](design/README.md), [brand masters](../assets/brand/README.md), [review and verification](design/review.md). These checklist items record delivered specifications/assets, not implemented application behavior. Product review of the new screens and subsequent interactive verification are still pending.
+**Evidence:** [34 PNG concepts and design contracts](design/README.md), [brand masters](../assets/brand/README.md), [review and verification](design/review.md). These checklist items record delivered specifications/assets, not implemented application behavior. Product owner accepted the designs, with amendments in [messaging policy](messaging-policy.md), [security boundaries](security-boundaries.md) and [release/update design](releases-and-updates.md). Interactive implementation verification is still pending.
 
 ## P1 — Repository, application foundation and CI
 
 Dependencies: P0 component and navigation direction.
 
 - [ ] Create frontend/, backend/, deploy/ and test structure with pinned supported dependencies and lockfiles.
-- [ ] Bootstrap React/Vite, Django/DRF, PostgreSQL, Celery and Redis.
-- [ ] Add local Compose environment, development mail sink and isolated test configuration.
+- [ ] Bootstrap React/Vite, Django/DRF, private PostgreSQL, Celery and Redis; create an isolated public-service package with its own PostgreSQL/configuration/build context.
+- [ ] Add separate core/public Compose projects and a development-only shared-host profile, development mail sink and isolated test configuration; no public-to-private network route or shared credentials/volumes.
 - [ ] Implement application authentication, CSRF/session configuration, organization context and object-level permissions.
 - [ ] Implement application shell, themes, translation infrastructure, shared components and API error handling.
-- [ ] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds.
+- [ ] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds for both images; define release manifest/provenance trust policy without production credentials.
 - [ ] Document local setup and the initial role/permission matrix.
 
 **Exit gate:** a fresh checkout starts from documented steps; an authenticated user reaches the shell; unauthorized requests fail; worker smoke job succeeds; CI passes. Test runs cannot send to arbitrary real recipients.
@@ -47,12 +47,12 @@ Dependencies: P1.
 - [ ] Implement SMTP/IMAP adapters, credential storage, capability reporting and provider/authentication matrix.
 - [ ] Build mailbox wizard with separate inbound/outbound checks, explicit test-message action and retest after saving.
 - [ ] Persist last-test timestamps, sync status and meaningful failure reasons.
-- [ ] Implement the restricted public service, public base URL configuration, durable suppression and unsubscribe flow.
+- [ ] Implement the isolated public service/database with opaque handles only; private outbound authenticated provisioning/pull/check, durable opt-out and idempotent reconciliation.
 - [ ] Implement health checks for public reachability; distinguish optional tracking readiness from unsubscribe readiness.
-- [ ] Test invalid credentials, certificate failures, timeouts, expired tokens and recovery.
+- [ ] Test invalid credentials, certificate failures, timeouts, expired tokens and recovery; verify public-store data allowlist, core-offline opt-out, failed public checks, cursor mismatch and restore reconciliation.
 - [ ] Confirm an initial real-provider authentication path without exposing secrets in logs.
 
-**Exit gate:** saved but untested mailboxes never appear ready. Test messages reach only designated accounts. Unsubscribe survives worker delay/restart and prevents a subsequent send. Public database permissions cannot read unrelated private data.
+**Exit gate:** saved but untested mailboxes never appear ready. Test messages reach only designated accounts. Unsubscribe survives worker delay/restart and prevents a subsequent send. The public zone has no private-data route/credential; public failures block marketing but do not prevent genuine ordinary correspondence.
 
 ## P3 — Contacts, audience and languages
 
@@ -86,7 +86,7 @@ Dependencies: P2 + P3.
 Dependencies: P2 + P4.
 
 - [ ] Implement incremental IMAP sync, MIME parsing, threading, attachment controls and HTML sanitization.
-- [ ] Add shared inbox views, assignment, read/unread, reply composer and conflict handling.
+- [ ] Add shared inbox views, assignment, read/unread, plain correspondence/new-message/reply composer and conflict handling; persist purpose and scope-aware preferences, with no automatic unsubscribe/tracking in non-marketing correspondence.
 - [ ] Implement archive, restore, trash and confirmed permanent deletion with explicit remote-mailbox semantics.
 - [ ] Stop pending follow-ups on matching replies; distinguish out-of-office messages.
 - [ ] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
@@ -122,11 +122,11 @@ Dependencies: P4 + P5 + P6; public infrastructure from P2.
 
 Dependencies: P0–P7 exit gates.
 
-- [ ] Finish production Compose packaging, versioned images and non-destructive installation/update commands.
+- [ ] Finish two-host production Compose packaging, GitHub Release manifest and verified GHCR images; implement a host-local updater with plan/backup/quiesce/migrate/verify/recovery phases.
 - [ ] Document private panel/API and public endpoint routing with TLS, including NetBird/Cloudflare deployment examples.
 - [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
 - [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
-- [ ] Test restoration on a clean host, migration failure recovery and safe update procedures.
+- [ ] Test restoration on clean core/public hosts, migration failure and interrupted-update recovery, protocol-version compatibility and public/private opt-out reconciliation; restored sending stays paused.
 - [ ] Add retention configuration, storage limits and job/mailbox health diagnostics.
 - [ ] Complete the acceptance matrix, accessibility/layout review and provider interoperability checks.
 - [ ] Publish a release with honest feature scope, known limitations and recovery instructions.
@@ -148,5 +148,4 @@ The items below are explicitly deferred and require prioritization, not automati
 
 For each milestone, record the implementation commit/PR, completed checklist items, acceptance evidence and remaining defects in this file. Keep unfinished items unchecked. Passing unit tests alone does not close an integration or deployment gate.
 
-**Next action:** review the P0 gallery, then implement the P1 foundation and verify the shared components in a browser. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
-
+**Next action:** implement P1 using the approved P0 direction and the three amendments; start with core/public isolation, authentication and shared components. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
