@@ -28,9 +28,19 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByText("Dane demonstracyjne", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Demo · Współpraca/ }),
-  ).toBeVisible();
+  const reply = page
+    .locator(".reply-line")
+    .filter({ hasText: /Demo · Współpraca/ });
+  const event = page
+    .locator(".desk-event")
+    .filter({ hasText: /Demo · Współpraca/ });
+  await expect(reply).toBeVisible();
+  await expect(event).toBeVisible();
+  await expect(reply).toHaveAttribute("href", /^#conversations[?]thread=.+/);
+  await expect(event).toHaveAttribute(
+    "href",
+    (await reply.getAttribute("href"))!,
+  );
   await expect(page.locator(".reply-line")).toHaveCount(6);
   await expect(page.locator(".reply-line").first()).toContainText("Anna Nowak");
   await expect(page.locator(".desk-campaign")).toHaveCount(3);

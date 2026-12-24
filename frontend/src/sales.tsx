@@ -640,7 +640,11 @@ export function Today({ role }: { role: string }) {
             {t("Pokaż również zakończone zadania")}
           </label>
           {tasks.isError && <p role="alert">{t("Nie można pobrać zadań.")}</p>}
-          <ul className="session-list">
+          <ul
+            className="session-list"
+            tabIndex={0}
+            aria-label={t("Plan zespołu")}
+          >
             {tasks.data?.results.map((task) => (
               <li key={task.id} className="plan-row">
                 <time
