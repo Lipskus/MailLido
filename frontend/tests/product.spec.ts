@@ -539,6 +539,44 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByRole("button", { name: "Anna Nowak", exact: true }),
   ).toBeVisible();
+  await page.route(outage, (route) => route.fulfill({ status: 503, json: {} }));
+  await page.getByLabel("Szukaj kontaktów").clear();
+  await expect(
+    page.getByText("Widzisz poprzednie wyniki. Dane mogą być nieaktualne."),
+  ).toBeVisible();
+  await capture("34-stale");
+  await page.unroute(outage);
+  await page.route("**/api/v1/contacts/tags/", (route) =>
+    route.fulfill({ status: 503, json: {} }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Ponów pobieranie tagów" }),
+  ).toBeVisible();
+  await expect(page.locator(".contacts-table tbody tr").first()).toBeVisible();
+  await capture("34-partial");
+  await page.unroute("**/api/v1/contacts/tags/");
+  await page.getByRole("button", { name: "Ponów pobieranie tagów" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ponów pobieranie tagów" }),
+  ).toHaveCount(0);
+  let denied = 0;
+  await page.route(outage, (route) => {
+    denied++;
+    return route.fulfill({
+      status: 403,
+      json: { error: { code: "permission_denied" } },
+    });
+  });
+  await page.getByLabel("Szukaj kontaktów").fill("restricted");
+  await expect(
+    page.getByRole("heading", { name: "Brak dostępu" }),
+  ).toBeVisible();
+  await expect(page.locator(".contacts-table")).toHaveCount(0);
+  await capture("34-denied");
+  await page.getByRole("button", { name: "Dzisiaj", exact: true }).click();
+  await expect(page.locator(".desk-campaign").first()).toBeVisible();
+  expect(denied).toBe(1);
   expect(errors).toEqual([]);
 });
 

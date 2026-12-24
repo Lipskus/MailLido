@@ -967,5 +967,8 @@
   "Nie znaleziono blokad dla wybranych filtrów.": "No restrictions match these filters.",
   "Autor kampanii": "Campaign author",
   "Filtr języka kampanii": "Campaign language filter",
-  "Filtr skrzynki": "Mailbox filter"
+  "Filtr skrzynki": "Mailbox filter",
+  "Lista tagów jest niedostępna.": "Tags are unavailable.",
+  "Ponów pobieranie tagów": "Retry loading tags",
+  "Sprawdź uprawnienia do tego widoku.": "Check your permissions for this view."
 }

@@ -792,6 +792,14 @@ export function Contacts({
             </button>
           </form>
         )}
+        {tags.isError && (
+          <div role="alert" className="notice">
+            {t("Lista tagów jest niedostępna.")}{" "}
+            <button className="text-button" onClick={() => void tags.refetch()}>
+              {t("Ponów pobieranie tagów")}
+            </button>
+          </div>
+        )}
         {contacts.isPending && <p role="status">{t("Ładowanie kontaktów…")}</p>}
         {contacts.isError && (
           <div role="alert" className="panel">

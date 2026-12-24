@@ -490,7 +490,6 @@ function Shell({
               className="user-badge"
               href="#settings"
               title={session.username + " · " + session.workspace}
-              aria-label={t("Ustawienia") + ": " + session.username}
             >
               {session.username
                 .split(/[. _-]/)
@@ -499,6 +498,10 @@ function Shell({
                 .map((v) => v[0])
                 .join("")
                 .toUpperCase() || session.username[0]}
+              <span className="sr-only">
+                {" "}
+                — {t("Ustawienia")}: {session.username}
+              </span>
             </a>
           </div>
         </header>
@@ -635,6 +638,7 @@ function Shell({
 function App() {
   useTranslation();
   const [accessRevision, setAccessRevision] = useState(0);
+  const [accessDenied, deny] = useState(false);
   const queryClient = useQueryClient();
   const session = useQuery({
     queryKey: ["session"],
@@ -645,6 +649,7 @@ function App() {
   useEffect(() => {
     const refresh = () => {
       queryClient.clear();
+      deny(true);
       setAccessRevision((value) => value + 1);
       void session.refetch();
     };
@@ -678,6 +683,7 @@ function App() {
       return (
         <Login
           onLogin={() => {
+            deny(false);
             queryClient.clear();
             void session.refetch();
           }}
@@ -700,6 +706,25 @@ function App() {
         onDone={() => void session.refetch()}
         onLogout={signOut}
       />
+    );
+  if (accessDenied)
+    return (
+      <main className="loading">
+        <h1>{t("Brak dostępu")}</h1>
+        <p>{t("Sprawdź uprawnienia do tego widoku.")}</p>
+        <button
+          className="primary"
+          onClick={() => {
+            location.hash = "today";
+            deny(false);
+          }}
+        >
+          {t("Dzisiaj")}
+        </button>
+        <button className="text-button" onClick={() => void signOut()}>
+          {t("Wyloguj")}
+        </button>
+      </main>
     );
   return (
     <Shell
