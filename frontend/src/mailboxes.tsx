@@ -191,7 +191,18 @@ export function Mailboxes({ role }: { role: string }) {
         >
           <form className="panel mailbox-form" onSubmit={save}>
             {message && <p role="alert">{message}</p>}
-            <h2>{t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}</h2>
+            <ol className="milestones">
+              {[
+                ["Nazwa skrzynki", !!config.name && !!config.email],
+                ["SMTP", results.smtp?.status === "passed"],
+                ["IMAP", results.imap?.status === "passed"],
+              ].map(([label, ok]) => (
+                <li key={String(label)}>
+                  {ok ? "✓ " : ""}
+                  {t(String(label))}
+                </li>
+              ))}
+            </ol>
             {editing && (
               <>
                 <p>
@@ -336,35 +347,41 @@ export function Mailboxes({ role }: { role: string }) {
         />
       )}
       {mailboxes.data?.map((mailbox) => (
-        <article className="panel security-panel" key={mailbox.id}>
-          <h2>{mailbox.name}</h2>
-          <p>{mailbox.email}</p>
-          {editable && (
-            <div className="member-actions">
-              <button
-                className="text-button"
-                disabled={busy}
-                onClick={() => void edit(mailbox.id)}
-              >
-                {t("Edytuj skrzynkę")}
-              </button>
-              <button
-                className="text-button"
-                onClick={() =>
-                  setManaging(managing === mailbox.id ? null : mailbox.id)
-                }
-              >
-                {t("Stopki i dostęp")}
-              </button>
-            </div>
-          )}
-          <strong>
-            {t(
-              mailbox.active
-                ? "Oba połączenia potwierdzone"
-                : "Wymaga sprawdzenia",
+        <article
+          className="panel security-panel connection"
+          key={mailbox.id}
+          data-ready={mailbox.active}
+        >
+          <div>
+            <h2>{mailbox.name}</h2>
+            <p>{mailbox.email}</p>
+            {editable && (
+              <div className="member-actions">
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => void edit(mailbox.id)}
+                >
+                  {t("Edytuj skrzynkę")}
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() =>
+                    setManaging(managing === mailbox.id ? null : mailbox.id)
+                  }
+                >
+                  {t("Stopki i dostęp")}
+                </button>
+              </div>
             )}
-          </strong>
+            <strong>
+              {t(
+                mailbox.active
+                  ? "Oba połączenia potwierdzone"
+                  : "Wymaga sprawdzenia",
+              )}
+            </strong>
+          </div>
           <div className="mailbox-grid">
             {(["smtp", "imap"] as const).map((protocol) => {
               const result = mailbox.tests.find(

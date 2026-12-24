@@ -83,7 +83,7 @@ export function MailboxManagement({ id }: { id: string }) {
     }
   }
   return (
-    <section className="security-panel">
+    <section className="security-panel identities">
       {message && <p role="status">{message}</p>}
       {(settings.isError || grants.isError) && (
         <p role="alert">{t("Nie udało się pobrać ustawień skrzynki.")}</p>
@@ -97,7 +97,7 @@ export function MailboxManagement({ id }: { id: string }) {
       {!settings.isPending && !settings.isError && (
         <form onSubmit={save}>
           {signatures.map((signature, index) => (
-            <fieldset key={index}>
+            <fieldset key={index} className="signature">
               <legend>
                 {t("Stopka")} {index + 1}
               </legend>
@@ -153,6 +153,12 @@ export function MailboxManagement({ id }: { id: string }) {
                   }
                 />
               </label>
+              <div className="copy-proof">
+                <b>
+                  {signature.display_name} · {signature.language.toUpperCase()}
+                </b>
+                <p>{signature.text}</p>
+              </div>
               <button
                 type="button"
                 className="text-button"

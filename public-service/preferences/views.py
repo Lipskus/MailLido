@@ -1,4 +1,5 @@
 import hashlib
+import secrets
 import hmac
 import json
 import re
@@ -64,21 +65,38 @@ def unsubscribe(request, handle, token):
                 state.sequence += 1
                 Event.objects.create(sequence=state.sequence, handle=pref)
                 state.save(update_fields=["sequence"])
-            text = (
-                "Zapisano rezygnację." if pref.locale == "pl" else "Your preference has been saved."
-            )
-            body = f"<p>{text}</p>"
-        else:
-            label = "Zrezygnuj z wiadomości" if pref.locale == "pl" else "Unsubscribe from messages"
-            body = f'<form method="post"><button name="confirm" value="yes">{label}</button></form>'
+    return preference_page(pref.locale, pref.opted_out)
+
+
+def preference_page(locale, saved):
+    pl = locale == "pl"
+    nonce = secrets.token_urlsafe(24)
+    if saved:
+        title = "Zapisano rezygnację." if pl else "Your preference has been saved."
+        body = "<p>" + ("Możesz zamknąć tę stronę." if pl else "You can close this page.") + "</p>"
+    else:
+        title = "Zrezygnować z wiadomości?" if pl else "Unsubscribe from messages?"
+        label = "Zrezygnuj z wiadomości" if pl else "Unsubscribe from messages"
+        note = (
+            "Aby zachować ustawienia, zamknij stronę."
+            if pl
+            else "Close this page to keep your settings."
+        )
+        body = f'<form method="post"><button name="confirm" value="yes">{label}</button></form><p>{note}</p>'
+    lang = "pl" if pl else "en"
     reply = HttpResponse(
-        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>MailLido</title>'
-        + body
+        f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        f'<title>MailLido</title><style nonce="{nonce}">'
+        "body{background:#f7f9f8;color:#172822;font:15px system-ui;display:grid;place-items:center;min-height:100vh;margin:0}"
+        "main{margin:16px;text-align:center;background:white;padding:30px;border:1px solid #cfdad3;border-radius:10px}"
+        "strong{color:#087552;font-size:20px}h1{font-size:22px}p{color:#52665c;margin-bottom:0}"
+        "button{cursor:pointer;width:100%;padding:12px;color:white;background:#087552;border:0;border-radius:5px;font:inherit}"
+        f"</style><main><strong>MailLido</strong><h1>{title}</h1>{body}</main></html>"
     )
     reply["Cache-Control"] = "no-store"
     reply["Referrer-Policy"] = "no-referrer"
     reply["Content-Security-Policy"] = (
-        "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+        f"default-src 'none'; style-src 'nonce-{nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
     )
     return reply
 

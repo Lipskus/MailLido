@@ -53,6 +53,7 @@ export default function Campaigns({ role }: { role: string }) {
   const [open, setOpen] = useState(
     role !== "viewer" && location.hash === "#campaigns?new=1",
   );
+  const [inspected, inspect] = useState("");
   const [wizardStep, setWizardStep] = useState(0);
   const [campaignOffset, setCampaignOffset] = useState(0);
   const [stateFilter, setStateFilter] = useState("");
@@ -267,6 +268,27 @@ export default function Campaigns({ role }: { role: string }) {
     suppressed: "Zablokowane preferencją",
     submitting: "Przekazywane do SMTP",
   };
+  const current =
+    campaigns.data?.results.find((c) => c.id === inspected) ??
+    campaigns.data?.results[0];
+  const box = mailboxes.data?.find((b) => b.id === mailbox);
+  const checks: [string, boolean, number][] = [
+    ["Nazwa kampanii", !!name.trim(), 0],
+    ["Skrzynka", !!box?.active, 0],
+    ["Wybrani odbiorcy", audience.length > 0, 0],
+    [
+      "Treść wiadomości",
+      Object.values(variants).every(
+        (v) => !!v.text.trim() && !!v.subject.trim(),
+      ),
+      1,
+    ],
+    [
+      "Harmonogram",
+      start < end && !!zone.trim() && limit > 0 && limit <= 500,
+      2,
+    ],
+  ];
   return (
     <section className="campaign-page">
       <Sections
@@ -328,409 +350,452 @@ export default function Campaigns({ role }: { role: string }) {
               </button>
             ))}
           </nav>
-          <div hidden={wizardStep !== 0} className="wizard-body">
-            {" "}
-            <div className="mailbox-grid">
-              <label>
-                {t("Nazwa kampanii")}
-                <input
-                  required
-                  maxLength={160}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-              <label>
-                {t("Skrzynka nadawcza")}
-                <select
-                  required
-                  value={mailbox}
-                  onChange={(e) => setMailbox(e.target.value)}
-                >
-                  <option value="">{t("Wybierz skrzynkę")}</option>
-                  {mailboxes.data?.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                      {item.active ? "" : ` — ${t("Wymaga sprawdzenia")}`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("Cel wiadomości")}
-                <select
-                  aria-label={t("Cel wiadomości")}
-                  value={purpose}
-                  onChange={(e) => setPurpose(e.target.value)}
-                >
-                  <option value="correspondence">
-                    {t("Zwykła korespondencja — sam tekst")}
-                  </option>
-                  <option value="marketing">
-                    {t("Marketing — z rezygnacją")}
-                  </option>
-                </select>
-              </label>
-              {purpose === "marketing" && (
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={tracking}
-                    onChange={(e) => setTracking(e.target.checked)}
-                  />
-                  {t("Śledź otwarcia i kliknięcia (opcjonalne)")}
-                  <small>
-                    {t(
-                      "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.",
-                    )}
-                  </small>
-                </label>
-              )}
-              <label>
-                {t("Dobór języka")}
-                <select
-                  value={languageMode}
-                  onChange={(e) => setLanguageMode(e.target.value)}
-                >
-                  <option value="contact">{t("Według kontaktu")}</option>
-                  <option value="fixed">{t("Jeden język kampanii")}</option>
-                </select>
-              </label>
-              {languageMode === "fixed" && (
-                <label>
-                  {t("Język kampanii")}
-                  <select
-                    value={fixedLanguage}
-                    onChange={(e) => setFixedLanguage(e.target.value)}
-                  >
-                    {codes.map((code) => (
-                      <option key={code}>{code}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label>
-                {t("Brakujące tłumaczenie")}
-                <select
-                  value={fallback}
-                  onChange={(e) => setFallback(e.target.value)}
-                >
-                  <option value="">{t("Zablokuj przygotowanie")}</option>
-                  {codes.map((code) => (
-                    <option key={code}>{code}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <fieldset>
-              <legend>{t("Odbiorcy")}</legend>
-              <p>{t("Wybierz kontakty do tej kampanii.")}</p>
-              <p>
-                {t("Wybrani odbiorcy")}: {audience.length} / 200
-              </p>
-              <label>
-                {t("Szukaj odbiorców kampanii")}
-                <input
-                  value={audienceQuery}
-                  onChange={(event) => {
-                    setAudienceQuery(event.target.value);
-                    setAudienceOffset(0);
-                  }}
-                />
-              </label>
-              <div className="member-actions">
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={!audienceOffset}
-                  onClick={() =>
-                    setAudienceOffset(Math.max(0, audienceOffset - 100))
-                  }
-                >
-                  {t("Poprzednia strona")}
-                </button>
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={audienceOffset + 100 >= (contacts.data?.count ?? 0)}
-                  onClick={() => setAudienceOffset(audienceOffset + 100)}
-                >
-                  {t("Następna strona")}
-                </button>
-              </div>
-              <div className="audience-list">
-                {contacts.data?.results.map((contact) => (
-                  <label className="checkbox" key={contact.id}>
+          <div className="wizard-split">
+            <div>
+              <div hidden={wizardStep !== 0} className="wizard-body">
+                {" "}
+                <div className="mailbox-grid">
+                  <label>
+                    {t("Nazwa kampanii")}
                     <input
-                      type="checkbox"
-                      checked={audience.includes(contact.id)}
-                      disabled={
-                        !audience.includes(contact.id) && audience.length >= 200
-                      }
-                      onChange={(e) =>
-                        setAudience((old) =>
-                          e.target.checked
-                            ? [...old, contact.id]
-                            : old.filter((id) => id !== contact.id),
-                        )
-                      }
+                      required
+                      maxLength={160}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                     />
-                    {contact.name
-                      ? `${contact.name} (${contact.email})`
-                      : contact.email}{" "}
-                    · {contact.language.toUpperCase()}
-                    {contact.suppressed && purpose === "marketing"
-                      ? ` · ${t("Zrezygnował z wiadomości")}`
-                      : ""}
                   </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-          <div hidden={wizardStep !== 1} className="wizard-body">
-            {" "}
-            <div className="member-actions">
-              {Object.keys(variants).map((code) => (
-                <button
-                  type="button"
-                  className="text-button"
-                  aria-pressed={language === code}
-                  key={code}
-                  onClick={() => setLanguage(code)}
-                >
-                  {code.toUpperCase()}
-                </button>
-              ))}
-              <label>
-                {t("Edytowany wariant")}
-                <select
-                  value={language}
-                  onChange={(e) => {
-                    setLanguage(e.target.value);
-                    setVariants((old) => ({
-                      ...old,
-                      [e.target.value]: old[e.target.value] || {
-                        subject: "",
-                        text: "",
-                      },
-                    }));
-                  }}
-                >
-                  {codes.map((code) => (
-                    <option key={code}>{code}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label>
-              {t("Temat wiadomości")}
-              <input
-                required
-                maxLength={200}
-                value={variant.subject}
-                onChange={(e) => updateVariant({ subject: e.target.value })}
-              />
-            </label>
-            <p>
-              {t("Personalizacja: {{name}}, {{company}}, {{email}}.", {
-                interpolation: { skipOnVariables: true },
-              })}
-            </p>
-            {purpose === "marketing" ? (
-              <Composer
-                key={language}
-                initial={variant.html || ""}
-                onChange={(text, html) => updateVariant({ text, html })}
-              />
-            ) : (
-              <label>
-                {t("Treść wiadomości")}
-                <textarea
-                  required
-                  rows={8}
-                  value={variant.text}
-                  onChange={(e) =>
-                    updateVariant({ text: e.target.value, html: "" })
-                  }
-                />
-              </label>
-            )}
-            <fieldset>
-              <legend>{t("Kolejne wiadomości sekwencji")}</legend>
-              <p>
-                {t(
-                  "Opóźnienie liczymy od przyjęcia poprzedniej wiadomości przez SMTP. Odpowiedź odbiorcy lub zwrotka zatrzymuje dalsze kroki.",
-                )}
-              </p>
-              {steps.map((step, index) => {
-                const current = step.variants[language] || {
-                  subject: "",
-                  text: "",
-                };
-                const change = (v: Partial<Variant>) =>
-                  setSteps((old) =>
-                    old.map((item) =>
-                      item.key === step.key
-                        ? {
-                            ...item,
-                            variants: {
-                              ...item.variants,
-                              [language]: { ...current, ...v },
-                            },
-                          }
-                        : item,
-                    ),
-                  );
-                return (
-                  <section className="message-preview" key={step.key}>
-                    <h3>
-                      {t("Krok")} {index + 2} · {language.toUpperCase()}
-                    </h3>
+                  <label>
+                    {t("Skrzynka nadawcza")}
+                    <select
+                      required
+                      value={mailbox}
+                      onChange={(e) => setMailbox(e.target.value)}
+                    >
+                      <option value="">{t("Wybierz skrzynkę")}</option>
+                      {mailboxes.data?.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                          {item.active ? "" : ` — ${t("Wymaga sprawdzenia")}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Cel wiadomości")}
+                    <select
+                      aria-label={t("Cel wiadomości")}
+                      value={purpose}
+                      onChange={(e) => setPurpose(e.target.value)}
+                    >
+                      <option value="correspondence">
+                        {t("Zwykła korespondencja — sam tekst")}
+                      </option>
+                      <option value="marketing">
+                        {t("Marketing — z rezygnacją")}
+                      </option>
+                    </select>
+                  </label>
+                  {purpose === "marketing" && (
                     <label>
-                      {t("Opóźnienie w dniach")}
                       <input
-                        type="number"
-                        min="1"
-                        max="30"
-                        required
-                        value={step.delay_days}
-                        onChange={(e) =>
-                          setSteps((old) =>
-                            old.map((item) =>
-                              item.key === step.key
-                                ? {
-                                    ...item,
-                                    delay_days: Number(e.target.value),
-                                  }
-                                : item,
-                            ),
-                          )
-                        }
+                        type="checkbox"
+                        checked={tracking}
+                        onChange={(e) => setTracking(e.target.checked)}
                       />
+                      {t("Śledź otwarcia i kliknięcia (opcjonalne)")}
+                      <small>
+                        {t(
+                          "Wyniki przybliżone. Linki HTTPS wygasają po 90 dniach i wymagają JavaScript. Rezygnacja nie jest śledzona.",
+                        )}
+                      </small>
                     </label>
+                  )}
+                  <label>
+                    {t("Dobór języka")}
+                    <select
+                      value={languageMode}
+                      onChange={(e) => setLanguageMode(e.target.value)}
+                    >
+                      <option value="contact">{t("Według kontaktu")}</option>
+                      <option value="fixed">{t("Jeden język kampanii")}</option>
+                    </select>
+                  </label>
+                  {languageMode === "fixed" && (
                     <label>
-                      {t("Temat kolejnej wiadomości")}
-                      <input
-                        required
-                        maxLength={200}
-                        value={current.subject}
-                        onChange={(e) => change({ subject: e.target.value })}
-                      />
+                      {t("Język kampanii")}
+                      <select
+                        value={fixedLanguage}
+                        onChange={(e) => setFixedLanguage(e.target.value)}
+                      >
+                        {codes.map((code) => (
+                          <option key={code}>{code}</option>
+                        ))}
+                      </select>
                     </label>
-                    {purpose === "marketing" ? (
-                      <Composer
-                        key={`${step.key}-${language}`}
-                        initial={current.html || ""}
-                        onChange={(text, html) => change({ text, html })}
-                      />
-                    ) : (
-                      <label>
-                        {t("Treść kolejnej wiadomości")}
-                        <textarea
-                          required
-                          rows={5}
-                          value={current.text}
-                          onChange={(e) =>
-                            change({ text: e.target.value, html: "" })
-                          }
-                        />
-                      </label>
-                    )}
+                  )}
+                  <label>
+                    {t("Brakujące tłumaczenie")}
+                    <select
+                      value={fallback}
+                      onChange={(e) => setFallback(e.target.value)}
+                    >
+                      <option value="">{t("Zablokuj przygotowanie")}</option>
+                      {codes.map((code) => (
+                        <option key={code}>{code}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <fieldset>
+                  <legend>{t("Odbiorcy")}</legend>
+                  <p>{t("Wybierz kontakty do tej kampanii.")}</p>
+                  <p>
+                    {t("Wybrani odbiorcy")}: {audience.length} / 200
+                  </p>
+                  <label>
+                    {t("Szukaj odbiorców kampanii")}
+                    <input
+                      value={audienceQuery}
+                      onChange={(event) => {
+                        setAudienceQuery(event.target.value);
+                        setAudienceOffset(0);
+                      }}
+                    />
+                  </label>
+                  <div className="member-actions">
                     <button
                       type="button"
                       className="text-button"
+                      disabled={!audienceOffset}
                       onClick={() =>
-                        setSteps((old) =>
-                          old.filter((item) => item.key !== step.key),
-                        )
+                        setAudienceOffset(Math.max(0, audienceOffset - 100))
                       }
                     >
-                      {t("Usuń krok")}
+                      {t("Poprzednia strona")}
                     </button>
-                  </section>
-                );
-              })}
-              <button
-                type="button"
-                className="text-button"
-                disabled={steps.length >= 5}
-                onClick={() =>
-                  setSteps((old) => [
-                    ...old,
-                    {
-                      key: crypto.randomUUID(),
-                      delay_days: 3,
-                      variants: { [language]: { subject: "", text: "" } },
-                    },
-                  ])
-                }
-              >
-                {t("Dodaj kolejny krok")}
-              </button>
-            </fieldset>
-          </div>
-          <div hidden={wizardStep !== 2} className="wizard-body">
-            {" "}
-            <div className="mailbox-grid">
-              <label>
-                {t("Limit dzienny")}
-                <input
-                  type="number"
-                  min="1"
-                  max="500"
-                  value={limit}
-                  onChange={(e) => setLimit(Number(e.target.value))}
-                />
-              </label>
-              <label>
-                {t("Strefa czasowa")}
-                <input
-                  required
-                  value={zone}
-                  onChange={(e) => setZone(e.target.value)}
-                />
-              </label>
-              <label>
-                {t("Od godziny")}
-                <input
-                  type="number"
-                  min="0"
-                  max="23"
-                  value={start}
-                  onChange={(e) => setStart(Number(e.target.value))}
-                />
-              </label>
-              <label>
-                {t("Do godziny")}
-                <input
-                  type="number"
-                  min="1"
-                  max="24"
-                  value={end}
-                  onChange={(e) => setEnd(Number(e.target.value))}
-                />
-              </label>
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={
+                        audienceOffset + 100 >= (contacts.data?.count ?? 0)
+                      }
+                      onClick={() => setAudienceOffset(audienceOffset + 100)}
+                    >
+                      {t("Następna strona")}
+                    </button>
+                  </div>
+                  <div className="audience-list">
+                    {contacts.data?.results.map((contact) => (
+                      <label className="checkbox" key={contact.id}>
+                        <input
+                          type="checkbox"
+                          checked={audience.includes(contact.id)}
+                          disabled={
+                            !audience.includes(contact.id) &&
+                            audience.length >= 200
+                          }
+                          onChange={(e) =>
+                            setAudience((old) =>
+                              e.target.checked
+                                ? [...old, contact.id]
+                                : old.filter((id) => id !== contact.id),
+                            )
+                          }
+                        />
+                        {contact.name
+                          ? `${contact.name} (${contact.email})`
+                          : contact.email}{" "}
+                        · {contact.language.toUpperCase()}
+                        {contact.suppressed && purpose === "marketing"
+                          ? ` · ${t("Zrezygnował z wiadomości")}`
+                          : ""}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+              <div hidden={wizardStep !== 1} className="wizard-body">
+                {" "}
+                <div className="member-actions">
+                  {Object.keys(variants).map((code) => (
+                    <button
+                      type="button"
+                      className="text-button"
+                      aria-pressed={language === code}
+                      key={code}
+                      onClick={() => setLanguage(code)}
+                    >
+                      {code.toUpperCase()}
+                    </button>
+                  ))}
+                  <label>
+                    {t("Edytowany wariant")}
+                    <select
+                      value={language}
+                      onChange={(e) => {
+                        setLanguage(e.target.value);
+                        setVariants((old) => ({
+                          ...old,
+                          [e.target.value]: old[e.target.value] || {
+                            subject: "",
+                            text: "",
+                          },
+                        }));
+                      }}
+                    >
+                      {codes.map((code) => (
+                        <option key={code}>{code}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  {t("Temat wiadomości")}
+                  <input
+                    required
+                    maxLength={200}
+                    value={variant.subject}
+                    onChange={(e) => updateVariant({ subject: e.target.value })}
+                  />
+                </label>
+                <p>
+                  {t("Personalizacja: {{name}}, {{company}}, {{email}}.", {
+                    interpolation: { skipOnVariables: true },
+                  })}
+                </p>
+                {purpose === "marketing" ? (
+                  <Composer
+                    key={language}
+                    initial={variant.html || ""}
+                    onChange={(text, html) => updateVariant({ text, html })}
+                  />
+                ) : (
+                  <label>
+                    {t("Treść wiadomości")}
+                    <textarea
+                      required
+                      rows={8}
+                      value={variant.text}
+                      onChange={(e) =>
+                        updateVariant({ text: e.target.value, html: "" })
+                      }
+                    />
+                  </label>
+                )}
+                <fieldset>
+                  <legend>{t("Kolejne wiadomości sekwencji")}</legend>
+                  <p>
+                    {t(
+                      "Opóźnienie liczymy od przyjęcia poprzedniej wiadomości przez SMTP. Odpowiedź odbiorcy lub zwrotka zatrzymuje dalsze kroki.",
+                    )}
+                  </p>
+                  {steps.map((step, index) => {
+                    const current = step.variants[language] || {
+                      subject: "",
+                      text: "",
+                    };
+                    const change = (v: Partial<Variant>) =>
+                      setSteps((old) =>
+                        old.map((item) =>
+                          item.key === step.key
+                            ? {
+                                ...item,
+                                variants: {
+                                  ...item.variants,
+                                  [language]: { ...current, ...v },
+                                },
+                              }
+                            : item,
+                        ),
+                      );
+                    return (
+                      <section className="message-preview" key={step.key}>
+                        <h3>
+                          {t("Krok")} {index + 2} · {language.toUpperCase()}
+                        </h3>
+                        <label>
+                          {t("Opóźnienie w dniach")}
+                          <input
+                            type="number"
+                            min="1"
+                            max="30"
+                            required
+                            value={step.delay_days}
+                            onChange={(e) =>
+                              setSteps((old) =>
+                                old.map((item) =>
+                                  item.key === step.key
+                                    ? {
+                                        ...item,
+                                        delay_days: Number(e.target.value),
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                        <label>
+                          {t("Temat kolejnej wiadomości")}
+                          <input
+                            required
+                            maxLength={200}
+                            value={current.subject}
+                            onChange={(e) =>
+                              change({ subject: e.target.value })
+                            }
+                          />
+                        </label>
+                        {purpose === "marketing" ? (
+                          <Composer
+                            key={`${step.key}-${language}`}
+                            initial={current.html || ""}
+                            onChange={(text, html) => change({ text, html })}
+                          />
+                        ) : (
+                          <label>
+                            {t("Treść kolejnej wiadomości")}
+                            <textarea
+                              required
+                              rows={5}
+                              value={current.text}
+                              onChange={(e) =>
+                                change({ text: e.target.value, html: "" })
+                              }
+                            />
+                          </label>
+                        )}
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={() =>
+                            setSteps((old) =>
+                              old.filter((item) => item.key !== step.key),
+                            )
+                          }
+                        >
+                          {t("Usuń krok")}
+                        </button>
+                      </section>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={steps.length >= 5}
+                    onClick={() =>
+                      setSteps((old) => [
+                        ...old,
+                        {
+                          key: crypto.randomUUID(),
+                          delay_days: 3,
+                          variants: { [language]: { subject: "", text: "" } },
+                        },
+                      ])
+                    }
+                  >
+                    {t("Dodaj kolejny krok")}
+                  </button>
+                </fieldset>
+              </div>
+              <div hidden={wizardStep !== 2} className="wizard-body">
+                {" "}
+                <div className="mailbox-grid">
+                  <label>
+                    {t("Limit dzienny")}
+                    <input
+                      type="number"
+                      min="1"
+                      max="500"
+                      value={limit}
+                      onChange={(e) => setLimit(Number(e.target.value))}
+                    />
+                  </label>
+                  <label>
+                    {t("Strefa czasowa")}
+                    <input
+                      required
+                      value={zone}
+                      onChange={(e) => setZone(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t("Od godziny")}
+                    <input
+                      type="number"
+                      min="0"
+                      max="23"
+                      value={start}
+                      onChange={(e) => setStart(Number(e.target.value))}
+                    />
+                  </label>
+                  <label>
+                    {t("Do godziny")}
+                    <input
+                      type="number"
+                      min="1"
+                      max="24"
+                      value={end}
+                      onChange={(e) => setEnd(Number(e.target.value))}
+                    />
+                  </label>
+                </div>
+              </div>{" "}
+              <div hidden={wizardStep !== 3} className="campaign-review">
+                <h3>{t("Podsumowanie szkicu")}</h3>
+                <dl>
+                  <dt>{t("Nazwa kampanii")}</dt>
+                  <dd>{name || "—"}</dd>
+                  <dt>{t("Wybrani odbiorcy")}</dt>
+                  <dd>{audience.length}</dd>
+                  <dt>{t("Warianty językowe")}</dt>
+                  <dd>{Object.keys(variants).join(", ").toUpperCase()}</dd>
+                  <dt>{t("Limit dzienny")}</dt>
+                  <dd>
+                    {limit} · {zone} · {start}:00–{end}:00
+                  </dd>
+                </dl>
+                <p className="notice">
+                  {t(
+                    "Zapisanie szkicu nie uruchamia wysyłki. Przed uruchomieniem sprawdź podgląd i gotowość skrzynki.",
+                  )}
+                </p>
+              </div>
             </div>
-          </div>{" "}
-          <div hidden={wizardStep !== 3} className="campaign-review">
-            <h3>{t("Podsumowanie szkicu")}</h3>
-            <dl>
-              <dt>{t("Nazwa kampanii")}</dt>
-              <dd>{name || "—"}</dd>
-              <dt>{t("Wybrani odbiorcy")}</dt>
-              <dd>{audience.length}</dd>
-              <dt>{t("Warianty językowe")}</dt>
-              <dd>{Object.keys(variants).join(", ").toUpperCase()}</dd>
-              <dt>{t("Limit dzienny")}</dt>
-              <dd>
-                {limit} · {zone} · {start}:00–{end}:00
-              </dd>
-            </dl>
-            <p className="notice">
-              {t(
-                "Zapisanie szkicu nie uruchamia wysyłki. Przed uruchomieniem sprawdź podgląd i gotowość skrzynki.",
+            <aside className="inspector">
+              <h3>{name || t("Nowa kampania")}</h3>
+              <p>
+                {box?.name || "—"} · {t("Wybrani odbiorcy")}: {audience.length}
+              </p>
+              {wizardStep === 1 && (
+                <section className="copy-proof">
+                  <b>
+                    {language.toUpperCase()} ·{" "}
+                    {variant.subject || t("Bez tematu")}
+                  </b>
+                  <p>{variant.text}</p>
+                </section>
               )}
-            </p>
+              {wizardStep === 2 && (
+                <p>
+                  {zone} · {start}:00–{end}:00 · {limit}
+                </p>
+              )}
+              {checks.map(([label, ok, step]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="check-line"
+                  onClick={() => setWizardStep(step)}
+                >
+                  <span>{t(label)}</span>
+                  <b>{ok ? "✓" : t("Wymaga sprawdzenia")}</b>
+                </button>
+              ))}
+              <a className="text-button" href="#mailboxes">
+                {t("Konfiguruj skrzynki")}
+              </a>
+            </aside>
           </div>
           <div className="wizard-actions">
             <button
@@ -795,102 +860,146 @@ export default function Campaigns({ role }: { role: string }) {
           </a>
         </EmptyState>
       )}
-      {campaigns.data?.results.map((campaign) => (
-        <article
-          className="panel security-panel campaign-row"
-          key={campaign.id}
-        >
-          <h2>{campaign.name}</h2>
-          {["owner", "admin"].includes(role) && campaign.state === "draft" && (
-            <CampaignTest id={campaign.id} />
-          )}
-          <p>
-            {t(stateNames[campaign.state] || campaign.state)} · {t("Odbiorcy")}:{" "}
-            {campaign.audience_count}
-          </p>
-          <div className="member-actions campaign-statuses">
-            {Object.entries(campaign.statuses).map(([state, count]) => (
-              <span className="stage" key={state}>
-                {t(stateNames[state] || state)}: {count}
-              </span>
-            ))}
-          </div>
-          <div className="member-actions">
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() =>
-                void action(async () => {
-                  const result = await api<{ messages: Preview[] }>(
-                    `/campaigns/${campaign.id}/preview/`,
-                  );
-                  setPreview(result.messages);
-                })
-              }
+      <div className="campaign-directory">
+        <div>
+          {campaigns.data?.results.map((campaign) => (
+            <article
+              className="panel security-panel campaign-row"
+              key={campaign.id}
             >
-              {t("Podgląd wiadomości")}
-            </button>
-            {role !== "viewer" && (
-              <>
-                {campaign.state === "draft" && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void edit(campaign)}
-                  >
-                    {t("Edytuj szkic")}
-                  </button>
+              <h2>
+                <button
+                  aria-pressed={current?.id === campaign.id}
+                  onClick={() => inspect(campaign.id)}
+                >
+                  {campaign.name}
+                </button>
+              </h2>
+              {["owner", "admin"].includes(role) &&
+                campaign.state === "draft" && <CampaignTest id={campaign.id} />}
+              <p>
+                {t(stateNames[campaign.state] || campaign.state)} ·{" "}
+                {t("Odbiorcy")}: {campaign.audience_count}
+              </p>
+              <div className="member-actions campaign-statuses">
+                {Object.entries(campaign.statuses).map(([state, count]) => (
+                  <span className="stage" key={state}>
+                    {t(stateNames[state] || state)}: {count}
+                  </span>
+                ))}
+              </div>
+              <div className="member-actions">
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(async () => {
+                      const result = await api<{ messages: Preview[] }>(
+                        `/campaigns/${campaign.id}/preview/`,
+                      );
+                      setPreview(result.messages);
+                    })
+                  }
+                >
+                  {t("Podgląd wiadomości")}
+                </button>
+                {role !== "viewer" && (
+                  <>
+                    {campaign.state === "draft" && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void edit(campaign)}
+                      >
+                        {t("Edytuj szkic")}
+                      </button>
+                    )}
+                    {campaign.state === "draft" && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void transition(campaign, "prepare")}
+                      >
+                        {t("Przygotuj wysyłkę")}
+                      </button>
+                    )}
+                    {campaign.state === "prepared" && (
+                      <button
+                        className="primary inline"
+                        disabled={busy}
+                        onClick={() => void transition(campaign, "start")}
+                      >
+                        {t("Uruchom wysyłkę")}
+                      </button>
+                    )}
+                    {campaign.state === "running" && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void transition(campaign, "pause")}
+                      >
+                        {t("Wstrzymaj")}
+                      </button>
+                    )}
+                    {campaign.state === "paused" && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void transition(campaign, "resume")}
+                      >
+                        {t("Wznów")}
+                      </button>
+                    )}
+                    {!["cancelled", "completed"].includes(campaign.state) && (
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => void transition(campaign, "cancel")}
+                      >
+                        {t("Anuluj kampanię")}
+                      </button>
+                    )}
+                  </>
                 )}
-                {campaign.state === "draft" && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void transition(campaign, "prepare")}
-                  >
-                    {t("Przygotuj wysyłkę")}
-                  </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {current && (
+          <aside className="panel inspector">
+            <span className="stage">
+              {t(stateNames[current.state] || current.state)}
+            </span>
+            <h2>{current.name}</h2>
+            <dl>
+              <dt>{t("Odbiorcy")}</dt>
+              <dd>{current.audience_count}</dd>
+              <dt>{t("Rodzaj wiadomości")}</dt>
+              <dd>
+                {t(
+                  current.purpose === "marketing"
+                    ? "Marketing"
+                    : "Zwykła korespondencja",
                 )}
-                {campaign.state === "prepared" && (
-                  <button
-                    className="primary inline"
-                    disabled={busy}
-                    onClick={() => void transition(campaign, "start")}
-                  >
-                    {t("Uruchom wysyłkę")}
-                  </button>
-                )}
-                {campaign.state === "running" && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void transition(campaign, "pause")}
-                  >
-                    {t("Wstrzymaj")}
-                  </button>
-                )}
-                {campaign.state === "paused" && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void transition(campaign, "resume")}
-                  >
-                    {t("Wznów")}
-                  </button>
-                )}
-                {!["cancelled", "completed"].includes(campaign.state) && (
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() => void transition(campaign, "cancel")}
-                  >
-                    {t("Anuluj kampanię")}
-                  </button>
-                )}
-              </>
+              </dd>
+            </dl>
+            {Object.entries(current.statuses).map(([key, n]) => (
+              <p key={key}>
+                {t(stateNames[key] || key)} · {n}
+              </p>
+            ))}
+            {current.state === "draft" && role !== "viewer" && (
+              <button
+                className="text-button"
+                disabled={busy}
+                onClick={() => void edit(current)}
+              >
+                {t("Edycja szkicu")} →
+              </button>
             )}
-          </div>
-        </article>
-      ))}
+          </aside>
+        )}
+      </div>
       <div className="member-actions">
         <button
           className="text-button"

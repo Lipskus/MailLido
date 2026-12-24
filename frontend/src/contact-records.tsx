@@ -131,7 +131,7 @@ export function ContactRecord({
     }
   }
   return (
-    <section className="panel security-panel">
+    <section className="panel security-panel record-sheet">
       <div className="member-actions">
         <button className="text-button" onClick={onClose}>
           {t("Zamknij kartę")}
@@ -149,226 +149,240 @@ export function ContactRecord({
       </div>
       {message && <p role="status">{message}</p>}
       {contact.isError && <p role="alert">{t("Nie można pobrać kontaktu.")}</p>}
-      {value && (
-        <form onSubmit={save}>
-          <p>{value.email}</p>
-          <fieldset disabled={role === "viewer" || busy}>
-            <div className="mailbox-grid">
-              <label>
-                {t("Nazwa kontaktu")}
-                <input
-                  maxLength={160}
-                  value={value.name}
-                  onChange={(e) => setDraft({ ...value, name: e.target.value })}
-                />
-              </label>
-              <label>
-                {t("Firma")}
-                <input
-                  maxLength={160}
-                  value={value.company}
-                  onChange={(e) =>
-                    setDraft({ ...value, company: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                {t("Preferowany język")}
-                <select
-                  value={value.language}
-                  onChange={(e) =>
-                    setDraft({ ...value, language: e.target.value })
-                  }
-                >
-                  {languages.map((l) => (
-                    <option key={l} value={l}>
-                      {l.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("Tagi oddzielone przecinkami")}
-                <input
-                  value={tagText ?? value.tags.join(", ")}
-                  onChange={(e) => setTagText(e.target.value)}
-                />
-              </label>
-            </div>
-            {fields.data?.map((field) => (
-              <label key={field.key}>
-                {field.label}
-                {field.kind === "boolean" ? (
-                  <input
-                    type="checkbox"
-                    checked={!!value.custom[field.key]}
-                    onChange={(e) =>
-                      setDraft({
-                        ...value,
-                        custom: {
-                          ...value.custom,
-                          [field.key]: e.target.checked,
-                        },
-                      })
-                    }
-                  />
-                ) : (
-                  <input
-                    type={field.kind === "number" ? "number" : "text"}
-                    step="any"
-                    maxLength={2000}
-                    value={String(value.custom[field.key] ?? "")}
-                    onChange={(e) => {
-                      const custom = { ...value.custom };
-                      if (e.target.value === "") delete custom[field.key];
-                      else
-                        custom[field.key] =
-                          field.kind === "number"
-                            ? Number(e.target.value)
-                            : e.target.value;
-                      setDraft({ ...value, custom });
-                    }}
-                  />
+      <div className="record-columns">
+        <div>
+          {value && (
+            <form onSubmit={save}>
+              <p>{value.email}</p>
+              <fieldset disabled={role === "viewer" || busy}>
+                <div className="mailbox-grid">
+                  <label>
+                    {t("Nazwa kontaktu")}
+                    <input
+                      maxLength={160}
+                      value={value.name}
+                      onChange={(e) =>
+                        setDraft({ ...value, name: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    {t("Firma")}
+                    <input
+                      maxLength={160}
+                      value={value.company}
+                      onChange={(e) =>
+                        setDraft({ ...value, company: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    {t("Preferowany język")}
+                    <select
+                      value={value.language}
+                      onChange={(e) =>
+                        setDraft({ ...value, language: e.target.value })
+                      }
+                    >
+                      {languages.map((l) => (
+                        <option key={l} value={l}>
+                          {l.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("Tagi oddzielone przecinkami")}
+                    <input
+                      value={tagText ?? value.tags.join(", ")}
+                      onChange={(e) => setTagText(e.target.value)}
+                    />
+                  </label>
+                </div>
+                {fields.data?.map((field) => (
+                  <label key={field.key}>
+                    {field.label}
+                    {field.kind === "boolean" ? (
+                      <input
+                        type="checkbox"
+                        checked={!!value.custom[field.key]}
+                        onChange={(e) =>
+                          setDraft({
+                            ...value,
+                            custom: {
+                              ...value.custom,
+                              [field.key]: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                    ) : (
+                      <input
+                        type={field.kind === "number" ? "number" : "text"}
+                        step="any"
+                        maxLength={2000}
+                        value={String(value.custom[field.key] ?? "")}
+                        onChange={(e) => {
+                          const custom = { ...value.custom };
+                          if (e.target.value === "") delete custom[field.key];
+                          else
+                            custom[field.key] =
+                              field.kind === "number"
+                                ? Number(e.target.value)
+                                : e.target.value;
+                          setDraft({ ...value, custom });
+                        }}
+                      />
+                    )}
+                  </label>
+                ))}
+                {role !== "viewer" && (
+                  <button className="primary inline">
+                    {t("Zapisz kontakt")}
+                  </button>
                 )}
-              </label>
-            ))}
-            {role !== "viewer" && (
-              <button className="primary inline">{t("Zapisz kontakt")}</button>
-            )}
-          </fieldset>
-        </form>
-      )}
-      {value && (
-        <section className="security-panel">
-          <h3>{t("Preferencje wysyłki")}</h3>
-          <p>
-            {t(
-              value.outbound_blocked
-                ? "Wszystkie wiadomości wychodzące są zablokowane."
-                : value.suppressed
-                  ? "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową."
-                  : "Brak zapisanej rezygnacji nie oznacza zgody na marketing.",
-            )}
-          </p>
-          {["owner", "admin"].includes(role) && (
-            <form
-              onSubmit={async (event) => {
-                event.preventDefault();
-                if (
-                  !confirm(
-                    t(
-                      value.outbound_blocked
-                        ? "Usunąć blokadę całej wysyłki po sprawdzeniu sytuacji? Rezygnacja z marketingu pozostanie aktywna."
-                        : "Zablokować wszystkie wiadomości do tego odbiorcy?",
-                    ),
-                  )
-                )
-                  return;
-                setBusy(true);
-                try {
-                  await api(`/contacts/${id}/outbound-block/`, "POST", {
-                    blocked: !value.outbound_blocked,
-                    note: blockReason,
-                  });
-                  setBlockReason("");
-                  setDraft(null);
-                  await contact.refetch();
-                  onSaved();
-                } catch {
-                  setMessage(
-                    t(
-                      "Nie można zmienić blokady. Potwierdź tożsamość i podaj uzasadnienie.",
-                    ),
-                  );
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              <label>
-                {t("Uzasadnienie zmiany blokady")}
-                <textarea
-                  minLength={10}
-                  maxLength={1000}
-                  required
-                  value={blockReason}
-                  onChange={(event) => setBlockReason(event.target.value)}
-                />
-              </label>
-              <button className="text-button" disabled={busy}>
+              </fieldset>
+            </form>
+          )}
+          {value && (
+            <section className="security-panel">
+              <h3>{t("Preferencje wysyłki")}</h3>
+              <p>
                 {t(
                   value.outbound_blocked
-                    ? "Usuń blokadę całej wysyłki"
-                    : "Zablokuj całą wysyłkę",
+                    ? "Wszystkie wiadomości wychodzące są zablokowane."
+                    : value.suppressed
+                      ? "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową."
+                      : "Brak zapisanej rezygnacji nie oznacza zgody na marketing.",
                 )}
+              </p>
+              {["owner", "admin"].includes(role) && (
+                <form
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    if (
+                      !confirm(
+                        t(
+                          value.outbound_blocked
+                            ? "Usunąć blokadę całej wysyłki po sprawdzeniu sytuacji? Rezygnacja z marketingu pozostanie aktywna."
+                            : "Zablokować wszystkie wiadomości do tego odbiorcy?",
+                        ),
+                      )
+                    )
+                      return;
+                    setBusy(true);
+                    try {
+                      await api(`/contacts/${id}/outbound-block/`, "POST", {
+                        blocked: !value.outbound_blocked,
+                        note: blockReason,
+                      });
+                      setBlockReason("");
+                      setDraft(null);
+                      await contact.refetch();
+                      onSaved();
+                    } catch {
+                      setMessage(
+                        t(
+                          "Nie można zmienić blokady. Potwierdź tożsamość i podaj uzasadnienie.",
+                        ),
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <label>
+                    {t("Uzasadnienie zmiany blokady")}
+                    <textarea
+                      minLength={10}
+                      maxLength={1000}
+                      required
+                      value={blockReason}
+                      onChange={(event) => setBlockReason(event.target.value)}
+                    />
+                  </label>
+                  <button className="text-button" disabled={busy}>
+                    {t(
+                      value.outbound_blocked
+                        ? "Usuń blokadę całej wysyłki"
+                        : "Zablokuj całą wysyłkę",
+                    )}
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
+        </div>
+        <div>
+          <h3>{t("Notatki zespołu")}</h3>
+          {role !== "viewer" && (
+            <form onSubmit={addNote}>
+              <label>
+                {t("Nowa notatka")}
+                <textarea
+                  required
+                  maxLength={10000}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
+              <button className="primary inline" disabled={busy}>
+                {t("Dodaj notatkę")}
               </button>
             </form>
           )}
-        </section>
-      )}
-      <h3>{t("Notatki zespołu")}</h3>
-      {role !== "viewer" && (
-        <form onSubmit={addNote}>
-          <label>
-            {t("Nowa notatka")}
-            <textarea
-              required
-              maxLength={10000}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </label>
-          <button className="primary inline" disabled={busy}>
-            {t("Dodaj notatkę")}
-          </button>
-        </form>
-      )}
-      {history.isError && (
-        <p role="alert">{t("Nie można pobrać historii kontaktu.")}</p>
-      )}
-      {history.data?.notes.map((item) => (
-        <article key={item.id}>
-          <strong>{item.author__username ?? t("Usunięty użytkownik")}</strong>
-          <time>{formatDateTime(item.created_at)}</time>
-          <p className="message-text">{item.text}</p>
-        </article>
-      ))}
-      <h3>{t("Historia i powiązania")}</h3>
-      <p>{t("Wiadomości są widoczne zgodnie z dostępem do skrzynek.")}</p>
-      <ul className="session-list">
-        {history.data?.conversations.map((item) => (
-          <li key={item.id}>
-            <a href={`#conversations?thread=${item.id}`}>
-              {item.subject || t("Bez tematu")}
-            </a>
-            <span>{item.state}</span>
-          </li>
-        ))}
-        {history.data?.submissions.map((item) => (
-          <li key={item.id}>
-            <span>{item.subject}</span>
-            <span>{item.state}</span>
-          </li>
-        ))}
-        {history.data?.opportunities.map((item) => (
-          <li key={item.id}>
-            <span>{item.title}</span>
-            <span>{item.stage}</span>
-          </li>
-        ))}
-        {history.data?.tasks.map((item) => (
-          <li key={item.id}>
-            <span>{item.title}</span>
-            <time>{formatDateTime(item.due_at)}</time>
-          </li>
-        ))}
-        {history.data?.changes.map((item, i) => (
-          <li key={i}>
-            <span>{t("Zmiana kontaktu")}</span>
-            <time>{formatDateTime(item.created_at)}</time>
-          </li>
-        ))}
-      </ul>
+          {history.isError && (
+            <p role="alert">{t("Nie można pobrać historii kontaktu.")}</p>
+          )}
+          {history.data?.notes.map((item) => (
+            <article key={item.id}>
+              <strong>
+                {item.author__username ?? t("Usunięty użytkownik")}
+              </strong>
+              <time>{formatDateTime(item.created_at)}</time>
+              <p className="message-text">{item.text}</p>
+            </article>
+          ))}
+        </div>
+        <div>
+          <h3>{t("Historia i powiązania")}</h3>
+          <p>{t("Wiadomości są widoczne zgodnie z dostępem do skrzynek.")}</p>
+          <ul className="session-list">
+            {history.data?.conversations.map((item) => (
+              <li key={item.id}>
+                <a href={`#conversations?thread=${item.id}`}>
+                  {item.subject || t("Bez tematu")}
+                </a>
+                <span>{item.state}</span>
+              </li>
+            ))}
+            {history.data?.submissions.map((item) => (
+              <li key={item.id}>
+                <span>{item.subject}</span>
+                <span>{item.state}</span>
+              </li>
+            ))}
+            {history.data?.opportunities.map((item) => (
+              <li key={item.id}>
+                <span>{item.title}</span>
+                <span>{item.stage}</span>
+              </li>
+            ))}
+            {history.data?.tasks.map((item) => (
+              <li key={item.id}>
+                <span>{item.title}</span>
+                <time>{formatDateTime(item.due_at)}</time>
+              </li>
+            ))}
+            {history.data?.changes.map((item, i) => (
+              <li key={i}>
+                <span>{t("Zmiana kontaktu")}</span>
+                <time>{formatDateTime(item.created_at)}</time>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
@@ -430,7 +444,7 @@ export function Companies({
     }
   }
   return (
-    <section className="panel security-panel">
+    <section className="panel security-panel companies-page">
       <h2>{t("Firmy")}</h2>
       {message && <p role="status">{message}</p>}
       <label>
@@ -599,13 +613,14 @@ export function CustomFields({ role }: { role: string }) {
     }
   }
   return (
-    <details className="panel security-panel">
+    <details className="panel security-panel field-library">
       <summary>{t("Własne pola kontaktów")}</summary>
       {message && <p role="status">{message}</p>}
       <ul>
         {fields.data?.map((field) => (
           <li key={field.key}>
-            {field.label} · {field.kind}
+            <b>{field.label}</b> <code>{field.key}</code>{" "}
+            <span className="stage">{field.kind}</span>
           </li>
         ))}
       </ul>

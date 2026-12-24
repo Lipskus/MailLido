@@ -9,7 +9,7 @@ import {
   Send,
 } from "lucide-react";
 import { api } from "./api";
-import { DemoLoader } from "./demo";
+import { DemoLoader, useDemo } from "./demo";
 type Setup = {
   mfa_confirmed: boolean;
   verified_mailboxes: number;
@@ -32,7 +32,9 @@ export default function SetupChecklist({
     refetchInterval: 30000,
   });
   const data = query.data;
-  if (compact && data && data.visible_mailboxes > 0) return null;
+  const demo = useDemo();
+  if (compact && (demo.data?.active || (data && data.verified_mailboxes > 0)))
+    return null;
   const steps = [
     {
       title: "Podłącz pierwszą skrzynkę",
@@ -52,7 +54,7 @@ export default function SetupChecklist({
       title: "Przygotuj pierwszą kampanię",
       description:
         "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.",
-      href: "#campaigns",
+      href: "#campaigns?new=1",
       icon: Send,
     },
   ];

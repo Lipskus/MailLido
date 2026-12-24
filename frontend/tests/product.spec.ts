@@ -7,7 +7,24 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  const capture = async (name: string) => {
+    await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
+    await page.screenshot({
+      path: info.outputPath(name + ".png"),
+      fullPage: true,
+    });
+    expect
+      .soft(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name,
+      )
+      .toBe(true);
+  };
   await page.goto("/");
+  await expect(page.getByLabel("Nazwa użytkownika")).toBeVisible();
+  await capture("22-login");
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
     .getByLabel("Hasło", { exact: true })
@@ -69,6 +86,22 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.screenshot({ path: info.outputPath("today-review.png") });
   await page.getByRole("link", { name: "Nowa kampania", exact: true }).click();
   await expect(page.getByLabel("Nazwa kampanii")).toBeVisible();
+  for (const [i, label] of [
+    "06-audience",
+    "07-editor",
+    "08-schedule",
+    "09-review",
+  ].entries()) {
+    await page.locator(".wizard-nav button").nth(i).click();
+    await expect(page.locator(".wizard-nav [aria-current=step]")).toHaveCount(
+      1,
+    );
+    await capture(label);
+  }
+  await page.goto("/#today");
+  await page.getByRole("button", { name: /^Zadania →/ }).click();
+  await expect(page.locator(".planner input[type=date]")).toBeVisible();
+  await capture("32-agenda");
   const demo = await page.request.get("/api/v1/system/demo/");
   expect((await demo.json()).active).toBe(true);
   for (const theme of ["light", "dark"]) {
@@ -155,5 +188,65 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .getByRole("button", { name: "Wróć do listy rozmów", exact: true })
     .click();
   await expect(page.locator(".thread-list")).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator(".thread-item").first().click();
+  await expect(page.locator(".thread-context")).toBeVisible();
+  await capture("25-dark-thread");
+  await page.getByRole("button", { name: "Włącz jasny motyw" }).click();
+  await capture("11-thread");
+  await page.getByRole("button", { name: "Odpowiedz", exact: true }).click();
+  await expect(page.locator(".thread-reader .composer-fields")).toBeVisible();
+  await capture("11-reply");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture("26-mobile-reply");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page
+    .getByRole("button", { name: "Zamknij formularz", exact: true })
+    .click();
+  await page.getByLabel("Widok rozmów").selectOption("trash");
+  await expect(page.locator(".thread-list")).toContainText("Brak rozmów");
+  await capture("12-trash");
+  await page.goto("/#contacts");
+  for (const [label, name] of [
+    ["Firmy", "30-companies"],
+    ["Grupy", "31-groups"],
+    ["Wykluczenia", "28-exclusions"],
+    ["Import CSV", "04-import"],
+  ]) {
+    await page
+      .locator(".section-tabs")
+      .getByRole("button", { name: label, exact: true })
+      .click();
+    await capture(name);
+  }
+  await page.goto("/#sales");
+  await page.locator(".deal-card").first().click();
+  await expect(page.locator(".deal-sheet")).toBeVisible();
+  await capture("14-deal");
+  await page.keyboard.press("Escape");
+  await page.goto("/#campaigns");
+  await page.locator(".campaign-row h2 button").nth(1).click();
+  await expect(page.locator(".campaign-directory .inspector h2")).toHaveText(
+    await page.locator(".campaign-row h2").nth(1).innerText(),
+  );
+  await capture("10-campaign");
+  await page.goto("/#mailboxes");
+  await page
+    .getByRole("button", { name: "Dodaj skrzynkę", exact: true })
+    .click();
+  await expect(page.locator(".mailbox-form")).toBeVisible();
+  await capture("17-mailbox");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Stopki i dostęp" }).first().click();
+  await expect(page.locator(".identities")).toBeVisible();
+  await capture("18-identities");
+  await page.keyboard.press("Escape");
+  await page.goto("/#settings?section=general");
+  await page.locator(".field-library summary").click();
+  await capture("33-fields");
+  await page.goto("/#contacts");
+  await page.getByLabel("Szukaj kontaktów").fill("absent-39485");
+  await expect(page.locator(".empty-state")).toBeVisible();
+  await capture("34-filtered-empty");
   expect(errors).toEqual([]);
 });

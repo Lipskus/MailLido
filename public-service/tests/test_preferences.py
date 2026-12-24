@@ -55,9 +55,12 @@ def test_durable_confirmation_idempotence_and_no_private_fields(client):
     response = client.get(url)
     assert response.status_code == 200
     assert response["Cache-Control"] == "no-store"
+    assert b"<form" in response.content and data["handle"].encode() not in response.content
+    assert b"<script" not in response.content
     assert not Preference.objects.get().opted_out
     assert client.post(url, {"confirm": "yes"}).status_code == 200
     assert client.post(url, {"List-Unsubscribe": "One-Click"}).status_code == 200
+    assert b"<form" not in client.get(url).content
     assert Preference.objects.get().opted_out
     assert Event.objects.count() == 1
     assert control(client, "provision", data).json()["opted_out"] is True

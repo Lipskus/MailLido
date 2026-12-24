@@ -173,14 +173,14 @@ export default function Settings({
         {current === "mailboxes" && <Mailboxes role={session.role} />}
         {current === "team" && <Team role={session.role} />}
         {current === "public" && (
-          <>
+          <div className="service-desk">
             <RecipientService />
             <Certificates />
             <DeliverySettings role={session.role} />
-          </>
+          </div>
         )}
         {current === "storage" && (
-          <>
+          <div className="storage-desk">
             <section className="panel">
               <h2>{t("Kopie zapasowe")}</h2>
               <p>
@@ -195,7 +195,7 @@ export default function Settings({
               </p>
             </section>
             <Storage role={session.role} />
-          </>
+          </div>
         )}
         {current === "audit" && <Audit />}
       </Suspense>

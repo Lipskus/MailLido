@@ -68,170 +68,176 @@ export function Team({ role }: { role: string }) {
     }
   }
   return (
-    <section className="panel security-panel">
-      <h2>{t("Zespół")}</h2>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {members.isError ? (
-        <p>{t("Nie można pobrać zespołu.")}</p>
-      ) : (
-        <ul className="session-list">
-          {members.data?.map((m) => (
-            <li key={m.id}>
-              <span>
-                <strong>{m.username}</strong> ·{" "}
-                {t(
-                  (
-                    {
-                      owner: "Właściciel",
-                      admin: "Administrator",
-                      member: "Członek",
-                      viewer: "Obserwator",
-                    } as Record<string, string>
-                  )[m.role] || m.role,
-                )}{" "}
-                · {m.active ? t("Aktywny") : t("Nieaktywny")}
-              </span>
-              {m.role !== "owner" &&
-                (role === "owner" || m.role !== "admin") && (
-                  <div className="member-actions">
-                    <select
-                      aria-label={`${t("Rola")}: ${m.username}`}
-                      value={m.role}
-                      onChange={(e) =>
-                        void change(m.id, { role: e.target.value })
-                      }
-                    >
-                      <option value="member">{t("Członek")}</option>
-                      <option value="viewer">{t("Obserwator")}</option>
-                      {role === "owner" && (
-                        <option value="admin">{t("Administrator")}</option>
+    <section className="team-desk">
+      <div className="panel">
+        <h2>{t("Zespół")}</h2>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        {members.isError ? (
+          <p>{t("Nie można pobrać zespołu.")}</p>
+        ) : (
+          <ul className="session-list">
+            {members.data?.map((m) => (
+              <li key={m.id}>
+                <span>
+                  <strong>{m.username}</strong> ·{" "}
+                  {t(
+                    (
+                      {
+                        owner: "Właściciel",
+                        admin: "Administrator",
+                        member: "Członek",
+                        viewer: "Obserwator",
+                      } as Record<string, string>
+                    )[m.role] || m.role,
+                  )}{" "}
+                  · {m.active ? t("Aktywny") : t("Nieaktywny")}
+                </span>
+                {m.role !== "owner" &&
+                  (role === "owner" || m.role !== "admin") && (
+                    <div className="member-actions">
+                      <select
+                        aria-label={`${t("Rola")}: ${m.username}`}
+                        value={m.role}
+                        onChange={(e) =>
+                          void change(m.id, { role: e.target.value })
+                        }
+                      >
+                        <option value="member">{t("Członek")}</option>
+                        <option value="viewer">{t("Obserwator")}</option>
+                        {role === "owner" && (
+                          <option value="admin">{t("Administrator")}</option>
+                        )}
+                      </select>
+                      {m.role === "member" && (
+                        <label className="checkbox">
+                          <input
+                            type="checkbox"
+                            checked={m.can_export}
+                            onChange={(e) =>
+                              void change(m.id, {
+                                can_export: e.target.checked,
+                              })
+                            }
+                          />
+                          {t("Pozwól eksportować dane")}
+                        </label>
                       )}
-                    </select>
-                    {m.role === "member" && (
-                      <label className="checkbox">
-                        <input
-                          type="checkbox"
-                          checked={m.can_export}
-                          onChange={(e) =>
-                            void change(m.id, { can_export: e.target.checked })
-                          }
-                        />
-                        {t("Pozwól eksportować dane")}
-                      </label>
-                    )}
-                    <Button
-                      variant="outline"
-                      onClick={() => void change(m.id, { active: !m.active })}
-                    >
-                      {m.active ? t("Dezaktywuj") : t("Aktywuj")}
-                    </Button>
-                    {role === "owner" && m.active && (
                       <Button
                         variant="outline"
-                        onClick={async () => {
-                          if (
-                            !confirm(
-                              `${t("Przekazać własność użytkownikowi")} ${m.username}? ${t("Odbiorca otrzyma pełne uprawnienia właściciela.")}`,
-                            )
-                          )
-                            return;
-                          try {
-                            await api("/team/transfer/", "POST", {
-                              member_id: m.id,
-                            });
-                            location.reload();
-                          } catch {
-                            setError(
-                              t(
-                                "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.",
-                              ),
-                            );
-                          }
-                        }}
+                        onClick={() => void change(m.id, { active: !m.active })}
                       >
-                        {t("Przekaż własność")}
+                        {m.active ? t("Dezaktywuj") : t("Aktywuj")}
                       </Button>
-                    )}
-                  </div>
-                )}
+                      {role === "owner" && m.active && (
+                        <Button
+                          variant="outline"
+                          onClick={async () => {
+                            if (
+                              !confirm(
+                                `${t("Przekazać własność użytkownikowi")} ${m.username}? ${t("Odbiorca otrzyma pełne uprawnienia właściciela.")}`,
+                              )
+                            )
+                              return;
+                            try {
+                              await api("/team/transfer/", "POST", {
+                                member_id: m.id,
+                              });
+                              location.reload();
+                            } catch {
+                              setError(
+                                t(
+                                  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.",
+                                ),
+                              );
+                            }
+                          }}
+                        >
+                          {t("Przekaż własność")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {invites.isError && (
+          <p role="alert">
+            {t(
+              "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie.",
+            )}
+          </p>
+        )}
+      </div>
+      <div className="panel">
+        <h2>{t("Zaproś osobę")}</h2>
+        <p>
+          {t(
+            "Link jest ważny 48 godzin. Przekaż go odbiorcy bezpiecznym kanałem. MailLido nie wysyła jeszcze zaproszeń e-mailem.",
+          )}
+        </p>
+        <form className="workspace-form" onSubmit={invite}>
+          <label>
+            {t("E-mail zapraszanej osoby")}
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            {t("Rola")}
+            <select name="role">
+              <option value="member">{t("Członek")}</option>
+              <option value="viewer">{t("Obserwator")}</option>
+              {role === "owner" && (
+                <option value="admin">{t("Administrator")}</option>
+              )}
+            </select>
+          </label>
+          <Button disabled={busy}>{t("Utwórz zaproszenie")}</Button>
+        </form>
+        {link && (
+          <label className="invite-link">
+            {t("Link zaproszenia — widoczny tylko teraz")}
+            <input readOnly value={link} />
+            <Button variant="outline" onClick={() => setLink("")}>
+              {t("Ukryj link")}
+            </Button>
+          </label>
+        )}
+        <ul className="session-list">
+          {invites.data?.map((inv) => (
+            <li key={inv.id}>
+              <span>
+                {inv.email} ·{" "}
+                {inv.accepted_at
+                  ? t("Przyjęte")
+                  : inv.revoked
+                    ? t("Odwołane")
+                    : new Date(inv.expires_at) < new Date()
+                      ? t("Wygasłe")
+                      : t("Oczekujące")}
+              </span>
+              {!inv.revoked && !inv.accepted_at && (
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await api(`/team/invitations/${inv.id}/`, "DELETE");
+                      await invites.refetch();
+                    } catch {
+                      setError(t("Nie można odwołać zaproszenia."));
+                    }
+                  }}
+                >
+                  {t("Odwołaj zaproszenie")}
+                </Button>
+              )}
             </li>
           ))}
         </ul>
-      )}
-      {invites.isError && (
-        <p role="alert">
-          {t(
-            "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie.",
-          )}
-        </p>
-      )}
-      <h2>{t("Zaproś osobę")}</h2>
-      <p>
-        {t(
-          "Link jest ważny 48 godzin. Przekaż go odbiorcy bezpiecznym kanałem. MailLido nie wysyła jeszcze zaproszeń e-mailem.",
-        )}
-      </p>
-      <form className="workspace-form" onSubmit={invite}>
-        <label>
-          {t("E-mail zapraszanej osoby")}
-          <input type="email" name="email" required />
-        </label>
-        <label>
-          {t("Rola")}
-          <select name="role">
-            <option value="member">{t("Członek")}</option>
-            <option value="viewer">{t("Obserwator")}</option>
-            {role === "owner" && (
-              <option value="admin">{t("Administrator")}</option>
-            )}
-          </select>
-        </label>
-        <Button disabled={busy}>{t("Utwórz zaproszenie")}</Button>
-      </form>
-      {link && (
-        <label className="invite-link">
-          {t("Link zaproszenia — widoczny tylko teraz")}
-          <input readOnly value={link} />
-          <Button variant="outline" onClick={() => setLink("")}>
-            {t("Ukryj link")}
-          </Button>
-        </label>
-      )}
-      <ul className="session-list">
-        {invites.data?.map((inv) => (
-          <li key={inv.id}>
-            <span>
-              {inv.email} ·{" "}
-              {inv.accepted_at
-                ? t("Przyjęte")
-                : inv.revoked
-                  ? t("Odwołane")
-                  : new Date(inv.expires_at) < new Date()
-                    ? t("Wygasłe")
-                    : t("Oczekujące")}
-            </span>
-            {!inv.revoked && !inv.accepted_at && (
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  try {
-                    await api(`/team/invitations/${inv.id}/`, "DELETE");
-                    await invites.refetch();
-                  } catch {
-                    setError(t("Nie można odwołać zaproszenia."));
-                  }
-                }}
-              >
-                {t("Odwołaj zaproszenie")}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
+      </div>
     </section>
   );
 }

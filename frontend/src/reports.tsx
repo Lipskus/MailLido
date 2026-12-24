@@ -127,50 +127,82 @@ export default function Reports({ canExport }: { canExport: boolean }) {
                 </article>
               ))}
             </div>
-            <section className="panel security-panel">
-              <h2>{t("Jak czytać wyniki")}</h2>
-              <p>
-                {t(
-                  "Przyjęcie przez SMTP nie potwierdza doręczenia. Brak danych o doręczeniu.",
-                )}
-              </p>
-              <p>
-                {t("Wskaźnik odpowiedzi")}:{" "}
-                {reports.data.reply_rate === null
-                  ? "—"
-                  : `${(reports.data.reply_rate * 100).toFixed(1)}%`}
-                .{" "}
-                {t(
-                  "Mianownik: wszystkie wiadomości z próbą wysyłki w okresie. Powtórne odpowiedzi na tę samą wiadomość liczymy raz.",
-                )}
-              </p>
-              <p>
-                {t("Obecnie wypisane kontakty z tego zbioru")}:{" "}
-                {reports.data.currently_unsubscribed_contacts}
-              </p>
-              <p>
-                {reports.data.tracking === "disabled" ? (
-                  t(
-                    "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
-                  )
-                ) : (
-                  <>
-                    {t("Przybliżone otwarcia / kliknięcia")}:{" "}
-                    {reports.data.opens} / {reports.data.clicks}.{" "}
-                    {t("Wiadomości ze śledzeniem")}:{" "}
-                    {reports.data.tracked_intents}.{" "}
+            <div className="report-detail">
+              <section className="panel">
+                <h2>{t("Wyniki skrzynek")}</h2>
+                {reports.data.mailboxes.map((row, i) => (
+                  <div key={i} className="result-line">
+                    <b>
+                      {boxes.data?.find(
+                        (b) => b.id === row.intent__campaign__mailbox_id,
+                      )?.name || "—"}
+                    </b>
+                    <span>{t("outbox." + row.state)}</span>
+                    <meter
+                      aria-label={t("Liczba prób")}
+                      value={row.count}
+                      max={Math.max(
+                        reports.data?.attempts || 0,
+                        row.count ?? 0,
+                        1,
+                      )}
+                    />
+                    <strong>{row.count}</strong>
+                  </div>
+                ))}
+                {!reports.data.mailboxes.length && (
+                  <p>
                     {t(
-                      "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.",
-                    )}{" "}
-                    {reports.data.tracking_health !== "current" && (
-                      <strong role="status">
-                        {t("Dane śledzenia są niepełne lub nieaktualne.")}
-                      </strong>
+                      "Brak prób wysyłki w tym okresie. Przygotuj kampanię i sprawdź gotowość skrzynki.",
                     )}
-                  </>
+                  </p>
                 )}
-              </p>
-            </section>
+              </section>
+              <section className="panel security-panel">
+                <h2>{t("Jak czytać wyniki")}</h2>
+                <p>
+                  {t(
+                    "Przyjęcie przez SMTP nie potwierdza doręczenia. Brak danych o doręczeniu.",
+                  )}
+                </p>
+                <p>
+                  {t("Wskaźnik odpowiedzi")}:{" "}
+                  {reports.data.reply_rate === null
+                    ? "—"
+                    : `${(reports.data.reply_rate * 100).toFixed(1)}%`}
+                  .{" "}
+                  {t(
+                    "Mianownik: wszystkie wiadomości z próbą wysyłki w okresie. Powtórne odpowiedzi na tę samą wiadomość liczymy raz.",
+                  )}
+                </p>
+                <p>
+                  {t("Obecnie wypisane kontakty z tego zbioru")}:{" "}
+                  {reports.data.currently_unsubscribed_contacts}
+                </p>
+                <p>
+                  {reports.data.tracking === "disabled" ? (
+                    t(
+                      "Śledzenie wyłączone — otwarcia i kliknięcia nie są zbierane.",
+                    )
+                  ) : (
+                    <>
+                      {t("Przybliżone otwarcia / kliknięcia")}:{" "}
+                      {reports.data.opens} / {reports.data.clicks}.{" "}
+                      {t("Wiadomości ze śledzeniem")}:{" "}
+                      {reports.data.tracked_intents}.{" "}
+                      {t(
+                        "Skanery i ochrona prywatności wpływają na wyniki; to nie dowód przeczytania.",
+                      )}{" "}
+                      {reports.data.tracking_health !== "current" && (
+                        <strong role="status">
+                          {t("Dane śledzenia są niepełne lub nieaktualne.")}
+                        </strong>
+                      )}
+                    </>
+                  )}
+                </p>
+              </section>
+            </div>
           </div>
           <div
             hidden={section !== "mailboxes"}

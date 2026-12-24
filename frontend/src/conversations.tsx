@@ -6,6 +6,7 @@ import { api } from "./api";
 import { Outbox } from "./operations";
 
 type Thread = {
+  contact_id: string | null;
   id: string;
   subject: string;
   mailbox_id: string;
@@ -372,8 +373,246 @@ ${forwarded.text}`
       );
     });
   }
+  useEffect(() => {
+    if (composing)
+      document
+        .querySelector(".composer-fields")
+        ?.scrollIntoView({ block: "nearest" });
+  }, [composing, replyThread]);
+  const editor = composing && (
+    <form
+      className="panel security-panel"
+      onSubmit={send}
+      onChange={() => {
+        setDirty(true);
+        if (!savedDraft) setRequestKey(crypto.randomUUID());
+      }}
+    >
+      <fieldset disabled={busy} className="composer-fields">
+        <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
+        <label>
+          {t("Dodaj załącznik")}
+          <input
+            type="file"
+            onChange={(e) => {
+              e.stopPropagation();
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              void uploadFile(file);
+            }}
+          />
+        </label>
+        <p>
+          {t(
+            "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
+          )}
+        </p>
+        <ul>
+          {savedDraft?.attachments?.map((file) => (
+            <li key={file.id}>
+              <a href={`/api/v1/attachments/${file.id}/`}>
+                {file.name} ({file.size} B)
+              </a>{" "}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => void changeFile({ remove_id: file.id })}
+              >
+                {t("Usuń załącznik")}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {detail.data?.messages.some(
+          (message) => message.attachments.length,
+        ) && (
+          <details>
+            <summary>{t("Dodaj plik z otwartej rozmowy")}</summary>
+            {detail.data.messages
+              .flatMap((message) => message.attachments)
+              .map((file) => (
+                <button
+                  key={file.id}
+                  type="button"
+                  className="text-button"
+                  onClick={() => void changeFile({ source_id: file.id })}
+                >
+                  {file.name}
+                </button>
+              ))}
+          </details>
+        )}
+
+        <label>
+          {t("Cel wiadomości")}
+          <select
+            value={draft.purpose}
+            onChange={(event) =>
+              setDraft({ ...draft, purpose: event.target.value })
+            }
+          >
+            <option value="correspondence">{t("Korespondencja")}</option>
+            <option value="marketing">{t("Wiadomość marketingowa")}</option>
+          </select>
+        </label>
+        <p>
+          {t(
+            draft.purpose === "marketing"
+              ? "Wiadomość marketingowa wymaga aktywnej usługi rezygnacji i respektuje preferencje odbiorcy."
+              : "Zwykły tekst, bez automatycznej rezygnacji i śledzenia.",
+          )}
+        </p>
+        {preference?.outbound_blocked && (
+          <p role="alert">
+            {t("Wszystkie wiadomości wychodzące są zablokowane.")}
+          </p>
+        )}
+        {preference?.suppressed && (
+          <p role="status">
+            {t(
+              "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową.",
+            )}
+          </p>
+        )}
+        <div className="mailbox-grid">
+          <label>
+            {t("Skrzynka nadawcza")}
+            <select
+              required
+              disabled={!!replyThread}
+              value={draft.mailbox_id}
+              onChange={(e) =>
+                setDraft({ ...draft, mailbox_id: e.target.value })
+              }
+            >
+              <option value="">{t("Wybierz skrzynkę")}</option>
+              {mailboxes.data?.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Odbiorca wiadomości")}
+            <input
+              type="email"
+              required
+              value={draft.recipient}
+              onChange={(e) => {
+                setDraft({ ...draft, recipient: e.target.value });
+                if (!savedDraft) setRequestKey(crypto.randomUUID());
+              }}
+            />
+          </label>
+        </div>
+        <div className="mailbox-grid">
+          <label>
+            {t("Dodatkowi odbiorcy Do")}
+            <input
+              type="email"
+              multiple
+              value={draft.extra_to}
+              onChange={(e) => setDraft({ ...draft, extra_to: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("DW")}
+            <input
+              type="email"
+              multiple
+              value={draft.cc}
+              onChange={(e) => setDraft({ ...draft, cc: e.target.value })}
+            />
+          </label>
+          <label>
+            {t("UDW")}
+            <input
+              type="email"
+              multiple
+              value={draft.bcc}
+              onChange={(e) => setDraft({ ...draft, bcc: e.target.value })}
+            />
+          </label>
+        </div>
+        <p>
+          {t(
+            "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
+          )}
+        </p>
+        {draft.purpose === "marketing" &&
+          (draft.extra_to || draft.cc || draft.bcc) && (
+            <p role="alert">
+              {t(
+                "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.",
+              )}
+            </p>
+          )}
+        <label>
+          {t("Temat wiadomości")}
+          <input
+            required
+            maxLength={200}
+            value={draft.subject}
+            onChange={(e) => {
+              setDraft({ ...draft, subject: e.target.value });
+              if (!savedDraft) setRequestKey(crypto.randomUUID());
+            }}
+          />
+        </label>
+        <label>
+          {t("Treść wiadomości")}
+          <textarea
+            required
+            rows={8}
+            value={draft.text}
+            onChange={(e) => {
+              setDraft({ ...draft, text: e.target.value });
+              if (!savedDraft) setRequestKey(crypto.randomUUID());
+            }}
+          />
+        </label>
+        <div className="member-actions">
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy || !draft.mailbox_id}
+            onClick={() =>
+              void action(async () => {
+                await persistDraft();
+                setMessage(t("Szkic wiadomości zapisany."));
+              })
+            }
+          >
+            {t("Zapisz szkic wiadomości")}
+          </button>
+          <button
+            className="primary inline"
+            disabled={busy || detail.isFetching}
+          >
+            {t("Wyślij wiadomość")}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              if (
+                !dirty ||
+                confirm(t("Masz niezapisany szkic. Opuścić formularz?"))
+              ) {
+                setComposing(false);
+                setDirty(false);
+              }
+            }}
+          >
+            {t("Zamknij formularz")}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
   return (
-    <section>
+    <section className="inbox-page">
       {message && <p role="status">{message}</p>}
       <div className="contact-tools">
         <label>
@@ -499,240 +738,7 @@ ${forwarded.text}`
           </div>
         </details>
       )}
-      {composing && (
-        <form
-          className="panel security-panel"
-          onSubmit={send}
-          onChange={() => {
-            setDirty(true);
-            if (!savedDraft) setRequestKey(crypto.randomUUID());
-          }}
-        >
-          <fieldset disabled={busy} className="composer-fields">
-            <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
-            <label>
-              {t("Dodaj załącznik")}
-              <input
-                type="file"
-                onChange={(e) => {
-                  e.stopPropagation();
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  void uploadFile(file);
-                }}
-              />
-            </label>
-            <p>
-              {t(
-                "Do 20 plików, 5 MiB na plik i 7 MiB łącznie. Pliki nie są skanowane antywirusowo.",
-              )}
-            </p>
-            <ul>
-              {savedDraft?.attachments?.map((file) => (
-                <li key={file.id}>
-                  <a href={`/api/v1/attachments/${file.id}/`}>
-                    {file.name} ({file.size} B)
-                  </a>{" "}
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => void changeFile({ remove_id: file.id })}
-                  >
-                    {t("Usuń załącznik")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {detail.data?.messages.some(
-              (message) => message.attachments.length,
-            ) && (
-              <details>
-                <summary>{t("Dodaj plik z otwartej rozmowy")}</summary>
-                {detail.data.messages
-                  .flatMap((message) => message.attachments)
-                  .map((file) => (
-                    <button
-                      key={file.id}
-                      type="button"
-                      className="text-button"
-                      onClick={() => void changeFile({ source_id: file.id })}
-                    >
-                      {file.name}
-                    </button>
-                  ))}
-              </details>
-            )}
-
-            <label>
-              {t("Cel wiadomości")}
-              <select
-                value={draft.purpose}
-                onChange={(event) =>
-                  setDraft({ ...draft, purpose: event.target.value })
-                }
-              >
-                <option value="correspondence">{t("Korespondencja")}</option>
-                <option value="marketing">{t("Wiadomość marketingowa")}</option>
-              </select>
-            </label>
-            <p>
-              {t(
-                draft.purpose === "marketing"
-                  ? "Wiadomość marketingowa wymaga aktywnej usługi rezygnacji i respektuje preferencje odbiorcy."
-                  : "Zwykły tekst, bez automatycznej rezygnacji i śledzenia.",
-              )}
-            </p>
-            {preference?.outbound_blocked && (
-              <p role="alert">
-                {t("Wszystkie wiadomości wychodzące są zablokowane.")}
-              </p>
-            )}
-            {preference?.suppressed && (
-              <p role="status">
-                {t(
-                  "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową.",
-                )}
-              </p>
-            )}
-            <div className="mailbox-grid">
-              <label>
-                {t("Skrzynka nadawcza")}
-                <select
-                  required
-                  disabled={!!replyThread}
-                  value={draft.mailbox_id}
-                  onChange={(e) =>
-                    setDraft({ ...draft, mailbox_id: e.target.value })
-                  }
-                >
-                  <option value="">{t("Wybierz skrzynkę")}</option>
-                  {mailboxes.data?.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t("Odbiorca wiadomości")}
-                <input
-                  type="email"
-                  required
-                  value={draft.recipient}
-                  onChange={(e) => {
-                    setDraft({ ...draft, recipient: e.target.value });
-                    if (!savedDraft) setRequestKey(crypto.randomUUID());
-                  }}
-                />
-              </label>
-            </div>
-            <div className="mailbox-grid">
-              <label>
-                {t("Dodatkowi odbiorcy Do")}
-                <input
-                  type="email"
-                  multiple
-                  value={draft.extra_to}
-                  onChange={(e) =>
-                    setDraft({ ...draft, extra_to: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                {t("DW")}
-                <input
-                  type="email"
-                  multiple
-                  value={draft.cc}
-                  onChange={(e) => setDraft({ ...draft, cc: e.target.value })}
-                />
-              </label>
-              <label>
-                {t("UDW")}
-                <input
-                  type="email"
-                  multiple
-                  value={draft.bcc}
-                  onChange={(e) => setDraft({ ...draft, bcc: e.target.value })}
-                />
-              </label>
-            </div>
-            <p>
-              {t(
-                "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
-              )}
-            </p>
-            {draft.purpose === "marketing" &&
-              (draft.extra_to || draft.cc || draft.bcc) && (
-                <p role="alert">
-                  {t(
-                    "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.",
-                  )}
-                </p>
-              )}
-            <label>
-              {t("Temat wiadomości")}
-              <input
-                required
-                maxLength={200}
-                value={draft.subject}
-                onChange={(e) => {
-                  setDraft({ ...draft, subject: e.target.value });
-                  if (!savedDraft) setRequestKey(crypto.randomUUID());
-                }}
-              />
-            </label>
-            <label>
-              {t("Treść wiadomości")}
-              <textarea
-                required
-                rows={8}
-                value={draft.text}
-                onChange={(e) => {
-                  setDraft({ ...draft, text: e.target.value });
-                  if (!savedDraft) setRequestKey(crypto.randomUUID());
-                }}
-              />
-            </label>
-            <div className="member-actions">
-              <button
-                type="button"
-                className="text-button"
-                disabled={busy || !draft.mailbox_id}
-                onClick={() =>
-                  void action(async () => {
-                    await persistDraft();
-                    setMessage(t("Szkic wiadomości zapisany."));
-                  })
-                }
-              >
-                {t("Zapisz szkic wiadomości")}
-              </button>
-              <button
-                className="primary inline"
-                disabled={busy || detail.isFetching}
-              >
-                {t("Wyślij wiadomość")}
-              </button>
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => {
-                  if (
-                    !dirty ||
-                    confirm(t("Masz niezapisany szkic. Opuścić formularz?"))
-                  ) {
-                    setComposing(false);
-                    setDirty(false);
-                  }
-                }}
-              >
-                {t("Zamknij formularz")}
-              </button>
-            </div>
-          </fieldset>
-        </form>
-      )}
+      {(!replyThread || replyThread.id !== selected) && editor}
       <p className="security-panel">
         {t(
           "Archiwum i kosz dotyczą MailLido. Wiadomości na serwerze pocztowym pozostają bez zmian.",
@@ -748,6 +754,7 @@ ${forwarded.text}`
           {threads.data?.results.map((thread) => (
             <button
               className="thread-item"
+              data-unread={thread.unread}
               key={thread.id}
               aria-pressed={selected === thread.id}
               onClick={() => {
@@ -796,27 +803,6 @@ ${forwarded.text}`
           {detail.data && selected && (
             <>
               <h2>{detail.data.thread.subject}</h2>
-              <label>
-                {t("Osoba odpowiedzialna za rozmowę")}
-                <select
-                  disabled={busy || detail.isFetching || role === "viewer"}
-                  value={detail.data.thread.assignee_id ?? ""}
-                  onChange={(event) =>
-                    void change({
-                      assignee_id: event.target.value
-                        ? Number(event.target.value)
-                        : null,
-                    })
-                  }
-                >
-                  <option value="">{t("Nieprzypisane")}</option>
-                  {assignees.data?.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.username}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <div className="member-actions">
                 <button
                   className="text-button"
@@ -837,12 +823,6 @@ ${forwarded.text}`
               </div>
               {role !== "viewer" && (
                 <div className="member-actions">
-                  <a className="text-button" href={`#sales?thread=${selected}`}>
-                    {t("Utwórz szansę sprzedaży")}
-                  </a>
-                  <a className="text-button" href={`#today?thread=${selected}`}>
-                    {t("Utwórz zadanie z rozmowy")}
-                  </a>
                   <button
                     className="text-button"
                     disabled={busy || detail.isFetching || state !== "active"}
@@ -1002,7 +982,64 @@ ${forwarded.text}`
               ))}
             </>
           )}
+          {replyThread?.id === selected && editor}
         </div>
+        {selected && detail.data && (
+          <aside className="inspector thread-context">
+            <h2>{t("Kontakt")}</h2>
+            <b>{detail.data.latest_inbound_sender || "—"}</b>
+            {detail.data.thread.contact_id && (
+              <a
+                className="text-button"
+                href={"#contacts?contact=" + detail.data.thread.contact_id}
+              >
+                {t("Karta kontaktu")} →
+              </a>
+            )}
+            <dl>
+              <dt>{t("Skrzynka")}</dt>
+              <dd>
+                {mailboxes.data?.find(
+                  (b) => b.id === detail.data?.thread.mailbox_id,
+                )?.name || "—"}
+              </dd>
+              <dt>{t("Wiadomości")}</dt>
+              <dd>{detail.data.message_count}</dd>
+            </dl>
+            <label>
+              {t("Osoba odpowiedzialna za rozmowę")}
+              <select
+                disabled={busy || detail.isFetching || role === "viewer"}
+                value={detail.data.thread.assignee_id ?? ""}
+                onChange={(event) =>
+                  void change({
+                    assignee_id: event.target.value
+                      ? Number(event.target.value)
+                      : null,
+                  })
+                }
+              >
+                <option value="">{t("Nieprzypisane")}</option>
+                {assignees.data?.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.username}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {role !== "viewer" && (
+              <>
+                {" "}
+                <a className="text-button" href={`#sales?thread=${selected}`}>
+                  {t("Utwórz szansę sprzedaży")}
+                </a>
+                <a className="text-button" href={`#today?thread=${selected}`}>
+                  {t("Utwórz zadanie z rozmowy")}
+                </a>
+              </>
+            )}
+          </aside>
+        )}
       </div>
       <Outbox role={role} />
     </section>

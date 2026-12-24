@@ -53,6 +53,7 @@ import {
   type PendingSession,
 } from "./api";
 import "./styles.css";
+import "./workspaces.css";
 import { AcceptInvitation } from "./team";
 import { MFA } from "./security";
 
