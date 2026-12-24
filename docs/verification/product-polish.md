@@ -31,7 +31,11 @@ Backend regressions verify demo context/role/confirmation guards and idempotency
 
 Actual Chromium screenshots from CI were inspected for all eight module families, first run and Settings, including narrow light/dark views. Findings corrected during this pass: header overflow at 320px, dialog focus restoration, hidden modal save errors, repeated card headings, redundant campaign dividers, uneven report columns, insufficient action spacing and locale-inconsistent timestamps. Automated accessibility is not a substitute for a screen-reader/native-zoom review.
 
-Exact final CI source and run are recorded below after completion. GitHub screenshot/trace artifacts have a fourteen-day retention period; test sources remain in the repository.
+The implemented source `dbc6a5d515a35a7b6652ae8ca6c9c2ba5d307028` passed all **eight jobs** in [CI 51575021296](https://github.com/Lipskus/MailLido/actions/runs/51575021296). Results: **169 PostgreSQL backend tests, 14 public-service tests, 28 installer tests and four Chromium scenarios**. The browser scenarios produced **43 axe scans with zero violations and zero inconclusive checks**, plus 76 PNGs (34 workflow and 42 product/first-run/settings captures).
+
+[Durable accessibility results and screenshot inventory](product-accessibility-results.json) are committed. The [workflow artifact](https://github.com/Lipskus/MailLido/actions/runs/51575021296/artifacts/17764045439) and [product artifact](https://github.com/Lipskus/MailLido/actions/runs/51575021296/artifacts/17763421727) contain HTML reports and PNGs; GitHub retains them for fourteen days. Test sources remain in the repository.
+
+The complete workflow was adapted to navigate to Security before revoking a session after recovery-code login. Mobile section selectors have explicit accessible names. No behavioral assertions or server-side authorization checks were removed to make the run pass.
 
 ## Remaining release gates
 

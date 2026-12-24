@@ -1,0 +1,581 @@
+{
+  "source": "dbc6a5d515a35a7b6652ae8ca6c9c2ba5d307028",
+  "run": "https://github.com/Lipskus/MailLido/actions/runs/51575021296",
+  "jobs": {
+    "shell": {
+      "stats": {
+        "total": 3,
+        "expected": 3,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "screenshots": [
+        "campaigns-dark-en-desktop.png",
+        "campaigns-dark-en-mobile.png",
+        "campaigns-light-pl-desktop.png",
+        "campaigns-light-pl-mobile.png",
+        "contacts-dark-en-desktop.png",
+        "contacts-dark-en-mobile.png",
+        "contacts-light-pl-desktop.png",
+        "contacts-light-pl-mobile.png",
+        "conversations-dark-en-desktop.png",
+        "conversations-dark-en-mobile.png",
+        "conversations-light-pl-desktop.png",
+        "conversations-light-pl-mobile.png",
+        "mailboxes-dark-en-desktop.png",
+        "mailboxes-dark-en-mobile.png",
+        "mailboxes-light-pl-desktop.png",
+        "mailboxes-light-pl-mobile.png",
+        "reports-dark-en-desktop.png",
+        "reports-dark-en-mobile.png",
+        "reports-light-pl-desktop.png",
+        "reports-light-pl-mobile.png",
+        "sales-dark-en-desktop.png",
+        "sales-dark-en-mobile.png",
+        "sales-light-pl-desktop.png",
+        "sales-light-pl-mobile.png",
+        "settings-dark-en-desktop.png",
+        "settings-dark-en-mobile.png",
+        "settings-light-pl-desktop.png",
+        "settings-light-pl-mobile.png",
+        "today-dark-en-desktop.png",
+        "today-dark-en-mobile.png",
+        "today-light-pl-desktop.png",
+        "today-light-pl-mobile.png",
+        "workspace-desktop.png",
+        "workspace-mobile.png"
+      ]
+    },
+    "product": {
+      "stats": {
+        "total": 1,
+        "expected": 1,
+        "unexpected": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "ok": true
+      },
+      "screenshots": [
+        "campaigns-dark-1920.png",
+        "campaigns-dark-390.png",
+        "campaigns-light-1920.png",
+        "campaigns-light-390.png",
+        "contact-detail.png",
+        "contacts-dark-1920.png",
+        "contacts-dark-390.png",
+        "contacts-light-1920.png",
+        "contacts-light-390.png",
+        "conversations-dark-1920.png",
+        "conversations-dark-390.png",
+        "conversations-light-1920.png",
+        "conversations-light-390.png",
+        "empty-onboarding.png",
+        "mailboxes-dark-1920.png",
+        "mailboxes-dark-390.png",
+        "mailboxes-light-1920.png",
+        "mailboxes-light-390.png",
+        "reports-dark-1920.png",
+        "reports-dark-390.png",
+        "reports-light-1920.png",
+        "reports-light-390.png",
+        "sales-dark-1920.png",
+        "sales-dark-390.png",
+        "sales-light-1920.png",
+        "sales-light-390.png",
+        "settings-audit.png",
+        "settings-dark-1920.png",
+        "settings-dark-390.png",
+        "settings-general.png",
+        "settings-light-1920.png",
+        "settings-light-390.png",
+        "settings-mailboxes.png",
+        "settings-public.png",
+        "settings-security.png",
+        "settings-setup.png",
+        "settings-storage.png",
+        "settings-team.png",
+        "today-dark-1920.png",
+        "today-dark-390.png",
+        "today-light-1920.png",
+        "today-light-390.png"
+      ]
+    }
+  },
+  "scans": [
+    {
+      "job": "shell",
+      "name": "accessibility-login",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 14
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-today-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 26
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-contacts-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 28
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-campaigns-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-conversations-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-sales-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-reports-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 28
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-mailboxes-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 23
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-settings-light-pl",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-today-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-contacts-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-campaigns-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-conversations-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-sales-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-reports-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-mailboxes-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 21
+    },
+    {
+      "job": "shell",
+      "name": "accessibility-settings-dark-en",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-empty-onboarding",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-today-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "product",
+      "name": "accessibility-contacts-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "product",
+      "name": "accessibility-campaigns-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "product",
+      "name": "accessibility-conversations-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "product",
+      "name": "accessibility-sales-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "product",
+      "name": "accessibility-reports-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 21
+    },
+    {
+      "job": "product",
+      "name": "accessibility-mailboxes-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 21
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-light",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-today-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "product",
+      "name": "accessibility-contacts-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "product",
+      "name": "accessibility-campaigns-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "product",
+      "name": "accessibility-conversations-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 22
+    },
+    {
+      "job": "product",
+      "name": "accessibility-sales-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 24
+    },
+    {
+      "job": "product",
+      "name": "accessibility-reports-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 21
+    },
+    {
+      "job": "product",
+      "name": "accessibility-mailboxes-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 21
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-dark",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-general",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 27
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-security",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 29
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-setup",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-mailboxes",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 23
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-team",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-public",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 23
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-storage",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 25
+    },
+    {
+      "job": "product",
+      "name": "accessibility-settings-audit",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 28
+    },
+    {
+      "job": "product",
+      "name": "accessibility-contact-detail",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passes": 20
+    }
+  ]
+}
