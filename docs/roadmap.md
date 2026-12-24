@@ -257,3 +257,5 @@ The offline acceptance continuation passed all seven jobs in [CI 51562867409](ht
 ### First-install feedback
 
 First-owner creation now displays password requirements, offers up to three hidden-input attempts and handles validation/cancellation/database errors without a traceback or partial account. MFA enrollment is optional for every role by the product owner's decision; existing enabled MFA remains enforced. Account security and first-run guidance reflect this policy, with backend role/recovery and browser opt-in/cancellation regression tests. This policy supersedes the historical P1 mandatory-admin-MFA requirement.
+
+The first-install fixes passed all seven jobs in [CI 51566276211](https://github.com/Lipskus/MailLido/actions/runs/51566276211), tested source `a01822f`. Browser coverage confirms password-only login and reauthentication before enrollment, optional setup/cancellation, and enforced verification after enrollment. Backend coverage includes every role, recovery and clean bootstrap failures. No database migration is required; existing MFA devices and user data are retained. Live deployment and manual acceptance gates remain unchanged.
