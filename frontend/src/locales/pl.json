@@ -882,5 +882,19 @@
   "Magazyn załączników": "Magazyn załączników",
   "Nie można pobrać danych magazynu.": "Nie można pobrać danych magazynu.",
   "Widzisz poprzednie wyniki. Dane mogą być nieaktualne.": "Widzisz poprzednie wyniki. Dane mogą być nieaktualne.",
-  "Ostatnie logowanie": "Ostatnie logowanie"
+  "Ostatnie logowanie": "Ostatnie logowanie",
+  "Nie można pobrać szansy.": "Nie można pobrać szansy.",
+  "Szczegóły szansy": "Szczegóły szansy",
+  "Brak otwartych zadań": "Brak otwartych zadań",
+  "Następne zadanie": "Następne zadanie",
+  "Powiązane szanse sprzedaży": "Powiązane szanse sprzedaży",
+  "Dane kontaktu": "Dane kontaktu",
+  "Notatka": "Notatka",
+  "Aktywność": "Aktywność",
+  "Brak wpisów": "Brak wpisów",
+  "Dni": "Dni",
+  "Zakończono": "Zakończono",
+  "contact.created": "contact.created",
+  "contact.updated": "contact.updated",
+  "contact.note_added": "contact.note_added"
 }

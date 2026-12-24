@@ -882,5 +882,19 @@
   "Magazyn załączników": "Attachment storage",
   "Nie można pobrać danych magazynu.": "Failed to load storage data.",
   "Widzisz poprzednie wyniki. Dane mogą być nieaktualne.": "Showing previous results. Data may be out of date.",
-  "Ostatnie logowanie": "Last login"
+  "Ostatnie logowanie": "Last login",
+  "Nie można pobrać szansy.": "Unable to load opportunity.",
+  "Szczegóły szansy": "Opportunity details",
+  "Brak otwartych zadań": "No open tasks",
+  "Następne zadanie": "Next task",
+  "Powiązane szanse sprzedaży": "Linked opportunities",
+  "Dane kontaktu": "Contact details",
+  "Notatka": "Note",
+  "Aktywność": "Activity",
+  "Brak wpisów": "No entries",
+  "Dni": "Days",
+  "Zakończono": "Completed",
+  "contact.created": "Contact created",
+  "contact.updated": "Contact updated",
+  "contact.note_added": "Note added"
 }

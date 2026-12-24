@@ -13,6 +13,11 @@ class OpportunityOutput(serializers.Serializer):
     expected_close = serializers.DateField(allow_null=True)
     lost_reason = serializers.CharField()
     revision = serializers.IntegerField()
+    contact_name = serializers.CharField(required=False)
+    owner_name = serializers.CharField(required=False)
+    company = serializers.CharField(required=False)
+    created_at = serializers.DateTimeField(required=False)
+    next_tasks = serializers.ListField(child=serializers.DictField(), required=False)
     history = serializers.ListField(child=serializers.DictField(), required=False)
 
 

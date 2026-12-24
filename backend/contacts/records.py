@@ -145,6 +145,8 @@ def history(request, contact_id):
         ContactNote.objects.create(contact=contact, author=request.user, **data.validated_data)
         audit(request.user, "contact.note_added", contact.pk)
         return Response(status=201)
+    from django.db.models import Q
+
     mailboxes = visible_mailboxes(request.user)
     return Response(
         {
@@ -161,16 +163,18 @@ def history(request, contact_id):
             "submissions": list(
                 SendIntent.objects.filter(contact=contact, campaign__mailbox__in=mailboxes)
                 .order_by("-created_at")
-                .values("id", "subject", "state", "created_at")[:100]
+                .values("id", "subject", "state", "created_at", "campaign_id", "campaign__name")[
+                    :100
+                ]
             ),
             "opportunities": list(
                 Opportunity.objects.filter(contact=contact)
                 .order_by("-created_at")
-                .values("id", "title", "stage")[:100]
+                .values("id", "title", "stage", "value", "currency", "created_at")[:100]
             ),
             "tasks": list(
                 task_scope(request.user)
-                .filter(contact=contact)
+                .filter(Q(contact=contact) | Q(opportunity__contact=contact))
                 .order_by("due_at")
                 .values("id", "title", "due_at", "completed_at")[:100]
             ),

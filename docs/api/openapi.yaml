@@ -4059,6 +4059,20 @@ components:
           type: string
         revision:
           type: integer
+        contact_name:
+          type: string
+        owner_name:
+          type: string
+        company:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        next_tasks:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         history:
           type: array
           items:

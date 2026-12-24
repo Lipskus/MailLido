@@ -97,11 +97,17 @@ def test_source_thread_and_tasks_never_bypass_mailbox_scope(setup):
     task_data = {
         "request_key": str(uuid.uuid4()),
         "title": "Private task",
+        "opportunity_id": result.json()["id"],
         "thread_id": str(thread.pk),
         "due_at": timezone.now().isoformat(),
     }
     assert post(client, "/api/v1/tasks/", task_data).status_code == 201
+    url = "/api/v1/sales/opportunities/" + result.json()["id"] + "/"
+    assert client.get(url).json()["next_tasks"][0]["title"] == "Private task"
     grant.delete()
+    hidden = client.get(url).json()
+    assert hidden["next_tasks"] == []
+    assert "Private task" not in str(hidden)
     payload = client.get("/api/v1/sales/opportunities/").json()
     assert payload["results"][0]["source_thread_id"] is None
     assert "PRIVATE SUBJECT" not in str(payload)

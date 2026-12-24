@@ -1927,6 +1927,14 @@ export interface components {
             expected_close: string | null;
             lost_reason: string;
             revision: number;
+            contact_name?: string;
+            owner_name?: string;
+            company?: string;
+            /** Format: date-time */
+            created_at?: string;
+            next_tasks?: {
+                [key: string]: unknown;
+            }[];
             history?: {
                 [key: string]: unknown;
             }[];

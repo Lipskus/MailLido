@@ -67,6 +67,48 @@ export function EmptyState({
   );
 }
 
+export function RecordPage({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const page = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    const top = window.scrollY;
+    page.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    return () => {
+      queueMicrotask(() => {
+        if (trigger?.isConnected) {
+          trigger.focus({ preventScroll: true });
+          window.scrollTo(0, top);
+        }
+      });
+    };
+  }, []);
+  return (
+    <section
+      ref={page}
+      tabIndex={-1}
+      aria-label={title}
+      className="record-page"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !e.defaultPrevented) {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+    >
+      {children}
+    </section>
+  );
+}
+
 export function Drawer({
   title,
   onClose,

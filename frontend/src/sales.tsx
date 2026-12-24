@@ -1,7 +1,7 @@
 import { Priorities, Updates, type Overview } from "./today";
 import { Pencil, Square, SquareCheck } from "lucide-react";
 import SetupChecklist from "./setup-checklist";
-import { Drawer } from "./interface";
+import { RecordPage } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,29 @@ type Deal = {
   expected_close: string | null;
   lost_reason: string;
   revision: number;
-  history?: { action: string; created_at: string; changes: unknown }[];
+  source_thread_id?: string | null;
+  contact_name?: string;
+  owner_name?: string;
+  company?: string;
+  created_at?: string;
+  next_tasks?: {
+    id: string;
+    title: string;
+    due_at: string;
+    owner__username: string;
+    location: string;
+    duration_minutes: number;
+  }[];
+  history?: {
+    action: string;
+    created_at: string;
+    actor__username: string | null;
+    task__title: string | null;
+    changes: Record<
+      string,
+      string | number | { before: string; after: string }
+    >;
+  }[];
 };
 type Task = {
   duration_minutes: number;
@@ -85,7 +107,24 @@ export default function Sales({ role }: { role: string }) {
   const [stage, setStage] = useState("");
   const [offset, setOffset] = useState(0);
   const [adding, setAdding] = useState(!!source);
-  const [selected, setSelected] = useState<Deal>();
+  const [target, setTarget] = useState(() =>
+    new URLSearchParams(location.hash.split("?")[1]).get("deal"),
+  );
+  const [chosen, setSelected] = useState<Deal>();
+  const linkedDeal = useQuery({
+    queryKey: ["linked-deal", target],
+    enabled: !!target && !chosen,
+    queryFn: () =>
+      api<Deal>("/sales/opportunities/" + encodeURIComponent(target!) + "/"),
+  });
+  const selected = chosen ?? (target ? linkedDeal.data : undefined);
+  function closeDeal() {
+    setSelected(undefined);
+    if (target) {
+      setTarget(null);
+      history.replaceState(null, "", "#sales");
+    }
+  }
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
@@ -177,6 +216,9 @@ export default function Sales({ role }: { role: string }) {
   }
   return (
     <section className="sales-page">
+      {target && linkedDeal.isError && (
+        <p role="alert">{t("Nie można pobrać szansy.")}</p>
+      )}
       {error && <p role="alert">{error}</p>}
       <div className="contact-tools">
         <div className="segmented">
@@ -404,9 +446,23 @@ export default function Sales({ role }: { role: string }) {
         </button>
       </div>
       {selected && (
-        <Drawer title={selected.title} onClose={() => setSelected(undefined)}>
+        <RecordPage title={selected.title} onClose={closeDeal}>
           {error && <p role="alert">{error}</p>}
           <section className="panel deal-sheet">
+            <button className="text-button" onClick={closeDeal}>
+              ← {t("Sprzedaż")}
+            </button>
+            <div className="record-bar">
+              <div>
+                <h1>{selected.title}</h1>
+                <p>{detail.data?.company}</p>
+              </div>
+              <strong>{totals([selected], i18n.language)}</strong>
+              <span>{detail.data?.owner_name}</span>
+              <span className="stage">
+                {t(stages[selected.stage as keyof typeof stages])}
+              </span>
+            </div>
             <ol className="milestones">
               {Object.entries(stages)
                 .filter(
@@ -422,118 +478,192 @@ export default function Sales({ role }: { role: string }) {
                   </li>
                 ))}
             </ol>
-            <p>
-              {totals([selected], i18n.language)} ·{" "}
-              {selected.expected_close || t("Bez terminu")}
-            </p>
-            {selected.contact_id && (
-              <a
-                className="text-button"
-                href={"#contacts?contact=" + selected.contact_id}
-              >
-                {t("Karta kontaktu")} →
-              </a>
-            )}
-            {role !== "viewer" && (
-              <a
-                className="text-button"
-                href={`#today?opportunity=${selected.id}`}
-              >
-                {t("Utwórz zadanie dla szansy")}
-              </a>
-            )}
-            {role !== "viewer" && (
-              <form key={`${selected.id}-${selected.revision}`} onSubmit={save}>
-                <label>
-                  {t("Nazwa szansy")}
-                  <input
-                    name="title"
-                    defaultValue={selected.title}
-                    required
-                    maxLength={160}
-                  />
-                </label>
-                <div className="mailbox-grid">
-                  <label>
-                    {t("Zmień etap")}
-                    <select name="stage" defaultValue={selected.stage}>
-                      {Object.entries(stages).map(([v, label]) => (
-                        <option value={v} key={v}>
-                          {t(label)}
-                        </option>
+            <div className="deal-body">
+              <div className="paper">
+                <h2>{t("Historia szansy")}</h2>
+                {detail.isError && (
+                  <p role="alert">{t("Nie można pobrać szansy.")}</p>
+                )}
+                <ul className="event-stream">
+                  {detail.data?.history?.map((h, i) => (
+                    <li key={i}>
+                      <time>
+                        {new Date(h.created_at).toLocaleString(i18n.language)}
+                      </time>
+                      <b>{t(h.action)}</b>
+                      <p>
+                        {h.actor__username} {h.task__title}
+                      </p>
+                      {Object.entries(h.changes).map(([k, v]) => (
+                        <small key={k}>
+                          {t(
+                            (
+                              {
+                                stage: "Etap sprzedaży",
+                                value: "Wartość szansy",
+                                owner_id: "Opiekun szansy",
+                                title: "Nazwa szansy",
+                                currency: "Waluta",
+                                expected_close: "Planowane zamknięcie",
+                                lost_reason: "Powód przegranej",
+                                delay_days: "Dni",
+                                due_at: "Termin zadania",
+                                completed_at: "Zakończono",
+                              } as Record<string, string>
+                            )[k] || k,
+                          )}
+                          :{" "}
+                          {typeof v === "object"
+                            ? v.before + " → " + v.after
+                            : String(v)}
+                        </small>
                       ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Opiekun szansy")}
-                    <select name="owner" defaultValue={selected.owner_id}>
-                      {assignees.data?.results.map((m) => (
-                        <option key={m.user_id} value={m.user_id}>
-                          {m.user__username}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Wartość szansy")}
-                    <input
-                      name="value"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      defaultValue={selected.value}
-                      required
-                    />
-                  </label>
-                  <label>
-                    {t("Waluta")}
-                    <select name="currency" defaultValue={selected.currency}>
-                      {currencies.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Planowane zamknięcie")}
-                    <input
-                      name="expected"
-                      type="date"
-                      defaultValue={selected.expected_close || ""}
-                    />
-                  </label>
-                </div>
-                <label>
-                  {t("Powód przegranej")}
-                  <input
-                    name="reason"
-                    maxLength={500}
-                    defaultValue={selected.lost_reason}
-                  />
-                </label>
-                <button className="primary inline" disabled={busy}>
-                  {t("Zapisz zmiany szansy")}
-                </button>
-              </form>
-            )}
-            <h3>{t("Historia szansy")}</h3>
-            <ul className="session-list">
-              {detail.data?.history?.map((h, i) => (
-                <li key={i}>
-                  <span>{t(h.action)}</span>
-                  <time>
-                    {new Date(h.created_at).toLocaleString(i18n.language)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-            <button
-              className="text-button"
-              onClick={() => setSelected(undefined)}
-            >
-              {t("Zamknij szczegóły")}
-            </button>
+                    </li>
+                  ))}
+                  {detail.data?.created_at &&
+                    !detail.data.history?.some(
+                      (h) => h.action === "opportunity.created",
+                    ) && (
+                      <li>
+                        <time>
+                          {new Date(detail.data.created_at).toLocaleString(
+                            i18n.language,
+                          )}
+                        </time>
+                        <b>{t("opportunity.created")}</b>
+                      </li>
+                    )}
+                </ul>
+                <h2>{t("Zadania")}</h2>
+                {detail.data?.next_tasks?.map((task) => (
+                  <article className="next-action" key={task.id}>
+                    <b>{task.title}</b>
+                    <p>
+                      {new Date(task.due_at).toLocaleString(i18n.language)} ·{" "}
+                      {task.owner__username}
+                    </p>
+                    {task.location}{" "}
+                    {task.duration_minutes > 0 &&
+                      task.duration_minutes + " min"}
+                  </article>
+                ))}
+                {detail.data?.next_tasks?.length === 0 && (
+                  <p>{t("Brak otwartych zadań")}</p>
+                )}
+                {role !== "viewer" && (
+                  <a
+                    className="text-button"
+                    href={`#today?opportunity=${selected.id}`}
+                  >
+                    {t("Utwórz zadanie dla szansy")}
+                  </a>
+                )}
+              </div>
+              <div className="paper">
+                <h2>{t("Szczegóły szansy")}</h2>
+                <strong>{detail.data?.contact_name}</strong>
+                {selected.contact_id && (
+                  <a
+                    className="text-button"
+                    href={"#contacts?contact=" + selected.contact_id}
+                  >
+                    {t("Karta kontaktu")} →
+                  </a>
+                )}
+
+                {detail.data?.source_thread_id && (
+                  <a
+                    className="text-button"
+                    href={
+                      "#conversations?thread=" + detail.data.source_thread_id
+                    }
+                  >
+                    {t("Rozmowy")} →
+                  </a>
+                )}
+                {role !== "viewer" && (
+                  <form
+                    key={`${selected.id}-${selected.revision}`}
+                    onSubmit={save}
+                  >
+                    <label>
+                      {t("Nazwa szansy")}
+                      <input
+                        name="title"
+                        defaultValue={selected.title}
+                        required
+                        maxLength={160}
+                      />
+                    </label>
+                    <div className="mailbox-grid">
+                      <label>
+                        {t("Zmień etap")}
+                        <select name="stage" defaultValue={selected.stage}>
+                          {Object.entries(stages).map(([v, label]) => (
+                            <option value={v} key={v}>
+                              {t(label)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t("Opiekun szansy")}
+                        <select name="owner" defaultValue={selected.owner_id}>
+                          {assignees.data?.results.map((m) => (
+                            <option key={m.user_id} value={m.user_id}>
+                              {m.user__username}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t("Wartość szansy")}
+                        <input
+                          name="value"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          defaultValue={selected.value}
+                          required
+                        />
+                      </label>
+                      <label>
+                        {t("Waluta")}
+                        <select
+                          name="currency"
+                          defaultValue={selected.currency}
+                        >
+                          {currencies.map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t("Planowane zamknięcie")}
+                        <input
+                          name="expected"
+                          type="date"
+                          defaultValue={selected.expected_close || ""}
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      {t("Powód przegranej")}
+                      <input
+                        name="reason"
+                        maxLength={500}
+                        defaultValue={selected.lost_reason}
+                      />
+                    </label>
+                    <button className="primary inline" disabled={busy}>
+                      {t("Zapisz zmiany szansy")}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>{" "}
           </section>
-        </Drawer>
+        </RecordPage>
       )}
     </section>
   );
@@ -547,7 +677,9 @@ export function Today({ role }: { role: string }) {
       ? { kind: "thread", id: params.get("thread")! }
       : params.get("opportunity")
         ? { kind: "opportunity", id: params.get("opportunity")! }
-        : null;
+        : params.get("contact")
+          ? { kind: "contact", id: params.get("contact")! }
+          : null;
   });
   const source = useQuery({
     queryKey: ["task-source", linked?.kind, linked?.id],
@@ -567,6 +699,12 @@ export function Today({ role }: { role: string }) {
             user__username: m.username,
           })),
         };
+      }
+      if (linked!.kind === "contact") {
+        const person = await api<{ name: string; email: string }>(
+          "/contacts/" + encodeURIComponent(linked!.id) + "/",
+        );
+        return { title: person.name || person.email, members: null };
       }
       const deal = await api<Deal>(`/sales/opportunities/${linked!.id}/`);
       return { title: deal.title, members: null };
@@ -690,8 +828,7 @@ export function Today({ role }: { role: string }) {
         request_key: key,
         ...(linked
           ? {
-              [linked.kind === "thread" ? "thread_id" : "opportunity_id"]:
-                linked.id,
+              [linked.kind + "_id"]: linked.id,
             }
           : {}),
         title: f.get("title"),

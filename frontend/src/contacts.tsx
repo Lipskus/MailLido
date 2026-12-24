@@ -1,4 +1,4 @@
-import { Sections, Drawer, EmptyState } from "./interface";
+import { Sections, RecordPage, EmptyState } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -431,7 +431,7 @@ export function Contacts({
         </section>
       )}
       {selected && (
-        <Drawer title={t("Karta kontaktu")} onClose={() => setSelected("")}>
+        <RecordPage title={t("Karta kontaktu")} onClose={() => setSelected("")}>
           <ContactRecord
             key={selected}
             id={selected}
@@ -442,7 +442,7 @@ export function Contacts({
               void tags.refetch();
             }}
           />
-        </Drawer>
+        </RecordPage>
       )}
 
       <div hidden={!["people", "suppression"].includes(section)}>

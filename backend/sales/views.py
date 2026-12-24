@@ -236,11 +236,23 @@ def opportunity(request, opportunity_id):
     deal = get_object_or_404(Opportunity, pk=opportunity_id)
     if request.method == "GET":
         result = describe(deal, request.user)
+        result["contact_name"] = deal.contact.name or deal.contact.identity.email
+        result["company"] = deal.contact.company
+        result["owner_name"] = deal.owner.username
+        result["created_at"] = deal.created_at
+        result["next_tasks"] = list(
+            task_scope(request.user)
+            .filter(opportunity=deal, completed_at__isnull=True)
+            .order_by("due_at", "id")
+            .values("id", "title", "due_at", "owner__username", "location", "duration_minutes")[:10]
+        )
         result["history"] = list(
             Activity.objects.filter(opportunity=deal)
             .filter(Q(task__isnull=True) | Q(task__in=task_scope(request.user)))
             .order_by("-created_at")
-            .values("action", "changes", "created_at", "actor_id")[:100]
+            .values(
+                "action", "changes", "created_at", "actor_id", "actor__username", "task__title"
+            )[:100]
         )
         return Response(result)
     writable(request.user)

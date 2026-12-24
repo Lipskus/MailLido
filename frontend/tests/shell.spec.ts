@@ -219,7 +219,7 @@ test("login, settings, theme and logout against the private API", async ({
   await contactRow
     .getByRole("button", { name: "Browser contact", exact: true })
     .click();
-  const card = page.getByRole("dialog", {
+  const card = page.getByRole("region", {
     name: "Karta kontaktu",
     exact: true,
   });

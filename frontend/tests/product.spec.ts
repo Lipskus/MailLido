@@ -201,7 +201,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   }
   await page.goto("/#contacts");
   await page.getByRole("button", { name: "Anna Nowak", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".record-page")).toBeVisible();
   await expect(page.getByLabel("Nowa notatka")).toBeVisible();
   await page.screenshot({
     path: info.outputPath("contact-detail.png"),
@@ -209,7 +209,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   });
   await auditAccessibility(page, info, "contact-detail");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".record-page")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Anna Nowak", exact: true }),
   ).toBeFocused();
@@ -305,6 +305,11 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.locator(".deal-card").first().click();
   await expect(page.locator(".deal-sheet")).toBeVisible();
   await capture("14-deal");
+  await expect(page.locator(".deal-body .next-action").first()).toBeVisible();
+  await page.locator(".deal-body a[href^='#contacts']").click();
+  await expect(page.locator(".linked-deal").first()).toBeVisible();
+  await page.locator(".linked-deal").first().click();
+  await expect(page.locator(".deal-body .next-action").first()).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("/#campaigns");
   await page.locator(".campaign-row h2 button").nth(1).click();

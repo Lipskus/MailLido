@@ -24,9 +24,27 @@ type History = {
     created_at: string;
     author__username: string | null;
   }[];
-  conversations: { id: string; subject: string; state: string }[];
-  submissions: { id: string; subject: string; state: string }[];
-  opportunities: { id: string; title: string; stage: string }[];
+  conversations: {
+    id: string;
+    subject: string;
+    state: string;
+    updated_at: string;
+  }[];
+  submissions: {
+    id: string;
+    subject: string;
+    state: string;
+    created_at: string;
+    campaign_id: string;
+    campaign__name: string;
+  }[];
+  opportunities: {
+    id: string;
+    title: string;
+    stage: string;
+    value: string;
+    currency: string;
+  }[];
   tasks: {
     id: string;
     title: string;
@@ -82,6 +100,45 @@ export function ContactRecord({
     queryKey: ["contact-fields"],
     queryFn: () => api<Field[]>("/contacts/fields/"),
   });
+  const [tab, setTab] = useState("activity");
+  const feed = history.data
+    ? [
+        ...history.data.conversations.map((c) => ({
+          type: "threads",
+          date: c.updated_at,
+          label: c.subject || t("Bez tematu"),
+          detail: c.state,
+          url: "#conversations?thread=" + c.id,
+        })),
+        ...history.data.submissions.map((c) => ({
+          type: "campaigns",
+          date: c.created_at,
+          label: c.subject,
+          detail: c.campaign__name + " · " + c.state,
+          url:
+            "#campaigns?campaign=" +
+            c.campaign_id +
+            "&q=" +
+            encodeURIComponent(c.campaign__name),
+        })),
+        ...history.data.notes.map((c) => ({
+          type: "notes",
+          date: c.created_at,
+          label: t("Notatka"),
+          detail: c.author__username ?? "",
+          url: "#",
+        })),
+        ...history.data.changes.map((c) => ({
+          type: "change",
+          date: c.created_at,
+          label: t("Zmiana kontaktu"),
+          detail: t(c.action),
+          url: "#",
+        })),
+      ]
+        .filter((c) => tab === "activity" || tab === c.type)
+        .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    : [];
   const value = draft ?? contact.data;
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -132,6 +189,27 @@ export function ContactRecord({
   }
   return (
     <section className="panel security-panel record-sheet">
+      {value && (
+        <div className="record-bar">
+          <span className="monogram">
+            {(value.name || value.email)
+              .split(" ")
+              .map((part) => part[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase()}
+          </span>
+          <div>
+            <h1>{value.name || value.email}</h1>
+            <p>{value.company}</p>
+          </div>
+          {role !== "viewer" && (
+            <a className="primary inline" href={"#today?contact=" + id}>
+              {t("Dodaj zadanie")}
+            </a>
+          )}
+        </div>
+      )}
       <div className="member-actions">
         <button className="text-button" onClick={onClose}>
           {t("Zamknij kartę")}
@@ -153,6 +231,7 @@ export function ContactRecord({
         <div>
           {value && (
             <form onSubmit={save}>
+              <h2>{t("Dane kontaktu")}</h2>
               <p>{value.email}</p>
               <fieldset disabled={role === "viewer" || busy}>
                 <div className="mailbox-grid">
@@ -314,6 +393,33 @@ export function ContactRecord({
           )}
         </div>
         <div>
+          <h2>{t("Następne zadanie")}</h2>
+          {history.data?.tasks
+            .filter((task) => !task.completed_at)
+            .slice(0, 3)
+            .map((task) => (
+              <article key={task.id} className="next-action">
+                <strong>{task.title}</strong>
+                <p>{formatDateTime(task.due_at)}</p>
+              </article>
+            ))}
+          {history.data &&
+            !history.data.tasks.some((task) => !task.completed_at) && (
+              <p>{t("Brak otwartych zadań")}</p>
+            )}
+          <h2>{t("Powiązane szanse sprzedaży")}</h2>
+          {history.data?.opportunities.map((deal) => (
+            <a
+              key={deal.id}
+              className="linked-deal"
+              href={"#sales?deal=" + deal.id}
+            >
+              {deal.title} ↗
+              <small>
+                {deal.stage} · {deal.value} {deal.currency}
+              </small>
+            </a>
+          ))}
           <h3>{t("Notatki zespołu")}</h3>
           {role !== "viewer" && (
             <form onSubmit={addNote}>
@@ -345,41 +451,36 @@ export function ContactRecord({
           ))}
         </div>
         <div>
-          <h3>{t("Historia i powiązania")}</h3>
+          <div className="member-actions">
+            {[
+              ["activity", "Aktywność"],
+              ["threads", "Rozmowy"],
+              ["campaigns", "Kampanie"],
+            ].map(([key, label]) => (
+              <button
+                className="text-button"
+                key={key}
+                aria-pressed={tab === key}
+                onClick={() => setTab(key)}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
           <p>{t("Wiadomości są widoczne zgodnie z dostępem do skrzynek.")}</p>
-          <ul className="session-list">
-            {history.data?.conversations.map((item) => (
-              <li key={item.id}>
-                <a href={`#conversations?thread=${item.id}`}>
-                  {item.subject || t("Bez tematu")}
-                </a>
-                <span>{item.state}</span>
-              </li>
-            ))}
-            {history.data?.submissions.map((item) => (
-              <li key={item.id}>
-                <span>{item.subject}</span>
-                <span>{item.state}</span>
-              </li>
-            ))}
-            {history.data?.opportunities.map((item) => (
-              <li key={item.id}>
-                <span>{item.title}</span>
-                <span>{item.stage}</span>
-              </li>
-            ))}
-            {history.data?.tasks.map((item) => (
-              <li key={item.id}>
-                <span>{item.title}</span>
-                <time>{formatDateTime(item.due_at)}</time>
-              </li>
-            ))}
-            {history.data?.changes.map((item, i) => (
+          <ul className="event-stream">
+            {feed.map((c, i) => (
               <li key={i}>
-                <span>{t("Zmiana kontaktu")}</span>
-                <time>{formatDateTime(item.created_at)}</time>
+                <time>{formatDateTime(c.date)}</time>
+                {c.url === "#" ? (
+                  <b>{c.label}</b>
+                ) : (
+                  <a href={c.url}>{c.label}</a>
+                )}
+                <p>{c.detail}</p>
               </li>
             ))}
+            {history.data && feed.length === 0 && <li>{t("Brak wpisów")}</li>}
           </ul>
         </div>
       </div>
