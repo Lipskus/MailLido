@@ -871,5 +871,14 @@
   "Wyniki testów połączenia": "Wyniki testów połączenia",
   "Rozwiązywanie problemów": "Rozwiązywanie problemów",
   "Sprawdź adres serwera, port i tryb TLS. Jeśli dostawca wymaga hasła aplikacji, użyj go zamiast zwykłego hasła.": "Sprawdź adres serwera, port i tryb TLS. Jeśli dostawca wymaga hasła aplikacji, użyj go zamiast zwykłego hasła.",
-  "Po zapisie ponów oba testy, aby aktywować skrzynkę.": "Po zapisie ponów oba testy, aby aktywować skrzynkę."
+  "Po zapisie ponów oba testy, aby aktywować skrzynkę.": "Po zapisie ponów oba testy, aby aktywować skrzynkę.",
+  "Nie można pobrać pól kontaktów.": "Nie można pobrać pól kontaktów.",
+  "Aktywne kontakty": "Aktywne kontakty",
+  "Preferencje osobiste": "Preferencje osobiste",
+  "Język panelu": "Język panelu",
+  "Ciemny": "Ciemny",
+  "Jasny": "Jasny",
+  "Język panelu nie zmienia języka korespondencji.": "Język panelu nie zmienia języka korespondencji.",
+  "Magazyn załączników": "Magazyn załączników",
+  "Nie można pobrać danych magazynu.": "Nie można pobrać danych magazynu."
 }

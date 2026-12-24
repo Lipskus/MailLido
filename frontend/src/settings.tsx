@@ -104,11 +104,15 @@ const selection = () =>
 export default function Settings({
   session,
   children,
+  dark,
+  setDark,
 }: {
+  dark: boolean;
+  setDark: (value: boolean) => void;
   session: Session;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [section, setSection] = useState(selection);
   useEffect(() => {
     const change = () => setSection(selection());
@@ -133,6 +137,14 @@ export default function Settings({
   const current = items.some((item) => item.id === section)
     ? section
     : "general";
+  const quota = useQuery({
+    queryKey: ["storage-policy"],
+    enabled: admin && current === "general",
+    queryFn: () =>
+      api<{ attachment_bytes: number; attachment_limit_mb: number }>(
+        "/system/storage/",
+      ),
+  });
   return (
     <div className="settings-page">
       <Sections
@@ -149,15 +161,64 @@ export default function Settings({
           <div className="settings-grid">
             <div>
               {children}
+              <section className="panel personal-options">
+                <h2>{t("Preferencje osobiste")}</h2>
+                <label>
+                  {t("Język panelu")}
+                  <select
+                    value={i18n.language}
+                    onChange={(e) => {
+                      localStorage.setItem("maillido-language", e.target.value);
+                      void i18n.changeLanguage(e.target.value);
+                    }}
+                  >
+                    <option value="pl">Polski</option>
+                    <option value="en">English</option>
+                  </select>
+                </label>
+                <div className="member-actions">
+                  {[false, true].map((choice) => (
+                    <button
+                      className="text-button"
+                      key={String(choice)}
+                      aria-pressed={dark === choice}
+                      onClick={() => setDark(choice)}
+                    >
+                      {t(choice ? "Ciemny" : "Jasny")}
+                    </button>
+                  ))}
+                </div>
+                <p>{t("Język panelu nie zmienia języka korespondencji.")}</p>
+              </section>
               {admin && <CustomFields role={session.role} />}
             </div>
             <div className="panel">
+              {admin && (
+                <section className="quota-card">
+                  <h2>{t("Magazyn załączników")}</h2>
+                  {quota.isError && (
+                    <p role="alert">{t("Nie można pobrać danych magazynu.")}</p>
+                  )}
+                  {quota.data && (
+                    <>
+                      <p>
+                        {(quota.data.attachment_bytes / 1048576).toFixed(1)} MB
+                        / {quota.data.attachment_limit_mb} MB
+                      </p>
+                      <progress
+                        aria-label={t("Magazyn załączników")}
+                        value={quota.data.attachment_bytes}
+                        max={Math.max(
+                          1,
+                          quota.data.attachment_limit_mb * 1048576,
+                        )}
+                      />
+                    </>
+                  )}
+                  <a href="#settings?section=storage">{t("Dane i kopie")} →</a>
+                </section>
+              )}
               <h2>{t("Twoja przestrzeń pracy")}</h2>
-              <p>
-                {t(
-                  "Zacznij od skrzynki i kontaktów. Ustawienia bezpieczeństwa, zespołu i usług są dostępne w osobnych sekcjach.",
-                )}
-              </p>
               <div className="quick-links">
                 <a href="#settings?section=security">
                   {t("Bezpieczeństwo konta")}
@@ -174,11 +235,6 @@ export default function Settings({
                   </>
                 )}
               </div>
-              <p>
-                {t(
-                  "Język interfejsu i motyw zmienisz na górnym pasku. Język korespondencji ustawiasz oddzielnie.",
-                )}
-              </p>
             </div>
           </div>
         )}

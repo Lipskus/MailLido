@@ -522,7 +522,7 @@ function Shell({
                 <Mailboxes role={session.role} />
               </Suspense>
             ) : current.id === "settings" ? (
-              <SettingsPage session={session}>
+              <SettingsPage session={session} dark={dark} setDark={setDark}>
                 <Workspace session={session} />
               </SettingsPage>
             ) : (

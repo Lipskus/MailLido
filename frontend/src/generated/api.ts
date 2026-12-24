@@ -1629,6 +1629,7 @@ export interface components {
          */
         CurrencyEnum: "EUR" | "PLN" | "USD" | "GBP" | "CHF" | "CZK" | "SEK" | "NOK" | "DKK" | "CAD" | "AUD" | "JPY";
         CustomFieldInput: {
+            readonly usage_count: number;
             key: string;
             label: string;
             kind: components["schemas"]["KindEnum"];

@@ -16,7 +16,7 @@ type Contact = {
   suppressed: boolean;
   outbound_blocked: boolean;
 };
-type Field = { key: string; label: string; kind: string };
+type Field = { key: string; label: string; kind: string; usage_count?: number };
 type History = {
   notes: {
     id: number;
@@ -637,6 +637,7 @@ export function CustomFields({ role }: { role: string }) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    setMessage("");
     setBusy(true);
     try {
       await api("/contacts/fields/", "POST", {
@@ -656,11 +657,27 @@ export function CustomFields({ role }: { role: string }) {
     <details className="panel security-panel field-library">
       <summary>{t("Własne pola kontaktów")}</summary>
       {message && <p role="status">{message}</p>}
+      {fields.isError && (
+        <p role="alert">{t("Nie można pobrać pól kontaktów.")}</p>
+      )}
       <ul>
         {fields.data?.map((field) => (
           <li key={field.key}>
             <b>{field.label}</b> <code>{field.key}</code>{" "}
-            <span className="stage">{field.kind}</span>
+            <span className="stage">
+              {t(
+                field.kind === "boolean"
+                  ? "Tak lub nie"
+                  : field.kind === "number"
+                    ? "Liczba"
+                    : "Tekst",
+              )}
+            </span>
+            {field.usage_count !== undefined && (
+              <small>
+                {t("Aktywne kontakty")}: {field.usage_count}
+              </small>
+            )}
           </li>
         ))}
       </ul>

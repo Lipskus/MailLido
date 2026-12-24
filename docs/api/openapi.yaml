@@ -3361,6 +3361,9 @@ components:
     CustomFieldInput:
       type: object
       properties:
+        usage_count:
+          type: integer
+          readOnly: true
         key:
           type: string
           maxLength: 40
@@ -3374,6 +3377,7 @@ components:
       - key
       - kind
       - label
+      - usage_count
     DeliveryChange:
       type: object
       properties:

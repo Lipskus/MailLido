@@ -268,7 +268,7 @@
 .workspace main .campaign-row > .member-actions {
   padding-top: 5px;
 }
-.campaign-row > details[open] {
+.workspace main .campaign-row > details {
   grid-column: 1/-1;
   grid-row: auto;
   justify-self: stretch;
@@ -804,4 +804,36 @@
     grid-column: 1;
     grid-row: auto;
   }
+}
+
+.personal-options,
+.quota-card {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+}
+.personal-options .text-button {
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.personal-options button[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--action);
+}
+.quota-card progress {
+  width: 100%;
+  accent-color: var(--action);
+  height: 14px;
+}
+.quota-card a {
+  color: var(--action);
+  font-weight: 600;
+}
+.field-library ul {
+  padding: 0;
+}
+.field-library small {
+  margin-left: auto;
+  color: var(--muted);
 }

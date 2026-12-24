@@ -87,6 +87,7 @@ class ImportInput(serializers.Serializer):
 
 
 class CustomFieldInput(serializers.Serializer):
+    usage_count = serializers.IntegerField(read_only=True, required=False)
     key = serializers.SlugField(max_length=40)
     label = serializers.CharField(max_length=80)
     kind = serializers.ChoiceField(choices=["text", "number", "boolean"])

@@ -409,3 +409,17 @@ def test_segment_recomputes_membership_without_changing_contacts(member_client):
     Membership.objects.update(role="viewer")
     assert client.delete(endpoint + identifier + "/").status_code == 403
     assert Contact.objects.get().tags == ["VIP"]
+
+
+def test_field_usage_is_admin_only_and_counts_false_without_trash(member_client):
+    CustomField.objects.create(key="flag", label="Flag", kind="boolean")
+    for i, state in enumerate(["active", "trash", "archived"]):
+        Contact.objects.create(
+            identity=RecipientIdentity.objects.create(email=f"flag{i}@example.test"),
+            state=state,
+            custom={"flag": False},
+        )
+    path = "/api/v1/contacts/fields/"
+    assert "usage_count" not in member_client.get(path).json()[0]
+    Membership.objects.filter(user__username="contact-member").update(role="admin")
+    assert member_client.get(path).json()[0]["usage_count"] == 1

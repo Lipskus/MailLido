@@ -350,6 +350,17 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await capture("18-identities");
   await page.keyboard.press("Escape");
   await page.goto("/#settings?section=general");
+  await expect(page.locator(".quota-card progress")).toBeVisible();
+  await page
+    .locator(".personal-options")
+    .getByRole("button", { name: "Ciemny" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page
+    .locator(".personal-options")
+    .getByRole("button", { name: "Jasny" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator(".field-library summary").click();
   await capture("33-fields");
   await page.goto("/#contacts");

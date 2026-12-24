@@ -261,7 +261,21 @@ def export_contacts(request):
 @api_view(["GET", "POST"])
 def custom_fields(request):
     if request.method == "GET":
-        return Response(list(CustomField.objects.values("key", "label", "kind")))
+        from django.db.models import Count, Q
+
+        fields = list(CustomField.objects.order_by("label", "key").values("key", "label", "kind"))
+        if membership_for(request.user).role in {"owner", "admin"}:
+            for start in range(0, len(fields), 64):
+                group = fields[start : start + 64]
+                counts = Contact.objects.filter(state="active").aggregate(
+                    **{
+                        f"field_{i}": Count("pk", filter=Q(custom__has_key=f["key"]))
+                        for i, f in enumerate(group)
+                    }
+                )
+                for i, field in enumerate(group):
+                    field["usage_count"] = counts[f"field_{i}"]
+        return Response(fields)
     require_workspace_admin(membership_for(request.user))
     serializer = CustomFieldInput(data=request.data)
     serializer.is_valid(raise_exception=True)

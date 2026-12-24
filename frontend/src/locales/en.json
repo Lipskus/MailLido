@@ -871,5 +871,14 @@
   "Wyniki testów połączenia": "Connection test results",
   "Rozwiązywanie problemów": "Troubleshooting",
   "Sprawdź adres serwera, port i tryb TLS. Jeśli dostawca wymaga hasła aplikacji, użyj go zamiast zwykłego hasła.": "Check the server, port and TLS mode. Use an app password if required by your provider.",
-  "Po zapisie ponów oba testy, aby aktywować skrzynkę.": "Repeat both tests after saving to activate the mailbox."
+  "Po zapisie ponów oba testy, aby aktywować skrzynkę.": "Repeat both tests after saving to activate the mailbox.",
+  "Nie można pobrać pól kontaktów.": "Failed to load contact fields.",
+  "Aktywne kontakty": "Active contacts",
+  "Preferencje osobiste": "Personal preferences",
+  "Język panelu": "Panel language",
+  "Ciemny": "Dark",
+  "Jasny": "Light",
+  "Język panelu nie zmienia języka korespondencji.": "Panel language does not change correspondence language.",
+  "Magazyn załączników": "Attachment storage",
+  "Nie można pobrać danych magazynu.": "Failed to load storage data."
 }
