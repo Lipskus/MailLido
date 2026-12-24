@@ -957,5 +957,7 @@
   "Usuń z grupy": "Remove from group",
   "Usunąć grupę bez usuwania kontaktów?": "Delete this group without deleting its contacts?",
   "Dodaj do grupy": "Add to group",
-  "Dodano kontakty do grupy.": "Contacts added to group."
+  "Dodano kontakty do grupy.": "Contacts added to group.",
+  "Szukaj odbiorcy": "Search recipients",
+  "Historia prób wysyłki": "Delivery attempts"
 }

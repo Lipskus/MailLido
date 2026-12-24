@@ -401,8 +401,21 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   );
   await expect(page.locator(".campaign-info")).toContainText("Europe/Warsaw");
   await page.getByRole("button", { name: "Odbiorcy i kroki" }).click();
-  await expect(page.locator(".recipient-steps details")).toHaveCount(4);
+  const rows = page.locator(".recipient-steps button");
+  await expect(rows).toHaveCount(4);
+  await rows.nth(1).click();
+  await expect(page.locator(".delivery-history h3")).toHaveText(
+    await rows.nth(1).locator("strong").innerText(),
+  );
+  await page.getByLabel("Szukaj odbiorcy").fill("not-a-recipient");
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator(".delivery-history h3")).toHaveCount(0);
+  await page.getByLabel("Szukaj odbiorcy").clear();
   await capture("10-campaign");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Odbiorcy i kroki" }),
+  ).toBeFocused();
   await page.goto("/#mailboxes");
   await page
     .getByRole("button", { name: "Dodaj skrzynkę", exact: true })

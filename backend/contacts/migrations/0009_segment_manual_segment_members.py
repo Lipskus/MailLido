@@ -4,20 +4,21 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('contacts', '0008_customfield_options_customfield_revision_and_more'),
+        ("contacts", "0008_customfield_options_customfield_revision_and_more"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='segment',
-            name='manual',
+            model_name="segment",
+            name="manual",
             field=models.BooleanField(default=False),
         ),
         migrations.AddField(
-            model_name='segment',
-            name='members',
-            field=models.ManyToManyField(blank=True, related_name='manual_groups', to='contacts.contact'),
+            model_name="segment",
+            name="members",
+            field=models.ManyToManyField(
+                blank=True, related_name="manual_groups", to="contacts.contact"
+            ),
         ),
     ]

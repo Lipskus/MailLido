@@ -1,6 +1,6 @@
-import { EmptyState, Sections } from "./interface";
+import { EmptyState, Sections, RecordPage } from "./interface";
 import { CampaignTest } from "./campaign-test";
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -129,6 +129,7 @@ export default function Campaigns({ role }: { role: string }) {
   const [message, setMessage] = useState("");
   const [preview, setPreview] = useState<Preview[]>([]);
   const campaigns = useQuery({
+    refetchInterval: !open && inspected ? 30000 : false,
     queryKey: ["campaigns", campaignOffset, campaignSearch, stateFilter],
     queryFn: () =>
       api<{ count: number; results: Campaign[] }>(
@@ -388,7 +389,17 @@ export default function Campaigns({ role }: { role: string }) {
         tracking_enabled: boolean;
       }>(`/campaigns/${current!.id}/draft/`),
   });
-  const [showPeople, show] = useState(false);
+  const [detailId, setDetail] = useState(inspected);
+  const showPeople = !!detailId && detailId === current?.id;
+  const opener = useRef<HTMLElement | null>(null);
+  const [picked, pick] = useState("");
+  const [filter, filterBy] = useState("");
+  function closeDetail() {
+    setDetail("");
+    pick("");
+    filterBy("");
+  }
+
   const recipients = useQuery({
     queryKey: [
       "campaign-people",
@@ -401,6 +412,12 @@ export default function Campaigns({ role }: { role: string }) {
     queryFn: () =>
       api<{ messages: Preview[] }>(`/campaigns/${current!.id}/preview/`),
   });
+  const messages = recipients.data?.messages ?? [];
+  const visible = messages.filter((m) =>
+    m.recipient.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
+  const messageKey = (m: Preview) => m.recipient + ":" + m.step;
+  const chosen = visible.find((m) => messageKey(m) === picked) ?? visible[0];
   const box = mailboxes.data?.find((b) => b.id === mailbox);
   const checks: [string, boolean, number][] = [
     ["Nazwa kampanii", !!name.trim(), 0],
@@ -427,6 +444,159 @@ export default function Campaigns({ role }: { role: string }) {
   ];
   return (
     <section className="campaign-page">
+      {showPeople && current && !open && (
+        <RecordPage opener={opener} title={current.name} onClose={closeDetail}>
+          <div className="delivery-title">
+            <div>
+              <button className="text-button" onClick={closeDetail}>
+                ← {t("Kampanie")}
+              </button>
+              <h1>
+                {current.name}{" "}
+                <span className="stage">
+                  {t(stateNames[current.state] || current.state)}
+                </span>
+              </h1>
+            </div>
+            {role !== "viewer" && (
+              <div className="member-actions">
+                {current.state === "draft" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => void edit(current)}
+                  >
+                    {t("Edytuj szkic")}
+                  </button>
+                )}
+                {["running", "paused"].includes(current.state) && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() =>
+                      void transition(
+                        current,
+                        current.state === "running" ? "pause" : "resume",
+                      )
+                    }
+                  >
+                    {t(current.state === "running" ? "Wstrzymaj" : "Wznów")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          {message && <p role="status">{message}</p>}
+          <div className="delivery-stats panel">
+            <div>
+              {t("Odbiorcy")}
+              <strong>{current.audience_count}</strong>
+            </div>
+            {["accepted", "queued", "rejected", "unknown"].map((key) => (
+              <div key={key}>
+                {t(stateNames[key])}
+                <strong>
+                  {current.state === "draft"
+                    ? "—"
+                    : (current.statuses[key] ?? 0)}
+                </strong>
+              </div>
+            ))}
+          </div>
+          <div className="delivery-grid">
+            <section className="panel">
+              <div className="delivery-title">
+                <h2>{t("Odbiorcy i kroki")}</h2>
+                <input
+                  type="search"
+                  value={filter}
+                  aria-label={t("Szukaj odbiorcy")}
+                  placeholder={t("Szukaj odbiorcy")}
+                  onChange={(e) => filterBy(e.target.value)}
+                />
+              </div>
+              {recipients.isPending && <p role="status">{t("Ładowanie…")}</p>}
+              {recipients.isError && (
+                <p role="alert">
+                  {t("Sprawdź wersje językowe i pola personalizacji")}
+                </p>
+              )}
+              {recipients.isSuccess && !visible.length && (
+                <p>{t("Brak wyników wyszukiwania")}</p>
+              )}
+              <div className="recipient-steps">
+                {visible.map((m) => (
+                  <button
+                    key={messageKey(m)}
+                    aria-pressed={chosen === m}
+                    onClick={() => pick(messageKey(m))}
+                  >
+                    <strong>{m.recipient}</strong>
+                    <span>{m.language.toUpperCase()}</span>
+                    <span>
+                      {t("Krok")} {m.step + 1}
+                    </span>
+                    <span className="stage">
+                      {t(stateNames[m.state ?? "draft"] || m.state || "Szkic")}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            <aside className="panel delivery-history">
+              <h2>{t("Historia prób wysyłki")}</h2>
+              {chosen &&
+                [chosen].map((m) => (
+                  <div key={messageKey(m)}>
+                    <h3>{m.recipient}</h3>
+                    {!m.prepared && <p>{t("Szkic")}</p>}
+                    {m.prepared && (
+                      <ul className="event-stream">
+                        {m.created_at && (
+                          <li>
+                            {t("Przygotowana")} ·{" "}
+                            {new Date(m.created_at).toLocaleString()}
+                          </li>
+                        )}
+                        {m.attempt && (
+                          <li>
+                            {t(stateNames[m.attempt.state] || m.attempt.state)}{" "}
+                            ·{" "}
+                            {new Date(
+                              m.attempt.finished_at ?? m.attempt.started_at,
+                            ).toLocaleString()}
+                          </li>
+                        )}
+                        {m.events?.map((e, i) => (
+                          <li key={i}>
+                            {t(
+                              e.kind === "replied"
+                                ? "Odpowiedź"
+                                : e.kind === "bounced"
+                                  ? "Zwrotka"
+                                  : e.kind,
+                            )}{" "}
+                            · {new Date(e.at).toLocaleString()}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {m.thread_id && (
+                      <a
+                        className="text-button"
+                        href={"#conversations?thread=" + m.thread_id}
+                      >
+                        {t("Rozmowy")} →
+                      </a>
+                    )}
+                    <b>{m.subject}</b>
+                    <p>{m.text}</p>
+                  </div>
+                ))}
+            </aside>
+          </div>
+        </RecordPage>
+      )}
       <Sections
         label="Stan kampanii"
         value={stateFilter}
@@ -1140,7 +1310,10 @@ export default function Campaigns({ role }: { role: string }) {
                 <h2>
                   <button
                     aria-pressed={current?.id === campaign.id}
-                    onClick={() => inspect(campaign.id)}
+                    onClick={() => {
+                      inspect(campaign.id);
+                      closeDetail();
+                    }}
                   >
                     {campaign.name}
                   </button>
@@ -1284,76 +1457,13 @@ export default function Campaigns({ role }: { role: string }) {
               )}
               <button
                 className="text-button"
-                aria-expanded={showPeople}
-                onClick={() => show(!showPeople)}
+                onClick={(e) => {
+                  opener.current = e.currentTarget;
+                  setDetail(current.id);
+                }}
               >
-                {t("Odbiorcy i kroki")}
+                {t("Odbiorcy i kroki")} →
               </button>
-              {showPeople && (
-                <div className="recipient-steps">
-                  {recipients.isError && (
-                    <p role="alert">
-                      {t("Sprawdź wersje językowe i pola personalizacji")}
-                    </p>
-                  )}
-                  {recipients.data?.messages.map((m) => (
-                    <details key={m.recipient + ":" + m.step}>
-                      <summary>
-                        {m.recipient} · {m.step + 1} ·{" "}
-                        {m.language.toUpperCase()}
-                      </summary>
-                      {m.state && (
-                        <span className="stage">
-                          {t(stateNames[m.state] || m.state)}
-                        </span>
-                      )}
-                      {m.prepared && (
-                        <ul className="event-stream">
-                          {m.created_at && (
-                            <li>
-                              {t("Przygotowana")} ·{" "}
-                              {new Date(m.created_at).toLocaleString()}
-                            </li>
-                          )}
-                          {m.attempt && (
-                            <li>
-                              {t(
-                                stateNames[m.attempt.state] || m.attempt.state,
-                              )}{" "}
-                              ·{" "}
-                              {new Date(
-                                m.attempt.finished_at ?? m.attempt.started_at,
-                              ).toLocaleString()}
-                            </li>
-                          )}
-                          {m.events?.map((e, i) => (
-                            <li key={i}>
-                              {t(
-                                e.kind === "replied"
-                                  ? "Odpowiedź"
-                                  : e.kind === "bounced"
-                                    ? "Zwrotka"
-                                    : e.kind,
-                              )}{" "}
-                              · {new Date(e.at).toLocaleString()}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {m.thread_id && (
-                        <a
-                          className="text-button"
-                          href={"#conversations?thread=" + m.thread_id}
-                        >
-                          {t("Rozmowy")} →
-                        </a>
-                      )}
-                      <b>{m.subject}</b>
-                      <p>{m.text}</p>
-                    </details>
-                  ))}
-                </div>
-              )}
               {Object.entries(current.statuses).map(([key, n]) => (
                 <p key={key}>
                   {t(stateNames[key] || key)} · {n}

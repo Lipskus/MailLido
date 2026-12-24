@@ -854,7 +854,7 @@
 .workspace main:has(.record-page) > .page-heading,
 .workspace
   main
-  :is(.sales-page, .contacts-page):has(> .record-page)
+  :is(.sales-page, .contacts-page, .campaign-page):has(> .record-page)
   > :not(.record-page) {
   display: none;
 }
@@ -1305,5 +1305,85 @@
     box-shadow: inset 3px 0 var(--action);
     font-weight: 650;
     background: color-mix(in srgb, var(--action) 10%, var(--surface));
+  }
+}
+
+.delivery-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.delivery-title h1 {
+  margin-top: 8px;
+}
+.workspace main .delivery-title input[type="search"] {
+  max-width: 230px;
+}
+.delivery-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.delivery-stats > div {
+  border-left: 2px solid var(--action);
+  padding-left: 14px;
+  color: var(--muted);
+}
+.delivery-stats strong {
+  display: block;
+  font-size: 22px;
+  color: var(--text);
+  margin-top: 4px;
+}
+.delivery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.delivery-history p {
+  white-space: pre-wrap;
+}
+.delivery-grid .recipient-steps {
+  max-height: 58vh;
+}
+.recipient-steps button {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 40px 70px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 14px 10px;
+  width: 100%;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.recipient-steps button[aria-pressed="true"],
+.recipient-steps button:hover {
+  background: var(--subtle);
+  box-shadow: inset 3px 0 var(--action);
+}
+@media (max-width: 1100px) {
+  .delivery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .recipient-steps button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recipient-steps button strong {
+    grid-column: 1/-1;
+  }
+  .recipient-steps .stage {
+    grid-column: 1/-1;
   }
 }
