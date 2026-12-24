@@ -998,6 +998,15 @@ def test_preview_uses_real_content_and_never_queues(campaign_fixture, client):
     endpoint = "/api/v1/campaigns/review/"
     report = client.post(endpoint, data, content_type="application/json").json()
     assert report["eligible"] == 1 and report["sample"]["subject"] == "Witaj Ada"
+    c.mailbox.signing_ciphertext = "invalid"
+    c.mailbox.save()
+    assert (
+        "signing" in client.post(endpoint, data, content_type="application/json").json()["blockers"]
+    )
+    from rest_framework.exceptions import ValidationError
+
+    with pytest.raises(ValidationError, match="signing certificate"):
+        prepare(c.pk, user)
     OutboundBlock.objects.create(identity=contact.identity, note="Do not send")
     report = client.post(endpoint, data, content_type="application/json").json()
     assert report["eligible"] == 0 and report["excluded"] == 1 and "audience" in report["blockers"]

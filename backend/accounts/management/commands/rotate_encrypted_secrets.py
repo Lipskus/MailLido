@@ -8,7 +8,7 @@ from recipient_control.models import RecipientLink
 
 
 class Command(BaseCommand):
-    help = "Re-encrypt MFA secrets with the first configured Fernet key; retain old keys until verified."
+    help = "Re-encrypt stored secrets with the first configured Fernet key; retain old keys until verified."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -28,5 +28,13 @@ class Command(BaseCommand):
                 cipher().rotate(mailbox.configuration_ciphertext.encode()).decode()
             )
             mailbox.save(update_fields=["configuration_ciphertext"])
+            count += 1
+        for mailbox in (
+            Mailbox.objects.exclude(signing_ciphertext="").select_for_update().iterator()
+        ):
+            mailbox.signing_ciphertext = (
+                cipher().rotate(mailbox.signing_ciphertext.encode()).decode()
+            )
+            mailbox.save(update_fields=["signing_ciphertext"])
             count += 1
         self.stdout.write(f"Rotated {count} encrypted secrets")

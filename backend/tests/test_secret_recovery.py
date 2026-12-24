@@ -19,9 +19,16 @@ def test_key_rotation_and_operator_recovery():
     Membership.objects.create(
         user=user, role="owner", organization=Organization.objects.create(name="Workspace")
     )
+    from mailboxes.models import Mailbox
+
     old_key = Fernet.generate_key().decode()
     new_key = Fernet.generate_key().decode()
     with override_settings(CORE_ENCRYPTION_KEYS=[old_key]):
+        box = Mailbox.objects.create(
+            name="Fixture",
+            organization=Organization.objects.get(),
+            signing_ciphertext=cipher().encrypt(b"test-signer").decode(),
+        )
         device = MFADevice.objects.create(
             user=user,
             secret_ciphertext=cipher().encrypt(b"test-fixture-secret").decode(),
@@ -31,6 +38,8 @@ def test_key_rotation_and_operator_recovery():
         call_command("rotate_encrypted_secrets")
     device.refresh_from_db()
     with override_settings(CORE_ENCRYPTION_KEYS=[new_key]):
+        box.refresh_from_db()
+        assert cipher().decrypt(box.signing_ciphertext.encode()) == b"test-signer"
         assert cipher().decrypt(device.secret_ciphertext.encode()) == b"test-fixture-secret"
     LoginSession.objects.create(user=user, session_key="fixture-session")
     call_command("reset_mfa", "recovery-user", confirm_username="recovery-user")

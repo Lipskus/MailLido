@@ -64,6 +64,8 @@ def review(request):
     draft = Campaign(mailbox=box, **d)
     now = timezone.now()
     blockers = []
+    if box.signing_status == "invalid":
+        blockers.append("signing")
     checks = box.connectiontest_set.filter(
         status="passed",
         configuration_version=box.configuration_version,

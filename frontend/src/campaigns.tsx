@@ -248,6 +248,7 @@ export default function Campaigns({ role }: { role: string }) {
     };
   }, [open, serialized, language]);
   const problems: Record<string, [string, number]> = {
+    signing: ["Sprawdź certyfikat", 0],
     mailbox: ["Ponów testy SMTP i IMAP", 0],
     variants: ["Sprawdź wersje językowe i pola personalizacji", 1],
     public: ["Sprawdź usługę rezygnacji", 3],
@@ -1006,7 +1007,7 @@ export default function Campaigns({ role }: { role: string }) {
                     report.blockers.map((code) => {
                       const [label, index] = problems[code] ?? [code, 0];
                       const href =
-                        code === "mailbox"
+                        code === "mailbox" || code === "signing"
                           ? "#mailboxes"
                           : code === "public" || code === "paused"
                             ? "#settings?section=public"

@@ -95,6 +95,8 @@ def prepare(campaign_id, user, edge=None):
         mailbox = require_mailbox(user, campaign.mailbox_id, write=True)
         if campaign.state != "draft":
             raise ValidationError("Only a draft can be prepared")
+        if mailbox.signing_status == "invalid":
+            raise ValidationError("Review mailbox signing certificate")
         fresh = timezone.now() - timedelta(hours=24)
         if (
             not mailbox.active
@@ -109,12 +111,16 @@ def prepare(campaign_id, user, edge=None):
         contacts = list(campaign.audience.select_related("identity").all())
         if not contacts or any(contact.state != "active" for contact in contacts):
             raise ValidationError("Audience must contain active contacts")
+        signatures = {s.language: s for s in SenderSignature.objects.filter(mailbox=mailbox)}
         rendered = [
             (
                 contact,
                 [
-                    content(campaign, contact),
-                    *[content(campaign, contact, step["variants"]) for step in campaign.steps],
+                    content(campaign, contact, signatures=signatures),
+                    *[
+                        content(campaign, contact, step["variants"], signatures=signatures)
+                        for step in campaign.steps
+                    ],
                 ],
             )
             for contact in contacts

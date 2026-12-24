@@ -19,6 +19,20 @@ class Mailbox(models.Model):
     configuration_ciphertext = models.TextField(blank=True)
     configuration_version = models.PositiveIntegerField(default=1)
 
+    @property
+    def signing_status(self):
+        from django.utils import timezone
+
+        if not self.signing_ciphertext:
+            return "disabled"
+        if (
+            not self.signing_expires
+            or self.signing_expires <= timezone.now()
+            or self.signing_address.casefold() != self.email.casefold()
+        ):
+            return "invalid"
+        return "configured"
+
 
 class MailboxGrant(models.Model):
     mailbox = models.ForeignKey(Mailbox, on_delete=models.CASCADE)

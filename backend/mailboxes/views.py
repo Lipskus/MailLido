@@ -24,13 +24,7 @@ def describe(mailbox):
         "email": mailbox.email,
         "active": mailbox.active,
         "signing_expires": mailbox.signing_expires,
-        "signing_status": "disabled"
-        if not mailbox.signing_ciphertext
-        else "invalid"
-        if not mailbox.signing_expires
-        or mailbox.signing_expires <= timezone.now()
-        or mailbox.signing_address.casefold() != mailbox.email.casefold()
-        else "configured",
+        "signing_status": mailbox.signing_status,
         "configuration_version": mailbox.configuration_version,
         "sync": list(mailbox.synccursor_set.values("folder", "status", "checked_at")),
         "tests": list(
