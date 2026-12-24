@@ -1,0 +1,178 @@
+{
+  "source_commit": "c31391dcac110377453a7a1803ac700d57bed568",
+  "run_url": "https://github.com/Lipskus/MailLido/actions/runs/51562867409",
+  "artifact_id": 17758324040,
+  "scope": "Synthetic Chromium fixtures; login and eight modules in PL/light desktop and EN/dark mobile. Automated rules only, not full WCAG conformance.",
+  "scans": {
+    "accessibility-login": {
+      "url": "http://127.0.0.1:5173/",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 14
+    },
+    "accessibility-today-light-pl": {
+      "url": "http://127.0.0.1:5173/#today",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 25
+    },
+    "accessibility-contacts-light-pl": {
+      "url": "http://127.0.0.1:5173/#contacts",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 29
+    },
+    "accessibility-campaigns-light-pl": {
+      "url": "http://127.0.0.1:5173/#campaigns",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 24
+    },
+    "accessibility-conversations-light-pl": {
+      "url": "http://127.0.0.1:5173/#conversations",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 24
+    },
+    "accessibility-sales-light-pl": {
+      "url": "http://127.0.0.1:5173/#sales",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 27
+    },
+    "accessibility-reports-light-pl": {
+      "url": "http://127.0.0.1:5173/#reports",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 28
+    },
+    "accessibility-mailboxes-light-pl": {
+      "url": "http://127.0.0.1:5173/#mailboxes",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 22
+    },
+    "accessibility-settings-light-pl": {
+      "url": "http://127.0.0.1:5173/#settings",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 30
+    },
+    "accessibility-today-dark-en": {
+      "url": "http://127.0.0.1:5173/#today",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 23
+    },
+    "accessibility-contacts-dark-en": {
+      "url": "http://127.0.0.1:5173/#contacts",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 28
+    },
+    "accessibility-campaigns-dark-en": {
+      "url": "http://127.0.0.1:5173/#campaigns",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 22
+    },
+    "accessibility-conversations-dark-en": {
+      "url": "http://127.0.0.1:5173/#conversations",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 22
+    },
+    "accessibility-sales-dark-en": {
+      "url": "http://127.0.0.1:5173/#sales",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 26
+    },
+    "accessibility-reports-dark-en": {
+      "url": "http://127.0.0.1:5173/#reports",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 27
+    },
+    "accessibility-mailboxes-dark-en": {
+      "url": "http://127.0.0.1:5173/#mailboxes",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 20
+    },
+    "accessibility-settings-dark-en": {
+      "url": "http://127.0.0.1:5173/#settings",
+      "engine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "violations": 0,
+      "incomplete": 0,
+      "passed_rules": 28
+    }
+  }
+}

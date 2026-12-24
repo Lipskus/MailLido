@@ -34,7 +34,7 @@ This exercises manifest assembly and archive contents, not GHCR publication, Git
 
 ## Verification status
 
-The preceding `b3fef13` documentation checkpoint passed all seven jobs in [CI 51559335346](https://github.com/Lipskus/MailLido/actions/runs/51559335346). This continuation requires its own passing GitHub run. Local installer checks: 28 passed. The local Chromium launcher has no installed browser binary and the browser download is unavailable; browser execution is delegated to the existing GitHub runner, not recorded as locally passed.
+The preceding `b3fef13` documentation checkpoint passed all seven jobs in [CI 51559335346](https://github.com/Lipskus/MailLido/actions/runs/51559335346). The completed continuation passed all seven jobs for `c31391dcac110377453a7a1803ac700d57bed568` in [CI 51562867409](https://github.com/Lipskus/MailLido/actions/runs/51562867409). Local installer checks: 28 passed. The local Chromium launcher has no installed browser binary and the browser download is unavailable; browser execution is delegated to the existing GitHub runner, not recorded as locally passed.
 
 ## Findings from the first browser run
 
@@ -44,4 +44,12 @@ The initial setup checklist used a different fallback from the delivery API when
 
 Screenshot capture now waits for module-specific loading text to disappear and resets scroll position. This avoids treating a loading placeholder or previous scroll offset as the module's completed layout. Fixed bottom navigation remains visible in full-page captures at its viewport position; this is not evidence that the rest of the page is inaccessible while scrolling.
 
-The follow-up `6e1436f` passed all seven jobs in [CI 51562035456](https://github.com/Lipskus/MailLido/actions/runs/51562035456): 147 PostgreSQL backend tests, 14 public tests, 28 installer tests and 3 Chromium scenarios. All 17 axe results had zero violations and zero inconclusive checks in the rendered states. Subsequent screenshot review found that campaign data could still arrive after the screenshot despite the lazy-module placeholder disappearing; the final follow-up adds an explicit campaign loading state and waits for known persisted records before capturing module evidence. This follow-up requires its own CI run.
+The follow-up `6e1436f` passed all seven jobs in [CI 51562035456](https://github.com/Lipskus/MailLido/actions/runs/51562035456): 147 PostgreSQL backend tests, 14 public tests, 28 installer tests and 3 Chromium scenarios. All 17 axe results had zero violations and zero inconclusive checks in the rendered states. Subsequent screenshot review found that campaign data could still arrive after the screenshot despite the lazy-module placeholder disappearing; the final follow-up adds an explicit campaign loading state and waits for known persisted records before capturing module evidence. This follow-up passed all seven jobs in CI 51562867409.
+
+## Final recorded result
+
+- Tested source: `c31391dcac110377453a7a1803ac700d57bed568`; [all seven jobs successful](https://github.com/Lipskus/MailLido/actions/runs/51562867409).
+- 147 PostgreSQL backend tests, 14 public-service tests, 28 installer tests and 3 Chromium scenarios passed. Container isolation, mTLS recipient integration, encrypted core/public recovery and constrained certificate deployment/reload also passed.
+- [Persistent accessibility summary](offline-accessibility-results.json): 17 scans, zero detected violations and zero inconclusive checks. The [browser artifact](https://github.com/Lipskus/MailLido/actions/runs/51562867409/artifacts/17758324040) contains full reports and 32 module PNGs plus two workspace captures; artifact retention is 14 days.
+- Representative desktop/mobile screenshots from all eight modules were inspected; the final campaign capture was rechecked after explicit data readiness. This review does not assert pixel-equivalence with all P0 concepts or replace screen-reader/native-zoom/product-owner acceptance.
+- Remaining gates are the live-provider test, designated-host ingress/recovery/update, public CA/DNS lifecycle, real release provenance/notices review and final human acceptance. No new product feature was silently added from the post-release queue.

@@ -42,3 +42,7 @@ No production-ready or version-1.0 claim is made while these gates remain open. 
 ## Public database restore scenario
 
 The production-packaging job creates synthetic opted-out preferences, an event cursor and a tracking observation, then makes an age-encrypted public backup. It removes only the disposable public Compose volumes, restores into a clean database with the same installation/release/keys, and restarts the public processes. Assertions verify retained opt-out/event relationships, sequence and acknowledgement values, tracking observations and a changed generation, including the real mTLS status response. This proves the packaged single-runner recovery path, not a two-host production restore.
+
+## Offline acceptance follow-up
+
+[Offline acceptance](offline-acceptance.md) records the completed accessibility/layout and release-package rehearsal, 17 successful automated scans, corrected keyboard/status/mobile issues and [CI 51562867409](https://github.com/Lipskus/MailLido/actions/runs/51562867409), all seven jobs passed. The live/manual release gates above remain open.
