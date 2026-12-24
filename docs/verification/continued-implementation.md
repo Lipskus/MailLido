@@ -11,3 +11,11 @@ Historical outgoing messages retain their declared purpose; old records without 
 Remaining release gates are tracked in the roadmap and P8 verification record. No actual recipient email, public DNS modification, real-CA issuance, production deployment or release publication has been performed by these tests.
 
 The private first-run checklist separates current scoped SMTP/IMAP tests, confirmed MFA, recent task heartbeats, recipient initialization/pause and operator/database sending switches. It is read-only and never automatically enables sending. Public reachability, certificate trust, a controlled email/reply round trip and backup restoration remain explicit external checks; configuration alone cannot satisfy them.
+
+## Remaining product work
+
+The repository is not a finished production release. The accepted full inbox design still needs persistent composer drafts, reply-all/forward recipient handling and outbound attachments; richer task links/reminders and optional tracking also remain open. Tracking stays disabled instead of inserting unverified resources or storing recipient-bearing redirect destinations in the public service. Real provider accounts, controlled CA/DNS validation, two-host ingress, and first-release provenance require external acceptance. Passing CI for implemented slices does not close these product or deployment gates.
+
+Latest local verification of the follow-up implementation: 96 backend tests passed and two PostgreSQL-only concurrency tests skipped under SQLite; 25 focused contact/certificate/task/setup regressions passed; browser workflow passed with task edit/reopen and first-run evidence. GitHub executes the PostgreSQL-only tests and Docker checks independently.
+
+[GitHub CI 51499823390](https://github.com/Lipskus/MailLido/actions/runs/51499823390) passed all seven jobs for `089386a5c6405992617c765cfa9f3d809b453418`, including PostgreSQL, first-run/task browser flows, isolated containers, mTLS integration, encrypted recovery and certificate gateway reload. A subsequent regression fix handles delayed archive/restore responses and the nested thread response used by task assignment.

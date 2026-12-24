@@ -304,6 +304,18 @@ test("login, settings, theme and logout against the private API", async ({
       exact: true,
     }),
   ).toBeVisible();
+  // Keep the mutation pending after the server changes state. Navigation must
+  // not reuse the previous revision while its response is still in flight.
+  await page.route("**/api/v1/conversations/*/", async (route) => {
+    if (
+      route.request().method() === "PATCH" &&
+      route.request().postDataJSON()?.state
+    ) {
+      const response = await route.fetch();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      await route.fulfill({ response });
+    } else await route.continue();
+  });
   await page.getByRole("button", { name: "Archiwizuj", exact: true }).click();
   await page.getByLabel("Widok rozmów").selectOption("archived");
   await page
@@ -314,6 +326,7 @@ test("login, settings, theme and logout against the private API", async ({
   await page
     .getByRole("button", { name: /Browser inbox fixture message/ })
     .click();
+  await page.unroute("**/api/v1/conversations/*/");
   await page.getByRole("button", { name: "Odpowiedz", exact: true }).click();
   await expect(page.getByLabel("Odbiorca wiadomości")).toHaveValue(
     "fixture@example.test",

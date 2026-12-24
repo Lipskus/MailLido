@@ -422,11 +422,11 @@ export function Today({ role }: { role: string }) {
   const eligible = useQuery({
     queryKey: ["task-assignees", editing?.thread_id],
     queryFn: async () => {
-      const thread = await api<{ mailbox_id: string }>(
+      const thread = await api<{ thread: { mailbox_id: string } }>(
         `/conversations/${editing!.thread_id}/`,
       );
       return api<{ id: number; username: string }[]>(
-        `/mailboxes/${thread.mailbox_id}/assignees/`,
+        `/mailboxes/${thread.thread.mailbox_id}/assignees/`,
       );
     },
     enabled: !!editing?.thread_id,

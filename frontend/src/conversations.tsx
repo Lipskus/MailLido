@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
 import { Outbox } from "./operations";
@@ -36,6 +36,7 @@ type Detail = {
 };
 export default function Conversations({ role }: { role: string }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [state, setState] = useState("active");
   const [offset, setOffset] = useState(0);
   const [messageOffset, setMessageOffset] = useState(0);
@@ -104,8 +105,10 @@ export default function Conversations({ role }: { role: string }) {
     setMessage("");
     try {
       await run();
-      await threads.refetch();
-      if (selected) await detail.refetch();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["threads"] }),
+        queryClient.invalidateQueries({ queryKey: ["thread"] }),
+      ]);
     } catch {
       setMessage(
         t(
@@ -177,6 +180,7 @@ export default function Conversations({ role }: { role: string }) {
           {t("Przypisanie")}
           <select
             value={assigned}
+            disabled={busy || detail.isFetching}
             onChange={(e) => {
               setAssigned(e.target.value);
               setOffset(0);
@@ -191,6 +195,7 @@ export default function Conversations({ role }: { role: string }) {
           {t("Widok rozmów")}
           <select
             value={state}
+            disabled={busy || detail.isFetching}
             onChange={(e) => {
               setState(e.target.value);
               setOffset(0);
@@ -310,7 +315,10 @@ export default function Conversations({ role }: { role: string }) {
             />
           </label>
           <div className="member-actions">
-            <button className="primary inline" disabled={busy}>
+            <button
+              className="primary inline"
+              disabled={busy || detail.isFetching}
+            >
               {t("Wyślij wiadomość")}
             </button>
             <button
@@ -381,7 +389,7 @@ export default function Conversations({ role }: { role: string }) {
               <label>
                 {t("Osoba odpowiedzialna za rozmowę")}
                 <select
-                  disabled={busy || role === "viewer"}
+                  disabled={busy || detail.isFetching || role === "viewer"}
                   value={detail.data.thread.assignee_id ?? ""}
                   onChange={(event) =>
                     void change({
@@ -424,14 +432,14 @@ export default function Conversations({ role }: { role: string }) {
                   </a>
                   <button
                     className="text-button"
-                    disabled={busy || state !== "active"}
+                    disabled={busy || detail.isFetching || state !== "active"}
                     onClick={() => compose(true)}
                   >
                     {t("Odpowiedz")}
                   </button>
                   <button
                     className="text-button"
-                    disabled={busy}
+                    disabled={busy || detail.isFetching}
                     onClick={() =>
                       void change({ unread: !detail.data!.thread.unread })
                     }
@@ -445,7 +453,7 @@ export default function Conversations({ role }: { role: string }) {
                   {state === "active" ? (
                     <button
                       className="text-button"
-                      disabled={busy}
+                      disabled={busy || detail.isFetching}
                       onClick={() => void change({ state: "archived" })}
                     >
                       {t("Archiwizuj")}
@@ -453,7 +461,7 @@ export default function Conversations({ role }: { role: string }) {
                   ) : (
                     <button
                       className="text-button"
-                      disabled={busy}
+                      disabled={busy || detail.isFetching}
                       onClick={() => void change({ state: "active" })}
                     >
                       {t("Przywróć")}
@@ -462,7 +470,7 @@ export default function Conversations({ role }: { role: string }) {
                   {state !== "trash" ? (
                     <button
                       className="text-button"
-                      disabled={busy}
+                      disabled={busy || detail.isFetching}
                       onClick={() => void change({ state: "trash" })}
                     >
                       {t("Do kosza")}
@@ -471,7 +479,7 @@ export default function Conversations({ role }: { role: string }) {
                     (role === "owner" || role === "admin") && (
                       <button
                         className="text-button"
-                        disabled={busy}
+                        disabled={busy || detail.isFetching}
                         onClick={() => {
                           if (confirm(t("Trwale usunąć rozmowę z MailLido?")))
                             void change({}, true);
@@ -500,7 +508,7 @@ export default function Conversations({ role }: { role: string }) {
                   {(role === "owner" || role === "admin") && (
                     <button
                       className="text-button"
-                      disabled={busy}
+                      disabled={busy || detail.isFetching}
                       onClick={() => {
                         if (confirm(t("Usunąć tę wiadomość z MailLido?")))
                           void action(() =>
