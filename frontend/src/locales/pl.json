@@ -710,5 +710,6 @@
   "2FA jest wyłączone — konfiguracja jest opcjonalna.": "2FA jest wyłączone — konfiguracja jest opcjonalna.",
   "Wyłączone (opcjonalne)": "Wyłączone (opcjonalne)",
   "Odbiorca otrzyma pełne uprawnienia właściciela.": "Odbiorca otrzyma pełne uprawnienia właściciela.",
-  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość."
+  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.",
+  "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie.": "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie."
 }

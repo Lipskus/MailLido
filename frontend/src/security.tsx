@@ -1,6 +1,6 @@
 import { t } from "./i18n";
 import { useState, type FormEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { api } from "./api";
 import { Button } from "./components/ui/button";
@@ -174,6 +174,7 @@ export function MFA({
 }
 
 export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
+  const queryClient = useQueryClient();
   const [setup, setSetup] = useState(false);
   const sessions = useQuery({
     queryKey: ["sessions"],
@@ -195,6 +196,7 @@ export function SecuritySettings({ enrolled }: { enrolled: boolean }) {
         token: data.get("token") || "",
       });
       setStatus(t("Tożsamość potwierdzona na 5 minut."));
+      await queryClient.invalidateQueries({ queryKey: ["invitations"] });
       form.reset();
     } catch {
       setStatus(

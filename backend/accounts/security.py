@@ -31,9 +31,13 @@ def mfa_verified(request):
     return bool(request.session.get("mfa_verified_at"))
 
 
+class RecentAuthenticationRequired(PermissionDenied):
+    default_code = "recent_authentication_required"
+
+
 def require_recent(request):
     if time.time() - request.session.get("authenticated_at", 0) > 300:
-        raise PermissionDenied("Recent authentication required")
+        raise RecentAuthenticationRequired("Recent authentication required")
 
 
 def require_pending(request):

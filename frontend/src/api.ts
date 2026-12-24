@@ -28,7 +28,15 @@ export async function api<T>(
   if (!response.ok) {
     if (response.status === 403) {
       csrfToken = "";
-      if (!path.startsWith("/auth/") && path !== "/session/")
+      const error = await response
+        .clone()
+        .json()
+        .catch(() => null);
+      if (
+        error?.error?.code !== "recent_authentication_required" &&
+        !path.startsWith("/auth/") &&
+        path !== "/session/"
+      )
         window.dispatchEvent(new Event("maillido:permissions-changed"));
     }
     throw new ApiError(response.status);

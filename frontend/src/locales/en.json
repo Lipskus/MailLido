@@ -710,5 +710,6 @@
   "2FA jest wyłączone — konfiguracja jest opcjonalna.": "2FA is disabled — setup is optional.",
   "Wyłączone (opcjonalne)": "Disabled (optional)",
   "Odbiorca otrzyma pełne uprawnienia właściciela.": "The recipient will receive full owner permissions.",
-  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Cannot transfer ownership. Check that the recipient is active and verify your identity."
+  "Nie można przekazać własności. Sprawdź aktywność odbiorcy i potwierdź swoją tożsamość.": "Cannot transfer ownership. Check that the recipient is active and verify your identity.",
+  "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie.": "Invitation list unavailable. Verify your identity in the security section and try again."
 }

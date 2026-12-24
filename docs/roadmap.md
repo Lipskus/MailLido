@@ -259,3 +259,12 @@ The offline acceptance continuation passed all seven jobs in [CI 51562867409](ht
 First-owner creation now displays password requirements, offers up to three hidden-input attempts and handles validation/cancellation/database errors without a traceback or partial account. MFA enrollment is optional for every role by the product owner's decision; existing enabled MFA remains enforced. Account security and first-run guidance reflect this policy, with backend role/recovery and browser opt-in/cancellation regression tests. This policy supersedes the historical P1 mandatory-admin-MFA requirement.
 
 The first-install fixes passed all seven jobs in [CI 51566276211](https://github.com/Lipskus/MailLido/actions/runs/51566276211), tested source `a01822f`. Browser coverage confirms password-only login and reauthentication before enrollment, optional setup/cancellation, and enforced verification after enrollment. Backend coverage includes every role, recovery and clean bootstrap failures. No database migration is required; existing MFA devices and user data are retained. Live deployment and manual acceptance gates remain unchanged.
+
+### Product acceptance reopened after first WSL use
+
+The current build is a development preview, not a final product release. Passing CI verifies covered behavior; it does not establish first-run usability or fidelity to approved P0 designs. First user feedback reports an unusable Settings screen and overly sparse initial screens.
+
+- Fix the expired-reauthentication Settings loop: distinguish a step-up authentication requirement from revoked access, retain the current screen and drafts, and reload invitations after successful reauthentication. Preserve server-side protection. Add backend expiration and browser denied-request regression coverage.
+- Pending product work: compare implemented screens with approved P0 designs; make the empty workspace actionable with mailbox/contact/campaign onboarding and clear next steps; organize Settings into navigable account, workspace and infrastructure sections instead of a long technical form; review loading, empty, unavailable and error states for every module.
+- Do not fill real installations with fabricated contacts, conversations or statistics to disguise empty states. Any future demonstration dataset must be explicit and separate.
+- Final acceptance requires user review of these first-run flows as well as the existing live/manual gates. This feedback reopens product polish; previous automated completion checkpoints remain test evidence only.

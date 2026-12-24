@@ -152,6 +152,13 @@ export function Team({ role }: { role: string }) {
           ))}
         </ul>
       )}
+      {invites.isError && (
+        <p role="alert">
+          {t(
+            "Lista zaproszeń jest niedostępna. Potwierdź tożsamość w sekcji bezpieczeństwa i spróbuj ponownie.",
+          )}
+        </p>
+      )}
       <h2>{t("Zaproś osobę")}</h2>
       <p>
         {t(

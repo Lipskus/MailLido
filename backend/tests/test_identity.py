@@ -273,3 +273,27 @@ def test_ownership_transfer_does_not_force_optional_mfa(owner):
     password_login(other, "next-owner")
     assert other.get("/api/v1/workspace/").status_code == 200
     assert not MFADevice.objects.filter(user=target).exists()
+
+
+def test_expired_reauthentication_has_distinct_error_and_preserves_session(owner):
+    client = Client()
+    assert password_login(client).status_code == 200
+    session = client.session
+    session["authenticated_at"] = time.time() - 301
+    session.save()
+    response = client.get("/api/v1/team/invitations/")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "recent_authentication_required"
+    assert client.get("/api/v1/session/").status_code == 200
+    assert (
+        post(
+            client,
+            "/api/v1/auth/reauthenticate/",
+            {
+                "password": "test-password-only",
+                "token": "",
+            },
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/v1/team/invitations/").status_code == 200

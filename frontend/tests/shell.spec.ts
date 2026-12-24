@@ -17,6 +17,16 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("heading", { name: "Dzisiaj", exact: true }),
   ).toBeVisible();
+  let invitationRequests = 0;
+  await page.route("**/api/v1/team/invitations/", (route) => {
+    invitationRequests++;
+    return route.fulfill({
+      status: 403,
+      json: {
+        error: { code: "recent_authentication_required" },
+      },
+    });
+  });
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await expect(
     page.getByText("2FA jest wyłączone — konfiguracja jest opcjonalna.", {
@@ -24,6 +34,17 @@ test("login, settings, theme and logout against the private API", async ({
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Nowy kod MFA", { exact: true })).toHaveCount(0);
+  await expect.poll(() => invitationRequests).toBe(1);
+  await page
+    .getByLabel("Nazwa przestrzeni")
+    .fill("Draft preserved after denied request");
+  await expect(page.getByLabel("Nazwa przestrzeni")).toHaveValue(
+    "Draft preserved after denied request",
+  );
+  await page.waitForTimeout(1000); // A denied query must not remount/refetch the settings loop.
+  expect(invitationRequests).toBe(1);
+  await page.unroute("**/api/v1/team/invitations/");
+
   await page
     .getByLabel("Aktualne hasło", { exact: true })
     .fill("browser-test-password-only");
