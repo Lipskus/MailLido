@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 accepted. P1 foundation implementation is present; its expanded GitHub CI acceptance is pending. This is not a production release. Business modules and production deployment remain P2–P8. Checkboxes represent verified scope, not future capability.
+**Current state:** P0 accepted. P1 foundation is accepted against [GitHub CI run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550); all five jobs passed. This is not a production release. Business modules and production deployment remain P2–P8. Checkboxes represent verified scope, not future capability.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -30,13 +30,13 @@ Dependencies: accepted stack and product direction.
 
 Dependencies: P0 component and navigation direction.
 
-- [ ] Create frontend/, backend/, deploy/ and test structure with pinned supported dependencies and lockfiles.
-- [ ] Bootstrap React/Vite, Django/DRF, private PostgreSQL, Celery and Redis; create an isolated public-service package with its own PostgreSQL/configuration/build context.
-- [ ] Add separate core/public Compose projects, explicit lower-isolation single-host and recommended two-host profiles, development mail sink and isolated test configuration; no shared private/public credentials or data volumes.
-- [ ] Implement application authentication, CSRF/session configuration, organization context and object-level permissions.
-- [ ] Implement application shell, themes, translation infrastructure, shared components and API error handling.
-- [ ] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds for both images; define release manifest/provenance trust policy without production credentials.
-- [ ] Document local setup and the initial role/permission matrix; define the versioned installer configuration and profile renderer with independent topology, ingress and TLS choices.
+- [x] Create frontend/, backend/, deploy/ and test structure with pinned supported dependencies and lockfiles.
+- [x] Bootstrap React/Vite, Django/DRF, private PostgreSQL, Celery and Redis; create an isolated public-service package with its own PostgreSQL/configuration/build context.
+- [x] Add separate core/public Compose projects, explicit lower-isolation single-host and recommended two-host configuration contracts, development mail sink and isolated test configuration; no shared private/public credentials or data volumes.
+- [x] Implement application authentication, CSRF/session configuration, organization context and object-level permissions.
+- [x] Implement application shell, themes, translation infrastructure, shared components and API error handling.
+- [x] Add OpenAPI schema, health checks, structured redacted logs and CI checks/builds for both images; define release manifest/provenance trust policy without production credentials.
+- [x] Document local setup and the initial role/permission matrix; define the versioned installer configuration and profile renderer with independent topology, ingress and TLS choices.
 
 **Exit gate:** a fresh checkout starts from documented steps; an authenticated user reaches the shell; unauthorized requests fail; worker smoke job succeeds; CI passes. Test runs cannot send to arbitrary real recipients.
 
@@ -63,7 +63,7 @@ Evidence and limitations: [P1 foundation verification](verification/p1-foundatio
 - [x] Add auth OpenAPI contracts, generated TypeScript snapshots, runtime session validation and safe exception/worker log formatting.
 - [x] Add a strict versioned installer planner/role renderer, release manifest schema and disabled-by-default provenance trust policy.
 - [x] Pin development base images by digest and record dependency license metadata.
-- [ ] Verify the expanded GitHub CI run, including PostgreSQL concurrent MFA consumption, key recovery, installer validation and the discard-only SMTP fixture.
+- [x] Verify the expanded [GitHub CI run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550): 25 PostgreSQL core tests, 6 public tests, 6 installer tests, 2 browser tests and the container runtime scenario passed.
 
 Scope clarification: P1 supplies development Compose projects plus single-/two-host configuration contracts. Actual deployment across two hosts, VPN/Cloudflare/IPv6 reachability, certificate operations, signed release enforcement and distribution-ready license/source bundles remain mandatory P8 acceptance gates. A renderer is not an installer and a single-host Docker isolation test is not a two-host security test.
 
@@ -180,4 +180,4 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** verify the expanded P1 CI suite, then implement P2 against local protocol fixtures. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+**Next action:** implement P2 against local protocol fixtures and extend the same automatic GitHub CI gates. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.

@@ -20,4 +20,4 @@ Branch protection is a separate repository setting and has not been configured b
 
 - [51474577474](https://github.com/Lipskus/MailLido/actions/runs/51474577474): first foundation, three successful jobs.
 - [51476017757](https://github.com/Lipskus/MailLido/actions/runs/51476017757): identity and actual Docker isolation/Redis, four successful jobs.
-- Expanded suite: pending the next push; see [verification](verification/p1-foundation.md).
+- [51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550): expanded suite, all five jobs successful; see [verification](verification/p1-foundation.md).

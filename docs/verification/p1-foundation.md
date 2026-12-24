@@ -6,7 +6,7 @@ Date: 2026-12-24. This records foundation acceptance, not production readiness.
 
 - [Run 51474577474](https://github.com/Lipskus/MailLido/actions/runs/51474577474), c930aee: all three jobs passed, including PostgreSQL tests, independent builds and browser workflow.
 - [Run 51476017757](https://github.com/Lipskus/MailLido/actions/runs/51476017757), 2809079: all four jobs passed. The runtime job verified separate stacks, PostgreSQL, a real Redis-backed worker task, public package exclusion, public-to-core database denial and loopback ports.
-- Expanded contracts/installer/recovery suite: pending verification after push. Do not infer success from workflow configuration alone.
+- [Run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550), 726d1ef: all five jobs passed. Core: 25 tests on PostgreSQL, including concurrent MFA use; public: 6 tests; installer: 6 tests; browser: 2 tests. Schema/type drift, formatting, build and container runtime gates passed. The SMTP fixture accepted a .test recipient and rejected a non-test recipient without forwarding mail.
 
 ## Latest local evidence
 
@@ -14,7 +14,7 @@ Date: 2026-12-24. This records foundation acceptance, not production readiness.
 - Public package: six tests passed in the preceding validation, unchanged service code.
 - Browser: two tests passed against real Django, including MFA, recovery login, localization, workspace changes, responsive navigation and session revocation; malformed session responses fail closed.
 - Installer: six standard-library tests passed.
-- Schema/type snapshots, formatting and production frontend build are checked again before push.
+- Schema/type snapshots, formatting and production frontend build passed locally and in GitHub CI.
 
 MFA uses PyOTP and cryptography Fernet/MultiFernet. Tests exercise application correctness and replay protection, not cryptographic security research. Key rotation/reset and log field exclusion have regression coverage. Invitations use manually delivered one-time links. Owner/admin roles do not implicitly grant mailbox access.
 
