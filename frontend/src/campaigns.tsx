@@ -293,6 +293,7 @@ export default function Campaigns({ role }: { role: string }) {
             <label>
               {t("Cel wiadomości")}
               <select
+                aria-label={t("Cel wiadomości")}
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
               >

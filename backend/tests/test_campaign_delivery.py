@@ -888,3 +888,28 @@ def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, cli
     report = client.get("/api/v1/reports/").json()
     assert report["opens"] == report["clicks"] == report["tracked_intents"] == 1
     assert report["tracking"] == "enabled_approximate"
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_outbound_file_failure_preserves_intent_without_retry(campaign_fixture, missing):
+    from django.core.files.base import ContentFile
+
+    from conversations.models import Attachment
+
+    campaign, owner, _ = campaign_fixture
+    intent = start(campaign, owner)
+    item = Attachment.objects.create(
+        intent=intent, name="proof.txt", size=5, file=ContentFile(b"proof", name="proof.txt")
+    )
+    if missing:
+        item.file.storage.delete(item.file.name)
+    transport = Mock(side_effect=OSError("connection interrupted"))
+    assert deliver(intent.pk, transport=transport) == ("failed" if missing else "unknown")
+    attempt = SendAttempt.objects.get(intent=intent)
+    assert attempt.code == ("attachment_unavailable" if missing else "interrupted_submission")
+    item.refresh_from_db()
+    assert item.intent_id == intent.pk and item.message_id is None
+    assert deliver(intent.pk, transport=transport) == "not_claimed"
+    assert transport.call_count == (0 if missing else 1)
+    if not missing:
+        assert item.file.read() == b"proof"

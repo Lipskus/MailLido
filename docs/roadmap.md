@@ -127,7 +127,7 @@ Campaign drafting/composition, snapshot preparation, durable attempts and conser
 Dependencies: P2 + P4.
 
 - [x] Implement incremental IMAP sync, MIME parsing, threading, attachment controls and HTML sanitization.
-- [ ] Add shared inbox views, assignment, read/unread, plain correspondence/new-message/reply composer and conflict handling; persist purpose and scope-aware preferences, with no automatic unsubscribe/tracking in non-marketing correspondence.
+- [x] Add shared inbox views, assignment, read/unread, plain correspondence/new-message/reply composer and conflict handling; persist purpose and scope-aware preferences, with no automatic unsubscribe/tracking in non-marketing correspondence.
 - [x] Implement archive, restore, trash and confirmed permanent deletion with explicit remote-mailbox semantics.
 - [x] Stop pending follow-ups on matching replies; distinguish out-of-office messages.
 - [x] Build Today with due tasks, unanswered conversations and mailbox/campaign issues.
@@ -143,7 +143,7 @@ Inbox synchronization, plain correspondence, local archive/deletion and inbound 
 Dependencies: P3 + P5.
 
 - [x] Implement opportunities, stages, owner, value/currency, expected close date and won/lost outcomes.
-- [ ] Add tasks, reminders and activity history linked to contact and conversation.
+- [x] Add tasks, persistent in-app reminders and activity history linked to contact and conversation.
 - [x] Convert an interested reply into an opportunity without copying contact data.
 - [ ] Add explicit basic rules for follow-up tasks and campaign stop behavior; expose their effects in history.
 - [ ] Verify permissions for ownership changes and bulk operations.
@@ -160,7 +160,7 @@ Dependencies: P4 + P5 + P6; public infrastructure from P2.
 
 - [x] Implement event-based campaign/mailbox reports and sales pipeline summaries.
 - [x] Define denominators and time windows for every metric.
-- [ ] Add optional click/open tracking, safe stored-destination redirects and health status.
+- [x] Add optional click/open tracking, capsule-bound HTTPS redirects with destinations kept out of public storage, and health status.
 - [x] Distinguish accepted, delivered-with-evidence, bounced, replied and unsubscribed.
 - [x] Label open/click data as approximate; expose tracking-disabled state rather than misleading zeroes.
 - [x] Add report filters and export.
@@ -169,7 +169,7 @@ Dependencies: P4 + P5 + P6; public infrastructure from P2.
 
 ### P7 progress
 
-Event-based submission/reply/bounce reports, current pipeline summaries, date/mailbox filters and permission-gated CSV export are implemented. Tracking remains disabled. [Metric definitions and remaining gates](verification/p6-sales-and-p7-reports.md).
+Event-based submission/reply/bounce reports, current pipeline summaries, date/mailbox filters and permission-gated CSV export are implemented. Tracking is off by default; marketing-only opt-in, opaque public capabilities and approximate metrics are implemented. [Metric definitions and remaining gates](verification/p6-sales-and-p7-reports.md).
 
 ## P8 — Deployment, recovery and first production release
 

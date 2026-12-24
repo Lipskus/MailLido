@@ -28,7 +28,7 @@ Observations are first-seen per capability, not exact counts of human activity. 
 
 ## Regression and integration gates
 
-- Backend: draft revision and author scope, quota/count/size limits, scoped attachment copying, atomic draft-to-intent-to-history movement, MIME over real loopback SMTP/TLS, task reminder replay/snooze/ack and mailbox revocation, tracking opt-in and capsule interoperability, unavailable tracking preflight and report scope.
+- Backend: draft revision and author scope, quota/count/size limits, scoped attachment copying, atomic draft-to-intent-to-history movement, missing-file pre-SMTP failure and unknown-outcome file retention without retry, MIME over real loopback SMTP/TLS, task reminder replay/snooze/ack and mailbox revocation, tracking opt-in and capsule interoperability, unavailable tracking preflight and report scope.
 - Public: strict provision allowlist, hidden control routes, valid capability and capsule digest, first-observation deduplication, expiry and no-cache pixels.
 - Integration: actual core mTLS client provisions and queries capabilities in the separate public database; the internet-facing process receives only opaque proofs.
 - Browser: file upload/save/reopen, persisted task reminder and snooze, marketing opt-in control, exact public WebCrypto redirect script and failed acknowledgement.
