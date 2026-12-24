@@ -1,5 +1,7 @@
 # Experience contract and prototype acceptance
 
+> [Current visual review: original B + C image boards](../design/generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
+
 [Roadmap](../roadmap.md) · [P0 gallery](../design/README.md) · [Detailed route inventory](../design/screens.md) · [Role matrix](../design/roles.md)
 
 The approved emerald and graphite direction and MailLido mark survive the restart. The old implementation is not the visual baseline. The first deliverable is a coherent product on fixtures, not a dashboard plus links to placeholders. No backend integration until the complete prototype review.

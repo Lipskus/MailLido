@@ -1,5 +1,7 @@
 # MailLido · B + C
 
+> [Current visual review: original B + C image boards](../generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
+
 Selected direction: emerald horizontal navigation and right-hand context from B, compact records and local navigation from C. Full screen review pending. Static design proposals only. [Experience contract](../../restart/experience.md) · [Earlier studies](../r1/README.md)
 
 01–34 map to the original inventory; 35–60 cover additional flows. Open any numbered link at full resolution. The public pages have no private navigation. The phone keyboard is illustrated, not a device test.

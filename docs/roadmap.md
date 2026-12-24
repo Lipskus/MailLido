@@ -1,5 +1,7 @@
 # MailLido restart — active roadmap
 
+> [Current visual review: original B + C image boards](design/generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
+
 24 December 2026 · R0 documented · **Next: R1** · No replacement build approved.
 
 Read the [comparison](restart/assessment.md), [technical decisions](restart/architecture.md) and [screen contract](restart/experience.md) together. The [P0–P8 record](roadmap-p0-p8.md) describes the old checkout. Its completed items are evidence, not credit toward new gates.

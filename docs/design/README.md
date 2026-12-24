@@ -1,5 +1,7 @@
 # MailLido P0 — design package
 
+> [Current visual review: original B + C image boards](generator/README.md). Previous HTML studies document coverage only. Visual acceptance is pending.
+
 > Current direction: [B + C gallery — 60 PNG studies](bc/README.md). The P0 files below remain historical references.
 Prepared 2026-12-24. **Visual direction accepted; not an implemented application.** The product owner's correspondence, isolated-public-service and update requirements are recorded in [the screen amendments](screens.md#accepted-p0-amendments).
 
