@@ -100,3 +100,18 @@ class DeliveryRequest(models.Model):
     digest = models.CharField(max_length=64)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     intent = models.OneToOneField("campaigns.SendIntent", on_delete=models.PROTECT)
+
+
+class ComposerDraft(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    mailbox = models.ForeignKey(Mailbox, on_delete=models.PROTECT)
+    thread = models.ForeignKey(Thread, null=True, on_delete=models.PROTECT)
+    thread_revision = models.PositiveIntegerField(null=True)
+    recipient = models.CharField(max_length=254, blank=True)
+    subject = models.CharField(max_length=200, blank=True)
+    text = models.TextField(blank=True)
+    purpose = models.CharField(max_length=16, default="correspondence")
+    language = models.CharField(max_length=8, default="en")
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)

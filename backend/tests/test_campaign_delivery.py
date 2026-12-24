@@ -513,3 +513,36 @@ def test_campaign_pages_are_stable_scoped_and_searchable(campaign_fixture, clien
     assert len(second["results"]) == 1
     assert not {c["id"] for c in first["results"]} & {c["id"] for c in second["results"]}
     assert client.get("/api/v1/campaigns/?offset=-1").status_code == 400
+
+
+def test_saved_draft_is_consumed_atomically_and_retry_is_idempotent(campaign_fixture):
+    from conversations.models import ComposerDraft
+    from conversations.sending import queue_correspondence
+
+    campaign, user, contact = campaign_fixture
+    saved = ComposerDraft.objects.create(
+        author=user,
+        mailbox=campaign.mailbox,
+        recipient=contact.identity.email,
+        subject="Saved draft",
+        text="  Body\n",
+        language="pl",
+    )
+    data = {
+        "request_key": saved.pk,
+        "draft_id": saved.pk,
+        "draft_revision": 1,
+        "mailbox_id": campaign.mailbox_id,
+        "recipient": saved.recipient,
+        "subject": saved.subject,
+        "text": saved.text,
+        "language": "pl",
+        "purpose": "correspondence",
+    }
+    with pytest.raises(ValidationError, match="Save all draft"):
+        queue_correspondence(user, {**data, "text": "Unsaved change"})
+    assert ComposerDraft.objects.filter(pk=saved.pk).exists()
+    intent = queue_correspondence(user, data)
+    assert not ComposerDraft.objects.filter(pk=saved.pk).exists()
+    assert queue_correspondence(user, data).pk == intent.pk
+    assert SendIntent.objects.count() == 1

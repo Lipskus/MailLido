@@ -631,5 +631,13 @@
   "Nie można pobrać opiekunów tej rozmowy.": "Could not load eligible owners for this conversation.",
   "Zapisz zadanie": "Save task",
   "Otwórz ponownie": "Reopen",
-  "Szukaj kampanii": "Search campaigns"
+  "Szukaj kampanii": "Search campaigns",
+  "Moje szkice wiadomości": "My message drafts",
+  "Szkice są prywatne dla autora i wymagają dostępu do skrzynki. Zapis nie wysyła wiadomości.": "Drafts are private to their author and require mailbox access. Saving does not send a message.",
+  "Nie można pobrać szkiców.": "Could not load drafts.",
+  "Usunąć ten szkic wiadomości?": "Delete this message draft?",
+  "Usuń szkic": "Delete draft",
+  "Zapisz szkic wiadomości": "Save message draft",
+  "Szkic wiadomości zapisany.": "Message draft saved.",
+  "Masz niezapisany szkic. Opuścić formularz?": "You have an unsaved draft. Leave the composer?"
 }

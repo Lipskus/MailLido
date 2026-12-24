@@ -342,6 +342,35 @@ test("login, settings, theme and logout against the private API", async ({
       hasText: "Operacja nie powiodła się lub wątek został zmieniony",
     }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Zapisz szkic wiadomości", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Szkic wiadomości zapisany.",
+  );
+  await page
+    .getByRole("button", { name: "Zamknij formularz", exact: true })
+    .click();
+  const draftsPanel = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Moje szkice wiadomości" }),
+  });
+  await draftsPanel.locator("summary").click();
+  await draftsPanel
+    .getByRole("button", {
+      name: "Re: Browser inbox fixture message",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Treść wiadomości", exact: true }),
+  ).toHaveValue("Test reply without external delivery");
+  page.once("dialog", (dialog) => dialog.accept());
+  await draftsPanel
+    .getByRole("button", { name: "Usuń szkic", exact: true })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Treść wiadomości", exact: true }),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByRole("link", { name: "Sprzedaż", exact: true }).click();
   await page.getByRole("button", { name: "Dodaj szansę", exact: true }).click();

@@ -251,6 +251,8 @@ def sync(request, mailbox_id):
 
 
 class CorrespondenceInput(serializers.Serializer):
+    draft_id = serializers.UUIDField(required=False)
+    draft_revision = serializers.IntegerField(min_value=1, required=False)
     purpose = serializers.ChoiceField(
         choices=["correspondence", "marketing"], default="correspondence"
     )
@@ -260,7 +262,7 @@ class CorrespondenceInput(serializers.Serializer):
     revision = serializers.IntegerField(min_value=1, required=False)
     recipient = serializers.EmailField()
     subject = serializers.CharField(max_length=200)
-    text = serializers.CharField(max_length=50000)
+    text = serializers.CharField(max_length=50000, trim_whitespace=False)
     language = serializers.ChoiceField(
         choices=[
             "pl",
@@ -281,6 +283,11 @@ class CorrespondenceInput(serializers.Serializer):
         ],
         default="en",
     )
+
+    def validate(self, data):
+        if ("draft_id" in data) != ("draft_revision" in data):
+            raise ValidationError("Draft ID and revision must be supplied together")
+        return data
 
     def validate_subject(self, value):
         if "\r" in value or "\n" in value:

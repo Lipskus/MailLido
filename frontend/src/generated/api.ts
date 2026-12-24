@@ -420,6 +420,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drafts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["drafts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draft_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["drafts_retrieve"];
+        put: operations["drafts_update"];
+        post?: never;
+        delete: operations["drafts_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mailboxes/": {
         parameters: {
             query?: never;
@@ -1353,6 +1385,9 @@ export interface components {
             tags: string[];
         };
         CorrespondenceInput: {
+            /** Format: uuid */
+            draft_id?: string;
+            draft_revision?: number;
             /** @default correspondence */
             purpose: components["schemas"]["PurposeEnum"];
             /** Format: uuid */
@@ -1415,6 +1450,46 @@ export interface components {
                 [key: string]: unknown;
             }[];
             uncertain_submissions: number;
+        };
+        DraftInput: {
+            revision: number;
+            /** Format: uuid */
+            mailbox_id: string;
+            /** Format: uuid */
+            thread_id?: string | null;
+            thread_revision?: number | null;
+            /** @default  */
+            recipient: string;
+            /** @default  */
+            subject: string;
+            /** @default  */
+            text: string;
+            purpose: components["schemas"]["PurposeEnum"];
+            language: components["schemas"]["LanguageEnum"];
+        };
+        DraftOutput: {
+            revision: number;
+            /** Format: uuid */
+            mailbox_id: string;
+            /** Format: uuid */
+            thread_id?: string | null;
+            thread_revision?: number | null;
+            /** @default  */
+            recipient: string;
+            /** @default  */
+            subject: string;
+            /** @default  */
+            text: string;
+            purpose: components["schemas"]["PurposeEnum"];
+            language: components["schemas"]["LanguageEnum"];
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DraftPage: {
+            count: number;
+            results: components["schemas"]["DraftOutput"][];
         };
         /**
          * @description * `skip` - skip
@@ -2826,6 +2901,93 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CorrespondenceQueued"];
                 };
+            };
+        };
+    };
+    drafts_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftPage"];
+                };
+            };
+        };
+    };
+    drafts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOutput"];
+                };
+            };
+        };
+    };
+    drafts_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["DraftInput"];
+                "multipart/form-data": components["schemas"]["DraftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftOutput"];
+                };
+            };
+        };
+    };
+    drafts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

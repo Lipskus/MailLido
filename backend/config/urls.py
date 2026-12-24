@@ -9,6 +9,7 @@ from campaigns import operations
 from campaigns import views as campaigns
 from contacts import records as contact_records
 from contacts import views as contacts
+from conversations import drafts
 from conversations import views as conversations
 from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
@@ -17,6 +18,8 @@ from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/drafts/", drafts.collection),
+    path("api/v1/drafts/<uuid:draft_id>/", drafts.detail),
     path("api/v1/system/setup/", setup.checklist),
     path("api/v1/contacts/<uuid:contact_id>/outbound-block/", contact_records.outbound_block),
     path("api/v1/campaigns/<uuid:campaign_id>/draft/", campaigns.draft),

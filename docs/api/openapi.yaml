@@ -844,6 +844,89 @@ paths:
               schema:
                 $ref: '#/components/schemas/CorrespondenceQueued'
           description: ''
+  /api/v1/drafts/:
+    get:
+      operationId: drafts_list
+      tags:
+      - drafts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftPage'
+          description: ''
+  /api/v1/drafts/{draft_id}/:
+    get:
+      operationId: drafts_retrieve
+      parameters:
+      - in: path
+        name: draft_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - drafts
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftOutput'
+          description: ''
+    put:
+      operationId: drafts_update
+      parameters:
+      - in: path
+        name: draft_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - drafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DraftInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftOutput'
+          description: ''
+    delete:
+      operationId: drafts_destroy
+      parameters:
+      - in: path
+        name: draft_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - drafts
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -2753,6 +2836,12 @@ components:
     CorrespondenceInput:
       type: object
       properties:
+        draft_id:
+          type: string
+          format: uuid
+        draft_revision:
+          type: integer
+          minimum: 1
         purpose:
           allOf:
           - $ref: '#/components/schemas/PurposeEnum'
@@ -2894,6 +2983,102 @@ components:
       - heartbeats
       - mailbox_sync
       - uncertain_submissions
+    DraftInput:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+        mailbox_id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+          nullable: true
+        thread_revision:
+          type: integer
+          minimum: 1
+          nullable: true
+        recipient:
+          type: string
+          default: ''
+          maxLength: 254
+        subject:
+          type: string
+          default: ''
+          maxLength: 200
+        text:
+          type: string
+          default: ''
+          maxLength: 50000
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - language
+      - mailbox_id
+      - purpose
+      - revision
+    DraftOutput:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+        mailbox_id:
+          type: string
+          format: uuid
+        thread_id:
+          type: string
+          format: uuid
+          nullable: true
+        thread_revision:
+          type: integer
+          minimum: 1
+          nullable: true
+        recipient:
+          type: string
+          default: ''
+          maxLength: 254
+        subject:
+          type: string
+          default: ''
+          maxLength: 200
+        text:
+          type: string
+          default: ''
+          maxLength: 50000
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        id:
+          type: string
+          format: uuid
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - language
+      - mailbox_id
+      - purpose
+      - revision
+      - updated_at
+    DraftPage:
+      type: object
+      properties:
+        count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftOutput'
+      required:
+      - count
+      - results
     DuplicatePolicyEnum:
       enum:
       - skip

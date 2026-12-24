@@ -10,9 +10,11 @@ Matched human replies and delivery-status bounces stop queued sequence steps. Au
 
 Tests cover MIME sanitization, private attachment authorization, read-only IMAP commands, replay/UIDVALIDITY, local deletion and tombstones, revision conflicts, idempotent correspondence, replies/autoresponders/bounces and sequence delays. Browser CI exercises inbox read/archive/restore and a blocked reply through an unverified mailbox. All mail fixtures are synthetic.
 
-Assignment, pagination, outbox review/recovery, storage quota/retention and Today are implemented. Remaining: real-provider interoperability, outbound attachments, persistent composer drafts, reply-all/forward composition, attachment malware integration and complete provider-backed contact-to-sale acceptance. These are not accepted as production-ready. Two-host recovery and certificate operations remain P8 gates.
+Assignment, pagination, outbox review/recovery, storage quota/retention and Today are implemented. Remaining: real-provider interoperability, outbound attachments, reply-all/forward composition, attachment malware integration and complete provider-backed contact-to-sale acceptance. These are not accepted as production-ready. Two-host recovery and certificate operations remain P8 gates.
 
 
 Continued work adds conversation assignment restricted to active members with mailbox send permission, mine/unassigned/search filters, deterministic list paging and latest-message paging with access to older messages. Reply recipient selection uses the latest non-automatic inbound sender independently of the displayed page. Local tests verify scope, assignment rejection and page disjointness; the browser assigns the fixture conversation and filters it to the current user.
 
 A delayed archive/restore response regression verifies that filters and mutation buttons wait for current thread data. Conversation mutations invalidate list/detail queries instead of refetching a cleared selection; this prevents stale revision submissions and empty-selection detail requests.
+
+Private author-owned composer drafts now support partial text, save/reopen/delete and optimistic revisions. Mailbox access is rechecked on every read/write. Sending an unchanged saved draft consumes it atomically with the durable queue request; retrying the same request returns the existing intent. Failed preflight leaves the draft intact. Unsaved navigation warns, and composer fields are disabled during persistence. Drafts are stored in the private database, never browser local storage or the public service.

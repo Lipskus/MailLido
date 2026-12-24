@@ -14,8 +14,10 @@ The private first-run checklist separates current scoped SMTP/IMAP tests, confir
 
 ## Remaining product work
 
-The repository is not a finished production release. The accepted full inbox design still needs persistent composer drafts, reply-all/forward recipient handling and outbound attachments; richer task links/reminders and optional tracking also remain open. Tracking stays disabled instead of inserting unverified resources or storing recipient-bearing redirect destinations in the public service. Real provider accounts, controlled CA/DNS validation, two-host ingress, and first-release provenance require external acceptance. Passing CI for implemented slices does not close these product or deployment gates.
+The repository is not a finished production release. The accepted full inbox design still needs reply-all/forward recipient handling and outbound attachments; richer task links/reminders and optional tracking also remain open. Tracking stays disabled instead of inserting unverified resources or storing recipient-bearing redirect destinations in the public service. Real provider accounts, controlled CA/DNS validation, two-host ingress, and first-release provenance require external acceptance. Passing CI for implemented slices does not close these product or deployment gates.
 
 Latest local verification of the follow-up implementation: 96 backend tests passed and two PostgreSQL-only concurrency tests skipped under SQLite; 25 focused contact/certificate/task/setup regressions passed; browser workflow passed with task edit/reopen and first-run evidence. GitHub executes the PostgreSQL-only tests and Docker checks independently.
 
 [GitHub CI 51499823390](https://github.com/Lipskus/MailLido/actions/runs/51499823390) passed all seven jobs for `089386a5c6405992617c765cfa9f3d809b453418`, including PostgreSQL, first-run/task browser flows, isolated containers, mTLS integration, encrypted recovery and certificate gateway reload. A subsequent regression fix handles delayed archive/restore responses and the nested thread response used by task assignment.
+
+[GitHub CI 51500392163](https://github.com/Lipskus/MailLido/actions/runs/51500392163) passed all seven jobs for `4824b6dcad3cc9e072982ad3ffd1174bc2bdb9b1`, including the deliberately delayed archive/restore regression. Private draft persistence is the following implementation slice.

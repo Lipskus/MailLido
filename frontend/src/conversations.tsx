@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
@@ -27,6 +27,18 @@ type Message = {
   attachment_warning: boolean;
   attachments: { id: string; name: string; size: number }[];
 };
+type SavedDraft = {
+  id: string;
+  revision: number;
+  mailbox_id: string;
+  thread_id: string | null;
+  thread_revision: number | null;
+  recipient: string;
+  subject: string;
+  text: string;
+  purpose: string;
+  language: string;
+};
 type Detail = {
   thread: Thread;
   messages: Message[];
@@ -50,6 +62,37 @@ export default function Conversations({ role }: { role: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [composing, setComposing] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<SavedDraft>();
+  const [draftOffset, setDraftOffset] = useState(0);
+  const drafts = useQuery({
+    queryKey: ["composer-drafts", draftOffset],
+    queryFn: () =>
+      api<{ count: number; results: SavedDraft[] }>(
+        `/drafts/?offset=${draftOffset}`,
+      ),
+    enabled: role !== "viewer",
+  });
+  useEffect(() => {
+    if (!composing || !dirty) return;
+    const unload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    const navigate = (e: MouseEvent) => {
+      const link = (e.target as Element).closest?.("a[href]");
+      if (link && !confirm(t("Masz niezapisany szkic. Opuścić formularz?"))) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, [composing, dirty, t]);
   const [draft, setDraft] = useState({
     mailbox_id: "",
     purpose: "correspondence",
@@ -59,7 +102,9 @@ export default function Conversations({ role }: { role: string }) {
     language: "pl",
   });
   const [replyThread, setReplyThread] = useState<Thread>();
-  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  const [requestKey, setRequestKey] = useState<string>(() =>
+    crypto.randomUUID(),
+  );
   const threads = useQuery({
     queryKey: ["threads", state, offset, query, assigned],
     queryFn: () =>
@@ -130,6 +175,14 @@ export default function Conversations({ role }: { role: string }) {
     });
   }
   function compose(reply = false) {
+    if (
+      composing &&
+      dirty &&
+      !confirm(t("Masz niezapisany szkic. Opuścić formularz?"))
+    )
+      return;
+    setSavedDraft(undefined);
+    setDirty(false);
     const thread = reply ? detail.data?.thread : undefined;
     setReplyThread(thread);
     setRequestKey(crypto.randomUUID());
@@ -143,17 +196,70 @@ export default function Conversations({ role }: { role: string }) {
     });
     setComposing(true);
   }
+  async function persistDraft() {
+    const id = savedDraft?.id || requestKey;
+    const result = await api<SavedDraft>(`/drafts/${id}/`, "PUT", {
+      ...draft,
+      revision: savedDraft?.revision || 0,
+      thread_id: replyThread?.id || null,
+      thread_revision: replyThread?.revision || null,
+    });
+    setSavedDraft(result);
+    setDirty(false);
+    await queryClient.invalidateQueries({ queryKey: ["composer-drafts"] });
+    return result;
+  }
+  async function openDraft(item: SavedDraft) {
+    if (
+      composing &&
+      dirty &&
+      !confirm(t("Masz niezapisany szkic. Opuścić formularz?"))
+    )
+      return;
+    await action(async () => {
+      const fresh = await api<SavedDraft>(`/drafts/${item.id}/`);
+      let thread: Thread | undefined;
+      if (fresh.thread_id) {
+        const detail = await api<Detail>(`/conversations/${fresh.thread_id}/`);
+        thread = { ...detail.thread, revision: fresh.thread_revision! };
+      }
+      setSavedDraft(fresh);
+      setDraft({
+        mailbox_id: fresh.mailbox_id,
+        recipient: fresh.recipient,
+        subject: fresh.subject,
+        text: fresh.text,
+        purpose: fresh.purpose,
+        language: fresh.language,
+      });
+      setReplyThread(thread);
+      setRequestKey(fresh.id);
+      setDirty(false);
+      setComposing(true);
+    });
+  }
   async function send(event: FormEvent) {
     event.preventDefault();
     await action(async () => {
+      const saved = savedDraft
+        ? dirty
+          ? await persistDraft()
+          : savedDraft
+        : undefined;
       await api("/correspondence/", "POST", {
         ...draft,
+        ...(saved
+          ? { draft_id: saved.id, draft_revision: saved.revision }
+          : {}),
         request_key: requestKey,
         ...(replyThread
           ? { thread_id: replyThread.id, revision: replyThread.revision }
           : {}),
       });
       setComposing(false);
+      setDirty(false);
+      setSavedDraft(undefined);
+      await queryClient.invalidateQueries({ queryKey: ["composer-drafts"] });
       setMessage(
         t(
           "Wiadomość w kolejce. Przyjęcie przez SMTP nie oznacza potwierdzonego doręczenia.",
@@ -224,111 +330,205 @@ export default function Conversations({ role }: { role: string }) {
           {t("Odśwież")}
         </button>
       </div>
-      {composing && (
-        <form className="panel security-panel" onSubmit={send}>
-          <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
-          <label>
-            {t("Cel wiadomości")}
-            <select
-              value={draft.purpose}
-              onChange={(event) =>
-                setDraft({ ...draft, purpose: event.target.value })
-              }
-            >
-              <option value="correspondence">{t("Korespondencja")}</option>
-              <option value="marketing">{t("Wiadomość marketingowa")}</option>
-            </select>
-          </label>
+      {role !== "viewer" && (
+        <details className="panel security-panel">
+          <summary>
+            {t("Moje szkice wiadomości")} ({drafts.data?.count ?? 0})
+          </summary>
           <p>
             {t(
-              draft.purpose === "marketing"
-                ? "Wiadomość marketingowa wymaga aktywnej usługi rezygnacji i respektuje preferencje odbiorcy."
-                : "Zwykły tekst, bez automatycznej rezygnacji i śledzenia.",
+              "Szkice są prywatne dla autora i wymagają dostępu do skrzynki. Zapis nie wysyła wiadomości.",
             )}
           </p>
-          {preference?.outbound_blocked && (
-            <p role="alert">
-              {t("Wszystkie wiadomości wychodzące są zablokowane.")}
-            </p>
+          {drafts.isError && (
+            <p role="alert">{t("Nie można pobrać szkiców.")}</p>
           )}
-          {preference?.suppressed && (
-            <p role="status">
-              {t(
-                "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową.",
-              )}
-            </p>
-          )}
-          <div className="mailbox-grid">
+          <ul className="session-list">
+            {drafts.data?.results.map((item) => (
+              <li key={item.id}>
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => void openDraft(item)}
+                >
+                  {item.subject || t("Bez tematu")}
+                </button>
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (confirm(t("Usunąć ten szkic wiadomości?")))
+                      void action(async () => {
+                        await api(`/drafts/${item.id}/`, "DELETE", {
+                          revision: item.revision,
+                        });
+                        if (savedDraft?.id === item.id) {
+                          setSavedDraft(undefined);
+                          setComposing(false);
+                          setDirty(false);
+                        }
+                        await drafts.refetch();
+                      });
+                  }}
+                >
+                  {t("Usuń szkic")}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="member-actions">
+            <button
+              className="text-button"
+              disabled={!draftOffset}
+              onClick={() => setDraftOffset(Math.max(0, draftOffset - 100))}
+            >
+              {t("Poprzednia strona")}
+            </button>
+            <button
+              className="text-button"
+              disabled={!drafts.data || draftOffset + 100 >= drafts.data.count}
+              onClick={() => setDraftOffset(draftOffset + 100)}
+            >
+              {t("Następna strona")}
+            </button>
+          </div>
+        </details>
+      )}
+      {composing && (
+        <form
+          className="panel security-panel"
+          onSubmit={send}
+          onChange={() => {
+            setDirty(true);
+            if (!savedDraft) setRequestKey(crypto.randomUUID());
+          }}
+        >
+          <fieldset disabled={busy} className="composer-fields">
+            <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
             <label>
-              {t("Skrzynka nadawcza")}
+              {t("Cel wiadomości")}
               <select
-                required
-                disabled={!!replyThread}
-                value={draft.mailbox_id}
-                onChange={(e) =>
-                  setDraft({ ...draft, mailbox_id: e.target.value })
+                value={draft.purpose}
+                onChange={(event) =>
+                  setDraft({ ...draft, purpose: event.target.value })
                 }
               >
-                <option value="">{t("Wybierz skrzynkę")}</option>
-                {mailboxes.data?.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <option value="correspondence">{t("Korespondencja")}</option>
+                <option value="marketing">{t("Wiadomość marketingowa")}</option>
               </select>
             </label>
+            <p>
+              {t(
+                draft.purpose === "marketing"
+                  ? "Wiadomość marketingowa wymaga aktywnej usługi rezygnacji i respektuje preferencje odbiorcy."
+                  : "Zwykły tekst, bez automatycznej rezygnacji i śledzenia.",
+              )}
+            </p>
+            {preference?.outbound_blocked && (
+              <p role="alert">
+                {t("Wszystkie wiadomości wychodzące są zablokowane.")}
+              </p>
+            )}
+            {preference?.suppressed && (
+              <p role="status">
+                {t(
+                  "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową.",
+                )}
+              </p>
+            )}
+            <div className="mailbox-grid">
+              <label>
+                {t("Skrzynka nadawcza")}
+                <select
+                  required
+                  disabled={!!replyThread}
+                  value={draft.mailbox_id}
+                  onChange={(e) =>
+                    setDraft({ ...draft, mailbox_id: e.target.value })
+                  }
+                >
+                  <option value="">{t("Wybierz skrzynkę")}</option>
+                  {mailboxes.data?.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t("Odbiorca wiadomości")}
+                <input
+                  type="email"
+                  required
+                  value={draft.recipient}
+                  onChange={(e) => {
+                    setDraft({ ...draft, recipient: e.target.value });
+                    if (!savedDraft) setRequestKey(crypto.randomUUID());
+                  }}
+                />
+              </label>
+            </div>
             <label>
-              {t("Odbiorca wiadomości")}
+              {t("Temat wiadomości")}
               <input
-                type="email"
                 required
-                value={draft.recipient}
+                maxLength={200}
+                value={draft.subject}
                 onChange={(e) => {
-                  setDraft({ ...draft, recipient: e.target.value });
-                  setRequestKey(crypto.randomUUID());
+                  setDraft({ ...draft, subject: e.target.value });
+                  if (!savedDraft) setRequestKey(crypto.randomUUID());
                 }}
               />
             </label>
-          </div>
-          <label>
-            {t("Temat wiadomości")}
-            <input
-              required
-              maxLength={200}
-              value={draft.subject}
-              onChange={(e) => {
-                setDraft({ ...draft, subject: e.target.value });
-                setRequestKey(crypto.randomUUID());
-              }}
-            />
-          </label>
-          <label>
-            {t("Treść wiadomości")}
-            <textarea
-              required
-              rows={8}
-              value={draft.text}
-              onChange={(e) => {
-                setDraft({ ...draft, text: e.target.value });
-                setRequestKey(crypto.randomUUID());
-              }}
-            />
-          </label>
-          <div className="member-actions">
-            <button
-              className="primary inline"
-              disabled={busy || detail.isFetching}
-            >
-              {t("Wyślij wiadomość")}
-            </button>
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => setComposing(false)}
-            >
-              {t("Zamknij formularz")}
-            </button>
-          </div>
+            <label>
+              {t("Treść wiadomości")}
+              <textarea
+                required
+                rows={8}
+                value={draft.text}
+                onChange={(e) => {
+                  setDraft({ ...draft, text: e.target.value });
+                  if (!savedDraft) setRequestKey(crypto.randomUUID());
+                }}
+              />
+            </label>
+            <div className="member-actions">
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy || !draft.mailbox_id}
+                onClick={() =>
+                  void action(async () => {
+                    await persistDraft();
+                    setMessage(t("Szkic wiadomości zapisany."));
+                  })
+                }
+              >
+                {t("Zapisz szkic wiadomości")}
+              </button>
+              <button
+                className="primary inline"
+                disabled={busy || detail.isFetching}
+              >
+                {t("Wyślij wiadomość")}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  if (
+                    !dirty ||
+                    confirm(t("Masz niezapisany szkic. Opuścić formularz?"))
+                  ) {
+                    setComposing(false);
+                    setDirty(false);
+                  }
+                }}
+              >
+                {t("Zamknij formularz")}
+              </button>
+            </div>
+          </fieldset>
         </form>
       )}
       <p className="security-panel">

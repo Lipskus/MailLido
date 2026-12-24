@@ -26,7 +26,7 @@ class Command(BaseCommand):
 
         from accounts.security import cipher
         from contacts.models import Contact, RecipientIdentity
-        from conversations.models import RemoteMessage, Thread, Tombstone
+        from conversations.models import ComposerDraft, RemoteMessage, Thread, Tombstone
         from conversations.services import ingest
         from mailboxes.access import grant_access
         from mailboxes.models import Mailbox
@@ -42,6 +42,7 @@ class Command(BaseCommand):
             },
         )
         grant_access(user, mailbox, user, can_send=True)
+        ComposerDraft.objects.filter(author=user, mailbox=mailbox).delete()
         Thread.objects.filter(mailbox=mailbox).delete()
         RemoteMessage.objects.filter(mailbox=mailbox).delete()
         Tombstone.objects.filter(mailbox=mailbox).delete()
