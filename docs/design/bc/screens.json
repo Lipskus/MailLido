@@ -1,0 +1,422 @@
+[
+  {
+    "id": "01",
+    "title": "Dzisiaj",
+    "w": 1680,
+    "h": 1050,
+    "file": "01.png"
+  },
+  {
+    "id": "02",
+    "title": "Kontakty",
+    "w": 1680,
+    "h": 1050,
+    "file": "02.png"
+  },
+  {
+    "id": "03",
+    "title": "Anna Nowak",
+    "w": 1680,
+    "h": 1050,
+    "file": "03.png"
+  },
+  {
+    "id": "04",
+    "title": "Import kontaktów",
+    "w": 1680,
+    "h": 1050,
+    "file": "04.png"
+  },
+  {
+    "id": "05",
+    "title": "Kampanie",
+    "w": 1680,
+    "h": 1050,
+    "file": "05.png"
+  },
+  {
+    "id": "06",
+    "title": "Partnerzy DACH",
+    "w": 1680,
+    "h": 1050,
+    "file": "06.png"
+  },
+  {
+    "id": "07",
+    "title": "Edytor kampanii",
+    "w": 1680,
+    "h": 1050,
+    "file": "07.png"
+  },
+  {
+    "id": "08",
+    "title": "Partnerzy DACH",
+    "w": 1680,
+    "h": 1050,
+    "file": "08.png"
+  },
+  {
+    "id": "09",
+    "title": "Partnerzy DACH",
+    "w": 1680,
+    "h": 1050,
+    "file": "09.png"
+  },
+  {
+    "id": "10",
+    "title": "Dystrybutorzy PL",
+    "w": 1680,
+    "h": 1050,
+    "file": "10.png"
+  },
+  {
+    "id": "11",
+    "title": "Rozmowy",
+    "w": 1680,
+    "h": 1050,
+    "file": "11.png"
+  },
+  {
+    "id": "12",
+    "title": "Kosz",
+    "w": 1680,
+    "h": 1050,
+    "file": "12.png"
+  },
+  {
+    "id": "13",
+    "title": "Sprzedaż",
+    "w": 1680,
+    "h": 1050,
+    "file": "13.png"
+  },
+  {
+    "id": "14",
+    "title": "Oferta dla Northline",
+    "w": 1680,
+    "h": 1050,
+    "file": "14.png"
+  },
+  {
+    "id": "15",
+    "title": "Raporty",
+    "w": 1680,
+    "h": 1050,
+    "file": "15.png"
+  },
+  {
+    "id": "16",
+    "title": "Skrzynki pocztowe",
+    "w": 1680,
+    "h": 1050,
+    "file": "16.png"
+  },
+  {
+    "id": "17",
+    "title": "Dodaj skrzynkę",
+    "w": 1680,
+    "h": 1050,
+    "file": "17.png"
+  },
+  {
+    "id": "18",
+    "title": "Profil nadawcy",
+    "w": 1680,
+    "h": 1050,
+    "file": "18.png"
+  },
+  {
+    "id": "19",
+    "title": "Zespół i dostęp",
+    "w": 1680,
+    "h": 1050,
+    "file": "19.png"
+  },
+  {
+    "id": "20",
+    "title": "Usługi publiczne",
+    "w": 1680,
+    "h": 1050,
+    "file": "20.png"
+  },
+  {
+    "id": "21",
+    "title": "Kopie i odtwarzanie",
+    "w": 1680,
+    "h": 1050,
+    "file": "21.png"
+  },
+  {
+    "id": "22",
+    "title": "Zaloguj się",
+    "w": 1680,
+    "h": 1050,
+    "file": "22.png"
+  },
+  {
+    "id": "23",
+    "title": "Pierwsze uruchomienie",
+    "w": 1680,
+    "h": 1050,
+    "file": "23.png"
+  },
+  {
+    "id": "24",
+    "title": "Zrezygnować z wiadomości?",
+    "w": 1280,
+    "h": 840,
+    "file": "24.png"
+  },
+  {
+    "id": "25",
+    "title": "Rozmowy · ciemny motyw",
+    "w": 1680,
+    "h": 1050,
+    "file": "25.png"
+  },
+  {
+    "id": "26",
+    "title": "Odpowiedź mobilna",
+    "w": 390,
+    "h": 844,
+    "file": "26.png"
+  },
+  {
+    "id": "27",
+    "title": "Ustawienia ogólne",
+    "w": 1680,
+    "h": 1050,
+    "file": "27.png"
+  },
+  {
+    "id": "28",
+    "title": "Wykluczenia",
+    "w": 1680,
+    "h": 1050,
+    "file": "28.png"
+  },
+  {
+    "id": "29",
+    "title": "Dziennik zdarzeń",
+    "w": 1680,
+    "h": 1050,
+    "file": "29.png"
+  },
+  {
+    "id": "30",
+    "title": "Firmy",
+    "w": 1680,
+    "h": 1050,
+    "file": "30.png"
+  },
+  {
+    "id": "31",
+    "title": "Grupy i segmenty",
+    "w": 1680,
+    "h": 1050,
+    "file": "31.png"
+  },
+  {
+    "id": "32",
+    "title": "Kalendarz",
+    "w": 1680,
+    "h": 1050,
+    "file": "32.png"
+  },
+  {
+    "id": "33",
+    "title": "Pola własne",
+    "w": 1680,
+    "h": 1050,
+    "file": "33.png"
+  },
+  {
+    "id": "34",
+    "title": "Stany interfejsu",
+    "w": 1680,
+    "h": 1050,
+    "file": "34.png"
+  },
+  {
+    "id": "35",
+    "title": "Połącz konto",
+    "w": 1680,
+    "h": 1050,
+    "file": "35.png"
+  },
+  {
+    "id": "36",
+    "title": "Odłącz konto Microsoft",
+    "w": 1680,
+    "h": 1050,
+    "file": "36.png"
+  },
+  {
+    "id": "37",
+    "title": "Współpraca w regionie DACH",
+    "w": 1680,
+    "h": 1050,
+    "file": "37.png"
+  },
+  {
+    "id": "38",
+    "title": "Nowa wiadomość",
+    "w": 1680,
+    "h": 1050,
+    "file": "38.png"
+  },
+  {
+    "id": "39",
+    "title": "Szablony wiadomości",
+    "w": 1680,
+    "h": 1050,
+    "file": "39.png"
+  },
+  {
+    "id": "40",
+    "title": "Scal kontakty",
+    "w": 1680,
+    "h": 1050,
+    "file": "40.png"
+  },
+  {
+    "id": "41",
+    "title": "Powiązania z firmami",
+    "w": 1680,
+    "h": 1050,
+    "file": "41.png"
+  },
+  {
+    "id": "42",
+    "title": "Zaproszenie do zespołu",
+    "w": 1680,
+    "h": 1050,
+    "file": "42.png"
+  },
+  {
+    "id": "43",
+    "title": "Weryfikacja dwuetapowa",
+    "w": 1680,
+    "h": 1050,
+    "file": "43.png"
+  },
+  {
+    "id": "44",
+    "title": "Odzyskaj dostęp",
+    "w": 1680,
+    "h": 1050,
+    "file": "44.png"
+  },
+  {
+    "id": "45",
+    "title": "Załącznik w kwarantannie",
+    "w": 1680,
+    "h": 1050,
+    "file": "45.png"
+  },
+  {
+    "id": "46",
+    "title": "Niepewny wynik SMTP",
+    "w": 1680,
+    "h": 1050,
+    "file": "46.png"
+  },
+  {
+    "id": "47",
+    "title": "Przekaż własność",
+    "w": 1680,
+    "h": 1050,
+    "file": "47.png"
+  },
+  {
+    "id": "48",
+    "title": "Weryfikacja kopii",
+    "w": 1680,
+    "h": 1050,
+    "file": "48.png"
+  },
+  {
+    "id": "49",
+    "title": "Wymień certyfikat TLS",
+    "w": 1680,
+    "h": 1050,
+    "file": "49.png"
+  },
+  {
+    "id": "50",
+    "title": "Aktualizacje",
+    "w": 1680,
+    "h": 1050,
+    "file": "50.png"
+  },
+  {
+    "id": "51",
+    "title": "Rezygnacja zapisana",
+    "w": 1280,
+    "h": 840,
+    "file": "51.png"
+  },
+  {
+    "id": "52",
+    "title": "Rezygnacja jest już aktywna",
+    "w": 1280,
+    "h": 840,
+    "file": "52.png"
+  },
+  {
+    "id": "53",
+    "title": "Nieprawidłowy link",
+    "w": 1280,
+    "h": 840,
+    "file": "53.png"
+  },
+  {
+    "id": "54",
+    "title": "Nie zapisano decyzji",
+    "w": 1280,
+    "h": 840,
+    "file": "54.png"
+  },
+  {
+    "id": "55",
+    "title": "Potwierdź logowanie",
+    "w": 1680,
+    "h": 1050,
+    "file": "55.png"
+  },
+  {
+    "id": "56",
+    "title": "Sesja wygasła",
+    "w": 1680,
+    "h": 1050,
+    "file": "56.png"
+  },
+  {
+    "id": "57",
+    "title": "Logowanie wstrzymane",
+    "w": 1680,
+    "h": 1050,
+    "file": "57.png"
+  },
+  {
+    "id": "58",
+    "title": "Witaj w MailLido",
+    "w": 1680,
+    "h": 1050,
+    "file": "58.png"
+  },
+  {
+    "id": "59",
+    "title": "Import częściowy",
+    "w": 1680,
+    "h": 1050,
+    "file": "59.png"
+  },
+  {
+    "id": "60",
+    "title": "Nowe zadanie",
+    "w": 1680,
+    "h": 1050,
+    "file": "60.png"
+  }
+]

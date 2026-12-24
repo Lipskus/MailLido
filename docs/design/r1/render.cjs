@@ -88,7 +88,8 @@ const context=panel('Kontakt','<div class="pad">'+row(person(0,'Northline'))+'<h
 const inbox=(C?'':tabs('Do odpowiedzi (8)|Wszystkie|Wysłane|Szkice|Archiwum|Kosz'))+grid(C?'340px 1fr':'346px 1fr 266px',panel('Do odpowiedzi',mailList(8,true),icon('Search')),reader,C?'':context)
 return '<style>'+css+'</style><body class="'+v+'">'+bar+sub+head+'<main>'+title+[dash,contacts,campaign,inbox][k]+'</main></body>'
 }
-;(async()=>{
+module.exports={icon,css,names,companies,av,btn,tag,tabs,panel,row,grid,person,items,nav,search,profile,screen}
+if(require.main===module)(async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--disable-dev-shm-usage']})
 const page=await browser.newPage({viewport:{width:1680,height:1050}})
 await page.goto("file://"+__dirname+"/render.cjs")

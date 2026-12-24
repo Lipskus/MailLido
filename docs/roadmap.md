@@ -12,6 +12,8 @@ Compare both source trees and the approved art. Map every capability to a replac
 
 ## R1 — Prove the layout system (next)
 
+Selected: B top navigation and contextual panels with C density and saved views. Review the [60 static mockups](design/bc/README.md) before implementation. Selection of the direction is not approval of every frame.
+
 1. Start an independent next/web workspace with its own lockfile, routes, typed synthetic fixtures, Storybook and GitHub checks. No legacy stylesheet imports, live credentials or outbound mail. Load the approved brand and fonts locally.
 2. Build the shell, typography, spacing, focus and action conventions. Implement a directory with record details (02–03), campaign editor with preview (07) and inbox with reply (11, 25–26). Use real interactions: select and return, edit a translation and switch language, attach and recover a draft.
 3. Compare these surfaces side by side with P0 at the reference sizes and narrow widths. Try long translated labels, keyboard navigation, zoom and dark mode. Publish the screenshots and differences. If an action clips or moves out of reach, correct the shared pattern before multiplying it.
