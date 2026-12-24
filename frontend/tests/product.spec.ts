@@ -26,6 +26,16 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await page.goto("/");
   await expect(page.getByLabel("Nazwa użytkownika")).toBeVisible();
   await capture("22-login");
+  await page.getByRole("button", { name: "Pokaż hasło" }).click();
+  await expect(page.locator("#login-password")).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Ukryj hasło" }).click();
+  await expect(page.locator("#login-password")).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page.locator(".login summary").click();
+  await capture("22-login-help");
+  await page.locator(".login summary").click();
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
     .getByLabel("Hasło", { exact: true })
@@ -365,6 +375,12 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
     .fill("Northline · Sales team");
   await expect(page.locator(".signature .copy-proof").last()).toContainText(
     "Sales team",
+  );
+  await expect(page.locator(".usage a")).toHaveCount(3);
+  await page.getByRole("button", { name: "Dodaj stopkę językową" }).click();
+  await page.locator(".signature-nav button").first().click();
+  await expect(page.locator(".signature:visible textarea")).toHaveValue(
+    "Northline · Sales team",
   );
   await capture("18-identities");
   await page.keyboard.press("Escape");

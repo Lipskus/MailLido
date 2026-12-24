@@ -69,6 +69,12 @@ export default function SetupChecklist({
       icon: Send,
     },
   ];
+  const readiness =
+    data &&
+    data.operator_sending_enabled &&
+    !data.delivery_paused &&
+    data.workers_current &&
+    data.verified_mailboxes > 0;
   return (
     <section
       className={`panel onboarding ${compact ? "onboarding-compact" : ""}`}
@@ -89,6 +95,33 @@ export default function SetupChecklist({
       </div>
       {query.isError && (
         <p role="alert">{t("Nie można pobrać stanu konfiguracji.")}</p>
+      )}
+      {data && (
+        <div className="setup-banner" data-ready={!!readiness}>
+          <div>
+            <strong>
+              {t(
+                !data.operator_sending_enabled || data.delivery_paused
+                  ? "Wysyłka wyłączona"
+                  : readiness
+                    ? "Podstawowe testy zaliczone"
+                    : "Wymaga konfiguracji",
+              )}
+            </strong>
+            <p>
+              {t("Gotowość korespondencji")} ·{" "}
+              {steps.filter((s) => s.done).length}/{steps.length}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="text-button"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {t("Odśwież stan")}
+          </button>
+        </div>
       )}
       <div className="setup-steps">
         {steps.map(({ title, description, href, done, icon: Icon }, index) => (

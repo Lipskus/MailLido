@@ -919,5 +919,16 @@
   "Ostatnie zdarzenia": "Recent events",
   "Brak zdarzeń odbiorców w tym okresie.": "No recipient events for this period.",
   "Zwrotka": "Bounce",
-  "Odpowiedzi": "Replies"
+  "Odpowiedzi": "Replies",
+  "Pokaż hasło": "Show password",
+  "Ukryj hasło": "Hide password",
+  "Nie pamiętasz hasła?": "Forgot your password?",
+  "Poproś administratora instalacji o zmianę hasła. Kod odzyskiwania zastępuje drugi składnik, nie hasło.": "Ask the installation administrator for a password reset. A recovery code replaces the second factor, not your password.",
+  "Wysyłka wyłączona": "Sending disabled",
+  "Podstawowe testy zaliczone": "Basic checks passed",
+  "Odśwież stan": "Refresh status",
+  "Szkice korzystające ze skrzynki": "Drafts using this mailbox",
+  "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.": "Changes apply to new messages. Prepared messages retain their existing content.",
+  "Test wygasł. Ponów połączenie.": "Test expired. Test this connection again.",
+  "Zsynchronizowano": "Synchronized"
 }

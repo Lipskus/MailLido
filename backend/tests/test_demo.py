@@ -8,7 +8,7 @@ from accounts.models import DemoDataset, Membership, Organization
 from campaigns.models import Campaign, DeliveryControl, SendIntent
 from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Message
-from mailboxes.models import Mailbox
+from mailboxes.models import Mailbox, MailboxGrant
 from sales.models import Task
 
 pytestmark = pytest.mark.django_db
@@ -174,3 +174,7 @@ def test_team_summary_counts_only_assigned_mailboxes(owner, client):
     row = client.get("/api/v1/team/").json()[0]
     assert row["mailbox_count"] == 1
     assert row["last_login"]
+    mailbox = MailboxGrant.objects.get(user=owner).mailbox
+    drafts = client.get(f"/api/v1/mailboxes/{mailbox.pk}/settings/").json()["draft_usage"]
+    assert len(drafts) == 3
+    assert all("pl" in draft["languages"] for draft in drafts)

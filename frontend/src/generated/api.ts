@@ -2198,6 +2198,9 @@ export interface components {
             daily_limit: number;
             smtp: components["schemas"]["EditableConnection"];
             imap: components["schemas"]["EditableConnection"];
+            draft_usage: {
+                [key: string]: unknown;
+            }[];
             signatures: components["schemas"]["Signature"][];
         };
         SetupOutput: {

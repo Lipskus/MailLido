@@ -919,5 +919,16 @@
   "Ostatnie zdarzenia": "Ostatnie zdarzenia",
   "Brak zdarzeń odbiorców w tym okresie.": "Brak zdarzeń odbiorców w tym okresie.",
   "Zwrotka": "Zwrotka",
-  "Odpowiedzi": "Odpowiedzi"
+  "Odpowiedzi": "Odpowiedzi",
+  "Pokaż hasło": "Pokaż hasło",
+  "Ukryj hasło": "Ukryj hasło",
+  "Nie pamiętasz hasła?": "Nie pamiętasz hasła?",
+  "Poproś administratora instalacji o zmianę hasła. Kod odzyskiwania zastępuje drugi składnik, nie hasło.": "Poproś administratora instalacji o zmianę hasła. Kod odzyskiwania zastępuje drugi składnik, nie hasło.",
+  "Wysyłka wyłączona": "Wysyłka wyłączona",
+  "Podstawowe testy zaliczone": "Podstawowe testy zaliczone",
+  "Odśwież stan": "Odśwież stan",
+  "Szkice korzystające ze skrzynki": "Szkice korzystające ze skrzynki",
+  "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.": "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.",
+  "Test wygasł. Ponów połączenie.": "Test wygasł. Ponów połączenie.",
+  "Zsynchronizowano": "Zsynchronizowano"
 }

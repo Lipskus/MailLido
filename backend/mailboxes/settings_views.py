@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from accounts.models import Membership, Organization
 from accounts.permissions import membership_for, require_workspace_admin
 from accounts.security import audit, cipher, require_recent
-from campaigns.models import SenderSignature
+from campaigns.models import Campaign, SenderSignature
 from contacts.serializers import LANGUAGES
 
 from .access import grant_access, require_mailbox
@@ -48,6 +48,7 @@ class Signature(serializers.Serializer):
 
 
 class SettingsOutput(SettingsInput):
+    draft_usage = serializers.ListField(child=serializers.DictField())
     signatures = Signature(many=True)
 
 
@@ -66,6 +67,18 @@ def describe(mailbox):
             p: {k: v for k, v in data.get(p, {}).items() if k != "password"}
             for p in ("smtp", "imap")
         },
+        "draft_usage": [
+            {
+                "id": row.pk,
+                "name": row.name,
+                "languages": sorted(
+                    set(row.variants).union(*(step["variants"] for step in row.steps))
+                ),
+            }
+            for row in Campaign.objects.filter(mailbox=mailbox, kind="campaign", state="draft")
+            .only("id", "name", "variants", "steps")
+            .order_by("-created_at", "id")[:100]
+        ],
         "signatures": list(mailbox.sendersignature_set.values("language", "display_name", "text")),
     }
 

@@ -31,6 +31,7 @@ type Mailbox = {
   email: string;
   active: boolean;
   tests: Result[];
+  sync: { folder: string; status: string; checked_at: string | null }[];
 };
 const initial = (): Config => ({
   name: "",
@@ -44,6 +45,7 @@ export function Mailboxes({ role }: { role: string }) {
   const editable = ["owner", "admin"].includes(role);
   const mailboxes = useQuery({
     queryKey: ["mailboxes"],
+    refetchInterval: 60000,
     queryFn: () => api<Mailbox[]>("/mailboxes/"),
   });
   const [config, setConfig] = useState(initial);
@@ -150,7 +152,24 @@ export function Mailboxes({ role }: { role: string }) {
       setBusy(false);
     }
   }
+  function fresh(result: Result) {
+    return (
+      result.status === "passed" &&
+      !!result.checked_at &&
+      Date.parse(result.checked_at) >= Date.now() - 86400000
+    );
+  }
+  function ready(mailbox: Mailbox) {
+    return (
+      mailbox.active &&
+      ["smtp", "imap"].every((protocol) =>
+        mailbox.tests.some((r) => r.protocol === protocol && fresh(r)),
+      )
+    );
+  }
   function status(result?: Result) {
+    if (result?.checked_at && result.status === "passed" && !fresh(result))
+      return t("Test wygasł. Ponów połączenie.");
     if (!result) return t("Nie testowano");
     if (result.status === "passed") return t("Połączenie potwierdzone");
     const labels: Record<string, string> = {
@@ -438,11 +457,18 @@ export function Mailboxes({ role }: { role: string }) {
         <article
           className="panel security-panel connection"
           key={mailbox.id}
-          data-ready={mailbox.active}
+          data-ready={ready(mailbox)}
         >
           <div>
             <h2>{mailbox.name}</h2>
             <p>{mailbox.email}</p>
+            {mailbox.sync?.map((s) => (
+              <small key={s.folder}>
+                {s.folder} ·{" "}
+                {t(s.status === "synchronized" ? "Zsynchronizowano" : s.status)}{" "}
+                · {s.checked_at ? formatDateTime(s.checked_at) : "—"}
+              </small>
+            ))}
             {editable && (
               <div className="member-actions">
                 <button
@@ -464,7 +490,7 @@ export function Mailboxes({ role }: { role: string }) {
             )}
             <strong>
               {t(
-                mailbox.active
+                ready(mailbox)
                   ? "Oba połączenia potwierdzone"
                   : "Wymaga sprawdzenia",
               )}

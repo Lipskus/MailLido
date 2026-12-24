@@ -37,14 +37,17 @@ export function MailboxManagement({ id }: { id: string }) {
   const settings = useQuery({
     queryKey: ["mailbox-settings", id],
     queryFn: () =>
-      api<{ signatures: Signature[]; email: string }>(
-        `/mailboxes/${id}/settings/`,
-      ),
+      api<{
+        signatures: Signature[];
+        email: string;
+        draft_usage: { id: string; name: string; languages: string[] }[];
+      }>(`/mailboxes/${id}/settings/`),
   });
   const grants = useQuery({
     queryKey: ["mailbox-grants", id],
     queryFn: () => api<Grant[]>(`/mailboxes/${id}/grants/`),
   });
+  const [active, choose] = useState(0);
   const signatures = editing ?? settings.data?.signatures ?? [];
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -96,8 +99,27 @@ export function MailboxManagement({ id }: { id: string }) {
       </p>
       {!settings.isPending && !settings.isError && (
         <form onSubmit={save}>
+          <div className="member-actions signature-nav">
+            {signatures.map((s, i) => (
+              <button
+                type="button"
+                className="text-button"
+                aria-pressed={i === active}
+                key={i}
+                onClick={() => choose(i)}
+              >
+                {s.language.toUpperCase()} ·{" "}
+                {s.display_name || settings.data?.email}
+              </button>
+            ))}
+          </div>
           {signatures.map((signature, index) => (
-            <fieldset key={index} className="signature">
+            <fieldset
+              key={index}
+              className="signature"
+              hidden={index !== active}
+              disabled={busy}
+            >
               <legend>
                 {t("Stopka")} {index + 1}
               </legend>
@@ -116,7 +138,13 @@ export function MailboxManagement({ id }: { id: string }) {
                   }
                 >
                   {languages.map((language) => (
-                    <option key={language} value={language}>
+                    <option
+                      key={language}
+                      value={language}
+                      disabled={signatures.some(
+                        (s, i) => i !== index && s.language === language,
+                      )}
+                    >
                       {language.toUpperCase()}
                     </option>
                   ))}
@@ -163,9 +191,10 @@ export function MailboxManagement({ id }: { id: string }) {
                 type="button"
                 className="text-button"
                 disabled={busy}
-                onClick={() =>
-                  setEditing(signatures.filter((_, i) => i !== index))
-                }
+                onClick={() => {
+                  choose(Math.max(index - 1, 0));
+                  setEditing(signatures.filter((_, i) => i !== index));
+                }}
               >
                 {t("Usuń stopkę")}
               </button>
@@ -176,7 +205,8 @@ export function MailboxManagement({ id }: { id: string }) {
               type="button"
               className="text-button"
               disabled={busy || signatures.length >= languages.length}
-              onClick={() =>
+              onClick={() => {
+                choose(signatures.length);
                 setEditing([
                   ...signatures,
                   {
@@ -187,8 +217,8 @@ export function MailboxManagement({ id }: { id: string }) {
                     display_name: "",
                     text: "",
                   },
-                ])
-              }
+                ]);
+              }}
             >
               {t("Dodaj stopkę językową")}
             </button>
@@ -197,6 +227,34 @@ export function MailboxManagement({ id }: { id: string }) {
             </button>
           </div>
         </form>
+      )}
+      {settings.data && (
+        <section className="usage">
+          <h3>{t("Szkice korzystające ze skrzynki")}</h3>
+          <p>
+            {t(
+              "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.",
+            )}
+          </p>
+          {settings.data.draft_usage.map((d) => (
+            <div key={d.id} className="result-line">
+              <a
+                href={
+                  "#campaigns?campaign=" +
+                  d.id +
+                  "&q=" +
+                  encodeURIComponent(d.name)
+                }
+              >
+                {d.name} ↗
+              </a>
+              <span className="stage">
+                {d.languages.join(" · ").toUpperCase()}
+              </span>
+            </div>
+          ))}
+          {!settings.data.draft_usage.length && <p>{t("Brak wpisów")}</p>}
+        </section>
       )}
       <h3>{t("Wiadomość testowa")}</h3>
       <p>

@@ -39,6 +39,10 @@ import {
   LogOut,
   ArrowRight,
   ShieldCheck,
+  Eye,
+  EyeOff,
+  Lock,
+  User,
   Menu,
   X,
 } from "lucide-react";
@@ -120,6 +124,7 @@ function Brand() {
   );
 }
 function Login({ onLogin }: { onLogin: () => void }) {
+  const [visible, reveal] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -152,17 +157,37 @@ function Login({ onLogin }: { onLogin: () => void }) {
         <form onSubmit={submit}>
           <label>
             {t("Nazwa użytkownika")}
-            <input name="username" autoComplete="username" required autoFocus />
+            <span className="login-input">
+              <User size={17} aria-hidden="true" />
+              <input
+                name="username"
+                autoComplete="username"
+                required
+                autoFocus
+              />
+            </span>
           </label>
-          <label>
-            {t("Hasło")}
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
+          <div>
+            <label htmlFor="login-password">{t("Hasło")}</label>
+            <div className="login-input">
+              <Lock size={17} aria-hidden="true" />
+              <input
+                id="login-password"
+                name="password"
+                type={visible ? "text" : "password"}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                className="icon-button"
+                type="button"
+                aria-label={t(visible ? "Ukryj hasło" : "Pokaż hasło")}
+                onClick={() => reveal(!visible)}
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
           {error && (
             <p className="error" role="alert">
               {error}
@@ -172,6 +197,14 @@ function Login({ onLogin }: { onLogin: () => void }) {
             {busy ? t("Logowanie…") : t("Zaloguj się")}
             <ArrowRight size={18} />
           </button>
+          <details>
+            <summary>{t("Nie pamiętasz hasła?")}</summary>
+            <p>
+              {t(
+                "Poproś administratora instalacji o zmianę hasła. Kod odzyskiwania zastępuje drugi składnik, nie hasło.",
+              )}
+            </p>
+          </details>
         </form>
         <p className="login-note">
           <ShieldCheck size={16} />

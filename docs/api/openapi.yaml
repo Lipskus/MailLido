@@ -4760,6 +4760,11 @@ components:
           $ref: '#/components/schemas/EditableConnection'
         imap:
           $ref: '#/components/schemas/EditableConnection'
+        draft_usage:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         signatures:
           type: array
           items:
@@ -4767,6 +4772,7 @@ components:
       required:
       - configuration_version
       - daily_limit
+      - draft_usage
       - email
       - imap
       - name

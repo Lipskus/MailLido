@@ -22,6 +22,7 @@ def test_configuration_never_returns_password_and_edit_preserves_only_same_ident
     assert result.status_code == 200 and b"private-fixture-password" not in result.content
     data = result.json()
     data.pop("signatures")
+    assert data.pop("draft_usage") == []
     data["name"] = "Renamed"
     data["daily_limit"] = 35
     changed = client.put(url, data, content_type="application/json")

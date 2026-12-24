@@ -1023,3 +1023,102 @@
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
   }
 }
+
+.signature[hidden] {
+  display: none !important;
+}
+.signature-nav [aria-pressed="true"] {
+  color: var(--action);
+  background: var(--subtle);
+  box-shadow: inset 0 -2px var(--action);
+}
+.usage {
+  padding: 14px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.usage a {
+  color: var(--action);
+  font-weight: 600;
+}
+.connection small {
+  display: block;
+  margin: 6px 0;
+  color: var(--muted);
+}
+.login .login-card {
+  background: transparent;
+  border: none;
+  text-align: center;
+  padding: 0;
+}
+.login .login-card .brand {
+  justify-content: center;
+  font-size: 28px;
+  margin: 0;
+}
+.login .login-card .brand img {
+  width: 42px;
+  height: 42px;
+}
+.login .login-card h1 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin-bottom: 6px;
+}
+.login .login-card form {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 24px;
+  border-radius: 10px;
+  text-align: left;
+  box-shadow: 0 4px 16px #19281d06;
+}
+.login-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+.login-input > svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+}
+.login .login-input input {
+  padding-inline: 38px 44px;
+  width: 100%;
+}
+.login-input button {
+  position: absolute;
+  right: 3px;
+}
+.login details summary {
+  text-align: center;
+  cursor: pointer;
+  text-decoration: underline;
+  color: var(--action);
+  font-size: 13px;
+}
+.login-note {
+  justify-content: center;
+}
+.setup-banner {
+  background: var(--subtle);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 6px;
+  border-left: 3px solid var(--action);
+}
+.setup-banner[data-ready="false"] {
+  border-color: #c8881a;
+}
+.setup-banner p {
+  margin: 4px 0;
+}
