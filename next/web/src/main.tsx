@@ -22,7 +22,7 @@ import { Access } from "./access";
 import { Sales } from "./sales";
 import logo from "../../../assets/brand/maillido-logo-dark.svg";
 import "./theme.css";
-const key = "maillido-r2-demo-1";
+const key = "maillido-r2-demo-2";
 type Modal = {
   title: string;
   fields: Record<string, string>;
@@ -48,6 +48,29 @@ function App() {
     set((old) => ({
       ...old,
       ...changes,
+      ...([
+        "selected",
+        "groups",
+        "contactNames",
+        "languages",
+        "companies",
+        "stopped",
+        "blocks",
+        "drafts",
+        "signature",
+        "topic",
+        "sender",
+        "days",
+        "tracking",
+        "start",
+        "end",
+        "limit",
+        "edge",
+        "campaign",
+      ].some((k) => k in changes) ||
+      (changes.values && [7, 8, 18].includes(id))
+        ? { approved: false }
+        : {}),
       ...(message ? { log: [message, ...old.log].slice(0, 40) } : {}),
     }));
     if (message) notify(message);

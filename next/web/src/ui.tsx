@@ -44,6 +44,7 @@ export function B({
   const c = useApp();
   return (
     <button
+      type="button"
       disabled={disabled}
       className={(primary ? "primary " : "") + (small ? "small" : "")}
       onClick={on || (() => c.go(to!))}
@@ -64,7 +65,7 @@ export function Link({
 }) {
   const c = useApp();
   return (
-    <button className="link" onClick={on || (() => c.go(to!))}>
+    <button type="button" className="link" onClick={on || (() => c.go(to!))}>
       {children}
     </button>
   );
@@ -294,7 +295,12 @@ export const Tabs = ({
 }) => (
   <div className="tabs">
     {items.map((t, i) => (
-      <button key={t} aria-pressed={i === value} onClick={() => on(i)}>
+      <button
+        type="button"
+        key={t}
+        aria-pressed={i === value}
+        onClick={() => on(i)}
+      >
         {t}
       </button>
     ))}

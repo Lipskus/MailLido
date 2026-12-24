@@ -51,12 +51,22 @@ import {
 export function Mail() {
   const { m, p, go, id, ask, notify } = useApp(),
     [q, Q] = useState(""),
-    [tab, T] = useState(0),
+    [tab, T] = useState(id === 11 || id === 25 ? m.folder : 0),
     [mode, M] = useState(0),
     [selected, S] = useState(m.trash.slice(0, 2)),
     [failed, E] = useState(true),
-    [to, D] = useState(m.values["email" + m.person] || email(m.person)),
-    [topic, A] = useState("Propozycja rozszerzenia współpracy");
+    [scope, Filter] = useState(0);
+  const addressKey = id === 38 ? "new" : "forward" + m.thread;
+  const to =
+      m.values[addressKey + "To"] ??
+      (id === 38 ? m.values["email" + m.person] || email(m.person) : ""),
+    topic =
+      m.values[addressKey + "Subject"] ??
+      (id === 38
+        ? "Propozycja rozszerzenia współpracy"
+        : "Fwd: " + subjects[m.thread]);
+  const saveField = (k: string, v: string) =>
+    p({ values: { ...m.values, [addressKey + k]: v } });
   const j = m.thread,
     plain = id === 38,
     mobile = id === 26;
@@ -79,7 +89,17 @@ export function Mail() {
     }
     p(
       {
-        sent: [body, ...m.sent],
+        sent: [
+          (plain || mode === 2 ? to : email(j)) +
+            " · " +
+            (plain || mode === 2 ? topic : subjects[j]) +
+            " | " +
+            body,
+          ...m.sent,
+        ],
+        values: Object.fromEntries(
+          Object.entries(m.values).filter(([k]) => !k.startsWith(addressKey)),
+        ),
         ...(plain
           ? { plain: "" }
           : {
@@ -104,12 +124,16 @@ export function Mail() {
       )}
       {(plain || mode === 2) && (
         <>
-          <F label="Do" value={to} change={D} />
+          <F label="Do" value={to} change={(v) => saveField("To", v)} />
           <Row>
-            <Field label="DW" />
-            <Field label="UDW" />
+            <Field label="DW" k={addressKey + "CC"} />
+            <Field label="UDW" k={addressKey + "BCC"} />
           </Row>
-          <F label="Temat" value={topic} change={A} />
+          <F
+            label="Temat"
+            value={topic}
+            change={(v) => saveField("Subject", v)}
+          />
         </>
       )}
       <textarea
@@ -187,6 +211,9 @@ export function Mail() {
             if (k === 6) go(12);
             else {
               T(k);
+              Filter(0);
+              Q("");
+              p({ folder: k });
               if (id === 12) go(11);
             }
           }}
@@ -207,8 +234,8 @@ export function Mail() {
           {
             [
               m.inbox.length,
-              1,
-              1,
+              m.stars.filter((x) => m.inbox.includes(x)).length,
+              m.later.filter((x) => m.inbox.includes(x)).length,
               m.sent.length,
               Number(!!body),
               m.archive.length,
@@ -280,7 +307,16 @@ export function Mail() {
     };
     return (
       <>
-        <Heading>Kosz</Heading>
+        <Heading
+          actions={
+            <B disabled={!m.trash.length} on={() => S(m.trash)}>
+              Zaznacz cały kosz
+            </B>
+          }
+        >
+          Kosz
+        </Heading>
+        <p>Rozmowy pozostają w koszu przez 30 dni.</p>
         <div className="three">
           {folders}
           <div>
@@ -311,7 +347,11 @@ export function Mail() {
               {selected.length} wątków ·{" "}
               {selected.reduce((n, x) => n + (x % 2) + 1, 0)} wiadomości
             </p>
-            <p>Dotyczy wyłącznie kopii lokalnej.</p>
+            <p>
+              Odzyskasz {selected.reduce((n, x) => n + ((x % 2) + 1) * 84, 0)}{" "}
+              KB. Dotyczy wyłącznie kopii lokalnej.
+            </p>
+            <B on={() => S([])}>Anuluj wybór</B>
             <B
               disabled={!selected.length}
               on={() =>
@@ -413,9 +453,19 @@ export function Mail() {
       </>
     );
   const rows = (
-    tab === 5 ? m.archive : tab === 1 ? [0] : tab === 2 ? [1] : m.inbox
-  ).filter((x) =>
-    (names[x] + subjects[x]).toLowerCase().includes(q.toLowerCase()),
+    tab === 5
+      ? m.archive
+      : tab === 1
+        ? m.inbox.filter((x) => m.stars.includes(x))
+        : tab === 2
+          ? m.inbox.filter((x) => m.later.includes(x))
+          : tab === 3 || tab === 4
+            ? []
+            : m.inbox
+  ).filter(
+    (x) =>
+      (!scope || (scope === 1 ? m.unread.includes(x) : m.stars.includes(x))) &&
+      (names[x] + subjects[x]).toLowerCase().includes(q.toLowerCase()),
   );
   const move = (trash: boolean) => {
     const left = m.inbox.filter((x) => x !== j);
@@ -436,6 +486,11 @@ export function Mail() {
       <div className="four">
         <div>{folders}</div>
         <div>
+          <Tabs
+            items={["Wszystkie", "Nieprzeczytane", "★"]}
+            value={scope}
+            on={Filter}
+          />
           <SearchBox value={q} on={Q} />
           {tab === 3 ? (
             <DetailList title="Wysłane" lines={m.sent} />
@@ -449,7 +504,14 @@ export function Mail() {
               <button
                 className={"letter " + (x === j ? "selected" : "")}
                 key={x}
-                onClick={() => p({ thread: x, person: x })}
+                onClick={() => {
+                  M(0);
+                  p({
+                    thread: x,
+                    person: x,
+                    unread: scope ? m.unread : m.unread.filter((y) => y !== x),
+                  });
+                }}
               >
                 <Avatar i={x} />
                 <span>
@@ -460,18 +522,38 @@ export function Mail() {
               </button>
             ))
           )}
-          {!rows.length && <p>Brak rozmów</p>}
+          {tab !== 3 && tab !== 4 && !rows.length && <p>Brak rozmów</p>}
         </div>
         <div>
           {rows.includes(j) ? (
             <>
               <Row>
                 <Link to={37}>{subjects[j]}</Link>
+                <button
+                  aria-label="Oznacz gwiazdką"
+                  aria-pressed={m.stars.includes(j)}
+                  onClick={() => p({ stars: toggle(m.stars, j) })}
+                >
+                  <Star fill={m.stars.includes(j) ? "currentColor" : "none"} />
+                </button>
+                <button
+                  aria-label="Odłóż"
+                  aria-pressed={m.later.includes(j)}
+                  onClick={() => p({ later: toggle(m.later, j) })}
+                >
+                  <Clock />
+                </button>
+                <Link on={() => p({ unread: toggle(m.unread, j) })}>
+                  {m.unread.includes(j)
+                    ? "Oznacz jako przeczytane"
+                    : "Oznacz jako nieprzeczytane"}
+                </Link>
                 <Gap />
                 {tab === 5 ? (
                   <B
                     on={() => {
                       p({
+                        folder: 0,
                         archive: m.archive.filter((x) => x !== j),
                         inbox: [...m.inbox, j],
                       });

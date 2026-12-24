@@ -122,6 +122,22 @@ export const tasks = [
   "Finalizacja umowy",
 ];
 export const initial = {
+  contactNotes: {} as Record<number, string[]>,
+  stars: [0],
+  later: [1],
+  unread: [0, 1, 2],
+  folder: 0,
+  events: {} as Record<
+    number,
+    {
+      date: string;
+      time: string;
+      owner: string;
+      reminder: string;
+      description: string;
+    }
+  >,
+  day: "2025-01-21",
   person: 0,
   thread: 0,
   mail: "hello@maillido.example",

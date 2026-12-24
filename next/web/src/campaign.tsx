@@ -55,15 +55,17 @@ export function Campaigns() {
   const languages = Object.keys(m.drafts),
     step = id - 6,
     update = (x: Partial<typeof m>) => p({ ...x, approved: false });
-  const recipients = m.contactNames
+  const candidates = m.contactNames
     .map((_, i) => i)
     .filter(
       (i) =>
         (m.groups[0] && m.selected.includes(i)) ||
         (m.groups[1] && i > 1) ||
         (m.groups[2] && i > 4),
-    )
-    .filter((i) => !m.blocks.includes(i) && !m.stopped.includes(i));
+    );
+  const recipients = candidates.filter(
+    (i) => !m.blocks.includes(i) && !m.stopped.includes(i),
+  );
   const missing = languages.filter((l) => !m.drafts[l].trim()),
     ready =
       !missing.length &&
@@ -71,10 +73,15 @@ export function Campaigns() {
       m.edge &&
       !!recipients.length &&
       m.days.length > 0 &&
+      !!m.start &&
+      !!m.end &&
       m.start < m.end &&
+      Number(m.values["8Odstęp (min)"] ?? 5) > 0 &&
       m.limit > 0 &&
       !!m.topic.trim();
-  const preview = m.drafts[m.lang]
+  const preview = (
+    id === 7 && tab ? m.values[tab + m.lang] || "" : m.drafts[m.lang]
+  )
     .replaceAll("{{firma}}", m.companies[index])
     .replaceAll("{{imię}}", m.contactNames[index].split(" ")[0]);
   if (id === 5)
@@ -393,11 +400,28 @@ export function Campaigns() {
       <Heading>
         {m.campaign} / {stepNames[step]}
       </Heading>
-      <Tabs
-        items={stepNames.map((x, j) => j + 1 + "　" + x)}
-        value={step}
-        on={(j) => go(j + 6)}
-      />
+      <div className="steps">
+        {stepNames.map((x, j) => (
+          <button
+            key={x}
+            onClick={() => go(j + 6)}
+            aria-current={j === step ? "step" : undefined}
+          >
+            <b>{j < step ? "✓" : j + 1}</b>
+            {x}
+          </button>
+        ))}
+      </div>
+      <p>
+        {
+          [
+            "Wybierz źródła odbiorców i sprawdź wykluczenia przed wysyłką.",
+            "Przygotuj treść wiadomości w wybranych wersjach językowych.",
+            "Ustaw dni i godziny wysyłki, strefę czasową oraz limity.",
+            "Zweryfikuj ustawienia i usuń blokady przed zaplanowaniem.",
+          ][step]
+        }
+      </p>
       {step === 0 && (
         <Side
           rail={
@@ -439,10 +463,20 @@ export function Campaigns() {
             ))}
           </Box>
           <Box title="Wykluczenia">
+            <Entry title="Unikalne adresy przed wykluczeniami">
+              {candidates.length}
+            </Entry>
             <Entry title="Rezygnacje i blokady">
+              {candidates.filter((x) => m.blocks.includes(x)).length}
               <Link to={28}>Zobacz listę</Link>
             </Entry>
-            <Entry title="Odpowiedzi · zatrzymano">{m.stopped.length}</Entry>
+            <Entry title="Odpowiedzi · zatrzymano">
+              {
+                candidates.filter(
+                  (x) => !m.blocks.includes(x) && m.stopped.includes(x),
+                ).length
+              }
+            </Entry>
             <Entry title="Odbiorcy po wykluczeniach">
               <h2>{recipients.length}</h2>
             </Entry>
@@ -520,7 +554,28 @@ export function Campaigns() {
                 )
               }
             />
-            <B on={() => notify("Test w lokalnej skrzynce demo · bez wysyłki")}>
+            <B
+              on={() =>
+                ask(
+                  "Podgląd wiadomości",
+                  {},
+                  () => {},
+                  "Zamknij podgląd",
+                  preview + "\n" + (m.signature[m.lang] || m.signature.PL),
+                )
+              }
+            >
+              Podgląd
+            </B>
+            <B
+              disabled={!preview.trim()}
+              on={() =>
+                p(
+                  { sent: ["Test · " + m.topic + " | " + preview, ...m.sent] },
+                  "Test zapisano w wysłanych · bez wysyłki",
+                )
+              }
+            >
               Wyślij test
             </B>
           </div>
@@ -534,12 +589,7 @@ export function Campaigns() {
             <Entry title="Firma">{m.companies[index]}</Entry>
             <h3>{m.topic.replaceAll("{{firma}}", m.companies[index])}</h3>
             <pre tabIndex={0} role="region" aria-label="Podgląd treści">
-              {tab
-                ? (m.values[tab + m.lang] || "").replaceAll(
-                    "{{firma}}",
-                    m.companies[index],
-                  )
-                : preview}
+              {preview}
             </pre>
             <pre>{m.signature[m.lang] || m.signature.PL}</pre>
           </Box>
@@ -636,6 +686,8 @@ export function Campaigns() {
           rail={
             <Box title="Podsumowanie kampanii" tone="tint">
               <Entry title="Odbiorcy">{recipients.length}</Entry>
+              <Entry title="Kampania">{m.campaign}</Entry>
+              <Entry title="Języki">{languages.join(", ")}</Entry>
               <Entry title="Limit">{m.limit}</Entry>
               <Entry title="Śledzenie">{m.tracking ? "Tak" : "Nie"}</Entry>
               <Note ok={ready}>
@@ -665,6 +717,17 @@ export function Campaigns() {
           }
         >
           <Box title="Wynik sprawdzenia">
+            {(!m.start ||
+              !m.end ||
+              m.start >= m.end ||
+              !m.days.length ||
+              m.limit < 1 ||
+              Number(m.values["8Odstęp (min)"] ?? 5) <= 0) && (
+              <Note>
+                Popraw godziny, dni, odstęp i limit.{" "}
+                <Link to={8}>Popraw harmonogram</Link>
+              </Note>
+            )}
             {missing.map((l) => (
               <Entry key={l} title={"Brak języka " + l}>
                 <Link

@@ -106,13 +106,11 @@ test("switching conversations isolates draft, files and sent text", async ({
   await p.goto("/inbox");
   const body = p.getByLabel("Treść wiadomości");
   await body.fill("Tylko dla Northline");
-  await p
-    .getByLabel("Dodaj załącznik")
-    .setInputFiles({
-      name: "northline.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("demo"),
-    });
+  await p.getByLabel("Dodaj załącznik").setInputFiles({
+    name: "northline.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("demo"),
+  });
   await p.locator(".letter").nth(1).click();
   await expect(body).toHaveValue("");
   await expect(p.getByText("northline.pdf")).toHaveCount(0);
@@ -122,4 +120,70 @@ test("switching conversations isolates draft, files and sent text", async ({
   await expect(body).toHaveValue("Tylko dla Northline");
   await expect(p.getByText("northline.pdf")).toBeVisible();
   await expect(p.getByText("Dla Michaela")).toHaveCount(0);
+});
+
+test("owner mode is a choice, not a submit; credentials stay out of storage", async ({
+  page: p,
+}) => {
+  await p.goto("/welcome");
+  await p.getByLabel("Nazwa właściciela").fill("Iga Test");
+  await p.getByLabel("E-mail").fill("iga@example.org");
+  await p.getByLabel("Hasło", { exact: true }).fill("TestPass123456");
+  await click(p, "Demo");
+  await expect(p).toHaveURL(/welcome/);
+  await click(p, "Utwórz konto właściciela");
+  await expect(p).toHaveURL(/today/);
+  await expect(p.locator("header")).toContainText("Iga");
+  expect(await p.evaluate(() => JSON.stringify(sessionStorage))).not.toContain(
+    "TestPass123456",
+  );
+});
+test("private notes do not cross contacts", async ({ page: p }) => {
+  await p.goto("/person");
+  await click(p, "Dodaj notatkę");
+  await p.getByLabel("Treść").fill("Tylko dla Anny");
+  await click(p, "Zapisz");
+  await expect(p.locator("main")).toContainText("Tylko dla Anny");
+  await p.goto("/contacts");
+  await click(p, "Michael Keller");
+  await expect(p.locator("main")).not.toContainText("Tylko dla Anny");
+});
+test("calendar keeps dates and times independent across years", async ({
+  page: p,
+}) => {
+  for (const [date, title] of [
+    ["2025-01-21", "Pierwsza próba"],
+    ["2026-01-21", "Druga próba"],
+  ]) {
+    await p.goto("/task");
+    await p.getByLabel("Tytuł").fill(title);
+    await p.getByLabel("Termin").fill(date);
+    await click(p, "Utwórz zadanie");
+    await expect(p.locator("aside")).toContainText(title);
+  }
+  await expect(p.locator("aside")).not.toContainText("Pierwsza próba");
+  await click(p, "Dziś");
+  await expect(p.locator("aside")).toContainText("Pierwsza próba");
+  await expect(p.locator("aside")).not.toContainText("Druga próba");
+});
+test("retry cannot change public service health", async ({ page: p }) => {
+  await p.goto("/public-services");
+  await p.getByLabel("Dostępność usługi demo").uncheck();
+  await p.goto("/unsubscribe");
+  await click(p, "Potwierdzam rezygnację");
+  await click(p, "Spróbuj ponownie");
+  await expect(p).toHaveURL(/temporary-error/);
+  expect(await p.evaluate(() => sessionStorage.getItem("opted"))).toBeNull();
+});
+test("TLS check invalidates when demo token changes", async ({ page: p }) => {
+  await p.goto("/certificates");
+  const verify = p.getByRole("button", { name: "Sprawdź konfigurację" });
+  await expect(verify).toBeDisabled();
+  const token = p.getByLabel(/Token demo/);
+  await token.fill("fake");
+  await verify.click();
+  await expect(p.getByText(/Symulacja zakończona/)).toBeVisible();
+  await token.fill("");
+  await expect(verify).toBeDisabled();
+  await expect(p.getByText(/Symulacja zakończona/)).toHaveCount(0);
 });

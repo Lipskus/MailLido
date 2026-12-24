@@ -57,11 +57,19 @@ export function CRM() {
     n = m.contactNames[i],
     f = m.companies[i],
     ids = m.contactNames.map((_, j) => j).filter((j) => !m.merged || j !== 7);
+  const notes = m.contactNotes[i] ?? [],
+    [org, G] = useState("Wszystkie"),
+    [blocked, Z] = useState("Wszystkie"),
+    [country, K] = useState("Dowolny");
   const filtered = ids.filter(
     (j) =>
       (m.contactNames[j] + m.companies[j])
         .toLowerCase()
         .includes(q.toLowerCase()) &&
+      (org === "Wszystkie" || m.companies[j] === org) &&
+      (country === "Dowolny" || langs[j] === country) &&
+      (blocked === "Wszystkie" ||
+        m.blocks.includes(j) === (blocked === "Zablokowane")) &&
       (!choice || m.languages[j] === choice) &&
       (!sub || j % 2 === Number(sub)),
   );
@@ -213,27 +221,168 @@ export function CRM() {
       }}
     />
   );
-  if (id === 2 || id === 30)
+  if (id === 30) {
+    const company = m.companies[tab],
+      related = ids.filter((j) => m.companies[j] === company),
+      first = related[0];
+    return (
+      <>
+        <Link to={2}>← Kontakty</Link>
+        <Heading
+          actions={
+            <>
+              <B
+                on={() =>
+                  ask("Edytuj firmę", { Nazwa: company }, (r) =>
+                    p(
+                      {
+                        companies: m.companies.map((x) =>
+                          x === company ? r.Nazwa : x,
+                        ),
+                      },
+                      "Zapisano firmę",
+                    ),
+                  )
+                }
+              >
+                Edytuj firmę
+              </B>
+              <B
+                primary
+                disabled={!related.length}
+                on={() => {
+                  p({ person: first });
+                  go(38);
+                }}
+              >
+                Nowa wiadomość
+              </B>
+            </>
+          }
+        >
+          {company}
+        </Heading>
+        <Row>
+          <F
+            label="Firma"
+            value={company}
+            options={[...new Set(m.companies)]}
+            change={(v) => T(m.companies.indexOf(v))}
+          />
+          <B
+            add
+            on={() =>
+              ask("Dodaj firmę", { Nazwa: "" }, (r) => {
+                p({ companies: [...m.companies, r.Nazwa] });
+                T(m.companies.length);
+              })
+            }
+          >
+            Dodaj firmę
+          </B>
+        </Row>
+        <Side
+          rail={
+            <Box
+              title={"Powiązane kontakty (" + related.length + ")"}
+              tone="tint"
+            >
+              {related.map((j) => (
+                <Entry key={j} title={<Person i={j} />} sub={roles[j]}>
+                  <Link
+                    on={() => {
+                      p({ person: j });
+                      go(38);
+                    }}
+                  >
+                    Napisz
+                  </Link>
+                </Entry>
+              ))}
+              <B
+                on={() =>
+                  ask("Powiąż kontakt", { "Imię i nazwisko": "" }, (r) => {
+                    const k = m.contactNames.indexOf(r["Imię i nazwisko"]);
+                    if (k < 0) return notify("Nie znaleziono kontaktu");
+                    p(
+                      {
+                        companies: m.companies.map((v, j) =>
+                          j === k ? company : v,
+                        ),
+                      },
+                      "Powiązano kontakt",
+                    );
+                  })
+                }
+              >
+                Powiąż kontakt
+              </B>
+            </Box>
+          }
+        >
+          <div className="two">
+            <DetailList
+              title="Dane firmy"
+              lines={[
+                "Nazwa|" + company,
+                "Kontakty|" + related.length,
+                "Adres|" + (first === undefined ? "—" : email(first)),
+              ]}
+            />
+            <DetailList
+              title="Wskaźniki współpracy"
+              lines={[
+                "Rozmowy|" + related.filter((j) => m.inbox.includes(j)).length,
+                "Rezygnacje|" +
+                  related.filter((j) => m.blocks.includes(j)).length,
+                "Notatki|" +
+                  related.flatMap((j) => m.contactNotes[j] || []).length,
+              ]}
+            />
+          </div>
+          <Tabs
+            items={["Aktywność", "Szanse", "Notatki"]}
+            value={Number(sub)}
+            on={(v) => S(String(v))}
+          />
+          {sub === "1" ? (
+            <B
+              disabled={!related.length}
+              on={() => {
+                p({ person: first });
+                go(14);
+              }}
+            >
+              Otwórz szansę
+            </B>
+          ) : sub === "2" ? (
+            <DetailList
+              title="Notatki"
+              lines={related.flatMap((j) => m.contactNotes[j] || [])}
+            />
+          ) : (
+            related.map((j) => (
+              <Entry
+                key={j}
+                title={subjects[j] || "Kontakt"}
+                sub={m.contactNames[j]}
+              >
+                <Link on={() => openThread(j)}>Otwórz</Link>
+              </Entry>
+            ))
+          )}
+        </Side>
+      </>
+    );
+  }
+  if (id === 2)
     return (
       <>
         <Heading
           actions={
             <>
-              <B
-                add
-                on={
-                  id === 2
-                    ? add
-                    : () =>
-                        ask("Dodaj firmę", { Nazwa: "" }, (r) =>
-                          p(
-                            { companies: [...m.companies, r.Nazwa] },
-                            "Dodano firmę",
-                          ),
-                        )
-                }
-              >
-                {id === 2 ? "Dodaj kontakt" : "Dodaj firmę"}
+              <B add on={add}>
+                Dodaj kontakt
               </B>
               <B primary to={4}>
                 Importuj kontakty
@@ -293,8 +442,29 @@ export function CRM() {
               change={(v) => C(v === "Dowolny" ? "" : v)}
               options={["Dowolny", "PL", "EN", "DE", "IT"]}
             />
+            <F
+              label="Firma"
+              options={["Wszystkie", ...new Set(m.companies)]}
+              value={org}
+              change={G}
+            />
+            <F
+              label="Kraj"
+              options={["Dowolny", ...new Set(langs)]}
+              value={country}
+              change={K}
+            />
+            <F
+              label="Blokady"
+              options={["Wszystkie", "Zablokowane", "Aktywne"]}
+              value={blocked}
+              change={Z}
+            />
             <Link
               on={() => {
+                G("Wszystkie");
+                K("Dowolny");
+                Z("Wszystkie");
                 C("");
                 Q("");
                 S("");
@@ -303,112 +473,87 @@ export function CRM() {
               Wyczyść filtry
             </Link>
           </Row>
-          {id === 2 ? (
-            <>
-              <Table
-                head="Wybór|Kontakt|Firma|Stanowisko|Kraj|Język|Właściciel|Aktywność"
-                rows={filtered.map((j) => [
-                  <input
-                    aria-label={"Wybierz " + m.contactNames[j]}
-                    type="checkbox"
-                    checked={act.includes(j)}
-                    onChange={() => p({ selected: toggle(act, j) })}
-                  />,
-                  <Person i={j} />,
-                  m.companies[j],
-                  roles[j] || "—",
-                  langs[j] || "—",
-                  m.languages[j],
-                  j % 2 ? "Marta" : "Adam",
-                  times[j] || "Teraz",
-                ])}
-              />
-              <Row>
-                <b>Wybrane: {act.length}</b>
-                <Link
-                  on={() =>
-                    p({
-                      selected: act.length === filtered.length ? [] : filtered,
-                    })
-                  }
-                >
-                  Zaznacz wszystkie ({filtered.length})
-                </Link>
-                <B
-                  disabled={!act.length}
-                  on={() => {
-                    p({ person: act[0] });
-                    go(38);
-                  }}
-                >
-                  Napisz do pierwszej osoby
-                </B>
-                <B
-                  disabled={!act.length}
-                  on={() => {
-                    p({ selected: act });
-                    go(6);
-                  }}
-                >
-                  Dodaj do kampanii
-                </B>
-                <B
-                  disabled={!act.length}
-                  on={() =>
-                    ask("Przypisz język", { Język: "PL" }, (r) =>
-                      p(
-                        {
-                          languages: m.languages.map((l, j) =>
-                            act.includes(j) ? r.Język : l,
-                          ),
-                        },
-                        "Zmieniono język",
-                      ),
-                    )
-                  }
-                >
-                  Zmień język
-                </B>
-                <B
-                  on={() =>
-                    csv(
-                      "kontakty",
-                      filtered.map((j) => [
-                        m.contactNames[j],
-                        m.companies[j],
-                        m.languages[j],
-                      ]),
-                    )
-                  }
-                >
-                  Eksportuj
-                </B>
-              </Row>
-            </>
-          ) : (
-            <>
-              <Table
-                head="Firma|Osoba|Akcja"
-                rows={m.companies
-                  .map((x, j) => [
-                    x,
-                    j < m.contactNames.length ? <Person i={j} /> : "—",
-                    <Link on={() => T(j)}>Profil</Link>,
-                  ])
-                  .filter((r) =>
-                    String(r[0]).toLowerCase().includes(q.toLowerCase()),
-                  )}
-              />
-              <Box title={m.companies[tab]} tone="tint">
-                <Row>
-                  Powiązane kontakty{" "}
-                  {tab < m.contactNames.length && <Person i={tab} />}
-                  <B to={41}>Powiązania</B>
-                  <B to={14}>Szanse sprzedaży</B>
-                </Row>
-              </Box>
-            </>
-          )}
+          <>
+            <Table
+              head="Wybór|Kontakt|Firma|Stanowisko|Kraj|Język|Właściciel|Aktywność"
+              rows={filtered.map((j) => [
+                <input
+                  aria-label={"Wybierz " + m.contactNames[j]}
+                  type="checkbox"
+                  checked={act.includes(j)}
+                  onChange={() => p({ selected: toggle(m.selected, j) })}
+                />,
+                <Person i={j} />,
+                m.companies[j],
+                roles[j] || "—",
+                langs[j] || "—",
+                m.languages[j],
+                j % 2 ? "Marta" : "Adam",
+                times[j] || "Teraz",
+              ])}
+            />
+            <Row>
+              <b>Wybrane: {act.length}</b>
+              <Link
+                on={() =>
+                  p({
+                    selected: act.length === filtered.length ? [] : filtered,
+                  })
+                }
+              >
+                Zaznacz wszystkie ({filtered.length})
+              </Link>
+              <B
+                disabled={!act.length}
+                on={() => {
+                  p({ person: act[0] });
+                  go(38);
+                }}
+              >
+                Napisz do pierwszej osoby
+              </B>
+              <B
+                disabled={!act.length}
+                on={() => {
+                  p({ selected: act });
+                  go(6);
+                }}
+              >
+                Dodaj do kampanii
+              </B>
+              <B
+                disabled={!act.length}
+                on={() =>
+                  ask("Przypisz język", { Język: "PL" }, (r) =>
+                    p(
+                      {
+                        languages: m.languages.map((l, j) =>
+                          act.includes(j) ? r.Język : l,
+                        ),
+                      },
+                      "Zmieniono język",
+                    ),
+                  )
+                }
+              >
+                Zmień język
+              </B>
+              <B
+                on={() =>
+                  csv(
+                    "kontakty",
+                    filtered.map((j) => [
+                      m.contactNames[j],
+                      m.companies[j],
+                      m.languages[j],
+                    ]),
+                  )
+                }
+              >
+                Eksportuj
+              </B>
+            </Row>
+          </>
         </Side>
       </>
     );
@@ -493,7 +638,7 @@ export function CRM() {
               <DetailList
                 title="Aktywność"
                 lines={[
-                  ...m.notes,
+                  ...notes,
                   "Odpowiedź na ofertę|Dzisiaj, 08:42",
                   "Rozmowa handlowa|Wczoraj, 15:30",
                   "Wysłano ofertę|20 sty, 10:14",
@@ -506,14 +651,22 @@ export function CRM() {
             ) : tab === 2 ? (
               <B to={32}>Plan dnia</B>
             ) : (
-              <DetailList title="Notatki" lines={m.notes} />
+              <DetailList title="Notatki" lines={notes} />
             )}
             <p />
             <B
               add
               on={() =>
                 ask("Nowa notatka", { Treść: "" }, (r) =>
-                  p({ notes: [r.Treść, ...m.notes] }, "Dodano notatkę"),
+                  p(
+                    {
+                      contactNotes: {
+                        ...m.contactNotes,
+                        [i]: [r.Treść, ...notes],
+                      },
+                    },
+                    "Dodano notatkę",
+                  ),
                 )
               }
             >

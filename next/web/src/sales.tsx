@@ -47,8 +47,10 @@ const phases = [
 export function Sales() {
   const { m, p, id, go, ask, notify } = useApp(),
     [tab, T] = useState(0),
-    [day, D] = useState(21),
-    [month, M] = useState(0),
+    [day, D] = useState(Number(m.day.slice(-2))),
+    [month, M] = useState(
+      (Number(m.day.slice(0, 4)) - 2025) * 12 + Number(m.day.slice(5, 7)) - 1,
+    ),
     [q, Q] = useState(""),
     [owner, O] = useState("Wszyscy");
   if (id === 60)
@@ -73,14 +75,35 @@ export function Sales() {
           <Field label="Opis" type="area" />
           <Field label="Wykonawca" options={["Adam", "Marta"]} />
           <div className="formgrid">
-            <Field label="Termin" type="date" init="2025-01-21" />
+            <Field label="Termin" type="date" init={m.day} />
             <Field label="Godzina" type="time" init="11:00" />
           </div>
           <B
             primary
             on={() => {
+              const date = m.values["60Termin"] ?? m.day,
+                time = m.values["60Godzina"] ?? "11:00";
+              if (!date || !time || !(m.values["60Tytuł"] ?? "default").trim())
+                return notify("Podaj tytuł, termin i godzinę");
               p(
                 {
+                  day: date,
+                  events: {
+                    ...m.events,
+                    [m.jobs.length]: {
+                      date,
+                      time,
+                      owner: m.values["60Wykonawca"] || "Adam",
+                      description: m.values["60Opis"] || "",
+                      reminder:
+                        m.values["60Przypomnienie"] || "15 minut wcześniej",
+                    },
+                  },
+                  values: Object.fromEntries(
+                    Object.entries(m.values).filter(
+                      ([k]) => !k.startsWith("60"),
+                    ),
+                  ),
                   jobs: [
                     ...m.jobs,
                     m.values["60Tytuł"] || "Przygotować ofertę dla Northline",
@@ -99,6 +122,12 @@ export function Sales() {
   if (id === 32) {
     const date = new Date(2025, month, 1),
       len = new Date(2025, month + 1, 0).getDate();
+    const iso = (d: number) =>
+      [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(d).padStart(2, "0"),
+      ].join("-");
     return (
       <>
         <Heading
@@ -142,13 +171,9 @@ export function Sales() {
             <Box title={"Plan dnia · " + day}>
               <Tabs items={["Plan", "Ukończone"]} value={tab} on={T} />
               {m.jobs.map((t, i) => {
-                const dt =
-                  i >= tasks.length
-                    ? new Date(m.values["60Termin"] || "2025-01-21")
-                    : new Date(2025, 0, 21);
+                const event = m.events[i];
                 return (
-                  dt.getUTCDate() === day &&
-                  dt.getUTCMonth() === date.getMonth() &&
+                  (event?.date ?? "2025-01-21") === iso(day) &&
                   (!tab || m.done.includes(i)) && (
                     <Entry
                       key={i}
@@ -160,9 +185,16 @@ export function Sales() {
                         />
                       }
                       sub={
-                        ["09:00", "11:00", "13:00", "15:00"][i] ||
-                        m.values["60Godzina"] ||
-                        "11:00"
+                        event
+                          ? [
+                              event.time,
+                              event.owner,
+                              event.reminder,
+                              event.description,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : ["09:00", "11:00", "13:00", "15:00"][i] || "11:00"
                       }
                     />
                   )
@@ -184,10 +216,17 @@ export function Sales() {
               <button
                 key={i}
                 className={day === i + 1 ? "selected" : ""}
-                onClick={() => D(i + 1)}
+                onClick={() => {
+                  D(i + 1);
+                  p({ day: iso(i + 1) });
+                }}
               >
                 {i + 1}
-                {month === 0 && i === 20 && <Tag>Spotkanie</Tag>}
+                {m.jobs.map(
+                  (job, k) =>
+                    (m.events[k]?.date ?? "2025-01-21") === iso(i + 1) &&
+                    !m.done.includes(k) && <Tag key={k}>{job}</Tag>,
+                )}
               </button>
             ))}
           </div>
@@ -344,7 +383,7 @@ export function Sales() {
                 title="Historia"
                 lines={
                   tab
-                    ? m.notes
+                    ? (m.contactNotes[m.person] ?? [])
                     : [
                         ...m.log.slice(0, 5),
                         "Odpowiedź na ofertę|Dzisiaj 08:42",

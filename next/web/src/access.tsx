@@ -40,6 +40,7 @@ import { Ship, CheckCircle, Link2Off, TriangleAlert } from "lucide-react";
 import logo from "../../../assets/brand/maillido-logo-light.svg";
 export function Access() {
   const { id, m, p, go, notify } = useApp(),
+    [owner, O] = useState(""),
     [user, U] = useState(""),
     [password, P] = useState(""),
     [code, C] = useState(""),
@@ -59,15 +60,30 @@ export function Access() {
         ) : id === 52 ? (
           <CheckCircle />
         ) : (
-          <Ship />
+          <svg
+            viewBox="0 0 240 120"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          >
+            <path d="M15 43 82 59 120 6 158 59 225 43 171 100 120 85 69 100Z M82 59 120 85 158 59 M120 6V85 M15 43 120 85 225 43 M4 109Q24 96 48 108T96 108T144 108T192 108T236 108" />
+            {id === 51 && (
+              <g>
+                <circle cx="199" cy="29" r="25" fill="white" />
+                <path d="m186 28 9 9 17-17" />
+              </g>
+            )}
+          </svg>
         )}
         <p>
           {id === 24
             ? "Potwierdź, aby zrezygnować z wiadomości z tej listy."
             : id === 53
-              ? "Otwórz link z najnowszej wiadomości."
+              ? "Otwórz link z najnowszej wiadomości. Jeśli nadal otrzymujesz pocztę, skontaktuj się z nadawcą."
               : id === 54
-                ? "Usługa jest chwilowo niedostępna."
+                ? "Usługa jest chwilowo niedostępna. Twoja decyzja nie została zapisana."
                 : id === 52
                   ? "Nie musisz nic więcej robić."
                   : "Możesz zamknąć tę kartę."}
@@ -76,14 +92,15 @@ export function Access() {
           <B
             primary
             on={() => {
-              if (!m.edge && id === 24) {
-                go(54);
+              if (!m.edge) {
+                if (id === 54)
+                  notify("Usługa nadal niedostępna. Spróbuj później.");
+                else go(54);
                 return;
               }
               const repeat = !!sessionStorage.getItem("opted");
               sessionStorage.setItem("opted", "1");
               p({
-                edge: true,
                 blocks: [...new Set([...m.blocks, 0])],
                 approved: false,
               });
@@ -98,6 +115,7 @@ export function Access() {
   const verify = [43, 55].includes(id);
   function submit() {
     if (id === 42) {
+      p({ access: true });
       go(43);
       return;
     }
@@ -121,7 +139,25 @@ export function Access() {
       return E("Hasło musi mieć co najmniej 12 znaków.");
     if (!password) return E("Wpisz hasło testowe.");
     if (id === 23) {
-      p({ demo, active: false });
+      if (!owner.trim()) return E("Podaj nazwę właściciela.");
+      p({
+        ...initial,
+        account: owner.trim(),
+        demo,
+        active: false,
+        ...(demo
+          ? {}
+          : {
+              inbox: [],
+              trash: [],
+              selected: [],
+              jobs: [],
+              users: [owner.trim()],
+              blocks: [],
+              affiliations: [],
+              fieldNames: [],
+            }),
+      });
       go(demo ? 1 : 58);
     } else go(m.mfa ? 55 : id === 56 ? 7 : 1);
   }
@@ -157,13 +193,25 @@ export function Access() {
                 <p>
                   Wpisz kod z aplikacji uwierzytelniającej. Kod demo: 123456
                 </p>
-                <F label="Kod jednorazowy" value={code} change={C} />
+                <label className="otp">
+                  Kod jednorazowy
+                  <input
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => C(e.target.value.replace(/[^0-9]/g, ""))}
+                  />
+                </label>
               </>
             ) : id === 57 ? (
               <Note>Zbyt wiele prób. Spróbuj ponownie za pięć minut.</Note>
             ) : (
               <>
                 <small>Demo · użyj fikcyjnych danych</small>
+                {id === 23 && (
+                  <F label="Nazwa właściciela" value={owner} change={O} />
+                )}
                 <F label="E-mail" value={user} change={U} />
                 {id !== 44 && (
                   <>
@@ -212,6 +260,27 @@ export function Access() {
             </>
           ) : (
             <Link to={22}>Wróć do logowania</Link>
+          )}
+          {id === 42 && (
+            <Link
+              on={() => {
+                p({ access: false }, "Odrzucono zaproszenie");
+                go(22);
+              }}
+            >
+              Odrzuć zaproszenie
+            </Link>
+          )}
+          {id === 55 && (
+            <Link
+              on={() => {
+                C("");
+                E("");
+                notify("Nowy kod demo: 123456");
+              }}
+            >
+              Wyślij ponownie
+            </Link>
           )}
           {id === 43 && <Link to={27}>Pomiń na razie</Link>}
         </Row>

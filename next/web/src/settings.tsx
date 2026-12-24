@@ -56,6 +56,18 @@ export function Settings() {
     [password, H] = useState(""),
     [verified, V] = useState(false),
     [details, S] = useState(false);
+  const audit = [
+    ...m.log,
+    "Eksport kontaktów",
+    "Edycja segmentu",
+    "Logowanie",
+    "Test SMTP",
+    "Transfer kopii",
+  ].filter(
+    (l) =>
+      l.toLowerCase().includes(q.toLowerCase()) &&
+      (!tab || l.startsWith(["", "Eksport", "Test", "Logowanie"][tab])),
+  );
   const save = () => notify("Zapisano w demo");
   const nav = (
     <div className="stack">
@@ -92,11 +104,21 @@ export function Settings() {
           <div>
             SMTP<strong>{m.smtp ? 5 : 4}/5</strong>
           </div>
+          <div>
+            Uprawnienia<strong>{m.users.length} użytkowników</strong>
+          </div>
         </div>
         <Table
           head="Skrzynka|Firma|SMTP|IMAP|Uprawnienia|Ostatni test|Akcje"
           rows={firms.slice(0, 5).map((x, i) => [
-            i === 4 ? m.mail : email(i),
+            <Link
+              on={() => {
+                T(i);
+                S(true);
+              }}
+            >
+              {i === 4 ? m.mail : email(i)}
+            </Link>,
             x,
             <Tag warn={i === 4 && !m.smtp}>
               {i === 4 && !m.smtp ? "Sprawdź" : "OK"}
@@ -116,6 +138,24 @@ export function Settings() {
             </B>,
           ])}
         />
+        {details && (
+          <Box
+            tone="tint"
+            title={tab === 4 ? m.mail : email(tab)}
+            action={<B on={() => S(false)}>Zamknij</B>}
+          >
+            <Row>
+              <Tag warn={tab === 4 && !m.smtp}>
+                SMTP · {tab === 4 && !m.smtp ? "Sprawdź" : "OK"}
+              </Tag>
+              <Tag warn={tab === 4 && !m.imap}>
+                IMAP · {tab === 4 && !m.imap ? "Błąd" : "OK"}
+              </Tag>
+              <B to={19}>Zarządzaj dostępem</B>
+              {tab === 4 && <B to={17}>Edytuj połączenie</B>}
+            </Row>
+          </Box>
+        )}
         {!m.imap && (
           <Note>
             Błąd synchronizacji IMAP · {m.mail}　{" "}
@@ -356,7 +396,10 @@ export function Settings() {
           <Table
             head="Użytkownik|Kontakty|Kampanie|Rozmowy|Odczyt|Wysyłka|Administracja|Stan"
             rows={m.users.map((x, i) => [
-              x,
+              <Row>
+                <Avatar i={i} />
+                {x}
+              </Row>,
               ...[
                 "Kontakty",
                 "Kampanie",
@@ -381,12 +424,27 @@ export function Settings() {
                   />
                 );
               }),
-              <Tag>{i < 5 ? "Aktywny" : "Oczekuje"}</Tag>,
+              <Tag>{i < (m.demo ? 5 : 1) ? "Aktywny" : "Oczekuje"}</Tag>,
             ])}
           />
         ) : tab === 1 ? (
-          m.users.slice(5).map((x) => (
-            <Entry key={x} title={x}>
+          m.users.slice(m.demo ? 5 : 1).map((x) => (
+            <Entry key={x} title={x} sub={m.values["invite" + x] || "Oczekuje"}>
+              <B
+                on={() =>
+                  p(
+                    {
+                      values: {
+                        ...m.values,
+                        ["invite" + x]: "Ponowiono · ważne 7 dni",
+                      },
+                    },
+                    "Odnowiono zaproszenie",
+                  )
+                }
+              >
+                Ponów
+              </B>
               <B
                 on={() =>
                   p(
@@ -522,6 +580,19 @@ export function Settings() {
                     change={(account) => p({ account })}
                   />
                   <Field label="Adres e-mail" init="adam@maillido.example" />
+                  <Field label="Stanowisko" init="Dyrektor ds. rozwoju" />
+                  <Field
+                    label="Format daty"
+                    options={["21 sty 2025", "21.01.2025", "2025-01-21"]}
+                  />
+                  <Field
+                    label="Format godziny"
+                    options={["24-godzinny", "12-godzinny"]}
+                  />
+                  <Field
+                    label="Początek tygodnia"
+                    options={["Poniedziałek", "Niedziela"]}
+                  />
                   <F
                     label="Motyw"
                     value={m.theme}
@@ -571,10 +642,28 @@ export function Settings() {
               }
             >
               <Box title="Status dostępu">
-                <Row>
-                  <Database /> Prywatny CRM <ArrowRight /> <Globe /> Usługa
-                  publiczna
-                </Row>
+                <div className="connection">
+                  <div>
+                    <Database />
+                    <h3>Prywatny CRM</h3>
+                    <small>Strefa operatora</small>
+                  </div>
+                  <strong>
+                    Pobieranie zdarzeń
+                    <br />← mTLS
+                  </strong>
+                  <div>
+                    <Globe />
+                    <h3>Usługa publiczna</h3>
+                    <small>Identyfikatory bez danych CRM</small>
+                  </div>
+                </div>
+                <Entry title="Baza publiczna">
+                  {m.edge ? "Dostępna" : "Niedostępna"}
+                </Entry>
+                <Entry title="Punkt wejścia">
+                  {m.edge ? "HTTP 200" : "Brak odpowiedzi"}
+                </Entry>
                 <Entry title="Pobieranie zdarzeń">mTLS</Entry>
                 <Entry title="Rezygnacja">
                   <Tag warn={!m.edge}>
@@ -617,6 +706,13 @@ export function Settings() {
               />
               {id === 21 ? (
                 <>
+                  <div className="formgrid">
+                    <Field label="Godzina kopii" type="time" init="02:00" />
+                    <Field
+                      label="Częstotliwość"
+                      options={["Codziennie", "Co tydzień"]}
+                    />
+                  </div>
                   <Field
                     label="Retencja"
                     options={["30 dni", "60 dni", "90 dni"]}
@@ -651,25 +747,28 @@ export function Settings() {
           )}
           {id === 29 && (
             <>
-              <SearchBox value={q} on={Q} />
+              <Row>
+                <SearchBox value={q} on={Q} />
+                <Tabs
+                  items={["Wszystkie", "Eksport", "Test", "Logowanie"]}
+                  value={tab}
+                  on={T}
+                />
+              </Row>
               <Table
                 head="Czas|Aktor|Zdarzenie|Szczegóły"
-                rows={[
-                  ...m.log,
-                  "Eksport kontaktów",
-                  "Edycja segmentu",
-                  "Logowanie",
-                  "Test SMTP",
-                  "Transfer kopii",
-                ]
-                  .filter((l) => l.toLowerCase().includes(q.toLowerCase()))
-                  .map((l) => ["Dziś", m.account, l, "Dane chronione"])}
+                rows={audit.map((l) => [
+                  "Dziś",
+                  m.account,
+                  l,
+                  "Dane chronione",
+                ])}
               />
               <B
                 on={() =>
                   csv(
                     "dziennik",
-                    m.log.map((x) => [x]),
+                    audit.map((x) => ["Dziś", m.account, x, "Dane chronione"]),
                   )
                 }
               >
@@ -727,9 +826,13 @@ export function Settings() {
           {id === 47 && (
             <>
               <Row>
+                <Avatar i={3} />
                 <h2>{m.owner}</h2>
+                <Tag>Obecny właściciel</Tag>
                 <ArrowRight />
+                <Avatar i={2} />
                 <h2>Marta Lis</h2>
+                <Tag>Nowy właściciel</Tag>
               </Row>
               <F
                 label="Hasło testowe"
@@ -760,6 +863,8 @@ export function Settings() {
                 items={["HTTP-01", "DNS-01", "Własny"]}
                 value={["HTTP-01", "DNS-01", "Własny"].indexOf(m.cert)}
                 on={(i) => {
+                  Q("");
+                  W("");
                   p({ cert: ["HTTP-01", "DNS-01", "Własny"][i] });
                   V(false);
                 }}
@@ -770,19 +875,29 @@ export function Settings() {
                     <Entry title="Domena">preferences.example</Entry>
                     <Entry title="Ważność">84 dni</Entry>
                     <B
-                      on={() =>
+                      on={() => {
+                        V(false);
+                        Q("");
+                        W("");
                         p(
                           { cert: "DNS-01" },
                           "Przywrócono poprzednią konfigurację demo",
-                        )
-                      }
+                        );
+                      }}
                     >
                       Przywróć poprzedni
                     </B>
                   </Box>
                 }
               >
-                <Field label="Domena" init="preferences.example" />
+                <F
+                  label="Domena"
+                  value={m.values.domain ?? "preferences.example"}
+                  change={(domain) => {
+                    V(false);
+                    p({ values: { ...m.values, domain } });
+                  }}
+                />
                 {m.cert === "DNS-01" ? (
                   <>
                     <p>Cloudflare · testowy rekord TXT</p>
@@ -790,16 +905,34 @@ export function Settings() {
                       label="Token demo · nie podawaj prawdziwego"
                       type="password"
                       value={pass}
-                      change={W}
+                      change={(v) => {
+                        W(v);
+                        V(false);
+                      }}
                     />
                   </>
                 ) : m.cert === "Własny" ? (
-                  <input type="file" aria-label="Certyfikat demo" />
+                  <input
+                    type="file"
+                    aria-label="Certyfikat demo"
+                    onChange={(e) => {
+                      Q(e.target.files?.[0]?.name || "");
+                      V(false);
+                    }}
+                  />
                 ) : (
                   <Note>Wymagany port 80</Note>
                 )}
                 <p />
-                <B primary on={() => V(true)}>
+                <B
+                  primary
+                  disabled={
+                    !(m.values.domain ?? "preferences.example").includes(".") ||
+                    (m.cert === "DNS-01" && !pass.trim()) ||
+                    (m.cert === "Własny" && !q)
+                  }
+                  on={() => V(true)}
+                >
                   Sprawdź konfigurację
                 </B>
                 {verified && (
