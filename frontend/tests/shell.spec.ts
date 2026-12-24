@@ -922,7 +922,7 @@ test("login, settings, theme and logout against the private API", async ({
     page.getByRole("heading", { name: "Ustawienia", exact: true }),
   ).toBeVisible();
   await page
-    .getByLabel("Sekcje ustawień", { exact: true })
+    .getByRole("combobox", { name: "Sekcje ustawień", exact: true })
     .selectOption("security");
   await page
     .getByRole("button", { name: "Zakończ sesję", exact: true })

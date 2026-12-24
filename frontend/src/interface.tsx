@@ -31,7 +31,11 @@ export function Sections({
       </nav>
       <label className="section-select">
         {t(label)}
-        <select value={value} onChange={(e) => onChange(e.target.value)}>
+        <select
+          aria-label={t(label)}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
           {items.map((item) => (
             <option value={item.id} key={item.id}>
               {t(item.label)}

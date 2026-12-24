@@ -6,6 +6,7 @@
 | --- | --- |
 | python (backend) | Ruff, PostgreSQL authorization/session/MFA/invitation tests, concurrent one-use MFA consumption, encrypted-secret rotation/recovery, mailbox grant boundaries, release contract, Docker build |
 | python (public-service) | Ruff, PostgreSQL readiness and private-package/route exclusion tests, independent Docker build |
+| product-ui | Empty installation, explicit inert demo, all eight modules/light-dark/responsive widths, Settings sections, axe scans, dialog focus and mobile conversation navigation |
 | frontend | OpenAPI validation, generated TypeScript drift, formatting, PL/EN key parity, TypeScript/Vite build, real Chromium workflow against Django |
 | containers | Separate Compose stacks/databases, real Redis task, public-to-private DB denial, loopback-only ports, discard-only SMTP fixture |
 | recipient-integration | Actual core mTLS client, separate public processes/database, durable recipient confirmation, reconciliation/replay and public outage sending gate |
