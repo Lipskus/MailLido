@@ -80,3 +80,7 @@ The read-only installer planner and role bundle renderer are documented in [inst
 - [Redis license choices](https://redis.io/legal/licenses/)
 
 Checked 2026-12-24. Package versions are recorded by the locks, not inferred from these links.
+
+## First-owner password errors
+
+`python manage.py bootstrap_owner --username YOUR_USERNAME --workspace "Your team"` creates the initial user and Owner membership together. It displays the configured password requirements before asking for hidden input (currently at least 12 characters plus the configured Django validators). Invalid passwords and mismatched confirmation can be corrected in the same command, up to three attempts. Cancellation, exhausted retries and database failure roll back creation; existing workspaces are never overwritten. Expected validation and cancellation errors produce a short command error, not a Python traceback. Database error details are not printed. Run interactively with `docker compose exec` or `run` without `-T`; the command refuses password entry when it would be echoed.
