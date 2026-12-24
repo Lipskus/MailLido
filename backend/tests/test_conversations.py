@@ -82,7 +82,7 @@ def test_replay_threading_sanitization_and_attachment_scope(mailbox_fixture):
     response = client.get(f"/api/v1/attachments/{attachment.pk}/")
     assert response.status_code == 200
     assert response["Content-Type"] == "application/octet-stream"
-    response.close()
+    assert b"fixture" in b"".join(response.streaming_content)
     mailbox.mailboxgrant_set.all().delete()
     assert client.get(f"/api/v1/attachments/{attachment.pk}/").status_code == 403
 
