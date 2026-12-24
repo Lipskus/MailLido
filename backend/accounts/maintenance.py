@@ -153,6 +153,7 @@ def cleanup(request):
 
 
 class Diagnostics(serializers.Serializer):
+    recovery = serializers.DictField(child=serializers.DateTimeField(allow_null=True))
     heartbeats = serializers.ListField(child=serializers.DictField())
     mailbox_sync = serializers.ListField(child=serializers.DictField())
     uncertain_submissions = serializers.IntegerField()
@@ -167,6 +168,7 @@ def diagnostics(request):
     stored = {h.component: h.checked_at for h in ServiceHeartbeat.objects.all()}
     return Response(
         {
+            "recovery": {k: stored.get("recovery-" + k) for k in ("backup", "restore", "offsite")},
             "heartbeats": [
                 {
                     "component": name,

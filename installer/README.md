@@ -62,3 +62,15 @@ python installer/maintenance.py plan-update --directory /srv/maillido/core --rel
 `check-releases` uses the operator's GitHub CLI session, filters stable published semantic-version tags and caches metadata for one hour in the private installation directory. It never downloads/runs a remote script or enables trust. No available stable release is a valid result.
 
 `plan-update` verifies the manifest and all image attestations before inspecting the database/attachment size and free scratch/backup capacity. It does not pause services or change images. The actual update pre-downloads required images before backing up/stopping writers. Both paths reject downgrade, stale installation phase, an existing backup/snapshot and insufficient capacity. External recovery keys and public-before-core coordination remain operator responsibilities.
+
+## Scheduled transfer of the latest completed backup
+
+Mount a dedicated remote POSIX filesystem (for example NFS over a private network) separately on each host. Restrict the mount to the operator; it must support hard links and fsync. Use separate storage credentials for core and public. Configure retention and immutable snapshots at the destination. The application receives no credentials or paths. Example root crontab on the core host:
+
+```cron
+17 3 * * * /usr/bin/python3 /opt/maillido/installer/offsite.py --directory /srv/maillido/core --mount /mnt/maillido-core
+```
+
+Use the public bundle and its own mount for the public job. Create fresh backups with the updated maintenance CLI first. The job checks drift, the completed archive digest and the mount, stages the ciphertext, verifies the copy and refuses to replace an existing file. A missing mount fails closed. It transfers only the latest completed archive; schedule it after each backup before creating another. It does not initiate downtime, create snapshots or resume delivery. Monitor exit status and backup age separately. A repeated check of the same digest does not refresh its transfer timestamp.
+
+The private diagnostics endpoint exposes only three nullable timestamps. Restore records are written after database and attachment restore with delivery paused, before external acceptance. A restored database can contain old receipts from the original installation. Copy verification is not a restore drill. Test restores on an isolated clean installation with separately stored recovery keys.

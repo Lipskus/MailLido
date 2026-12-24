@@ -175,3 +175,16 @@ def test_setup_and_delivery_status_agree_without_changing_sending_policy(
     assert setup["delivery_paused"] == delivery["paused"] == bool(paused)
     assert setup["operator_sending_enabled"] == delivery["enabled_by_operator"] == operator_enabled
     assert DeliveryControl.objects.count() == (0 if paused is None else 1)
+
+
+def test_recovery_receipts_are_admin_only_and_null_by_default(owner):
+    from django.core.management import call_command
+
+    client, user, org = owner
+    url = "/api/v1/system/diagnostics/"
+    assert client.get(url).json()["recovery"] == dict(backup=None, restore=None, offsite=None)
+    call_command("record_recovery", "backup")
+    receipt = client.get(url).json()["recovery"]
+    assert receipt["backup"] and receipt["restore"] is None
+    Membership.objects.filter(user=user).update(role="member")
+    assert client.get(url).status_code == 403

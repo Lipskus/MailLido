@@ -931,5 +931,11 @@
   "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.": "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.",
   "Test wygasł. Ponów połączenie.": "Test wygasł. Ponów połączenie.",
   "Zsynchronizowano": "Zsynchronizowano",
-  "Popraw i sprawdź": "Popraw i sprawdź"
+  "Popraw i sprawdź": "Popraw i sprawdź",
+  "Ostatnie operacje części prywatnej": "Ostatnie operacje części prywatnej",
+  "Szyfrowana kopia": "Szyfrowana kopia",
+  "Sprawdzony transfer": "Sprawdzony transfer",
+  "Odtworzenie danych": "Odtworzenie danych",
+  "Brak potwierdzenia": "Brak potwierdzenia",
+  "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.": "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie."
 }

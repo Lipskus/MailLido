@@ -931,5 +931,11 @@
   "Zmiana stopki dotyczy nowych wiadomości. Przygotowane wiadomości zachowują zapisaną treść.": "Changes apply to new messages. Prepared messages retain their existing content.",
   "Test wygasł. Ponów połączenie.": "Test expired. Test this connection again.",
   "Zsynchronizowano": "Synchronized",
-  "Popraw i sprawdź": "Correct and validate"
+  "Popraw i sprawdź": "Correct and validate",
+  "Ostatnie operacje części prywatnej": "Recent private service operations",
+  "Szyfrowana kopia": "Encrypted backup",
+  "Sprawdzony transfer": "Verified transfer",
+  "Odtworzenie danych": "Data restore",
+  "Brak potwierdzenia": "No confirmation",
+  "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.": "Dates reflect completed operations. They do not confirm current backup availability or a recovery drill on another host."
 }

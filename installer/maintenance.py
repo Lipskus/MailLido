@@ -137,6 +137,15 @@ def stop_writers(path):
     return role
 
 
+def recovery_receipt(path,operation):
+    # Older images used during a rolling update may lack this command.
+    import sys
+    try:
+        compose(path,"run","--rm","--no-deps","-T","api","python","manage.py","record_recovery",operation)
+    except (ConfigurationError,subprocess.TimeoutExpired):
+        print("Recovery operation completed but panel receipt unavailable",file=sys.stderr)
+
+
 def backup(path,destination,recipient):
     import tarfile
     state=check_drift(path)
@@ -163,8 +172,12 @@ def backup(path,destination,recipient):
                 command(["age","-r",recipient],source=source,output=target)
         except Exception:
             destination.unlink(missing_ok=True);raise
-    state["backup"]=str(destination)
+    from offsite import checksum
+    state["backup_sha256"]=checksum(destination)
+    state["backup"]=str(destination.resolve())
     phase(path,state,"backed_up_sending_paused")
+    if role=="core":
+        recovery_receipt(path,"backup")
     return {"backup":str(destination),"role":role,"writers":"stopped","secrets":"excluded; keep recovery keys separately"}
 
 
@@ -226,6 +239,8 @@ def restore(path, archive, identity, policy):
             with open(work/"attachments.tar","rb") as source:compose(path,"run","--rm","--no-deps","-T","api","python","-c",code,source=source)
         compose(path,"run","--rm","--no-deps","api","python","manage.py","pause_delivery" if role=="core" else "mark_restored")
         phase(path,state,"restored_sending_paused")
+        if role=="core":
+            recovery_receipt(path,"restore")
     return {"phase":state["phase"],"next":"Apply the same verified release, verify ingress and reconcile public generation before any send resume"}
 
 
@@ -278,7 +293,7 @@ def update(path, release_path, policy, destination, recipient):
     for name in (["api","worker","scheduler"] if role=="core" else ["api","control"]):config["services"][name]["image"]=target["images"][role]
     if role=="core":config["services"]["gateway"]["image"]=target["images"]["web"]
     if "certificate-agent" in config["services"]:config["services"]["certificate-agent"]["image"]=target["images"]["certificates"]
-    state["backup"]=str(destination)
+    state=check_drift(path)
     stage_configuration(path,state,config,target)
     complete_configuration(path,policy)
     return apply(path,policy)

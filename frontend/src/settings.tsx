@@ -158,6 +158,13 @@ export default function Settings({
   const current = items.some((item) => item.id === section)
     ? section
     : "general";
+  const receipts = useQuery({
+    queryKey: ["recovery-evidence"],
+    enabled: admin && current === "storage",
+    queryFn: () =>
+      api<{ recovery: Record<string, string | null> }>("/system/diagnostics/"),
+    refetchInterval: 60000,
+  });
   const quota = useQuery({
     queryKey: ["storage-policy"],
     enabled: admin && current === "general",
@@ -276,6 +283,30 @@ export default function Settings({
           <div className="storage-desk">
             <section className="panel">
               <h2>{t("Kopie zapasowe")}</h2>
+              <h3>{t("Ostatnie operacje części prywatnej")}</h3>
+              {receipts.isError && (
+                <p role="alert">{t("Nie można pobrać danych magazynu.")}</p>
+              )}
+              {receipts.data &&
+                [
+                  ["backup", "Szyfrowana kopia"],
+                  ["offsite", "Sprawdzony transfer"],
+                  ["restore", "Odtworzenie danych"],
+                ].map(([kind, label]) => (
+                  <div key={kind} className="result-line">
+                    <b>{t(label)}</b>
+                    <span>
+                      {receipts.data.recovery[kind]
+                        ? formatDateTime(receipts.data.recovery[kind]!)
+                        : t("Brak potwierdzenia")}
+                    </span>
+                  </div>
+                ))}
+              <p>
+                {t(
+                  "Daty dotyczą zakończonych operacji. Nie potwierdzają bieżącej dostępności kopii ani testu odtworzenia na innej maszynie.",
+                )}
+              </p>
               <p>
                 {t(
                   "Kopie i odtwarzanie uruchamia administrator na hoście. Panel nie ma dostępu do Dockera ani kluczy kopii.",

@@ -3567,6 +3567,12 @@ components:
     Diagnostics:
       type: object
       properties:
+        recovery:
+          type: object
+          additionalProperties:
+            type: string
+            format: date-time
+            nullable: true
         heartbeats:
           type: array
           items:
@@ -3582,6 +3588,7 @@ components:
       required:
       - heartbeats
       - mailbox_sync
+      - recovery
       - uncertain_submissions
     DraftInput:
       type: object

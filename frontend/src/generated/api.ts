@@ -1705,6 +1705,9 @@ export interface components {
             empty: boolean;
         };
         Diagnostics: {
+            recovery: {
+                [key: string]: string | null;
+            };
             heartbeats: {
                 [key: string]: unknown;
             }[];
