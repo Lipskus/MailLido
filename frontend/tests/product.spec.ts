@@ -31,6 +31,34 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(
     page.getByRole("link", { name: /Demo · Współpraca/ }),
   ).toBeVisible();
+  await expect(page.locator(".reply-line")).toHaveCount(6);
+  await expect(page.locator(".reply-line").first()).toContainText("Anna Nowak");
+  await expect(page.locator(".desk-campaign")).toHaveCount(3);
+  await expect(page.locator(".desk-event")).toHaveCount(5);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".planner")).toBeVisible();
+  const layout = await page.evaluate(() =>
+    [
+      ".pulse-strip",
+      ".planner",
+      ".reply-line",
+      ".desk-campaign",
+      ".desk-event",
+    ].map((selector) => {
+      const { x, y, bottom } = document
+        .querySelector(selector)!
+        .getBoundingClientRect();
+      return { x, y, bottom };
+    }),
+  );
+  expect(Math.abs(layout[0].y - layout[1].y)).toBeLessThan(4);
+  expect(layout[1].x).toBeGreaterThan(layout[0].x);
+  expect(Math.max(...layout.slice(2).map((row) => row.bottom))).toBeLessThan(
+    900,
+  );
+  await page.screenshot({ path: info.outputPath("today-review.png") });
+  await page.getByRole("link", { name: "Nowa kampania", exact: true }).click();
+  await expect(page.getByLabel("Nazwa kampanii")).toBeVisible();
   const demo = await page.request.get("/api/v1/system/demo/");
   expect((await demo.json()).active).toBe(true);
   for (const theme of ["light", "dark"]) {

@@ -5,7 +5,8 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models.functions import Substr
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -421,28 +422,66 @@ def today(request):
         )
         .order_by("due_at", "id")
     )
-    last_direction = (
-        Message.objects.filter(thread_id=OuterRef("pk"), automatic=False)
-        .order_by("-received_at", "-id")
-        .values("direction")[:1]
-    )
+    latest = Message.objects.filter(
+        thread_id=OuterRef("pk"), mailbox_id=OuterRef("mailbox_id"), automatic=False
+    ).order_by("-received_at", "-id")
     unanswered = (
         Thread.objects.filter(mailbox__in=mailboxes, state="active")
-        .annotate(last_direction=Subquery(last_direction))
+        .annotate(last_direction=Subquery(latest.values("direction")[:1]))
         .filter(last_direction="inbound")
+    )
+    replies = (
+        unanswered.annotate(
+            received=Subquery(latest.values("received_at")[:1]),
+            sender=Subquery(latest.values("sender")[:1]),
+            preview=Subquery(latest.annotate(short=Substr("text", 1, 125)).values("short")[:1]),
+        )
+        .order_by("-received", "id")
+        .values(
+            "id",
+            "subject",
+            "assignee_id",
+            "assignee__username",
+            "contact__name",
+            "contact__company",
+            "contact__language",
+            "sender",
+            "received",
+            "preview",
+            "unread",
+        )[:20]
+    )
+    recent = (
+        Message.objects.filter(mailbox__in=mailboxes, thread__state="active", automatic=False)
+        .order_by("-received_at", "-id")
+        .values(
+            "thread_id", "direction", "received_at", "thread__subject", "thread__contact__name"
+        )[:5]
     )
     campaigns = Campaign.objects.filter(mailbox__in=mailboxes)
     issues = SendIntent.objects.filter(
         campaign__in=campaigns, state__in=["unknown", "failed", "rejected", "blocked"]
+    )
+    outreach = campaigns.filter(kind="campaign")
+    running = outreach.filter(state="running")
+    active = running.count()
+    rows = (
+        (running if active else outreach.filter(state="draft"))
+        .annotate(
+            audience_size=Count("audience", distinct=True),
+        )
+        .order_by("-created_at", "id")
+        .values("id", "name", "state", "audience_size")[:4]
     )
     return Response(
         {
             "due_count": due.count(),
             "tasks": [task_description(t) for t in due[:20]],
             "unanswered_count": unanswered.count(),
-            "unanswered": list(
-                unanswered.order_by("-updated_at").values("id", "subject", "assignee_id")[:20]
-            ),
+            "unanswered": list(replies),
+            "recent": list(recent),
+            "running_count": active,
+            "campaign_rows": list(rows),
             "mailbox_attention_count": mailboxes.filter(active=False).count(),
             "send_attention_count": issues.count(),
             "window": "next_24_hours_and_overdue",

@@ -4833,6 +4833,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TaskOutput'
+        running_count:
+          type: integer
+        recent:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        campaign_rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         unanswered_count:
           type: integer
         unanswered:
@@ -4847,8 +4859,11 @@ components:
         window:
           type: string
       required:
+      - campaign_rows
       - due_count
       - mailbox_attention_count
+      - recent
+      - running_count
       - send_attention_count
       - tasks
       - unanswered

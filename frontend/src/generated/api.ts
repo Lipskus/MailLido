@@ -2229,6 +2229,13 @@ export interface components {
         TodayOutput: {
             due_count: number;
             tasks: components["schemas"]["TaskOutput"][];
+            running_count: number;
+            recent: {
+                [key: string]: unknown;
+            }[];
+            campaign_rows: {
+                [key: string]: unknown;
+            }[];
             unanswered_count: number;
             unanswered: {
                 [key: string]: unknown;

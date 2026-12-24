@@ -50,7 +50,9 @@ export default function Campaigns({ role }: { role: string }) {
     queryKey: ["workspace-preferences"],
     queryFn: () => api<{ timezone: string }>("/workspace/"),
   });
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(
+    role !== "viewer" && location.hash === "#campaigns?new=1",
+  );
   const [wizardStep, setWizardStep] = useState(0);
   const [campaignOffset, setCampaignOffset] = useState(0);
   const [stateFilter, setStateFilter] = useState("");
@@ -80,7 +82,8 @@ export default function Campaigns({ role }: { role: string }) {
     { key: string; delay_days: number; variants: Record<string, Variant> }[]
   >([]);
   const [limit, setLimit] = useState(20);
-  const [zone, setZone] = useState("Europe/Warsaw");
+  const [zoneOverride, setZone] = useState<string>();
+  const zone = zoneOverride ?? preferences.data?.timezone ?? "Europe/Warsaw";
   const [start, setStart] = useState(9);
   const [end, setEnd] = useState(17);
   const [busy, setBusy] = useState(false);

@@ -1,3 +1,5 @@
+import { Priorities, Updates, type Overview } from "./today";
+import { Pencil, Square, SquareCheck } from "lucide-react";
 import SetupChecklist from "./setup-checklist";
 import { Drawer } from "./interface";
 import { useState, type FormEvent } from "react";
@@ -490,14 +492,6 @@ export default function Sales({ role }: { role: string }) {
   );
 }
 
-type Overview = {
-  due_count: number;
-  tasks: Task[];
-  unanswered_count: number;
-  unanswered: { id: string; subject: string }[];
-  mailbox_attention_count: number;
-  send_attention_count: number;
-};
 export function Today({ role }: { role: string }) {
   const { t, i18n } = useTranslation();
   const [linked, setLinked] = useState(() => {
@@ -530,18 +524,6 @@ export function Today({ role }: { role: string }) {
       const deal = await api<Deal>(`/sales/opportunities/${linked!.id}/`);
       return { title: deal.title, members: null };
     },
-  });
-  const campaigns = useQuery({
-    queryKey: ["today-campaigns"],
-    queryFn: () =>
-      api<{
-        results: {
-          id: string;
-          name: string;
-          state: string;
-          audience_count: number;
-        }[];
-      }>("/campaigns/"),
   });
   const [taskOffset, setTaskOffset] = useState(0);
   const [includeCompleted, setIncludeCompleted] = useState(false);
@@ -638,303 +620,258 @@ export function Today({ role }: { role: string }) {
       {overview.isError && (
         <p role="alert">{t("Nie można pobrać podsumowania.")}</p>
       )}
-      {overview.data && (
-        <>
-          <div className="summary-grid">
-            {[
-              [
-                "Moje zadania: zaległe i najbliższe 24 godziny",
-                overview.data.due_count,
-              ],
-              ["Rozmowy bez odpowiedzi", overview.data.unanswered_count],
-              [
-                "Skrzynki wymagające uwagi",
-                overview.data.mailbox_attention_count,
-              ],
-              ["Wysyłki wymagające uwagi", overview.data.send_attention_count],
-            ].map(([label, count]) => (
-              <article className="panel" key={label}>
-                <p>{t(String(label))}</p>
-                <strong className="metric">{count}</strong>
-              </article>
-            ))}
+      {overview.isPending && <p role="status">{t("Ładowanie…")}</p>}
+      {overview.data && <Priorities data={overview.data} />}
+      <div className="priority-stack">
+        <section className="desk-block planner">
+          <div className="desk-cap">
+            <h2>{t("Plan zespołu")}</h2>
+            <strong>{tasks.data?.count}</strong>
           </div>
-          <div className="today-left">
-            <section className="panel security-panel today-conversations">
-              <h2>{t("Rozmowy bez odpowiedzi")}</h2>
-              {overview.data.unanswered.length === 0 && (
-                <p>{t("Brak rozmów oczekujących na odpowiedź.")}</p>
-              )}
-              <ul className="session-list">
-                {overview.data.unanswered.map((th) => (
-                  <li key={th.id}>
-                    <a href={`#conversations?thread=${th.id}`}>
-                      {th.subject || t("Bez tematu")}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="panel today-campaigns">
-              <div className="section-heading">
-                <h2>{t("Ostatnie kampanie")}</h2>
-                <a className="text-button" href="#campaigns">
-                  {t("Wszystkie kampanie")}
-                </a>
-              </div>
-              {campaigns.isPending && <p role="status">{t("Ładowanie…")}</p>}
-              {campaigns.isError && (
-                <p role="alert">{t("Nie można pobrać kampanii.")}</p>
-              )}
-              {campaigns.data?.results.length === 0 && (
-                <p>
-                  {t(
-                    "Zacznij od szkicu kampanii. Wysyłka wymaga osobnego zatwierdzenia.",
-                  )}
-                </p>
-              )}
-              <ul className="session-list">
-                {campaigns.data?.results.slice(0, 5).map((c) => (
-                  <li key={c.id}>
-                    <a href={`#campaigns?q=${encodeURIComponent(c.name)}`}>
-                      <strong>{c.name}</strong>
-                      <small>
-                        {t(
-                          (
-                            {
-                              draft: "Szkic",
-                              prepared: "Przygotowana",
-                              running: "Wysyłanie",
-                              paused: "Wstrzymana",
-                              completed: "Zakończona",
-                              cancelled: "Anulowana",
-                            } as Record<string, string>
-                          )[c.state] || c.state,
-                        )}{" "}
-                        · {t("Odbiorcy")}: {c.audience_count}
-                      </small>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-        </>
-      )}
-      <section className="panel security-panel today-tasks">
-        <h2>{t("Zadania zespołu")}</h2>
-        <p>{t("Lista jest podzielona na strony po 100 dostępnych zadań.")}</p>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={includeCompleted}
-            onChange={(e) => {
-              setIncludeCompleted(e.target.checked);
-              setTaskOffset(0);
-            }}
-          />
-          {t("Pokaż również zakończone zadania")}
-        </label>
-        {tasks.isError && <p role="alert">{t("Nie można pobrać zadań.")}</p>}
-        <ul className="session-list">
-          {tasks.data?.results.map((task) => (
-            <li key={task.id}>
-              <span>
-                <strong>{task.title}</strong>{" "}
-                {task.completed_at && <span>{t("Zakończone")}</span>}
-                <br />
-                <time>
-                  {new Date(task.due_at).toLocaleString(i18n.language)}
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={includeCompleted}
+              onChange={(e) => {
+                setIncludeCompleted(e.target.checked);
+                setTaskOffset(0);
+              }}
+            />
+            {t("Pokaż również zakończone zadania")}
+          </label>
+          {tasks.isError && <p role="alert">{t("Nie można pobrać zadań.")}</p>}
+          <ul className="session-list">
+            {tasks.data?.results.map((task) => (
+              <li key={task.id} className="plan-row">
+                <time
+                  title={new Date(task.due_at).toLocaleString(i18n.language)}
+                >
+                  {new Date(task.due_at).toLocaleTimeString(i18n.language, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
                 </time>
-              </span>
-              {role !== "viewer" && (
-                <div className="member-actions">
-                  <button
-                    className="text-button"
-                    onClick={() => setEditing(task)}
-                  >
-                    {t("Edytuj zadanie")}
-                  </button>
-                  <button
-                    className="text-button"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(() =>
-                        api(`/tasks/${task.id}/`, "PATCH", {
-                          revision: task.revision,
-                          completed: !task.completed_at,
-                        }),
-                      )
-                    }
-                  >
-                    {t(
-                      task.completed_at ? "Otwórz ponownie" : "Zakończ zadanie",
-                    )}
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="member-actions">
-          <button
-            className="text-button"
-            disabled={!taskOffset}
-            onClick={() => setTaskOffset(Math.max(0, taskOffset - 100))}
-          >
-            {t("Poprzednia strona")}
-          </button>
-          <button
-            className="text-button"
-            disabled={!tasks.data || taskOffset + 100 >= tasks.data.count}
-            onClick={() => setTaskOffset(taskOffset + 100)}
-          >
-            {t("Następna strona")}
-          </button>
-        </div>
-        {editing && role !== "viewer" && (
-          <form
-            className="workspace-form"
-            key={`${editing.id}-${editing.revision}`}
-            onSubmit={saveTask}
-          >
-            <h3>{t("Edytuj zadanie")}</h3>
-            <label>
-              {t("Nazwa zadania")}
-              <input
-                name="title"
-                required
-                maxLength={200}
-                defaultValue={editing.title}
-              />
-            </label>
-            <label>
-              {t("Termin zadania")}
-              <input
-                name="due"
-                type="datetime-local"
-                required
-                defaultValue={new Date(
-                  new Date(editing.due_at).getTime() -
-                    new Date(editing.due_at).getTimezoneOffset() * 60000,
-                )
-                  .toISOString()
-                  .slice(0, 16)}
-              />
-            </label>
-            <label>
-              {t("Opiekun zadania")}
-              <select
-                name="owner"
-                value={editing.owner_id}
-                onChange={(e) =>
-                  setEditing({ ...editing, owner_id: Number(e.target.value) })
-                }
-                disabled={
-                  busy || (editing.thread_id ? !eligible.data : !assignees.data)
-                }
-                required
+                <strong>
+                  {task.title}
+                  {task.completed_at && " ✓"}
+                </strong>
+                <small>
+                  {new Date(task.due_at).toLocaleDateString(i18n.language, {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </small>
+                {role !== "viewer" && (
+                  <>
+                    <button
+                      aria-label={t("Edytuj zadanie")}
+                      title={t("Edytuj zadanie")}
+                      onClick={() => setEditing(task)}
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      className="plan-check"
+                      aria-label={t(
+                        task.completed_at
+                          ? "Otwórz ponownie"
+                          : "Zakończ zadanie",
+                      )}
+                      title={t(
+                        task.completed_at
+                          ? "Otwórz ponownie"
+                          : "Zakończ zadanie",
+                      )}
+                      disabled={busy}
+                      onClick={() =>
+                        void run(() =>
+                          api(`/tasks/${task.id}/`, "PATCH", {
+                            revision: task.revision,
+                            completed: !task.completed_at,
+                          }),
+                        )
+                      }
+                    >
+                      {task.completed_at ? (
+                        <SquareCheck size={17} />
+                      ) : (
+                        <Square size={17} />
+                      )}
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          {(taskOffset > 0 || (tasks.data?.count ?? 0) > 100) && (
+            <div className="member-actions">
+              <button
+                className="text-button"
+                disabled={!taskOffset}
+                onClick={() => setTaskOffset(Math.max(0, taskOffset - 100))}
               >
-                {(editing.thread_id
-                  ? eligible.data?.map((m) => ({
-                      user_id: m.id,
-                      user__username: m.username,
-                    }))
-                  : assignees.data?.results
-                )?.map((m) => (
-                  <option value={m.user_id} key={m.user_id}>
-                    {m.user__username}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {eligible.isError && editing.thread_id && (
-              <p role="alert">{t("Nie można pobrać opiekunów tej rozmowy.")}</p>
-            )}
-            <button
-              className="primary inline"
-              disabled={busy || (!!editing.thread_id && !eligible.data)}
-            >
-              {t("Zapisz zadanie")}
-            </button>
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => setEditing(undefined)}
-            >
-              {t("Anuluj")}
-            </button>
-          </form>
-        )}
-        {tasks.data?.count === 0 && <p>{t("Brak otwartych zadań.")}</p>}
-        {role !== "viewer" && (
-          <details className="task-create" open={linked ? true : undefined}>
-            <summary>{t("Nowe zadanie")}</summary>
+                {t("Poprzednia strona")}
+              </button>
+              <button
+                className="text-button"
+                disabled={!tasks.data || taskOffset + 100 >= tasks.data.count}
+                onClick={() => setTaskOffset(taskOffset + 100)}
+              >
+                {t("Następna strona")}
+              </button>
+            </div>
+          )}
+          {editing && role !== "viewer" && (
             <form
               className="workspace-form"
-              onSubmit={create}
-              onChange={() => setKey(crypto.randomUUID())}
+              key={`${editing.id}-${editing.revision}`}
+              onSubmit={saveTask}
             >
-              {linked && (
-                <section>
-                  <p>
-                    {t("Zadanie powiązane z")}:{" "}
-                    {source.data?.title || t("Ładowanie…")}
-                  </p>
-                  {source.isError && (
-                    <p role="alert">
-                      {t("Nie można otworzyć źródła zadania. Sprawdź dostęp.")}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => {
-                      setLinked(null);
-                      setKey(crypto.randomUUID());
-                      history.replaceState(null, "", "#today");
-                    }}
-                  >
-                    {t("Usuń powiązanie przed utworzeniem")}
-                  </button>
-                </section>
-              )}
+              <h3>{t("Edytuj zadanie")}</h3>
               <label>
                 {t("Nazwa zadania")}
-                <input name="title" maxLength={200} required />
+                <input
+                  name="title"
+                  required
+                  maxLength={200}
+                  defaultValue={editing.title}
+                />
               </label>
               <label>
                 {t("Termin zadania")}
-                <input type="datetime-local" name="due" required />
+                <input
+                  name="due"
+                  type="datetime-local"
+                  required
+                  defaultValue={new Date(
+                    new Date(editing.due_at).getTime() -
+                      new Date(editing.due_at).getTimezoneOffset() * 60000,
+                  )
+                    .toISOString()
+                    .slice(0, 16)}
+                />
               </label>
               <label>
-                {t("Opiekun nowego zadania")}
+                {t("Opiekun zadania")}
                 <select
                   name="owner"
-                  key={`${linked?.kind}-${linked?.id}`}
-                  disabled={!!linked && !source.data}
+                  value={editing.owner_id}
+                  onChange={(e) =>
+                    setEditing({ ...editing, owner_id: Number(e.target.value) })
+                  }
+                  disabled={
+                    busy ||
+                    (editing.thread_id ? !eligible.data : !assignees.data)
+                  }
+                  required
                 >
-                  <option value="">{t("Przypisz do mnie")}</option>
-                  {(linked?.kind === "thread"
-                    ? source.data?.members
+                  {(editing.thread_id
+                    ? eligible.data?.map((m) => ({
+                        user_id: m.id,
+                        user__username: m.username,
+                      }))
                     : assignees.data?.results
                   )?.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
+                    <option value={m.user_id} key={m.user_id}>
                       {m.user__username}
                     </option>
                   ))}
                 </select>
               </label>
+              {eligible.isError && editing.thread_id && (
+                <p role="alert">
+                  {t("Nie można pobrać opiekunów tej rozmowy.")}
+                </p>
+              )}
               <button
                 className="primary inline"
-                disabled={busy || (!!linked && !source.data)}
+                disabled={busy || (!!editing.thread_id && !eligible.data)}
               >
-                {t("Dodaj zadanie")}
+                {t("Zapisz zadanie")}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setEditing(undefined)}
+              >
+                {t("Anuluj")}
               </button>
             </form>
-          </details>
-        )}
-      </section>
+          )}
+          {tasks.data?.count === 0 && <p>{t("Brak otwartych zadań.")}</p>}
+          {role !== "viewer" && (
+            <details className="task-create" open={linked ? true : undefined}>
+              <summary>{t("Nowe zadanie")}</summary>
+              <form
+                className="workspace-form"
+                onSubmit={create}
+                onChange={() => setKey(crypto.randomUUID())}
+              >
+                {linked && (
+                  <section>
+                    <p>
+                      {t("Zadanie powiązane z")}:{" "}
+                      {source.data?.title || t("Ładowanie…")}
+                    </p>
+                    {source.isError && (
+                      <p role="alert">
+                        {t(
+                          "Nie można otworzyć źródła zadania. Sprawdź dostęp.",
+                        )}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setLinked(null);
+                        setKey(crypto.randomUUID());
+                        history.replaceState(null, "", "#today");
+                      }}
+                    >
+                      {t("Usuń powiązanie przed utworzeniem")}
+                    </button>
+                  </section>
+                )}
+                <label>
+                  {t("Nazwa zadania")}
+                  <input name="title" maxLength={200} required />
+                </label>
+                <label>
+                  {t("Termin zadania")}
+                  <input type="datetime-local" name="due" required />
+                </label>
+                <label>
+                  {t("Opiekun nowego zadania")}
+                  <select
+                    name="owner"
+                    key={`${linked?.kind}-${linked?.id}`}
+                    disabled={!!linked && !source.data}
+                  >
+                    <option value="">{t("Przypisz do mnie")}</option>
+                    {(linked?.kind === "thread"
+                      ? source.data?.members
+                      : assignees.data?.results
+                    )?.map((m) => (
+                      <option key={m.user_id} value={m.user_id}>
+                        {m.user__username}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className="primary inline"
+                  disabled={busy || (!!linked && !source.data)}
+                >
+                  {t("Dodaj zadanie")}
+                </button>
+              </form>
+            </details>
+          )}
+        </section>
+        {overview.data && <Updates data={overview.data} />}
+      </div>
     </section>
   );
 }

@@ -50,6 +50,9 @@ class Assignees(serializers.Serializer):
 class TodayOutput(serializers.Serializer):
     due_count = serializers.IntegerField()
     tasks = TaskOutput(many=True)
+    running_count = serializers.IntegerField()
+    recent = serializers.ListField(child=serializers.DictField())
+    campaign_rows = serializers.ListField(child=serializers.DictField())
     unanswered_count = serializers.IntegerField()
     unanswered = serializers.ListField(child=serializers.DictField())
     mailbox_attention_count = serializers.IntegerField()

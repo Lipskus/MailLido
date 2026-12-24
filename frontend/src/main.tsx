@@ -26,6 +26,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  Plus,
   CalendarDays,
   Users,
   Send,
@@ -63,7 +64,7 @@ const modules = [
     id: "today",
     name: "Dzisiaj",
     icon: CalendarDays,
-    description: "Twoje zadania, odpowiedzi i sprawy wymagające uwagi.",
+    description: "Najpierw rozmowy, które wymagają reakcji.",
   },
   {
     id: "contacts",
@@ -413,6 +414,11 @@ function Shell({
           </button>
           <GlobalSearch />
           <div className="header-actions">
+            {demo.data?.active && (
+              <span className="stage demo-badge">
+                {t("Dane demonstracyjne")}
+              </span>
+            )}
             <Reminders />
             <select
               aria-label={t("Język interfejsu")}
@@ -455,14 +461,25 @@ function Shell({
         <main id="main" tabIndex={-1}>
           <div className="page-heading">
             <div>
-              <p className="eyebrow">{t("MAIL LIDO / TWOJA PRZESTRZEŃ")}</p>
               <h1>{t(current.name)}</h1>
               <p>{t(current.description)}</p>
             </div>
-            {demo.data?.active && (
-              <span className="stage demo-badge">
-                {t("Dane demonstracyjne")}
-              </span>
+            {current.id === "today" && (
+              <div className="day-actions">
+                <span>
+                  <CalendarDays size={18} />
+                  {new Date().toLocaleDateString(i18n.language, {
+                    day: "numeric",
+                    month: "long",
+                  })}
+                </span>
+                {session.role !== "viewer" && (
+                  <a className="primary inline" href="#campaigns?new=1">
+                    <Plus size={18} />
+                    {t("Nowa kampania")}
+                  </a>
+                )}
+              </div>
             )}
           </div>
           {error && (

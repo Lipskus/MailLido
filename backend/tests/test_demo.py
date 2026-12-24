@@ -92,3 +92,18 @@ def test_campaign_status_and_contact_exclusions_use_server_filtering(owner, clie
     excluded = client.get("/api/v1/contacts/?excluded=1").json()
     assert excluded["count"] == 12
     assert all(c["outbound_blocked"] for c in excluded["results"])
+
+
+def test_dashboard_is_scoped_and_shows_real_drafts(owner, client):
+    seed(owner)
+    client.force_login(owner)
+    data = client.get("/api/v1/today/").json()
+    assert data["running_count"] == 0
+    assert len(data["campaign_rows"]) == 3
+    assert data["unanswered"][0]["contact__name"] == "Anna Nowak"
+    assert len(data["unanswered"][0]["preview"]) <= 125
+    assert len(data["recent"]) == 5
+    Mailbox.objects.get().mailboxgrant_set.all().delete()
+    hidden = client.get("/api/v1/today/").json()
+    for key in ("unanswered", "campaign_rows", "recent"):
+        assert hidden[key] == []
