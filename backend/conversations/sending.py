@@ -47,6 +47,9 @@ def queue_correspondence(user, data):
             ):
                 if str(getattr(saved_draft, key) or "") != str(data.get(key, "") or ""):
                     raise ValidationError("Save all draft changes before sending")
+            for key in ("extra_to", "cc", "bcc"):
+                if getattr(saved_draft, key) != data.get(key, []):
+                    raise ValidationError("Save all draft changes before sending")
             if saved_draft.thread_revision != data.get("revision"):
                 raise ValidationError("Draft thread changed; reload before sending")
         mailbox = Mailbox.objects.select_for_update().get(pk=data["mailbox_id"])
@@ -62,9 +65,24 @@ def queue_correspondence(user, data):
         contact, _ = save_contact(
             {"email": data["recipient"].casefold(), "language": data["language"]}
         )
+        extra_addresses = [*data.get("extra_to", []), *data.get("cc", []), *data.get("bcc", [])]
+        addresses = [contact.identity.email, *[address.casefold() for address in extra_addresses]]
+        if len(addresses) > 20 or len(set(addresses)) != len(addresses):
+            raise ValidationError("Choose at most 20 unique recipients")
+        if extra_addresses and data.get("purpose", "correspondence") != "correspondence":
+            raise ValidationError("Use a campaign for per-recipient marketing preferences")
+        additional_contacts = [
+            save_contact({"email": address, "language": data["language"]})[0]
+            for address in addresses[1:]
+        ]
+        recipients = [contact, *additional_contacts]
+        if any(c.state != "active" for c in recipients):
+            raise ValidationError("All recipients must be active contacts")
         from contacts.models import OutboundBlock
 
-        if OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists():
+        if OutboundBlock.objects.filter(
+            identity_id__in=[c.pk for c in recipients], active=True
+        ).exists():
             raise ValidationError(
                 "Recipient blocks all outbound mail; administrator review required"
             )
@@ -88,6 +106,14 @@ def queue_correspondence(user, data):
         campaign.audience.add(contact)
         prepare(campaign.pk, user)
         intent = SendIntent.objects.get(campaign=campaign)
+        intent.extra_to = [address.casefold() for address in data.get("extra_to", [])]
+        intent.cc = [address.casefold() for address in data.get("cc", [])]
+        intent.bcc = [address.casefold() for address in data.get("bcc", [])]
+        intent.additional_recipient_keys = [str(c.pk) for c in additional_contacts]
+        intent.recipient_count = len(recipients)
+        intent.save(
+            update_fields=["extra_to", "cc", "bcc", "additional_recipient_keys", "recipient_count"]
+        )
         if thread:
             last = thread.message_set.filter(direction="inbound").order_by("-received_at").first()
             intent.conversation_thread = thread

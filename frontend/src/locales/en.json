@@ -639,5 +639,15 @@
   "Usuń szkic": "Delete draft",
   "Zapisz szkic wiadomości": "Save message draft",
   "Szkic wiadomości zapisany.": "Message draft saved.",
-  "Masz niezapisany szkic. Opuścić formularz?": "You have an unsaved draft. Leave the composer?"
+  "Masz niezapisany szkic. Opuścić formularz?": "You have an unsaved draft. Leave the composer?",
+  "Przekazana wiadomość": "Forwarded message",
+  "Przekazujesz wyłącznie tekst. Załączniki nie są dołączane automatycznie.": "You are forwarding text only. Attachments are not included automatically.",
+  "Dodatkowi odbiorcy Do": "Additional To recipients",
+  "Do": "To",
+  "DW": "Cc",
+  "UDW": "Bcc",
+  "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.": "Separate addresses with commas. Maximum 20 unique recipients. Mailbox limits count each address, including Bcc.",
+  "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.": "Send multi-recipient marketing as a campaign with individual preferences.",
+  "Odpowiedz wszystkim": "Reply all",
+  "Przekaż tekst": "Forward text"
 }

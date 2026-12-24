@@ -1385,6 +1385,9 @@ export interface components {
             tags: string[];
         };
         CorrespondenceInput: {
+            extra_to?: string[];
+            cc?: string[];
+            bcc?: string[];
             /** Format: uuid */
             draft_id?: string;
             draft_revision?: number;
@@ -1458,6 +1461,9 @@ export interface components {
             /** Format: uuid */
             thread_id?: string | null;
             thread_revision?: number | null;
+            extra_to?: string[];
+            cc?: string[];
+            bcc?: string[];
             /** @default  */
             recipient: string;
             /** @default  */
@@ -1474,6 +1480,9 @@ export interface components {
             /** Format: uuid */
             thread_id?: string | null;
             thread_revision?: number | null;
+            extra_to?: string[];
+            cc?: string[];
+            bcc?: string[];
             /** @default  */
             recipient: string;
             /** @default  */
@@ -1539,6 +1548,7 @@ export interface components {
             campaign_id: string;
             /** Format: email */
             recipient: string;
+            recipient_count: number;
             subject: string;
             state: string;
             step: number;
@@ -1987,6 +1997,8 @@ export interface components {
             remote_policy: string;
             message_count: number;
             latest_inbound_sender: string;
+            latest_inbound_to: string[];
+            latest_inbound_cc: string[];
         };
         ThreadOutput: {
             /** Format: uuid */

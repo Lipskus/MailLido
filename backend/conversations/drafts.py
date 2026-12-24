@@ -21,6 +21,15 @@ class DraftInput(serializers.Serializer):
     mailbox_id = serializers.UUIDField()
     thread_id = serializers.UUIDField(allow_null=True, default=None)
     thread_revision = serializers.IntegerField(min_value=1, allow_null=True, default=None)
+    extra_to = serializers.ListField(
+        child=serializers.CharField(max_length=254), max_length=19, default=list
+    )
+    cc = serializers.ListField(
+        child=serializers.CharField(max_length=254), max_length=19, default=list
+    )
+    bcc = serializers.ListField(
+        child=serializers.CharField(max_length=254), max_length=19, default=list
+    )
     recipient = serializers.CharField(max_length=254, allow_blank=True, default="")
     subject = serializers.CharField(max_length=200, allow_blank=True, default="")
     text = serializers.CharField(

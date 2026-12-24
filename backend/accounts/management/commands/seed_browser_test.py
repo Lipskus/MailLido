@@ -53,5 +53,5 @@ class Command(BaseCommand):
             "INBOX",
             1,
             1,
-            b"From: fixture@example.test\r\nTo: browser-inbox@example.test\r\nSubject: Browser inbox fixture message\r\nMessage-ID: <browser-fixture@example.test>\r\n\r\nSynthetic browser message.\r\n",
+            b"From: fixture@example.test\r\nTo: browser-inbox@example.test, team-reply@example.test\r\nCc: copied@example.test\r\nSubject: Browser inbox fixture message\r\nMessage-ID: <browser-fixture@example.test>\r\n\r\nSynthetic browser message.\r\n",
         )

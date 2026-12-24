@@ -118,6 +118,8 @@ class ThreadChange(serializers.Serializer):
             "remote_policy": serializers.CharField(),
             "message_count": serializers.IntegerField(),
             "latest_inbound_sender": serializers.CharField(),
+            "latest_inbound_to": serializers.ListField(child=serializers.CharField()),
+            "latest_inbound_cc": serializers.ListField(child=serializers.CharField()),
         },
     ),
 )
@@ -136,6 +138,11 @@ def detail(request, thread_id):
             ]
         )
         messages.reverse()
+        latest = (
+            thread.message_set.filter(direction="inbound", automatic=False)
+            .order_by("-received_at", "-id")
+            .first()
+        )
         return Response(
             {
                 "thread": describe(thread),
@@ -146,6 +153,8 @@ def detail(request, thread_id):
                         "purpose": m.purpose,
                         "sender": m.sender,
                         "recipients": m.recipients,
+                        "to_recipients": m.to_recipients or m.recipients,
+                        "cc_recipients": m.cc_recipients,
                         "text": m.text,
                         "html": m.html,
                         "automatic": m.automatic,
@@ -160,6 +169,8 @@ def detail(request, thread_id):
                 ],
                 "remote_policy": "local_only",
                 "message_count": thread.message_set.count(),
+                "latest_inbound_to": (latest.to_recipients or latest.recipients) if latest else [],
+                "latest_inbound_cc": latest.cc_recipients if latest else [],
                 "latest_inbound_sender": thread.message_set.filter(
                     direction="inbound", automatic=False
                 )
@@ -251,6 +262,9 @@ def sync(request, mailbox_id):
 
 
 class CorrespondenceInput(serializers.Serializer):
+    extra_to = serializers.ListField(child=serializers.EmailField(), max_length=19, default=list)
+    cc = serializers.ListField(child=serializers.EmailField(), max_length=19, default=list)
+    bcc = serializers.ListField(child=serializers.EmailField(), max_length=19, default=list)
     draft_id = serializers.UUIDField(required=False)
     draft_revision = serializers.IntegerField(min_value=1, required=False)
     purpose = serializers.ChoiceField(
@@ -287,6 +301,13 @@ class CorrespondenceInput(serializers.Serializer):
     def validate(self, data):
         if ("draft_id" in data) != ("draft_revision" in data):
             raise ValidationError("Draft ID and revision must be supplied together")
+        addresses = [data["recipient"], *data["extra_to"], *data["cc"], *data["bcc"]]
+        if len(addresses) > 20 or len({address.casefold() for address in addresses}) != len(
+            addresses
+        ):
+            raise ValidationError("Choose at most 20 unique recipients across To, Cc and Bcc")
+        if data["purpose"] == "marketing" and len(addresses) > 1:
+            raise ValidationError("Use a campaign for per-recipient marketing preferences")
         return data
 
     def validate_subject(self, value):

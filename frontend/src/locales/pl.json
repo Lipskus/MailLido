@@ -639,5 +639,15 @@
   "Usuń szkic": "Usuń szkic",
   "Zapisz szkic wiadomości": "Zapisz szkic wiadomości",
   "Szkic wiadomości zapisany.": "Szkic wiadomości zapisany.",
-  "Masz niezapisany szkic. Opuścić formularz?": "Masz niezapisany szkic. Opuścić formularz?"
+  "Masz niezapisany szkic. Opuścić formularz?": "Masz niezapisany szkic. Opuścić formularz?",
+  "Przekazana wiadomość": "Przekazana wiadomość",
+  "Przekazujesz wyłącznie tekst. Załączniki nie są dołączane automatycznie.": "Przekazujesz wyłącznie tekst. Załączniki nie są dołączane automatycznie.",
+  "Dodatkowi odbiorcy Do": "Dodatkowi odbiorcy Do",
+  "Do": "Do",
+  "DW": "DW",
+  "UDW": "UDW",
+  "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.": "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
+  "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.": "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.",
+  "Odpowiedz wszystkim": "Odpowiedz wszystkim",
+  "Przekaż tekst": "Przekaż tekst"
 }

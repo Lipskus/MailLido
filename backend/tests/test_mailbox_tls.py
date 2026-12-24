@@ -71,7 +71,14 @@ class Fixture(socketserver.BaseRequestHandler):
                         valid = base64.b64decode(parts[2]) == b"\0fixture\0correct-password"
                         send("235 Authenticated" if valid else "535 Credentials rejected")
                     elif verb in {"MAIL", "RCPT"}:
-                        send("250 OK")
+                        refused = (
+                            verb == "RCPT"
+                            and getattr(self.server, "outcome", "") == "reject_rcpt"
+                            and b"hidden@example.test" in line
+                        )
+                        send("550 Denied" if refused else "250 OK")
+                    elif verb == "RSET":
+                        send("250 Reset")
                     elif verb == "DATA":
                         send("354 Continue")
                         body = []
@@ -195,6 +202,60 @@ def test_smtp_submission_outcomes_and_unsubscribe_headers(tls_material, outcome,
             assert b"List-Unsubscribe-Post: List-Unsubscribe=One-Click" in server.message
             assert b"Date:" in server.message
             assert b"From: MailLido team <sender@example.test>" in server.message
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
+
+
+@pytest.mark.parametrize(
+    "outcome,expected",
+    [
+        ("accept", "accepted"),
+        ("reject", "rejected"),
+        ("disconnect", "unknown"),
+        ("reject_rcpt", "rejected"),
+    ],
+)
+def test_group_submission_real_tls_and_no_data_on_recipient_rejection(
+    tls_material, outcome, expected
+):
+    from mailboxes.transports import submit
+
+    server_context, trusted = tls_material
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Fixture) as server:
+        server.protocol, server.mode, server.outcome = "smtp", "implicit", outcome
+        server.tls = server_context
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        config = {
+            "host": "localhost",
+            "port": server.server_address[1],
+            "tls": "implicit",
+            "username": "fixture",
+            "password": "correct-password",
+        }
+        try:
+            with (
+                override_settings(MAILBOX_PRIVATE_HOST_ALLOWLIST=["localhost"]),
+                patch("mailboxes.transports.ssl.create_default_context", return_value=trusted),
+            ):
+                result = submit(
+                    config,
+                    "sender@example.test",
+                    "recipient@example.test",
+                    "Group",
+                    "Zażółć gęślą",
+                    "<group@example.test>",
+                    cc=["copy@example.test"],
+                    bcc=["hidden@example.test"],
+                )
+            assert result["state"] == expected
+            if outcome == "reject_rcpt":
+                assert not hasattr(server, "message")
+            else:
+                assert b"Cc: copy@example.test" in server.message
+                assert b"hidden@example.test" not in server.message
+                assert b"List-Unsubscribe" not in server.message
         finally:
             server.shutdown()
             thread.join(timeout=3)

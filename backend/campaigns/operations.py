@@ -70,6 +70,7 @@ class IntentOutput(serializers.Serializer):
     id = serializers.UUIDField()
     campaign_id = serializers.UUIDField()
     recipient = serializers.EmailField()
+    recipient_count = serializers.IntegerField()
     subject = serializers.CharField()
     state = serializers.CharField()
     step = serializers.IntegerField()
@@ -120,6 +121,7 @@ def ledger(request):
                 "id": intent.pk,
                 "campaign_id": intent.campaign_id,
                 "recipient": intent.recipient,
+                "recipient_count": intent.recipient_count,
                 "subject": intent.subject,
                 "state": intent.state,
                 "step": intent.step,

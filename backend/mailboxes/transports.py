@@ -138,6 +138,9 @@ def submit(
     html="",
     in_reply_to="",
     sender_name="",
+    extra_to=None,
+    cc=None,
+    bcc=None,
 ):
     """One SMTP attempt. Accepted is not delivered; uncertain outcomes are terminal."""
     from email.message import EmailMessage
@@ -146,7 +149,11 @@ def submit(
     from email.utils import formataddr
 
     message["From"] = formataddr((sender_name, sender)) if sender_name else sender
-    message["To"] = recipient
+    extra_to, cc, bcc = extra_to or [], cc or [], bcc or []
+    envelope = [recipient, *extra_to, *cc, *bcc]
+    message["To"] = ", ".join([recipient, *extra_to])
+    if cc:
+        message["Cc"] = ", ".join(cc)
     message["Subject"] = subject
     message["Message-ID"] = message_id
     if in_reply_to and "\r" not in in_reply_to and "\n" not in in_reply_to:
@@ -173,6 +180,38 @@ def submit(
             client.starttls(context=context)
             client.ehlo()
         client.login(config["username"], config["password"])
+        if len(envelope) > 1:
+            # Refuse the whole message before DATA if any address is rejected.
+            # Bcc appears only in the SMTP envelope, never in MIME headers.
+            from email import policy
+
+            international = any(not value.isascii() for value in [sender, *envelope])
+            options = []
+            if international:
+                if not client.has_extn("smtputf8"):
+                    return {"state": "failed", "code": "smtputf8_unavailable"}
+                options = ["SMTPUTF8", "BODY=8BITMIME"]
+            wire = message.as_bytes(
+                policy=policy.SMTPUTF8 if international else policy.SMTP.clone(cte_type="7bit")
+            )
+            code, response = client.mail(sender, options=options)
+            if code != 250:
+                raise smtplib.SMTPSenderRefused(code, response, sender)
+            refused = {}
+            for address in envelope:
+                code, response = client.rcpt(address)
+                if code not in (250, 251):
+                    refused[address] = (code, response)
+            if refused:
+                try:
+                    client.rset()
+                finally:
+                    raise smtplib.SMTPRecipientsRefused(refused)
+            submitting = True
+            code, response = client.data(wire)
+            if code != 250:
+                raise smtplib.SMTPDataError(code, response)
+            return {"state": "accepted", "code": "smtp_accepted"}
         submitting = True
         refused = client.send_message(message)
         return {

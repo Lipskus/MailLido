@@ -327,10 +327,21 @@ test("login, settings, theme and logout against the private API", async ({
     .getByRole("button", { name: /Browser inbox fixture message/ })
     .click();
   await page.unroute("**/api/v1/conversations/*/");
-  await page.getByRole("button", { name: "Odpowiedz", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Odpowiedz wszystkim", exact: true })
+    .click();
   await expect(page.getByLabel("Odbiorca wiadomości")).toHaveValue(
     "fixture@example.test",
   );
+  await expect(
+    page.getByRole("textbox", { name: "Dodatkowi odbiorcy Do", exact: true }),
+  ).toHaveValue("team-reply@example.test");
+  await expect(
+    page.getByRole("textbox", { name: "DW", exact: true }),
+  ).toHaveValue("copied@example.test");
+  await page
+    .getByRole("textbox", { name: "UDW", exact: true })
+    .fill("hidden@example.test");
   await page
     .getByLabel("Treść wiadomości", { exact: true })
     .fill("Test reply without external delivery");
@@ -364,6 +375,9 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("textbox", { name: "Treść wiadomości", exact: true }),
   ).toHaveValue("Test reply without external delivery");
+  await expect(
+    page.getByRole("textbox", { name: "UDW", exact: true }),
+  ).toHaveValue("hidden@example.test");
   page.once("dialog", (dialog) => dialog.accept());
   await draftsPanel
     .getByRole("button", { name: "Usuń szkic", exact: true })
@@ -371,6 +385,19 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("textbox", { name: "Treść wiadomości", exact: true }),
   ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Przekaż tekst", exact: true })
+    .click();
+  await expect(
+    page.getByRole("textbox", { name: "Temat wiadomości", exact: true }),
+  ).toHaveValue("Fwd: Browser inbox fixture message");
+  await expect(
+    page.getByRole("textbox", { name: "Treść wiadomości", exact: true }),
+  ).toHaveValue(/Synthetic browser message/);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Zamknij formularz", exact: true })
+    .click();
   await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
   await page.getByRole("link", { name: "Sprzedaż", exact: true }).click();
   await page.getByRole("button", { name: "Dodaj szansę", exact: true }).click();

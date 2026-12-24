@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from campaigns.html import clean
 from campaigns.models import RecipientEvent, SendIntent
-from contacts.models import Contact
+from contacts.models import Contact, RecipientIdentity
 from mailboxes.models import Mailbox
 
 from .models import Attachment, Message, RemoteMessage, Thread, Tombstone
@@ -61,6 +61,7 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 references.extend(
                     re.findall(r"<[^<>\s]{1,990}>", str(original.get("Message-ID", "")))
                 )
+    references = references[-100:]
     automatic = str(parsed.get("Auto-Submitted", "no")).lower() != "no" or str(
         parsed.get("Precedence", "")
     ).lower() in {"bulk", "junk", "list"}
@@ -109,9 +110,19 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 .order_by("-received_at")
                 .first()
             )
-            intent = SendIntent.objects.filter(
-                campaign__mailbox=mailbox, message_id__in=references, recipient=sender
-            ).first()
+            referenced_intents = list(
+                SendIntent.objects.filter(campaign__mailbox=mailbox, message_id__in=references)[
+                    :100
+                ]
+            )
+            intent = next(
+                (
+                    i
+                    for i in referenced_intents
+                    if sender in [i.recipient, *i.extra_to, *i.cc, *i.bcc]
+                ),
+                None,
+            )
             if parent and (parent.sender == sender or sender in parent.recipients):
                 thread = Thread.objects.select_for_update().get(pk=parent.thread_id)
             else:
@@ -131,9 +142,15 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 raw_digest=digest,
                 sender=sender[:254],
                 recipients=[
-                    address.casefold()
-                    for _, address in getaddresses([str(parsed.get("To", ""))])
-                    if address
+                    a.casefold()
+                    for _, a in getaddresses([str(parsed.get("To", "")), str(parsed.get("Cc", ""))])
+                    if a
+                ][:100],
+                to_recipients=[
+                    a.casefold() for _, a in getaddresses([str(parsed.get("To", ""))]) if a
+                ][:100],
+                cc_recipients=[
+                    a.casefold() for _, a in getaddresses([str(parsed.get("Cc", ""))]) if a
                 ][:100],
                 text=plain,
                 html=clean(markup),
@@ -178,31 +195,33 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 ).update(state="replied")
             from contacts.models import OutboundBlock
 
-            for bounced in SendIntent.objects.filter(
-                campaign__mailbox=mailbox,
-                message_id__in=references,
-                recipient__in=failed_recipients,
-            ):
+            for bounced in referenced_intents:
+                affected = failed_recipients.intersection(
+                    [bounced.recipient, *bounced.extra_to, *bounced.cc, *bounced.bcc]
+                )
+                if not affected:
+                    continue
                 RecipientEvent.objects.get_or_create(
                     intent=bounced, kind="bounced", source_id=message.pk
                 )
-                block, created = OutboundBlock.objects.get_or_create(
-                    identity_id=bounced.contact_id,
-                    defaults={
-                        "active": True,
-                        "reason": "delivery_failure",
-                        "note": "Delivery failure report matched the recipient and original message. Review before resuming.",
-                    },
-                )
-                if not created and not block.active:
-                    block.active = True
-                    block.reason = "delivery_failure"
-                    block.note = "A new delivery failure report requires review."
-                    block.updated_by = None
-                    block.save()
-                SendIntent.objects.filter(contact_id=bounced.contact_id, state="queued").exclude(
-                    campaign=bounced.campaign
-                ).update(state="blocked")
+                for identity in RecipientIdentity.objects.filter(email__in=affected):
+                    block, created = OutboundBlock.objects.get_or_create(
+                        identity=identity,
+                        defaults={
+                            "active": True,
+                            "reason": "delivery_failure",
+                            "note": "Delivery failure report matched the recipient and original message. Review before resuming.",
+                        },
+                    )
+                    if not created and not block.active:
+                        block.active = True
+                        block.reason = "delivery_failure"
+                        block.note = "A new delivery failure report requires review."
+                        block.updated_by = None
+                        block.save()
+                    SendIntent.objects.filter(contact_id=identity.pk, state="queued").exclude(
+                        campaign=bounced.campaign
+                    ).update(state="blocked")
                 SendIntent.objects.filter(
                     campaign=bounced.campaign,
                     contact_id=bounced.contact_id,
@@ -244,7 +263,9 @@ def record_outbound(intent):
             rfc_id=intent.message_id,
             raw_digest=digest,
             sender=intent.sender,
-            recipients=[intent.recipient],
+            recipients=[intent.recipient, *intent.extra_to, *intent.cc, *intent.bcc],
+            to_recipients=[intent.recipient, *intent.extra_to],
+            cc_recipients=intent.cc,
             text=intent.text,
             html=intent.html,
             received_at=timezone.now(),

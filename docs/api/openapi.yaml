@@ -2836,6 +2836,24 @@ components:
     CorrespondenceInput:
       type: object
       properties:
+        extra_to:
+          type: array
+          items:
+            type: string
+            format: email
+          maxItems: 19
+        cc:
+          type: array
+          items:
+            type: string
+            format: email
+          maxItems: 19
+        bcc:
+          type: array
+          items:
+            type: string
+            format: email
+          maxItems: 19
         draft_id:
           type: string
           format: uuid
@@ -3000,6 +3018,24 @@ components:
           type: integer
           minimum: 1
           nullable: true
+        extra_to:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
+        cc:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
+        bcc:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
         recipient:
           type: string
           default: ''
@@ -3038,6 +3074,24 @@ components:
           type: integer
           minimum: 1
           nullable: true
+        extra_to:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
+        cc:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
+        bcc:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 19
         recipient:
           type: string
           default: ''
@@ -3189,6 +3243,8 @@ components:
         recipient:
           type: string
           format: email
+        recipient_count:
+          type: integer
         subject:
           type: string
         state:
@@ -3212,6 +3268,7 @@ components:
       - created_at
       - id
       - recipient
+      - recipient_count
       - result_code
       - reviewed
       - state
@@ -4248,8 +4305,18 @@ components:
           type: integer
         latest_inbound_sender:
           type: string
+        latest_inbound_to:
+          type: array
+          items:
+            type: string
+        latest_inbound_cc:
+          type: array
+          items:
+            type: string
       required:
+      - latest_inbound_cc
       - latest_inbound_sender
+      - latest_inbound_to
       - message_count
       - messages
       - remote_policy

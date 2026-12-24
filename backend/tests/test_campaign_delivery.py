@@ -546,3 +546,94 @@ def test_saved_draft_is_consumed_atomically_and_retry_is_idempotent(campaign_fix
     assert not ComposerDraft.objects.filter(pk=saved.pk).exists()
     assert queue_correspondence(user, data).pk == intent.pk
     assert SendIntent.objects.count() == 1
+
+
+def test_group_recipient_blocks_limits_and_reply_threading(campaign_fixture):
+    from email.message import EmailMessage
+
+    from campaigns.models import RecipientEvent
+    from contacts.models import OutboundBlock
+    from conversations.sending import queue_correspondence
+    from conversations.services import ingest
+
+    campaign, user, contact = campaign_fixture
+    data = {
+        "request_key": uuid.uuid4(),
+        "mailbox_id": campaign.mailbox_id,
+        "recipient": contact.identity.email,
+        "cc": ["other@example.test"],
+        "subject": "Group",
+        "text": "Shared text",
+        "language": "pl",
+    }
+    group = queue_correspondence(user, data)
+    other = Contact.objects.get(identity__email="other@example.test")
+    assert group.recipient_count == 2 and group.additional_recipient_keys == [str(other.pk)]
+    campaign.mailbox.daily_limit = 1
+    campaign.mailbox.save()
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    assert deliver(group.pk, transport=transport) == "daily_limit"
+    transport.assert_not_called()
+    campaign.mailbox.daily_limit = 2
+    campaign.mailbox.save()
+    assert deliver(group.pk, transport=transport) == "accepted"
+    group.refresh_from_db()
+    reply = EmailMessage()
+    reply["From"] = other.identity.email
+    reply["To"] = campaign.mailbox.email
+    reply["Cc"] = contact.identity.email
+    reply["In-Reply-To"] = group.message_id
+    reply.set_content("Group response")
+    incoming = ingest(campaign.mailbox_id, "INBOX", 1, 200, reply.as_bytes())
+    assert incoming.thread_id == group.conversation_thread_id
+    assert incoming.cc_recipients == [contact.identity.email]
+    assert RecipientEvent.objects.filter(intent=group, kind="replied").count() == 1
+    blocked = queue_correspondence(user, {**data, "request_key": uuid.uuid4()})
+    OutboundBlock.objects.create(identity=other.identity)
+    assert deliver(blocked.pk, transport=transport) == "recipient_blocked"
+    assert transport.call_count == 1
+    single = queue_correspondence(user, {**data, "request_key": uuid.uuid4(), "cc": []})
+    assert deliver(single.pk, transport=transport) == "daily_limit"
+    with pytest.raises(ValidationError, match="blocks all outbound"):
+        queue_correspondence(user, {**data, "request_key": uuid.uuid4()})
+    with pytest.raises(ValidationError, match="campaign"):
+        queue_correspondence(user, {**data, "request_key": uuid.uuid4(), "purpose": "marketing"})
+
+
+def test_group_dsn_blocks_only_the_failed_recipient(campaign_fixture):
+    from email.message import EmailMessage
+
+    from contacts.models import OutboundBlock
+    from conversations.sending import queue_correspondence
+    from conversations.services import ingest
+
+    campaign, user, contact = campaign_fixture
+    intent = queue_correspondence(
+        user,
+        {
+            "request_key": uuid.uuid4(),
+            "mailbox_id": campaign.mailbox_id,
+            "recipient": contact.identity.email,
+            "cc": ["failed@example.test"],
+            "subject": "Group",
+            "text": "Body",
+            "language": "pl",
+        },
+    )
+    report = EmailMessage()
+    report["From"] = "mailer-daemon@example.test"
+    report["Auto-Submitted"] = "auto-generated"
+    report.set_type("multipart/report")
+    status = EmailMessage()
+    status.set_type("message/delivery-status")
+    block = EmailMessage()
+    block["Final-Recipient"] = "rfc822; failed@example.test"
+    block["Action"] = "failed"
+    status.set_payload([block])
+    report.attach(status)
+    original = EmailMessage()
+    original.set_content("Message-ID: " + intent.message_id + "\r\n", subtype="rfc822-headers")
+    report.attach(original)
+    ingest(campaign.mailbox_id, "INBOX", 1, 202, report.as_bytes())
+    assert OutboundBlock.objects.get().identity.email == "failed@example.test"
+    assert not OutboundBlock.objects.filter(identity=contact.identity).exists()

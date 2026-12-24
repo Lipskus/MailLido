@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -189,7 +190,9 @@ def deliver(intent_id, edge=None, transport=submit):
     ):
         return "paused"
 
-    target = SendIntent.objects.values("campaign_id", "contact_id").get(pk=intent_id)
+    target = SendIntent.objects.values(
+        "campaign_id", "contact_id", "additional_recipient_keys"
+    ).get(pk=intent_id)
     with transaction.atomic():
         control, _ = DeliveryControl.objects.get_or_create(pk=1, defaults={"paused": False})
         control = DeliveryControl.objects.select_for_update().get(pk=control.pk)
@@ -198,7 +201,10 @@ def deliver(intent_id, edge=None, transport=submit):
         # Shared claim lock order: delivery control -> campaign -> mailbox -> contact -> intent.
         campaign = Campaign.objects.select_for_update().get(pk=target["campaign_id"])
         mailbox = Mailbox.objects.select_for_update().get(pk=campaign.mailbox_id)
-        contact = Contact.objects.select_for_update().get(pk=target["contact_id"])
+        contact_keys = [str(target["contact_id"]), *target["additional_recipient_keys"]]
+        recipients = list(
+            Contact.objects.select_for_update().filter(pk__in=contact_keys).order_by("pk")
+        )
         intent = (
             SendIntent.objects.select_for_update(of=("self",))
             .select_related("recipient_link")
@@ -224,11 +230,15 @@ def deliver(intent_id, edge=None, transport=submit):
             or intent.mailbox_configuration_version != mailbox.configuration_version
         ):
             return "configuration_changed"
-        if OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists():
+        if OutboundBlock.objects.filter(identity_id__in=contact_keys, active=True).exists():
             intent.state = "blocked"
             intent.save(update_fields=["state"])
             return "recipient_blocked"
-        if not mailbox.active or contact.state != "active":
+        if (
+            not mailbox.active
+            or len(recipients) != len(contact_keys)
+            or any(c.state != "active" for c in recipients)
+        ):
             return "not_ready"
         local_now = timezone.now().astimezone(ZoneInfo(campaign.timezone))
         if not campaign.window_start <= local_now.hour < campaign.window_end:
@@ -239,9 +249,13 @@ def deliver(intent_id, edge=None, transport=submit):
             .astimezone(datetime_timezone.utc)
             .replace(hour=0, minute=0, second=0, microsecond=0)
         )
-        if SendAttempt.objects.filter(
-            intent__campaign__mailbox=mailbox, started_at__gte=start
-        ).count() >= min(campaign.daily_limit, mailbox.daily_limit):
+        used = (
+            SendAttempt.objects.filter(
+                intent__campaign__mailbox=mailbox, started_at__gte=start
+            ).aggregate(total=Sum("intent__recipient_count"))["total"]
+            or 0
+        )
+        if used + intent.recipient_count > min(campaign.daily_limit, mailbox.daily_limit):
             return "daily_limit"
         if campaign.purpose == "marketing":
             if not intent.recipient_link_id or not marketing_allowed(
@@ -268,6 +282,9 @@ def deliver(intent_id, edge=None, transport=submit):
             html=intent.html,
             in_reply_to=intent.in_reply_to,
             sender_name=intent.sender_name,
+            extra_to=intent.extra_to,
+            cc=intent.cc,
+            bcc=intent.bcc,
         )
     except Exception:
         result = {"state": "unknown", "code": "interrupted_submission"}

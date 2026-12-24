@@ -101,6 +101,7 @@ export default function DeliverySettings({ role }: { role: string }) {
 type Entry = {
   id: string;
   recipient: string;
+  recipient_count: number;
   subject: string;
   state: string;
   step: number;
@@ -201,7 +202,10 @@ export function Outbox({ role }: { role: string }) {
           <tbody>
             {entries.data?.results.map((e) => (
               <tr key={e.id}>
-                <td>{e.recipient}</td>
+                <td>
+                  {e.recipient}
+                  {e.recipient_count > 1 ? ` (+${e.recipient_count - 1})` : ""}
+                </td>
                 <td>
                   {e.subject}
                   <br />

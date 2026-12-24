@@ -1,0 +1,13 @@
+# Recipient groups, Reply all and text forwarding
+
+Ordinary correspondence accepts one primary To address plus additional To, Cc and Bcc addresses, with at most 20 unique addresses across all roles. Case-insensitive duplicates and header injection are rejected. Multi-recipient marketing must use campaigns so each recipient retains an individual opt-out capability and preference check.
+
+The private send intent snapshots all envelope recipients, roles and identity keys. Queue creation and the final claim check every recipient for active contact state and all-outbound restrictions. The mailbox daily cap counts envelope recipients, including Bcc and failed or uncertain attempts. Each shared message has one durable attempt and Message-ID; reports count message attempts, while the outbox shows the recipient count. SMTP acceptance is not evidence of delivery.
+
+For shared messages, SMTP checks every RCPT response before DATA. If any recipient is rejected, the client resets the transaction and sends no message body to any recipient. Once DATA begins, a lost connection remains unknown and is never automatically retried. Bcc addresses are carried only in the SMTP envelope and private CRM records, not MIME headers. Private drafts retain all recipient roles and revision checks.
+
+Incoming To/Cc headers are retained separately. Reply all uses the latest non-automatic incoming message, independently of message pagination, deduplicates addresses and excludes the sending mailbox. Bcc recipients are never inferred for Reply all. Replies from additional recipients join the existing conversation and record a reply event. A matching delivery failure blocks the failed identity, without blocking successful co-recipients.
+
+Forward text creates a new, editable ordinary-message draft, with the original sender, time and text. A known marketing message retains its marketing purpose. This action explicitly does not forward attachments or HTML-only content; the latter cannot use the text-forward action. Full outbound attachment support remains open.
+
+Tests cover ordinary/marketing boundaries, duplicate addresses, Bcc secrecy, recipient-wide blocking, weighted limits, additional-recipient replies and DSNs. Both a protocol double and actual loopback TLS SMTP fixtures exercise envelope rejection before DATA, DATA rejection and uncertain connection loss. Browser coverage exercises Reply all, additional To/Cc/Bcc draft persistence, self-address exclusion and text forwarding. No external recipients are used.

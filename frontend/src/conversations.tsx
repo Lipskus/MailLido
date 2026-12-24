@@ -20,6 +20,8 @@ type Message = {
   purpose: string;
   sender: string;
   recipients: string[];
+  to_recipients: string[];
+  cc_recipients: string[];
   text: string;
   html: string;
   automatic: boolean;
@@ -28,6 +30,9 @@ type Message = {
   attachments: { id: string; name: string; size: number }[];
 };
 type SavedDraft = {
+  extra_to: string[];
+  cc: string[];
+  bcc: string[];
   id: string;
   revision: number;
   mailbox_id: string;
@@ -45,6 +50,8 @@ type Detail = {
   remote_policy: string;
   message_count: number;
   latest_inbound_sender: string;
+  latest_inbound_to: string[];
+  latest_inbound_cc: string[];
 };
 export default function Conversations({ role }: { role: string }) {
   const { t } = useTranslation();
@@ -97,6 +104,9 @@ export default function Conversations({ role }: { role: string }) {
     mailbox_id: "",
     purpose: "correspondence",
     recipient: "",
+    extra_to: "",
+    cc: "",
+    bcc: "",
     subject: "",
     text: "",
     language: "pl",
@@ -143,7 +153,8 @@ export default function Conversations({ role }: { role: string }) {
   );
   const mailboxes = useQuery({
     queryKey: ["mailboxes"],
-    queryFn: () => api<{ id: string; name: string }[]>("/mailboxes/"),
+    queryFn: () =>
+      api<{ id: string; name: string; email: string }[]>("/mailboxes/"),
   });
   async function action(run: () => Promise<unknown>) {
     setBusy(true);
@@ -174,7 +185,7 @@ export default function Conversations({ role }: { role: string }) {
       if (remove || values.state) setSelected("");
     });
   }
-  function compose(reply = false) {
+  function compose(reply = false, all = false, forwarded?: Message) {
     if (
       composing &&
       dirty &&
@@ -186,20 +197,75 @@ export default function Conversations({ role }: { role: string }) {
     const thread = reply ? detail.data?.thread : undefined;
     setReplyThread(thread);
     setRequestKey(crypto.randomUUID());
+    const ownAddress = mailboxes.data
+      ?.find((m) => m.id === detail.data?.thread.mailbox_id)
+      ?.email.toLowerCase();
+    const sender = detail.data?.latest_inbound_sender.toLowerCase();
+    const seen = new Set([ownAddress, sender]);
+    const unique = (addresses: string[]) =>
+      addresses.filter((a) => {
+        const address = a.toLowerCase();
+        if (seen.has(address)) return false;
+        seen.add(address);
+        return true;
+      });
+    const extraTo = all ? unique(detail.data?.latest_inbound_to || []) : [];
+    const cc = all ? unique(detail.data?.latest_inbound_cc || []) : [];
     setDraft({
-      mailbox_id: thread?.mailbox_id || mailboxes.data?.[0]?.id || "",
-      purpose: "correspondence",
+      extra_to: extraTo.join(", "),
+      cc: cc.join(", "),
+      bcc: "",
+      mailbox_id:
+        (forwarded ? detail.data?.thread.mailbox_id : undefined) ||
+        thread?.mailbox_id ||
+        mailboxes.data?.[0]?.id ||
+        "",
+      purpose:
+        forwarded?.purpose === "marketing" ? "marketing" : "correspondence",
       recipient: reply ? detail.data?.latest_inbound_sender || "" : "",
-      subject: thread ? `Re: ${thread.subject}` : "",
-      text: "",
+      subject: forwarded
+        ? `Fwd: ${detail.data?.thread.subject || ""}`
+        : thread
+          ? `Re: ${thread.subject}`
+          : "",
+      text: forwarded
+        ? `
+
+--- ${t("Przekazana wiadomość")} ---
+${forwarded.sender}
+${forwarded.received_at}
+
+${forwarded.text}`
+        : "",
       language: "pl",
     });
     setComposing(true);
+    if (forwarded) {
+      setDirty(true);
+      setMessage(
+        t(
+          "Przekazujesz wyłącznie tekst. Załączniki nie są dołączane automatycznie.",
+        ),
+      );
+    }
+  }
+  function payload() {
+    const addresses = (value: string) =>
+      value
+        .split(",")
+        .map((a) => a.trim())
+        .filter(Boolean);
+    return {
+      ...draft,
+      extra_to: addresses(draft.extra_to),
+      cc: addresses(draft.cc),
+      bcc: addresses(draft.bcc),
+    };
   }
   async function persistDraft() {
     const id = savedDraft?.id || requestKey;
     const result = await api<SavedDraft>(`/drafts/${id}/`, "PUT", {
-      ...draft,
+      ...payload(),
       revision: savedDraft?.revision || 0,
       thread_id: replyThread?.id || null,
       thread_revision: replyThread?.revision || null,
@@ -227,6 +293,9 @@ export default function Conversations({ role }: { role: string }) {
       setDraft({
         mailbox_id: fresh.mailbox_id,
         recipient: fresh.recipient,
+        extra_to: fresh.extra_to.join(", "),
+        cc: fresh.cc.join(", "),
+        bcc: fresh.bcc.join(", "),
         subject: fresh.subject,
         text: fresh.text,
         purpose: fresh.purpose,
@@ -247,7 +316,7 @@ export default function Conversations({ role }: { role: string }) {
           : savedDraft
         : undefined;
       await api("/correspondence/", "POST", {
-        ...draft,
+        ...payload(),
         ...(saved
           ? { draft_id: saved.id, draft_revision: saved.revision }
           : {}),
@@ -468,6 +537,50 @@ export default function Conversations({ role }: { role: string }) {
                 />
               </label>
             </div>
+            <div className="mailbox-grid">
+              <label>
+                {t("Dodatkowi odbiorcy Do")}
+                <input
+                  type="email"
+                  multiple
+                  value={draft.extra_to}
+                  onChange={(e) =>
+                    setDraft({ ...draft, extra_to: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                {t("DW")}
+                <input
+                  type="email"
+                  multiple
+                  value={draft.cc}
+                  onChange={(e) => setDraft({ ...draft, cc: e.target.value })}
+                />
+              </label>
+              <label>
+                {t("UDW")}
+                <input
+                  type="email"
+                  multiple
+                  value={draft.bcc}
+                  onChange={(e) => setDraft({ ...draft, bcc: e.target.value })}
+                />
+              </label>
+            </div>
+            <p>
+              {t(
+                "Oddziel adresy przecinkami. Maksymalnie 20 unikalnych odbiorców. Limit skrzynki liczy każdy adres, również UDW.",
+              )}
+            </p>
+            {draft.purpose === "marketing" &&
+              (draft.extra_to || draft.cc || draft.bcc) && (
+                <p role="alert">
+                  {t(
+                    "Marketing do wielu odbiorców wysyłaj jako kampanię z osobnymi preferencjami.",
+                  )}
+                </p>
+              )}
             <label>
               {t("Temat wiadomości")}
               <input
@@ -639,6 +752,19 @@ export default function Conversations({ role }: { role: string }) {
                   </button>
                   <button
                     className="text-button"
+                    disabled={
+                      busy ||
+                      detail.isFetching ||
+                      state !== "active" ||
+                      !detail.data.latest_inbound_sender ||
+                      !mailboxes.data
+                    }
+                    onClick={() => compose(true, true)}
+                  >
+                    {t("Odpowiedz wszystkim")}
+                  </button>
+                  <button
+                    className="text-button"
                     disabled={busy || detail.isFetching}
                     onClick={() =>
                       void change({ unread: !detail.data!.thread.unread })
@@ -705,6 +831,21 @@ export default function Conversations({ role }: { role: string }) {
                     </p>
                   )}
                   <strong>{item.sender}</strong>
+                  <p>
+                    {t("Do")}: {item.to_recipients.join(", ")}
+                    {item.cc_recipients.length
+                      ? ` · ${t("DW")}: ${item.cc_recipients.join(", ")}`
+                      : ""}
+                  </p>
+                  {role !== "viewer" && (
+                    <button
+                      className="text-button"
+                      disabled={busy || !item.text}
+                      onClick={() => compose(false, false, item)}
+                    >
+                      {t("Przekaż tekst")}
+                    </button>
+                  )}
                   {(role === "owner" || role === "admin") && (
                     <button
                       className="text-button"
