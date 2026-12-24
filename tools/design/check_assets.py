@@ -31,8 +31,10 @@ with Image.open(root / 'assets/brand/favicon.ico') as im:
     assert {(16,16),(32,32),(48,48)} <= im.ico.sizes()
 missing = []
 for p in root.rglob('*.md'):
+    if any(part in {'node_modules', '.venv', 'test-results', 'dist', '.git'} for part in p.relative_to(root).parts):
+        continue
     for link in re.findall(r'\]\(([^)]+)\)', p.read_text()):
-        if '://' in link or link.startswith('#'):
+        if '://' in link or link.startswith(('#', 'mailto:')):
             continue
         target = link.split('#')[0]
         if target and not (p.parent / target).exists():

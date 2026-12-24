@@ -1,0 +1,108 @@
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENVIRONMENT = os.environ.get("MAILLIDO_ENV", "production")
+if ENVIRONMENT not in {"development", "production", "test"}:
+    raise ImproperlyConfigured("Invalid MAILLIDO_ENV")
+DEBUG = False
+SECRET_KEY = os.environ.get("CORE_SECRET_KEY", "")
+if len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured("CORE_SECRET_KEY must contain at least 50 characters")
+ALLOWED_HOSTS = os.environ.get("CORE_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "rest_framework",
+    "drf_spectacular",
+    "accounts",
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.RequestLogMiddleware",
+]
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("CORE_DB_NAME", "maillido_core"),
+        "USER": os.environ.get("CORE_DB_USER", "maillido_core"),
+        "PASSWORD": os.environ.get("CORE_DB_PASSWORD", ""),
+        "HOST": os.environ.get("CORE_DB_HOST", "database"),
+        "PORT": os.environ.get("CORE_DB_PORT", "5432"),
+        "CONN_MAX_AGE": 60,
+    }
+}
+if ENVIRONMENT == "production" and not DATABASES["default"]["PASSWORD"]:
+    raise ImproperlyConfigured("CORE_DB_PASSWORD is required")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ.get("CORE_REDIS_URL", "redis://broker:6379/1"),
+    }
+}
+SESSION_COOKIE_NAME = "maillido_session"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = ENVIRONMENT == "production"
+CSRF_COOKIE_SECURE = ENVIRONMENT == "production"
+CSRF_COOKIE_HTTPONLY = True
+CSRF_TRUSTED_ORIGINS = list(filter(None, os.environ.get("CORE_CSRF_ORIGINS", "").split(",")))
+SECURE_SSL_REDIRECT = ENVIRONMENT == "production"
+SECURE_HSTS_SECONDS = 3600 if ENVIRONMENT == "production" else 0
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "no-referrer"
+X_FRAME_OPTIONS = "DENY"
+# Enable only behind an ingress that strips and overwrites this header.
+if os.environ.get("CORE_TRUST_PROXY") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "accounts.api.exception_handler",
+}
+SPECTACULAR_SETTINGS = {"TITLE": "MailLido private API", "VERSION": "0.1.0"}
+LANGUAGE_CODE = "pl"
+TIME_ZONE = "UTC"
+USE_TZ = True
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+# No SMTP implementation is enabled in the foundation.
+CELERY_BROKER_URL = os.environ.get("CORE_REDIS_URL", "redis://broker:6379/0")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "null": {"class": "logging.NullHandler"},
+        "safe": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "maillido.requests": {"handlers": ["safe"], "level": "INFO", "propagate": False},
+        "django.request": {"handlers": ["null"], "propagate": False},
+        "django.server": {"handlers": ["null"], "propagate": False},
+        "django.security": {"handlers": ["null"], "propagate": False},
+    },
+}

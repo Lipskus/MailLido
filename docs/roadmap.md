@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 screen/identity direction accepted by the product owner; correspondence, two-zone security and update requirements recorded. No application implementation milestone has been completed. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
+**Current state:** P0 accepted. P1 implementation has started: separate service packages, private session authentication/workspace roles, React shell and development packaging are present. P1 is not complete and this is not a production release. Installation, VPN/public isolation and panel-managed HTTP-01/DNS-01 certificates are required release scope. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -39,6 +39,27 @@ Dependencies: P0 component and navigation direction.
 - [ ] Document local setup and the initial role/permission matrix; define the versioned installer configuration and profile renderer with independent topology, ingress and TLS choices.
 
 **Exit gate:** a fresh checkout starts from documented steps; an authenticated user reaches the shell; unauthorized requests fail; worker smoke job succeeds; CI passes. Test runs cannot send to arbitrary real recipients.
+
+### P1.1 — First implementation slice
+
+- [x] Add independently locked core/public Python packages and a locked React/TypeScript/Vite frontend.
+- [x] Implement session login/logout, login CSRF, workspace membership and Owner/Admin settings authorization; revoke workspace access on the next request.
+- [x] Implement login, navigation shell, light/dark theme and an editable workspace name; mark unimplemented modules explicitly.
+- [x] Add separate development Compose projects, non-root application Dockerfiles, liveness/database readiness and a side-effect-free Celery task.
+- [x] Add backend authorization/boundary tests and a browser workflow test; add CI jobs for PostgreSQL, frontend and image builds.
+
+Evidence and limitations: [P1 foundation verification](verification/p1-foundation.md). Checked items describe delivered code and local evidence, not completed production deployment or a green remote CI run.
+
+### Remaining P1 exit work
+
+- [ ] Verify container builds, PostgreSQL and Redis-backed worker behavior in the supported runtime; exercise actual single-host/two-host reachability boundaries.
+- [ ] Complete administrator MFA, session management, ownership/invitations, audited changes and mailbox/object scope enforcement as models become available.
+- [ ] Complete shared shadcn/ui components, UI translation infrastructure and the accepted mobile navigation behavior.
+- [ ] Expand OpenAPI to auth/error contracts and typed client validation; finish safe structured exception/worker logging.
+- [ ] Implement versioned installer schema and profile renderer; keep VPN-only private access independent from public ingress and certificate method.
+- [ ] Establish release manifest/provenance policy, immutable production image pins and complete dependency notices before distribution.
+
+Certificate sequence: P1 defines configuration/secret boundaries; P2 supplies the restricted public control transport; P8 implements the private-panel certificate screen and constrained executor, HTTP-01, Cloudflare DNS-01 TXT lifecycle, automatic renewal and recovery. No certificate/provider changes are made by this foundation.
 
 ## P2 — Mailboxes and public recipient controls
 
@@ -151,4 +172,5 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** implement P1 using the approved P0 direction and the three amendments; start with core/public isolation, authentication and shared components. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
+**Next action:** finish the remaining P1 gates above before starting production mailbox integrations. Prioritize actual container/network verification, administrator MFA and the installer configuration contract. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
+

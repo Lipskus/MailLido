@@ -1,0 +1,71 @@
+name: Foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, public-service]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: maillido_test
+          POSTGRES_USER: maillido_test
+          POSTGRES_PASSWORD: local-ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U maillido_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_POSTGRES: '1'
+      CORE_DB_NAME: maillido_test
+      CORE_DB_USER: maillido_test
+      CORE_DB_PASSWORD: local-ci-only
+      CORE_DB_HOST: 127.0.0.1
+      PUBLIC_DB_NAME: maillido_test
+      PUBLIC_DB_USER: maillido_test
+      PUBLIC_DB_PASSWORD: local-ci-only
+      PUBLIC_DB_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install uv==0.13.15
+      - run: uv sync --directory ${{ matrix.service }} --frozen
+      - run: uv run --directory ${{ matrix.service }} ruff check .
+      - run: uv run --directory ${{ matrix.service }} ruff format --check .
+      - run: uv run --directory ${{ matrix.service }} pytest -q
+      - run: docker build -t maillido-test:${{ matrix.service }} ${{ matrix.service }}
+  frontend:
+    runs-on: ubuntu-latest
+    env:
+      MAILLIDO_ENV: development
+      DJANGO_SETTINGS_MODULE: config.dev_settings
+      CORE_SECRET_KEY: ci-only-not-for-production-abcdefghijklmnopqrstuvwxyz-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install uv==0.13.15
+      - run: uv sync --directory backend --frozen
+      - run: uv run --directory backend manage.py migrate
+      - run: uv run --directory backend manage.py seed_browser_test
+      - run: uv run --directory backend manage.py runserver 127.0.0.1:8000 --noreload > /tmp/maillido-api.log 2>&1 &
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend

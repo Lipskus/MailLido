@@ -1,0 +1,102 @@
+import hashlib
+import json
+
+from django.contrib.auth import authenticate, login, logout
+from django.core.cache import cache
+from django.db import connection
+from django.http import JsonResponse
+from django.middleware.csrf import get_token
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_GET, require_POST
+from drf_spectacular.utils import extend_schema
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from .models import Membership
+from .permissions import membership_for, require_workspace_admin
+from .serializers import SessionSerializer, WorkspaceSerializer
+
+
+@require_GET
+def live(request):
+    return JsonResponse({"status": "ok", "service": "core"})
+
+
+@require_GET
+def ready(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+    except Exception:
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return JsonResponse({"status": "ok"})
+
+
+@require_GET
+def csrf(request):
+    response = JsonResponse({"csrfToken": get_token(request)})
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@require_POST
+@csrf_protect
+def sign_in(request):
+    if len(request.body) > 4096:
+        return JsonResponse({"error": {"code": "invalid_request"}}, status=400)
+    try:
+        data = json.loads(request.body)
+        username, password = data["username"], data["password"]
+        if not isinstance(username, str) or not isinstance(password, str):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        return JsonResponse({"error": {"code": "invalid_request"}}, status=400)
+    # Account and source limits. Do not trust caller-supplied forwarding headers.
+    subjects = ["account:" + username.casefold(), "source:" + request.META.get("REMOTE_ADDR", "")]
+    try:
+        for subject in subjects:
+            key = "login:" + hashlib.sha256(subject.encode()).hexdigest()
+            cache.add(key, 0, timeout=300)
+            if cache.incr(key) > 15:
+                return JsonResponse({"error": {"code": "rate_limited"}}, status=429)
+    except Exception:
+        return JsonResponse({"error": {"code": "auth_unavailable"}}, status=503)
+    user = authenticate(request, username=username, password=password)
+    if user is None or not Membership.objects.filter(user=user, active=True).exists():
+        return JsonResponse({"error": {"code": "invalid_credentials"}}, status=401)
+    login(request, user)
+    return JsonResponse({"csrfToken": get_token(request)})
+
+
+@require_POST
+@csrf_protect
+def sign_out(request):
+    logout(request)
+    return JsonResponse({"status": "ok"})
+
+
+@extend_schema(responses=SessionSerializer)
+@api_view(["GET"])
+def session(request):
+    membership = membership_for(request.user)
+    return Response(
+        {
+            "username": request.user.username,
+            "role": membership.role,
+            "workspace": membership.organization.name,
+        }
+    )
+
+
+@extend_schema(request=WorkspaceSerializer, responses=WorkspaceSerializer)
+@api_view(["GET", "PATCH"])
+def workspace(request):
+    membership = membership_for(request.user)
+    organization = membership.organization
+    if request.method == "PATCH":
+        require_workspace_admin(membership)
+        serializer = WorkspaceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        organization.name = serializer.validated_data["name"]
+        organization.save(update_fields=["name"])
+    return Response({"name": organization.name})

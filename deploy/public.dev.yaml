@@ -1,0 +1,29 @@
+name: maillido-public-dev
+services:
+  api:
+    build: ../public-service
+    environment:
+      PUBLIC_SECRET_KEY: ${PUBLIC_SECRET_KEY:?Generate a separate public secret}
+      PUBLIC_DB_PASSWORD: ${PUBLIC_DB_PASSWORD:?Generate a separate public database password}
+      PUBLIC_DB_HOST: database
+      PUBLIC_ALLOWED_HOSTS: localhost,127.0.0.1
+    ports: ["127.0.0.1:8001:8000"]
+    depends_on:
+      database: {condition: service_healthy}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: maillido_public
+      POSTGRES_USER: maillido_public
+      POSTGRES_PASSWORD: ${PUBLIC_DB_PASSWORD:?Generate a separate public database password}
+    volumes: [public-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U maillido_public -d maillido_public]
+      interval: 5s
+      retries: 12
+volumes:
+  public-data:

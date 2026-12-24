@@ -2,7 +2,9 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status:** P0 design direction accepted; security, correspondence and update amendments specified; architecture and implementation planning. The application is not implemented or ready to deploy. No production installation commands or release packages are available yet.
+**Status:** P0 accepted; P1 foundation in progress. A development login, workspace settings and navigation shell are implemented, alongside separate core/public service packages. Business modules, production installation, MFA and certificate management are not complete. This is not a production release.
+
+Start with [local development](docs/development.md) and [verification evidence](docs/verification/p1-foundation.md).
 
 The core workflow is **contacts → campaigns → conversations → sales**. The planned workspace combines multilingual campaigns, shared inboxes, follow-up tasks and reporting.
 
@@ -22,6 +24,7 @@ Additional implementation decisions:
 - [Private core / public service isolation](docs/security-boundaries.md).
 - [GitHub Releases, GHCR and controlled updates](docs/releases-and-updates.md).
 - [Installation profiles, configurator and risk analysis](docs/installation-design.md).
+- [Panel-managed certificates, HTTP-01 and Cloudflare DNS-01](docs/certificate-management.md).
 
 ## Accepted technology stack
 
@@ -45,3 +48,4 @@ The admin workspace and main API are intended for private access. A separate res
 ## License
 
 See [LICENSE](LICENSE). The existing repository license is MPL-2.0.
+
