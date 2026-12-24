@@ -1,3 +1,4 @@
+import { Drawer, EmptyState } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -183,147 +184,154 @@ export function Mailboxes({ role }: { role: string }) {
         </button>
       )}
       {open && (
-        <form className="panel mailbox-form" onSubmit={save}>
-          <h2>{t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}</h2>
-          {editing && (
-            <>
-              <p>
-                {t(
-                  "Puste hasło zachowuje zapisane dane, jeśli serwer i login nie uległy zmianie. Po zapisie ponów oba testy.",
-                )}
-              </p>
+        <Drawer
+          title={t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}
+          onClose={() => setOpen(false)}
+        >
+          <form className="panel mailbox-form" onSubmit={save}>
+            <h2>{t(editing ? "Edytuj skrzynkę" : "Nowa skrzynka")}</h2>
+            {editing && (
+              <>
+                <p>
+                  {t(
+                    "Puste hasło zachowuje zapisane dane, jeśli serwer i login nie uległy zmianie. Po zapisie ponów oba testy.",
+                  )}
+                </p>
+                <label>
+                  {t("Dzienny limit skrzynki")}
+                  <input
+                    type="number"
+                    min={1}
+                    max={10000}
+                    required
+                    value={editing.daily_limit}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        daily_limit: Number(e.target.value),
+                      })
+                    }
+                  />
+                </label>
+              </>
+            )}
+            <p>
+              {t(
+                "Testowanie nie wysyła wiadomości. Dane logowania są szyfrowane po zapisaniu.",
+              )}
+            </p>
+            <div className="mailbox-grid">
               <label>
-                {t("Dzienny limit skrzynki")}
+                {t("Nazwa skrzynki")}
                 <input
-                  type="number"
-                  min={1}
-                  max={10000}
                   required
-                  value={editing.daily_limit}
+                  maxLength={160}
+                  value={config.name}
                   onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      daily_limit: Number(e.target.value),
-                    })
+                    setConfig({ ...config, name: e.target.value })
                   }
                 />
               </label>
-            </>
-          )}
-          <p>
-            {t(
-              "Testowanie nie wysyła wiadomości. Dane logowania są szyfrowane po zapisaniu.",
-            )}
-          </p>
-          <div className="mailbox-grid">
-            <label>
-              {t("Nazwa skrzynki")}
-              <input
-                required
-                maxLength={160}
-                value={config.name}
-                onChange={(e) => setConfig({ ...config, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("Adres e-mail skrzynki")}
-              <input
-                required
-                type="email"
-                value={config.email}
-                onChange={(e) =>
-                  setConfig({ ...config, email: e.target.value })
-                }
-              />
-            </label>
-          </div>
-          <div className="mailbox-grid">
-            {(["smtp", "imap"] as const).map((protocol) => (
-              <fieldset key={protocol}>
-                <legend>
-                  {protocol.toUpperCase()} —{" "}
-                  {t(protocol === "smtp" ? "Wysyłanie" : "Odbieranie")}
-                </legend>
-                <label>
-                  {t("Serwer")} {protocol.toUpperCase()}
-                  <input
-                    required
-                    value={config[protocol].host}
-                    onChange={(e) => update(protocol, "host", e.target.value)}
-                  />
-                </label>
-                <label>
-                  {t("Port")} {protocol.toUpperCase()}
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    max="65535"
-                    value={config[protocol].port}
-                    onChange={(e) =>
-                      update(protocol, "port", Number(e.target.value))
-                    }
-                  />
-                </label>
-                <label>
-                  TLS {protocol.toUpperCase()}
-                  <select
-                    value={config[protocol].tls}
-                    onChange={(e) => update(protocol, "tls", e.target.value)}
-                  >
-                    <option value="implicit">TLS</option>
-                    <option value="starttls">STARTTLS</option>
-                  </select>
-                </label>
-                <label>
-                  {t("Login")} {protocol.toUpperCase()}
-                  <input
-                    required
-                    autoComplete="off"
-                    value={config[protocol].username}
-                    onChange={(e) =>
-                      update(protocol, "username", e.target.value)
-                    }
-                  />
-                </label>
-                <label>
-                  {t("Hasło")} {protocol.toUpperCase()}
-                  <input
-                    required={!editing}
-                    type="password"
-                    autoComplete="new-password"
-                    value={config[protocol].password}
-                    onChange={(e) =>
-                      update(protocol, "password", e.target.value)
-                    }
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={
-                    busy ||
-                    (!!editing &&
-                      (!config.smtp.password || !config.imap.password))
+              <label>
+                {t("Adres e-mail skrzynki")}
+                <input
+                  required
+                  type="email"
+                  value={config.email}
+                  onChange={(e) =>
+                    setConfig({ ...config, email: e.target.value })
                   }
-                  onClick={() => void test(protocol)}
-                >
-                  {t("Testuj")} {protocol.toUpperCase()}
-                </button>
-                <p role="status">{status(results[protocol])}</p>
-              </fieldset>
-            ))}
-          </div>
-          <button className="primary inline" disabled={busy}>
-            {t("Zapisz skrzynkę")}
-          </button>
-        </form>
+                />
+              </label>
+            </div>
+            <div className="mailbox-grid">
+              {(["smtp", "imap"] as const).map((protocol) => (
+                <fieldset key={protocol}>
+                  <legend>
+                    {protocol.toUpperCase()} —{" "}
+                    {t(protocol === "smtp" ? "Wysyłanie" : "Odbieranie")}
+                  </legend>
+                  <label>
+                    {t("Serwer")} {protocol.toUpperCase()}
+                    <input
+                      required
+                      value={config[protocol].host}
+                      onChange={(e) => update(protocol, "host", e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t("Port")} {protocol.toUpperCase()}
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      max="65535"
+                      value={config[protocol].port}
+                      onChange={(e) =>
+                        update(protocol, "port", Number(e.target.value))
+                      }
+                    />
+                  </label>
+                  <label>
+                    TLS {protocol.toUpperCase()}
+                    <select
+                      value={config[protocol].tls}
+                      onChange={(e) => update(protocol, "tls", e.target.value)}
+                    >
+                      <option value="implicit">TLS</option>
+                      <option value="starttls">STARTTLS</option>
+                    </select>
+                  </label>
+                  <label>
+                    {t("Login")} {protocol.toUpperCase()}
+                    <input
+                      required
+                      autoComplete="off"
+                      value={config[protocol].username}
+                      onChange={(e) =>
+                        update(protocol, "username", e.target.value)
+                      }
+                    />
+                  </label>
+                  <label>
+                    {t("Hasło")} {protocol.toUpperCase()}
+                    <input
+                      required={!editing}
+                      type="password"
+                      autoComplete="new-password"
+                      value={config[protocol].password}
+                      onChange={(e) =>
+                        update(protocol, "password", e.target.value)
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="text-button"
+                    disabled={
+                      busy ||
+                      (!!editing &&
+                        (!config.smtp.password || !config.imap.password))
+                    }
+                    onClick={() => void test(protocol)}
+                  >
+                    {t("Testuj")} {protocol.toUpperCase()}
+                  </button>
+                  <p role="status">{status(results[protocol])}</p>
+                </fieldset>
+              ))}
+            </div>
+            <button className="primary inline" disabled={busy}>
+              {t("Zapisz skrzynkę")}
+            </button>
+          </form>
+        </Drawer>
       )}
       {mailboxes.data?.length === 0 && (
-        <div className="panel security-panel">
-          <h2>{t("Brak dostępnych skrzynek")}</h2>
-          <p>{t("Dodaj skrzynkę lub poproś administratora o dostęp.")}</p>
-        </div>
+        <EmptyState
+          title="Brak dostępnych skrzynek"
+          description="Dodaj skrzynkę lub poproś administratora o dostęp."
+        />
       )}
       {mailboxes.data?.map((mailbox) => (
         <article className="panel security-panel" key={mailbox.id}>
@@ -383,7 +391,12 @@ export function Mailboxes({ role }: { role: string }) {
             })}
           </div>
           {managing === mailbox.id && (
-            <MailboxManagement key={mailbox.id} id={mailbox.id} />
+            <Drawer
+              title={`${mailbox.name} · ${t("Stopki i dostęp")}`}
+              onClose={() => setManaging(null)}
+            >
+              <MailboxManagement key={mailbox.id} id={mailbox.id} />
+            </Drawer>
           )}
         </article>
       ))}

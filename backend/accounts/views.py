@@ -124,10 +124,17 @@ def workspace(request):
         require_workspace_admin(membership)
         serializer = WorkspaceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        organization.name = serializer.validated_data["name"]
-        organization.save(update_fields=["name"])
+        for key, value in serializer.validated_data.items():
+            setattr(organization, key, value)
+        organization.save(update_fields=list(serializer.validated_data))
         audit(request.user, "workspace.updated", organization.pk)
-    return Response({"name": organization.name})
+    return Response(
+        {
+            "name": organization.name,
+            "timezone": organization.timezone,
+            "currency": organization.currency,
+        }
+    )
 
 
 def csrf_failure(request, reason=""):

@@ -787,5 +787,14 @@
   "Przygotuj pierwszą kampanię": "Prepare your first campaign",
   "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.": "Save a draft and review its content and audience. Launching requires separate confirmation.",
   "Dodaj dane demo": "Add demo data",
-  "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki.": "Connect a mailbox, add contacts and prepare your first draft. Saving a draft does not start delivery."
+  "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki.": "Connect a mailbox, add contacts and prepare your first draft. Saving a draft does not start delivery.",
+  "Wyniki skrzynek": "Mailbox results",
+  "Liczba prób": "Attempt count",
+  "Brak prób wysyłki w tym okresie. Przygotuj kampanię i sprawdź gotowość skrzynki.": "No delivery attempts in this period. Prepare a campaign and check mailbox readiness.",
+  "Dodaj pierwszy kontakt": "Add your first contact",
+  "Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości.": "Add a contact manually or import CSV. Contact language helps select the right message variant.",
+  "Wyczyść filtry": "Clear filters",
+  "Domyślna strefa kampanii": "Default campaign timezone",
+  "Domyślna waluta szans": "Default opportunity currency",
+  "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.": "Defaults apply to new drafts and opportunities. Existing records keep their settings."
 }

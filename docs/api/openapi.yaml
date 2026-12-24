@@ -4103,6 +4103,11 @@ components:
         name:
           type: string
           maxLength: 160
+        timezone:
+          type: string
+          maxLength: 64
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
     PendingSession:
       type: object
       properties:
@@ -4873,6 +4878,11 @@ components:
         name:
           type: string
           maxLength: 160
+        timezone:
+          type: string
+          maxLength: 64
+        currency:
+          $ref: '#/components/schemas/CurrencyEnum'
       required:
       - name
   securitySchemes:

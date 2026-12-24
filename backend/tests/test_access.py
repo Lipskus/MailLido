@@ -130,3 +130,31 @@ def test_logs_do_not_include_request_secrets(client, caplog):
         assert "hidden" not in caplog.text
     finally:
         logger.removeHandler(caplog.handler)
+
+
+def test_workspace_preferences_validate_and_preserve_existing_values(member, client):
+    user, membership = member
+    client.force_login(user)
+    url = "/api/v1/workspace/"
+    response = client.patch(
+        url,
+        {"name": "Updated", "timezone": "America/Toronto", "currency": "CAD"},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    assert client.get(url).json() == {
+        "name": "Updated",
+        "timezone": "America/Toronto",
+        "currency": "CAD",
+    }
+    for field, value in [("timezone", "Not/AZone"), ("currency", "INVALID")]:
+        response = client.patch(
+            url, {"name": "Invalid", field: value}, content_type="application/json"
+        )
+        assert response.status_code == 400
+    assert client.get(url).json()["name"] == "Updated"
+    assert (
+        client.patch(url, {"name": "Renamed"}, content_type="application/json").status_code == 200
+    )
+    assert client.get(url).json()["timezone"] == "America/Toronto"
+    assert client.get(url).json()["currency"] == "CAD"

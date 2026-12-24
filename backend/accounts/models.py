@@ -5,6 +5,8 @@ from django.db import models
 class Organization(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     name = models.CharField(max_length=160)
+    timezone = models.CharField(max_length=64, default="Europe/Warsaw")
+    currency = models.CharField(max_length=3, default="EUR")
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(id=1), name="one_organization")]

@@ -1929,6 +1929,8 @@ export interface components {
         };
         PatchedWorkspace: {
             name?: string;
+            timezone?: string;
+            currency?: components["schemas"]["CurrencyEnum"];
         };
         PendingSession: {
             mfa_required: boolean;
@@ -2245,6 +2247,8 @@ export interface components {
         };
         Workspace: {
             name: string;
+            timezone?: string;
+            currency?: components["schemas"]["CurrencyEnum"];
         };
     };
     responses: never;

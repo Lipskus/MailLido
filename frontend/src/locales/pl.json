@@ -787,5 +787,14 @@
   "Przygotuj pierwszą kampanię": "Przygotuj pierwszą kampanię",
   "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.": "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.",
   "Dodaj dane demo": "Dodaj dane demo",
-  "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki.": "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki."
+  "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki.": "Podłącz skrzynkę, dodaj kontakty i przygotuj pierwszy szkic. Zapisanie szkicu nie uruchamia wysyłki.",
+  "Wyniki skrzynek": "Wyniki skrzynek",
+  "Liczba prób": "Liczba prób",
+  "Brak prób wysyłki w tym okresie. Przygotuj kampanię i sprawdź gotowość skrzynki.": "Brak prób wysyłki w tym okresie. Przygotuj kampanię i sprawdź gotowość skrzynki.",
+  "Dodaj pierwszy kontakt": "Dodaj pierwszy kontakt",
+  "Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości.": "Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości.",
+  "Wyczyść filtry": "Wyczyść filtry",
+  "Domyślna strefa kampanii": "Domyślna strefa kampanii",
+  "Domyślna waluta szans": "Domyślna waluta szans",
+  "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.": "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia."
 }

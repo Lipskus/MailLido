@@ -46,6 +46,10 @@ const codes = [
 ];
 export default function Campaigns({ role }: { role: string }) {
   const { t } = useTranslation();
+  const preferences = useQuery({
+    queryKey: ["workspace-preferences"],
+    queryFn: () => api<{ timezone: string }>("/workspace/"),
+  });
   const [open, setOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);
   const [campaignOffset, setCampaignOffset] = useState(0);
@@ -228,7 +232,7 @@ export default function Campaigns({ role }: { role: string }) {
     setLanguage("pl");
     setSteps([]);
     setLimit(20);
-    setZone("Europe/Warsaw");
+    setZone(preferences.data?.timezone || "Europe/Warsaw");
     setStart(9);
     setEnd(17);
     setOpen(true);

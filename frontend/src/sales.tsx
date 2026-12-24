@@ -56,6 +56,10 @@ export default function Sales({ role }: { role: string }) {
   const source = new URLSearchParams(location.hash.split("?")[1] || "").get(
     "thread",
   );
+  const preferences = useQuery({
+    queryKey: ["workspace-preferences"],
+    queryFn: () => api<{ currency: string }>("/workspace/"),
+  });
   const [view, setView] = useState("board");
   const [stage, setStage] = useState("");
   const [offset, setOffset] = useState(0);
@@ -247,7 +251,10 @@ export default function Sales({ role }: { role: string }) {
             </label>
             <label>
               {t("Waluta")}
-              <select name="currency">
+              <select
+                name="currency"
+                defaultValue={preferences.data?.currency || "EUR"}
+              >
                 {currencies.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
@@ -376,7 +383,6 @@ export default function Sales({ role }: { role: string }) {
       {selected && (
         <Drawer title={selected.title} onClose={() => setSelected(undefined)}>
           <section className="panel">
-            <h2>{selected.title}</h2>
             {role !== "viewer" && (
               <a
                 className="text-button"

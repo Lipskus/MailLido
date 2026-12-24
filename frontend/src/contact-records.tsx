@@ -132,7 +132,6 @@ export function ContactRecord({
   return (
     <section className="panel security-panel">
       <div className="member-actions">
-        <h2>{t("Karta kontaktu")}</h2>
         <button className="text-button" onClick={onClose}>
           {t("Zamknij kartę")}
         </button>

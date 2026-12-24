@@ -181,6 +181,7 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     mailbox.getByLabel("Uprawnienia skrzynki browser-owner"),
   ).toHaveValue("send");
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Kontakty", exact: true }).click();
   await page
     .getByRole("button", { name: "Dodaj kontakt", exact: true })
@@ -198,10 +199,10 @@ test("login, settings, theme and logout against the private API", async ({
   await contactRow
     .getByRole("button", { name: "Browser contact", exact: true })
     .click();
-  const card = page
-    .getByRole("heading", { name: "Karta kontaktu", exact: true })
-    .locator("..")
-    .locator("..");
+  const card = page.getByRole("dialog", {
+    name: "Karta kontaktu",
+    exact: true,
+  });
   await card.getByLabel("Firma", { exact: true }).fill("Browser Company");
   await card
     .getByLabel("Tagi oddzielone przecinkami")

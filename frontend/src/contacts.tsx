@@ -1,4 +1,4 @@
-import { Sections, Drawer } from "./interface";
+import { Sections, Drawer, EmptyState } from "./interface";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -422,6 +422,37 @@ export function Contacts({
         {contacts.isPending && <p role="status">{t("Ładowanie kontaktów…")}</p>}
         {contacts.isError && (
           <p role="alert">{t("Nie można pobrać kontaktów.")}</p>
+        )}
+        {contacts.data?.count === 0 && (
+          <EmptyState
+            title={
+              query || language || tag || company
+                ? "Brak wyników wyszukiwania"
+                : "Dodaj pierwszy kontakt"
+            }
+            description="Dodaj kontakt ręcznie lub zaimportuj CSV. Język kontaktu pomaga dobrać właściwą wersję wiadomości."
+          >
+            {writable && (
+              <button
+                className="primary inline"
+                onClick={() => setAdding(true)}
+              >
+                {t("Dodaj kontakt")}
+              </button>
+            )}
+            <button
+              className="text-button"
+              onClick={() => {
+                setQuery("");
+                setLanguage("");
+                setTag("");
+                setCompany("");
+                setOffset(0);
+              }}
+            >
+              {t("Wyczyść filtry")}
+            </button>
+          </EmptyState>
         )}
         <div
           className="table-scroll panel security-panel"

@@ -57,6 +57,7 @@ export default function Reports({ canExport }: { canExport: boolean }) {
         onChange={setSection}
         items={[
           { id: "overview", label: "Komunikacja" },
+          { id: "mailboxes", label: "Skrzynki" },
           { id: "sales", label: "Sprzedaż" },
         ]}
       />
@@ -170,6 +171,44 @@ export default function Reports({ canExport }: { canExport: boolean }) {
                 )}
               </p>
             </section>
+          </div>
+          <div
+            hidden={section !== "mailboxes"}
+            className="panel table-scroll security-panel"
+            role="region"
+            tabIndex={0}
+            aria-label={t("Wyniki skrzynek")}
+          >
+            <table>
+              <caption>{t("Wyniki skrzynek")}</caption>
+              <thead>
+                <tr>
+                  <th>{t("Skrzynka")}</th>
+                  <th>{t("Stan wysyłki")}</th>
+                  <th>{t("Liczba prób")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {reports.data.mailboxes.map((row, index) => (
+                  <tr key={index}>
+                    <td>
+                      {boxes.data?.find(
+                        (box) => box.id === row.intent__campaign__mailbox_id,
+                      )?.name || "—"}
+                    </td>
+                    <td>{t(`outbox.${row.state}`)}</td>
+                    <td>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {reports.data.mailboxes.length === 0 && (
+              <p className="notice">
+                {t(
+                  "Brak prób wysyłki w tym okresie. Przygotuj kampanię i sprawdź gotowość skrzynki.",
+                )}
+              </p>
+            )}
           </div>
           <div hidden={section !== "sales"}>
             <div

@@ -182,6 +182,13 @@ function Login({ onLogin }: { onLogin: () => void }) {
 function Workspace({ session }: { session: Session }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(session.workspace);
+  const preferences = useQuery({
+    queryKey: ["workspace-preferences"],
+    queryFn: () =>
+      api<{ name: string; timezone: string; currency: string }>("/workspace/"),
+  });
+  const [zone, setZone] = useState<string | null>(null);
+  const [currency, setCurrency] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => setName(session.workspace), [session.workspace]);
@@ -190,7 +197,14 @@ function Workspace({ session }: { session: Session }) {
     setBusy(true);
     setStatus("");
     try {
-      await api("/workspace/", "PATCH", { name });
+      await api("/workspace/", "PATCH", {
+        name,
+        timezone: zone ?? preferences.data?.timezone ?? "Europe/Warsaw",
+        currency: currency ?? preferences.data?.currency ?? "EUR",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["workspace-preferences"],
+      });
       await queryClient.invalidateQueries({ queryKey: ["session"] });
       setStatus(t("Zapisano nazwę przestrzeni."));
     } catch {
@@ -215,6 +229,46 @@ function Workspace({ session }: { session: Session }) {
             readOnly={!canEdit}
           />
         </label>
+        <label>
+          {t("Domyślna strefa kampanii")}
+          <input
+            required
+            maxLength={64}
+            value={zone ?? preferences.data?.timezone ?? "Europe/Warsaw"}
+            onChange={(e) => setZone(e.target.value)}
+            readOnly={!canEdit}
+          />
+        </label>
+        <label>
+          {t("Domyślna waluta szans")}
+          <select
+            value={currency ?? preferences.data?.currency ?? "EUR"}
+            onChange={(e) => setCurrency(e.target.value)}
+            disabled={!canEdit}
+          >
+            {[
+              "EUR",
+              "PLN",
+              "USD",
+              "GBP",
+              "CHF",
+              "CZK",
+              "SEK",
+              "NOK",
+              "DKK",
+              "CAD",
+              "AUD",
+              "JPY",
+            ].map((code) => (
+              <option key={code}>{code}</option>
+            ))}
+          </select>
+        </label>
+        <p>
+          {t(
+            "Domyślne wartości dotyczą nowych szkiców i szans. Istniejące rekordy zachowują swoje ustawienia.",
+          )}
+        </p>
         {canEdit && (
           <button className="primary" disabled={busy}>
             {busy ? t("Zapisywanie…") : t("Zapisz zmiany")}

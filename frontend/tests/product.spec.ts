@@ -53,11 +53,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       await expect(page.getByText(/^(Ładowanie|Loading)/)).toHaveCount(0);
       for (const width of [1920, 1440, 1024, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollWidth <= innerWidth,
-          ),
-        ).toBe(true);
+        expect
+          .soft(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+            `${module} ${theme} ${width}px overflow`,
+          )
+          .toBe(true);
         if (width === 1920 || width === 390)
           await page.screenshot({
             path: info.outputPath(`${module}-${theme}-${width}.png`),
