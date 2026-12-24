@@ -63,6 +63,18 @@ jobs:
           subject-name: ghcr.io/lipskus/maillido-${{ matrix.role }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
+      - name: Collect Python runtime dependency notices
+        if: matrix.role != 'web'
+        env:
+          ROLE: ${{ matrix.role }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: docker run --rm --entrypoint python -v "$PWD/installer/collect_notices.py:/tmp/collect_notices.py:ro" "ghcr.io/lipskus/maillido-$ROLE@$DIGEST" /tmp/collect_notices.py > "notices-$ROLE.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.role != 'web'
+        with:
+          name: notices-${{ matrix.role }}
+          path: notices-${{ matrix.role }}.json
+          retention-days: 7
       - name: Record immutable image reference
         env:
           ROLE: ${{ matrix.role }}
@@ -88,16 +100,31 @@ jobs:
           pattern: digest-*
           path: image-digests
           merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: notices-*
+          path: dependency-notices
+          merge-multiple: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: frontend
+      - run: python installer/collect_notices.py --node-only --node-root frontend/node_modules --output dependency-notices/notices-web.json
       - name: Assemble manifest and host tools
         run: |
           python installer/build_release.py
-          tar -czf maillido-operator.tar.gz installer deploy LICENSE docs/releases-and-updates.md docs/security-boundaries.md
+          tar -czf maillido-operator.tar.gz installer deploy LICENSE docs/releases-and-updates.md docs/security-boundaries.md docs/dependency-inventory.json
+          git archive --format=tar.gz --prefix=maillido-source/ --output=maillido-source.tar.gz HEAD
+          tar -czf maillido-dependency-notices.tar.gz dependency-notices
       - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
         with:
           subject-path: |
             release.json
             maillido-operator.tar.gz
+            maillido-source.tar.gz
+            maillido-dependency-notices.tar.gz
       - name: Create draft only; production acceptance remains a separate decision
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file docs/release-checklist.md release.json maillido-operator.tar.gz
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file docs/release-checklist.md release.json maillido-operator.tar.gz maillido-source.tar.gz maillido-dependency-notices.tar.gz

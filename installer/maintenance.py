@@ -105,8 +105,9 @@ def apply(path,policy):
     if state["phase"] == "rendered":
         existing=command(["docker","volume","ls","--filter","label=com.docker.compose.project="+read_json(path/"compose.json")["name"],"--format","{{.Name}}"])
         require(not existing.stdout.strip(), "Existing installation volumes require the recovery/update workflow")
+    prepared=state["phase"]=="update_prepared"
     phase(path,state,"pulling")
-    compose(path,"pull")
+    if not prepared:compose(path,"pull")
     role=read_json(path/"installation.json")["role"]
     if "certificate-agent" in read_json(path/"compose.json")["services"]:
         compose(path,"stop","certificate-agent")
@@ -228,13 +229,46 @@ def restore(path, archive, identity, policy):
     return {"phase":state["phase"],"next":"Apply the same verified release, verify ingress and reconcile public generation before any send resume"}
 
 
-def update(path, release_path, policy, destination, recipient):
+def update_plan(path, release_path, policy, destination):
     state=check_drift(path)
     require(state["phase"]=="running_sending_paused", "Update requires a healthy installed phase")
     target=verify(release_path,policy)
     from releases import version
     current=read_json(path/"release.json")
     require(version(target["version"])>version(current["version"]), "Downgrades and same-version updates are refused")
+    require(not destination.exists() and destination.parent.is_dir(), "Use a new backup file in an existing directory")
+    require(not (path/("previous-"+current["version"])).exists(), "Previous update snapshot already exists")
+    role=read_json(path/"installation.json")["role"]
+    size=compose(path,"exec","-T","database","psql","-U",f"maillido_{role}","-d",f"maillido_{role}","-Atc","SELECT pg_database_size(current_database())")
+    database_bytes=int(size.stdout.strip())
+    attachment_bytes=0
+    if role=="core":
+        code="from pathlib import Path;print(sum(p.stat().st_size for p in Path('/var/lib/maillido/attachments').rglob('*') if p.is_file()))"
+        attachment_bytes=int(compose(path,"exec","-T","api","python","-c",code).stdout.strip())
+    require(database_bytes>=0 and attachment_bytes>=0,"Invalid storage size")
+    estimated=database_bytes+attachment_bytes
+    # Uncompressed scratch plus archive duplication, encrypted destination, and headroom.
+    required=3*estimated+1024**3
+    volumes={Path(tempfile.gettempdir()).resolve(),destination.parent.resolve()}
+    free=min(shutil.disk_usage(folder).free for folder in volumes)
+    require(free>=required,"Insufficient backup/scratch capacity; free space before updating")
+    return {"current":current["version"],"target":target["version"],"role":role,
+            "backup_bytes_estimate":estimated,"minimum_free_bytes":required,"available_bytes":free,
+            "order":target["migration_order"],"rollback":target["rollback"],
+            "separate_key_recovery_required":True,"sending_after_update":"paused",
+            "external_acceptance":"Verify public host first and retain external recovery keys"}, target
+
+
+def update(path, release_path, policy, destination, recipient):
+    _,target=update_plan(path,release_path,policy,destination)
+    state=check_drift(path)
+    current=read_json(path/"release.json")
+    role=read_json(path/"installation.json")["role"]
+    roles=[role]+(["web"] if role=="core" else [])
+    if "certificate-agent" in read_json(path/"compose.json")["services"]:roles.append("certificates")
+    # Fail a registry/network download before pausing or modifying running services.
+    for image_role in roles:command(["docker","pull",target["images"][image_role]])
+    update_plan(path,release_path,policy,destination)
     backup(path,destination,recipient)
     rollback=path/("previous-"+current["version"])
     require(not rollback.exists(), "Previous update snapshot already exists")
@@ -330,7 +364,7 @@ def wizard():
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates","enable-sending","resume"])
+    parser.add_argument("operation",choices=["wizard","render","secrets","doctor","apply","backup","restore","update","enroll-certificates","enable-sending","resume","check-releases","plan-update"])
     parser.add_argument("--config",type=Path);parser.add_argument("--release",type=Path)
     parser.add_argument("--policy",type=Path,default=ROOT/"deploy/release-trust.json")
     parser.add_argument("--role",choices=["core","public"])
@@ -350,7 +384,20 @@ def main():
         else:
             require(path.is_dir() and not path.is_symlink(),"Installation directory missing")
             with lock(path):
-                if args.operation=="secrets":check_drift(path);result=provision_secrets(path)
+                if args.operation=="check-releases":
+                    from releases import check_available
+                    check_drift(path)
+                    cache=path/"release-check.json"
+                    import time
+                    if cache.exists() and 0<=time.time()-cache.stat().st_mtime<3600:
+                        result=read_json(cache)
+                    else:
+                        result=check_available(read_json(path/"release.json")["version"])
+                        atomic_json(cache,result)
+                elif args.operation=="plan-update":
+                    require(args.release and args.backup,"Plan requires --release and --backup")
+                    result,_=update_plan(path,args.release.resolve(),read_json(args.policy),args.backup.resolve())
+                elif args.operation=="secrets":check_drift(path);result=provision_secrets(path)
                 elif args.operation=="enable-sending":
                     require(input("Enable the host sending capability, keeping application delivery paused? Type ENABLE: ")=="ENABLE","Sending capability not enabled")
                     result=enable_sending(path,read_json(args.policy))

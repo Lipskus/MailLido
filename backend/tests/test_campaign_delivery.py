@@ -913,3 +913,77 @@ def test_outbound_file_failure_preserves_intent_without_retry(campaign_fixture, 
     assert transport.call_count == (0 if missing else 1)
     if not missing:
         assert item.file.read() == b"proof"
+
+
+@pytest.mark.parametrize(
+    "instant,expected",
+    [
+        ("2026-03-29T00:30:00+00:00", "outside_window"),
+        ("2026-03-29T01:30:00+00:00", "accepted"),
+        ("2026-10-25T00:30:00+00:00", "accepted"),
+        ("2026-10-25T01:30:00+00:00", "accepted"),
+    ],
+)
+def test_local_sending_window_across_daylight_saving(campaign_fixture, instant, expected):
+    from datetime import datetime
+    from unittest.mock import patch
+
+    campaign, owner, _ = campaign_fixture
+    campaign.timezone = "Europe/Warsaw"
+    campaign.window_start = 2
+    campaign.window_end = 4
+    campaign.save()
+    intent = start(campaign, owner)
+    fixed = datetime.fromisoformat(instant)
+    ConnectionTest.objects.update(checked_at=fixed)
+    transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    with patch("campaigns.services.timezone.now", return_value=fixed):
+        assert deliver(intent.pk, transport=transport) == expected
+        if expected == "accepted":
+            assert deliver(intent.pk, transport=transport) == "not_claimed"
+    assert transport.call_count == (1 if expected == "accepted" else 0)
+
+
+def test_saved_campaign_test_is_designated_revision_bound_and_idempotent(campaign_fixture, client):
+    campaign, user, _ = campaign_fixture
+    campaign.steps = [
+        {
+            "delay_days": 1,
+            "variants": {"pl": {"subject": "Follow-up {{name}}", "text": "Test step"}},
+        }
+    ]
+    campaign.save()
+    client.force_login(user)
+    session = client.session
+    session["mfa_verified_at"] = timezone.now().timestamp()
+    session["authenticated_at"] = timezone.now().timestamp()
+    session.save()
+    url = f"/api/v1/campaigns/{campaign.pk}/test/"
+    data = {
+        "request_key": str(uuid.uuid4()),
+        "revision": campaign.revision,
+        "recipient": "not-designated@example.test",
+        "language": "pl",
+        "step": 1,
+    }
+    assert client.post(url, data, content_type="application/json").status_code == 400
+    data["recipient"] = campaign.mailbox.email
+    stale = client.post(url, {**data, "revision": 999}, content_type="application/json")
+    assert stale.status_code == 409 and SendIntent.objects.count() == 0
+    result = client.post(url, data, content_type="application/json")
+    assert result.status_code == 202
+    assert client.post(url, data, content_type="application/json").json() == result.json()
+    intent = SendIntent.objects.get()
+    assert intent.recipient == campaign.mailbox.email
+    assert intent.subject == "[TEST] Follow-up MailLido test" and intent.text == "Test step"
+    assert intent.campaign.purpose == campaign.purpose and intent.campaign.state == "running"
+    campaign.refresh_from_db()
+    assert campaign.state == "draft" and not campaign.sendintent_set.exists()
+    assert Campaign.objects.count() == 2
+    Membership.objects.filter(user=user).update(role="member")
+    assert (
+        client.post(
+            url, {**data, "request_key": str(uuid.uuid4())}, content_type="application/json"
+        ).status_code
+        == 403
+    )

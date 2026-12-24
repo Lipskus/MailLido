@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test("login, settings, theme and logout against the private API", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   await page.goto("/");
   await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
   await page
@@ -207,6 +207,51 @@ test("login, settings, theme and logout against the private API", async ({
   await expect(
     page.getByRole("status").filter({ hasText: "Dodano: 1" }),
   ).toBeVisible();
+  for (const mode of ["resume", "cancel"]) {
+    const stamp = Date.now();
+    await page.getByLabel("Plik CSV").setInputFiles({
+      name: `${mode}.csv`,
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "email,name,language\n" +
+          Array.from(
+            { length: 105 },
+            (_, n) => `${mode}-${stamp}-${n}@example.test,ZZ ${mode} ${n},pl`,
+          ).join("\n"),
+      ),
+    });
+    await expect(
+      page.getByRole("combobox", { name: "Kolumna: email", exact: true }),
+    ).toHaveValue("email");
+    await page
+      .getByRole("button", { name: "Sprawdź import", exact: true })
+      .click();
+    await expect(
+      page.getByText("Poprawne wiersze: 105; Błędy: 0", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Zatwierdź import", exact: true })
+      .click();
+    const imports = page.getByRole("region", {
+      name: "Niedokończone importy",
+      exact: true,
+    });
+    await expect(imports).toContainText("100 / 105");
+    await page.reload();
+    await expect(imports).toContainText("100 / 105");
+    if (mode === "resume") {
+      await imports
+        .getByRole("button", { name: "Kontynuuj import", exact: true })
+        .click();
+    } else {
+      page.once("dialog", (dialog) => dialog.accept());
+      await imports
+        .getByRole("button", { name: "Anuluj pozostałe wiersze", exact: true })
+        .click();
+    }
+    await expect(imports).toContainText("Brak niedokończonych importów.");
+    await page.getByText("Import kontaktów z CSV", { exact: true }).click();
+  }
   for (const width of [320, 390, 1024, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -591,6 +636,37 @@ test("login, settings, theme and logout against the private API", async ({
     ).toBeTruthy();
     await expect(page.getByLabel("Nazwa przestrzeni")).toBeVisible();
   }
+  for (const module of [
+    "Dzisiaj",
+    "Kontakty",
+    "Kampanie",
+    "Rozmowy",
+    "Sprzedaż",
+    "Raporty",
+    "Skrzynki",
+    "Ustawienia",
+  ]) {
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.getByRole("link", { name: module, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: module, exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Ładowanie…", { exact: true })).toHaveCount(0);
+    for (const width of [320, 640, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBeTruthy();
+    }
+    await page
+      .getByRole("link", { name: "Przejdź do treści", exact: true })
+      .focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toBeFocused();
+  }
+  await page.setViewportSize({ width: 1920, height: 900 });
   await page.screenshot({
     path: "test-results/workspace-desktop.png",
     fullPage: true,

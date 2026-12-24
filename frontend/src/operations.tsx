@@ -174,6 +174,8 @@ export function Outbox({ role }: { role: string }) {
             "suppressed",
             "cancelled",
             "blocked",
+            "replied",
+            "bounced",
           ].map((s) => (
             <option key={s} value={s}>
               {t(`outbox.${s}`)}

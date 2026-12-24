@@ -104,6 +104,8 @@ def ledger(request):
             "suppressed",
             "cancelled",
             "blocked",
+            "replied",
+            "bounced",
         }:
             raise ValidationError("Invalid outbox state")
         query = query.filter(state=status)

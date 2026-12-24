@@ -83,6 +83,8 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+      - run: ../backend/.venv/bin/python ../installer/collect_notices.py --node-root node_modules --output test-results/dependency-notices.json
+        working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: npm run test:e2e

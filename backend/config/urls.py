@@ -5,8 +5,9 @@ from rest_framework.permissions import IsAuthenticated
 from accounts import certificates, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
-from campaigns import operations
+from campaigns import operations, test_sending
 from campaigns import views as campaigns
+from contacts import import_sessions
 from contacts import records as contact_records
 from contacts import views as contacts
 from conversations import drafts, files
@@ -18,12 +19,15 @@ from sales import reminders, reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/contact-imports/", import_sessions.collection),
+    path("api/v1/contact-imports/<uuid:session_id>/", import_sessions.detail),
     path("api/v1/drafts/", drafts.collection),
     path("api/v1/drafts/<uuid:draft_id>/files/", files.mutate),
     path("api/v1/drafts/<uuid:draft_id>/", drafts.detail),
     path("api/v1/system/setup/", setup.checklist),
     path("api/v1/contacts/<uuid:contact_id>/outbound-block/", contact_records.outbound_block),
     path("api/v1/campaigns/<uuid:campaign_id>/draft/", campaigns.draft),
+    path("api/v1/campaigns/<uuid:campaign_id>/test/", test_sending.send_test),
     path("api/v1/mailboxes/<uuid:mailbox_id>/test-message/", mailbox_settings.test_message),
     path("api/v1/system/storage/", operations_admin.storage),
     path("api/v1/system/storage/cleanup/", operations_admin.cleanup),

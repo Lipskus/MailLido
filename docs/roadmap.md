@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 accepted. P1 foundation is accepted against [GitHub CI run 51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550); all five jobs passed. This is not a production release. P2–P8 implementations are now in progress across mailboxes, contacts/companies, campaigns, conversations, sales/tasks, reports and deployment. Per-module acceptance gaps are recorded below. Checkboxes represent verified scope, not future capability.
+**Current state:** P0/P1 are accepted. P2–P7 application workflows and P8 host tooling are implemented with the verification boundaries below. The [implementation audit](verification/roadmap-closeout.md) records the remaining release gates and supersedes stale feature-gap lists in historical checkpoints. Live-provider, two-host ingress, public-CA and first-release trust acceptance remain open; this is not a production release.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -73,12 +73,12 @@ Certificate sequence: P1 defines configuration/secret boundaries; P2 supplies th
 
 Dependencies: P1.
 
-- [ ] Implement SMTP/IMAP adapters, credential storage, capability reporting and provider/authentication matrix.
-- [ ] Build mailbox wizard with separate inbound/outbound checks, explicit test-message action and retest after saving.
-- [ ] Persist last-test timestamps, sync status and meaningful failure reasons.
-- [ ] Implement the isolated public service/database with opaque handles only; private outbound authenticated provisioning/pull/check, durable opt-out and idempotent reconciliation.
-- [ ] Implement health checks for public reachability; distinguish optional tracking readiness from unsubscribe readiness.
-- [ ] Test invalid credentials, certificate failures, timeouts, expired tokens and recovery; verify public-store data allowlist, core-offline opt-out, failed public checks, cursor mismatch and restore reconciliation.
+- [x] Implement SMTP/IMAP adapters, credential storage, capability reporting and provider/authentication matrix.
+- [x] Build mailbox wizard with separate inbound/outbound checks, explicit test-message action and retest after saving.
+- [x] Persist last-test timestamps, sync status and meaningful failure reasons.
+- [x] Implement the isolated public service/database with opaque handles only; private outbound authenticated provisioning/pull/check, durable opt-out and idempotent reconciliation.
+- [x] Implement health checks for public reachability; distinguish optional tracking readiness from unsubscribe readiness.
+- [x] Test invalid credentials, certificate failures, timeouts, expired tokens and recovery; verify public-store data allowlist, core-offline opt-out, failed public checks, cursor mismatch and restore reconciliation.
 - [ ] Confirm an initial real-provider authentication path without exposing secrets in logs.
 
 **Exit gate:** saved but untested mailboxes never appear ready. Test messages reach only designated accounts. Unsubscribe survives worker delay/restart and prevents a subsequent send. The public zone has no private-data route/credential; public failures block marketing but do not prevent genuine ordinary correspondence.
@@ -91,17 +91,17 @@ Mailbox connection testing and the durable public opt-out/control protocol are i
 
 Dependencies: P1; integrates with P2 suppression.
 
-- [ ] Implement contacts, companies, groups/tags, validated custom fields and standardized language.
-- [ ] Add CSV import preview, mapping, duplicate policy, row-level errors, resumable processing and export.
-- [ ] Add contact detail/history, search, server-side filters and bulk actions.
-- [ ] Implement localized sender identities/signatures and footer variants.
-- [ ] Define suppression-aware import, contact deletion and retention behavior.
+- [x] Implement contacts, companies, groups/tags, validated custom fields and standardized language.
+- [x] Add CSV import preview, mapping, duplicate policy, row-level errors, resumable processing and export.
+- [x] Add contact detail/history, search, server-side filters and bulk actions.
+- [x] Implement localized sender identities/signatures and footer variants.
+- [x] Define suppression-aware import, contact deletion and retention behavior.
 
 **Exit gate:** repeat imports follow the documented duplicate policy, invalid rows are explained, suppressed addresses stay suppressed after re-import, and language segmentation works.
 
 ### P3 progress
 
-The contacts API, import/export and first working UI are implemented. [Evidence and remaining work](verification/p3-contacts.md). No P3 completion claim is made until the remaining workflows pass.
+The contacts API, import/export and first working UI are implemented. [Evidence and remaining work](verification/p3-contacts.md). Durable chunked import resume/cancel is covered in the current continuation; live release acceptance remains separate.
 
 ## P4 — Campaigns and reliable sending
 
@@ -110,8 +110,8 @@ Dependencies: P2 + P3.
 - [x] Build audience selection, Tiptap composition, personalization and HTML/plain-text rendering.
 - [x] Implement fixed/per-contact language modes, explicit fallback rules and full-message previews.
 - [x] Add sequence steps, sending windows, time zones, mailbox limits and preflight validation.
-- [ ] Implement durable send intents/outbox, atomic claims, attempt ledger, recovery and rate limiting.
-- [ ] Add test sends, start/pause/resume/cancel and clear recipient-level status.
+- [x] Implement durable send intents/outbox, atomic claims, attempt ledger, recovery and rate limiting.
+- [x] Add test sends, start/pause/resume/cancel and clear recipient-level status.
 - [x] Handle known transient/permanent failures and unknown SMTP outcomes separately.
 - [x] Add stop conditions for replies, opt-outs, bounces and disabled mailboxes.
 - [x] Snapshot approved content and recipient-language resolution.
@@ -145,8 +145,8 @@ Dependencies: P3 + P5.
 - [x] Implement opportunities, stages, owner, value/currency, expected close date and won/lost outcomes.
 - [x] Add tasks, persistent in-app reminders and activity history linked to contact and conversation.
 - [x] Convert an interested reply into an opportunity without copying contact data.
-- [ ] Add explicit basic rules for follow-up tasks and campaign stop behavior; expose their effects in history.
-- [ ] Verify permissions for ownership changes and bulk operations.
+- [x] Add explicit basic rules for follow-up tasks and campaign stop behavior; expose their effects in history.
+- [x] Verify permissions for ownership changes and bulk operations.
 
 **Exit gate:** a team member can take an opportunity from reply to won/lost with an auditable history. Repeated events do not create duplicate deals/tasks unintentionally.
 
@@ -175,12 +175,13 @@ Event-based submission/reply/bounce reports, current pipeline summaries, date/ma
 
 Dependencies: P0–P7 exit gates.
 
-- [ ] Finish single-host/two-host Compose packaging and the Python configurator: inspect/wizard/plan/render/apply/doctor, role-specific bundles, drift detection and safe resume; implement GitHub release distribution and the host-local updater.
-- [ ] Implement and test private/public ingress profiles: LAN/VPN/NetBird, Cloudflare Tunnel + Access, proxied HTTPS and existing Nginx/aaPanel; verify Docker/IPv6 exposure and authenticated control traffic.
-- [ ] Implement private-panel certificate management with a constrained executor, Let's Encrypt HTTP-01 and Cloudflare API DNS-01 (including scoped tokens and crash-safe TXT cleanup), supplied PEM/internal-CA/Origin-CA profiles, expiry monitoring and validated certificate replacement; preserve existing services and management access.
-- [ ] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
-- [ ] Implement consistent database/attachment/configuration backup and documented key recovery.
-- [ ] Test restoration on clean core/public hosts, migration failure and interrupted-update recovery, protocol-version compatibility and public/private opt-out reconciliation; restored sending stays paused.
+- [x] Implement single-/two-host role packaging, inspect/wizard/plan/render/apply/doctor, drift detection/resume, stable-release discovery and verified host update planning/application. Draft distribution workflow is implemented; actual published artifact verification remains open.
+- [x] Implement and fixture-test private/public ingress profiles: LAN/VPN/NetBird, Cloudflare Tunnel + Access, proxied HTTPS and existing Nginx/aaPanel; verify Compose bind boundaries and authenticated control traffic. Actual external IPv4/IPv6 exposure remains an unchecked deployment gate.
+- [x] Implement private-panel certificate management with a constrained executor, Let's Encrypt HTTP-01 and Cloudflare API DNS-01 (including scoped tokens and crash-safe TXT cleanup), supplied PEM/internal-CA/Origin-CA profiles, expiry monitoring and validated certificate replacement; preserve existing services and management access. Live public-CA/DNS issuance remains an unchecked gate.
+- [x] Provide guided first-run configuration and a preflight that checks mailboxes and public URLs independently.
+- [x] Implement consistent database/attachment/configuration backup and documented key recovery.
+- [x] Test disposable-container encrypted restore, migration failure/resume, interrupted configuration recovery, protocol compatibility and opt-out reconciliation; restored sending stays paused.
+- [ ] Repeat restore/update acceptance on the designated clean core/public hosts.
 - [x] Add retention configuration, storage limits and job/mailbox health diagnostics.
 - [ ] Complete the acceptance matrix, accessibility/layout review and provider interoperability checks.
 - [ ] Publish a release with honest feature scope, known limitations and recovery instructions.
@@ -208,7 +209,7 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** finish packaged certificate execution, safe operator recovery and remaining module/UI acceptance gaps, retaining automatic GitHub CI gates throughout. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
+**Next action:** obtain designated provider/deployment resources and execute the release gates in the implementation audit after the current GitHub CI passes. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.
 
 ### Continued implementation after P1
 
@@ -241,3 +242,7 @@ Private Do/To, DW/Cc and UDW/Bcc composition, Reply all and explicit text-only f
 Outbound draft files now transfer atomically through the queue to conversation history, with scoped explicit forwarding, bounded MIME and shared storage quotas. Persistent in-app reminders support acknowledgement and snooze. Marketing campaigns support explicit optional open/click tracking with no destination URLs or keys stored on the public service. [Architecture, limits and verification gates](verification/files-reminders-tracking.md). These additions supersede the earlier checkpoint's unimplemented-feature list; final acceptance requires the current GitHub CI result, while real-provider and production release gates remain open.
 
 The three-block implementation checkpoint `55fed76` passed all seven jobs in [CI 51553681486](https://github.com/Lipskus/MailLido/actions/runs/51553681486). Outbound attachments, persistent in-app reminders and optional marketing tracking are implemented and regression-tested; remaining production acceptance gates are unchanged.
+
+### Roadmap closeout continuation
+
+Implemented durable CSV resume/cancel, saved-campaign test sends, separate public HTTPS diagnostics, accurate tracking readiness, stable-release checks and verified update preflight. Added assignment/bulk/DST/broker-restart and module-wide browser checks. [Audit, evidence scope and required external inputs](verification/roadmap-closeout.md); [mail authentication matrix](provider-matrix.md). Final acceptance of this continuation requires its GitHub run.

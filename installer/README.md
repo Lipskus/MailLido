@@ -51,3 +51,14 @@ Real Let's Encrypt/Cloudflare issuance, renewal and gateway reload acceptance re
 `resume --directory PATH` verifies the pending release and accepts only the recorded old/new hashes after an interrupted configuration replacement. Unexpected edits stop recovery. It also restarts services after a completed or interrupted backup; migrations remain idempotent and private delivery remains paused. Do not edit Compose files to bypass drift checks.
 
 `enable-sending --directory CORE_PATH` is a host-operator capability switch. It requires a running verified private installation, pauses delivery, updates all private processes and restarts them. It does **not** resume campaigns or global application delivery. The owner must separately review unresolved attempts and resume delivery in the private panel after acceptance. The default installation, update and restore workflows never enable this capability themselves.
+
+## Release discovery and pre-update plan
+
+```sh
+python installer/maintenance.py check-releases --directory /srv/maillido/core
+python installer/maintenance.py plan-update --directory /srv/maillido/core --release /secure/downloads/release.json --backup /secure/backups/next.age
+```
+
+`check-releases` uses the operator's GitHub CLI session, filters stable published semantic-version tags and caches metadata for one hour in the private installation directory. It never downloads/runs a remote script or enables trust. No available stable release is a valid result.
+
+`plan-update` verifies the manifest and all image attestations before inspecting the database/attachment size and free scratch/backup capacity. It does not pause services or change images. The actual update pre-downloads required images before backing up/stopping writers. Both paths reject downgrade, stale installation phase, an existing backup/snapshot and insufficient capacity. External recovery keys and public-before-core coordination remain operator responsibilities.

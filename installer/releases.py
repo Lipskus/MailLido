@@ -58,3 +58,27 @@ def verify(path, policy, runner=run):
         runner(["gh","attestation","verify","oci://"+image,*flags])
     require(hashlib.sha256(path.read_bytes()).digest() == hashlib.sha256(original).digest(), "Manifest changed during verification")
     return manifest
+
+
+def check_available(current_version, runner=run):
+    """Metadata is advisory. No downloads, shell scripts, or automatic updates."""
+    current = version(current_version)
+    reply = runner(["gh", "api", "repos/Lipskus/MailLido/releases?per_page=100"])
+    require(len(reply.stdout) <= 1024 * 1024, "Release metadata exceeds limit")
+    rows = json.loads(reply.stdout)
+    require(isinstance(rows, list), "Invalid release metadata")
+    stable = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("draft") is not False or row.get("prerelease") is not False:
+            continue
+        tag = row.get("tag_name", "")
+        if not isinstance(tag, str) or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+            continue
+        if row.get("html_url") != f"https://github.com/{REPOSITORY}/releases/tag/{tag}":
+            continue
+        stable.append((version(tag[1:]), tag, row["html_url"]))
+    candidate = max(stable, default=None)
+    return {"current": current_version, "latest_stable": candidate[1][1:] if candidate else None,
+            "update_available": bool(candidate and candidate[0] > current),
+            "release_url": candidate[2] if candidate else None,
+            "verification": "metadata_only; manifest and all image attestations still required"}

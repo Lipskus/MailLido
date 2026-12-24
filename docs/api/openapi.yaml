@@ -253,6 +253,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignPreview'
           description: ''
+  /api/v1/campaigns/{campaign_id}/test/:
+    post:
+      operationId: campaigns_test_create
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - campaigns
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignTest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignTest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignTest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestMessageResult'
+          description: ''
   /api/v1/certificates/:
     get:
       operationId: certificates_retrieve
@@ -424,6 +457,100 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/contact-imports/:
+    get:
+      operationId: contact_imports_list
+      tags:
+      - contact-imports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionOutput'
+          description: ''
+    post:
+      operationId: contact_imports_create
+      tags:
+      - contact-imports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
+  /api/v1/contact-imports/{session_id}/:
+    get:
+      operationId: contact_imports_retrieve
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contact-imports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
+    post:
+      operationId: contact_imports_advance
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contact-imports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Advance'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Advance'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Advance'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
   /api/v1/contacts/:
     get:
       operationId: contacts_list
@@ -2301,18 +2428,25 @@ components:
         * `none` - none
         * `read` - read
         * `send` - send
-    ActionEnum:
+    Advance:
+      type: object
+      properties:
+        cursor:
+          type: integer
+          minimum: 0
+        action:
+          $ref: '#/components/schemas/AdvanceActionEnum'
+      required:
+      - action
+      - cursor
+    AdvanceActionEnum:
       enum:
-      - check
-      - issue
-      - renew
-      - install
+      - advance
+      - cancel
       type: string
       description: |-
-        * `check` - check
-        * `issue` - issue
-        * `renew` - renew
-        * `install` - install
+        * `advance` - advance
+        * `cancel` - cancel
     Assignee:
       type: object
       properties:
@@ -2655,6 +2789,30 @@ components:
             additionalProperties: {}
       required:
       - messages
+    CampaignTest:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        recipient:
+          type: string
+          format: email
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        step:
+          type: integer
+          maximum: 5
+          minimum: 0
+          default: 0
+      required:
+      - language
+      - recipient
+      - request_key
+      - revision
     CleanupInput:
       type: object
       properties:
@@ -3452,7 +3610,7 @@ components:
         target:
           $ref: '#/components/schemas/TargetEnum'
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/JobInputActionEnum'
         certificate:
           type: string
           writeOnly: true
@@ -3465,6 +3623,18 @@ components:
       - action
       - request_key
       - target
+    JobInputActionEnum:
+      enum:
+      - check
+      - issue
+      - renew
+      - install
+      type: string
+      description: |-
+        * `check` - check
+        * `issue` - issue
+        * `renew` - renew
+        * `install` - install
     KindEnum:
       enum:
       - text
@@ -3922,11 +4092,14 @@ components:
           type: boolean
         tracking_enabled:
           type: boolean
+        tracking_health:
+          type: string
       required:
       - configured
       - initialized
       - paused
       - tracking_enabled
+      - tracking_health
     ReminderChange:
       type: object
       properties:
@@ -4111,6 +4284,32 @@ components:
       - created_at
       - current
       - id
+    SessionOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        total:
+          type: integer
+        cursor:
+          type: integer
+        state:
+          type: string
+        result:
+          type: object
+          additionalProperties:
+            type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - cursor
+      - id
+      - result
+      - state
+      - total
     SessionState:
       oneOf:
       - $ref: '#/components/schemas/Session'

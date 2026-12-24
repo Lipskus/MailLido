@@ -285,3 +285,36 @@ def test_campaign_reply_assignment_task_and_won_journey(setup):
     assert (
         client.get(f"/api/v1/sales/opportunities/{deal['id']}/").json()["source_thread_id"] is None
     )
+
+
+def test_task_owner_edit_rechecks_grants_and_inactive_members(setup):
+    client, member, _, mailbox, thread = setup
+    MailboxGrant.objects.create(mailbox=mailbox, user=member.user, can_send=True)
+    other = get_user_model().objects.create_user(username="new-task-owner")
+    target = Membership.objects.create(user=other, organization=member.organization, role="member")
+    data = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Assign safely",
+        "thread_id": str(thread.pk),
+        "due_at": timezone.now().isoformat(),
+    }
+    result = post(client, "/api/v1/tasks/", data).json()
+    url = f"/api/v1/tasks/{result['id']}/"
+    change = {"revision": 1, "owner_id": other.pk}
+    assert client.patch(url, change, content_type="application/json").status_code == 403
+    grant = MailboxGrant.objects.create(user=other, mailbox=mailbox, can_send=True)
+    target.active = False
+    target.save()
+    assert client.patch(url, change, content_type="application/json").status_code == 400
+    target.active = True
+    target.save()
+    assert client.patch(url, change, content_type="application/json").status_code == 200
+    assert Activity.objects.filter(task_id=result["id"], action="task.updated").count() == 1
+    grant.delete()
+    client.force_login(other)
+    assert (
+        client.patch(
+            url, {"revision": 2, "completed": True}, content_type="application/json"
+        ).status_code
+        == 404
+    )

@@ -90,3 +90,28 @@ class MaintenanceTests(unittest.TestCase):
         self.assertIn("paused",result["application_delivery"])
         apply_mock.assert_called_once()
         check_drift(self.path)
+
+    def test_update_plan_space_and_pull_failure_preserve_running_services(self):
+        import maintenance
+        from types import SimpleNamespace
+        state=check_drift(self.path);state["phase"]="running_sending_paused";save_state(self.path,state)
+        target=release();target["version"]="0.2.0"
+        destination=Path(self.temporary.name)/"backup.age"
+        with patch("maintenance.verify",return_value=target), patch("maintenance.compose",return_value=SimpleNamespace(stdout=b"1000")), patch("maintenance.shutil.disk_usage",return_value=SimpleNamespace(free=1)):
+            with self.assertRaises(ConfigurationError):maintenance.update_plan(self.path,self.path/"release.json",{},destination)
+        with patch("maintenance.verify",return_value=target), patch("maintenance.compose",return_value=SimpleNamespace(stdout=b"1000")), patch("maintenance.shutil.disk_usage",return_value=SimpleNamespace(free=10**12)), patch("maintenance.command",side_effect=ConfigurationError("registry offline")), patch("maintenance.backup") as backup:
+            with self.assertRaises(ConfigurationError):maintenance.update(self.path,self.path/"release.json",{},destination,"age1fixture")
+            backup.assert_not_called()
+        self.assertEqual(check_drift(self.path)["phase"],"running_sending_paused")
+        self.assertFalse(destination.exists())
+
+    def test_failed_migration_resumes_without_enabling_sending(self):
+        import maintenance
+        from types import SimpleNamespace
+        state=check_drift(self.path);state["phase"]="migrating";save_state(self.path,state)
+        with patch("maintenance.verify"), patch("maintenance.doctor",return_value={"missing_secret_files":[]}), patch("maintenance.compose",return_value=SimpleNamespace(stdout=b"")) as execute:
+            maintenance.resume(self.path,{})
+        self.assertEqual(check_drift(self.path)["phase"],"running_sending_paused")
+        self.assertTrue(any("pause_delivery" in call.args for call in execute.call_args_list))
+        config=json.loads((self.path/"compose.json").read_text())
+        self.assertEqual(config["services"]["api"]["environment"]["CORE_SENDING_ENABLED"],"0")

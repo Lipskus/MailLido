@@ -296,3 +296,20 @@ def test_company_casefold_expansion_fits_index(member_client):
     assert response.status_code == 201
     assert len(Company.objects.get().name_key) == 480
     assert post(member_client, "/api/v1/companies/", {"name": name}).status_code == 400
+
+
+def test_bulk_failure_rolls_back_every_contact_and_history(member_client):
+    from accounts.models import AuditEvent
+
+    client = member_client
+    first = post(client, "/api/v1/contacts/", {"email": "first@example.test"}).json()
+    second = post(client, "/api/v1/contacts/", {"email": "second@example.test"}).json()
+    Contact.objects.filter(pk=second["id"]).update(tags=[f"tag-{n}" for n in range(30)])
+    response = post(
+        client,
+        "/api/v1/contacts/bulk/",
+        {"ids": [first["id"], second["id"]], "state": "trash", "add_tag": "overflow"},
+    )
+    assert response.status_code == 400
+    assert Contact.objects.filter(state="active", revision=1).count() == 2
+    assert not AuditEvent.objects.filter(action="contact.bulk_updated").exists()

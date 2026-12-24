@@ -14,6 +14,13 @@ type Contact = {
   suppressed: boolean;
   outbound_blocked: boolean;
 };
+type ImportSession = {
+  id: string;
+  total: number;
+  cursor: number;
+  state: string;
+  result: { created: number; updated: number; skipped: number };
+};
 type Preview = {
   rows: Record<string, unknown>[];
   errors: { row: number; fields: Record<string, string[]> }[];
@@ -89,6 +96,27 @@ export function Contacts({
     queryFn: () =>
       api<{ results: Contact[]; count: number }>(`/contacts/?${params}`),
   });
+  const imports = useQuery({
+    queryKey: ["contact-imports"],
+    queryFn: () => api<ImportSession[]>("/contact-imports/"),
+    enabled: writable,
+  });
+  async function continueImport(
+    item: ImportSession,
+    operation: "advance" | "cancel",
+  ) {
+    if (
+      operation === "cancel" &&
+      !confirm(t("Anulować pozostałe wiersze? Zapisane kontakty pozostaną."))
+    )
+      return;
+    await action(async () => {
+      await api(`/contact-imports/${item.id}/`, "POST", {
+        cursor: item.cursor,
+        action: operation,
+      });
+    });
+  }
   async function action(run: () => Promise<unknown>) {
     setBusy(true);
     setMessage("");
@@ -99,6 +127,7 @@ export function Contacts({
     } catch {
       setMessage(t("Operacja nie powiodła się. Sprawdź dane i uprawnienia."));
     } finally {
+      if (writable) await imports.refetch();
       setBusy(false);
     }
   }
@@ -126,11 +155,17 @@ export function Contacts({
           await api<Preview>("/contacts/import/preview/", "POST", data),
         );
       else {
-        const result = await api<{
-          created: number;
-          updated: number;
-          skipped: number;
-        }>("/contacts/import/apply/", "POST", data);
+        const staged = await api<ImportSession>(
+          "/contact-imports/",
+          "POST",
+          data,
+        );
+        const progressed = await api<ImportSession>(
+          `/contact-imports/${staged.id}/`,
+          "POST",
+          { cursor: staged.cursor, action: "advance" },
+        );
+        const result = progressed.result;
         setMessage(
           `${t("Dodano")}: ${result.created}; ${t("Zaktualizowano")}: ${result.updated}; ${t("Pominięto")}: ${result.skipped}`,
         );
@@ -570,30 +605,77 @@ export function Contacts({
           </div>
         </section>
       )}
+      {writable && (
+        <section
+          className="panel security-panel"
+          aria-label={t("Niedokończone importy")}
+        >
+          <h2>{t("Niedokończone importy")}</h2>
+          <p>
+            {t(
+              "Import zapisuje do 100 wierszy na krok. Możesz wrócić po zamknięciu przeglądarki. Anulowanie nie cofa zapisanych kontaktów.",
+            )}
+          </p>
+          {imports.isError && (
+            <p role="alert">{t("Nie można pobrać importów.")}</p>
+          )}
+          {imports.data?.length === 0 && (
+            <p>{t("Brak niedokończonych importów.")}</p>
+          )}
+          {imports.data?.map((item) => (
+            <article key={item.id}>
+              <p>
+                {t("Zapisane wiersze")}: {item.cursor} / {item.total}
+              </p>
+              <div className="member-actions">
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => void continueImport(item, "advance")}
+                >
+                  {t("Kontynuuj import")}
+                </button>
+                <button
+                  className="text-button"
+                  disabled={busy}
+                  onClick={() => void continueImport(item, "cancel")}
+                >
+                  {t("Anuluj pozostałe wiersze")}
+                </button>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
       <CustomFields role={role} />
       {writable && (
         <details className="panel security-panel">
           <summary>{t("Import kontaktów z CSV")}</summary>
-          <p>
-            {t(
-              "Kolumny: email, name, company, language. Maksymalnie 1000 wierszy. Najpierw sprawdź podgląd.",
-            )}
-          </p>
-          <label>
-            {t("Plik CSV")}
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (file) {
+          <fieldset disabled={busy}>
+            <p>
+              {t(
+                "Kolumny: email, name, company, language. Maksymalnie 1000 wierszy. Najpierw sprawdź podgląd.",
+              )}
+            </p>
+            <label>
+              {t("Plik CSV")}
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
                   if (file.size > 500000) {
                     setMessage(t("Plik jest zbyt duży."));
                     return;
                   }
-                  const text = await file.text();
-                  setCsv(text);
-                  try {
+                  void action(async () => {
+                    setPreview(undefined);
+                    setHeaders([]);
+                    setMapping({});
+                    setImportKey(crypto.randomUUID());
+                    const text = await file.text();
+                    setCsv(text);
                     const result = await api<{ headers: string[] }>(
                       "/contacts/import/columns/",
                       "POST",
@@ -609,88 +691,82 @@ export function Contacts({
                         ]),
                       ),
                     );
-                  } catch {
-                    setHeaders([]);
-                    setMapping({});
-                    setMessage(t("Nie można odczytać nagłówków CSV."));
-                  }
+                  });
+                }}
+              />
+            </label>
+            {headers.length > 0 && (
+              <fieldset>
+                <legend>{t("Mapowanie kolumn CSV")}</legend>
+                {["email", "name", "company", "language"].map((key) => (
+                  <label key={key}>
+                    {t("Kolumna")}: {key}
+                    <select
+                      value={mapping[key] ?? ""}
+                      onChange={(e) => {
+                        setMapping({ ...mapping, [key]: e.target.value });
+                        setPreview(undefined);
+                        setImportKey(crypto.randomUUID());
+                      }}
+                    >
+                      <option value="">{t("Pomiń kolumnę")}</option>
+                      {headers.map((header) => (
+                        <option key={header} value={header}>
+                          {header}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <label>
+              {t("Duplikaty")}
+              <select
+                value={duplicatePolicy}
+                onChange={(e) => {
+                  setDuplicatePolicy(e.target.value);
                   setPreview(undefined);
                   setImportKey(crypto.randomUUID());
-                }
-              }}
-            />
-          </label>
-          {headers.length > 0 && (
-            <fieldset>
-              <legend>{t("Mapowanie kolumn CSV")}</legend>
-              {["email", "name", "company", "language"].map((key) => (
-                <label key={key}>
-                  {t("Kolumna")}: {key}
-                  <select
-                    value={mapping[key] ?? ""}
-                    onChange={(e) => {
-                      setMapping({ ...mapping, [key]: e.target.value });
-                      setPreview(undefined);
-                      setImportKey(crypto.randomUUID());
-                    }}
-                  >
-                    <option value="">{t("Pomiń kolumnę")}</option>
-                    {headers.map((header) => (
-                      <option key={header} value={header}>
-                        {header}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </fieldset>
-          )}
-          <label>
-            {t("Duplikaty")}
-            <select
-              value={duplicatePolicy}
-              onChange={(e) => {
-                setDuplicatePolicy(e.target.value);
-                setPreview(undefined);
-                setImportKey(crypto.randomUUID());
-              }}
-            >
-              <option value="skip">{t("Pomiń istniejące")}</option>
-              <option value="update">{t("Aktualizuj istniejące")}</option>
-            </select>
-          </label>
-          <button
-            className="text-button"
-            disabled={busy || !csv}
-            onClick={() => void importCsv(false)}
-          >
-            {t("Sprawdź import")}
-          </button>
-          {preview && (
-            <div>
-              <p>
-                {t("Poprawne wiersze")}: {preview.rows.length}; {t("Błędy")}:{" "}
-                {preview.errors.length}
-              </p>
-              <ul>
-                {preview.errors.slice(0, 20).map((error) => (
-                  <li key={error.row}>
-                    {t("Wiersz")} {error.row}:{" "}
-                    {Object.keys(error.fields).join(", ")}
-                  </li>
-                ))}
-              </ul>
-              <button
-                className="primary inline"
-                disabled={
-                  busy || !!preview.errors.length || !preview.rows.length
-                }
-                onClick={() => void importCsv(true)}
+                }}
               >
-                {t("Zatwierdź import")}
-              </button>
-            </div>
-          )}
+                <option value="skip">{t("Pomiń istniejące")}</option>
+                <option value="update">{t("Aktualizuj istniejące")}</option>
+              </select>
+            </label>
+            <button
+              className="text-button"
+              disabled={busy || !csv}
+              onClick={() => void importCsv(false)}
+            >
+              {t("Sprawdź import")}
+            </button>
+            {preview && (
+              <div>
+                <p>
+                  {t("Poprawne wiersze")}: {preview.rows.length}; {t("Błędy")}:{" "}
+                  {preview.errors.length}
+                </p>
+                <ul>
+                  {preview.errors.slice(0, 20).map((error) => (
+                    <li key={error.row}>
+                      {t("Wiersz")} {error.row}:{" "}
+                      {Object.keys(error.fields).join(", ")}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  className="primary inline"
+                  disabled={
+                    busy || !!preview.errors.length || !preview.rows.length
+                  }
+                  onClick={() => void importCsv(true)}
+                >
+                  {t("Zatwierdź import")}
+                </button>
+              </div>
+            )}
+          </fieldset>
         </details>
       )}
     </section>

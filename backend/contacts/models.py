@@ -68,3 +68,17 @@ class OutboundBlock(models.Model):
     note = models.CharField(max_length=1000)
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class ImportSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    request_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    duplicate_policy = models.CharField(max_length=8)
+    rows = models.JSONField(default=list)
+    total = models.PositiveIntegerField()
+    cursor = models.PositiveIntegerField(default=0)
+    state = models.CharField(max_length=10, default="pending")
+    result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)

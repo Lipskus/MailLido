@@ -65,6 +65,40 @@ with smtp:
         raise AssertionError('SMTP fixture accepted a non-test recipient')
 """)
     inside("core", "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); import django; django.setup(); from accounts.tasks import smoke; r=smoke.apply_async(ignore_result=False); assert r.get(timeout=30)['status']=='ok'")
+    inside("core", """
+import os
+os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')
+import django; django.setup()
+from django.contrib.auth import get_user_model
+from accounts.models import Organization, Membership
+from mailboxes.models import Mailbox
+from contacts.models import RecipientIdentity, Contact
+from campaigns.models import Campaign, SendIntent, SendAttempt, DeliveryControl
+user=get_user_model().objects.create_user(username='restart-fixture')
+org=Organization.objects.create(name='Restart fixture')
+Membership.objects.create(user=user,organization=org,role='member')
+box=Mailbox.objects.create(organization=org,name='Inactive fixture')
+contact=Contact.objects.create(identity=RecipientIdentity.objects.create(email='restart@example.test'))
+campaign=Campaign.objects.create(mailbox=box,created_by=user,purpose='correspondence',state='completed')
+intent=SendIntent.objects.create(campaign=campaign,contact=contact,recipient=contact.identity.email,state='accepted')
+SendAttempt.objects.create(intent=intent,state='accepted',code='synthetic_fixture')
+DeliveryControl.objects.update_or_create(pk=1,defaults={'paused':False})
+""")
+    compose("core", "restart", "broker", "worker", "scheduler")
+    inside("core", """
+import os
+os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings')
+import django; django.setup()
+from accounts.tasks import smoke
+from campaigns.models import SendIntent, SendAttempt
+from campaigns.tasks import submit_intent
+assert smoke.apply_async(ignore_result=False).get(timeout=60)['status']=='ok'
+intent=SendIntent.objects.get(recipient='restart@example.test')
+for _ in range(2):
+    assert submit_intent.apply_async(args=[str(intent.pk)],ignore_result=False).get(timeout=60)=='not_claimed'
+intent.refresh_from_db()
+assert intent.state=='accepted' and SendAttempt.objects.filter(intent=intent).count()==1
+""")
     inside("public", "import os,importlib.util; assert importlib.util.find_spec('accounts') is None; assert not any(k.startswith('CORE_') for k in os.environ)")
     core_id = compose("core", "ps", "-q", "database", capture=True).stdout.strip()
     details=json.loads(subprocess.check_output(["docker","inspect",core_id],text=True))[0]

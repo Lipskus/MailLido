@@ -69,3 +69,7 @@ Release requires relevant CI checks, browser workflow evidence and a successful 
 
 P8 must satisfy the [certificate acceptance scenarios](certificate-management.md#acceptance-evidence), including HTTP-01, Cloudflare DNS-01 without public CRM exposure, automatic renewal, scoped secret storage, crash-safe TXT cleanup, constrained certificate deployment and panel-independent recovery. Documentation is not evidence that these flows run.
 
+
+## Implementation audit and external handoff
+
+The [roadmap closeout record](verification/roadmap-closeout.md) maps remaining implementation work to tests and lists the concrete provider/host/domain/release inputs needed for live acceptance. CLI release discovery does not confer trust, a public probe from the CRM is not an external-network test, and cancelled imports retain completed chunks.

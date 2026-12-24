@@ -15,6 +15,7 @@ export function RecipientService() {
         initialized: boolean;
         paused: boolean;
         tracking_enabled: boolean;
+        tracking_health: string;
       }>("/recipient-service/"),
   });
   async function check(action: string) {
@@ -27,9 +28,11 @@ export function RecipientService() {
       );
       setMessage(
         t(
-          result.ready
-            ? "Usługa rezygnacji odpowiada i jest gotowa."
-            : "Usługa odpowiada, ale wymaga inicjalizacji lub uzgodnienia danych.",
+          action === "public-test"
+            ? "Publiczny adres HTTPS odpowiada z sieci CRM. Dostęp z Internetu wymaga osobnego sprawdzenia."
+            : result.ready
+              ? "Usługa rezygnacji odpowiada i jest gotowa."
+              : "Usługa odpowiada, ale wymaga inicjalizacji lub uzgodnienia danych.",
         ),
       );
       await state.refetch();
@@ -65,8 +68,31 @@ export function RecipientService() {
                     : "Synchronizacja włączona. Test sprawdzi bieżące połączenie.",
             )}
           </p>
-          <p>{t("Śledzenie otwarć i kliknięć: wyłączone.")}</p>
+          <p>
+            {t(
+              state.data.tracking_enabled
+                ? "Tracking włączony w wybranych kampaniach."
+                : "Śledzenie otwarć i kliknięć: wyłączone.",
+            )}
+          </p>
+          <p>
+            {t("Stan obserwacji trackingu")}:{" "}
+            {t(
+              state.data.tracking_health === "current"
+                ? "Aktualne"
+                : state.data.tracking_health === "stale_or_unavailable"
+                  ? "Nieaktualne lub niedostępne"
+                  : "Brak aktywnych obserwacji",
+            )}
+          </p>
           <div className="member-actions">
+            <button
+              className="text-button"
+              disabled={busy || !state.data.configured}
+              onClick={() => void check("public-test")}
+            >
+              {t("Testuj publiczny adres HTTPS")}
+            </button>
             <button
               className="text-button"
               disabled={busy || !state.data.configured}

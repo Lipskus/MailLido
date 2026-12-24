@@ -20,7 +20,7 @@ These tests run in the existing GitHub Actions jobs on push/PR. The first remote
 
 ## Remaining P2 gates
 
-- Real-provider capability matrix and designated account acceptance. OAuth-specific adapters remain separately scoped; current SMTP/IMAP tests use TLS password authentication. Test messages, configuration editing and grant management are implemented.
+- The [implemented capability matrix](../provider-matrix.md) is available; designated account acceptance remains open. OAuth-specific adapters remain separately scoped; current SMTP/IMAP tests use TLS password authentication. Test messages, configuration editing and grant management are implemented.
 - Production acceptance of scheduled synchronization, private-panel readiness, recovery and control-listener packaging. The independent CI job exercises real core-to-public mTLS provisioning/reconciliation, recipient confirmation, duplicate pages and control outage using isolated temporary databases/processes. Its remote run [51483343093](https://github.com/Lipskus/MailLido/actions/runs/51483343093) passed.
 - Designated real-provider credentials/account acceptance. No such credentials are available in this workspace; proceed with other implementation work while this acceptance remains open.
 - Production two-host networking, certificate lifecycle and restore drills remain P8. Never interpret local fixtures or same-host CI as those deployment checks.

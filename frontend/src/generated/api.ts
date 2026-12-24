@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaigns/{campaign_id}/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["campaigns_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/certificates/": {
         parameters: {
             query?: never;
@@ -226,6 +242,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["companies_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/contact-imports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contact_imports_list"];
+        put?: never;
+        post: operations["contact_imports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact-imports/{session_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contact_imports_retrieve"];
+        put?: never;
+        post: operations["contact_imports_advance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/contacts/": {
@@ -1192,14 +1240,16 @@ export interface components {
          * @enum {string}
          */
         AccessEnum: "none" | "read" | "send";
+        Advance: {
+            cursor: number;
+            action: components["schemas"]["AdvanceActionEnum"];
+        };
         /**
-         * @description * `check` - check
-         *     * `issue` - issue
-         *     * `renew` - renew
-         *     * `install` - install
+         * @description * `advance` - advance
+         *     * `cancel` - cancel
          * @enum {string}
          */
-        ActionEnum: "check" | "issue" | "renew" | "install";
+        AdvanceActionEnum: "advance" | "cancel";
         Assignee: {
             user_id: number;
             user__username: string;
@@ -1340,6 +1390,16 @@ export interface components {
             messages: {
                 [key: string]: unknown;
             }[];
+        };
+        CampaignTest: {
+            /** Format: uuid */
+            request_key: string;
+            revision: number;
+            /** Format: email */
+            recipient: string;
+            language: components["schemas"]["LanguageEnum"];
+            /** @default 0 */
+            step: number;
         };
         CleanupInput: {
             confirm: boolean;
@@ -1652,10 +1712,18 @@ export interface components {
             /** Format: uuid */
             request_key: string;
             target: components["schemas"]["TargetEnum"];
-            action: components["schemas"]["ActionEnum"];
+            action: components["schemas"]["JobInputActionEnum"];
             certificate?: string;
             key?: string;
         };
+        /**
+         * @description * `check` - check
+         *     * `issue` - issue
+         *     * `renew` - renew
+         *     * `install` - install
+         * @enum {string}
+         */
+        JobInputActionEnum: "check" | "issue" | "renew" | "install";
         /**
          * @description * `text` - text
          *     * `number` - number
@@ -1864,6 +1932,7 @@ export interface components {
             initialized: boolean;
             paused: boolean;
             tracking_enabled: boolean;
+            tracking_health: string;
         };
         ReminderChange: {
             /** @default 0 */
@@ -1938,6 +2007,18 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             current: boolean;
+        };
+        SessionOutput: {
+            /** Format: uuid */
+            id: string;
+            total: number;
+            cursor: number;
+            state: string;
+            result: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            created_at: string;
         };
         SessionState: components["schemas"]["Session"] | components["schemas"]["PendingSession"];
         SettingsInput: {
@@ -2397,6 +2478,33 @@ export interface operations {
             };
         };
     };
+    campaigns_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignTest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignTest"];
+                "multipart/form-data": components["schemas"]["CampaignTest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestMessageResult"];
+                };
+            };
+        };
+    };
     certificates_retrieve: {
         parameters: {
             query?: never;
@@ -2573,6 +2681,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompanyOutput"];
+                };
+            };
+        };
+    };
+    contact_imports_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOutput"][];
+                };
+            };
+        };
+    };
+    contact_imports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ImportInput"];
+                "multipart/form-data": components["schemas"]["ImportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOutput"];
+                };
+            };
+        };
+    };
+    contact_imports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOutput"];
+                };
+            };
+        };
+    };
+    contact_imports_advance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Advance"];
+                "application/x-www-form-urlencoded": components["schemas"]["Advance"];
+                "multipart/form-data": components["schemas"]["Advance"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOutput"];
                 };
             };
         };

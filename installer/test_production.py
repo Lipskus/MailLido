@@ -65,3 +65,20 @@ class ProductionTests(unittest.TestCase):
         for change in [{"images":{**release()["images"],"core":"ghcr.io/lipskus/maillido-core:latest"}},{"protocol":{"current":2,"accepts":[2]}},{"command":"arbitrary"}]:
             data=copy.deepcopy(release());data.update(change)
             with self.assertRaises(ConfigurationError):validate_release(data)
+
+    def test_stable_release_metadata_is_advisory_and_filters_untrusted_rows(self):
+        from releases import check_available
+        from types import SimpleNamespace
+        rows=[{"tag_name":"v0.2.0","html_url":"https://github.com/Lipskus/MailLido/releases/tag/v0.2.0","draft":False,"prerelease":False}]
+        for changes in [{"draft":True},{"prerelease":True},{"html_url":"https://untrusted.example.test"},{"tag_name":"v3.0.0-preview"}]:
+            rows.append({**rows[0],**changes})
+        commands=[]
+        def runner(args):
+            commands.append(args)
+            return SimpleNamespace(stdout=json.dumps(rows).encode())
+        result=check_available("0.1.0",runner)
+        self.assertEqual(result["latest_stable"],"0.2.0")
+        self.assertTrue(result["update_available"])
+        self.assertIn("metadata_only",result["verification"])
+        self.assertEqual(len(commands),1)
+        self.assertEqual(commands[0][:2],["gh","api"])

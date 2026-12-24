@@ -1,3 +1,4 @@
+import { CampaignTest } from "./campaign-test";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -237,6 +238,9 @@ export default function Campaigns({ role }: { role: string }) {
   }
   const stateNames: Record<string, string> = {
     completed: "Zakończona",
+    replied: "Zatrzymane po odpowiedzi",
+    bounced: "Zatrzymane po zwrocie",
+    blocked: "Zablokowane",
     draft: "Szkic",
     prepared: "Przygotowana",
     running: "Wysyłanie",
@@ -666,6 +670,9 @@ export default function Campaigns({ role }: { role: string }) {
       {campaigns.data?.results.map((campaign) => (
         <article className="panel security-panel" key={campaign.id}>
           <h2>{campaign.name}</h2>
+          {["owner", "admin"].includes(role) && campaign.state === "draft" && (
+            <CampaignTest id={campaign.id} />
+          )}
           <p>
             {t(stateNames[campaign.state] || campaign.state)} · {t("Odbiorcy")}:{" "}
             {campaign.audience_count}
