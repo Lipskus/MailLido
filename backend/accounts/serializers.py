@@ -6,6 +6,12 @@ class WorkspaceSerializer(serializers.Serializer):
 
 
 class SessionSerializer(serializers.Serializer):
+    mfa_enrolled = serializers.BooleanField()
     username = serializers.CharField()
     role = serializers.CharField()
     workspace = serializers.CharField()
+
+
+class PendingSessionSerializer(serializers.Serializer):
+    mfa_required = serializers.BooleanField()
+    mfa_enrolled = serializers.BooleanField()

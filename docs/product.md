@@ -68,3 +68,4 @@ The first production release includes the six core modules, settings, SMTP/IMAP,
 Optional S3-compatible attachment storage, remote S3/SFTP backup destinations, Graph/Gmail provider integrations, POP support and S/MIME are follow-on work, not silent promises of initial feature parity. Their priority and scope must be confirmed before implementation.
 
 AI assistance, hosted SaaS billing, a visual automation builder, mobile native apps, Elasticsearch and Kubernetes are outside the initial release. Basic follow-up and task rules are in scope; an AI provider is not required to operate MailLido.
+

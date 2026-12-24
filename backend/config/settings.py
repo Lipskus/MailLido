@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "accounts",
+    "mailboxes",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -80,7 +81,15 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "accounts.api.exception_handler",
 }
-SPECTACULAR_SETTINGS = {"TITLE": "MailLido private API", "VERSION": "0.1.0"}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "MailLido private API",
+    "VERSION": "0.1.0",
+    "PREPROCESSING_HOOKS": ["accounts.schema.preprocess"],
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "accounts.schema.auth_contract",
+    ],
+}
 LANGUAGE_CODE = "pl"
 TIME_ZONE = "UTC"
 USE_TZ = True
@@ -115,3 +124,16 @@ SESSION_COOKIE_AGE = 8 * 60 * 60
 DATA_UPLOAD_MAX_MEMORY_SIZE = 65536
 
 CELERY_RESULT_BACKEND = os.environ.get("CORE_RESULT_BACKEND")
+
+LOGGING["formatters"] = {"safe_event": {"()": "accounts.logging.SafeEventFormatter"}}
+LOGGING["handlers"]["runtime"] = {"class": "logging.StreamHandler", "formatter": "safe_event"}
+for logger_name in ("django.request", "django.security", "celery", "kombu"):
+    LOGGING["loggers"][logger_name] = {
+        "handlers": ["runtime"],
+        "level": "WARNING",
+        "propagate": False,
+    }
+
+CSRF_FAILURE_VIEW = "accounts.views.csrf_failure"
+LOGGING["root"] = {"handlers": ["runtime"], "level": "WARNING"}
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False

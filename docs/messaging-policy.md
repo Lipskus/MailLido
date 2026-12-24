@@ -49,3 +49,4 @@ Show the scope in contact and composer views. A marketing opt-out displays a not
 6. Purpose changes and relevant administrative overrides are audited; the API cannot bypass checks hidden in the UI.
 
 Sources checked 2026-12-24: [Electronic Communications Law, Article 398](https://isap.sejm.gov.pl/isap.nsf/download.xsp/WDU20240001221/U/D20241221Lj.pdf). The international sending policy remains a deployment/use-case decision.
+

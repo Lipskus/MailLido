@@ -5,6 +5,7 @@ from datetime import timedelta
 import pyotp
 from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.sessions.models import Session as StoredSession
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.middleware.csrf import get_token
@@ -124,8 +125,13 @@ def reauthenticate(request):
         many=True,
     )
 )
+@extend_schema(methods=["DELETE"], request=None, responses={204: None})
 @api_view(["GET", "DELETE"])
 def sessions(request, session_id=None):
+    if (session_id is None and request.method != "GET") or (
+        session_id is not None and request.method != "DELETE"
+    ):
+        return Response(status=405)
     if request.method == "DELETE":
         require_recent(request)
         record = LoginSession.objects.filter(
@@ -144,9 +150,13 @@ def sessions(request, session_id=None):
                 "created_at": s.created_at,
                 "current": s.session_key == request.session.session_key,
             }
-            for s in LoginSession.objects.filter(user=request.user, revoked=False).order_by(
-                "-created_at"
-            )
+            for s in LoginSession.objects.filter(
+                user=request.user,
+                revoked=False,
+                session_key__in=StoredSession.objects.filter(expire_date__gt=timezone.now()).values(
+                    "session_key"
+                ),
+            ).order_by("-created_at")
         ]
     )
 
@@ -171,6 +181,10 @@ class MembershipEditSerializer(serializers.Serializer):
 )
 @api_view(["GET", "PATCH"])
 def members(request, member_id=None):
+    if (member_id is None and request.method != "GET") or (
+        member_id is not None and request.method != "PATCH"
+    ):
+        return Response(status=405)
     actor = membership_for(request.user)
     require_workspace_admin(actor)
     if request.method == "PATCH":
@@ -179,6 +193,8 @@ def members(request, member_id=None):
         data.is_valid(raise_exception=True)
         with transaction.atomic():
             Organization.objects.select_for_update().get(pk=actor.organization_id)
+            actor = Membership.objects.select_for_update().get(pk=actor.pk, active=True)
+            require_workspace_admin(actor)
             target = (
                 Membership.objects.select_for_update()
                 .filter(pk=member_id, organization=actor.organization)
@@ -211,6 +227,8 @@ def members(request, member_id=None):
 )
 @api_view(["POST"])
 def transfer(request):
+    data = serializers.IntegerField(min_value=1)
+    target_id = data.run_validation(request.data.get("member_id"))
     actor = membership_for(request.user)
     require_recent(request)
     if actor.role != "owner":
@@ -222,7 +240,7 @@ def transfer(request):
             raise PermissionDenied("Owner required")
         target = (
             Membership.objects.select_for_update()
-            .filter(pk=request.data.get("member_id"), active=True, organization=actor.organization)
+            .filter(pk=target_id, active=True, organization=actor.organization)
             .exclude(pk=actor.pk)
             .first()
         )
@@ -250,11 +268,57 @@ class InvitationSerializer(serializers.Serializer):
         {"token": serializers.CharField(), "expires_at": serializers.DateTimeField()},
     ),
 )
-@api_view(["POST"])
-def invite(request):
+@extend_schema(
+    methods=["POST"],
+    responses={
+        201: inline_serializer(
+            "NewInvitation",
+            {"token": serializers.CharField(), "expires_at": serializers.DateTimeField()},
+        )
+    },
+)
+@extend_schema(
+    methods=["GET"],
+    request=None,
+    responses=inline_serializer(
+        "InvitationEntry",
+        {
+            "id": serializers.IntegerField(),
+            "email": serializers.EmailField(),
+            "role": serializers.CharField(),
+            "expires_at": serializers.DateTimeField(),
+            "accepted_at": serializers.DateTimeField(allow_null=True),
+            "revoked": serializers.BooleanField(),
+        },
+        many=True,
+    ),
+)
+@extend_schema(methods=["DELETE"], request=None, responses={204: None})
+@api_view(["GET", "POST", "DELETE"])
+def invite(request, invitation_id=None):
+    if (invitation_id is not None and request.method != "DELETE") or (
+        invitation_id is None and request.method == "DELETE"
+    ):
+        return Response(status=405)
     actor = membership_for(request.user)
     require_workspace_admin(actor)
     require_recent(request)
+    if request.method == "GET":
+        return Response(
+            list(
+                Invitation.objects.order_by("-pk").values(
+                    "id", "email", "role", "expires_at", "accepted_at", "revoked"
+                )[:100]
+            )
+        )
+    if request.method == "DELETE":
+        invitation = Invitation.objects.filter(pk=invitation_id, accepted_at__isnull=True).first()
+        if not invitation or (invitation.role == "admin" and actor.role != "owner"):
+            raise PermissionDenied("Invitation unavailable")
+        invitation.revoked = True
+        invitation.save(update_fields=["revoked"])
+        audit(request.user, "invitation.revoked", invitation.pk)
+        return Response(status=204)
     data = InvitationSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     if data.validated_data["role"] == "admin" and actor.role != "owner":
@@ -277,11 +341,18 @@ class InvitationAcceptSerializer(serializers.Serializer):
     password = serializers.CharField(max_length=1024, write_only=True)
 
 
-@extend_schema(request=InvitationAcceptSerializer, responses=None)
+@extend_schema(
+    request=InvitationAcceptSerializer,
+    responses={
+        201: inline_serializer("AcceptedInvitation", {"csrfToken": serializers.CharField()})
+    },
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @csrf_protect
 def accept_invitation(request):
+    if request.user.is_authenticated:
+        raise PermissionDenied("Sign out before accepting an invitation")
     data = InvitationAcceptSerializer(data=request.data)
     data.is_valid(raise_exception=True)
     try:

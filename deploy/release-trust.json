@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "repository": "Lipskus/MailLido",
+  "oidc_issuer": "https://token.actions.githubusercontent.com",
+  "workflow_path": ".github/workflows/release.yml",
+  "allowed_ref_prefix": "refs/tags/v",
+  "require_manifest_attestation": true,
+  "require_image_attestations": true,
+  "require_digest_match": true,
+  "allow_unknown_publisher": false,
+  "note": "Policy contract only; release workflow and established attestation verifier are P8 work. Deny release application until enabled through a reviewed implementation."
+}

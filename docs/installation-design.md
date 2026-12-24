@@ -176,3 +176,4 @@ Official documentation checked 2026-12-24. The proposed deployment choices above
 - [Cloudflare Access identity validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
 - [NetBird least-privilege access](https://docs.netbird.io/use-cases/security/implement-zero-trust)
 - [Let's Encrypt challenge types](https://letsencrypt.org/docs/challenge-types/)
+

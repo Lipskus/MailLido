@@ -49,3 +49,4 @@ P2: protocol version negotiation and compatibility checks.
 P8: implement distribution/updater/rollback, fresh-host installation and N→N+1/failed-migration/interrupted-update recovery tests. No production update is performed by this document.
 
 Sources checked 2026-12-24: [GitHub Docker image publication](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images), [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations), [GitHub CLI attestation verification](https://cli.github.com/manual/gh_attestation_verify). Actions is a build service in this architecture, not the production deployment controller.
+

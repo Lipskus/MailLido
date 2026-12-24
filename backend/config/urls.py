@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/v1/team/<int:member_id>/", identity.members),
     path("api/v1/team/transfer/", identity.transfer),
     path("api/v1/team/invitations/", identity.invite),
+    path("api/v1/team/invitations/<int:invitation_id>/", identity.invite),
     path("api/v1/auth/invitations/accept/", identity.accept_invitation),
     path("api/v1/security/audit/", identity.audit_log),
     path("health/live/", views.live),

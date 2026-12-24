@@ -90,3 +90,4 @@ Keys are stored/recovered separately through established tooling; never show sec
 | Disabled action | Explain unmet prerequisite beside control | No tooltip-only explanation |
 
 English translations are required with equivalent meaning in implementation. Avoid hard-coded dates, promises of delivery, or unsupported capabilities from demonstration data.
+

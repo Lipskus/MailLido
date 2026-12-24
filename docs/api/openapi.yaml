@@ -1,0 +1,764 @@
+openapi: 3.0.3
+info:
+  title: MailLido private API
+  version: 0.1.0
+paths:
+  /api/v1/auth/invitations/accept/:
+    post:
+      operationId: auth_invitations_accept_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptedInvitation'
+          description: ''
+  /api/v1/auth/mfa/enroll/:
+    post:
+      operationId: auth_mfa_enroll_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAEnrollment'
+          description: ''
+  /api/v1/auth/mfa/verify/:
+    post:
+      operationId: auth_mfa_verify_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Token'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Token'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MFAVerified'
+          description: ''
+  /api/v1/auth/reauthenticate/:
+    post:
+      operationId: auth_reauthenticate_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reauth'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reauth'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reauth'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/security/audit/:
+    get:
+      operationId: security_audit_list
+      tags:
+      - security
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+          description: ''
+  /api/v1/security/sessions/:
+    get:
+      operationId: security_sessions_list
+      tags:
+      - security
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionEntry'
+          description: ''
+  /api/v1/security/sessions/{session_id}/:
+    delete:
+      operationId: security_sessions_destroy
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - security
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/session/:
+    get:
+      operationId: session_retrieve
+      tags:
+      - session
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+          description: ''
+  /api/v1/team/:
+    get:
+      operationId: team_list
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/team/{member_id}/:
+    patch:
+      operationId: team_partial_update
+      parameters:
+      - in: path
+        name: member_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipEdit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipEdit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipEdit'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/team/invitations/:
+    get:
+      operationId: team_invitations_retrieve
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationCreated'
+          description: ''
+    post:
+      operationId: team_invitations_create
+      tags:
+      - team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Invitation'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationCreated'
+          description: ''
+  /api/v1/team/invitations/{invitation_id}/:
+    delete:
+      operationId: team_invitations_destroy
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/team/transfer/:
+    post:
+      operationId: team_transfer_create
+      tags:
+      - team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferOwnership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferOwnership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferOwnership'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/workspace/:
+    get:
+      operationId: workspace_retrieve
+      tags:
+      - workspace
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+          description: ''
+    patch:
+      operationId: workspace_partial_update
+      tags:
+      - workspace
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspace'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspace'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWorkspace'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+          description: ''
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - csrfToken
+                properties:
+                  csrfToken:
+                    type: string
+        '403':
+          description: CSRF or authorization rejected
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - csrfToken
+                properties:
+                  csrfToken:
+                    type: string
+        '403':
+          description: CSRF or authorization rejected
+        '401':
+          description: Invalid credentials
+        '429':
+          description: Rate limited
+        '503':
+          description: Authentication temporarily unavailable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - username
+              - password
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  writeOnly: true
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        required: true
+        schema:
+          type: string
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout
+      tags:
+      - auth
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+        '403':
+          description: CSRF or authorization rejected
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        required: true
+        schema:
+          type: string
+components:
+  schemas:
+    AcceptedInvitation:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+      required:
+      - csrfToken
+    AuditEntry:
+      type: object
+      properties:
+        action:
+          type: string
+        target_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - created_at
+      - target_id
+    Invitation:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - email
+      - role
+    InvitationAccept:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 128
+        username:
+          type: string
+          maxLength: 150
+          pattern: ^[\w.@+-]+$
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 1024
+      required:
+      - password
+      - token
+      - username
+    InvitationCreated:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - token
+    MFAEnrollment:
+      type: object
+      properties:
+        secret:
+          type: string
+        uri:
+          type: string
+      required:
+      - secret
+      - uri
+    MFAVerified:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+        active:
+          type: boolean
+      required:
+      - active
+      - id
+      - role
+      - username
+    PatchedMembershipEdit:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        active:
+          type: boolean
+    PatchedWorkspace:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+    PendingSession:
+      type: object
+      properties:
+        mfa_required:
+          type: boolean
+        mfa_enrolled:
+          type: boolean
+      required:
+      - mfa_enrolled
+      - mfa_required
+    Reauth:
+      type: object
+      properties:
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 1024
+        token:
+          type: string
+          default: ''
+          maxLength: 128
+      required:
+      - password
+    RoleEnum:
+      enum:
+      - admin
+      - member
+      - viewer
+      type: string
+      description: |-
+        * `admin` - admin
+        * `member` - member
+        * `viewer` - viewer
+    Session:
+      type: object
+      properties:
+        mfa_enrolled:
+          type: boolean
+        username:
+          type: string
+        role:
+          type: string
+        workspace:
+          type: string
+      required:
+      - mfa_enrolled
+      - role
+      - username
+      - workspace
+    SessionEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+      required:
+      - created_at
+      - current
+      - id
+    SessionState:
+      oneOf:
+      - $ref: '#/components/schemas/Session'
+      - $ref: '#/components/schemas/PendingSession'
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 128
+        recovery:
+          type: boolean
+          default: false
+      required:
+      - token
+    TransferOwnership:
+      type: object
+      properties:
+        member_id:
+          type: integer
+      required:
+      - member_id
+    Workspace:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+      required:
+      - name
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: maillido_session

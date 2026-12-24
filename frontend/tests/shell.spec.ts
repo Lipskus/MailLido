@@ -1,37 +1,115 @@
-import { execFileSync } from 'node:child_process';
-import { test, expect } from '@playwright/test';
+import { execFileSync } from "node:child_process";
+import { test, expect } from "@playwright/test";
 
-test('login, settings, theme and logout against the private API', async ({page})=>{
-  await page.goto('/');
-  await page.getByLabel('Nazwa użytkownika').fill('browser-owner');
-  await page.getByLabel('Hasło',{exact:true}).fill('browser-test-password-only');
-  await page.getByRole('button',{name:'Zaloguj się',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Weryfikacja dwuetapowa'})).toBeVisible();
-  await page.getByRole('button',{name:'Skonfiguruj MFA'}).click();
-  const secret=await page.getByLabel('Klucz konfiguracji').inputValue();
-  const token=execFileSync('../backend/.venv/bin/python',['-c','import pyotp,sys; print(pyotp.TOTP(sys.argv[1]).now())',secret],{encoding:'utf8'}).trim();
-  await page.getByLabel('Kod jednorazowy').fill(token);
-  await page.getByRole('button',{name:'Potwierdź kod',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Zapisz kody odzyskiwania'})).toBeVisible();
-  await page.getByRole('button',{name:'Kody zapisane — przejdź dalej'}).click();
-  await expect(page.getByRole('heading',{name:'Dzisiaj',exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'Ustawienia',exact:true}).click();
-  await page.getByLabel('Nazwa przestrzeni').fill('Testowy zespół MailLido');
-  await page.getByRole('button',{name:'Zapisz zmiany'}).click();
-  await expect(page.getByRole('status').filter({hasText:'Zapisano'})).toContainText('Zapisano');
-  await page.getByRole('button',{name:'Włącz ciemny motyw'}).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  for(const width of [320,390,768,1024,1440,1920]){
-    await page.setViewportSize({width,height:900});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
-    await expect(page.getByLabel('Nazwa przestrzeni')).toBeVisible();
+test("login, settings, theme and logout against the private API", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
+  await page
+    .getByLabel("Hasło", { exact: true })
+    .fill("browser-test-password-only");
+  await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Weryfikacja dwuetapowa" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Skonfiguruj MFA" }).click();
+  const secret = await page.getByLabel("Klucz konfiguracji").inputValue();
+  const token = execFileSync(
+    "../backend/.venv/bin/python",
+    ["-c", "import pyotp,sys; print(pyotp.TOTP(sys.argv[1]).now())", secret],
+    { encoding: "utf8" },
+  ).trim();
+  await page.getByLabel("Kod jednorazowy").fill(token);
+  await page
+    .getByRole("button", { name: "Potwierdź kod", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Zapisz kody odzyskiwania" }),
+  ).toBeVisible();
+  const recoveryCode = (await page
+    .locator(".recovery-codes li")
+    .first()
+    .textContent())!;
+  await page
+    .getByRole("button", { name: "Kody zapisane — przejdź dalej" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Dzisiaj", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ustawienia", exact: true }).click();
+  await page.getByLabel("Nazwa przestrzeni").fill("Testowy zespół MailLido");
+  await page.getByRole("button", { name: "Zapisz zmiany" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Zapisano" }),
+  ).toContainText("Zapisano");
+  await page.getByLabel("Język interfejsu").selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: "Settings", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Interface language").selectOption("pl");
+  await page.getByRole("button", { name: "Włącz ciemny motyw" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    await expect(page.getByLabel("Nazwa przestrzeni")).toBeVisible();
   }
-  await page.screenshot({path:'test-results/workspace-desktop.png',fullPage:true});
-  await page.setViewportSize({width:390,height:844});
-  await page.getByRole('button',{name:'Otwórz menu'}).click();
-  await expect(page.getByRole('navigation',{name:'Nawigacja główna'}).getByRole('link',{name:'Kontakty',exact:true})).toBeVisible();
-  await page.keyboard.press('Escape');
-  await page.screenshot({path:'test-results/workspace-mobile.png',fullPage:true});
-  await page.getByRole('button',{name:'Wyloguj',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Witaj w MailLido'})).toBeVisible();
+  await page.screenshot({
+    path: "test-results/workspace-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Otwórz menu" }).click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Nawigacja główna" })
+      .getByRole("link", { name: "Kontakty", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.screenshot({
+    path: "test-results/workspace-mobile.png",
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Wyloguj", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Witaj w MailLido" }),
+  ).toBeVisible();
+  await page.getByLabel("Nazwa użytkownika").fill("browser-owner");
+  await page
+    .getByLabel("Hasło", { exact: true })
+    .fill("browser-test-password-only");
+  await page.getByRole("button", { name: "Zaloguj się", exact: true }).click();
+  await page.getByLabel("Użyj kodu odzyskiwania").check();
+  await page.getByLabel("Kod odzyskiwania", { exact: true }).fill(recoveryCode);
+  await page
+    .getByRole("button", { name: "Potwierdź kod", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Ustawienia", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Zakończ sesję", exact: true })
+    .last()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Witaj w MailLido" }),
+  ).toBeVisible();
+});
+
+test("malformed session response fails closed", async ({ page }) => {
+  await page.route("**/api/v1/session/", (route) =>
+    route.fulfill({ json: { username: "unexpected" } }),
+  );
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Brak połączenia" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Nawigacja główna" }),
+  ).toHaveCount(0);
 });

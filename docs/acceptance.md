@@ -68,3 +68,4 @@ Release requires relevant CI checks, browser workflow evidence and a successful 
 ## Panel-managed ACME gate
 
 P8 must satisfy the [certificate acceptance scenarios](certificate-management.md#acceptance-evidence), including HTTP-01, Cloudflare DNS-01 without public CRM exposure, automatic renewal, scoped secret storage, crash-safe TXT cleanup, constrained certificate deployment and panel-independent recovery. Documentation is not evidence that these flows run.
+

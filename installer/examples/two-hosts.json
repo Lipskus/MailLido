@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "installation_id": "maillido",
+  "topology": "two_hosts",
+  "core": {
+    "host": "private-host", "hostname": "crm.example.test", "bind": "100.100.10.2", "access": "netbird", "gateway": "managed",
+    "tls": {"method": "dns_cloudflare", "credential_ref": "dns-challenges", "certificate_ref": null, "key_ref": null}
+  },
+  "public": {
+    "host": "public-host", "hostname": "links.example.test", "bind": "0.0.0.0", "access": "https", "gateway": "managed",
+    "tls": {"method": "http01", "credential_ref": null, "certificate_ref": null, "key_ref": null}
+  }
+}

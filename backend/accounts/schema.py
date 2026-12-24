@@ -1,0 +1,85 @@
+"""Document plain Django auth endpoints and restrict collection/detail methods."""
+
+
+def preprocess(endpoints):
+    result = []
+    for path, regex, method, callback in endpoints:
+        if "/security/sessions/" in path:
+            if ("{" in path and method != "DELETE") or ("{" not in path and method != "GET"):
+                continue
+        if "/team/invitations/" in path:
+            if ("{" in path and method != "DELETE") or (
+                "{" not in path and method not in {"GET", "POST"}
+            ):
+                continue
+        if path.endswith("/team/") and method != "GET":
+            continue
+        if "/team/{" in path and method != "PATCH":
+            continue
+        result.append((path, regex, method, callback))
+    return result
+
+
+def auth_contract(result, generator, request, public):
+    token = {
+        "type": "object",
+        "required": ["csrfToken"],
+        "properties": {"csrfToken": {"type": "string"}},
+    }
+    for route, method, operation in [
+        ("csrf", "get", "auth_csrf"),
+        ("login", "post", "auth_login"),
+        ("logout", "post", "auth_logout"),
+    ]:
+        entry = {
+            "operationId": operation,
+            "tags": ["auth"],
+            "security": [],
+            "responses": {
+                "200": {
+                    "description": "Success",
+                    "content": {
+                        "application/json": {
+                            "schema": token
+                            if route != "logout"
+                            else {"type": "object", "properties": {"status": {"type": "string"}}}
+                        }
+                    },
+                },
+                "403": {"description": "CSRF or authorization rejected"},
+            },
+        }
+        if route == "login":
+            entry["requestBody"] = {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "required": ["username", "password"],
+                            "properties": {
+                                "username": {"type": "string"},
+                                "password": {"type": "string", "writeOnly": True},
+                            },
+                        }
+                    }
+                },
+            }
+            entry["responses"].update(
+                {
+                    "401": {"description": "Invalid credentials"},
+                    "429": {"description": "Rate limited"},
+                    "503": {"description": "Authentication temporarily unavailable"},
+                }
+            )
+        if method == "post":
+            entry["parameters"] = [
+                {
+                    "in": "header",
+                    "name": "X-CSRFToken",
+                    "required": True,
+                    "schema": {"type": "string"},
+                }
+            ]
+        result["paths"][f"/api/v1/auth/{route}/"] = {method: entry}
+    return result

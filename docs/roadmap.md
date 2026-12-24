@@ -2,7 +2,7 @@
 
 Baseline: 2026-12-24.
 
-**Current state:** P0 accepted. P1 implementation has started: separate service packages, private session authentication/workspace roles, React shell and development packaging are present. P1 is not complete and this is not a production release. Installation, VPN/public isolation and panel-managed HTTP-01/DNS-01 certificates are required release scope. Checkboxes represent planned work and must only be checked after their acceptance evidence is recorded.
+**Current state:** P0 accepted. P1 foundation implementation is present; its expanded GitHub CI acceptance is pending. This is not a production release. Business modules and production deployment remain P2–P8. Checkboxes represent verified scope, not future capability.
 
 The target is the first production release of MailLido, not an in-place Sekaro upgrade. Milestones are dependency-based rather than calendar promises.
 
@@ -48,23 +48,24 @@ Dependencies: P0 component and navigation direction.
 - [x] Add separate development Compose projects, non-root application Dockerfiles, liveness/database readiness and a side-effect-free Celery task.
 - [x] Add backend authorization/boundary tests and a browser workflow test; add CI jobs for PostgreSQL, frontend and image builds.
 
-Evidence and limitations: [P1 foundation verification](verification/p1-foundation.md). Checked items describe delivered code and local evidence, not completed production deployment or a green remote CI run.
+Evidence and limitations: [P1 foundation verification](verification/p1-foundation.md). Checked items describe delivered foundation code; remote CI evidence is linked in the verification record.
 
 ### P1.2 — Identity and executable CI coverage
 
 - [x] Add mandatory administrator TOTP enrollment/challenge, encrypted seeds, replay checks, recovery codes and throttling.
 - [x] Add private session listing/revocation, audited membership edits, guarded ownership transfer and one-use invitations.
 - [x] Extend browser tests through MFA enrollment and add a container-runtime job covering PostgreSQL, Redis task execution and cross-network denial.
-- [ ] Verify the new GitHub workflow run before accepting this slice.
+- [x] Verify identity slice CI: [run 51476017757](https://github.com/Lipskus/MailLido/actions/runs/51476017757), all four jobs passed.
 
-### Remaining P1 exit work
+### P1 final acceptance
 
-- [ ] Verify container builds, PostgreSQL and Redis-backed worker behavior in the supported runtime; exercise actual single-host/two-host reachability boundaries.
-- [ ] Complete administrator MFA, session management, ownership/invitations, audited changes and mailbox/object scope enforcement as models become available.
-- [ ] Complete shared shadcn/ui components, UI translation infrastructure and the accepted mobile navigation behavior.
-- [ ] Expand OpenAPI to auth/error contracts and typed client validation; finish safe structured exception/worker logging.
-- [ ] Implement versioned installer schema and profile renderer; keep VPN-only private access independent from public ingress and certificate method.
-- [ ] Establish release manifest/provenance policy, immutable production image pins and complete dependency notices before distribution.
+- [x] Add mailbox grant boundaries, PL/EN UI infrastructure, shared components and mobile navigation.
+- [x] Add auth OpenAPI contracts, generated TypeScript snapshots, runtime session validation and safe exception/worker log formatting.
+- [x] Add a strict versioned installer planner/role renderer, release manifest schema and disabled-by-default provenance trust policy.
+- [x] Pin development base images by digest and record dependency license metadata.
+- [ ] Verify the expanded GitHub CI run, including PostgreSQL concurrent MFA consumption, key recovery, installer validation and the discard-only SMTP fixture.
+
+Scope clarification: P1 supplies development Compose projects plus single-/two-host configuration contracts. Actual deployment across two hosts, VPN/Cloudflare/IPv6 reachability, certificate operations, signed release enforcement and distribution-ready license/source bundles remain mandatory P8 acceptance gates. A renderer is not an installer and a single-host Docker isolation test is not a two-host security test.
 
 Certificate sequence: P1 defines configuration/secret boundaries; P2 supplies the restricted public control transport; P8 implements the private-panel certificate screen and constrained executor, HTTP-01, Cloudflare DNS-01 TXT lifecycle, automatic renewal and recovery. No certificate/provider changes are made by this foundation.
 
@@ -179,5 +180,4 @@ For each milestone, record the implementation commit/PR, completed checklist ite
 
 See [certificate-management.md](certificate-management.md) for the required panel/CLI split and ACME acceptance gates.
 
-**Next action:** finish the remaining P1 gates above before starting production mailbox integrations. Prioritize actual container/network verification, administrator MFA and the installer configuration contract. No domain registration, production deployment or real-recipient campaign is authorized by this roadmap alone.
-
+**Next action:** verify the expanded P1 CI suite, then implement P2 against local protocol fixtures. Real-provider acceptance requires designated test accounts; production deployment and real-recipient campaigns are not authorized by this roadmap.

@@ -105,3 +105,4 @@ The product owner accepted the visual direction and added three requirements on 
 | 27 General / System | Core/public versions, release channel/check, notes and compatibility/update plan; host-local apply, no web Docker socket |
 
 See [messaging policy](../messaging-policy.md), [security boundaries](../security-boundaries.md) and [release/update design](../releases-and-updates.md).
+

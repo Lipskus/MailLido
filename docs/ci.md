@@ -1,0 +1,23 @@
+# Automatic GitHub CI
+
+`.github/workflows/ci.yml` runs on every push and pull request. CI uses disposable fixtures, read-only repository permissions and no production credentials. Actions and base images are pinned to immutable revisions; package installations use committed locks.
+
+| Job | Required checks |
+| --- | --- |
+| python (backend) | Ruff, PostgreSQL authorization/session/MFA/invitation tests, concurrent one-use MFA consumption, encrypted-secret rotation/recovery, mailbox grant boundaries, release contract, Docker build |
+| python (public-service) | Ruff, PostgreSQL readiness and private-package/route exclusion tests, independent Docker build |
+| frontend | OpenAPI validation, generated TypeScript drift, formatting, PL/EN key parity, TypeScript/Vite build, real Chromium workflow against Django |
+| containers | Separate Compose stacks/databases, real Redis task, public-to-private DB denial, loopback-only ports, discard-only SMTP fixture |
+| installer | Strict config validation, private access/secret separation, topology and role-rendering tests |
+
+Browser tests cover mandatory MFA enrollment, recovery-code login, workspace edits, language/theme changes, mobile navigation, session revocation and malformed API responses. Layout checks use widths 320–1920 CSS pixels. Test identities belong only to an isolated development database. The seed command refuses production settings.
+
+The PostgreSQL concurrency test deliberately skips local SQLite; it must run on GitHub. Image builds alone do not satisfy runtime acceptance. Container cleanup is limited to the two disposable Compose projects, never a global Docker prune.
+
+Branch protection is a separate repository setting and has not been configured by this change. A passing run records that revision only; it is not proof of production readiness. Add regression tests with each P2–P8 feature, including failure/restart paths, rather than treating P1 as the final test suite.
+
+## Verified baseline
+
+- [51474577474](https://github.com/Lipskus/MailLido/actions/runs/51474577474): first foundation, three successful jobs.
+- [51476017757](https://github.com/Lipskus/MailLido/actions/runs/51476017757): identity and actual Docker isolation/Redis, four successful jobs.
+- Expanded suite: pending the next push; see [verification](verification/p1-foundation.md).

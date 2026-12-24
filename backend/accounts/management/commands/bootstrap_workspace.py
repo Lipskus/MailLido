@@ -18,10 +18,11 @@ class Command(BaseCommand):
             user = get_user_model().objects.get(username=options["username"], is_active=True)
         except get_user_model().DoesNotExist as exc:
             raise CommandError("Create an active user first") from exc
-        if Membership.objects.exists():
-            raise CommandError("Workspace already initialized; no ownership changes performed")
         organization, _ = Organization.objects.get_or_create(
             pk=1, defaults={"name": options["name"]}
         )
+        Organization.objects.select_for_update().get(pk=organization.pk)
+        if Membership.objects.exists():
+            raise CommandError("Workspace already initialized; no ownership changes performed")
         Membership.objects.create(user=user, organization=organization, role=Membership.Role.OWNER)
         self.stdout.write(self.style.SUCCESS("Workspace initialized"))

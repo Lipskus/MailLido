@@ -8,15 +8,15 @@ from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Membership, MFADevice
+from .models import LoginSession, Membership, MFADevice
 from .permissions import membership_for, require_workspace_admin
 from .security import audit, establish_session, mfa_verified, needs_mfa
-from .serializers import SessionSerializer, WorkspaceSerializer
+from .serializers import PendingSessionSerializer, SessionSerializer, WorkspaceSerializer
 
 
 @require_GET
@@ -75,11 +75,22 @@ def sign_in(request):
 @require_POST
 @csrf_protect
 def sign_out(request):
+    if request.user.is_authenticated:
+        LoginSession.objects.filter(
+            user=request.user, session_key=request.session.session_key
+        ).update(revoked=True)
+        audit(request.user, "session.logout")
     logout(request)
     return JsonResponse({"status": "ok"})
 
 
-@extend_schema(responses=SessionSerializer)
+@extend_schema(
+    responses=PolymorphicProxySerializer(
+        component_name="SessionState",
+        serializers=[SessionSerializer, PendingSessionSerializer],
+        resource_type_field_name=None,
+    )
+)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def session(request):
@@ -95,6 +106,7 @@ def session(request):
         )
     return Response(
         {
+            "mfa_enrolled": MFADevice.objects.filter(user=request.user, confirmed=True).exists(),
             "username": request.user.username,
             "role": membership.role,
             "workspace": membership.organization.name,
@@ -115,3 +127,7 @@ def workspace(request):
         organization.save(update_fields=["name"])
         audit(request.user, "workspace.updated", organization.pk)
     return Response({"name": organization.name})
+
+
+def csrf_failure(request, reason=""):
+    return JsonResponse({"error": {"code": "csrf_failed"}}, status=403)

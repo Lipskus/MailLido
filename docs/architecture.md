@@ -111,3 +111,4 @@ These are engineering checkpoints, not blockers to the accepted stack:
 - Attachment quotas, retention periods and deletion policy: P3/P5.
 - Production logo assets and component specifications: [P0 package](design/README.md) prepared; component implementation and browser verification in P1.
 - Backup destination priorities and later integration scope: P8 and post-release planning.
+

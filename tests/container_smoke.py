@@ -42,6 +42,27 @@ try:
     compose("core", "exec", "-T", "api", "python", "manage.py", "migrate", "--noinput")
     ready(8000)
     ready(8001)
+    inside("core", """
+import smtplib
+import time
+for attempt in range(20):
+    try:
+        smtp = smtplib.SMTP('mail-sink', 2525, timeout=5)
+        break
+    except OSError:
+        if attempt == 19:
+            raise
+        time.sleep(1)
+with smtp:
+    assert smtp.sendmail('fixture@example.test', ['recipient@example.test'],
+                         'Subject: fixture\\r\\n\\r\\nTest fixture') == {}
+    try:
+        smtp.sendmail('fixture@example.test', ['recipient@example.com'], 'fixture')
+    except smtplib.SMTPRecipientsRefused:
+        pass
+    else:
+        raise AssertionError('SMTP fixture accepted a non-test recipient')
+""")
     inside("core", "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','config.settings'); import django; django.setup(); from accounts.tasks import smoke; r=smoke.apply_async(ignore_result=False); assert r.get(timeout=30)['status']=='ok'")
     inside("public", "import os,importlib.util; assert importlib.util.find_spec('accounts') is None; assert not any(k.startswith('CORE_') for k in os.environ)")
     core_id = compose("core", "ps", "-q", "database", capture=True).stdout.strip()

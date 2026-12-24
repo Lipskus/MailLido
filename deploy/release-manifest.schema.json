@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maillido.example.test/release-manifest-v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "source_sha",
+    "platforms",
+    "images",
+    "configuration_schema",
+    "protocol",
+    "minimum_updater",
+    "migration_order",
+    "rollback"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "source_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      }
+    },
+    "images": {
+      "type": "object",
+      "required": [
+        "core",
+        "public"
+      ],
+      "minProperties": 2,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^ghcr\\.io/lipskus/maillido-[a-z-]+@sha256:[0-9a-f]{64}$"
+      }
+    },
+    "configuration_schema": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "accepts"
+      ],
+      "properties": {
+        "current": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "accepts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "minimum_updater": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "migration_order": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "core",
+          "public"
+        ]
+      }
+    },
+    "rollback": {
+      "enum": [
+        "image-compatible",
+        "restore-required"
+      ]
+    }
+  }
+}
