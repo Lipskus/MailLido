@@ -9,7 +9,7 @@ from rest_framework.exceptions import ValidationError
 from accounts.models import Organization
 from recipient_control.models import Suppression
 
-from .models import Company, Contact, ImportBatch, RecipientIdentity
+from .models import Company, Contact, ImportBatch, OutboundBlock, RecipientIdentity
 from .serializers import ContactInput
 
 
@@ -25,6 +25,9 @@ def describe(contact):
         "tags": contact.tags,
         "custom": contact.custom,
         "state": contact.state,
+        "outbound_blocked": OutboundBlock.objects.filter(
+            identity_id=contact.pk, active=True
+        ).exists(),
         "suppressed": contact.suppressed
         if hasattr(contact, "suppressed")
         else Suppression.objects.filter(recipient_key=contact.pk).exists(),

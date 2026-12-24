@@ -91,3 +91,42 @@ def test_signatures_are_unique_per_language_and_reject_header_injection(owner_cl
         == 400
     )
     assert client.put(url, [], content_type="application/json").status_code == 200
+
+
+def test_test_message_only_queues_designated_recipient_idempotently(owner_client):
+    import uuid
+
+    from django.utils import timezone
+
+    from campaigns.models import SendAttempt, SendIntent
+    from mailboxes.models import ConnectionTest
+
+    client = owner_client
+    session = client.session
+    session["authenticated_at"] = time.time()
+    session.save()
+    item = client.post(
+        "/api/v1/mailboxes/", configuration(), content_type="application/json"
+    ).json()
+    mailbox = Mailbox.objects.get(pk=item["id"])
+    url = f"/api/v1/mailboxes/{mailbox.pk}/test-message/"
+    data = {"request_key": str(uuid.uuid4()), "recipient": "outsider@example.test"}
+    assert client.post(url, data, content_type="application/json").status_code == 400
+    data["recipient"] = mailbox.email
+    assert client.post(url, data, content_type="application/json").status_code == 400
+    mailbox.active = True
+    mailbox.save()
+    for protocol in ("smtp", "imap"):
+        ConnectionTest.objects.create(
+            mailbox=mailbox,
+            protocol=protocol,
+            configuration_version=mailbox.configuration_version,
+            status="passed",
+            code="ok",
+            checked_at=timezone.now(),
+        )
+    first = client.post(url, data, content_type="application/json")
+    assert first.status_code == 202
+    assert client.post(url, data, content_type="application/json").json() == first.json()
+    assert SendIntent.objects.count() == 1 and not SendAttempt.objects.exists()
+    assert SendIntent.objects.get().recipient == mailbox.email

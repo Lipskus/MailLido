@@ -194,3 +194,46 @@ def grants(request, mailbox_id):
             ).select_related("user")
         ]
     )
+
+
+class TestMessage(serializers.Serializer):
+    request_key = serializers.UUIDField()
+    recipient = serializers.EmailField()
+    language = serializers.ChoiceField(choices=LANGUAGES, default="en")
+
+
+class TestMessageResult(serializers.Serializer):
+    intent_id = serializers.UUIDField()
+    state = serializers.CharField()
+
+
+@extend_schema(request=TestMessage, responses=TestMessageResult)
+@api_view(["POST"])
+def test_message(request, mailbox_id):
+    from django.conf import settings
+
+    from conversations.sending import queue_correspondence
+
+    require_workspace_admin(membership_for(request.user))
+    require_recent(request)
+    mailbox = require_mailbox(request.user, mailbox_id, write=True)
+    serializer = TestMessage(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    allowed = {mailbox.email.casefold(), *settings.CORE_TEST_RECIPIENTS}
+    if data["recipient"].casefold() not in allowed:
+        raise ValidationError(
+            "Choose the mailbox's own address or an operator-designated test recipient"
+        )
+    intent = queue_correspondence(
+        request.user,
+        {
+            **data,
+            "recipient": data["recipient"].casefold(),
+            "mailbox_id": mailbox.pk,
+            "subject": "MailLido connection test",
+            "text": "This is a MailLido test message requested by your mailbox administrator. Reply to verify inbound synchronization.",
+        },
+    )
+    audit(request.user, "mailbox.test_message_queued", intent.pk)
+    return Response({"intent_id": intent.pk, "state": intent.state}, status=202)

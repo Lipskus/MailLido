@@ -12,6 +12,8 @@ type Contact = {
   tags: string[];
   custom: Record<string, string | number | boolean>;
   revision: number;
+  suppressed: boolean;
+  outbound_blocked: boolean;
 };
 type Field = { key: string; label: string; kind: string };
 type History = {
@@ -65,6 +67,7 @@ export function ContactRecord({
   const [tagText, setTagText] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
+  const [blockReason, setBlockReason] = useState("");
   const [busy, setBusy] = useState(false);
   const contact = useQuery({
     queryKey: ["contact", id],
@@ -234,6 +237,74 @@ export function ContactRecord({
             )}
           </fieldset>
         </form>
+      )}
+      {value && (
+        <section className="security-panel">
+          <h3>{t("Preferencje wysyłki")}</h3>
+          <p>
+            {t(
+              value.outbound_blocked
+                ? "Wszystkie wiadomości wychodzące są zablokowane."
+                : value.suppressed
+                  ? "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową."
+                  : "Brak zapisanej rezygnacji nie oznacza zgody na marketing.",
+            )}
+          </p>
+          {["owner", "admin"].includes(role) && (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (
+                  !confirm(
+                    t(
+                      value.outbound_blocked
+                        ? "Usunąć blokadę całej wysyłki po sprawdzeniu sytuacji? Rezygnacja z marketingu pozostanie aktywna."
+                        : "Zablokować wszystkie wiadomości do tego odbiorcy?",
+                    ),
+                  )
+                )
+                  return;
+                setBusy(true);
+                try {
+                  await api(`/contacts/${id}/outbound-block/`, "POST", {
+                    blocked: !value.outbound_blocked,
+                    note: blockReason,
+                  });
+                  setBlockReason("");
+                  setDraft(null);
+                  await contact.refetch();
+                  onSaved();
+                } catch {
+                  setMessage(
+                    t(
+                      "Nie można zmienić blokady. Potwierdź tożsamość i podaj uzasadnienie.",
+                    ),
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <label>
+                {t("Uzasadnienie zmiany blokady")}
+                <textarea
+                  minLength={10}
+                  maxLength={1000}
+                  required
+                  value={blockReason}
+                  onChange={(event) => setBlockReason(event.target.value)}
+                />
+              </label>
+              <button className="text-button" disabled={busy}>
+                {t(
+                  value.outbound_blocked
+                    ? "Usuń blokadę całej wysyłki"
+                    : "Zablokuj całą wysyłkę",
+                )}
+              </button>
+            </form>
+          )}
+        </section>
       )}
       <h3>{t("Notatki zespołu")}</h3>
       {role !== "viewer" && (

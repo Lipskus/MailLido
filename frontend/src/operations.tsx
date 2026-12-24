@@ -106,6 +106,7 @@ type Entry = {
   step: number;
   attempt_id: string | null;
   reviewed: boolean;
+  result_code: string;
   created_at: string;
 };
 export function Outbox({ role }: { role: string }) {
@@ -206,7 +207,14 @@ export function Outbox({ role }: { role: string }) {
                   <br />
                   <small>{new Date(e.created_at).toLocaleString()}</small>
                 </td>
-                <td>{t(`outbox.${e.state}`)}</td>
+                <td>
+                  {t(`outbox.${e.state}`)}
+                  {e.result_code === "smtp_temporary_rejection"
+                    ? ` · ${t("Tymczasowe odrzucenie SMTP")}`
+                    : e.result_code === "smtp_permanent_rejection"
+                      ? ` · ${t("Trwałe odrzucenie SMTP")}`
+                      : ""}
+                </td>
                 <td>
                   {e.reviewed ? (
                     t("Sprawdzono")

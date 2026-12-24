@@ -12,6 +12,7 @@ type Contact = {
   language: string;
   state: string;
   suppressed: boolean;
+  outbound_blocked: boolean;
 };
 type Preview = {
   rows: Record<string, unknown>[];
@@ -361,9 +362,11 @@ export function Contacts({
                 <td>{contact.language.toUpperCase()}</td>
                 <td>
                   {t(
-                    contact.suppressed
-                      ? "Zrezygnował z wiadomości"
-                      : "Brak zapisanej rezygnacji",
+                    contact.outbound_blocked
+                      ? "Cała wysyłka zablokowana"
+                      : contact.suppressed
+                        ? "Zrezygnował z wiadomości"
+                        : "Brak zapisanej rezygnacji",
                   )}
                 </td>
                 <td>

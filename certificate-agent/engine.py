@@ -393,14 +393,23 @@ class Engine:
             self.retry_cleanup()
             require(not self.cleanup_pending, "dns_cleanup_pending")
             if job["action"] == "check":
-                saved = self.root / ("target-" + job["target"] + ".json")
-                require(saved.exists(), "not_installed")
-                result = json.loads(saved.read_text())
-                if target["deploy"]["kind"] == "local":
-                    certificate = (
-                        Path(target["deploy"]["directory"]) / "current/fullchain.pem"
-                    ).read_text()
+                deploy = target["deploy"]
+                if deploy["kind"] == "local":
+                    folder = Path(deploy["directory"]) / "current"
+                    certificate = (folder / "fullchain.pem").read_text()
+                    result = inspect_pair(
+                        certificate, (folder / "privkey.pem").read_text(), target["hostname"]
+                    )
                     require(probe(target, certificate, result["fingerprint"]), "endpoint_mismatch")
+                    result["status"] = "installed"
+                elif deploy["kind"] == "remote":
+                    result = self.remote_job(
+                        deploy,
+                        {"request_key": job["id"], "target": deploy["target"], "action": "check"},
+                    )
+                else:
+                    raise CertificateError("external_verification_required")
+                atomic(self.root / ("target-" + job["target"] + ".json"), result)
             else:
                 if job["action"] == "install":
                     certificate, key = data["certificate"], data["key"]
@@ -523,9 +532,8 @@ class Engine:
             return {**info, "status": "issued_not_deployed"}
         if deploy["kind"] == "local":
             return deploy_local(target, certificate, key)
-        result = remote_call(
+        return self.remote_job(
             deploy,
-            "jobs",
             {
                 "request_key": job["id"],
                 "target": deploy["target"],
@@ -534,6 +542,9 @@ class Engine:
                 "key": key,
             },
         )
+
+    def remote_job(self, deploy, payload):
+        result = remote_call(deploy, "jobs", payload)
         for _ in range(30):
             time.sleep(1)
             status = remote_call(deploy, "status", None)

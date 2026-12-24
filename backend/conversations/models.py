@@ -24,6 +24,7 @@ class Message(models.Model):
     thread = models.ForeignKey(Thread, on_delete=models.CASCADE)
     mailbox = models.ForeignKey(Mailbox, on_delete=models.PROTECT)
     direction = models.CharField(max_length=8)
+    purpose = models.CharField(max_length=16, default="unknown")
     rfc_id = models.CharField(max_length=998, blank=True, db_index=True)
     raw_digest = models.CharField(max_length=64)
     sender = models.EmailField(blank=True)

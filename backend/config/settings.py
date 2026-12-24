@@ -191,3 +191,9 @@ CERTIFICATE_AGENT_ORIGIN = os.environ.get("CERTIFICATE_AGENT_ORIGIN", "")
 CERTIFICATE_AGENT_CA = os.environ.get("CERTIFICATE_AGENT_CA", "")
 CERTIFICATE_AGENT_CERT = os.environ.get("CERTIFICATE_AGENT_CERT", "")
 CERTIFICATE_AGENT_KEY = os.environ.get("CERTIFICATE_AGENT_KEY", "")
+
+CORE_TEST_RECIPIENTS = [
+    value.strip().casefold()
+    for value in os.environ.get("CORE_TEST_RECIPIENTS", "").split(",")
+    if value.strip()
+]

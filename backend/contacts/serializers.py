@@ -72,6 +72,7 @@ class ContactOutput(serializers.Serializer):
     custom = serializers.DictField()
     state = serializers.CharField()
     suppressed = serializers.BooleanField()
+    outbound_blocked = serializers.BooleanField()
     company_id = serializers.UUIDField(allow_null=True)
     revision = serializers.IntegerField()
 

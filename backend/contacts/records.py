@@ -240,3 +240,42 @@ def tags(request):
     for items in Contact.objects.values_list("tags", flat=True).iterator():
         values.update(items)
     return Response({"tags": sorted(values)[:1000]})
+
+
+class BlockInput(serializers.Serializer):
+    blocked = serializers.BooleanField()
+    note = serializers.CharField(min_length=10, max_length=1000)
+
+
+@extend_schema(request=BlockInput, responses={204: None})
+@api_view(["POST"])
+def outbound_block(request, contact_id):
+    from accounts.permissions import membership_for, require_workspace_admin
+    from accounts.security import require_recent
+
+    from .models import OutboundBlock
+
+    require_workspace_admin(membership_for(request.user))
+    require_recent(request)
+    serializer = BlockInput(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+    with transaction.atomic():
+        contact = get_object_or_404(Contact.objects.select_for_update(), pk=contact_id)
+        OutboundBlock.objects.update_or_create(
+            identity=contact.identity,
+            defaults={
+                "active": data["blocked"],
+                "reason": "manual",
+                "note": data["note"],
+                "updated_by": request.user,
+            },
+        )
+        if data["blocked"]:
+            SendIntent.objects.filter(contact=contact, state="queued").update(state="blocked")
+        audit(
+            request.user,
+            "recipient.outbound_blocked" if data["blocked"] else "recipient.outbound_block_cleared",
+            contact.pk,
+        )
+    return Response(status=204)

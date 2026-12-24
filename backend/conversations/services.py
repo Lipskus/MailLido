@@ -78,6 +78,13 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
     written = []
     try:
         with transaction.atomic():
+            from django.db.models import Sum
+
+            from accounts.models import StoragePolicy
+
+            StoragePolicy.objects.get_or_create(pk=1)
+            storage_policy = StoragePolicy.objects.select_for_update().get(pk=1)
+            used_bytes = Attachment.objects.aggregate(total=Sum("size"))["total"] or 0
             mailbox = Mailbox.objects.select_for_update().get(pk=mailbox_id)
             known = RemoteMessage.objects.filter(
                 mailbox=mailbox, folder=folder, uidvalidity=uidvalidity, uid=uid
@@ -143,6 +150,10 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 filename = PurePath(part.get_filename() or "attachment").name.replace("\\", "_")[
                     :200
                 ]
+                if used_bytes + len(payload) > storage_policy.attachment_limit_mb * 1024 * 1024:
+                    message.attachment_warning = True
+                    continue
+                used_bytes += len(payload)
                 attachment = Attachment(
                     message=message,
                     name=filename,
@@ -165,6 +176,8 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                     contact_id=intent.contact_id,
                     state__in=["queued", "blocked"],
                 ).update(state="replied")
+            from contacts.models import OutboundBlock
+
             for bounced in SendIntent.objects.filter(
                 campaign__mailbox=mailbox,
                 message_id__in=references,
@@ -173,6 +186,23 @@ def ingest(mailbox_id, folder, uidvalidity, uid, raw):
                 RecipientEvent.objects.get_or_create(
                     intent=bounced, kind="bounced", source_id=message.pk
                 )
+                block, created = OutboundBlock.objects.get_or_create(
+                    identity_id=bounced.contact_id,
+                    defaults={
+                        "active": True,
+                        "reason": "delivery_failure",
+                        "note": "Delivery failure report matched the recipient and original message. Review before resuming.",
+                    },
+                )
+                if not created and not block.active:
+                    block.active = True
+                    block.reason = "delivery_failure"
+                    block.note = "A new delivery failure report requires review."
+                    block.updated_by = None
+                    block.save()
+                SendIntent.objects.filter(contact_id=bounced.contact_id, state="queued").exclude(
+                    campaign=bounced.campaign
+                ).update(state="blocked")
                 SendIntent.objects.filter(
                     campaign=bounced.campaign,
                     contact_id=bounced.contact_id,
@@ -210,6 +240,7 @@ def record_outbound(intent):
             thread=thread,
             mailbox=mailbox,
             direction="outbound",
+            purpose=intent.campaign.purpose,
             rfc_id=intent.message_id,
             raw_digest=digest,
             sender=intent.sender,

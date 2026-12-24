@@ -9,6 +9,7 @@
 | frontend | OpenAPI validation, generated TypeScript drift, formatting, PL/EN key parity, TypeScript/Vite build, real Chromium workflow against Django |
 | containers | Separate Compose stacks/databases, real Redis task, public-to-private DB denial, loopback-only ports, discard-only SMTP fixture |
 | recipient-integration | Actual core mTLS client, separate public processes/database, durable recipient confirmation, reconciliation/replay and public outage sending gate |
+| production-packaging | Production Docker topology, TLS/mTLS, encrypted database/attachment recovery, certificate executor challenge lifecycle and verified gateway certificate reload |
 | installer | Strict config validation, private access/secret separation, topology and role-rendering tests |
 
 Browser tests cover mandatory MFA enrollment, recovery-code login, workspace edits, language/theme changes, mobile navigation, session revocation and malformed API responses. Layout checks use widths 320–1920 CSS pixels. Test identities belong only to an isolated development database. The seed command refuses production settings.
@@ -22,3 +23,7 @@ Branch protection is a separate repository setting and has not been configured b
 - [51474577474](https://github.com/Lipskus/MailLido/actions/runs/51474577474): first foundation, three successful jobs.
 - [51476017757](https://github.com/Lipskus/MailLido/actions/runs/51476017757): identity and actual Docker isolation/Redis, four successful jobs.
 - [51478782550](https://github.com/Lipskus/MailLido/actions/runs/51478782550): expanded suite, all five jobs successful; see [verification](verification/p1-foundation.md).
+
+- [51496390974](https://github.com/Lipskus/MailLido/actions/runs/51496390974): all seven jobs passed, including company/contact records, conversation assignment, configuration-transition recovery and packaged certificate reload. Later commits require their own passing run.
+
+Regression coverage now includes marketing versus ordinary correspondence, persistent all-outbound restrictions, draft revision conflicts, prepared content snapshots, attachment quotas, retention permissions and scoped service diagnostics. Browser coverage includes contact records, CSV mapping, mailbox settings, campaign editing, conversation assignment and sales/tasks.

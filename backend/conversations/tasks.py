@@ -15,6 +15,9 @@ def synchronize_mailbox(mailbox_id):
 
 @shared_task(ignore_result=True)
 def schedule_sync():
+    from accounts.maintenance import heartbeat
+
+    heartbeat("mailbox-sync")
     for identifier in Mailbox.objects.filter(active=True).values_list("pk", flat=True):
         synchronize_mailbox.delay(str(identifier))
 

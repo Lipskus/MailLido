@@ -13,7 +13,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from accounts.security import audit, cipher
-from contacts.models import Contact
+from contacts.models import Contact, OutboundBlock
 from mailboxes.access import require_mailbox
 from mailboxes.models import Mailbox
 from mailboxes.transports import submit
@@ -134,7 +134,8 @@ def prepare(campaign_id, user, edge=None):
                 campaign.purpose == "marketing"
                 and Suppression.objects.filter(recipient_key=contact.pk).exists()
             )
-            if campaign.purpose == "marketing" and not suppressed:
+            blocked = OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists()
+            if campaign.purpose == "marketing" and not suppressed and not blocked:
                 language = messages[0]["language"]
                 link = create_link(contact.pk, language if language in {"pl", "en"} else "en")
                 token = provision(edge, link)
@@ -163,7 +164,7 @@ def prepare(campaign_id, user, edge=None):
                     sender=mailbox.email,
                     mailbox_configuration_version=mailbox.configuration_version,
                     recipient_link=link,
-                    state="suppressed" if suppressed else "queued",
+                    state="blocked" if blocked else "suppressed" if suppressed else "queued",
                     message_id=make_msgid(domain=mailbox.email.split("@")[-1]),
                     unsubscribe_url=unsubscribe_url,
                     step=index,
@@ -223,6 +224,10 @@ def deliver(intent_id, edge=None, transport=submit):
             or intent.mailbox_configuration_version != mailbox.configuration_version
         ):
             return "configuration_changed"
+        if OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists():
+            intent.state = "blocked"
+            intent.save(update_fields=["state"])
+            return "recipient_blocked"
         if not mailbox.active or contact.state != "active":
             return "not_ready"
         local_now = timezone.now().astimezone(ZoneInfo(campaign.timezone))

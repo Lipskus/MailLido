@@ -23,6 +23,7 @@ type Preview = {
   text: string;
   html: string;
   unsubscribe_required: boolean;
+  prepared?: boolean;
 };
 const codes = [
   "pl",
@@ -44,6 +45,13 @@ const codes = [
 export default function Campaigns({ role }: { role: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<{
+    id: string;
+    revision: number;
+  } | null>(null);
+  const [audienceQuery, setAudienceQuery] = useState("");
+  const [audienceOffset, setAudienceOffset] = useState(0);
+
   const [name, setName] = useState("");
   const [purpose, setPurpose] = useState("correspondence");
   const [mailbox, setMailbox] = useState("");
@@ -75,7 +83,7 @@ export default function Campaigns({ role }: { role: string }) {
       api<{ id: string; name: string; active: boolean }[]>("/mailboxes/"),
   });
   const contacts = useQuery({
-    queryKey: ["campaign-audience"],
+    queryKey: ["campaign-audience", audienceQuery, audienceOffset],
     queryFn: () =>
       api<{
         results: {
@@ -86,7 +94,9 @@ export default function Campaigns({ role }: { role: string }) {
           suppressed: boolean;
         }[];
         count: number;
-      }>("/contacts/"),
+      }>(
+        `/contacts/?${new URLSearchParams({ q: audienceQuery, offset: String(audienceOffset) })}`,
+      ),
   });
   const variant = variants[language] || { subject: "", text: "" };
   function updateVariant(value: Partial<Variant>) {
@@ -119,29 +129,93 @@ export default function Campaigns({ role }: { role: string }) {
   async function save(event: FormEvent) {
     event.preventDefault();
     await action(async () => {
-      await api("/campaigns/", "POST", {
-        name,
-        purpose,
-        mailbox_id: mailbox,
-        contact_ids: audience,
-        language_mode: languageMode,
-        fixed_language: fixedLanguage,
-        fallback_language: fallback,
-        variants,
-        steps: steps.map(({ delay_days, variants }) => ({
-          delay_days,
+      await api(
+        editing ? `/campaigns/${editing.id}/draft/` : "/campaigns/",
+        editing ? "PUT" : "POST",
+        {
+          ...(editing ? { revision: editing.revision } : {}),
+          name,
+          purpose,
+          mailbox_id: mailbox,
+          contact_ids: audience,
+          language_mode: languageMode,
+          fixed_language: fixedLanguage,
+          fallback_language: fallback,
           variants,
-        })),
-        timezone: zone,
-        window_start: start,
-        window_end: end,
-        daily_limit: limit,
-      });
+          steps: steps.map(({ delay_days, variants }) => ({
+            delay_days,
+            variants,
+          })),
+          timezone: zone,
+          window_start: start,
+          window_end: end,
+          daily_limit: limit,
+        },
+      );
       setOpen(false);
+      setEditing(null);
       setMessage(
         t("Szkic kampanii zapisany. Sprawdź podgląd przed przygotowaniem."),
       );
     });
+  }
+  async function edit(campaign: Campaign) {
+    await action(async () => {
+      const data = await api<{
+        id: string;
+        revision: number;
+        name: string;
+        purpose: string;
+        mailbox_id: string;
+        contact_ids: string[];
+        language_mode: string;
+        fixed_language: string;
+        fallback_language: string;
+        variants: Record<string, Variant>;
+        steps: { delay_days: number; variants: Record<string, Variant> }[];
+        timezone: string;
+        window_start: number;
+        window_end: number;
+        daily_limit: number;
+      }>(`/campaigns/${campaign.id}/draft/`);
+      setEditing({ id: data.id, revision: data.revision });
+      setName(data.name);
+      setPurpose(data.purpose);
+      setMailbox(data.mailbox_id);
+      setAudience(data.contact_ids);
+      setLanguageMode(data.language_mode);
+      setFixedLanguage(data.fixed_language);
+      setFallback(data.fallback_language);
+      setVariants(data.variants);
+      setLanguage(Object.keys(data.variants)[0] ?? "en");
+      setSteps(
+        data.steps.map((step) => ({ ...step, key: crypto.randomUUID() })),
+      );
+      setZone(data.timezone);
+      setStart(data.window_start);
+      setEnd(data.window_end);
+      setLimit(data.daily_limit);
+      setOpen(true);
+      setPreview([]);
+    });
+  }
+  function newDraft() {
+    setEditing(null);
+    setName("");
+    setPurpose("correspondence");
+    setMailbox("");
+    setAudience([]);
+    setLanguageMode("contact");
+    setFixedLanguage("pl");
+    setFallback("");
+    setVariants({ pl: { subject: "", text: "" } });
+    setLanguage("pl");
+    setSteps([]);
+    setLimit(20);
+    setZone("Europe/Warsaw");
+    setStart(9);
+    setEnd(17);
+    setOpen(true);
   }
   async function transition(campaign: Campaign, operation: string) {
     if (
@@ -170,12 +244,16 @@ export default function Campaigns({ role }: { role: string }) {
     <section>
       {message && <p role="status">{message}</p>}
       {role !== "viewer" && (
-        <button className="primary inline" onClick={() => setOpen(!open)}>
-          {t("Nowa kampania")}
+        <button
+          className="primary inline"
+          onClick={() => (open ? setOpen(false) : newDraft())}
+        >
+          {t(open ? "Zamknij formularz" : "Nowa kampania")}
         </button>
       )}
       {open && (
         <form className="panel security-panel" onSubmit={save}>
+          <h2>{t(editing ? "Edycja szkicu" : "Nowa kampania")}</h2>
           <div className="mailbox-grid">
             <label>
               {t("Nazwa kampanii")}
@@ -431,15 +509,48 @@ export default function Campaigns({ role }: { role: string }) {
           <fieldset>
             <legend>{t("Odbiorcy")}</legend>
             <p>{t("Wybierz kontakty do tej kampanii.")}</p>
-            {(contacts.data?.count || 0) > 100 && (
-              <p>{t("Lista pokazuje pierwszych 100 kontaktów.")}</p>
-            )}
+            <p>
+              {t("Wybrani odbiorcy")}: {audience.length} / 200
+            </p>
+            <label>
+              {t("Szukaj odbiorców kampanii")}
+              <input
+                value={audienceQuery}
+                onChange={(event) => {
+                  setAudienceQuery(event.target.value);
+                  setAudienceOffset(0);
+                }}
+              />
+            </label>
+            <div className="member-actions">
+              <button
+                type="button"
+                className="text-button"
+                disabled={!audienceOffset}
+                onClick={() =>
+                  setAudienceOffset(Math.max(0, audienceOffset - 100))
+                }
+              >
+                {t("Poprzednia strona")}
+              </button>
+              <button
+                type="button"
+                className="text-button"
+                disabled={audienceOffset + 100 >= (contacts.data?.count ?? 0)}
+                onClick={() => setAudienceOffset(audienceOffset + 100)}
+              >
+                {t("Następna strona")}
+              </button>
+            </div>
             <div className="audience-list">
               {contacts.data?.results.map((contact) => (
                 <label className="checkbox" key={contact.id}>
                   <input
                     type="checkbox"
                     checked={audience.includes(contact.id)}
+                    disabled={
+                      !audience.includes(contact.id) && audience.length >= 200
+                    }
                     onChange={(e) =>
                       setAudience((old) =>
                         e.target.checked
@@ -550,6 +661,15 @@ export default function Campaigns({ role }: { role: string }) {
                   <button
                     className="text-button"
                     disabled={busy}
+                    onClick={() => void edit(campaign)}
+                  >
+                    {t("Edytuj szkic")}
+                  </button>
+                )}
+                {campaign.state === "draft" && (
+                  <button
+                    className="text-button"
+                    disabled={busy}
                     onClick={() => void transition(campaign, "prepare")}
                   >
                     {t("Przygotuj wysyłkę")}
@@ -616,7 +736,7 @@ export default function Campaigns({ role }: { role: string }) {
               </p>
               <h3>{item.subject}</h3>
               <pre>{item.text}</pre>
-              {item.unsubscribe_required && (
+              {item.unsubscribe_required && !item.prepared && (
                 <p>
                   {t("Link rezygnacji zostanie dodany podczas przygotowania.")}
                 </p>

@@ -70,3 +70,18 @@ class Invitation(models.Model):
     expires_at = models.DateTimeField()
     accepted_at = models.DateTimeField(null=True)
     revoked = models.BooleanField(default=False)
+
+
+class StoragePolicy(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    trash_days = models.PositiveIntegerField(default=0)
+    attachment_limit_mb = models.PositiveIntegerField(default=1024)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="one_storage_policy")]
+
+
+class ServiceHeartbeat(models.Model):
+    component = models.CharField(max_length=40, unique=True)
+    checked_at = models.DateTimeField()

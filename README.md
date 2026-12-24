@@ -2,11 +2,11 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status:** P1 foundation accepted. Development implementations now include mailbox connection testing, isolated recipient controls, contacts/imports and campaign composition/submission. P2–P4 acceptance remains open and subsequent milestones are in progress. This is not a production release; see the roadmap and verification records.
+**Status:** P1 foundation accepted; implementations across P2–P8 now include mailbox management, contacts and companies, multilingual campaigns, shared conversations, sales/tasks, reports, isolated recipient controls, certificate management and host installation/recovery. Production acceptance is still open: real providers, certificate authorities, two-host networking and the first attested release require deployment evidence. See the roadmap and verification records.
 
 Start with [local development](docs/development.md) and [verification evidence](docs/verification/p1-foundation.md).
 
-The core workflow is **contacts → campaigns → conversations → sales**. The planned workspace combines multilingual campaigns, shared inboxes, follow-up tasks and reporting.
+The core workflow is **contacts → campaigns → conversations → sales**. The workspace combines multilingual campaigns, shared inboxes, follow-up tasks and reporting.
 
 ## Documentation
 
@@ -43,9 +43,9 @@ Additional implementation decisions:
 | Deployment | Docker Compose |
 | Testing | pytest, Playwright |
 
-MailLido is a new application, not an upgrade package for Sekaro. There is no requirement to migrate legacy data or restore legacy backups. Application code will be developed independently; established libraries remain part of the stack.
+MailLido is a new application, not an upgrade package for Sekaro. There is no requirement to migrate legacy data or restore legacy backups. Application code is developed independently; established libraries remain part of the stack.
 
-The admin workspace and main API are intended for private access. A separate restricted public service will handle unsubscribe links and optional tracking.
+The admin workspace and main API are intended for private access. A separate restricted public service handles unsubscribe links. Tracking remains disabled.
 
 ## License
 

@@ -17,6 +17,7 @@ type Thread = {
 type Message = {
   id: string;
   direction: string;
+  purpose: string;
   sender: string;
   recipients: string[];
   text: string;
@@ -50,6 +51,7 @@ export default function Conversations({ role }: { role: string }) {
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState({
     mailbox_id: "",
+    purpose: "correspondence",
     recipient: "",
     subject: "",
     text: "",
@@ -78,6 +80,21 @@ export default function Conversations({ role }: { role: string }) {
         `/mailboxes/${detail.data!.thread.mailbox_id}/assignees/`,
       ),
   });
+  const recipientPreference = useQuery({
+    queryKey: ["recipient-preference", draft.recipient],
+    enabled: composing && draft.recipient.includes("@"),
+    queryFn: () =>
+      api<{
+        results: {
+          email: string;
+          suppressed: boolean;
+          outbound_blocked: boolean;
+        }[];
+      }>(`/contacts/?${new URLSearchParams({ q: draft.recipient })}`),
+  });
+  const preference = recipientPreference.data?.results.find(
+    (contact) => contact.email === draft.recipient.trim().toLowerCase(),
+  );
   const mailboxes = useQuery({
     queryKey: ["mailboxes"],
     queryFn: () => api<{ id: string; name: string }[]>("/mailboxes/"),
@@ -115,6 +132,7 @@ export default function Conversations({ role }: { role: string }) {
     setRequestKey(crypto.randomUUID());
     setDraft({
       mailbox_id: thread?.mailbox_id || mailboxes.data?.[0]?.id || "",
+      purpose: "correspondence",
       recipient: reply ? detail.data?.latest_inbound_sender || "" : "",
       subject: thread ? `Re: ${thread.subject}` : "",
       text: "",
@@ -204,7 +222,37 @@ export default function Conversations({ role }: { role: string }) {
       {composing && (
         <form className="panel security-panel" onSubmit={send}>
           <h2>{t(replyThread ? "Odpowiedź" : "Nowa wiadomość")}</h2>
-          <p>{t("Zwykły tekst, bez automatycznej rezygnacji i śledzenia.")}</p>
+          <label>
+            {t("Cel wiadomości")}
+            <select
+              value={draft.purpose}
+              onChange={(event) =>
+                setDraft({ ...draft, purpose: event.target.value })
+              }
+            >
+              <option value="correspondence">{t("Korespondencja")}</option>
+              <option value="marketing">{t("Wiadomość marketingowa")}</option>
+            </select>
+          </label>
+          <p>
+            {t(
+              draft.purpose === "marketing"
+                ? "Wiadomość marketingowa wymaga aktywnej usługi rezygnacji i respektuje preferencje odbiorcy."
+                : "Zwykły tekst, bez automatycznej rezygnacji i śledzenia.",
+            )}
+          </p>
+          {preference?.outbound_blocked && (
+            <p role="alert">
+              {t("Wszystkie wiadomości wychodzące są zablokowane.")}
+            </p>
+          )}
+          {preference?.suppressed && (
+            <p role="status">
+              {t(
+                "Kontakt zrezygnował z marketingu. Wysyłaj wyłącznie właściwą korespondencję niereklamową.",
+              )}
+            </p>
+          )}
           <div className="mailbox-grid">
             <label>
               {t("Skrzynka nadawcza")}
@@ -437,6 +485,17 @@ export default function Conversations({ role }: { role: string }) {
               )}
               {detail.data.messages.map((item) => (
                 <article key={item.id} className="message-preview">
+                  {item.direction === "outbound" && (
+                    <p>
+                      {t(
+                        item.purpose === "marketing"
+                          ? "Wiadomość marketingowa"
+                          : item.purpose === "correspondence"
+                            ? "Korespondencja"
+                            : "Cel nieokreślony",
+                      )}
+                    </p>
+                  )}
                   <strong>{item.sender}</strong>
                   {(role === "owner" || role === "admin") && (
                     <button

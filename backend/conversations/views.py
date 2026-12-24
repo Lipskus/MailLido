@@ -143,6 +143,7 @@ def detail(request, thread_id):
                     {
                         "id": m.pk,
                         "direction": m.direction,
+                        "purpose": m.purpose,
                         "sender": m.sender,
                         "recipients": m.recipients,
                         "text": m.text,
@@ -250,6 +251,9 @@ def sync(request, mailbox_id):
 
 
 class CorrespondenceInput(serializers.Serializer):
+    purpose = serializers.ChoiceField(
+        choices=["correspondence", "marketing"], default="correspondence"
+    )
     request_key = serializers.UUIDField()
     mailbox_id = serializers.UUIDField()
     thread_id = serializers.UUIDField(required=False)

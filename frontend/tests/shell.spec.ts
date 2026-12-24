@@ -237,6 +237,16 @@ test("login, settings, theme and logout against the private API", async ({
     campaignCard.getByText("Szkic · Odbiorcy: 1", { exact: true }),
   ).toBeVisible();
   await campaignCard
+    .getByRole("button", { name: "Edytuj szkic", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Edycja szkicu", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Limit dzienny", { exact: true }).fill("15");
+  await page
+    .getByRole("button", { name: "Zapisz szkic kampanii", exact: true })
+    .click();
+  await campaignCard
     .getByRole("button", { name: "Podgląd wiadomości", exact: true })
     .click();
   await expect(

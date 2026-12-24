@@ -64,6 +64,26 @@ def collection(request):
 def preview(request, campaign_id):
     campaign = get_object_or_404(Campaign, pk=campaign_id)
     require_mailbox(request.user, campaign.mailbox_id)
+    if campaign.state != "draft" and campaign.sendintent_set.exists():
+        return Response(
+            {
+                "messages": [
+                    {
+                        "step": item.step,
+                        "delay_days": item.delay_days,
+                        "recipient": item.recipient,
+                        "language": item.language,
+                        "subject": item.subject,
+                        "text": item.text,
+                        "html": item.html,
+                        "sender_name": item.sender_name,
+                        "unsubscribe_required": bool(item.unsubscribe_url),
+                        "prepared": True,
+                    }
+                    for item in campaign.sendintent_set.order_by("recipient", "step")
+                ]
+            }
+        )
     messages = []
     for contact in campaign.audience.select_related("identity"):
         messages.append(
@@ -115,3 +135,66 @@ def transition(request, campaign_id, action):
             audit(request.user, "campaign." + action, campaign.pk)
     campaign.refresh_from_db()
     return Response(describe(campaign))
+
+
+class CampaignDraft(CampaignInput):
+    revision = serializers.IntegerField(min_value=1)
+
+
+class CampaignDraftOutput(CampaignDraft):
+    id = serializers.UUIDField()
+    state = serializers.CharField()
+
+
+@extend_schema(methods=["GET"], responses=CampaignDraftOutput)
+@extend_schema(methods=["PUT"], request=CampaignDraft, responses=CampaignDraftOutput)
+@api_view(["GET", "PUT"])
+def draft(request, campaign_id):
+    item = get_object_or_404(Campaign, pk=campaign_id, kind="campaign")
+    require_mailbox(request.user, item.mailbox_id, write=request.method == "PUT")
+    if request.method == "PUT":
+        serializer = CampaignDraft(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        with transaction.atomic():
+            item = Campaign.objects.select_for_update().get(pk=item.pk)
+            require_mailbox(request.user, item.mailbox_id, write=True)
+            if item.state != "draft" or data.pop("revision") != item.revision:
+                return Response({"error": {"code": "draft_changed_or_prepared"}}, status=409)
+            mailbox = require_mailbox(request.user, data.pop("mailbox_id"), write=True)
+            ids = data.pop("contact_ids")
+            contacts = list(Contact.objects.filter(pk__in=ids, state="active"))
+            if len(contacts) != len(ids):
+                raise ValidationError("Audience changed")
+            for key, value in data.items():
+                setattr(item, key, value)
+            item.mailbox = mailbox
+            item.revision += 1
+            item.save()
+            item.audience.set(contacts)
+            audit(request.user, "campaign.draft_updated", item.pk)
+    return Response(
+        {
+            **{
+                key: getattr(item, key)
+                for key in [
+                    "id",
+                    "name",
+                    "purpose",
+                    "mailbox_id",
+                    "language_mode",
+                    "fixed_language",
+                    "fallback_language",
+                    "variants",
+                    "steps",
+                    "timezone",
+                    "window_start",
+                    "window_end",
+                    "daily_limit",
+                    "revision",
+                    "state",
+                ]
+            },
+            "contact_ids": list(item.audience.values_list("pk", flat=True)),
+        }
+    )

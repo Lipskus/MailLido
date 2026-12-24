@@ -12,6 +12,9 @@ def submit_intent(intent_id):
 
 @shared_task(ignore_result=True)
 def dispatch():
+    from accounts.maintenance import heartbeat
+
+    heartbeat("dispatch")
     Campaign.objects.filter(state="running").annotate(
         pending=Exists(
             SendIntent.objects.filter(

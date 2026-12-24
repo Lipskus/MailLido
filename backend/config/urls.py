@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from accounts import certificates, views
 from accounts import identity_views as identity
+from accounts import maintenance as operations_admin
 from campaigns import operations
 from campaigns import views as campaigns
 from contacts import records as contact_records
@@ -16,6 +17,12 @@ from sales import reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/contacts/<uuid:contact_id>/outbound-block/", contact_records.outbound_block),
+    path("api/v1/campaigns/<uuid:campaign_id>/draft/", campaigns.draft),
+    path("api/v1/mailboxes/<uuid:mailbox_id>/test-message/", mailbox_settings.test_message),
+    path("api/v1/system/storage/", operations_admin.storage),
+    path("api/v1/system/storage/cleanup/", operations_admin.cleanup),
+    path("api/v1/system/diagnostics/", operations_admin.diagnostics),
     path("api/v1/companies/", contact_records.companies),
     path("api/v1/companies/<uuid:company_id>/", contact_records.company),
     path("api/v1/contacts/tags/", contact_records.tags),

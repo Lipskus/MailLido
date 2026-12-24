@@ -42,12 +42,23 @@ def queue_correspondence(user, data):
         contact, _ = save_contact(
             {"email": data["recipient"].casefold(), "language": data["language"]}
         )
+        from contacts.models import OutboundBlock
+
+        if OutboundBlock.objects.filter(identity_id=contact.pk, active=True).exists():
+            raise ValidationError(
+                "Recipient blocks all outbound mail; administrator review required"
+            )
+        from recipient_control.models import Suppression
+
+        purpose = data.get("purpose", "correspondence")
+        if purpose == "marketing" and Suppression.objects.filter(recipient_key=contact.pk).exists():
+            raise ValidationError("Recipient has opted out of marketing")
         campaign = Campaign.objects.create(
             kind="correspondence",
             name=data["subject"][:160],
             mailbox=mailbox,
             created_by=user,
-            purpose="correspondence",
+            purpose=purpose,
             language_mode="fixed",
             fixed_language=data["language"],
             variants={data["language"]: {"subject": data["subject"], "text": data["text"]}},
@@ -67,5 +78,9 @@ def queue_correspondence(user, data):
         DeliveryRequest.objects.create(
             request_key=data["request_key"], digest=digest, user=user, intent=intent
         )
-        audit(user, "correspondence.queued", intent.pk)
+        audit(
+            user,
+            "marketing_message.queued" if purpose == "marketing" else "correspondence.queued",
+            intent.pk,
+        )
         return intent

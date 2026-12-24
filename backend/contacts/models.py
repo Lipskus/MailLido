@@ -59,3 +59,12 @@ class ContactNote(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
     text = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class OutboundBlock(models.Model):
+    identity = models.OneToOneField(RecipientIdentity, primary_key=True, on_delete=models.PROTECT)
+    active = models.BooleanField(default=True)
+    reason = models.CharField(max_length=32, default="manual")
+    note = models.CharField(max_length=1000)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    updated_at = models.DateTimeField(auto_now=True)

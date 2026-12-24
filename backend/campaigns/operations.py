@@ -75,6 +75,7 @@ class IntentOutput(serializers.Serializer):
     step = serializers.IntegerField()
     attempt_id = serializers.UUIDField(allow_null=True)
     reviewed = serializers.BooleanField()
+    result_code = serializers.CharField()
     created_at = serializers.DateTimeField()
 
 
@@ -123,6 +124,7 @@ def ledger(request):
                 "state": intent.state,
                 "step": intent.step,
                 "attempt_id": attempt.pk if attempt else None,
+                "result_code": attempt.code if attempt else "",
                 "reviewed": intent.reviewed,
                 "created_at": intent.created_at,
             }

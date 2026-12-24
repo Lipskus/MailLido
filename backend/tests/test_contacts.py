@@ -250,3 +250,39 @@ def test_bulk_contacts_is_atomic_and_csv_mapping_is_explicit(member_client):
     member.role = "viewer"
     member.save()
     assert post(client, endpoint, {"ids": [str(contact.pk)], "state": "trash"}).status_code == 403
+
+
+def test_outbound_block_requires_admin_review_and_survives_reimport(member_client):
+    import time
+
+    from contacts.models import OutboundBlock
+
+    client = member_client
+    contact = post(client, "/api/v1/contacts/", {"email": "blocked@example.test"}).json()
+    endpoint = f"/api/v1/contacts/{contact['id']}/outbound-block/"
+    data = {"blocked": True, "note": "Recipient requested no further contact"}
+    assert post(client, endpoint, data).status_code == 403
+    member = Membership.objects.get()
+    member.role = "owner"
+    member.save()
+    session = client.session
+    session["mfa_verified_at"] = time.time()
+    session["authenticated_at"] = time.time()
+    session.save()
+    assert post(client, endpoint, data).status_code == 204
+    assert client.get(f"/api/v1/contacts/{contact['id']}/").json()["outbound_blocked"] is True
+    client.patch(
+        f"/api/v1/contacts/{contact['id']}/", {"state": "trash"}, content_type="application/json"
+    )
+    assert client.delete(f"/api/v1/contacts/{contact['id']}/").status_code == 204
+    recreated = post(client, "/api/v1/contacts/", {"email": "blocked@example.test"}).json()
+    assert recreated["outbound_blocked"] is True
+    assert OutboundBlock.objects.get().active
+    Suppression.objects.create(recipient_key=contact["id"])
+    assert (
+        post(
+            client, endpoint, {"blocked": False, "note": "Reviewed an administrative mistake"}
+        ).status_code
+        == 204
+    )
+    assert client.get(f"/api/v1/contacts/{contact['id']}/").json()["suppressed"] is True

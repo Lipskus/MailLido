@@ -32,11 +32,14 @@ export function MailboxManagement({ id }: { id: string }) {
   const { t } = useTranslation();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [testKey, setTestKey] = useState(() => crypto.randomUUID());
   const [editing, setEditing] = useState<Signature[] | null>(null);
   const settings = useQuery({
     queryKey: ["mailbox-settings", id],
     queryFn: () =>
-      api<{ signatures: Signature[] }>(`/mailboxes/${id}/settings/`),
+      api<{ signatures: Signature[]; email: string }>(
+        `/mailboxes/${id}/settings/`,
+      ),
   });
   const grants = useQuery({
     queryKey: ["mailbox-grants", id],
@@ -189,6 +192,57 @@ export function MailboxManagement({ id }: { id: string }) {
           </div>
         </form>
       )}
+      <h3>{t("Wiadomość testowa")}</h3>
+      <p>
+        {t(
+          "Test jest prawdziwą wiadomością. Wybierz własny adres skrzynki lub odbiorcę wskazanego przez operatora. Obowiązują testy połączeń, limity i wstrzymanie wysyłki.",
+        )}
+      </p>
+      <form
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const recipient = new FormData(event.currentTarget).get("recipient");
+          if (!confirm(t("Dodać wiadomość testową do kolejki wysyłki?")))
+            return;
+          setBusy(true);
+          setMessage("");
+          try {
+            await api(`/mailboxes/${id}/test-message/`, "POST", {
+              request_key: testKey,
+              recipient,
+              language: "en",
+            });
+            setTestKey(crypto.randomUUID());
+            setMessage(
+              t(
+                "Test w kolejce. Sprawdź dziennik wysyłki i odbiór wiadomości.",
+              ),
+            );
+          } catch {
+            setMessage(
+              t(
+                "Test zablokowany. Sprawdź oba połączenia, adres odbiorcy i potwierdź tożsamość.",
+              ),
+            );
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          {t("Odbiorca testu")}
+          <input
+            type="email"
+            required
+            name="recipient"
+            key={settings.data?.email}
+            defaultValue={settings.data?.email}
+          />
+        </label>
+        <button className="primary inline" disabled={busy}>
+          {t("Wyślij wiadomość testową")}
+        </button>
+      </form>
       <h3>{t("Dostęp do skrzynki")}</h3>
       <p>
         {t("Dostęp do zespołu nie daje automatycznie dostępu do wiadomości.")}

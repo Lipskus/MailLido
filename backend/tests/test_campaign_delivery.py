@@ -1,4 +1,5 @@
 import json
+import uuid
 from datetime import timedelta
 from unittest.mock import Mock
 
@@ -389,3 +390,106 @@ def test_interrupted_attempt_recovery_records_unknown_and_never_resends(campaign
     assert client.get("/api/v1/outbox/").json()["results"][0]["reviewed"] is True
     campaign.mailbox.mailboxgrant_set.all().delete()
     assert client.get("/api/v1/outbox/").json()["count"] == 0
+
+
+def test_draft_edit_conflicts_and_prepared_preview_uses_snapshot(campaign_fixture, client):
+    import time
+
+    campaign, owner, contact = campaign_fixture
+    client.force_login(owner)
+    session = client.session
+    session["mfa_verified_at"] = time.time()
+    session.save()
+    url = f"/api/v1/campaigns/{campaign.pk}/draft/"
+    data = client.get(url).json()
+    data.pop("id")
+    data.pop("state")
+    data["name"] = "Reviewed draft"
+    assert client.put(url, data, content_type="application/json").status_code == 200
+    assert client.put(url, data, content_type="application/json").status_code == 409
+    prepare(campaign.pk, owner)
+    contact.name = "Changed after preparation"
+    contact.save()
+    preview = client.get(f"/api/v1/campaigns/{campaign.pk}/preview/").json()["messages"]
+    assert preview[0]["prepared"] is True
+    assert preview[0]["subject"] == "Witaj Ada"
+    data["revision"] = 2
+    assert client.put(url, data, content_type="application/json").status_code == 409
+
+
+def test_all_outbound_block_prevents_correspondence_and_prepared_delivery(campaign_fixture):
+    from rest_framework.exceptions import ValidationError
+
+    from contacts.models import OutboundBlock
+    from conversations.sending import queue_correspondence
+
+    campaign, owner, contact = campaign_fixture
+    intent = start(campaign, owner)
+    OutboundBlock.objects.create(
+        identity=contact.identity, note="Recipient requested no further mail"
+    )
+    transport = Mock()
+    assert deliver(intent.pk, transport=transport) == "recipient_blocked"
+    transport.assert_not_called()
+    with pytest.raises(ValidationError):
+        queue_correspondence(
+            owner,
+            {
+                "request_key": uuid.uuid4(),
+                "mailbox_id": campaign.mailbox_id,
+                "recipient": contact.identity.email,
+                "language": "en",
+                "subject": "Do not send",
+                "text": "Blocked",
+            },
+        )
+
+
+def test_manual_marketing_keeps_purpose_and_honors_optout(campaign_fixture, monkeypatch):
+    from conversations.models import Message
+    from conversations.sending import queue_correspondence
+    from conversations.services import record_outbound
+    from recipient_control.models import Suppression, SyncState
+
+    campaign, owner, contact = campaign_fixture
+    generation = uuid.uuid4()
+    SyncState.objects.create(generation=generation, paused=False)
+
+    class Edge:
+        def call(self, operation, data):
+            return {
+                "protocol": 1,
+                "generation": str(generation),
+                "handle": data["handle"],
+                "opted_out": False,
+                "expired": False,
+            }
+
+    monkeypatch.setattr("campaigns.services.public_client", lambda: Edge())
+    data = {
+        "request_key": uuid.uuid4(),
+        "mailbox_id": campaign.mailbox_id,
+        "recipient": contact.identity.email,
+        "subject": "Individual message",
+        "text": "Literal {{name}}",
+        "language": "pl",
+        "purpose": "marketing",
+    }
+    with override_settings(PUBLIC_RECIPIENT_ORIGIN="https://links.example.test"):
+        intent = queue_correspondence(owner, data)
+    assert intent.campaign.purpose == "marketing"
+    assert intent.unsubscribe_url in intent.text
+    assert "{{name}}" in intent.text
+    record_outbound(intent)
+    record_outbound(intent)
+    assert Message.objects.count() == 1
+    assert Message.objects.get().purpose == "marketing"
+    Suppression.objects.create(recipient_key=contact.pk)
+    with pytest.raises(ValidationError, match="opted out"):
+        queue_correspondence(owner, {**data, "request_key": uuid.uuid4()})
+    ordinary = queue_correspondence(
+        owner, {**data, "request_key": uuid.uuid4(), "purpose": "correspondence"}
+    )
+    assert not ordinary.unsubscribe_url and ordinary.text == "Literal {{name}}"
+    record_outbound(ordinary)
+    assert Message.objects.filter(purpose="correspondence").count() == 1

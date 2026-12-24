@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaigns/{campaign_id}/draft/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["campaigns_draft_retrieve"];
+        put: operations["campaigns_draft_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/campaigns/{campaign_id}/preview/": {
         parameters: {
             query?: never;
@@ -254,6 +270,22 @@ export interface paths {
         get: operations["contacts_history_retrieve"];
         put?: never;
         post: operations["contacts_history_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/outbound-block/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_outbound_block_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -494,6 +526,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["mailboxes_sync_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mailboxes/{mailbox_id}/test-message/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mailboxes_test_message_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -794,6 +842,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/diagnostics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system_diagnostics_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/storage/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system_storage_retrieve"];
+        put: operations["system_storage_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/storage/cleanup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["system_storage_cleanup_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tasks/": {
         parameters: {
             query?: never;
@@ -1023,6 +1119,10 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        BlockInput: {
+            blocked: boolean;
+            note: string;
+        };
         Bulk: {
             ids: string[];
             state?: components["schemas"]["StateEnum"];
@@ -1032,6 +1132,65 @@ export interface components {
         };
         BulkContactsResult: {
             updated: number;
+        };
+        CampaignDraft: {
+            name: string;
+            /** Format: uuid */
+            mailbox_id: string;
+            purpose: components["schemas"]["PurposeEnum"];
+            /** @default contact */
+            language_mode: components["schemas"]["LanguageModeEnum"];
+            /** @default en */
+            fixed_language: components["schemas"]["LanguageEnum"];
+            /** @default  */
+            fallback_language: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
+            variants: {
+                [key: string]: unknown;
+            };
+            steps?: {
+                [key: string]: unknown;
+            }[];
+            contact_ids: string[];
+            /** @default Europe/Warsaw */
+            timezone: string;
+            /** @default 9 */
+            window_start: number;
+            /** @default 17 */
+            window_end: number;
+            /** @default 20 */
+            daily_limit: number;
+            revision: number;
+        };
+        CampaignDraftOutput: {
+            name: string;
+            /** Format: uuid */
+            mailbox_id: string;
+            purpose: components["schemas"]["PurposeEnum"];
+            /** @default contact */
+            language_mode: components["schemas"]["LanguageModeEnum"];
+            /** @default en */
+            fixed_language: components["schemas"]["LanguageEnum"];
+            /** @default  */
+            fallback_language: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
+            variants: {
+                [key: string]: unknown;
+            };
+            steps?: {
+                [key: string]: unknown;
+            }[];
+            contact_ids: string[];
+            /** @default Europe/Warsaw */
+            timezone: string;
+            /** @default 9 */
+            window_start: number;
+            /** @default 17 */
+            window_end: number;
+            /** @default 20 */
+            daily_limit: number;
+            revision: number;
+            /** Format: uuid */
+            id: string;
+            state: string;
         };
         CampaignInput: {
             name: string;
@@ -1075,6 +1234,14 @@ export interface components {
             messages: {
                 [key: string]: unknown;
             }[];
+        };
+        CleanupInput: {
+            confirm: boolean;
+        };
+        CleanupOutput: {
+            threads_deleted: number;
+            contacts_deleted: number;
+            blocked: number;
         };
         CompanyInput: {
             name: string;
@@ -1153,6 +1320,7 @@ export interface components {
             };
             state: string;
             suppressed: boolean;
+            outbound_blocked: boolean;
             /** Format: uuid */
             company_id: string | null;
             revision: number;
@@ -1165,6 +1333,8 @@ export interface components {
             tags: string[];
         };
         CorrespondenceInput: {
+            /** @default correspondence */
+            purpose: components["schemas"]["PurposeEnum"];
             /** Format: uuid */
             request_key: string;
             /** Format: uuid */
@@ -1216,6 +1386,15 @@ export interface components {
             enabled_by_operator: boolean;
             paused: boolean;
             version: string;
+        };
+        Diagnostics: {
+            heartbeats: {
+                [key: string]: unknown;
+            }[];
+            mailbox_sync: {
+                [key: string]: unknown;
+            }[];
+            uncertain_submissions: number;
         };
         /**
          * @description * `skip` - skip
@@ -1271,6 +1450,7 @@ export interface components {
             /** Format: uuid */
             attempt_id: string | null;
             reviewed: boolean;
+            result_code: string;
             /** Format: date-time */
             created_at: string;
         };
@@ -1489,6 +1669,10 @@ export interface components {
             mfa_required: boolean;
             mfa_enrolled: boolean;
         };
+        PolicyInput: {
+            trash_days: number;
+            attachment_limit_mb: number;
+        };
         /**
          * @description * `marketing` - marketing
          *     * `correspondence` - correspondence
@@ -1615,6 +1799,14 @@ export interface components {
             targets: components["schemas"]["Target"][];
             jobs: components["schemas"]["Job"][];
         };
+        StorageOutput: {
+            trash_days: number;
+            attachment_limit_mb: number;
+            attachment_bytes: number;
+            threads_eligible: number;
+            contacts_eligible: number;
+            automatic_cleanup: boolean;
+        };
         Target: {
             id: string;
             hostname: string;
@@ -1667,6 +1859,19 @@ export interface components {
         TaskPage: {
             count: number;
             results: components["schemas"]["TaskOutput"][];
+        };
+        TestMessage: {
+            /** Format: uuid */
+            request_key: string;
+            /** Format: email */
+            recipient: string;
+            /** @default en */
+            language: components["schemas"]["LanguageEnum"];
+        };
+        TestMessageResult: {
+            /** Format: uuid */
+            intent_id: string;
+            state: string;
         };
         ThreadDetail: {
             thread: components["schemas"]["ThreadOutput"];
@@ -1909,6 +2114,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampaignOutput"];
+                };
+            };
+        };
+    };
+    campaigns_draft_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDraftOutput"];
+                };
+            };
+        };
+    };
+    campaigns_draft_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignDraft"];
+                "application/x-www-form-urlencoded": components["schemas"]["CampaignDraft"];
+                "multipart/form-data": components["schemas"]["CampaignDraft"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDraftOutput"];
                 };
             };
         };
@@ -2266,6 +2519,32 @@ export interface operations {
         responses: {
             /** @description No response body */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contacts_outbound_block_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["BlockInput"];
+                "multipart/form-data": components["schemas"]["BlockInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2755,6 +3034,33 @@ export interface operations {
             };
         };
     };
+    mailboxes_test_message_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mailbox_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestMessage"];
+                "application/x-www-form-urlencoded": components["schemas"]["TestMessage"];
+                "multipart/form-data": components["schemas"]["TestMessage"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestMessageResult"];
+                };
+            };
+        };
+    };
     mailboxes_test_create: {
         parameters: {
             query?: never;
@@ -3212,6 +3518,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeliveryState"];
+                };
+            };
+        };
+    };
+    system_diagnostics_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diagnostics"];
+                };
+            };
+        };
+    };
+    system_storage_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageOutput"];
+                };
+            };
+        };
+    };
+    system_storage_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyInput"];
+                "multipart/form-data": components["schemas"]["PolicyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageOutput"];
+                };
+            };
+        };
+    };
+    system_storage_cleanup_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanupInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CleanupInput"];
+                "multipart/form-data": components["schemas"]["CleanupInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOutput"];
                 };
             };
         };

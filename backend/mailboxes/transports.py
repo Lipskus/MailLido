@@ -179,8 +179,21 @@ def submit(
             "state": "rejected" if refused else "accepted",
             "code": "recipient_rejected" if refused else "smtp_accepted",
         }
-    except (smtplib.SMTPRecipientsRefused, smtplib.SMTPResponseException):
-        return {"state": "rejected", "code": "smtp_rejected"}
+    except smtplib.SMTPRecipientsRefused as error:
+        temporary = bool(error.recipients) and all(
+            400 <= result[0] < 500 for result in error.recipients.values()
+        )
+        return {
+            "state": "rejected",
+            "code": "smtp_temporary_rejection" if temporary else "smtp_permanent_rejection",
+        }
+    except smtplib.SMTPResponseException as error:
+        return {
+            "state": "rejected",
+            "code": "smtp_temporary_rejection"
+            if 400 <= error.smtp_code < 500
+            else "smtp_permanent_rejection",
+        }
     except Exception:
         return {
             "state": "unknown" if submitting else "failed",

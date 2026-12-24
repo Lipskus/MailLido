@@ -181,6 +181,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignOutput'
           description: ''
+  /api/v1/campaigns/{campaign_id}/draft/:
+    get:
+      operationId: campaigns_draft_retrieve
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - campaigns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDraftOutput'
+          description: ''
+    put:
+      operationId: campaigns_draft_update
+      parameters:
+      - in: path
+        name: campaign_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - campaigns
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignDraft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignDraft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignDraft'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignDraftOutput'
+          description: ''
   /api/v1/campaigns/{campaign_id}/preview/:
     get:
       operationId: campaigns_preview_retrieve
@@ -528,6 +581,35 @@ paths:
       - cookieAuth: []
       responses:
         '201':
+          description: No response body
+  /api/v1/contacts/{contact_id}/outbound-block/:
+    post:
+      operationId: contacts_outbound_block_create
+      parameters:
+      - in: path
+        name: contact_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlockInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlockInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
           description: No response body
   /api/v1/contacts/bulk/:
     post:
@@ -1032,6 +1114,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MailboxSyncRequested'
+          description: ''
+  /api/v1/mailboxes/{mailbox_id}/test-message/:
+    post:
+      operationId: mailboxes_test_message_create
+      parameters:
+      - in: path
+        name: mailbox_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mailboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TestMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TestMessage'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestMessageResult'
           description: ''
   /api/v1/mailboxes/{mailbox_id}/test/{protocol}/:
     post:
@@ -1579,6 +1694,85 @@ paths:
               schema:
                 $ref: '#/components/schemas/DeliveryState'
           description: ''
+  /api/v1/system/diagnostics/:
+    get:
+      operationId: system_diagnostics_retrieve
+      tags:
+      - system
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnostics'
+          description: ''
+  /api/v1/system/storage/:
+    get:
+      operationId: system_storage_retrieve
+      tags:
+      - system
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageOutput'
+          description: ''
+    put:
+      operationId: system_storage_update
+      tags:
+      - system
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageOutput'
+          description: ''
+  /api/v1/system/storage/cleanup/:
+    post:
+      operationId: system_storage_cleanup_create
+      tags:
+      - system
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CleanupInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CleanupInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CleanupInput'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CleanupOutput'
+          description: ''
   /api/v1/tasks/:
     get:
       operationId: tasks_retrieve
@@ -1986,6 +2180,18 @@ components:
     BlankEnum:
       enum:
       - ''
+    BlockInput:
+      type: object
+      properties:
+        blocked:
+          type: boolean
+        note:
+          type: string
+          maxLength: 1000
+          minLength: 10
+      required:
+      - blocked
+      - note
     Bulk:
       type: object
       properties:
@@ -2015,6 +2221,151 @@ components:
           type: integer
       required:
       - updated
+    CampaignDraft:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        mailbox_id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        language_mode:
+          allOf:
+          - $ref: '#/components/schemas/LanguageModeEnum'
+          default: contact
+        fixed_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        fallback_language:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        variants:
+          type: object
+          additionalProperties: {}
+        steps:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          maxItems: 5
+        contact_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+        timezone:
+          type: string
+          default: Europe/Warsaw
+          maxLength: 64
+        window_start:
+          type: integer
+          maximum: 23
+          minimum: 0
+          default: 9
+        window_end:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 17
+        daily_limit:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 20
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - contact_ids
+      - mailbox_id
+      - name
+      - purpose
+      - revision
+      - variants
+    CampaignDraftOutput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+        mailbox_id:
+          type: string
+          format: uuid
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        language_mode:
+          allOf:
+          - $ref: '#/components/schemas/LanguageModeEnum'
+          default: contact
+        fixed_language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        fallback_language:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        variants:
+          type: object
+          additionalProperties: {}
+        steps:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          maxItems: 5
+        contact_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+          minItems: 1
+        timezone:
+          type: string
+          default: Europe/Warsaw
+          maxLength: 64
+        window_start:
+          type: integer
+          maximum: 23
+          minimum: 0
+          default: 9
+        window_end:
+          type: integer
+          maximum: 24
+          minimum: 1
+          default: 17
+        daily_limit:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 20
+        revision:
+          type: integer
+          minimum: 1
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+      required:
+      - contact_ids
+      - id
+      - mailbox_id
+      - name
+      - purpose
+      - revision
+      - state
+      - variants
     CampaignInput:
       type: object
       properties:
@@ -2114,6 +2465,26 @@ components:
             additionalProperties: {}
       required:
       - messages
+    CleanupInput:
+      type: object
+      properties:
+        confirm:
+          type: boolean
+      required:
+      - confirm
+    CleanupOutput:
+      type: object
+      properties:
+        threads_deleted:
+          type: integer
+        contacts_deleted:
+          type: integer
+        blocked:
+          type: integer
+      required:
+      - blocked
+      - contacts_deleted
+      - threads_deleted
     CompanyInput:
       type: object
       properties:
@@ -2313,6 +2684,8 @@ components:
           type: string
         suppressed:
           type: boolean
+        outbound_blocked:
+          type: boolean
         company_id:
           type: string
           format: uuid
@@ -2327,6 +2700,7 @@ components:
       - id
       - language
       - name
+      - outbound_blocked
       - revision
       - state
       - suppressed
@@ -2355,6 +2729,10 @@ components:
     CorrespondenceInput:
       type: object
       properties:
+        purpose:
+          allOf:
+          - $ref: '#/components/schemas/PurposeEnum'
+          default: correspondence
         request_key:
           type: string
           format: uuid
@@ -2473,6 +2851,25 @@ components:
       - enabled_by_operator
       - paused
       - version
+    Diagnostics:
+      type: object
+      properties:
+        heartbeats:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        mailbox_sync:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        uncertain_submissions:
+          type: integer
+      required:
+      - heartbeats
+      - mailbox_sync
+      - uncertain_submissions
     DuplicatePolicyEnum:
       enum:
       - skip
@@ -2595,6 +2992,8 @@ components:
           nullable: true
         reviewed:
           type: boolean
+        result_code:
+          type: string
         created_at:
           type: string
           format: date-time
@@ -2604,6 +3003,7 @@ components:
       - created_at
       - id
       - recipient
+      - result_code
       - reviewed
       - state
       - step
@@ -3090,6 +3490,20 @@ components:
       required:
       - mfa_enrolled
       - mfa_required
+    PolicyInput:
+      type: object
+      properties:
+        trash_days:
+          type: integer
+          maximum: 3650
+          minimum: 0
+        attachment_limit_mb:
+          type: integer
+          maximum: 1048576
+          minimum: 1
+      required:
+      - attachment_limit_mb
+      - trash_days
     PurposeEnum:
       enum:
       - marketing
@@ -3405,6 +3819,32 @@ components:
       - configured
       - jobs
       - targets
+    StorageOutput:
+      type: object
+      properties:
+        trash_days:
+          type: integer
+          maximum: 3650
+          minimum: 0
+        attachment_limit_mb:
+          type: integer
+          maximum: 1048576
+          minimum: 1
+        attachment_bytes:
+          type: integer
+        threads_eligible:
+          type: integer
+        contacts_eligible:
+          type: integer
+        automatic_cleanup:
+          type: boolean
+      required:
+      - attachment_bytes
+      - attachment_limit_mb
+      - automatic_cleanup
+      - contacts_eligible
+      - threads_eligible
+      - trash_days
     Target:
       type: object
       properties:
@@ -3525,6 +3965,33 @@ components:
       required:
       - count
       - results
+    TestMessage:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+        recipient:
+          type: string
+          format: email
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+      required:
+      - recipient
+      - request_key
+    TestMessageResult:
+      type: object
+      properties:
+        intent_id:
+          type: string
+          format: uuid
+        state:
+          type: string
+      required:
+      - intent_id
+      - state
     ThreadDetail:
       type: object
       properties:

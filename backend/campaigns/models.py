@@ -24,6 +24,7 @@ class Campaign(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=160)
     kind = models.CharField(max_length=16, default="campaign")
+    revision = models.PositiveIntegerField(default=1)
     mailbox = models.ForeignKey(Mailbox, on_delete=models.PROTECT)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     purpose = models.CharField(
