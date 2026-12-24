@@ -51,6 +51,13 @@ function App() {
     set((old) => ({
       ...old,
       ...changes,
+      ...(changes.person !== undefined
+        ? {
+            person: Number(
+              old.values["merged:" + changes.person] ?? changes.person,
+            ),
+          }
+        : {}),
       ...([
         "selected",
         "groups",
@@ -322,6 +329,7 @@ function App() {
                   {q &&
                     m.contactNames.map(
                       (t, i) =>
+                        !m.values["merged:" + i] &&
                         t.toLowerCase().includes(q.toLowerCase()) && (
                           <Link
                             key={t}

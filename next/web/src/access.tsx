@@ -54,9 +54,9 @@ export function Access() {
         <img alt="MailLido" src={logo} />
         <h1>{titles[id - 1]}</h1>
         {id === 53 ? (
-          <Link2Off />
+          <Link2Off aria-hidden="true" />
         ) : id === 54 ? (
-          <TriangleAlert />
+          <TriangleAlert aria-hidden="true" />
         ) : id === 52 ? (
           <CheckCircle />
         ) : (
@@ -88,6 +88,16 @@ export function Access() {
                   ? "Nie musisz nic więcej robić."
                   : "Możesz zamknąć tę kartę."}
         </p>
+        {id === 53 && (
+          <section>
+            <h2>Co możesz zrobić?</h2>
+            <p>
+              Sprawdź, czy adres linku został skopiowany w całości. Nie
+              przesyłaj go innym osobom.
+            </p>
+          </section>
+        )}
+        {id === 54 && <h2>Co teraz?</h2>}
         {(id === 24 || id === 54) && (
           <B
             primary
@@ -214,19 +224,43 @@ export function Access() {
                 </p>
                 <label className="otp">
                   Kod jednorazowy
-                  <input
-                    autoComplete="one-time-code"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={code}
-                    onChange={(e) => C(e.target.value.replace(/[^0-9]/g, ""))}
-                  />
+                  <span className="code-cells">
+                    <span aria-hidden="true">
+                      {Array.from({ length: 6 }, (_, i) => (
+                        <b
+                          key={i}
+                          className={i === code.length ? "cursor" : ""}
+                        >
+                          {code[i]}
+                        </b>
+                      ))}
+                    </span>
+                    <input
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={code}
+                      onChange={(e) => C(e.target.value.replace(/[^0-9]/g, ""))}
+                    />
+                  </span>
                 </label>
               </>
             ) : id === 57 ? (
               <Note>Zbyt wiele prób. Spróbuj ponownie za pięć minut.</Note>
             ) : (
               <>
+                {id === 56 && (
+                  <p>
+                    Ze względów bezpieczeństwa sesja wygasła. Zaloguj się
+                    ponownie, aby wrócić do edycji.
+                  </p>
+                )}
+                {id === 44 && (
+                  <p>
+                    Wpisz adres e-mail przypisany do konta. Wyślemy na niego
+                    link do ustawienia nowego hasła.
+                  </p>
+                )}
                 <small>Demo · użyj fikcyjnych danych</small>
                 {id === 23 && (
                   <F label="Nazwa właściciela" value={owner} change={O} />

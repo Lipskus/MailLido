@@ -1,3 +1,4 @@
+import { Merge, primary, linked, original } from "./merge";
 import { ImportContacts } from "./importer";
 import { useState } from "react";
 import {
@@ -57,8 +58,10 @@ export function CRM() {
   const i = m.person,
     n = m.contactNames[i],
     f = m.companies[i],
-    ids = m.contactNames.map((_, j) => j).filter((j) => !m.merged || j !== 7);
-  const address = (j: number) => m.values["email" + j] || email(j);
+    ids = m.contactNames
+      .map((_, j) => j)
+      .filter((j) => !m.values["merged:" + j]);
+  const address = (j: number) => (id === 28 ? original(m, j) : primary(m, j));
   const affiliates = m.values["orgs" + i]
     ? (JSON.parse(m.values["orgs" + i]) as string[])
     : Array.from(new Set([f, ...(i === 0 ? m.affiliations : [])]));
@@ -72,9 +75,10 @@ export function CRM() {
         .toLowerCase()
         .includes(q.toLowerCase()) &&
       (org === "Wszystkie" || m.companies[j] === org) &&
-      (country === "Dowolny" || langs[j] === country) &&
+      (country === "Dowolny" || m.languages[j] === country) &&
       (blocked === "Wszystkie" ||
-        m.blocks.includes(j) === (blocked === "Zablokowane")) &&
+        linked(m, j).some((k) => m.blocks.includes(k)) ===
+          (blocked === "Zablokowane")) &&
       (!choice || m.languages[j] === choice) &&
       (!sub || j % 2 === Number(sub)),
   );
@@ -618,22 +622,37 @@ export function CRM() {
             </Entry>
             <Box title="Dane kontaktowe">
               <p>{address(i)}</p>
-              <Link
-                on={() =>
-                  ask("Zmień główny adres", { Adres: address(i) }, (r) =>
-                    p(
-                      { values: { ...m.values, ["email" + i]: r.Adres } },
-                      "Zmieniono adres",
-                    ),
-                  )
-                }
-              >
-                Zmień adres
-              </Link>
+              {linked(m, i)
+                .filter((j) => original(m, j) !== address(i))
+                .map((j) => (
+                  <small key={j}>{original(m, j)}</small>
+                ))}
+              {linked(m, i).length === 1 &&
+                !m.blocks.includes(i) &&
+                !m.stopped.includes(i) && (
+                  <Link
+                    on={() =>
+                      ask("Zmień główny adres", { Adres: address(i) }, (r) =>
+                        p(
+                          { values: { ...m.values, ["email" + i]: r.Adres } },
+                          "Zmieniono adres",
+                        ),
+                      )
+                    }
+                  >
+                    Zmień adres
+                  </Link>
+                )}
               <Entry title="Język">{m.languages[i]}</Entry>
               <Entry title="Opiekun">Adam</Entry>
               <Entry title="Status">
-                <Tag>Aktywny</Tag>
+                {linked(m, i).some(
+                  (k) => m.blocks.includes(k) || m.stopped.includes(k),
+                ) ? (
+                  <Tag warn>Wstrzymano</Tag>
+                ) : (
+                  <Tag>Aktywny</Tag>
+                )}
               </Entry>
             </Box>
           </div>
@@ -791,61 +810,7 @@ export function CRM() {
         </div>
       </>
     );
-  if (id === 40)
-    return (
-      <>
-        <Heading>Scal kontakty</Heading>
-        <Note>
-          Historia i wykluczenia pozostaną zachowane. Symulacja duplikatu
-          wybranej osoby.
-        </Note>
-        <Table
-          head="Pole|Rekord A|Rekord B|Po scaleniu"
-          rows={["Osoba", "Firma", "Adres"].map((l, j) => {
-            const a = [n, f, address(i)][j],
-              b = [n, f + " Sp. z o.o.", "kontakt@demo.example"][j];
-            return [
-              l,
-              a,
-              b,
-              <Field
-                k={"merge" + i + l}
-                label={l}
-                options={a === b ? [a] : [a, b]}
-              />,
-            ];
-          })}
-        />
-        <B
-          primary
-          on={() =>
-            ask(
-              "Potwierdź scalenie",
-              {},
-              () => {
-                p(
-                  {
-                    companies: m.companies.map((x, j) =>
-                      j === i ? m.values["merge" + i + "Firma"] || x : x,
-                    ),
-                    values: {
-                      ...m.values,
-                      ["email" + i]:
-                        m.values["merge" + i + "Adres"] || address(i),
-                    },
-                  },
-                  "Scalono duplikat",
-                );
-                go(3);
-              },
-              "Scal",
-            )
-          }
-        >
-          Scal kontakty
-        </B>
-      </>
-    );
+  if (id === 40) return <Merge />;
   if (id === 41)
     return (
       <>

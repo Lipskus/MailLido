@@ -243,7 +243,6 @@ export const initial = {
   account: "Adam Nowak",
   access: true,
   imported: 0,
-  merged: false,
   affiliations: ["Northline", "Keller & Partner", "Verto", "Atlas Trade"],
   primary: 0,
   fieldNames: [

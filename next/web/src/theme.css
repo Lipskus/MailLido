@@ -1799,3 +1799,109 @@ main[data-view="15"] select {
     margin-bottom: 4px;
   }
 }
+
+.merge-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+  margin-block: 16px;
+}
+.merge-cards section,
+.merge-cards section + section:not(.tint) {
+  padding: 16px;
+  border: 1px solid var(--l);
+  border-radius: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.merge-cards .row {
+  margin-bottom: 8px;
+}
+[data-view="40"] td .field {
+  font-size: 0;
+  margin: 0;
+}
+[data-view="40"] td select {
+  font-size: 16px;
+}
+
+.code-cells {
+  position: relative;
+  display: block;
+}
+.code-cells > span {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 18px);
+}
+.code-cells b {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--l);
+  border-radius: 8px;
+  font-size: clamp(20px, 3vw, 54px);
+}
+.code-cells:focus-within {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+.code-cells:focus-within .cursor {
+  border-color: var(--green);
+}
+.auth .otp .code-cells input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+}
+main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public {
+  text-align: left;
+  justify-items: start;
+  max-width: 1220px;
+  margin: auto;
+  gap: 24px;
+  padding-inline: 5vw;
+}
+main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public img {
+  width: clamp(175px, 16vw, 280px);
+}
+main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public h1 {
+  font-size: clamp(30px, 5vw, 84px);
+}
+main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public svg {
+  width: clamp(72px, 10vw, 170px);
+  height: auto;
+  margin: 0;
+  padding: 16px;
+  background: var(--t);
+  border-radius: 16px;
+}
+main[data-view="54"] .public svg {
+  color: #925300;
+  background: var(--warn);
+}
+main:is([data-view="53"], [data-view="54"]) .public section {
+  border-top: 1px solid var(--l);
+  padding-top: 24px;
+}
+@media (min-width: 1050px) {
+  main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public {
+    grid-template-columns: auto 1fr;
+    column-gap: 44px;
+  }
+  main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public > * {
+    grid-column: 1/-1;
+  }
+  main:is([data-view="52"], [data-view="53"], [data-view="54"]) .public svg {
+    grid-area: 2/1/4/2;
+    align-self: center;
+  }
+  main:is([data-view="52"], [data-view="53"], [data-view="54"])
+    .public
+    :is(h1, p) {
+    grid-column: 2;
+  }
+}

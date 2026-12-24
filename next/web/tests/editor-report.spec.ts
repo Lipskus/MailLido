@@ -116,13 +116,11 @@ test("unsupported language stops import and repair persists", async ({
   page,
 }) => {
   await page.goto("/import");
-  await page
-    .getByLabel("Wybierz plik")
-    .setInputFiles({
-      name: "lang.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("Name;Email;Language\nDemo;demo@example.test;xx"),
-    });
+  await page.getByLabel("Wybierz plik").setInputFiles({
+    name: "lang.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Name;Email;Language\nDemo;demo@example.test;xx"),
+  });
   await page.getByText("lang.csv").waitFor();
   for (const label of ["Dalej: podgląd", "Dalej: import", "Popraw błędy"])
     await page.getByText(label, { exact: true }).click();
@@ -139,4 +137,56 @@ test("unsupported language stops import and repair persists", async ({
       ),
     ),
   ).toBe("DE");
+});
+
+test("merge retains original blocked address even when primary changes", async ({
+  page,
+}) => {
+  await page.goto("/merge");
+  const source = page.getByLabel("Kontakt do połączenia");
+  await source.selectOption({ index: 1 });
+  await expect(page.locator("aside")).toContainText("Rezygnacja");
+  await page
+    .getByRole("combobox", { name: "Adres główny" })
+    .selectOption("marta@verto.example");
+  await page
+    .getByRole("button", { name: "Scal kontakty", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Scal", exact: true })
+    .click();
+  await expect(page).toHaveURL(/person$/);
+  await page.reload();
+  await expect(page.locator("main")).toContainText("anna@northline.example");
+  await expect(page.locator("main")).toContainText("marta@verto.example");
+  await page.goto("/audience");
+  await expect(page.locator("aside")).toContainText("Michael Keller");
+  await expect(page.locator("aside")).not.toContainText("Anna Nowak");
+  await page.goto("/exclusions");
+  await expect(
+    page.getByRole("row").filter({ hasText: "marta@verto.example" }),
+  ).toContainText("Rezygnacja");
+});
+
+test("six code cells accept one paste and recover from an invalid code", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/verify");
+  const field = page.getByLabel("Kod jednorazowy");
+  await field.fill("999999");
+  await field.press("Enter");
+  await expect(page.getByText(/Nieprawidłowy kod/)).toBeVisible();
+  await field.fill("123456");
+  await expect(page.locator(".code-cells b")).toHaveText([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+  ]);
+  await field.press("Enter");
+  await expect(page).toHaveURL(/today$/);
 });

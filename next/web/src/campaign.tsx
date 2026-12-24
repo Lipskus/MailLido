@@ -1,3 +1,4 @@
+import { linked, primary, original } from "./merge";
 import { Editor, Formatted } from "./editor";
 import { useState } from "react";
 import {
@@ -57,8 +58,7 @@ export function Campaigns() {
   const languages = Object.keys(m.drafts),
     step = id - 6,
     update = (x: Partial<typeof m>) => p({ ...x, approved: false });
-  const address = (i: number) =>
-    (m.values["email" + i] || email(i)).trim().toLowerCase();
+  const address = (i: number) => primary(m, i).trim().toLowerCase();
   const dedup = new Set<string>();
   const localKey = (k: string) =>
     /^[12][A-Z]{2}$/.test(k) ||
@@ -152,6 +152,7 @@ export function Campaigns() {
     );
   const candidates = m.contactNames
     .map((_, i) => i)
+    .filter((i) => !m.values["merged:" + i])
     .filter(
       (i) =>
         (m.groups[0] && m.selected.includes(i)) ||
@@ -164,8 +165,16 @@ export function Campaigns() {
     dedup.add(key);
     return true;
   });
-  const blocks = new Set(m.blocks.map(address)),
-    stops = new Set(m.stopped.map(address));
+  function exclusions(ids: number[]) {
+    const blocked = new Set(
+      ids.map((i) => original(m, i).trim().toLowerCase()),
+    );
+    for (const i of candidates)
+      if (linked(m, i).some((j) => ids.includes(j))) blocked.add(address(i));
+    return blocked;
+  }
+  const blocks = exclusions(m.blocks),
+    stops = exclusions(m.stopped);
   const recipients = unique.filter(
     (i) => !blocks.has(address(i)) && !stops.has(address(i)),
   );

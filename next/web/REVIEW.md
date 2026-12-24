@@ -76,9 +76,9 @@ The approved art defines visual intent. No route is signed off as a pixel match.
 - 07: Mobile keyboard not represented; device and zoom review required.
 - 08: Company profiles and per-task calendar dates implemented; nested segment expressions and calendar recurrence pending.
 - 09: Representative states only. Provider scope selection and disconnect are simulated.
-- 10: Plain text only. Merge preview and template version operations are partial.
+- 10: Individual mail is plain text. Merge now combines two demo records; historical timeline aggregation and template version operations remain partial.
 - 11: Invitation, affiliation and MFA flows use synthetic data.
 - 12: Quarantine rescan, release, cancellation and local deletion are simulated. Owner and SMTP decisions are simulated.
 - 13: No host mutation, ACME or signed release verification.
-- 14: Illustrated placeholders; no account or recipient identifiers required.
+- 14: Public recovery cards and six-digit verification use synthetic states. No account or recipient identifiers required.
 - 15: Throttle is synthetic; CSV/XLSX mapping and repair run in the browser. Calendar sync not implemented.
