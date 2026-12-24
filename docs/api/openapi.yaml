@@ -4275,6 +4275,11 @@ components:
         clicks:
           type: integer
           nullable: true
+        campaigns:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
         mailboxes:
           type: array
           items:
@@ -4291,6 +4296,7 @@ components:
       - accepted
       - attempts
       - bounced_intents
+      - campaigns
       - clicks
       - cohort
       - currently_unsubscribed_contacts
@@ -4464,6 +4470,10 @@ components:
           type: integer
         visible_mailboxes:
           type: integer
+        has_contacts:
+          type: boolean
+        has_campaigns:
+          type: boolean
         workers_current:
           type: boolean
         recipient_initialized:
@@ -4479,6 +4489,8 @@ components:
       required:
       - delivery_paused
       - external_acceptance_required
+      - has_campaigns
+      - has_contacts
       - mfa_confirmed
       - operator_sending_enabled
       - recipient_initialized

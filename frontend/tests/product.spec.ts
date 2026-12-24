@@ -237,6 +237,14 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
       .locator(".section-tabs")
       .getByRole("button", { name: label, exact: true })
       .click();
+    if (name === "31-groups")
+      await expect(
+        page.locator(".group-desk .session-list li").first(),
+      ).toBeVisible();
+    if (name === "30-companies")
+      await expect(
+        page.locator(".companies-page .inspector a").first(),
+      ).toBeVisible();
     await capture(name);
   }
   await page.getByLabel("Plik CSV", { exact: true }).setInputFiles({
@@ -267,6 +275,7 @@ test("empty workspace, explicit demo, settings and P0 layouts", async ({
   await expect(page.locator(".campaign-directory .inspector h2")).toHaveText(
     await page.locator(".campaign-row h2").nth(1).innerText(),
   );
+  await expect(page.locator(".campaign-info")).toContainText("Europe/Warsaw");
   await capture("10-campaign");
   await page.goto("/#mailboxes");
   await page

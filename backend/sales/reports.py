@@ -104,6 +104,17 @@ def report(request):
         "clicks": observed.filter(kind="click").values("intent_id").distinct().count()
         if tracking_enabled
         else None,
+        "campaigns": list(
+            attempts.filter(intent__campaign__kind="campaign")
+            .values("intent__campaign_id", "intent__campaign__name")
+            .annotate(
+                attempts=Count("id"),
+                accepted=Count("id", filter=Q(state="accepted")),
+                unknown=Count("id", filter=Q(state="unknown")),
+                failed=Count("id", filter=Q(state__in=["failed", "rejected"])),
+            )
+            .order_by("-attempts", "intent__campaign_id")[:50]
+        ),
         "mailboxes": list(
             attempts.values("intent__campaign__mailbox_id", "state")
             .annotate(count=Count("id"))

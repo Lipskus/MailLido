@@ -61,7 +61,10 @@ export default function Campaigns({ role }: { role: string }) {
   const [open, setOpen] = useState(
     role !== "viewer" && location.hash === "#campaigns?new=1",
   );
-  const [inspected, inspect] = useState("");
+  const [inspected, inspect] = useState(
+    new URLSearchParams(location.hash.split("?")[1] || "").get("campaign") ||
+      "",
+  );
   const [wizardStep, setWizardStep] = useState(0);
   const [campaignOffset, setCampaignOffset] = useState(0);
   const [stateFilter, setStateFilter] = useState("");
@@ -293,6 +296,22 @@ export default function Campaigns({ role }: { role: string }) {
   const current =
     campaigns.data?.results.find((c) => c.id === inspected) ??
     campaigns.data?.results[0];
+  const snapshot = useQuery({
+    queryKey: ["campaign-detail", current?.id, current?.state],
+    enabled: !!current && !open,
+    queryFn: () =>
+      api<{
+        revision: number;
+        timezone: string;
+        window_start: number;
+        window_end: number;
+        daily_limit: number;
+        mailbox_id: string;
+        variants: Record<string, Variant>;
+        steps: { delay_days: number }[];
+        tracking_enabled: boolean;
+      }>(`/campaigns/${current!.id}/draft/`),
+  });
   const box = mailboxes.data?.find((b) => b.id === mailbox);
   const checks: [string, boolean, number][] = [
     ["Nazwa kampanii", !!name.trim(), 0],
@@ -1052,6 +1071,33 @@ export default function Campaigns({ role }: { role: string }) {
                   )}
                 </dd>
               </dl>
+              {snapshot.data && (
+                <dl className="campaign-info">
+                  <dt>{t("Skrzynka nadawcza")}</dt>
+                  <dd>
+                    {mailboxes.data?.find(
+                      (m) => m.id === snapshot.data.mailbox_id,
+                    )?.name || "—"}
+                  </dd>
+                  <dt>{t("Warianty językowe")}</dt>
+                  <dd>
+                    {Object.keys(snapshot.data.variants)
+                      .join(", ")
+                      .toUpperCase()}
+                  </dd>
+                  <dt>{t("Harmonogram")}</dt>
+                  <dd>
+                    {snapshot.data.window_start}:00–{snapshot.data.window_end}
+                    :00 · {snapshot.data.timezone}
+                  </dd>
+                  <dt>{t("Limit dzienny")}</dt>
+                  <dd>{snapshot.data.daily_limit}</dd>
+                  <dt>{t("Wersja")}</dt>
+                  <dd>{snapshot.data.revision}</dd>
+                  <dt>{t("Wiadomości")}</dt>
+                  <dd>{1 + snapshot.data.steps.length}</dd>
+                </dl>
+              )}
               {Object.entries(current.statuses).map(([key, n]) => (
                 <p key={key}>
                   {t(stateNames[key] || key)} · {n}

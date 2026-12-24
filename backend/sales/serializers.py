@@ -84,6 +84,7 @@ class ReportOutput(serializers.Serializer):
     tracked_intents = serializers.IntegerField()
     opens = serializers.IntegerField(allow_null=True)
     clicks = serializers.IntegerField(allow_null=True)
+    campaigns = serializers.ListField(child=serializers.DictField())
     mailboxes = serializers.ListField(child=serializers.DictField())
     pipeline_scope = serializers.CharField()
     pipeline = serializers.ListField(child=serializers.DictField())

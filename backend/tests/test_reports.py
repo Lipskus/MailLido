@@ -43,6 +43,10 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
             MailboxGrant.objects.create(user=user, mailbox=mailbox)
     payload = client.get("/api/v1/reports/").json()
     assert payload["attempts"] == payload["accepted"] == payload["replied_intents"] == 1
+    assert len(payload["campaigns"]) == 1
+    visible = payload["campaigns"][0]
+    assert visible["intent__campaign_id"] != str(campaign.pk)
+    assert visible["attempts"] == visible["accepted"] == 1
     assert payload["reply_rate"] == 1
     assert payload["delivered"] is payload["opens"] is payload["clicks"] is None
     assert payload["tracking"] == "disabled"
@@ -54,5 +58,6 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
     assert export.status_code == 200 and b"not_collected" in export.content
     yesterday = (timezone.now() - timedelta(days=1)).date().isoformat()
     empty = client.get(f"/api/v1/reports/?start={yesterday}&end={yesterday}").json()
+    assert empty["campaigns"] == []
     assert empty["attempts"] == 0 and empty["reply_rate"] is None
     assert client.get("/api/v1/reports/?start=2026-12-24&end=2026-01-01").status_code == 400

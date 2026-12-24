@@ -61,6 +61,7 @@ export function Contacts({
   );
   const [focused, focusRow] = useState("");
   const [checked, setChecked] = useState<string[]>([]);
+  const [hoveredTag, peek] = useState("");
   const [tag, setTag] = useState("");
   const [company, setCompany] = useState("");
   const [section, setSection] = useState(
@@ -77,6 +78,15 @@ export function Contacts({
     queryFn: () => api<{ tags: string[] }>("/contacts/tags/"),
   });
 
+  const previewTag = hoveredTag || tags.data?.tags[0] || "";
+  const group = useQuery({
+    queryKey: ["group-preview", previewTag],
+    enabled: section === "groups" && !!previewTag,
+    queryFn: () =>
+      api<{ results: Contact[]; count: number }>(
+        `/contacts/?${new URLSearchParams({ tag: previewTag, limit: "10" })}`,
+      ),
+  });
   const [form, setForm] = useState({
     email: "",
     name: "",
@@ -234,21 +244,54 @@ export function Contacts({
               "Tagi grupują kontakty. Wybierz grupę, aby zobaczyć jej członków; dodawaj tagi na karcie kontaktu lub zbiorczo.",
             )}
           </p>
-          <div className="group-list">
-            {tags.data?.tags.map((value) => (
-              <button
-                className="group-button"
-                key={value}
-                onClick={() => {
-                  setTag(value);
-                  setOffset(0);
-                  setSection("people");
-                }}
-              >
-                {value}
-                <span>→</span>
-              </button>
-            ))}
+          <div className="group-desk">
+            <div className="group-list">
+              {tags.data?.tags.map((value) => (
+                <button
+                  className="group-button"
+                  key={value}
+                  aria-pressed={value === previewTag}
+                  onFocus={() => peek(value)}
+                  onMouseEnter={() => peek(value)}
+                  onClick={() => {
+                    setLanguage("");
+                    setState("active");
+                    setQuery("");
+                    setCompany("");
+                    setChecked([]);
+                    setTag(value);
+                    setOffset(0);
+                    setSection("people");
+                  }}
+                >
+                  {value}
+                  <span>→</span>
+                </button>
+              ))}
+            </div>
+            {group.data && (
+              <section>
+                <h3>
+                  {previewTag} · {group.data.count}
+                </h3>
+                <ul className="session-list">
+                  {group.data.results.map((person) => (
+                    <li key={person.id}>
+                      <button
+                        className="text-button"
+                        onClick={() => setSelected(person.id)}
+                      >
+                        {person.name || person.email}
+                      </button>
+                      <span>{person.company}</span>
+                      <span className="stage">
+                        {person.language.toUpperCase()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
           {!tags.data?.tags.length && (
             <p>{t("Nie ma jeszcze grup. Dodaj tag do pierwszego kontaktu.")}</p>
@@ -655,14 +698,20 @@ export function Contacts({
           <button
             className="text-button"
             disabled={!offset}
-            onClick={() => setOffset(Math.max(0, offset - 25))}
+            onClick={() => {
+              setChecked([]);
+              setOffset(Math.max(0, offset - 25));
+            }}
           >
             {t("Poprzednia strona")}
           </button>
           <button
             className="text-button"
             disabled={offset + 25 >= (contacts.data?.count ?? 0)}
-            onClick={() => setOffset(offset + 25)}
+            onClick={() => {
+              setChecked([]);
+              setOffset(offset + 25);
+            }}
           >
             {t("Następna strona")}
           </button>

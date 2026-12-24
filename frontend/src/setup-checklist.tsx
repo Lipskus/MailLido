@@ -13,6 +13,8 @@ import { DemoLoader, useDemo } from "./demo";
 type Setup = {
   mfa_confirmed: boolean;
   verified_mailboxes: number;
+  has_contacts: boolean;
+  has_campaigns: boolean;
   visible_mailboxes: number;
   workers_current: boolean;
   recipient_initialized: boolean;
@@ -33,7 +35,14 @@ export default function SetupChecklist({
   });
   const data = query.data;
   const demo = useDemo();
-  if (compact && (demo.data?.active || (data && data.verified_mailboxes > 0)))
+  if (
+    compact &&
+    (demo.data?.active ||
+      (data &&
+        data.verified_mailboxes > 0 &&
+        data.has_contacts &&
+        data.has_campaigns))
+  )
     return null;
   const steps = [
     {
@@ -48,6 +57,7 @@ export default function SetupChecklist({
       description:
         "Dodaj osoby lub zaimportuj CSV. Ustaw język każdego kontaktu.",
       href: "#contacts",
+      done: data?.has_contacts,
       icon: Users,
     },
     {
@@ -55,6 +65,7 @@ export default function SetupChecklist({
       description:
         "Zapisz szkic, sprawdź treść i odbiorców. Uruchomienie wymaga osobnego potwierdzenia.",
       href: "#campaigns?new=1",
+      done: data?.has_campaigns,
       icon: Send,
     },
   ];

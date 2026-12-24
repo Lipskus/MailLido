@@ -21,6 +21,14 @@ type Report = {
   bounced_intents: number;
   reply_rate: number | null;
   currently_unsubscribed_contacts: number;
+  campaigns: {
+    intent__campaign_id: string;
+    intent__campaign__name: string;
+    attempts: number;
+    accepted: number;
+    unknown: number;
+    failed: number;
+  }[];
   mailboxes: {
     name?: string;
     mailbox__name?: string;
@@ -129,6 +137,56 @@ export default function Reports({ canExport }: { canExport: boolean }) {
             </div>
             <div className="report-detail">
               <section className="panel">
+                <h2>{t("Wyniki kampanii")}</h2>
+                {reports.data.campaigns?.length ? (
+                  <div
+                    className="table-scroll"
+                    role="region"
+                    tabIndex={0}
+                    aria-label={t("Wyniki kampanii")}
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          {[
+                            "Kampanie",
+                            "Liczba prób",
+                            "Przyjęte przez SMTP",
+                            "Błędy i odrzucenia",
+                            "Wynik nieznany",
+                          ].map((label) => (
+                            <th key={label}>{t(label)}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {reports.data.campaigns.map((row) => (
+                          <tr key={row.intent__campaign_id}>
+                            <td>
+                              <a
+                                className="text-button"
+                                href={
+                                  "#campaigns?campaign=" +
+                                  row.intent__campaign_id +
+                                  "&q=" +
+                                  encodeURIComponent(row.intent__campaign__name)
+                                }
+                              >
+                                {row.intent__campaign__name}
+                              </a>
+                            </td>
+                            <td>{row.attempts}</td>
+                            <td>{row.accepted}</td>
+                            <td>{row.failed}</td>
+                            <td>{row.unknown}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p>{t("Brak prób wysyłki kampanii w tym okresie.")}</p>
+                )}
                 <h2>{t("Wyniki skrzynek")}</h2>
                 {reports.data.mailboxes.map((row, i) => (
                   <div key={i} className="result-line">

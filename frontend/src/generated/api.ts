@@ -2005,6 +2005,9 @@ export interface components {
             tracked_intents: number;
             opens: number | null;
             clicks: number | null;
+            campaigns: {
+                [key: string]: unknown;
+            }[];
             mailboxes: {
                 [key: string]: unknown;
             }[];
@@ -2072,6 +2075,8 @@ export interface components {
             mfa_confirmed: boolean;
             verified_mailboxes: number;
             visible_mailboxes: number;
+            has_contacts: boolean;
+            has_campaigns: boolean;
             workers_current: boolean;
             recipient_initialized: boolean;
             recipient_paused: boolean;

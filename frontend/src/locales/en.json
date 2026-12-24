@@ -830,5 +830,9 @@
   "Marketing": "Marketing",
   "Skrzynka": "Mailbox",
   "Zaznaczenie": "Selection",
-  "Zaznacz dostępnych na stronie": "Select eligible contacts on this page"
+  "Zaznacz dostępnych na stronie": "Select eligible contacts on this page",
+  "Wyniki kampanii": "Campaign results",
+  "Błędy i odrzucenia": "Failures and rejections",
+  "Brak prób wysyłki kampanii w tym okresie.": "No campaign sends attempted in this period.",
+  "Wersja": "Revision"
 }

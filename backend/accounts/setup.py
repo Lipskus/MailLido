@@ -9,7 +9,8 @@ from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from campaigns.models import DeliveryControl
+from campaigns.models import Campaign, DeliveryControl
+from contacts.models import Contact
 from mailboxes.access import visible_mailboxes
 from recipient_control.models import SyncState
 
@@ -21,6 +22,8 @@ class SetupOutput(serializers.Serializer):
     mfa_confirmed = serializers.BooleanField()
     verified_mailboxes = serializers.IntegerField()
     visible_mailboxes = serializers.IntegerField()
+    has_contacts = serializers.BooleanField()
+    has_campaigns = serializers.BooleanField()
     workers_current = serializers.BooleanField()
     recipient_initialized = serializers.BooleanField()
     recipient_paused = serializers.BooleanField()
@@ -55,6 +58,10 @@ def checklist(request):
             "mfa_confirmed": MFADevice.objects.filter(user=request.user, confirmed=True).exists(),
             "verified_mailboxes": verified,
             "visible_mailboxes": len(mailboxes),
+            "has_contacts": Contact.objects.filter(state="active").exists(),
+            "has_campaigns": Campaign.objects.filter(
+                mailbox__in=mailboxes, kind="campaign"
+            ).exists(),
             "workers_current": set(
                 ServiceHeartbeat.objects.filter(
                     checked_at__gte=now - timedelta(minutes=5)
