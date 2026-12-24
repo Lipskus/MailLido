@@ -644,3 +644,130 @@ print(json.dumps({"body":r.content.decode(),"headers":dict(r.items())}))
   );
   await context.close();
 });
+
+test("measure all P0 references against the captured Chromium views", async ({
+  page,
+}, info) => {
+  test.setTimeout(120000);
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const directory = info.project.outputDir;
+  const captures = fs.readdirSync(directory, {
+    recursive: true,
+    encoding: "utf8",
+  });
+  const mockups = "../docs/design/mockups";
+  const names = [
+    "today-review",
+    "contacts-light-1672",
+    "contact-detail",
+    "04-import-preview",
+    "campaigns-light-1672",
+    "06-audience",
+    "07-editor",
+    "08-schedule",
+    "09-review",
+    "10-campaign",
+    "11-thread",
+    "12-trash",
+    "sales-light-1672",
+    "14-deal",
+    "reports-light-1672",
+    "settings-mailboxes",
+    "17-mailbox",
+    "18-identities",
+    "settings-team",
+    "settings-public",
+    "settings-storage",
+    "22-login",
+    "empty-onboarding",
+    "24-public",
+    "25-dark-thread",
+    "26-mobile-reply",
+    "settings-general",
+    "28-exclusions",
+    "settings-audit",
+    "30-companies",
+    "31-groups",
+    "32-agenda",
+    "33-fields",
+    "34-filtered-empty",
+  ];
+  const references = fs
+    .readdirSync(mockups)
+    .filter((file) => /^\d\d-.*\.png$/.test(file))
+    .sort();
+  expect(references).toHaveLength(names.length);
+  const report = [];
+  for (const [index, name] of names.entries()) {
+    const capture = captures.find(
+      (file) => path.basename(file) === name + ".png",
+    );
+    expect(capture, name).toBeTruthy();
+    const files = [
+      path.join(mockups, references[index]),
+      path.join(directory, capture!),
+    ];
+    const measurement = await page.evaluate(
+      async (inputs) => {
+        const images = await Promise.all(
+          inputs.map(async (src) => {
+            const img = new Image();
+            img.src = "data:image/png;base64," + src;
+            await img.decode();
+            return img;
+          }),
+        );
+        const [reference, actual] = images;
+        const { width, height } = actual;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+        function pixels(image: HTMLImageElement) {
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(image, 0, 0, width, height);
+          return ctx.getImageData(0, 0, width, height);
+        }
+        const expected = pixels(reference).data;
+        const current = pixels(actual);
+        let changed = 0,
+          aboveTolerance = 0;
+        for (let i = 0; i < expected.length; i += 4) {
+          const diff = Math.max(
+            Math.abs(current.data[i] - expected[i]),
+            Math.abs(current.data[i + 1] - expected[i + 1]),
+            Math.abs(current.data[i + 2] - expected[i + 2]),
+          );
+          if (diff) changed++;
+          if (diff > 32) aboveTolerance++;
+          current.data[i] = diff > 32 ? 230 : 255;
+          current.data[i + 1] = current.data[i + 2] = diff > 32 ? 40 : 255;
+        }
+        ctx.putImageData(current, 0, 0);
+        return {
+          reference: [reference.width, reference.height],
+          actual: [width, height],
+          changed,
+          aboveTolerance,
+          total: width * height,
+          mask: canvas.toDataURL().split(",")[1],
+        };
+      },
+      files.map((file) => fs.readFileSync(file).toString("base64")),
+    );
+    const { mask, ...counts } = measurement;
+    if (index !== 25) expect(counts.actual, name).toEqual(counts.reference);
+    else expect(counts.actual).toEqual([390, 844]);
+    fs.writeFileSync(
+      info.outputPath("diff-" + references[index]),
+      Buffer.from(mask, "base64"),
+    );
+    report.push({ name, referenceFile: references[index], ...counts });
+  }
+  fs.writeFileSync(
+    info.outputPath("p0-differences.json"),
+    JSON.stringify(report, null, 2),
+  );
+});
