@@ -59,3 +59,11 @@ main[data-screen="60"] .auth{max-width:60em}
  .planner>section{grid-row:1}
  .planner .row,.planner .between{flex-wrap:wrap}
 }
+
+.source{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em;font:inherit;background:var(--soft);border:1px solid var(--line);border-radius:6px}
+.module :is(input,textarea,select){max-width:100%}
+.module .stack>h2:not(:first-child),.task .stack>h2:not(:first-child){border-top:1px solid var(--line);padding-top:.75em}
+.module .box,.task .box{min-width:0}
+.module .row label:has(input[type=checkbox]){flex:1 1 13em}
+.module .row>label{min-width:0}
+.module .row button,.module .between button,.task button{white-space:normal}

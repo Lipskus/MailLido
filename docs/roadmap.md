@@ -41,6 +41,12 @@ Po przeglądzie zrzutów 33, 60, 01 i 25: licznik tygodnia, lista i kolizje uwzg
 
 Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
 
+## F2 · próby interakcji 01–59
+
+Baza accaeb8: 57 testów prototypu oraz osiem zadań Foundation bez błędów. W kolejnej iteracji: oddzielne karty Adama i Ewy (menu AK → zadania Ewy), synchronizacja wyłącznie przydzielonych telefonów przez BroadcastChannel. Pozostałe dane demonstracyjne pozostają w sessionStorage. Nie jest to kontrola dostępu serwera. Dane wejściowe wyłącznie fikcyjne. Współdzielenie wymaga obu otwartych kart tego samego originu.
+
+Kolejne warunki odbioru: pełne warianty [01–59](product-pl/scenariusze.md), wizualne porównanie F1 → F2, testy utraty dostępu, odświeżenia i powrotu do pracy. Sam test otwarcia trasy nie zalicza scenariusza.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.

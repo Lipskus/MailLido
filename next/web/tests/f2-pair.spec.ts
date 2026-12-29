@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+test('F2 43 · dwie karty: przydział i zwrot bez poczty',async({page,context})=>{
+ const base='/f2/?room=test-4301'
+ await page.goto(base+'#/poczta/marta')
+ const second=await context.newPage()
+ await second.goto(base+'&view=ewa#/zadania')
+ await page.locator('[name=draft]').fill('Prywatny szkic Adama')
+ await page.locator('[data-action=saveTask]').click()
+ await expect(second.locator('main')).toContainText('Omówić ofertę')
+ await second.reload()
+ await expect(second.locator('main')).not.toContainText('Prywatny szkic')
+ await second.goto(base+'&view=ewa#/poczta/marta')
+ await expect(second.locator('main')).toContainText('Brak dostępu')
+ await second.goBack()
+ await second.locator('[name=outcome]').fill('Potwierdzono godzinę')
+ await second.locator('[data-action=result]').click()
+ await expect(page.getByRole('status')).toContainText('Ewa zakończyła')
+ await page.reload()
+ await expect(page.locator('[name=draft]')).toHaveValue('Prywatny szkic Adama')
+ await page.goto(base+'#/zadania')
+ await expect(page.locator('main')).toContainText('Potwierdzono godzinę')
+})
