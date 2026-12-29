@@ -28,6 +28,7 @@ test('01/34/40: wersja 2 i oddzielny szkic +20, ludzie, listy i automaty',async(
  for(const [label,value] of [['Przyjęte listy','350'],['Ludzkie wiadomości','7'],['Automaty','3']]){
   await expect(page.locator('.metrics > div').filter({hasText:label}).locator('strong')).toHaveText(value)
  }
+ await expect(page.locator('.metrics > div').filter({hasText:'Odpowiedzi ludzi'}).locator('strong')).toHaveText('5 / 200 · 2,5%')
  await click('goReply:6')
  await expect(page.locator('.results tbody tr')).toHaveCount(5)
  await page.locator('[name=decision]').selectOption({label:'Polecenie'})

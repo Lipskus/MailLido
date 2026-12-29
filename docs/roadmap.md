@@ -69,3 +69,6 @@ Próby 01/34/40: [test etapów kampanii](../next/web/tests/f2-ledger.spec.ts). N
 
 ### F2 · czysta organizacja
 [02a, 02b, 03 i 48](../next/web/tests/f2-workspace.spec.ts) — po rejestracji oddzielny stan bez danych przykładowych. Firma bez osoby, centrala i zadanie, kontrola po 3 dniach albo szansa i spotkanie. Zmiana osoby w symulacji sprawdza widoczność w interfejsie, nie izolację serwera. Dostępny zakres czystej organizacji: kontakty, firmy, zespół, skrzynka, korespondencja, zadania, sprzedaż i spotkania. Pozostałe moduły nadal w demonstracji.
+
+### F2 · przegląd wizualny 04/67, 31, 35 i 37
+Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kolejny krok. Automatyzacja: lista reguł, warunki i ustawienia. Raport: jeden poziom zakładek i wskaźnik zależny od fazy. Wyniki poprzednich przebiegów: [127 testów](https://github.com/Lipskus/MailLido/actions/runs/52620717496) oraz [128 testów](https://github.com/Lipskus/MailLido/actions/runs/52621027665). Nie są potwierdzeniem zgodności pikselowej.

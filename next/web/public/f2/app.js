@@ -768,7 +768,6 @@ function extraPanel(n){
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',s.pending?'Oczekujące decyzje: 1':'Potwierdzone decyzje: '+Number(!!s.unsub))
  case 12:return stack(heading(marta),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',s.personPaused?btn('resumePerson','Wznów udział Porty'):'')
  case 2:return stack(heading('Historia spoza systemu'),area('external','Treść wpisu',''),btn('external','Zarejestruj list'),...(s.external||[]).map((v,k)=>box(esc(v.body),v.matched?'Dopasowano do poczty':btn('match:'+k,'Potwierdź dopasowanie'))))
- case 31:return stack(btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc),check('supported','Wspierająca · Mariny DE',s.supported),btn('support','Zapisz źródła'))
  case 34:{
   const m=s.meetings?.find(x=>x.key===s.editMeeting)
   return m?stack(heading('Status zaproszeń'),...['Marta Nowak','Adam Kowalski'].map((name,k)=>box(name,esc(m.answers?.[k]||'Brak odpowiedzi'),m.invited?row(btn('accept:'+k,'Akceptacja'),btn('decline:'+k,'Odmowa')):'')),btn('cancelEvent','Odwołaj spotkanie')):''
@@ -803,12 +802,43 @@ function report(){
  [22,57,92,127].map(y=>'<path stroke="var(--line)" d="M15 '+y+'h600"/>').join('')+
  '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" stroke="var(--accent)" stroke-width="2.5" fill="none"/>'+
  points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/><text x="'+x+'" y="'+(y-10)+'">'+data[i]+'</text><text x="'+x+'" y="149">'+(16+i)+' I</text>').join('')+'</svg>'
- return stack(campaignTabs(),heading('Porty · wyniki'),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',s.narrow?'1 / 20 · 5%':'5 / 80 · 6,25%'],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
+ return stack(campaignTabs(),heading('Porty · wyniki'),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
 }
 function protocols(){
  return '<div class="protocols">'+['SMTP','IMAP'].map((x,i)=>box(heading(x+(i?' · odbieranie':' · wysyłanie')),input(x,'Host',x.toLowerCase()+'.zespol.example'),row(input(x+'port','Port',i?993:587,'number'),select(x+'tls','TLS',['STARTTLS','SSL/TLS'],i?'SSL/TLS':'STARTTLS')),input(x+'user','Nazwa użytkownika',email),input(i?'mailPassword':'outgoingPassword','Hasło testowe','','password'))).join('')+'</div>'
 }
 
+function daily(){
+ const filter=s.daily||'Zespół'
+ const group=(title,rows)=>rows.length?heading(title+' · '+rows.length)+table('Sprawa|Firma|Osoba|Termin',rows):''
+ const mail=people.slice(0,12).map(([name,co,subject,time],i)=>['<a class="clean" href="'+mailURL(i)+'">'+esc(subject)+'</a>',esc(co),row(ava(name),esc(name)),time])
+ const phoneOwner=s.task?.owner||ewa
+ const own=filter==='Zespół'||filter==='Moje'&&phoneOwner===s.role
+ const call=own&&!s.task?.result?[[link(32,'Telefon do Marty'),'Port',row(ava(phoneOwner),esc(phoneOwner)),esc(s.task?.when||'Piątek 12:30')]]:[]
+ const messages=filter==='Nieprzypisane'?mail.slice(4):filter==='Moje'?mail.slice(0,4):mail
+ const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t,t===filter?'current':'flat')),spacer,link(43,s.broken?'Skrzynki 1/2':'Skrzynki 2/2'),link(26,'Kolejka wysyłek'),btn('menu','Wszystkie widoki'))
+ const left=stack(row(link(32,'Zadania'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse')),group('Do odpowiedzi',messages.slice(0,4)),group('Do wykonania',call),group('Pozostałe wiadomości',messages.slice(4)))
+ const right=stack(row(ava(phoneOwner,'big'),heading(esc(phoneOwner))),heading('Telefon do Marty'),row(tag(s.task?.result?'Wykonane':s.task?'Do wykonania':'Propozycja'),link(32,'Otwórz zadanie')),taskLine(),quote,row(link(2,marta),link(7,'Port'),link(31,offer)),esc(s.phone),tabs([[1,'Wątek'],[32,'Plan działania'],[7,'Szczegóły'],[15,'Powiązane']]),event(marta,quote,'10:38',true),event(adam,link(15,'Oferta_Port_v2.pdf'),'10:15'),row(link(1,'Odpowiedz','primary'),link(34,'Zaplanuj spotkanie')),panels(4).detail)
+ return head+grid(left,right,'module agenda')
+}
+function dealPage(){
+ const phases=['Pozyskanie','Kwalifikacja','Oferta','Negocjacje','Zamknięcie']
+ const head=title('Sprzedaż / '+offer,tag('12 000 EUR'),spacer,btn('won','Oznacz jako wygraną'),btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
+ const step=['Wygrane','Przegrane'].includes(s.stage)?4:phases.indexOf(s.stage)
+ const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
+ const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],['Kontakt',link(2,marta)],['E-mail',esc(s.mail)],['Telefon',esc(s.phone)],['Produkt',offer],['Wartość','12 000 EUR'],['Opiekun',adam],['Źródło',link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),row(ava(ewa),ewa))
+ const middle=stack(heading('Aktywności sprzedażowe'),row(link(1,'E-mail'),link(32,'Zadania'),link(33,'Spotkania')),panels(31).main,heading('Materiały'),link(15,'Oferta_Port_v2.pdf'),btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Wspierająca · Mariny DE',s.supported),btn('support','Zapisz źródła'))
+ const right=stack(heading('Najbliższa aktywność'),taskLine(),link(32,'Zadania'),link(34,'Zaplanuj spotkanie'),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
+ return head+progress+triple(left,middle,right)
+}
+function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
+function automation(){
+ const head=title('Automatyzacje',spacer,link(36,'Decyzje i wykonania'),btn('menu','Wszystkie widoki'))
+ const left=stack(heading('Automatyzacje'),mint('Kiedy potwierdzono zainteresowanie'),panels(35).main)
+ const middle=stack(heading('Kiedy potwierdzono zainteresowanie'),tag(s.rulePaused?'Wstrzymana':'Dostępna'),...[['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']].map(([k,v])=>box(heading(k),v)),btn('simulate','Symuluj regułę','primary'),s.log[35]?mint(esc(s.log[35])):'')
+ const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
+ return head+triple(left,middle,right)
+}
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -832,7 +862,7 @@ function screen(n){
  const test=btn('test','Sprawdź ponownie')
  const dates=stack(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time'))
  switch(n){
- case 4:case 67:return layout(stack(row(heading('Agenda zespołu'),tag('Skrzynki 2/2'),'Wysłano 24 · Zaplanowano 86 · Wstrzymano 3'),tabs([[32,'Zadania'],[33,'Spotkania'],[1,'Wiadomości'],[29,'Szanse']]),table('Zadanie|Firma|Wykonawca|Termin|Priorytet',[[link(32,'Telefon do Marty'),'Port',esc(s.task?.owner||ewa),esc(s.task?.when||'Piątek 12:30'),'Wysoki'],...people.slice(1,12).map(([name,co,t,time],i)=>[t,co,i%2?adam:ewa,time,i<5?'Wysoki':'Normalny'])])),stack(heading('Telefon do Marty'),tag(s.task?.result?'Wykonane':s.task?'Do wykonania':'Propozycja'),taskLine(),detail,link(32,'Otwórz zadanie')))
+ case 4:case 67:return daily()
  case 5:return layout(input('local','Szukaj kontaktu')+crm,stack(heading('Edytuj kontakt'),marta,input('mail','E-mail',s.mail,'email'),input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language),input('affiliation','Druga firma',s.affiliation),save('Zapisz zmiany'),link(65,'Dodaj kontakt')))
  case 6:return layout(input('local','Szukaj firmy')+table('Nazwa|Domena|Kraj|Opiekun',[...people.map(x=>x[1]),...s.companies].map((x,i)=>[i?esc(x):link(7,x),i?'—':'port.example',i%2?'DE':'PL',adam])),stack(heading('Nowa firma'),input('company','Nazwa *'),input('domain','Domena'),input('general','E-mail ogólny'),input('address','Adres pocztowy'),input('phone','Telefon'),save('Zapisz firmę')))
  case 7:return layout(stack(tabs([[7,'Przegląd'],[5,'Kontakty'],[30,'Sprzedaż'],[18,'Kampanie'],[15,'Pliki']]),heading('Pracownicy (2)'),table('Osoba|Stanowisko|E-mail|Telefon',[[link(2,marta),'Kierowniczka zakupów',esc(s.mail),esc(s.phone)],['Tomasz Lewandowski','Dyrektor operacyjny','tomasz@port.example','—']]),heading('Szanse sprzedaży'),table('Nazwa|Wartość|Etap',[[link(31,offer),'12 000 EUR',esc(s.stage)],['Druga oferta','8 000 PLN',s.otherLost?'Przegrana':'Otwarta']]),heading('Następne działania'),companySteps(),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
@@ -870,12 +900,16 @@ function screen(n){
  return '<div class="stack">'+heading(stage)+'<b>'+total+' 000 EUR</b>'+cards.map(c=>'<article class="box stack">'+c.title+'<p><b>'+c.value+' 000 EUR</b></p>'+adam+'<p>Kontakt · piątek</p></article>').join('')+'</div>'
  }).join('')+'</div>'
  case 30:return layout(table('Szansa|Etap|Kwota|Opiekun',[[link(31,offer),s.stage,'12 000 EUR',adam],...people.slice(1).map(([name,co])=>[co,'Kontakt','—',adam])]),stack(heading('Etapy'),select('stage','Etap szansy',['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane'],s.stage),save('Zapisz etap')))
- case 31:return layout(stack(heading(offer),tag(s.stage),heading('12 000 EUR'),detail,event('Oferta wysłana',link(15,'Oferta_Port_v2.pdf'))),stack(heading('Opiekun · '+adam),taskLine(),link(32,'Zadania'),btn('won','Wygrana'),btn('lost','Przegrana')))
+ case 31:return dealPage()
  case 33:return intro+nav+calendar()
  case 34:return layout(stack(input('subject','Spotkanie','Prezentacja Marina Keeper'),dates,input('len','Czas (min)','30','number'),input('zone','Strefa','Europe/Warsaw'),input('where','Miejsce / URL'),'<p>Terminy zespołu · Europe/Warsaw</p>',save('Zapisz termin'),link(33,'Wróć do kalendarza')),stack(heading('Uczestnicy'),marta,adam,btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
 
- case 35:case 36:return layout(stack(heading('Reguły · Porty'),list(['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']),btn('simulate','Symuluj regułę'),link(36,'Decyzje i wykonania')),stack(heading('Propozycja dla Ewy'),taskLine(),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
- case 37:return layout(report(),stack(heading('Raporty'),link(38,'Skrzynki'),link(39,'Sprzedaż'),link(35,'Automatyzacje'),link(40,'Integracje')))
+ case 35:return automation()
+ case 36:return layout(stack(heading('Reguły · Porty'),list(['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']),btn('simulate','Symuluj regułę'),link(36,'Decyzje i wykonania')),stack(heading('Propozycja dla Ewy'),taskLine(),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
+ case 37:{
+  const stats=reportData(s.narrow)
+  return intro+grid(report()+extraPanel(37),stack(heading('Szczegóły kampanii'),link(20,'Porty · Wdrożenie Marina Keeper'),list(['Rodzaj','Cold mailing'],['Format','Zwykły tekst'],['Grupa',stats.total],['Odpowiedzi',stats.rate],['Śledzenie','Wyłączone']),link(3,'Przejdź do odbiorców'),heading('Pozostałe raporty'),link(38,'Skrzynki'),link(39,'Sprzedaż'),link(35,'Automatyzacje'),link(40,'Integracje')),'module performance')
+ }
  case 38:return layout(stack(sender,table('Dzień|Przyjęte|Odrzucone|Nieznane',['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>[d,24+i,1,i%2]))),stack(heading('Obciążenie zespołu'),list([adam,'12 rozmów'],[ewa,'1 zadanie']),link(43,'Diagnostyka skrzynek')))
  case 39:return layout(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',[['EUR',['Wygrane','Przegrane'].includes(s.stage)?0:'12 000',s.stage==='Wygrane'?'12 000':0,s.stage==='Przegrane'?'12 000':0],['PLN',s.otherLost?0:'8 000',0,s.otherLost?'8 000':0]]),heading('Wygrane · EUR'),btn('revenue',s.stage==='Wygrane'?'12 000 EUR':'0 EUR'),s.revenue?(s.stage==='Wygrane'?link(31,offer):'Brak wygranych'):'',heading('Otwarte'),link(29,'Lejek sprzedaży')),stack(heading('Źródło główne'), 'Porty',s.supported?'Mariny DE · wspierająca · 0 EUR':'Udział wspierający bez ponownego naliczania.'))
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
@@ -1165,8 +1199,9 @@ function extra(a,k){
    meeting.invited=true
   }
   if(!s.fields[id])return notice('Najpierw zapisz dane.');msg='Zaproszenie wysłane · symulacja';break
- case 'simulate':msg=s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
- case 'reject':msg='Odrzucono propozycję';break
+ case 'daily':s.daily=k;break
+ case 'simulate':s.rejected=false;msg=s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
+ case 'reject':s.rejected=true;msg='Odrzucono propozycję';break
  case 'revenue':s.revenue=!s.revenue;break
  case 'revoke':return show('Unieważnić klucz CRM? '+btn('confirmRevoke','Potwierdź unieważnienie'))
  case 'confirmRevoke':dialog.close();s.revoked=true;break

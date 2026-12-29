@@ -116,3 +116,26 @@ main[data-screen="60"] .auth{max-width:60em}
  .thread>hr{margin:.25em 0}
  .inbox .mailtext{min-height:0}
 }
+
+.triple{display:grid;grid-template-columns:30% 42% 28%}
+.triple>section{padding:1.2em;border-right:1px solid var(--line);overflow-wrap:anywhere}
+.triple>section:nth-child(2) .box{border-left:3px solid var(--accent)}
+.pipeline{display:flex;gap:.24em;padding:.6em 1em;border-bottom:1px solid var(--line)}
+.pipeline span{flex:1;background:var(--soft);text-align:center;padding:.65em .2em;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,5% 50%)}
+.pipeline .past{background:var(--sel)}
+.pipeline .now{background:var(--accent);color:var(--bg)}
+.agenda{grid-template-columns:52% 48%}
+.agenda aside,.performance aside{background:var(--bg)}
+.agenda section h2{background:var(--soft);padding:.5em;font-size:1em}
+.agenda tr:has(a[href="#/zadania"]){background:var(--sel)}
+.performance{grid-template-columns:77% 23%}
+@media(min-width:1051px){
+ .triple,.agenda,.performance{font-size:.9em}
+ .agenda td,.performance td{padding:.52em}
+ .performance .trend{max-height:14em}
+}
+@media(max-width:900px){
+ .triple,.agenda,.performance{display:block}
+ .pipeline{flex-wrap:wrap}
+ .pipeline span{flex:1 1 8em}
+}
