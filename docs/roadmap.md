@@ -31,7 +31,9 @@
 
 Punkt wyjścia 531d2a2: oba przebiegi CI zakończone powodzeniem, 50 testów prototypu. Rozszerzenie: 12 rozmów z własnymi szkicami, historią odpowiedzi, folderami i notatkami, zadania połączone z wątkami, ręczna pauza odbiorców z pomijaniem blokad. Próby: powrót z zadania do drugiej rozmowy, zamknięcie edytora, odwrócenie ręcznej pauzy i zmiana preferencji ruchu. Źródło wyników: [GitHub Actions](https://github.com/Lipskus/MailLido/actions/workflows/prototype.yml). Zapis w karcie przeglądarki, bez SMTP.
 
-Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 60 rozdzielić organizację i właściciela, w 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
+Dalszy zakres: odrębne szkice kampanii, kontrola partii przed startem, podgląd tekstu, kosz z przywracaniem, dwie kolumny pierwszego uruchomienia. W tygodniu 20–26 stycznia 2025 otwórz datę z nagłówka, zapisz spotkanie, wróć, spróbuj dodać drugie o tej samej godzinie. Osobno edytuj i wyślij zaproszenie w symulacji. Kalendarz demonstracyjny używa Europe/Warsaw; sprawdza kolizje zapisanych spotkań zespołu, nie zewnętrznych kalendarzy ani dowolnego tekstu terminu telefonu.
+
+Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
 
 ## Ślad decyzji
 

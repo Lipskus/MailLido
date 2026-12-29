@@ -41,3 +41,21 @@ dialog textarea[name=draft]{min-height:40vh}
  @keyframes appear{from{opacity:.68;transform:translateY(4px)}to{opacity:1;transform:none}}
  @keyframes sheet{from{opacity:.75;transform:translateY(22px)}to{opacity:1;transform:none}}
 }
+
+main[data-screen="60"] .auth{max-width:60em}
+.setup,.planner{display:grid;grid-template-columns:1fr 1fr;gap:1.6em}
+.setup{margin-top:2em;padding-top:1.4em;border-top:1px solid var(--line)}
+.planner{grid-template-columns:minmax(12em,20%) minmax(0,1fr);gap:0}
+.planner>aside,.planner>section{min-width:0;padding:1em}
+.planner>aside{background:var(--soft);border-right:1px solid var(--line)}
+.planner table{table-layout:fixed;min-width:760px}
+.planner th,.planner td{padding:.35em;border:1px solid var(--line);white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.planner td{height:3.4em}
+.planner .meeting,.planner .mint{display:block;width:100%;white-space:normal;background:var(--sel);text-align:left;border:0;border-left:3px solid var(--accent);font-size:.92em;padding:.35em}
+.planner .phone{background:var(--amber);border-color:var(--warn)}
+.planner .meeting:hover{box-shadow:0 0 0 1px var(--accent)}
+@media(max-width:760px){
+ .setup,.planner{grid-template-columns:minmax(0,1fr)}
+ .planner>section{grid-row:1}
+ .planner .row,.planner .between{flex-wrap:wrap}
+}
