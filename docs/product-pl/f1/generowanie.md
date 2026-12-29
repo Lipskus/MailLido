@@ -257,3 +257,9 @@ PORTRAIT smartphone screenshot, full bleed no device bezel. Compact MailLido hea
 ## 67 · Tryb ciemny
 
 Dark mode version of MailLido desktop Dzisiaj full-width dense team agenda with selected task and details, dark slate surfaces and mint accents, high contrast, visible keyboard focus. Override light palette.
+
+## Druga generacja wybranych ekranów
+
+55–57: prywatny CRM i osobna usługa rezygnacji (tylko losowe ID i zdarzenia), próba odtworzenia w izolacji, kontrola obu usług i plan wycofania aktualizacji. Bez kontaktów w panelu serwisowym.
+
+59–65: konto Adama, 2FA wyłączone bez kodów, start z błędem długości hasła, osobne formularze logowania, kodu, neutralnego resetu i zaproszenia. Pierwszy kontakt bez tabeli gotowych klientów.

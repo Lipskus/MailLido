@@ -2,7 +2,7 @@
 
 29.12.2026 · [F0.2](../README.md) zaakceptowane. Zaakceptowany kierunek wizualny 01–03 z generatora, bez implementacji. [Scenariusze](../scenariusze.md): 01, 34, 43, 47, 59. [Roadmapa](../../roadmap.md).
 
-[Pełna galeria F1](galeria.md) · Wymagania F0.2 mają pierwszeństwo przed przykładowymi etykietami i danymi. W 04 przy kilku wykonawcach wybierz „Zespół”; w 05 nie wymagaj kompletu danych osoby ani języka.
+[Pełna galeria F1](galeria.md) · [Uwagi do makiet](przeglad.md) · Wymagania F0.2 mają pierwszeństwo przed przykładowymi etykietami i danymi. W 04 przy kilku wykonawcach wybierz „Zespół”; w 05 nie wymagaj kompletu danych osoby ani języka.
 
 ## 01 · Poczta — jak zlecić telefon bez przekazania wątku?
 
