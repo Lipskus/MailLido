@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **35/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **37/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -38,8 +38,8 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **35/67 PNG**. Nowe widoki s�
 |30|S1|[Szanse — lista i etapy](30-szanse-lista-i-etapy.png)|Do oceny|
 |31|S2|[Szansa sprzedaży](31-szansa-sprzedazy.png)|Do oceny|
 |32|S3|[Zadania](32-zadania.png)|Do oceny|
-|33|S4|Kalendarz|Plan|
-|34|S4|Spotkanie i zaproszenia|Plan|
+|33|S4|[Kalendarz](33-kalendarz.png)|Do oceny|
+|34|S4|[Spotkanie i zaproszenia](34-spotkanie-i-zaproszenia.png)|Do oceny|
 |35|R1|[Automatyzacje](35-automatyzacje.png)|Do oceny|
 |36|R2|[Decyzje i wykonania](36-decyzje-i-wykonania.png)|Do oceny|
 |37|R3|[Raport kampanii](37-raport-kampanii.png)|Do oceny|
@@ -191,6 +191,14 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **35/67 PNG**. Nowe widoki s�
 ### 32 · Zadania
 
 ![Zadania](32-zadania.png)
+
+### 33 · Kalendarz
+
+![Kalendarz](33-kalendarz.png)
+
+### 34 · Spotkanie i zaproszenia
+
+![Spotkanie i zaproszenia](34-spotkanie-i-zaproszenia.png)
 
 ### 35 · Automatyzacje
 
