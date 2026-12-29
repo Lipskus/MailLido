@@ -1,0 +1,67 @@
+# F2 · zakres kontroli 01–59
+
+[Scenariusze](scenariusze.md) · [Testy](../../next/web/tests/f2-scenarios.spec.ts) · [Roadmapa](../roadmap.md)
+
+Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Oprócz poniższych luk dla wszystkich prób pozostają dwie niezależne sesje serwerowe, reguły dostępu i porównanie wizualne. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
+
+|Nr|Próba UI|Poza tą próbą m.in.|
+|---|---|---|
+|01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|
+|02|Firma i kontakt ogólny|osobne prawa i oba warianty bez Portu|
+|03|Hasło i pominięcie skrzynki|pusta baza bez danych demonstracyjnych|
+|04|Kod zapasowy|odwołanie sesji drugiego urządzenia|
+|05|Filtr DE i powrót|konkretny rekord i firma z trzeciej strony|
+|06|Dwie Anny|zmiana powiązań i pełna historia|
+|07|Wznowienie partii|korekta pojedynczego wiersza|
+|08|Zamrożenie składu|faktyczne członkostwo po kwalifikacji|
+|09|Scalanie z blokadą|równoległa edycja pola i role|
+|10|Archiwizacja i sprzeciw|odrębne wznowienie jednej aktywnej serii|
+|11|Konflikt przy odpowiedzi|równoległy zapis drugiej osoby|
+|12|Szkic przekazania|drugie urządzenie|
+|13|Archiwum i nowa odpowiedź|usunięcie listu i historia dostawcy|
+|14|Brak tłumaczenia IT|wersja zastępcza|
+|15|Treść indywidualna|porównanie oryginału i nowej wersji|
+|16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
+|17|Pierwszeństwo kampanii|kolejność w czasie|
+|18|Nieznany wynik|restart pracownika|
+|19|Dwie waluty|zestawienie po walutach|
+|20|Spotkanie nocne|odroczenie alertu|
+|21|Pauza reguły|zdarzenie z kolejki|
+|22|Odwołanie klucza|utrata dostępu do plików i API|
+|23|Ponowny test IMAP|drugie konto i podpis|
+|24|Nieudane odnowienie|dziennik dostawcy DNS|
+|25|Oczekująca decyzja|rozdzielone bazy|
+|26|Blokada odtworzenia|realne odtworzenie pary baz|
+|27|Wąski ekran i motyw|niemiecki interfejs i zoom|
+|28|Awarie integracji|niezależna kolejka powtórzeń|
+|29|List zewnętrzny|potwierdzenie przez Ewę|
+|30|Zmiana pracodawcy|zatrzymanie wyłącznie powiązanych plików|
+|31|Scalenie i stary link|osobne zasady dla adresu wspólnego|
+|32|Awaria odbioru|osobny Reply-To|
+|33|Próba po restarcie|drugi równoległy szkic|
+|34|Zatwierdzenie partii|osobny start wersji bazowej|
+|35|Cofnięcie delegacji|gotowy plik eksportu|
+|36|Zadanie przed regułą|późna klasyfikacja|
+|37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
+|38|Obciążenie konta|przeliczenie po zmianie doby|
+|39|Pobranie historii|konkretna stara wiadomość|
+|40|Zakres odpowiedzi|odrębne uprawnienia|
+|41|Otwarta szansa|osobny wpis klienta chronionego|
+|42|Rezerwacja kontaktu|okno drugiego adresu|
+|43|Przekazanie telefonu|osobna próba dwóch kart; anulowanie|
+|44|Automat i odpowiedź|czas od przyjęcia|
+|45|Personalizacja|renderowanie surowych listów|
+|46|Rezerwa ręczna|rzeczywista kolejka|
+|47|Zachowanie szkicu|sześć akcji i strona 3|
+|48|Telefon centrali|osobna pusta firma|
+|49|Źródło sprzedaży|ponowna wysyłka oferty|
+|50|Cofnięcie importu|cofanie pojedynczych rekordów|
+|51|Schemat importu|mapowanie i start z partii|
+|52|Dwa zaproszenia|zmiana i spóźniona zgoda|
+|53|Wycofanie materiału|archiwalna kopia i uprawnienia|
+|54|Stan odbioru|dwa konta operatorów|
+|55|Brak strefy|czas podwójny i UTC|
+|56|Kalendarz regionu|harmonogram uczestników|
+|57|Zestaw po utracie praw|edytor własnych zestawów|
+|58|Synchronizacja kalendarza|zewnętrzni dostawcy|
+|59|Cztery rodzaje|wszystkie warianty z odbiornikiem SMTP|

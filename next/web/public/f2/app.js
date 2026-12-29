@@ -419,7 +419,12 @@ function openMeeting(key){
 function calendar(){
  const start=s.week||'2025-01-20'
  const days=Array.from({length:7},(_,i)=>shiftDate(start,i))
- const items=[teamMeeting,...(s.meetings||[])].filter(m=>days.includes(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const spans=[teamMeeting,...(s.meetings||[])].flatMap(m=>{
+  const [h,min]=m.time.split(':').map(Number)
+  const remaining=1440-h*60-min
+  return +m.len<=remaining?[m]:[{...m,len:remaining},{...m,date:shiftDate(m.date,1),time:'00:00',len:+m.len-remaining,subject:'Kontynuacja · '+m.subject}]
+ }).filter(m=>days.includes(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const items=[...new Map(spans.map(m=>[m.key,m])).values()]
  const taskEvents=jobList().flatMap(k=>{
   const job=conversation(k).task
   const match=job.when.match(/(\d{2})\.(\d{2})\.(\d{4})\s+(\d\d?:\d\d)/)
@@ -427,7 +432,7 @@ function calendar(){
   const date=match[3]+'-'+match[2]+'-'+match[1]
   return days.includes(date)?[{date,time:match[4],k}]:[]
  })
- const events=[...items,...taskEvents]
+ const events=[...spans,...taskEvents]
  const hours=Array.from(new Set([...Array.from({length:10},(_,i)=>i+8),...events.map(e=>parseInt(e.time))])).sort((a,b)=>a-b)
  const header=between(heading(shortDate(start)+' – '+shortDate(days[6])),row(btn('week:-7','← Tydzień'),btn('week:0','Dzisiaj'),btn('week:7','Tydzień →')))
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
@@ -490,7 +495,7 @@ function extraPanel(n){
  case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
  case 19:return controls()
- case 24:return capacity()
+ case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop?'Sprzeciw':s.reserved?'Porty · Mariny DE czeka 14 dni':btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
  case 27:return s.resolution?box(heading('Rozliczono #P-1042'),esc(s.resolution)):''
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
@@ -624,7 +629,7 @@ function extra(a,k){
  case 'human':
   s.incoming='Odpowiedź człowieka · kontrola zamknięta'
   for(const l of sentLetters())if(l.to===s.mail)l.done=true
-  s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;break
+  s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];break
  case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';break
  case 'forwardMail':
   if(s.blockedFile)return notice('Plik w kwarantannie.')
@@ -669,6 +674,11 @@ function extra(a,k){
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   break
  case 'reserveContact':s.reserved=true;break
+ case 'holiday':case 'holidayCheck':
+  s.region=val('region');s.year=val('year')
+  if(a==='holiday')s.holiday=s.region
+  s.windowResult=s.year!=='2025'?'Brak kalendarza na wybrany rok':s.region+' · '+(s.holiday===s.region?'Wtorek':'Poniedziałek')+' 09:00'
+  break
  case 'priority':s.priority=!s.priority;break
  case 'replan':
   if(!val('manual')||!Number.isInteger(+val('manual'))||+val('manual')<0)return notice('Wpisz poprawną liczbę wiadomości.')
@@ -765,10 +775,11 @@ function extra(a,k){
    const duration=Number(values.len)
    if(!val('subject')||!values.date||!values.time||!Number.isInteger(duration)||duration<1||duration>480||values.zone!=='Europe/Warsaw')return notice('Uzupełnij tytuł, datę, godzinę, 1–480 minut i strefę Europe/Warsaw.')
    const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5))
-   const start=minutes(values.time),end=start+duration
-   if(end>1440)return notice('Spotkanie musi zakończyć się w tym samym dniu.')
+   const instant=m=>Date.parse(m.date+'T00:00Z')/60000+minutes(m.time)
+   const start=instant(values),end=start+duration
+
    s.meetings??=[]
-   const clash=[...s.meetings,teamMeeting].find(m=>m.key!==s.editMeeting&&m.date===values.date&&start<minutes(m.time)+Number(m.len)&&end>minutes(m.time))
+   const clash=[...s.meetings,teamMeeting].find(m=>m.key!==s.editMeeting&&start<instant(m)+Number(m.len)&&end>instant(m))
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
    s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,invited:false})

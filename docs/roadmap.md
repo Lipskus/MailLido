@@ -45,6 +45,8 @@ Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, rapo
 
 Baza accaeb8: 57 testów prototypu oraz osiem zadań Foundation bez błędów. W kolejnej iteracji: oddzielne karty Adama i Ewy (menu AK → zadania Ewy), synchronizacja wyłącznie przydzielonych telefonów przez BroadcastChannel. Pozostałe dane demonstracyjne pozostają w sessionStorage. Nie jest to kontrola dostępu serwera. Dane wejściowe wyłącznie fikcyjne. Współdzielenie wymaga obu otwartych kart tego samego originu.
 
+[Macierz 59 prób UI i brakujących wariantów](product-pl/f2-proby.md). W CI każda próba ma osobny kontekst i zapisuje zrzut po wykonaniu asercji. Przejście całej macierzy nie oznacza odbioru wymagań pominiętych w próbach.
+
 Kolejne warunki odbioru: pełne warianty [01–59](product-pl/scenariusze.md), wizualne porównanie F1 → F2, testy utraty dostępu, odświeżenia i powrotu do pracy. Sam test otwarcia trasy nie zalicza scenariusza.
 
 ## Ślad decyzji
