@@ -100,3 +100,19 @@ main[data-screen="60"] .auth{max-width:60em}
  .protocols{grid-template-columns:minmax(0,1fr)}
  .module .kindChoice{margin-top:0}
 }
+
+@media(max-width:760px){
+ .inbox.taskMode>.task{max-height:56dvh;padding:.65em 1em;border-top:1px solid var(--line);overscroll-behavior:contain}
+ .inbox.taskMode .threadExtras,.inbox.taskMode>.task>.row{display:none}
+ .inbox.taskMode .task>.box{margin:0;padding:0}
+ .inbox.taskMode .task>.box>.stack>.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+ .inbox.taskMode .task>.box>.stack>.stack>*{grid-column:1/-1;margin:0}
+ .inbox.taskMode .task>.box>.stack>.stack>label:nth-child(2),.inbox.taskMode .task>.box>.stack>.stack>label:nth-child(3){grid-column:auto}
+ .inbox.taskMode .task textarea{height:3.4em;min-height:3em}
+ .inbox.taskMode .task input,.inbox.taskMode .task select{width:100%;min-width:0;padding:.48em}
+ .inbox.taskMode .task button[data-action=saveTask]{position:sticky;bottom:0}
+ .thread>.tools{gap:.35em}
+ .thread>.tools button{padding:.44em}
+ .thread>hr{margin:.25em 0}
+ .inbox .mailtext{min-height:0}
+}

@@ -189,7 +189,7 @@ function inbox(){
  const c=conversation(s.thread)
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const list='<div class="pad">'+between(tag('Porty'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+visible.map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
- const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('task','Zadanie','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
+ const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('task','Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
  '<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p></details><hr>'+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
@@ -197,7 +197,7 @@ function inbox(){
  '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(person[0]),'<div><b>'+person[0]+'</b><p>'+person[1]+'</p></div>',spacer,i?'':link(2,'Otwórz kartę ↗','small')):''
  return title('Poczta',btn('folders','Wszystkie skrzynki　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
- '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+threadTools(i,c)+(i?'':extraPanel(1)):'')+'</aside></div>'
+ '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function card(){
  const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+(s.task?event('Telefon · '+esc(s.task.owner),taskLine(),'10:41'):'')+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
@@ -247,6 +247,7 @@ function render(){
  }
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if(id===8&&!denied)filterSegment()
+ if($('#access'))$('#access').hidden=field('owner')?.value!==ewa
  root.dataset.screen=String(id)
  if(oldScreen===id){
   if($('.inbox .list'))$('.inbox .list').scrollTop=listTop
@@ -330,6 +331,7 @@ function action(a,k){
    if(!val('threadNote'))return notice('Wpisz notatkę.')
    c.notes.unshift(val('threadNote'));notice('Notatka dodana do rozmowy');break
  case 'returnMail':s.view=c.folder='Do odpowiedzi';break
+ case 'otherActions':return show($('.threadExtras').innerHTML)
  case 'task':if([2,35,36].includes(id))return show(taskForm());taskMode=true;break
  case 'closeTask':taskMode=false;break
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
@@ -384,8 +386,8 @@ document.addEventListener('click',e=>{
   const [name,key]=button.dataset.action.split(':')
   action(name,key)
   if(name==='person')reveal('.results aside')
-  if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus()}
-  if(name==='closeTask')root.querySelector('[data-action=task]')?.focus()
+  if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
+  if(name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
   if(name==='send'&&!dialog.open)reveal('.messageBody')
   if(name==='job')reveal('.grid aside')
  }

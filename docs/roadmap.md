@@ -53,6 +53,10 @@ Przebieg [9f6336d](https://github.com/Lipskus/MailLido/actions/runs/52616954790)
 
 Próba 59 ma dodatkowe [cztery testy kontroli odbiorcy](../next/web/tests/f2-policy.spec.ts). Widok 19 zapisuje kopię tekstową z nagłówkami do lokalnego podglądu po zatwierdzeniu, bez połączenia z SMTP. Sprawdza zakaz całej wysyłki, brak usługi publicznej, odrębne zapisy A/B, powtórzenie i wycofanie zapisu. Nie jest to dowód doręczenia ani pełnego MIME.
 
+[039f648](https://github.com/Lipskus/MailLido/actions/runs/52617624592): 117/117, potwierdzono 59 zrzutów prób, w 05 wybrany odbiorca 62 i w 47 następna rozmowa Klausa. [1d56e67](https://github.com/Lipskus/MailLido/actions/runs/52617867712): 121/121, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52617867726) 8/8. Po przeglądzie 390 px w 66 wydzielono „Więcej” i ograniczono panel telefonu do 56% wysokości. Test dotyku obejmuje zapis, powrót fokusu i szkic.
+
+**F2 otwarte**: 59 numerów objętych próbami częściowymi, nie 59 odebranych procesów. Najpierw warianty i uprawnienia 01, 02, 04, 09, 11, 33, 35, potem reszta z macierzy. Potrzebne nadal porównanie szczegółów 67 widoków z F1, praca z rzeczywistymi danymi demo zamiast stałych liczb, utrata dostępu w połowie czynności oraz mechanizmy poza samym interfejsem.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.
