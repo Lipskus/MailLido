@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **12/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **15/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -28,11 +28,11 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **12/67 PNG**. Nowe widoki s�
 |20|K2|[Porty — przegląd](20-porty-przeglad.png)|Do oceny|
 |21|K3|[Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)|Do oceny|
 |22|K4|[Treść i kroki](22-tresc-i-kroki.png)|Do oceny|
-|23|K5|Zasady kontaktu|Plan|
+|23|K5|[Zasady kontaktu](23-zasady-kontaktu.png)|Do oceny|
 |24|K6|Nadawcy i czas|Plan|
-|25|K7|Kontrola i start|Plan|
+|25|K7|[Kontrola i start](25-kontrola-i-start.png)|Do oceny|
 |26|K8|Kolejka wysyłek|Plan|
-|27|K9|Nieznany wynik wysyłki|Plan|
+|27|K9|[Nieznany wynik wysyłki](27-nieznany-wynik-wysylki.png)|Do oceny|
 |28|K10|Szablony|Plan|
 |29|S1|Sprzedaż|Plan|
 |30|S1|Szanse — lista i etapy|Plan|
@@ -111,3 +111,15 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **12/67 PNG**. Nowe widoki s�
 ### 22 · Treść i kroki
 
 ![Treść i kroki](22-tresc-i-kroki.png)
+
+### 23 · Zasady kontaktu
+
+![Zasady kontaktu](23-zasady-kontaktu.png)
+
+### 25 · Kontrola i start
+
+![Kontrola i start](25-kontrola-i-start.png)
+
+### 27 · Nieznany wynik wysyłki
+
+![Nieznany wynik wysyłki](27-nieznany-wynik-wysylki.png)
