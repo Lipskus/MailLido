@@ -108,6 +108,7 @@ test('F2: nowa organizacja, błąd hasła, kontakt bez poczty',async({page})=>{
  await expect(page.getByRole('alert')).toContainText('12 znaków')
  for(const name of ['password','repeat'])await page.locator('[name='+name+']').fill('Example-only-12')
  await page.locator('[data-action=register]').click()
+ await expect(page.locator('main')).toHaveAttribute('data-screen','65')
  await page.locator('[name=name]').fill('Nowy kontakt bez poczty')
  await page.locator('[name=phone]').fill('000000000')
  await page.locator('[data-action=save]').click()

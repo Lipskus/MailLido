@@ -133,6 +133,7 @@ document.addEventListener('change',e=>{
 function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(!s.thread&&location.hash.startsWith(url(1)))s.view=s.folder;render();root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
 window.onhashchange=navigate
 function action(a,k){
+ const previousHash=location.hash
  switch(a){
  case 'close':return dialog.close()
  case 'menu':return show(btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
@@ -172,7 +173,9 @@ function action(a,k){
  case 'clear':s.filter=s.lang=s.status='';s.bulk=[];s.page=1;break
  default:return extra(a,k)
  }
- dialog.close();render()
+ dialog.close()
+ if(previousHash!==location.hash)return persist()
+ render()
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
@@ -299,6 +302,7 @@ function authView(name,...parts){
 function extra(a,k){
  const checked=k=>field(k)?.checked
  let msg=''
+ const previousHash=location.hash
  switch(a){
  case 'kind':s.kind=types[k];break
  case 'save':{
@@ -369,6 +373,8 @@ function extra(a,k){
  case 'request':s.requested=true;break
  }
  if(msg)s.log[id]=msg
+ // Let hashchange mount the new form once, so the first edit survives.
+ if(previousHash!==location.hash)return persist()
  render()
 }
 document.addEventListener('input',e=>{
