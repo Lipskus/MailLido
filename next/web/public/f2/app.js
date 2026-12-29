@@ -343,6 +343,7 @@ function monday(value){
  return shiftDate(value,-((new Date(value+'T12:00Z').getUTCDay()+6)%7))
 }
 const shortDate=d=>d.split('-').reverse().join('.')
+const teamMeeting={date:'2025-01-20',time:'10:00',len:'30',key:'team',subject:'Plan tygodnia'}
 const meetingFields=['date','time','len','subject','zone','where']
 function cleanMeeting(){
  return s.fields[34]&&meetingFields.every(k=>field(k).value===s.fields[34][k])
@@ -357,7 +358,7 @@ function openMeeting(key){
 function calendar(){
  const start=s.week||'2025-01-20'
  const days=Array.from({length:7},(_,i)=>shiftDate(start,i))
- const items=(s.meetings||[]).filter(m=>days.includes(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const items=[teamMeeting,...(s.meetings||[])].filter(m=>days.includes(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  const taskEvents=jobList().flatMap(k=>{
   const job=conversation(k).task
   const match=job.when.match(/(\d{2})\.(\d{2})\.(\d{4})\s+(\d\d?:\d\d)/)
@@ -371,15 +372,15 @@ function calendar(){
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
  const cols=days.map((d,i)=>'<th>'+btn('meet:'+d,dayNames[i]+' '+d.slice(8)+' ＋','flat small')+'</th>').join('')
  const body=hours.map(h=>'<tr><th>'+h+':00</th>'+days.map(d=>{
-  const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(e=>e.key?
+  const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(e=>e.key==='team'?mint(e.time+' · '+e.subject):e.key?
    btn('meet:'+e.key,esc(e.time+' · '+e.subject)+'<br>'+esc(e.len)+' min','meeting'):
    btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+customer(e.k),'meeting phone'))
-  if(d==='2025-01-20'&&h===10)cells.push(mint('10:00 · Plan tygodnia'))
+  
   return '<td>'+cells.join('')+'</td>'
  }).join('')+'</tr>').join('')
  return '<div class="planner"><aside class="stack">'+heading('Mój tydzień')+btn('meet:'+start,'＋ Spotkanie','primary')+
-  tag(items.length+' spotkań')+tag(taskEvents.length+' telefonów')+'<hr>'+heading('Terminy')+
-  items.map(m=>box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń')).join('')+
+  tag('Spotkania: '+items.length)+tag('Telefony: '+taskEvents.length)+'<hr>'+heading('Terminy')+
+  items.map(m=>m.key==='team'?box(heading(m.subject),shortDate(m.date)+' · '+m.time,'Spotkanie zespołu'):box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń')).join('')+
   (items.length?'':'Kliknij datę w tabeli, aby dodać termin.')+'<hr>'+link(32,'Przejdź do zadań')+'</aside><section class="stack">'+header+
   '<div class="scroll"><table><thead><tr><th>Godzina</th>'+cols+'</tr></thead><tbody>'+body+'</tbody></table></div></section></div>'
 }
@@ -549,7 +550,7 @@ function extra(a,k){
    const start=minutes(values.time),end=start+duration
    if(end>1440)return notice('Spotkanie musi zakończyć się w tym samym dniu.')
    s.meetings??=[]
-   const clash=[...s.meetings,{date:'2025-01-20',time:'10:00',len:'30',key:'team',subject:'Plan tygodnia'}].find(m=>m.key!==s.editMeeting&&m.date===values.date&&start<minutes(m.time)+Number(m.len)&&end>minutes(m.time))
+   const clash=[...s.meetings,teamMeeting].find(m=>m.key!==s.editMeeting&&m.date===values.date&&start<minutes(m.time)+Number(m.len)&&end>minutes(m.time))
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
    s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,invited:false})

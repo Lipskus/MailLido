@@ -37,6 +37,8 @@ Kolejny przebieg: w 14 ustaw przypomnienie i dołącz materiał z 15. Wyślij w 
 
 Próba 839599b: 56/57, scenariusze F2 przeszły. W starszym /fields po anulowaniu odroczony fokus skierował „Niski” do nazwy zamiast opcji. Ustawiać fokus po zmianie formularza przed wyświetleniem i sprawdzać obydwie wartości. [Log](https://github.com/Lipskus/MailLido/actions/runs/52613893731).
 
+Po przeglądzie zrzutów 33, 60, 01 i 25: licznik tygodnia, lista i kolizje uwzględniają również stały plan zespołu. Test 33 wymaga kolejno 1, 2 i 0 spotkań po dodaniu terminu i zmianie tygodnia.
+
 Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
 
 ## Ślad decyzji

@@ -189,6 +189,7 @@ test('F2: termin, kolizja, edycja i zaproszenie są rozdzielone',async({page})=>
  await page.goto('/f2/#/kalendarz')
  const click=async(k:string)=>page.locator('[data-action="'+k+'"]').first().click()
  const title=page.locator('[name=subject]')
+ await expect(page.locator('.planner aside')).toContainText('Spotkania: 1')
  await click('meet:2025-01-22')
  await title.fill('Projekt Marina')
  await click('save')
@@ -197,6 +198,7 @@ test('F2: termin, kolizja, edycja i zaproszenie są rozdzielone',async({page})=>
  await click('invite')
  await expect(page.getByRole('status')).toContainText('Zapisz zmiany')
  await page.getByText('Wróć do kalendarza').click()
+ await expect(page.locator('.planner aside')).toContainText('Spotkania: 2')
  await expect(page.locator('.meeting')).toContainText('Projekt Marina')
  await click('meet:2025-01-22')
  await click('save')
@@ -209,6 +211,7 @@ test('F2: termin, kolizja, edycja i zaproszenie są rozdzielone',async({page})=>
  await expect(page.locator('.planner aside')).toContainText('Zaproszono')
  await click('week:7')
  await expect(page.locator('.meeting')).toHaveCount(0)
+ await expect(page.locator('.planner aside')).toContainText('Spotkania: 0')
 })
 
 test('F2: dwa szkice kampanii i ponowne otwarcie bez utraty treści',async({page})=>{
