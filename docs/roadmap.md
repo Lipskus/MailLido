@@ -61,6 +61,8 @@ Próba 59 ma dodatkowe [cztery testy kontroli odbiorcy](../next/web/tests/f2-pol
 
 Baza ffb44f1: [122 testy](https://github.com/Lipskus/MailLido/actions/runs/52618649387) i [8 kontroli](https://github.com/Lipskus/MailLido/actions/runs/52618649375). [Testy operacji równoległych](../next/web/tests/f2-concurrent.spec.ts): w dwóch kartach wspólnego demo 04/22, 09, 11, 29/35 i 33. Domyślnie brak poczty Ewy. W 49 Adam udostępnia rozmowę, w 59 odwołuje sesję. Dostęp obejmuje przykładową rozmowę i rejestr listów Marty. Druga karta ma własny szkic; decyzje o zapisie podejmuje karta Adama. Wyłącznie lokalny symulator: ten sam profil przeglądarki, bez izolacji serwerowej i bez tożsamości drugiego urządzenia.
 
+Próby 01/34/40: [test etapów kampanii](../next/web/tests/f2-ledger.spec.ts). Na 20 „Nowa próba od zera” uruchamia lokalną symulację. Zatwierdzenie, uruchomienie, odbiór wyników i szkic +20 to niezależne stany. 37 wylicza licznik uczestników, listów, odpowiedzi i automatów z tej samej grupy co 03. Dane dostawcy są fikcyjne. W 39 kwoty PLN i EUR są oddzielne.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.
