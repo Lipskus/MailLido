@@ -49,6 +49,8 @@ Baza accaeb8: 57 testów prototypu oraz osiem zadań Foundation bez błędów. W
 
 Kolejne warunki odbioru: pełne warianty [01–59](product-pl/scenariusze.md), wizualne porównanie F1 → F2, testy utraty dostępu, odświeżenia i powrotu do pracy. Sam test otwarcia trasy nie zalicza scenariusza.
 
+Przebieg [9f6336d](https://github.com/Lipskus/MailLido/actions/runs/52616954790): 116/117. W 47 po wysłaniu gubiono kolejny wątek z poprzedniego folderu. Zapamiętać następną rozmowę przed zmianą stanu, sprawdzić, czy pozostaje dostępna, i otworzyć ją przy „→”. Test sprawdza treść otwartego wątku. Dodatkowo rozbudowano 05 (karta i firma z trzeciej strony DE), widoki 07, 19, 25, 37, 44, anulowanie zadania i obsługę importu.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.
