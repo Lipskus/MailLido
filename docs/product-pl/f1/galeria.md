@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **51/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **54/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -60,9 +60,9 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **51/67 PNG**. Nowe widoki s�
 |52|U5|Certyfikaty TLS|Plan|
 |53|U6|[Rezygnacja](53-rezygnacja.png)|Do oceny|
 |54|U7|Stan systemu|Plan|
-|55|U7|Kopie zapasowe|Plan|
-|56|U7|Odtwarzanie|Plan|
-|57|U8|Aktualizacje|Plan|
+|55|U7|[Kopie zapasowe](55-kopie-zapasowe.png)|Do oceny|
+|56|U7|[Odtwarzanie](56-odtwarzanie.png)|Do oceny|
+|57|U8|[Aktualizacje](57-aktualizacje.png)|Do oceny|
 |58|A3|Wyszukiwanie i powiadomienia|Plan|
 |59|A3|Moje konto|Plan|
 |60|A1|Pierwsze uruchomienie|Plan|
@@ -267,3 +267,15 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **51/67 PNG**. Nowe widoki s�
 ### 53 · Rezygnacja
 
 ![Rezygnacja](53-rezygnacja.png)
+
+### 55 · Kopie zapasowe
+
+![Kopie zapasowe](55-kopie-zapasowe.png)
+
+### 56 · Odtwarzanie
+
+![Odtwarzanie](56-odtwarzanie.png)
+
+### 57 · Aktualizacje
+
+![Aktualizacje](57-aktualizacje.png)
