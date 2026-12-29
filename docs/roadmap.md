@@ -78,3 +78,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · treści i integracje
 [14, 15, 28](../next/web/tests/f2-content.spec.ts) — wykryty brak wariantu 2B blokuje zatwierdzenie. Można pominąć odbiorcę lub użyć pełnej wersji PL. Aktualizacja wspólnego kroku jest jawna; zachowuje wyjątek i wymusza powtórzenie próbki. Osobne operacje ponowienia po przywróceniu dostawcy. Jest to stan symulowany w przeglądarce.
+
+### F2 · kontrola po przyjęciu i powrót do sprawy
+[37, 39, 42–44](../next/web/tests/f2-followup.spec.ts) — nowa wiadomość → 3 dni od przyjęcia → zadania. Symulacja 72 h nie wysyła ponownie. Automat pozostawia kontrolę, człowiek ją zamyka, niezależne zadanie można anulować. W 45 można otworzyć konkretny list po wznowieniu importu, w 26 porównać rezerwację dwóch adresów. [133 testy UI](https://github.com/Lipskus/MailLido/actions/runs/52622282351) obejmowały wersję przed zmianą treści i przypomnień.
