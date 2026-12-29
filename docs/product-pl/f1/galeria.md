@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **3/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **7/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -20,13 +20,13 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **3/67 PNG**. Nowe widoki są
 |12|C8|Blokady i archiwum|Plan|
 |13|C9|Scalanie duplikatów|Plan|
 |14|P3|Nowa wiadomość|Plan|
-|15|P4|Materiały|Plan|
+|15|P4|[Materiały](15-materialy.png)|Do oceny|
 |16|P5|Kosz i archiwum|Plan|
 |17|P1 P2|Do powiązania|Plan|
-|18|K1|Kampanie|Plan|
-|19|K1 K5|Nowa kampania|Plan|
+|18|K1|[Kampanie](18-kampanie.png)|Do oceny|
+|19|K1 K5|[Nowa kampania](19-nowa-kampania.png)|Do oceny|
 |20|K2|Porty — przegląd|Plan|
-|21|K3|Kwalifikacja odbiorców|Plan|
+|21|K3|[Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)|Do oceny|
 |22|K4|Treść i kroki|Plan|
 |23|K5|Zasady kontaktu|Plan|
 |24|K6|Nadawcy i czas|Plan|
@@ -76,4 +76,18 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **3/67 PNG**. Nowe widoki są
 
 ## Przegląd
 
+### 15 · Materiały
 
+![Materiały](15-materialy.png)
+
+### 18 · Kampanie
+
+![Kampanie](18-kampanie.png)
+
+### 19 · Nowa kampania
+
+![Nowa kampania](19-nowa-kampania.png)
+
+### 21 · Kwalifikacja odbiorców
+
+![Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)

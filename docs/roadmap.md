@@ -1,6 +1,6 @@
 # MailLido — aktualna roadmapa produktu
 
-29.12.2026 · **F0.2 zaakceptowane. F1 w toku — przyjęto wzorzec 01–03, zapisano 3/67 PNG.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
+29.12.2026 · **F0.2 zaakceptowane. F1 w toku — przyjęto wzorzec 01–03, zapisano 7/67 PNG.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
