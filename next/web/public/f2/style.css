@@ -161,3 +161,19 @@ main[data-screen="60"] .auth{max-width:60em}
 .archiveGrid button .stack>*+*{margin-top:.35em}
 @media(min-width:1051px){[data-screen="15"] .triple{grid-template-columns:21% 51% 28%}}
 @media(max-width:900px){.archiveGrid{display:block}}
+
+.auth .centered,.auth label:has([name=code]){text-align:center}
+.auth .passwordLine{position:relative}
+.auth .passwordLine button{position:absolute;right:.4em;bottom:.28em;margin:0;padding:.55em}
+.auth .passwordLine input{padding-right:5em}
+.auth .installChoices{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+.auth .installChoices a{text-align:left;font-weight:bold}
+.auth .setup>div+div{padding-left:1.6em;border-left:1px solid var(--line)}
+.auth [name=code]{font-size:1.65em;letter-spacing:.45em;font-variant-numeric:tabular-nums;text-align:center;padding-left:1em}
+.auth [role=alert]:empty{display:none}
+.steps{grid-template-columns:35% 65%;max-width:76em;margin:1.8em auto}
+.steps>section a{display:block;color:inherit;padding:.9em;border-bottom:1px solid var(--line);text-decoration:none}
+.steps>section a:hover{background:var(--sel)}
+.steps>aside{background:var(--bg)}
+.steps>aside button{width:fit-content}
+@media(max-width:760px){.auth .installChoices{display:block}.auth .setup>div+div{padding:0;border:0}.steps{display:block}}

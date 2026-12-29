@@ -5,6 +5,10 @@ for(const sale of [false,true])test('02'+(sale?'b':'a')+'/03/48 · firma od zera
  const fill=(key:string,value:string)=>page.locator('[name="'+key+'"]').fill(value)
  const go=async(name:string)=>{await page.goto('/f2/#/'+name)}
  await go('pierwsze-uruchomienie')
+ await click('showPassword')
+ await expect(page.locator('[name=password]')).toHaveAttribute('type','text')
+ await click('showPassword')
+ await expect(page.locator('[name=password]')).toHaveAttribute('type','password')
  for(const field of ['password','repeat'])await fill(field,'Tylko-test-2027')
  await click('register')
  await page.getByText('Pomiń na teraz').click()

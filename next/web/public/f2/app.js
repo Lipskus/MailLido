@@ -1061,16 +1061,19 @@ function screen(n){
 
  case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
  case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany')),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
- case 60:return authView('Pierwsze uruchomienie',row(tag('Nowa instalacja'),link(56,'Odtwórz kopię')),'<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
- case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),input('password','Hasło testowe','','password'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
- case 62:return authView('Weryfikacja dwuetapowa',input('code',s.recovery?'Kod zapasowy':'Kod z aplikacji'),btn('verify','Potwierdź','primary full'),btn('backup','Użyj kodu zapasowego'),link(61,'Wróć do logowania'))
+ case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
+ case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),passwordInput('Hasło testowe'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
+ case 62:return authView('Weryfikacja dwuetapowa',input('code',s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji','','text','inputmode="numeric" autocomplete="one-time-code" maxlength="6"'),btn('verify','Potwierdź','primary full'),btn('backup','Użyj kodu zapasowego'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail','','email'),s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):btn('request','Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji '+esc(s.team||'Zespół')+'.','Ważne do 04.01.2027',credentials('ewa@zespol.example'),btn('register','Przyjmij zaproszenie','primary full'),link(61,'Mam konto — zaloguj się'))
- case 65:return layout(stack(heading('Pierwsze kroki'),link(5,'Kontakty'),link(9,'Importuj kontakty'),link(44,'Połącz skrzynkę'),link(43,'Sprawdź wysyłkę i odbiór'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),stack(heading('Dodaj kontakt'),input('name','Nazwa'),input('phone','Telefon'),input('email','Adres e-mail','','email'),'Wystarczy telefon lub e-mail.',save('Dodaj kontakt')))
+ case 65:return title('Pierwsze kroki',spacer,btn('menu','Wszystkie widoki'))+grid(stack(heading('Konfiguracja zespołu'),link(5,'Kontakty'),link(9,'Importuj kontakty'),link(44,'Połącz skrzynkę'),link(43,'Sprawdź wysyłkę i odbiór'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),stack(heading('Dodaj kontakt'),input('name','Nazwa'),input('phone','Telefon'),input('email','Adres e-mail','','email'),'Wystarczy telefon lub e-mail.',save('Dodaj kontakt'),mint('Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
  }
 }
+function passwordInput(label){
+ return '<div class="passwordLine">'+input('password',label,'','password','autocomplete="'+(id===61?'current-password':'new-password')+'"')+btn('showPassword','Pokaż','flat small')+'</div>'
+}
 function credentials(email='adam@zespol.example'){
- return stack(input('email','Adres e-mail',email,'email'),input('password','Hasło testowe · minimum 12 znaków','','password'),input('repeat','Powtórz hasło','','password'),'<p role="alert" class="warn"></p>')
+ return stack(input('email','Adres e-mail',email,'email'),passwordInput('Hasło testowe · minimum 12 znaków'),input('repeat','Powtórz hasło','','password'),'<p role="alert" class="warn"></p>')
 }
 function authView(name,...parts){
  return '<section class="auth stack"><img alt="MailLido" src="logo.svg"><h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
@@ -1444,6 +1447,12 @@ function extra(a,k){
  case 'unsubscribe':s.unsub=true;s.approved=false;if(s.edgeOff)s.pending=true;else s.stop=true;break
  case 'cancel':root.innerHTML=authView('Nie wprowadzono zmian');return
  case 'factor':s.factor=!s.factor;s.usedBackup=false;break
+ case 'showPassword':{
+  const target=field('password')
+  target.type=target.type==='password'?'text':'password'
+  root.querySelector('[data-action=showPassword]').textContent=target.type==='text'?'Ukryj':'Pokaż'
+  return
+ }
  case 'register':
   if(id===60&&(!val('team')||!val('name')||!val('zone'))){$('[role=alert]').textContent='Podaj organizację, strefę i właściciela.';return}
   if(!val('email')||!field('email').validity.valid){$('[role=alert]').textContent='Sprawdź adres e-mail.';field('email').focus();return}

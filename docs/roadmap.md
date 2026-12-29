@@ -99,3 +99,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · kalendarz i dziennik domen
 [20, 24](../next/web/tests/f2-alerts.spec.ts): odrębne odroczenie alertu i zdarzenie przez północ. Brak selektora nie raportuje sprawdzonego DKIM. Po nieudanej walidacji DNS-01 w dzienniku symulacji widać błąd, identyfikator usuniętej próby i pozostawioną wartość. Testy nie zmieniają prawdziwych rekordów.
+
+### F2 · pierwsze uruchomienie i logowanie
+Dopasowanie 60–65: wybór instalacji albo odtworzenia, dane organizacji i właściciela, jawny podgląd hasła na żądanie, kod z możliwością wklejenia całej wartości, pierwsze kroki i kontakt bez poczty. Pola logowania w tym prototypie są symulacją. Pozostaje wizualny odbiór całości, pełne warianty z [macierzy](product-pl/f2-proby.md), niezależne sesje serwerowe oraz rzeczywiste integracje.
