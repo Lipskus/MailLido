@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **42/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **45/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -47,10 +47,10 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **42/67 PNG**. Nowe widoki s�
 |39|R3|[Raport sprzedaży](39-raport-sprzedazy.png)|Do oceny|
 |40|R4|[Integracje](40-integracje.png)|Do oceny|
 |41|R4|[Dostęp API](41-dostep-api.png)|Do oceny|
-|42|R4|Kalendarze zewnętrzne|Plan|
+|42|R4|[Kalendarze zewnętrzne](42-kalendarze-zewnetrzne.png)|Do oceny|
 |43|U1|[Skrzynki](43-skrzynki.png)|Do oceny|
-|44|U1|Dodaj skrzynkę|Plan|
-|45|U1|Synchronizacja i limity|Plan|
+|44|U1|[Dodaj skrzynkę](44-dodaj-skrzynke.png)|Do oceny|
+|45|U1|[Synchronizacja i limity](45-synchronizacja-i-limity.png)|Do oceny|
 |46|U2|Nadawca i podpis|Plan|
 |47|U3|Domeny|Plan|
 |48|U4|Organizacja i zespół|Plan|
@@ -228,6 +228,18 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **42/67 PNG**. Nowe widoki s�
 
 ![Dostęp API](41-dostep-api.png)
 
+### 42 · Kalendarze zewnętrzne
+
+![Kalendarze zewnętrzne](42-kalendarze-zewnetrzne.png)
+
 ### 43 · Skrzynki
 
 ![Skrzynki](43-skrzynki.png)
+
+### 44 · Dodaj skrzynkę
+
+![Dodaj skrzynkę](44-dodaj-skrzynke.png)
+
+### 45 · Synchronizacja i limity
+
+![Synchronizacja i limity](45-synchronizacja-i-limity.png)
