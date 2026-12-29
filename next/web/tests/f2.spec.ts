@@ -12,11 +12,12 @@ test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
  await page.keyboard.press('Escape')
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:width===1440?900:844})
-  for(const n of [1,2,3,32,66]){
+  for(const n of links.map((_,i)=>i+1)){
    await page.goto('/f2/'+links[n-1])
    await page.waitForFunction(hash=>location.hash===hash,links[n-1])
    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
    await expect(page.locator('main')).not.toBeEmpty()
+   expect.soft(await page.locator('main').innerText()).not.toContain('undefined')
    await page.screenshot({path:'evidence/f2/'+width+'-'+n+'.png',fullPage:true})
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),'width '+width+' screen '+n).toBeLessThanOrEqual(width)
    if(n===3&&width===1440){
