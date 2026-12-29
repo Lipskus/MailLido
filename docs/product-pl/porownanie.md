@@ -15,7 +15,7 @@ Przegląd źródeł [Sekaro 842acda](https://github.com/Lipskus/Sekaro/tree/842a
 |Typ kontaktu, kilka adresów, relacje z firmami i notatki|jedna tożsamość adresowa, firma i notatki|03, 41 oraz osobne próby API osób|C2–C4: wiele adresów i firm, historia związana ze sprawą|
 |Firmy: lista, karta, edycja, archiwizacja|API firm|30 relacje przykładowe, nowy list wybiera pierwszą osobę|C4: samodzielny moduł, jawny wybór|
 |Grupy, członkostwo i usuwanie grupy, tagi z reguł|segmenty i tagi|31 i definicje v2 z kontrolą wersji|C5: rozdziel ręczne listy, reguły i etykiety|
-|CSV/XLSX, podgląd, import, eksport, odzyskanie po imporcie|sesje, korekty, arkusze|04, 59, v2 przyjmuje partie zmapowanych wierszy|C6: jedna operacja ze wznowieniem i eksportem całego filtra|
+|CSV/XLSX, podgląd, import, eksport, odzyskanie po imporcie|sesje, korekty, arkusze|04, 59, v2 przyjmuje partie zmapowanych wierszy|C6: schemat, wklejanie, wznowienie, kontrolowane cofanie i eksport całego filtra|
 |Pola własne, usunięcie definicji lub danych|definicje i wartości|33 ukrycie w interfejsie nie nadaje ochrony serwerowej|C7: sprawdzaj widoczność również w eksporcie|
 |Język zbiorczo i z dawnego pola, ograniczenie eksportu z filtrem|preferencje|wybór języka|C3, C6: nieznany język i poprawny eksport|
 |Blokady, zwroty, odzyskanie, ręczny zapis odpowiedzi|blokady kontaktu|28 i wspólna lista zatrzymań|C8, K5: oddziel adres, osobę, udział i wynik odbioru|
@@ -28,9 +28,9 @@ Przegląd źródeł [Sekaro 842acda](https://github.com/Lipskus/Sekaro/tree/842a
 |Wspólna poczta, odczyt, starsze wiadomości, synchronizacja, nowe zdarzenia|wątki i synchronizacja|11, 25, 26, 37; ograniczone dane przykładowe|P1–P2: wiele wątków osoby, obsługa przez zespół|
 |Odpowiedź, wysyłka, utworzenie kontaktu z poczty|korespondencja, szkice, pliki|38, szkice sesyjne; przekazanie może zatrzymać udział|P2–P4: cztery odrębne czynności i trwałe szkice|
 |Wspólne archiwum i kosz wątków, powrót po aktywności, bez trwałego kasowania|usunięcie wiadomości, znaczniki|12 przywracanie i lokalne usuwanie|P5: rozdziel wiadomość, wątek i fizyczne usunięcie|
-|Sekaro obsługuje pliki zależnie od adaptera|pliki szkiców i załączniki|45 stan kwarantanny|P4: spójne zasady dla wszystkich źródeł|
+|Sekaro obsługuje pliki zależnie od adaptera|pliki szkiców i załączniki|45 stan kwarantanny|P4: wspólne zasady, uprawnienia i wersje materiałów|
 |Lista kampanii, kolejność, duplikat, szczegóły, pauza, archiwum|szkic i przejścia stanów|05 prowadzi w stronę kreatora|K1–K2: centrum obsługi istniejącej kampanii|
-|Grupy, import i eksport odbiorców, edycja udziału, weryfikacja i rozpoznawanie dostawcy|przygotowanie odbiorców|06 współdzieli zaznaczenie z kontaktami|K3: osobna lista po przeglądzie|
+|Grupy, import i eksport odbiorców, edycja udziału, weryfikacja i rozpoznawanie dostawcy|przygotowanie odbiorców|06 współdzieli zaznaczenie z kontaktami|K1–K5: cztery rodzaje, oddzielny skład, kontrola kolizji i ochrony klienta|
 |Kroki, kolejność, odstępy, tekst pierwszego lub wszystkich, warianty A/B|dane kampanii i podgląd|07 edycja z ograniczoną liczbą kroków|K4: dowolne kroki i warianty ze sprawdzeniem każdej treści|
 |Własny tekst dla osoby i kroku, oczekiwanie na komplet lub gotowych|— pełnego przebiegu|— pełnego przebiegu|K4: kolejka tekstów do napisania i porównanie zmian|
 |Wielojęzyczność i wariant zastępczy kroku|wybór dla całej serii|kontrola szkicu nie odpowiada zakresowi odbiorców|K4: świadomie jeden język całej serii|
@@ -46,9 +46,9 @@ Przegląd źródeł [Sekaro 842acda](https://github.com/Lipskus/Sekaro/tree/842a
 |---|---|---|---|
 |Wiele procesów, konfiguracja etapów, tablica, lista, sumy pobranej strony|szanse, zadania|13, 14 przykłady|S1–S2: sumy wszystkich wyników, niezależne sprawy|
 |Wygrana, przegrana z powodem, ponowne otwarcie, archiwum, historia|operacje szans|przykładowe wartości na profilu|S2: wartość wyłącznie z wybranej sprawy|
-|Zadania, spotkania, następny krok, odraczanie, masowe zakończenie, kalendarz miesięczny|zadania i przypomnienia|32, 60 daty i ICS|S3–S4: alerty po zamknięciu, rozróżnij eksport i zaproszenie|
+|Zadania, spotkania, następny krok, odraczanie, masowe zakończenie, kalendarz miesięczny|zadania i przypomnienia|32, 60 daty i ICS|S3–S4: delegowanie, alerty, osobne zaproszenia i aktualizacje, opcjonalna zajętość w F8|
 |Reguły, warunki, zdarzenia, podgląd, zgody, limity, rewizje, audyt, ponowienia|procesy w tle|— edytora reguł|R1–R2: przywróć samodzielną obsługę obu trybów|
-|Raport odbiorców, dni, kroków, skrzynek i pól, raport CRM, źródła|raporty z prób|15 inne dane niż API|R3: opis mianownika, dowody, rozdzielone waluty|
+|Raport odbiorców, dni, kroków, skrzynek i pól, raport CRM, źródła|raporty z prób|15 inne dane niż API|R3: mianownik, dowody, jedno główne źródło sprzedaży, rozdzielone waluty|
 |Klucze API, webhooki z testowym zdarzeniem, MCP, dodatek n8n|prywatny kontrakt API|— odpowiednika pakietu|R4: własne umowy dostępu, osobna decyzja dla dodatków|
 |Opcjonalna klasyfikacja AI, modele, sprawdzenie klucza, weryfikator adresów|— pełnego przebiegu|—|R4: jawne przekazanie danych, domyślnie wyłączone|
 |SMTP/IMAP, test przed i po zapisie, archiwum EML, okres retencji|testy protokołów, uprawnienia|16–18 symulują połączenie|U1: wynik powiązany z wersją ustawień|

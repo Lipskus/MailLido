@@ -43,6 +43,8 @@ Na karcie **Przegląd** zbiera oś czasu i najbliższe zobowiązania. **Ludzie**
 
 „Napisz” daje wybór: adres ogólny lub konkretne osoby i adresy. Przy wielu osobach rozróżnij wspólną wiadomość z widocznymi odbiorcami od osobnych wysyłek. Brak adresu → dodaj go. Archiwizacja firmy pokazuje zależności, wymaga rozwiązania wysyłek na jej adres ogólny, nie archiwizuje pracowników. Przywracanie nie włącza wysyłki.
 
+**Dodaj aktywność** z firmy, osoby, szansy lub wątku. Wybierz telefon przychodzący/wychodzący, spotkanie, list zewnętrzny (P3), komunikator, notatkę lub inne. Wskaż kiedy, z kim (wystarczy firma i „centrala”), wynik, opis, widoczność oraz opcjonalny następny krok z wykonawcą. Pokaż na powiązanych osiach czasu jeden zapis. Połączenie bez odpowiedzi odróżnij od rozmowy. Wpis z komunikatora nie wysyła wiadomości. Uzupełnienie istniejącego spotkania zapisuje wynik przy nim.
+
 ## C5. Grupy, segmenty i tagi
 
 - **Grupa** to ręczna lista, np. „Targi 2026”. Utwórz, nazwij, wybierz osoby, dodaj lub usuń członków. Widać datę i źródło dodania.
@@ -62,6 +64,10 @@ Widok szczegółów listy łączy definicję, członków, eksport i zależne kam
 5. **Historia**: kto, kiedy, z jakim wynikiem. Otwórz utworzoną grupę, odszukaj import lub przywróć wcześniej zarchiwizowane kontakty po podglądzie. Nie cofaj późniejszych edycji. Import nigdy sam nie startuje kampanii.
 
 **Eksport** z listy pyta o zakres (wybrane / cały wynik), pola, adresy i format CSV/XLSX. Pokaż liczbę po filtrach, także językowych. Osobne prawo eksportu, rejestr pobrania, czasowo dostępny plik. Przygotowanie dużego pliku w tle. Otwieranie w arkuszu nie powinno wykonywać wartości jako formuł.
+
+**Skróty C6.** Z Kontaktów lub K3 wybierz plik albo wklej tabelę z arkusza (Ctrl+V). Pokaż nagłówki, separator, liczbę kolumn i błędy; traktuj formuły jako dane. Zapisz nazwany schemat mapowania bez wartości klientów. Przy ponownym użyciu pokaż brakujące lub zmienione kolumny oraz niedostępne pola. Dopiero po potwierdzeniu aktualizuj CRM. W K3 dodaj wybrane poprawne wyniki do szkicu wskazanej partii, bez uruchamiania. Wznowienie nie powtarza zapisów.
+
+**Historia → Cofnij import.** Uprawniony operator widzi podział: nowe bez zależności do usunięcia, pola do odtworzenia, konflikty i zależności. Przywracaj tylko pola niezmienione od importu. Zachowaj późniejsze edycje, rozmowy, zadania, blokady, historię decyzji i zatwierdzone składy. Zależne wysyłki zatrzymaj do kontroli, pokaż wpływ na szkice. Po potwierdzeniu zapisz autora, wynik każdego wiersza i pominięcia. Powtórzenie nie cofa późniejszych zmian.
 
 ## C7. Kontakty → Pola własne
 

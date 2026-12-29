@@ -31,6 +31,8 @@ Domyślnie „Moje”, obok „Nieprzypisane” i „Zespół” w granicach dos
 
 Kliknij odpowiedź → przeczytaj → przejmij, odpowiedz, przekaż opiekę, odłóż do terminu lub zamknij z powodem. Odczyt nie usuwa sprawy. Odłożone trafiają do „Odłożone” i wracają o czasie lub po nowej odpowiedzi. Kliknij zadanie → zakończ albo umów kolejny krok. „Brak własnych zaległości na dziś” pokazuje najbliższy termin i dostęp do pełnych list. Nie myl braku danych z niedziałającą synchronizacją.
 
+**Pasek stanu w Dzisiaj.** Jeden wiersz nad listą: sprawne/dostępne skrzynki, ostatni pełny odbiór, dzisiejszy plan, przyjęte i wstrzymane listy. Kliknięcie otwiera tę samą grupę w U1, P1 lub K8, z zachowaniem filtra i powrotu. Licz tylko dostępne dane, w strefie użytkownika. Przy braku synchronizacji pokaż czas ostatnich danych zamiast zera. Ukryj niedostępne funkcje. Zaległa delegacja wskazuje wykonawcę i prowadzącego; nie twórz drugiego zadania.
+
 ## A3. Wyszukiwarka, powiadomienia i moje konto
 
 **Szukaj** po nazwie, adresie, domenie, telefonie, temacie lub numerze sprawy. Wyniki grupami: osoby, firmy, wiadomości, kampanie, oferty, zadania, szablony. Przy identycznych nazwach pokaż firmę i adres. „Wszystkie” przenosi zapytanie do właściwej listy. Brak wyniku → popraw filtr albo utwórz rekord. Historia ostatnich pozycji prywatna, z możliwością wyczyszczenia i ponowną kontrolą dostępu. Dla tego samego numeru pokaż osobno „Wątek” i „Szansa” z linkami do właściwego rekordu.

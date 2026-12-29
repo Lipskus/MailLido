@@ -15,6 +15,8 @@ Każdy wiersz to oddzielne konto, również gdy pięć kont ma tego samego dosta
 5. **Synchronizacja.** Określ od kiedy i jak często pobierać. Pokaż postęp, pominięte foldery, ostatni sukces i ponowienie. **Limity:** liczba na godzinę i dzień, odstęp, dodatkowe przesunięcie, stopniowe zwiększanie i pauza. Pokaż wspólne obciążenie i prognozę. **Dostęp:** kto czyta, odpisuje, wysyła jako to konto lub zmienia ustawienia. Ustaw granicę historii P1 oraz monitorowane konta odpowiedzi K6. Osobno pokaż SMTP, IMAP, test wysyłki, podpis i domenę, przed zapisem i przy ponownym teście.
 6. **Pauza** zatrzymuje wychodzące, a odbiór może dalej działać. **Odłącz** pokazuje aktywne kampanie, szkice, oczekujące odpowiedzi i skutki cofnięcia autoryzacji. Brak automatycznej zmiany nadawcy. **Archiwum techniczne** pokazuje okres przechowywania, zajęte miejsce, datę ostatniej kopii i pobranie surowego EML. To nie folder Archiwum użytkownika.
 
+Przy limitach U1 ustaw rezerwę na korespondencję ręczną od zera do limitu dziennego, pokaż wyliczenie K6 i skutki zmiany dla kolejki. Test nie jest zwolniony z limitu.
+
 ## U2. Nadawca i podpis
 
 Wybierz skrzynkę, wpisz nazwę zespołu lub osoby, adres odpowiedzi i ewentualny zweryfikowany alias. Podgląd pokazuje to, co zobaczy odbiorca. Stopka opcjonalna. Wariant domyślny, językowy i ewentualny krajowy w obrębie języka. Kolejność: język + kraj → język → jawnie dozwolona domyślna → brak lub blokada, jeśli wymagana. Nigdy nie doklej dwóch stopek. Oddzielny tekst i HTML, zmienne, podgląd na przykładzie adresata, test. Powiadom o zmianie wpływającej na zatwierdzoną kampanię.
@@ -54,6 +56,8 @@ Właściciel zarządza nadaniami; dostęp administracyjny do samego hosta to odd
 |Eksport w tle|Osoba z prawem do pól i rekordów|Kontrola przy zleceniu, wykonaniu i pobraniu. Jeśli zakres zmalał, zablokuj starą kopię i przygotuj nową po potwierdzeniu. Nie obiecuj wycofania już pobranego pliku.|
 
 Przekazanie zapisuje kto, komu, kiedy i w jakim zakresie nadał uprawnienie. Oddziel odzyskanie hasła, reset drugiego składnika oraz odzyskanie ostatniego właściciela przez operatora instalacji. Zaproszenie A1 nie zastępuje żadnej z tych procedur.
+
+**Zasady kontaktu.** Uprawniony administrator określa zakresy kontaktu, zasady K3 i wymagane potwierdzenia K5. Przed zapisem pokaż różnice i wpływ na oczekujące wysyłki. Zapisz wersję i autora. Oddziel uprawnienia do wyjątków K3, cofania importów, publikowania materiałów i zapraszania uczestników. Wyjątki nie uchylają blokad. W R4 nadawaj dostęp do kalendarza oddzielnie od poczty.
 
 ## U5. Instalator, sieć, usługi publiczne i TLS
 

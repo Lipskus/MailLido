@@ -40,6 +40,10 @@ Stały pasek: zakres czasu, strefa, znaczenie daty, porównanie z poprzednim okr
 
 Pokaż odrębne liczniki wierszy pliku, zapisanych rekordów, kandydatów oraz udziałów. W K3 osiem duplikatów mogło zostać odrzuconych już w C6. Nie odliczaj ich drugi raz. Odróżnij odpowiedź e-mail, telefon i zainteresowanie. Jednego wspólnego adresu nie przedstawiaj jako kilku znanych osób. Ustal, czy raport dotyczy całej kampanii czy wybranych dostępnych skrzynek; w drugim przypadku tak go podpisz. Kliknięcie licznika musi odtworzyć ten sam zbiór, zakres dat i poziom dostępu. Po zmianie praw przelicz również zapisane filtry i eksport.
 
+**Wynik biznesowy kampanii.** Przy zakładaniu lub wiązaniu szansy pokaż źródło: kampania, udział, krok i wariant wiadomości, na którą odpowiedziano. Potwierdź jedno źródło główne lub pozostaw „nieustalone”. Pozostałe oznacz jako wspierające. Powiązanie istniejącej szansy Marty nie tworzy nowej sprzedaży i nie przepisuje źródła. Korekta z powodem i historią.
+
+Pokaż potwierdzone zainteresowania według udziałów, unikalne umówione spotkania, nowe szanse, wysłane oferty według dokumentu, wartość otwartych szans i wygrane według identyfikatora szansy. Dwa warianty ani ponowna wysyłka PDF nie mnożą wyników. Kwoty tylko przy źródle głównym, osobno według waluty; nieznana wartość osobno. Filtruj zdarzenia po dacie zdarzenia, stan otwartych na koniec okresu. Pokaż zakres praw i przejście do rekordów. Źródła wspierające w osobnym zestawieniu bez sumowania przychodów.
+
 ## R4. Ustawienia → Integracje
 
 Integracje są opcjonalne. Każda ma właściciela, dostępne dane, ostatnie użycie, wynik testu, wyłącznik i historię. Tworzenie technicznego dostępu nie wymaga udostępniania panelu CRM w internecie.

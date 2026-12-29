@@ -1,23 +1,24 @@
 # MailLido — aktualna roadmapa produktu
 
-29.12.2026 · **F0.1 — uzupełniono specyfikację. F1 nierozpoczęty.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
+29.12.2026 · **F0.2 — opisano 19 decyzji i cztery rodzaje kampanii. F1 nierozpoczęty.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
 
-[Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–40](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
+[Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|
 |---|---|---|
 |F0 · baza|Inwentaryzacja i porównanie Sekaro z MailLido|[Audyt](product-pl/audyt-f0.md) wskazał osiem decyzji.|
-|F0.1 · tekst|Rozstrzygnięcia A0–U8, poprawione 01 i 02, próby 03–40|Przed F1 potwierdzić na papierze 01, 02a i 02b, w tym dostęp Ewy, liczby i powrót po przerwaniu. Bez makiet.|
-|F1 · po odbiorze tekstu|Najpierw trzy miejsca na tych samych danych: poczta z zadaniem, relacja z historią i planem, kampania z partiami. Potem pozostałe widoki i stany.|Bez podpowiedzi wskaż adresata i firmę, opiekuna, rodzaj zapisu, kolejny krok i termin lub powód pauzy oraz powrót. Oceń gęstość według A0. Porównaj błędy i powroty z Sekaro.|
-|F2 · działający prototyp|Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–40 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
-|F3 · trwałe podstawy|A0–A3, U4–U6: organizacja, prawa, dziennik, tożsamość osoby i adresu, granica CRM/publiczna, blokady, historia zmian|03–05, 22, 25. Dwie sesje, utrata prawa w trakcie, izolacja, wykrycie rozbieżności i ponowienie zdarzeń, bez pełnego odtwarzania hostów. Bez otwierania produkcyjnej wysyłki.|
-|F4 · praca bez kampanii|C1–C9, P1–P5, S1–S4, U1–U3. Przed wysyłką: K9, limity K6, blokady i prawa; marketing niedostępny do F5. SMTP/IMAP, skrzynka wspólna, pliki, sprzedaż i przypomnienia|02, 05–13, 18 dla P3, 19–20, 23, 29, 33, 35, 37, 39. Tydzień pracy również bez usługi publicznej, trwałe dane po restarcie i rzeczywisty odbiornik testowy.|
-|F5 · kampanie|K1–K10, R3, U5–U6. Wersje, skład, języki, testy, wieloskrzynkowa kolejka, kontrola odpowiedzi i rezygnacji|01, 08, 10, 14–19, 25, 30–32, 34, 38, 40. Dwa równoległe procesy, awaria przy wysyłce, zgodność podglądu z listem i wyników z dowodami.|
-|F6 · praca zespołu|R1–R4, pełny zakres raportów, reguły i decyzje, API i webhooki, lokalizacje, podpisy i diagnostyka|21–23, 27, 28 na atrapach, 36, 40. Reguła nie powiela skutku, raporty zgadzają się z historią, żadnego wycieku pomiędzy skrzynkami.|
+|F0.1 · tekst|Rozstrzygnięcia A0–U8, poprawione 01 i 02, próby 03–40|Przejście tekstowe 01, 02a i 02b ujawniło potrzeby opisane w F0.2.|
+|F0.2 · specyfikacja|[19 decyzji i przypisanie do prób](product-pl/README.md), cztery rodzaje K5, poprawione 01–02 i nowe 41–59|Przed F1 ocenić 01, 02a/b i 59: kolizja kontaktu, przekazanie i powrót zadania, brak odpowiedzi, zwykły tekst bez subskrypcji, sprzeciw. Odbiór produktu pozostaje otwarty.|
+|F1 · po odbiorze tekstu|Najpierw trzy miejsca na tych samych danych: poczta z zadaniem, relacja z historią i planem, kampania z partiami i wyborem rodzaju. Potem pozostałe widoki i stany.|Bez podpowiedzi wskaż adresata i firmę, opiekuna, rodzaj zapisu, kolejny krok i termin lub powód pauzy oraz powrót. Oceń gęstość według A0. Porównaj błędy i powroty z Sekaro.|
+|F2 · działający prototyp|Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
+|F3 · trwałe podstawy|A0–A3, U4–U6: organizacja, prawa, dziennik, tożsamość osoby i adresu, granica CRM/publiczna, blokady, historia zmian|03–05, 22, 25, podstawy uprawnień i blokad dla 41–42, 59. Dwie sesje, utrata prawa w trakcie, izolacja, wykrycie rozbieżności i ponowienie zdarzeń, bez pełnego odtwarzania hostów. Bez otwierania produkcyjnej wysyłki.|
+|F4 · praca bez kampanii|C1–C9, P1–P5, S1–S4, U1–U3. Przed wysyłką: K9, limity K6, blokady i prawa; marketing niedostępny do F5. SMTP/IMAP, skrzynka wspólna, pliki, sprzedaż i przypomnienia|02, 05–13, 18 dla P3, 19–20, 23, 29, 33, 35, 37, 39, 43–44, 47–48, 50, 52. Delegowanie, kontrola odpowiedzi, aktywności, cofanie importu, zaproszenia, biblioteka P4 i rezerwa U1. Tydzień pracy również bez usługi publicznej, trwałe dane po restarcie i rzeczywisty odbiornik testowy.|
+|F5 · kampanie|K1–K10, R3, U5–U6. Korespondencja, Cold mailing, Marketing i Newsletter. Wersje, skład, języki, testy, wieloskrzynkowa kolejka, kontrola odpowiedzi i rezygnacji|01, 08, 10, 14–19, 25, 30–32, 34, 38, 40–42, 45–46, 51, 53–56, 59. Dwa równoległe procesy, awaria przy wysyłce, zgodność podglądu z listem i wyników z dowodami.|
+|F6 · praca zespołu|R1–R4, pełny zakres raportów, reguły i decyzje, API i webhooki, lokalizacje, podpisy i diagnostyka|21–23, 27, 28 na atrapach, 36, 40, 49, 57, 58 na atrapach. Własne zestawy i przypisanie sprzedaży. Reguła nie powiela skutku, raporty zgadzają się z historią, żadnego wycieku pomiędzy skrzynkami.|
 |F7 · utrzymanie|U5–U8. Instalator, prywatny i rozdzielony wariant, certyfikaty, kopie, aktualizacja oraz powrót|24–26. Próby na czystych hostach, odtworzenie osobno i razem, zachowanie dawnych linków. Bez utraty rezygnacji i powtórek wysyłki.|
-|F8 · zgodność i wydanie|Google, Microsoft, opcjonalne AI, weryfikacja adresów, n8n i MCP. Rozliczenie każdej różnicy z Sekaro.|28 na każdym oferowanym dostawcy, regresja 01–40; przy każdej pozycji dowód działania albo jawne odroczenie z konsekwencją. Dopiero po testach dostawców i serwerów decyzja o wydaniu.|
+|F8 · zgodność i wydanie|Google, Microsoft, opcjonalne AI, weryfikacja adresów, n8n i MCP. Rozliczenie każdej różnicy z Sekaro.|28 na każdym oferowanym dostawcy i 58 dla kalendarzy Google oraz Microsoft, regresja 01–59; przy każdej pozycji dowód działania albo jawne odroczenie z konsekwencją. Dopiero po testach dostawców i serwerów decyzja o wydaniu.|
 
 ## Zasady odbioru
 
