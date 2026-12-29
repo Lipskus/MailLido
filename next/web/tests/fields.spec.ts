@@ -16,7 +16,7 @@ test("field draft, validation and used options", async ({ page }) => {
   await options.fill("Niski");
   await expect(options).toBeFocused();
   await expect(options).toHaveValue("Niski");
-  await expect(page.getByLabel("Nazwa pola")).toHaveValue("Priorytet");
+  await expect(page.getByRole("textbox", { name: "Nazwa pola" })).toHaveValue("Priorytet");
   await page.getByText("Zapisz zmiany").click();
   await expect(page.locator("main")).toContainText("Pole jest używane");
   await page.getByText("Dodaj pole własne").click();
