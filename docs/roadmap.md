@@ -43,7 +43,7 @@ Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, rapo
 
 ## F2 · próby interakcji 01–59
 
-Baza accaeb8: 57 testów prototypu oraz osiem zadań Foundation bez błędów. W kolejnej iteracji: oddzielne karty Adama i Ewy (menu AK → zadania Ewy), synchronizacja wyłącznie przydzielonych telefonów przez BroadcastChannel. Pozostałe dane demonstracyjne pozostają w sessionStorage. Nie jest to kontrola dostępu serwera. Dane wejściowe wyłącznie fikcyjne. Współdzielenie wymaga obu otwartych kart tego samego originu.
+Baza accaeb8: 57 testów prototypu oraz osiem zadań Foundation bez błędów. W kolejnej iteracji: oddzielne karty Adama i Ewy (menu AK → zadania Ewy), domyślnie synchronizacja przydzielonych telefonów przez BroadcastChannel. Pozostałe dane demonstracyjne pozostają w sessionStorage. Nie jest to kontrola dostępu serwera. Dane wejściowe wyłącznie fikcyjne. Współdzielenie wymaga obu otwartych kart tego samego originu.
 
 [Macierz 59 prób UI i brakujących wariantów](product-pl/f2-proby.md). W CI każda próba ma osobny kontekst i zapisuje zrzut po wykonaniu asercji. Przejście całej macierzy nie oznacza odbioru wymagań pominiętych w próbach.
 
@@ -56,6 +56,10 @@ Próba 59 ma dodatkowe [cztery testy kontroli odbiorcy](../next/web/tests/f2-pol
 [039f648](https://github.com/Lipskus/MailLido/actions/runs/52617624592): 117/117, potwierdzono 59 zrzutów prób, w 05 wybrany odbiorca 62 i w 47 następna rozmowa Klausa. [1d56e67](https://github.com/Lipskus/MailLido/actions/runs/52617867712): 121/121, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52617867726) 8/8. Po przeglądzie 390 px w 66 wydzielono „Więcej” i ograniczono panel telefonu do 56% wysokości. Test dotyku obejmuje zapis, powrót fokusu i szkic.
 
 **F2 otwarte**: 59 numerów objętych próbami częściowymi, nie 59 odebranych procesów. Najpierw warianty i uprawnienia 01, 02, 04, 09, 11, 33, 35, potem reszta z macierzy. Potrzebne nadal porównanie szczegółów 67 widoków z F1, praca z rzeczywistymi danymi demo zamiast stałych liczb, utrata dostępu w połowie czynności oraz mechanizmy poza samym interfejsem.
+
+## F2 · praca równoległa i warianty
+
+Baza ffb44f1: [122 testy](https://github.com/Lipskus/MailLido/actions/runs/52618649387) i [8 kontroli](https://github.com/Lipskus/MailLido/actions/runs/52618649375). [Testy operacji równoległych](../next/web/tests/f2-concurrent.spec.ts): w dwóch kartach wspólnego demo 04/22, 09, 11, 29/35 i 33. Domyślnie brak poczty Ewy. W 49 Adam udostępnia rozmowę, w 59 odwołuje sesję. Dostęp obejmuje przykładową rozmowę i rejestr listów Marty. Druga karta ma własny szkic; decyzje o zapisie podejmuje karta Adama. Wyłącznie lokalny symulator: ten sam profil przeglądarki, bez izolacji serwerowej i bez tożsamości drugiego urządzenia.
 
 ## Ślad decyzji
 

@@ -50,15 +50,117 @@ const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null')||structuredClone(
 if(delegate)s.role=ewa
 const persist=()=>sessionStorage.setItem(sessionKey,JSON.stringify(s))
 function publishTasks(){
- if(!team||delegate)return
+ if(!team||delegate||s.lockPeer)return
  team.postMessage({kind:'tasks',items:mailIds.flatMap(i=>{
   const task=conversation(i).task
   return task?.owner===ewa?[{i,task}]:[]
  })})
 }
+// The owning demo tab serializes decisions. An offline peer never commits locally.
+let peerState=null
+let pendingRequest=null
+function shareState(){
+ if(!team||delegate)return
+ persist()
+ const access=!!s.shareMail&&!s.lockPeer
+ team.postMessage({kind:'snapshot',locked:!!s.lockPeer,access,
+  mail:access?{version:s.sequence||0,messages:s.messages||[],unknown:s.unknown,mail:s.mail}:null,
+  field:s.lockPeer?null:s.sharedField||{name:'Liczba miejsc',revision:0},
+  records:s.lockPeer?[]:s.external||[],blocked:!!s.withdrawn})
+}
+function peerCommand(action,payload={}){
+ if(!team||!delegate||!peerState||peerState.locked||pendingRequest)return
+ const token=crypto.randomUUID()
+ pendingRequest=token
+ team.postMessage({kind:'request',action,token,...payload})
+ notice('Oczekiwanie na potwierdzenie')
+ setTimeout(()=>{
+  if(pendingRequest!==token)return
+  pendingRequest=null
+  notice('Brak potwierdzenia. Sprawdź stan w karcie Adama.')
+ },3500)
+}
+function handlePeer(data){
+ if(!delegate&&data.kind==='ready'){shareState();return !!s.lockPeer}
+ if(!delegate&&data.kind==='request'){
+  let message='Brak dostępu'
+  if(!s.lockPeer){
+   switch(data.action){
+    case 'send':
+     if(!s.shareMail)break
+     if(s.unknown)message='Nieznany wynik #P-1042'
+     else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
+     else if(typeof data.body==='string'&&data.body.trim()&&!['Kosz','Archiwum'].includes(s.folder)){
+      const draft=s.draft
+      deliver(s,data.body)
+      s.draft=draft
+      s.changed=true
+      message='Odpowiedź Ewy zapisana'
+     }
+     break
+    case 'label':
+     if(data.revision!==(s.sharedField?.revision||0))message='Konflikt edycji. Odczytaj aktualną wersję.'
+     else if(typeof data.name==='string'&&data.name.trim()){
+      s.sharedField={name:data.name,revision:data.revision+1}
+      message='Zapisano nazwę pola'
+     }
+     break
+    case 'match':
+     if(s.external?.[data.index]){s.external[data.index].matched=true;message='Dopasowano do poczty'}
+     break
+    case 'withdraw':
+     s.withdrawn=true;s.approved=false
+     message='Delegacja cofnięta';break
+   }
+  }
+  shareState()
+  team.postMessage({kind:'receipt',token:data.token,message})
+  if(data.action==='send'&&id===1||data.action==='match'&&id===2||data.action==='withdraw'&&[10,25,49].includes(id)){
+   dialog.close();render()
+  }
+  if(data.action==='label'&&id===11)notice('Zmieniono pole w drugiej karcie')
+  return true
+ }
+ if(delegate&&data.kind==='snapshot'){
+  const old=peerState
+  peerState=data
+  if(data.locked||!data.access)dialog.close()
+  if(data.locked||!old||old.locked||[1,2,11,49].includes(id)){
+   const preserve=id===11&&old?.field&&!data.locked&&field('sharedName')?.value!==old.field.name
+   if(!preserve)render()
+  }
+  return true
+ }
+ if(delegate&&data.kind==='receipt'&&pendingRequest===data.token){
+  pendingRequest=null
+  if(data.message==='Odpowiedź Ewy zapisana'){s.peerDraft='';delete s.draftVersion;render()}
+  if(data.message==='Zapisano nazwę pola')render()
+  notice(data.message)
+  return true
+ }
+ return false
+}
+function peerPage(){
+ if(peerState?.locked)return authView('Sesja odwołana','Oczekuj na przywrócenie dostępu.')
+ if(id===1&&peerState?.access){
+  const m=peerState.mail
+  return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+grid(
+   stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),m.unknown?tag('Nieznany wynik #P-1042'):''),
+   stack(heading('Odpowiedź · '+ewa),area('peerDraft','Prywatny szkic',s.peerDraft||''),btn('peerSend','Wyślij','primary'),btn('refreshPeer','Sprawdź stan')))
+ }
+ if(id===2&&peerState?.access)return stack(heading('Zarejestrowane listy'),...peerState.records.map((r,i)=>box(esc(r.body),r.matched?'Dopasowano do poczty':btn('peerMatch:'+i,'Potwierdź dopasowanie'))))
+ if(id===11&&peerState?.field)return stack(heading('Pola własne'),sharedField(peerState.field))
+ if(id===49&&peerState)return stack(heading('Delegacja Adama'),peerState.blocked?'Delegacja cofnięta':btn('peerWithdraw','Odbierz delegację'))
+ return ''
+}
+function sharedField(record){
+ return box(heading('Etykieta współdzielona · berths'),input('sharedName','Etykieta',record.name),'<span data-revision="'+record.revision+'">Wersja '+record.revision+'</span>',row(btn('renameField','Zapisz etykietę'),btn('refreshField','Odczytaj aktualną wersję')))
+}
+
 function connectTeam(){
  if(!team)return
  team.onmessage=({data})=>{
+  if(handlePeer(data))return
   if(!delegate&&data.kind==='ready')return publishTasks()
   if(delegate&&data.kind==='tasks'){
    const oldKey=conversation(s.activeJob||0).task?.key
@@ -71,7 +173,7 @@ function connectTeam(){
     if(old&&field('outcome')&&key===conversation(s.activeJob||0).task?.key)field('outcome').value=old
    }
   }
-  if(!delegate&&data.kind==='result'&&mailIds.includes(data.i)){
+  if(!delegate&&!s.lockPeer&&data.kind==='result'&&mailIds.includes(data.i)){
    const c=conversation(data.i)
    if(!c.task||c.task.owner!==ewa||c.task.key!==data.key||c.task.result)return publishTasks()
    c.task.result=data.value
@@ -83,7 +185,7 @@ function connectTeam(){
   }
  }
  if(delegate)team.postMessage({kind:'ready'})
- else publishTasks()
+ else {shareState();publishTasks()}
 }
 let id,toast,listMode=false,taskMode=location.hash===url(66)
 const limited=()=>s.role===ewa
@@ -141,6 +243,7 @@ function threadTools(i,c){
   link(3,'Porty · pokaż odbiorcę ↗','recipientLink'))
 }
 function deliver(c,text){
+ if(c===s)s.sequence=(s.sequence||0)+1
  const folder=s.view||c.folder
  const ids=mailbox(folder)
  const from=currentId()
@@ -238,13 +341,14 @@ function render(){
  delete root.dataset.screen
  root.className=id===67||s.dark?'dark':''
  const auth=id===53||id>=60&&id<=64
- root.innerHTML=(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
+ root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
  if(!denied&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
  const el=root.querySelector('[name="'+key+'"]')
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if(id===8&&!denied)filterSegment()
  if($('#access'))$('#access').hidden=field('owner')?.value!==ewa
@@ -281,8 +385,22 @@ function action(a,k){
 
  const previousHash=location.hash
  switch(a){
+ case 'peerSend':return peerCommand('send',{body:s.peerDraft,version:+field('peerDraft').dataset.version})
+ case 'peerMatch':return peerCommand('match',{index:+k})
+ case 'peerWithdraw':return peerCommand('withdraw')
+ case 'refreshPeer':delete s.draftVersion;team.postMessage({kind:'ready'});return
+ case 'refreshField':render();return
+ case 'renameField':{
+  const revision=+root.querySelector('[data-revision]').dataset.revision,name=val('sharedName')
+  if(!name)return notice('Podaj nazwę pola.')
+  if(delegate)return peerCommand('label',{name,revision})
+  if(revision!==(s.sharedField?.revision||0))return notice('Konflikt edycji. Odczytaj aktualną wersję.')
+  s.sharedField={name,revision:revision+1};shareState();break
+ }
+ case 'grantMail':s.shareMail=!s.shareMail;shareState();break
+ case 'lockPeer':s.lockPeer=!s.lockPeer;shareState();publishTasks();break
  case 'close':return dialog.close()
- case 'menu':if(delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto')));return show(btn('pair','Otwórz zadania Ewy w drugiej karcie')+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ case 'menu':if(delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(btn('pair','Otwórz zadania Ewy w drugiej karcie')+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -293,7 +411,7 @@ function action(a,k){
   window.open(address+'&view=ewa'+url(32),'_blank','noopener')
   return
  }
- case 'reset':for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));location.hash=url(1);break
+ case 'reset':if(delegate)return;for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));shareState();publishTasks();location.hash=url(1);break
  case 'role':if(team||delegate)return notice('Role są przypisane do osobnych kart.');s.role=limited()?adam:ewa;taskMode=false;location.hash=url(32);break
  case 'new':return show(stack(link(14,'Wiadomość'),link(5,'Kontakt'),link(19,'Kampania'),link(34,'Spotkanie')))
  case 'search':case 'notify':location.hash=url(58);break
@@ -345,13 +463,13 @@ function action(a,k){
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
- case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.unknown=true;location.hash=url(27);break
+ case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&s.unknown){location.hash=url(27);break}
-   if(!i&&s.changed){dialog.close();return show('Marta: Proszę o potwierdzenie godziny.'+btn('ack','Przeczytano'))}
+   if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
    if(!c.draft.trim()){field('draft').focus();return notice('Wpisz treść odpowiedzi.')}
-   deliver(c,c.draft);break
+   deliver(c,c.draft);shareState();break
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
@@ -410,6 +528,7 @@ document.addEventListener('input',e=>{
   const check=root.querySelector('[data-mailcheck]')
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
  }
+ if(name==='peerDraft'){s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
  if(name==='draft'){
   conversation(currentId()).draft=value
   if(dialog.open)root.querySelector('[name=draft]').value=value
@@ -560,7 +679,8 @@ function extraPanel(n){
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
  case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''))
  case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck||'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
- case 49:return stack(heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
+ case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
+ case 49:return stack(heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
  case 52:return stack(btn('failDns','Symuluj nieudane odnowienie'),s.dnsFailure?'Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat':'')
  case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
@@ -708,7 +828,7 @@ function screen(n){
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
  case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
- case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany')),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),'Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
+ case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany')),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
  case 60:return authView('Pierwsze uruchomienie',row(tag('Nowa instalacja'),link(56,'Odtwórz kopię')),'<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),input('password','Hasło testowe','','password'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
  case 62:return authView('Weryfikacja dwuetapowa',input('code',s.recovery?'Kod zapasowy':'Kod z aplikacji'),btn('verify','Potwierdź','primary full'),btn('backup','Użyj kodu zapasowego'),link(61,'Wróć do logowania'))
@@ -811,7 +931,7 @@ function extra(a,k){
   s.personPaused=false;break
  case 'external':
   if(!val('external'))return notice('Uzupełnij treść wpisu.')
-  s.external??=[];s.external.unshift({body:val('external')});break
+  s.external??=[];s.external.unshift({body:val('external')});shareState();break
  case 'match':s.external[k].matched=true;break
  case 'otherDeal':
   if(!s.otherLost&&!val('loss'))return notice('Podaj powód utraty.')
@@ -940,7 +1060,7 @@ function extra(a,k){
  case 'sample':if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(!s.approved||s.withdrawn||s.edgeOff||s.broken||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
- case 'resolve':if(s.resolution)return notice('Próba już rozliczona.');if(!val('evidence'))return notice('Opisz ustalenia.');s.resolution=val('evidence');s.unknown=false;s.draft='';msg='Zakończono bez ponawiania';break
+ case 'resolve':if(s.resolution)return notice('Próba już rozliczona.');if(!val('evidence'))return notice('Opisz ustalenia.');s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;s.draft='';shareState();msg='Zakończono bez ponawiania';break
  case 'won':case 'lost':s.stage=a==='won'?'Wygrane':'Przegrane';break
  case 'ics':{
   if(!cleanMeeting()||!s.editMeeting)return notice('Najpierw zapisz termin.')
