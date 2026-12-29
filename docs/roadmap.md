@@ -35,6 +35,8 @@ Dalszy zakres: odrębne szkice kampanii, kontrola partii przed startem, podgląd
 
 Kolejny przebieg: w 14 ustaw przypomnienie i dołącz materiał z 15. Wyślij w symulacji, sprawdź folder Wysłane, kartę Marty i listę przypomnień w 32. Przypomnienie jest zapisem lokalnym do ręcznego zamknięcia, bez planisty serwerowego. W 07 przekaż krok Ewie; w 32 wykonaj go bez odsłaniania treści notatki. Wyszukiwarka obejmuje wątki i nowe wysłane listy. Dowód bazowy 3f2683d: 53 testy przeszły w [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52612869131).
 
+Próba 839599b: 56/57, scenariusze F2 przeszły. W starszym /fields po anulowaniu odroczony fokus skierował „Niski” do nazwy zamiast opcji. Ustawiać fokus po zmianie formularza przed wyświetleniem i sprawdzać obydwie wartości. [Log](https://github.com/Lipskus/MailLido/actions/runs/52613893731).
+
 Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
 
 ## Ślad decyzji

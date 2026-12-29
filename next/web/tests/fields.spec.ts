@@ -12,7 +12,11 @@ test("field draft, validation and used options", async ({ page }) => {
   await page.locator("main input").first().fill("Zmiana");
   await page.getByText("Anuluj", { exact: true }).click();
   await expect(page.locator("main input").first()).toHaveValue("Priorytet");
-  await page.getByLabel("Opcje (przecinek)").fill("Niski");
+  const options = page.getByLabel("Opcje (przecinek)");
+  await options.fill("Niski");
+  await expect(options).toBeFocused();
+  await expect(options).toHaveValue("Niski");
+  await expect(page.getByLabel("Nazwa pola")).toHaveValue("Priorytet");
   await page.getByText("Zapisz zmiany").click();
   await expect(page.locator("main")).toContainText("Pole jest używane");
   await page.getByText("Dodaj pole własne").click();

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   B,
   Box,
@@ -86,15 +86,19 @@ export function Fields() {
   const visible = fields.filter(
     (x) => filter === "Wszystkie pola" || x.kind === filter,
   );
+  const focusName = useRef(false);
+  useLayoutEffect(() => {
+    if (!focusName.current) return;
+    focusName.current = false;
+    document
+      .querySelector<HTMLInputElement>(
+        '[data-view="33"] .three > :last-child input',
+      )
+      ?.focus();
+  });
   function edit(i: number) {
+    focusName.current = true;
     select(i);
-    requestAnimationFrame(() =>
-      document
-        .querySelector<HTMLInputElement>(
-          '[data-view="33"] .three > :last-child input',
-        )
-        ?.focus(),
-    );
     set(i < 0 ? blank : definition(m, i));
     fail("");
   }
