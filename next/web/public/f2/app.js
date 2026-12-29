@@ -1,3 +1,11 @@
+import {workspace} from './workspace.js'
+function emptyOrg(){
+ return workspace({w:s.workspace,id,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
+ persist()
+ if(next===id)render()
+ else location.hash=url(next)
+ }})
+}
 import {routes,names} from './routes.js'
 const $=q=>document.querySelector(q), root=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -397,6 +405,7 @@ function render(){
  delete root.dataset.screen
  root.className=id===67||s.dark?'dark':''
  const auth=id===53||id>=60&&id<=64
+ if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
  if(!denied&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
@@ -437,6 +446,10 @@ function reveal(selector){
 function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
 window.onhashchange=navigate
 function action(a,k){
+ if(s.workspace){
+  if(a==='demo'){delete s.workspace;persist();location.hash=url(4);render();return}
+  return emptyOrg().action(a,k)
+ }
  const i=currentId(),c=conversation(i)
 
  const previousHash=location.hash
@@ -1165,7 +1178,7 @@ function extra(a,k){
  case 'register':
   if(id===60&&(!val('team')||!val('name')||!val('zone'))){$('[role=alert]').textContent='Podaj organizację, strefę i właściciela.';return}
   if(!val('email')||!field('email').validity.valid){$('[role=alert]').textContent='Sprawdź adres e-mail.';field('email').focus();return}
-  if(val('password').length<12||val('password')!==val('repeat')){ $('[role=alert]').textContent=val('password').length<12?'Hasło jest za krótkie. Wpisz co najmniej 12 znaków.':'Hasła różnią się.';field('password').focus();return }if(id===60)s.team=val('team');location.hash=url(65);break
+  if(val('password').length<12||val('password')!==val('repeat')){ $('[role=alert]').textContent=val('password').length<12?'Hasło jest za krótkie. Wpisz co najmniej 12 znaków.':'Hasła różnią się.';field('password').focus();return }if(id===60){s.workspace={owner:val('name'),team:val('team'),zone:val('zone'),people:[],orgs:[]};persist()}location.hash=url(65);break
  case 'login':if(!val('password'))return notice('Wpisz hasło testowe.');location.hash=url(s.factor?62:4);break
  case 'backup':s.recovery=true;break
  case 'verify':if(s.recovery&&s.usedBackup)return notice('Kod już wykorzystany.');if(val('code')!=='123456')return notice('Nieprawidłowy kod.');if(s.recovery)s.usedBackup=true;s.recovery=false;location.hash=url(4);break
@@ -1181,7 +1194,7 @@ document.addEventListener('input',e=>{
  if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
- if(id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;persist()}
+ if(!s.workspace&&id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;persist()}
 })
 
 function agendaTable(){

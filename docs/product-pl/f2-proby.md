@@ -4,6 +4,12 @@
 
 Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Oprócz poniższych luk dla wszystkich prób pozostają dwie niezależne sesje serwerowe, reguły dostępu i porównanie wizualne. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
+### Dodatkowe przebiegi poza podstawową tabelą
+
+- [02a/b, 03, 48](../../next/web/tests/f2-workspace.spec.ts): rozpocznij na 60; po rejestracji pomiń skrzynkę. Firma bez osoby, telefon i zadanie, dopisanie adresu. W A odpowiedź wygasza wyłącznie kontrolę. W B zaproszenie wymaga osobnego kroku. Po przełączeniu na właściciela sprawdź wynik bez poczty.
+- [01, 34, 40](../../next/web/tests/f2-ledger.spec.ts): 0 → 80 → 200 udziałów, 350 listów, osobny szkic oraz przejście od liczb do decyzji o poleceniu.
+- [Równoległa praca](../../next/web/tests/f2-concurrent.spec.ts): drugie okno w tym samym profilu przeglądarki. Nie jest to dowód autoryzacji serwerowej.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

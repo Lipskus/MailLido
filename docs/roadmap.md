@@ -66,3 +66,6 @@ Próby 01/34/40: [test etapów kampanii](../next/web/tests/f2-ledger.spec.ts). N
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.
+
+### F2 · czysta organizacja
+[02a, 02b, 03 i 48](../next/web/tests/f2-workspace.spec.ts) — po rejestracji oddzielny stan bez danych przykładowych. Firma bez osoby, centrala i zadanie, kontrola po 3 dniach albo szansa i spotkanie. Zmiana osoby w symulacji sprawdza widoczność w interfejsie, nie izolację serwera. Dostępny zakres czystej organizacji: kontakty, firmy, zespół, skrzynka, korespondencja, zadania, sprzedaż i spotkania. Pozostałe moduły nadal w demonstracji.
