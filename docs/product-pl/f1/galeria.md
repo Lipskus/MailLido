@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **54/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **55/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -64,7 +64,7 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **54/67 PNG**. Nowe widoki s�
 |56|U7|[Odtwarzanie](56-odtwarzanie.png)|Do oceny|
 |57|U8|[Aktualizacje](57-aktualizacje.png)|Do oceny|
 |58|A3|Wyszukiwanie i powiadomienia|Plan|
-|59|A3|Moje konto|Plan|
+|59|A3|[Moje konto](59-moje-konto.png)|Do oceny|
 |60|A1|Pierwsze uruchomienie|Plan|
 |61|A1|Logowanie|Plan|
 |62|A1|Weryfikacja dwuetapowa|Plan|
@@ -279,3 +279,7 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **54/67 PNG**. Nowe widoki s�
 ### 57 · Aktualizacje
 
 ![Aktualizacje](57-aktualizacje.png)
+
+### 59 · Moje konto
+
+![Moje konto](59-moje-konto.png)
