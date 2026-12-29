@@ -24,6 +24,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 - [13 i 53](../../next/web/tests/f2-archive.spec.ts): pojedynczy list po ponownym pobraniu historii, wątek po nowej odpowiedzi, starsza wersja wysłanego załącznika.
 
+- [20 i 24](../../next/web/tests/f2-alerts.spec.ts): odłożenie alertu i zachowany termin, brak selektora oraz osobne wartości TXT.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

@@ -96,3 +96,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · poprawka po CI
 [Przebieg 23/32](https://github.com/Lipskus/MailLido/actions/runs/52623557930) ujawnił na 44 dwie akcje tego samego testu i wynik sugerujący błąd przed pierwszą próbą. Jeden przycisk zmienia teraz nazwę po teście; data i wynik wygasają razem po edycji. Nie zmieniono asercji.
+
+### F2 · kalendarz i dziennik domen
+[20, 24](../next/web/tests/f2-alerts.spec.ts): odrębne odroczenie alertu i zdarzenie przez północ. Brak selektora nie raportuje sprawdzonego DKIM. Po nieudanej walidacji DNS-01 w dzienniku symulacji widać błąd, identyfikator usuniętej próby i pozostawioną wartość. Testy nie zmieniają prawdziwych rekordów.
