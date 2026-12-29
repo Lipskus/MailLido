@@ -153,3 +153,11 @@ main[data-screen="60"] .auth{max-width:60em}
 .crmList td .row .avatar{font-size:.77em}
 .crmList section>.row label{flex:1}
 @media(min-width:1051px){.crmList{grid-template-columns:71% 29%;font-size:.91em}}
+
+.archiveGrid{display:grid;grid-template-columns:18% 26% 34% 22%}
+.archiveGrid section{padding:1em;border-right:1px solid var(--line);overflow-wrap:anywhere}
+.archiveGrid section:first-child{background:var(--soft)}
+.archiveGrid button{text-align:left}
+.archiveGrid button .stack>*+*{margin-top:.35em}
+@media(min-width:1051px){[data-screen="15"] .triple{grid-template-columns:21% 51% 28%}}
+@media(max-width:900px){.archiveGrid{display:block}}

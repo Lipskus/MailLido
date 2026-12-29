@@ -302,7 +302,7 @@ function inbox(){
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const list='<div class="pad">'+between(tag('Porty'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+visible.map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
  const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('task','Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
- '<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p></details><hr>'+
+ (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter','Usuń tylko tę wiadomość')+'</details><hr>')+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint(link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
@@ -531,6 +531,11 @@ function action(a,k){
    publishTasks();taskMode=false;notice('Zadanie zapisane · '+c.task.owner);break
  case 'result':if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.');if(!val('outcome'))return notice('Opisz wynik rozmowy.');c.task.result=val('outcome');if(delegate)team?.postMessage({kind:'result',key:c.task.key,i,value:c.task.result});c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi');break
  case 'wait':c.folder=s.view='Czekam na zespół';break
+ case 'deleteLetter':c.removedLetter=true;notice('Wiadomość w lokalnym koszu.');break
+ case 'restoreLetter':conversation(+k).removedLetter=false;break
+ case 'archPick':s.archivedKey=k;break
+ case 'archFilter':s.archiveFolder=+k;break
+ case 'file':s.fileIndex=+k;break
  case 'archive':case 'trash':case 'delay':
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
@@ -909,6 +914,30 @@ function directory(crm){
  const right=stack(heading('Edytuj kontakt'),row(ava(marta,'big'),link(2,marta)),heading('Firma'),link(7,'Port'),input('position','Stanowisko',s.position||'Kierowniczka zakupów'),row(input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),input('mail','E-mail',s.mail,'email'),input('affiliation','Druga firma',s.affiliation),heading('Powiązania'),link(31,offer+' · 12 000 EUR'),save('Zapisz zmiany'),...((s.employmentLog||[]).map(esc)))
  return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),link(8,'Filtruj grupę'),link(10,'Eksport')),crm,extraPanel(5)),right,'module crmList')
 }
+function archiveView(){
+ const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
+ const active=s.archiveFolder||0
+ const items=mailIds.flatMap(i=>{
+  const c=conversation(i)
+  return [...(folders.slice(1).includes(c.folder)?[{i,folder:c.folder}]:[]),...(c.removedLetter?[{i,folder:'Kosz',single:true}]:[])]
+ })
+ const visible=items.filter(x=>!active||x.folder===folders[active])
+ const selected=visible.find(x=>s.archivedKey===x.i+'-'+Number(!!x.single))||visible[0]
+ const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
+ const rows=visible.length?stack(...visible.map(x=>btn('archPick:'+x.i+'-'+Number(!!x.single),row(ava(customer(x.i)),stack(heading(customer(x.i)),people[x.i][2],tag(x.single?'Pojedynczy list':x.folder))),x===selected?'current full':'flat full'))):'Nie ma odłożonych ani usuniętych rozmów.'
+ const message=selected?stack(heading(people[selected.i][2]),row(ava(customer(selected.i)),customer(selected.i)),selected.single?'Adam Kowalski · oferta wysłana':selected.i?people[selected.i][2]:quote,threadHistory(conversation(selected.i))):stack(heading('Przywracanie wiadomości'),'Wybierz folder i rozmowę. Przywrócenie pojedynczego listu nie przenosi całego wątku.')
+ const action=selected?stack(heading('Odzyskiwanie'),btn((selected.single?'restoreLetter:':'restore:')+selected.i,'Przywróć','primary'),mint('Oryginał u dostawcy bez zmian · symulacja'),heading('Powiązania CRM'),recordLink(2,selected.i,customer(selected.i)),recordLink(7,selected.i,people[selected.i][1]),link(32,'Zadania')):stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
+ return title('Kosz i archiwum',spacer,link(1,'Skrzynka odbiorcza'),btn('menu','Wszystkie widoki'))+'<div class="archiveGrid module">'+[nav,rows,message,action].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'
+}
+function filesPage(){
+ const materials=[['Oferta_Port_v2.pdf','2 · PL','Zespół','1,4 MB'],['Oferta_Port_v1.pdf','1 · PL',s.retired?'Wycofana':'Zespół','1,2 MB'],['Plan.pdf','1 · DE','Kwarantanna','2 MB']]
+ const i=s.fileIndex||0
+ const file=materials[i]
+ const left=stack(heading('Biblioteka materiałów'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
+ const middle=stack(heading('Oferty i plany'),input('local','Szukaj w materiałach'),table('Nazwa|Wersja|Dostęp|Rozmiar',materials.map(([name,version,rights,size],n)=>[btn('file:'+n,name,n===i?'current':'flat'),version,rights,size])),extraPanel(15),panels(15).main)
+ const right=stack(heading(file[0]),tag(file[2]),file[2]==='Zespół'?box(heading(i?'Oferta archiwalna':'Wdrożenie Marina Keeper'),link(7,'Port'),file[1],file[3],i?btn('useOld','Dołącz wersję 1'):btn('attach','Dołącz wersję 2','primary')):mint('Podgląd i dołączenie niedostępne'),heading('Powiązania'),link(31,offer),link(2,marta),heading('Wysłane kopie'),...(s.letters||[]).flatMap((l,n)=>l.attachment&&Number(!!l.oldFile)===i?[btn('letter:'+n,esc(l.subject))]:[]))
+ return title('Materiały',spacer,link(14,'Nowa wiadomość'),btn('menu','Wszystkie widoki'))+triple(left,middle,right)
+}
 function daily(){
  const filter=s.daily||'Zespół'
  const group=(title,rows)=>rows.length?heading(title+' · '+rows.length)+table('Sprawa|Firma|Osoba|Termin',rows):''
@@ -974,11 +1003,8 @@ function screen(n){
  case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada'])]),stack(heading('Adres ogólny'), 'biuro@port.example','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
  case 13:return layout(table('Pole|Wpis 1|Wpis 2',[['Osoba',marta,'M. Nowak'],['Adres',esc(s.mail),'mn@port.example'],['Źródło','Poczta','Import'],['Ograniczenia',s.stop?'Sprzeciw':'Brak zapisu','Blokada marketingowa']]),stack(heading('Po scaleniu'),esc(s.mail),'mn@port.example','Zachowaj obie historie i wszystkie blokady.',check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary')))
  case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?s.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):'',detail))
- case 15:return layout(table('Nazwa|Wersja|Dostęp|Akcja',[['Oferta_Port_v2.pdf','2 · PL','Zespół',btn('attach','Dołącz')],['Plan.pdf','1 · DE','Kwarantanna','Niedostępny']]),stack(heading('Oferta_Port_v2.pdf'),'1,4 MB · PL','Dostęp do biblioteki nie oznacza wysłania pliku.',link(14,'Wróć do szkicu')))
- case 16:{
-  const archived=mailIds.filter(k=>['Kosz','Archiwum','Odłożone'].includes(conversation(k).folder))
-  return layout(stack(heading('Kosz i archiwum · '+archived.length),archived.length?table('Osoba|Temat|Folder|Akcja',archived.map(k=>[customer(k),'<a href="'+mailURL(k)+'">'+people[k][2]+'</a>',conversation(k).folder,btn('restore:'+k,'Przywróć')])):'Nie ma odłożonych ani usuniętych rozmów.'),stack(heading('Po przywróceniu'),'Rozmowa wróci do folderu Do odpowiedzi. Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę')))
- }
+ case 15:return filesPage()
+ case 16:return archiveView()
  case 17:return layout(stack(heading('Odpowiedź z dodatkowego adresu'),'mn@port.example',quote,tag('Wstrzymano kroki zależne')),stack(heading('Powiąż odpowiedź'),select('match','Kontakt',[marta,'M. Nowak · Marina']),save('Powiąż bez wznawiania'),btn('stop','Potwierdź sprzeciw marketingowy')))
 
  case 18:return layout(table('Kampania|Rodzaj|Stan|Rozpoczęto|Odpowiedzi',[[link(20,'Porty'),'Cold mailing',s.campaign?'Aktywna':'Pauza',cohort().total+'/200',reportData().rate],...(s.campaignDrafts||[]).map((d,i)=>[btn('editCampaign:'+i,esc(d.name),'flat'),d.kind,'Szkic','0','—'])]),stack(heading('Porty'),adam,link(3,'200 odbiorców'),btn('freshCampaign','Nowa kampania'),link(26,'Kolejka'),link(28,'Szablony')))
@@ -1116,7 +1142,7 @@ function extra(a,k){
   el.href='data:text/csv;charset=utf-8,'+encodeURIComponent('ID;E-mail\n'+Array.from({length},(_,i)=>(i+1)+';test'+i+'@port.example').join('\n'))
   el.download='mariny.csv';el.click();return
  }
- case 'oldFile':if(s.retired)return notice('Wersja wycofana.');s.attached=true;s.oldFile=true;location.hash=url(14);break
+ case 'useOld':case 'oldFile':if(s.retired)return notice('Wersja wycofana.');s.attached=true;s.oldFile=true;location.hash=url(14);break
  case 'retire':s.retired=true;break
  case 'custom':
   s.custom=val('custom')

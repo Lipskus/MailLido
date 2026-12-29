@@ -90,3 +90,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · katalog i skład grup
 [02/08](../next/web/tests/f2-directory.spec.ts) — nowy układ 05–06, korekta domeny firmy bez tworzenia duplikatu, historia zmiany przynależności, imienny wykaz zatwierdzonych kontaktów po filtrach z adresami w chwili zatwierdzenia. [139 testów](https://github.com/Lipskus/MailLido/actions/runs/52623267771) na rewizji z importem i zmianami terminów. To nie zastępuje ponownej kwalifikacji przed wysyłką.
+
+### F2 · materiały i archiwum
+[13 i 53](../next/web/tests/f2-archive.spec.ts) — rozwiń pierwotny list Adama w rozmowie. Możesz usunąć tylko tę wiadomość, archiwizować oddzielnie i przywrócić ją z kosza. Po nadejściu nowego listu z archiwum wraca rozmowa, a usunięty list zostaje w koszu. Biblioteka pokazuje wysłane kopie powiązane z konkretną wersją. Weryfikacja IMAP i rzeczywistych plików pozostaje poza symulacją.
