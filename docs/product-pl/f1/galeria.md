@@ -2,23 +2,23 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **15/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **25/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
 |01|P1 P2|[Poczta](01-poczta.png)|Wzorzec|
 |02|C2|[Karta klienta](02-karta-klienta.png)|Wzorzec|
 |03|K2 K3|[Kampania](03-kampania.png)|Wzorzec|
-|4|A2|Dzisiaj|Plan|
-|5|C1 C3|Kontakty i edycja osoby|Plan|
-|6|C4|Firmy|Plan|
-|7|C4|Karta firmy|Plan|
-|8|C5|Grupy, segmenty i tagi|Plan|
-|9|C6|Import i mapowanie|Plan|
-|10|C6|Kontrola importu i eksport|Plan|
-|11|C7|Pola własne|Plan|
-|12|C8|Blokady i archiwum|Plan|
-|13|C9|Scalanie duplikatów|Plan|
+|4|A2|[Dzisiaj](04-dzisiaj.png)|Do oceny|
+|5|C1 C3|[Kontakty i edycja osoby](05-kontakty-i-edycja-osoby.png)|Do oceny|
+|6|C4|[Firmy](06-firmy.png)|Do oceny|
+|7|C4|[Karta firmy](07-karta-firmy.png)|Do oceny|
+|8|C5|[Grupy, segmenty i tagi](08-grupy-segmenty-i-tagi.png)|Do oceny|
+|9|C6|[Import i mapowanie](09-import-i-mapowanie.png)|Do oceny|
+|10|C6|[Kontrola importu i eksport](10-kontrola-importu-i-eksport.png)|Do oceny|
+|11|C7|[Pola własne](11-pola-wlasne.png)|Do oceny|
+|12|C8|[Blokady i archiwum](12-blokady-i-archiwum.png)|Do oceny|
+|13|C9|[Scalanie duplikatów](13-scalanie-duplikatow.png)|Do oceny|
 |14|P3|[Nowa wiadomość](14-nowa-wiadomosc.png)|Do oceny|
 |15|P4|[Materiały](15-materialy.png)|Do oceny|
 |16|P5|[Kosz i archiwum](16-kosz-i-archiwum.png)|Do oceny|
@@ -75,6 +75,46 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **15/67 PNG**. Nowe widoki s�
 |67|A0|Tryb ciemny|Plan|
 
 ## Przegląd
+
+### 4 · Dzisiaj
+
+![Dzisiaj](04-dzisiaj.png)
+
+### 5 · Kontakty i edycja osoby
+
+![Kontakty i edycja osoby](05-kontakty-i-edycja-osoby.png)
+
+### 6 · Firmy
+
+![Firmy](06-firmy.png)
+
+### 7 · Karta firmy
+
+![Karta firmy](07-karta-firmy.png)
+
+### 8 · Grupy, segmenty i tagi
+
+![Grupy, segmenty i tagi](08-grupy-segmenty-i-tagi.png)
+
+### 9 · Import i mapowanie
+
+![Import i mapowanie](09-import-i-mapowanie.png)
+
+### 10 · Kontrola importu i eksport
+
+![Kontrola importu i eksport](10-kontrola-importu-i-eksport.png)
+
+### 11 · Pola własne
+
+![Pola własne](11-pola-wlasne.png)
+
+### 12 · Blokady i archiwum
+
+![Blokady i archiwum](12-blokady-i-archiwum.png)
+
+### 13 · Scalanie duplikatów
+
+![Scalanie duplikatów](13-scalanie-duplikatow.png)
 
 ### 14 · Nowa wiadomość
 
