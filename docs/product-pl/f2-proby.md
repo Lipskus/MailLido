@@ -10,6 +10,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 - [01, 34, 40](../../next/web/tests/f2-ledger.spec.ts): 0 → 80 → 200 udziałów, 350 listów, osobny szkic oraz przejście od liczb do decyzji o poleceniu.
 - [Równoległa praca](../../next/web/tests/f2-concurrent.spec.ts): drugie okno w tym samym profilu przeglądarki. Nie jest to dowód autoryzacji serwerowej.
 
+- [55 i 59](../../next/web/tests/f2-variants.spec.ts): dwie chwile UTC i luka wiosenna, adresy w osobnych kopiach, niedostępna kontrola, zakres zapisu i jego wycofanie. Weryfikacja oryginałów dotyczy tylko odbiornika w przeglądarce.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

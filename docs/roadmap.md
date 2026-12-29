@@ -72,3 +72,6 @@ Próby 01/34/40: [test etapów kampanii](../next/web/tests/f2-ledger.spec.ts). N
 
 ### F2 · przegląd wizualny 04/67, 31, 35 i 37
 Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kolejny krok. Automatyzacja: lista reguł, warunki i ustawienia. Raport: jeden poziom zakładek i wskaźnik zależny od fazy. Wyniki poprzednich przebiegów: [127 testów](https://github.com/Lipskus/MailLido/actions/runs/52620717496) oraz [128 testów](https://github.com/Lipskus/MailLido/actions/runs/52621027665). Nie są potwierdzeniem zgodności pikselowej.
+
+### F2 · terminy i odbiornik
+[55, 59](../next/web/tests/f2-variants.spec.ts): strefy Warszawa/Berlin, wybór powtórzonej godziny, odrzucenie luki, jeden podgląd UTC; dwa prywatne oryginały w lokalnym odbiorniku, cofnięcie zapisu, ponowienie i awaria publicznej kontroli. Nie wykonuje połączeń SMTP. [130 testów UI przed zmianami układu](https://github.com/Lipskus/MailLido/actions/runs/52621568210).
