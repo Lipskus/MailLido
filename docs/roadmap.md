@@ -75,3 +75,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · terminy i odbiornik
 [55, 59](../next/web/tests/f2-variants.spec.ts): strefy Warszawa/Berlin, wybór powtórzonej godziny, odrzucenie luki, jeden podgląd UTC; dwa prywatne oryginały w lokalnym odbiorniku, cofnięcie zapisu, ponowienie i awaria publicznej kontroli. Nie wykonuje połączeń SMTP. [130 testów UI przed zmianami układu](https://github.com/Lipskus/MailLido/actions/runs/52621568210).
+
+### F2 · treści i integracje
+[14, 15, 28](../next/web/tests/f2-content.spec.ts) — wykryty brak wariantu 2B blokuje zatwierdzenie. Można pominąć odbiorcę lub użyć pełnej wersji PL. Aktualizacja wspólnego kroku jest jawna; zachowuje wyjątek i wymusza powtórzenie próbki. Osobne operacje ponowienia po przywróceniu dostawcy. Jest to stan symulowany w przeglądarce.

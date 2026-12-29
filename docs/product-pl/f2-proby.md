@@ -12,6 +12,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 - [55 i 59](../../next/web/tests/f2-variants.spec.ts): dwie chwile UTC i luka wiosenna, adresy w osobnych kopiach, niedostępna kontrola, zakres zapisu i jego wycofanie. Weryfikacja oryginałów dotyczy tylko odbiornika w przeglądarce.
 
+- [14, 15 i 28](../../next/web/tests/f2-content.spec.ts): ponowienie próbki po zmianie wersji, kopia sprzed zmiany oraz niezależne ponowienie po przywróceniu Microsoft Graph.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|
