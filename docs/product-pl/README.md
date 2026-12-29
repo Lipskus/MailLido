@@ -21,6 +21,8 @@ Mały zespół prowadzi w jednym miejscu bazę osób i firm, zwykłą pocztę or
 
 ## Kontrola zakresu
 
+- [Ponowny audyt F0 przed makietami](audyt-f0.md) · 29.12.2026 · osiem decyzji do uzgodnienia i próby 29–40. Rekomendacje, nie zatwierdzone zmiany wymagań.
+
 - [Co miało Sekaro, co mamy w MailLido i co zmieniamy](porownanie.md). Tu są też rzeczy, których nie przenosimy.
 - [Indeks kodu obu repozytoriów i przeznaczenie 60 dawnych widoków](indeks.md). Symbole A0–U8 wskazują odpowiednie opisy, nie numer planszy.
 - [Kolejność realizacji i warunki odbioru](../roadmap.md). Przed makietami rozstrzygamy pytania na końcu scenariuszy.
