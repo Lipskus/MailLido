@@ -33,6 +33,8 @@ Punkt wyjścia 531d2a2: oba przebiegi CI zakończone powodzeniem, 50 testów pro
 
 Dalszy zakres: odrębne szkice kampanii, kontrola partii przed startem, podgląd tekstu, kosz z przywracaniem, dwie kolumny pierwszego uruchomienia. W tygodniu 20–26 stycznia 2025 otwórz datę z nagłówka, zapisz spotkanie, wróć, spróbuj dodać drugie o tej samej godzinie. Osobno edytuj i wyślij zaproszenie w symulacji. Kalendarz demonstracyjny używa Europe/Warsaw; sprawdza kolizje zapisanych spotkań zespołu, nie zewnętrznych kalendarzy ani dowolnego tekstu terminu telefonu.
 
+Kolejny przebieg: w 14 ustaw przypomnienie i dołącz materiał z 15. Wyślij w symulacji, sprawdź folder Wysłane, kartę Marty i listę przypomnień w 32. Przypomnienie jest zapisem lokalnym do ręcznego zamknięcia, bez planisty serwerowego. W 07 przekaż krok Ewie; w 32 wykonaj go bez odsłaniania treści notatki. Wyszukiwarka obejmuje wątki i nowe wysłane listy. Dowód bazowy 3f2683d: 53 testy przeszły w [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52612869131).
+
 Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
 
 ## Ślad decyzji

@@ -54,6 +54,15 @@ const tabs=items=>'<div class="tabs">'+items.map(x=>link(x[0],x[1]||names[x[0]-1
 const event=(t,body,time='',on=false)=>'<div class="event"><div class="'+(on?'activeBg':'')+'"><time>'+time+'</time><strong>'+t+'</strong><p>'+body+'</p></div></div>'
 const taskLine=()=>s.task?'<strong>Telefon do Marty</strong><p>'+esc(s.task.when)+' · '+esc(s.task.owner)+'</p><p>'+esc(s.task.result||'Do wykonania')+'</p>':'Brak zaplanowanego telefonu'
 const folderNames=['Do odpowiedzi','Nieprzypisane','Moje','Czekam na klienta','Czekam na zespół','Odłożone','Odebrane','Wysłane','Szkice','Zaplanowane','Archiwum','Kosz']
+const sentLetters=()=>s.letters||[]
+function reminders(){
+ const rows=sentLetters().flatMap((letter,k)=>letter.remind&&!letter.done?[box(
+  between(heading(esc(letter.subject)),tag('Przypomnienie')),
+  esc(letter.to)+' · '+esc(letter.remind),
+  row(btn('letter:'+k,'Otwórz wysłaną'),btn('dismiss:'+k,'Zamknij przypomnienie'))
+ )]:[])
+ return rows.length?heading('Do sprawdzenia · '+rows.length)+rows.join(''):''
+}
 const mailIds=people.slice(0,12).map((_,i)=>i)
 function conversation(i){
  if(!i)return s
@@ -103,10 +112,17 @@ function selectedJob(){
  if(!ids.includes(s.activeJob))s.activeJob=ids[0]||0
  return s.activeJob
 }
+function companySteps(){
+ return (s.activities||[]).map((a,k)=>({a,k})).filter(({a})=>!limited()||a.owner===ewa).map(({a,k})=>box(
+  between(heading('Port · '+esc(a.step)),tag(a.done?'Wykonano':'Do wykonania')),
+  shortDate(a.date)+' · '+esc(a.time)+' · '+esc(a.owner),
+  btn('step:'+k,a.done?'Otwórz ponownie':'Oznacz jako wykonane')
+ )).join('')
+}
 function workQueue(){
  const i=selectedJob(),c=conversation(i),t=jobList().includes(i)?c.task:null
  return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),link(33,'Kalendarz'))+tabs([[32,limited()?'Moje':'Zespół'],[4,'Dzisiaj']])+grid(
-  heading('Telefony · '+jobList().length)+jobList().map(k=>{
+  (limited()?'':reminders())+companySteps()+heading('Telefony · '+jobList().length)+jobList().map(k=>{
    const job=conversation(k).task
    return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
   }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()?'':agendaTable()),
@@ -122,20 +138,20 @@ function inbox(){
  const i=visible.includes(s.thread)?s.thread:visible[0], person=people[i]
  s.thread=i??0
  const c=conversation(s.thread)
- const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length||'')+'</span>','flat '+(folder===t?'current':''))).join('')
- const list='<div class="pad">'+between(tag('Porty'),btn('folders',folder+' ▾','flat small'))+'</div>'+visible.map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
+ const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
+ const list='<div class="pad">'+between(tag('Porty'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+visible.map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
  const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('task','Zadanie','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
  '<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p></details><hr>'+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint(link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
- '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">Brak wiadomości w tym folderze. '+btn('inbox','Pokaż odebrane')+'</div>'
+ '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(person[0]),'<div><b>'+person[0]+'</b><p>'+person[1]+'</p></div>',spacer,i?'':link(2,'Otwórz kartę ↗','small')):''
  return title('Poczta',btn('folders','Wszystkie skrzynki　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
  '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+threadTools(i,c):'')+'</aside></div>'
 }
 function card(){
- const history=(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+(s.task?event('Telefon · '+esc(s.task.owner),taskLine(),'10:41'):'')+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
+ const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+(s.task?event('Telefon · '+esc(s.task.owner),taskLine(),'10:41'):'')+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
  return title(link(5,'←　Kontakty','clean')+' / Marta Nowak',spacer,link(14,'Napisz','primary'),btn('call','Zapisz rozmowę'),btn('task','＋ Zadanie'))+
  '<div class="grid contact"><aside>'+row(ava(marta,'big'),'<div>'+heading(marta)+'Kierowniczka zakupów · Port</div>')+'<br>'+[['E-mail',s.mail],['Telefon',s.phone],['Język',s.language],['Lokalizacja','Polska'],['Opiekun',adam],['Źródło','Polecenie']].map(([k,v])=>'<p style="padding:.32em 0"><span class="label">'+k+'</span>'+esc(v)+'</p>').join('')+'<hr>'+stack(link(7,'Port ↗'),'Zarządzanie portami i marinami','51–200 pracowników','Usługi portowe',tag('Marina')+'　'+tag('PL')+'　'+tag('B2B'))+'<hr>'+'<div class="stack actions">'+link(5,'Edytuj kontakt')+link(34,'Zaplanuj spotkanie')+link(21,'Dodaj do kampanii')+'</div>'+'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska')+'</aside><section class="stack">'+tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']])+row('<input class="grow" name="memo" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note','Zapisz notatkę'))+'<h3>Dzisiaj, 21 stycznia 2025</h3><div>'+s.notes.map(n=>event(adam,esc(n))).join('')+history+'</div></section><aside class="stack">'+mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+'<hr><b>Szansa sprzedaży</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress>Właściciel　　 '+adam+'<hr>'+link(3,'Kampania · Porty')+'<p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+'</p></aside></div>'
 }
@@ -206,7 +222,7 @@ function reveal(selector){
  void el.offsetWidth
  el.classList.add('arrive')
 }
-function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
+function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
 window.onhashchange=navigate
 function action(a,k){
  const i=currentId(),c=conversation(i)
@@ -228,10 +244,16 @@ function action(a,k){
    if(ids.length<2)return notice('To jedyna rozmowa w tym folderze.')
    location.hash=mailURL(ids[(ids.indexOf(i)+1)%ids.length]);break
  }
+ case 'dismiss':if(!limited())s.letters[k].done=true;break
+ case 'letter':{
+  const letter=sentLetters()[+k]
+  return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',letter.attachment?link(15,'Oferta_Port_v2.pdf'):'',letter.remind?mint(esc(letter.remind)):''))
+ }
  case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),esc(contactMail(i)),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
  case 'week':s.week=+k?shiftDate(s.week||'2025-01-20',+k):'2025-01-20';break
  case 'meet':openMeeting(k);break
  case 'openJob':s.activeJob=+k;location.hash=url(32);break
+ case 'step':s.activities[k].done=!s.activities[k].done;break
  case 'job':s.activeJob=+k;break
  case 'threadNote':
    if(!val('threadNote'))return notice('Wpisz notatkę.')
@@ -386,14 +408,14 @@ function screen(n){
  case 4:case 67:return layout(stack(row(heading('Agenda zespołu'),tag('Skrzynki 2/2'),'Wysłano 24 · Zaplanowano 86 · Wstrzymano 3'),tabs([[32,'Zadania'],[33,'Spotkania'],[1,'Wiadomości'],[29,'Szanse']]),table('Zadanie|Firma|Wykonawca|Termin|Priorytet',[[link(32,'Telefon do Marty'),'Port',esc(s.task?.owner||ewa),esc(s.task?.when||'Piątek 12:30'),'Wysoki'],...people.slice(1,12).map(([name,co,t,time],i)=>[t,co,i%2?adam:ewa,time,i<5?'Wysoki':'Normalny'])])),stack(heading('Telefon do Marty'),tag(s.task?.result?'Wykonane':s.task?'Do wykonania':'Propozycja'),taskLine(),detail,link(32,'Otwórz zadanie')))
  case 5:return layout(input('local','Szukaj kontaktu')+crm,stack(heading('Edytuj kontakt'),marta,input('mail','E-mail',s.mail,'email'),input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language),input('affiliation','Druga firma',s.affiliation),save('Zapisz zmiany'),link(65,'Dodaj kontakt')))
  case 6:return layout(input('local','Szukaj firmy')+table('Nazwa|Domena|Kraj|Opiekun',[...people.map(x=>x[1]),...s.companies].map((x,i)=>[i?esc(x):link(7,x),i?'—':'port.example',i%2?'DE':'PL',adam])),stack(heading('Nowa firma'),input('company','Nazwa *'),input('domain','Domena'),input('general','E-mail ogólny'),input('address','Adres pocztowy'),input('phone','Telefon'),save('Zapisz firmę')))
- case 7:return layout(stack(heading('Port · port.example'),table('Osoba|Stanowisko',[[link(2,marta),'Kierowniczka zakupów'],['Tomasz Lewandowski','Dyrektor operacyjny']]),heading('Szanse sprzedaży'),link(31,offer+' · 12 000 EUR'),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
+ case 7:return layout(stack(heading('Port · port.example'),table('Osoba|Stanowisko',[[link(2,marta),'Kierowniczka zakupów'],['Tomasz Lewandowski','Dyrektor operacyjny']]),heading('Szanse sprzedaży'),link(31,offer+' · 12 000 EUR'),heading('Następne działania'),companySteps(),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(heading('Segmenty · Marina'),row(select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN'])),crm),stack(heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Źródło|Przykład|Pole docelowe',['Imię','Firma','E-mail','Język','Kraj'].map((x,i)=>[x,[marta,'Port',esc(s.mail),'PL','PL'][i],select('map'+i,'',['Imię','Firma','E-mail','Język','Kraj','Pomiń'],x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',true),select('owner','Opiekun',[adam,ewa]),btn('map','Sprawdź mapowanie','primary')))
  case 10:return layout(stack(heading('Kontrola · mariny.xlsx'),list(['Wiersze','220'],['Duplikaty','8'],['Błędy','3'],['Kandydaci','209']),link(13,'Porównaj duplikaty'),heading('Eksport'),select('scope','Zakres',['Błędy','Kandydaci'])),stack(heading('Import'),s.imported?'Zapisano 209 wpisów · 0 późniejszych zmian':'Brak zapisów',check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij 209 zapisów':'Zastosuj 209 wpisów','primary')))
  case 11:return layout(table('Etykieta|Klucz|Typ|Użycia',[['Liczba miejsc','berths','Liczba',12],['Region','region','Tekst',8]]),stack(input('name','Etykieta','Liczba miejsc'),input('key','Klucz','berths','text','readonly'),input('min','Minimum','0','number'),save('Zapisz pole')))
  case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[])]),stack(heading('Adres ogólny'), 'biuro@port.example','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
  case 13:return layout(table('Pole|Wpis 1|Wpis 2',[['Osoba',marta,'M. Nowak'],['Adres',esc(s.mail),'mn@port.example'],['Źródło','Poczta','Import'],['Ograniczenia',s.stop?'Sprzeciw':'Brak zapisu','Blokada marketingowa']]),stack(heading('Po scaleniu'),esc(s.mail),'mn@port.example','Zachowaj obie historie i wszystkie blokady.',check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary')))
- case 14:return layout(stack(sender,input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?'Oferta_Port_v2.pdf':'Dodaj materiał'),btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),detail))
+ case 14:return layout(stack(sender,input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):'',detail))
  case 15:return layout(table('Nazwa|Wersja|Dostęp|Akcja',[['Oferta_Port_v2.pdf','2 · PL','Zespół',btn('attach','Dołącz')],['Plan.pdf','1 · DE','Kwarantanna','Niedostępny']]),stack(heading('Oferta_Port_v2.pdf'),'1,4 MB · PL','Dostęp do biblioteki nie oznacza wysłania pliku.',link(14,'Wróć do szkicu')))
  case 16:{
   const archived=mailIds.filter(k=>['Kosz','Archiwum','Odłożone'].includes(conversation(k).folder))
@@ -448,7 +470,7 @@ function screen(n){
  case 56:return layout(stack(heading('Odtwarzanie w izolacji'),'CRM-20261228 ↔ EDGE-20261228',table('Dziennik|Oczekiwano|Odczytano',[['Usunięcia',2314,2278],['Rezygnacje',2842,2842]]),tag('Kolejka wstrzymana')),stack(heading('Niezgodność · 36 usunięć'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),'<button disabled>Wznów kolejkę</button>'))
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
- case 58:return layout(stack(input('local','Szukaj','Port'),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],['Wątek',link(1,offer)],['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
+ case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
  case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany')),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),'Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
  case 60:return authView('Pierwsze uruchomienie',row(tag('Nowa instalacja'),link(56,'Odtwórz kopię')),'<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),input('password','Hasło testowe','','password'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
@@ -482,6 +504,10 @@ function extra(a,k){
   s.kind=types[k];break
  case 'save':{
   const values=Object.fromEntries([...root.querySelectorAll('input,textarea,select')].filter(el=>el.name&&el.type!=='password').map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))
+  if(id===14){
+   if(!val('date')||!val('time'))return notice('Uzupełnij datę i godzinę przypomnienia.')
+   s.remind=shortDate(val('date'))+' · '+val('time')
+  }
   if(id===5){
    if(!val('mail')&&!val('phone'))return notice('Podaj telefon lub e-mail.')
    Object.assign(s,{mail:val('mail'),phone:val('phone'),language:val('language'),affiliation:val('affiliation')})
@@ -490,7 +516,17 @@ function extra(a,k){
    if(!val('company')||[...s.companies,...people.map(x=>x[1])].some(x=>x.toLowerCase()===val('company').toLowerCase()))return notice('Podaj nową nazwę firmy.')
    s.companies.push(val('company'))
   }
-  if(id===7&&val('memo'))s.notes.unshift(val('memo'))
+  if(id===7){
+   if(!val('memo'))return notice('Wpisz przebieg rozmowy.')
+   if(val('step')&&(!val('date')||!val('time')))return notice('Wybierz datę i godzinę następnego kroku.')
+   s.notes.unshift(val('memo'))
+   if(val('step')){
+    s.activities??=[]
+    s.activities.unshift({...values})
+   }
+   delete s.fields[7];notice('Aktywność zapisana · Port')
+   render();return
+  }
   if(id===19){
    if(!val('name'))return notice('Podaj nazwę kampanii.')
    s.campaignDrafts??=[]
@@ -535,7 +571,19 @@ function extra(a,k){
  case 'map':if(new Set([0,1,2,3,4].map(i=>val('map'+i))).size!==5)return notice('Popraw powtórzone pola.');location.hash=url(10);break
  case 'import':if(!checked('confirm'))return notice('Potwierdź zakres.');s.imported=!s.imported;msg=s.imported?'Zastosowano 209 wpisów':'Cofnięto 209 zapisów';break
  case 'merge':if(!checked('confirm'))return notice('Potwierdź zgodność osoby.');s.stop=true;s.approved=false;s.exception=false;msg='Scalono · blokady zachowane';break
- case 'compose':if(!val('body')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.');s.compose='';msg='Korespondencja przyjęta w symulacji';break
+ case 'detach':s.attached=false;msg='Załącznik usunięty';break
+ case 'cancelReminder':delete s.remind;msg='Przypomnienie usunięte';break
+ case 'compose':{
+  if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
+  if(['to','cc','bcc'].some(k=>val(k)&&!val(k).split(/[,;]/).every(v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()))))return notice('Sprawdź adresy odbiorców.')
+  s.letters??=[]
+  s.letters.unshift({...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,remind:s.remind})
+  delete s.fields[14];delete s.log[14];delete s.remind
+  s.compose='';s.attached=false;s.view='Wysłane'
+  notice('Wiadomość zapisana w Wysłanych · symulacja')
+  location.hash=url(1)+'?sent=1'
+  break
+ }
  case 'attach':s.attached=true;location.hash=url(14);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
@@ -584,10 +632,10 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
- if(name==='local')root.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
+ if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
- if(name==='body'&&id===14){s.compose=value;persist()}
+ if(id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;persist()}
 })
 
 function agendaTable(){
@@ -649,7 +697,7 @@ function panels(n){
  case 51:case 52:main=history('Ostatnie testy',[['Usługa publiczna','HTTP 200','10:42'],['VPN','Połączono','10:37'],['Usługa publiczna','Przekroczony czas','10:28']]);break
  case 54:main=accountHistory;break
  case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
- case 58:main='<hr>'+heading('Rozmowy')+responses;break
+ case 58:break
  case 59:detail=history('Aktywne sesje',[['Laptop','Dzisiaj, 10:24'],['Telefon','Wczoraj, 18:35']]);break
  }
  return {main,detail,side}
