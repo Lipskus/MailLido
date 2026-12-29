@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **25/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **35/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -29,20 +29,20 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **25/67 PNG**. Nowe widoki s�
 |21|K3|[Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)|Do oceny|
 |22|K4|[Treść i kroki](22-tresc-i-kroki.png)|Do oceny|
 |23|K5|[Zasady kontaktu](23-zasady-kontaktu.png)|Do oceny|
-|24|K6|Nadawcy i czas|Plan|
+|24|K6|[Nadawcy i czas](24-nadawcy-i-czas.png)|Do oceny|
 |25|K7|[Kontrola i start](25-kontrola-i-start.png)|Do oceny|
-|26|K8|Kolejka wysyłek|Plan|
+|26|K8|[Kolejka wysyłek](26-kolejka-wysylek.png)|Do oceny|
 |27|K9|[Nieznany wynik wysyłki](27-nieznany-wynik-wysylki.png)|Do oceny|
-|28|K10|Szablony|Plan|
-|29|S1|Sprzedaż|Plan|
-|30|S1|Szanse — lista i etapy|Plan|
-|31|S2|Szansa sprzedaży|Plan|
-|32|S3|Zadania|Plan|
+|28|K10|[Szablony](28-szablony.png)|Do oceny|
+|29|S1|[Sprzedaż](29-sprzedaz.png)|Do oceny|
+|30|S1|[Szanse — lista i etapy](30-szanse-lista-i-etapy.png)|Do oceny|
+|31|S2|[Szansa sprzedaży](31-szansa-sprzedazy.png)|Do oceny|
+|32|S3|[Zadania](32-zadania.png)|Do oceny|
 |33|S4|Kalendarz|Plan|
 |34|S4|Spotkanie i zaproszenia|Plan|
-|35|R1|Automatyzacje|Plan|
-|36|R2|Decyzje i wykonania|Plan|
-|37|R3|Raport kampanii|Plan|
+|35|R1|[Automatyzacje](35-automatyzacje.png)|Do oceny|
+|36|R2|[Decyzje i wykonania](36-decyzje-i-wykonania.png)|Do oceny|
+|37|R3|[Raport kampanii](37-raport-kampanii.png)|Do oceny|
 |38|R3|Raporty operacyjne|Plan|
 |39|R3|Raport sprzedaży|Plan|
 |40|R4|Integracje|Plan|
@@ -156,10 +156,50 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **25/67 PNG**. Nowe widoki s�
 
 ![Zasady kontaktu](23-zasady-kontaktu.png)
 
+### 24 · Nadawcy i czas
+
+![Nadawcy i czas](24-nadawcy-i-czas.png)
+
 ### 25 · Kontrola i start
 
 ![Kontrola i start](25-kontrola-i-start.png)
 
+### 26 · Kolejka wysyłek
+
+![Kolejka wysyłek](26-kolejka-wysylek.png)
+
 ### 27 · Nieznany wynik wysyłki
 
 ![Nieznany wynik wysyłki](27-nieznany-wynik-wysylki.png)
+
+### 28 · Szablony
+
+![Szablony](28-szablony.png)
+
+### 29 · Sprzedaż
+
+![Sprzedaż](29-sprzedaz.png)
+
+### 30 · Szanse — lista i etapy
+
+![Szanse — lista i etapy](30-szanse-lista-i-etapy.png)
+
+### 31 · Szansa sprzedaży
+
+![Szansa sprzedaży](31-szansa-sprzedazy.png)
+
+### 32 · Zadania
+
+![Zadania](32-zadania.png)
+
+### 35 · Automatyzacje
+
+![Automatyzacje](35-automatyzacje.png)
+
+### 36 · Decyzje i wykonania
+
+![Decyzje i wykonania](36-decyzje-i-wykonania.png)
+
+### 37 · Raport kampanii
+
+![Raport kampanii](37-raport-kampanii.png)
