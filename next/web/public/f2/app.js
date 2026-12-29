@@ -372,7 +372,7 @@ function advance(action){
  const next={freshBase:['active','draft'],baseApprove:['draft','approved'],baseStart:['approved','running'],baseFirst:['running','active'],baseFinish:['active','complete']}[action]
  if(phase!==next[0])return
  if(action==='freshBase'){s.baseTest=false;s.outcomes={};s.narrow=false;s.bulk=[];s.page=1}
- else if(!s.campaign||s.broken||s.edgeOff||s.withdrawn||s.unknown)return notice('Wstrzymano · sprawdź odbiór i uprawnienia.')
+ else if(!s.campaign||s.broken||s.replyDown||s.edgeOff||s.withdrawn||s.unknown)return notice('Wstrzymano · sprawdź odbiór i uprawnienia.')
  if(['baseApprove','baseStart'].includes(action)&&(s.translationHold||!s.exception||s.stop||s.unsub||!s.baseTest))return notice('Potwierdź wyjątek, kontynuację i próbkę.')
  s.phase=next[1]
 }
@@ -417,6 +417,8 @@ function render(){
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if(id===8&&!denied)filterSegment()
+ if(id===14&&!denied)signaturePreview()
+ if(id===46&&!denied)$('#signature').textContent=val('signature')
  if($('#access'))$('#access').hidden=field('owner')?.value!==ewa
  root.dataset.screen=String(id)
  if(oldScreen===id){
@@ -504,7 +506,7 @@ function action(a,k){
  case 'dismiss':if(!limited())s.letters[k].done=true;break
  case 'letter':{
   const letter=sentLetters()[+k]
-  return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',letter.attachment?link(15,letter.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf'):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
+  return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?link(15,letter.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf'):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
  case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),esc(contactMail(i)),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
  case 'week':s.week=+k?shiftDate(s.week||'2025-01-20',+k):'2025-01-20';break
@@ -543,11 +545,11 @@ function action(a,k){
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
- case 'pause':if(!s.campaign&&(s.broken||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
-   if(a==='resume'&&(!s.campaign||s.broken||s.edgeOff))return notice('Sprawdź kampanię i odbiór.')
+   if(a==='resume'&&(!s.campaign||s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź kampanię i odbiór.')
    if(!targets.length)return notice('Brak kwalifikujących się odbiorców. Blokady pozostają aktywne.')
    targets.forEach(k=>a==='hold'?paused.add(k):paused.delete(k))
    s.paused=[...paused]
@@ -592,8 +594,15 @@ document.addEventListener('input',e=>{
   render();field(name)?.focus({preventScroll:true})
  }
  if(['forward','forwardTo'].includes(name))s[name]=value
+ if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
+ if(!s.workspace&&id===46&&['sender','locale'].includes(name)){
+  s.fields[46]=identity(val('sender'),val('locale'))
+  render();return
+ }
  if(id===44){
+  delete s.checkedMailAt
   delete s.mailCheck
+  persist()
   root.querySelector('[data-action=activate]')?.remove()
   const check=root.querySelector('[data-mailcheck]')
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
@@ -775,7 +784,7 @@ function extraPanel(n){
  case 10:return stack(heading('Przetwarzanie wierszy'),tag('Przetworzono: '+(s.processed||0)+' / 220'),btn('process','Przetwórz 50 wierszy'),btn('downloadRows','Pobierz CSV'),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':'')
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
  case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),contentVersions())
- case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck||'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
+ case 44:return stack(heading('Połączenie próbne'),esc(s.checkedMailAt||''),'<p data-mailcheck>'+esc(s.mailCheck||'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
  case 49:return stack(heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
  case 52:return stack(btn('failDns','Symuluj nieudane odnowienie'),s.dnsFailure?'Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat':'')
@@ -834,6 +843,26 @@ function report(){
  '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" stroke="var(--accent)" stroke-width="2.5" fill="none"/>'+
  points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/><text x="'+x+'" y="'+(y-10)+'">'+data[i]+'</text><text x="'+x+'" y="149">'+(16+i)+' I</text>').join('')+'</svg>'
  return stack(campaignTabs(),heading('Porty · wyniki'),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
+}
+function accounts(){
+ return [...new Set([email,'biuro@zespol.example',...(s.connected||[])])]
+}
+function identity(address,language){
+ return s.identities?.[address+'|'+language]||{sender:address,locale:language,signature:'Adam Kowalski · Zespół',reply:address,name:'Zespół',identity:'Zespół'}
+}
+function signaturePreview(){
+ const panel=$('#selectedIdentity')
+ if(!panel)return
+ const from=identity(val('sender'),val('locale')||'PL')
+ panel.textContent=from.name+' · Reply-To: '+from.reply+' · '+from.signature
+}
+function mailHealth(){
+ const address=s.routeReply
+ return stack(heading('Odbiór odpowiedzi'),esc(address||email),address&&address!==email?stack(
+  s.replyDown?tag('Synchronizacja przerwana'):tag('Odbiór działa'),
+  btn('replyFailure',s.replyDown?'Przywróć synchronizację':'Symuluj utratę odbioru'),
+  s.replyDown?btn('replyWaiting','Dodaj odpowiedź Marty do zaległości'):'',
+  s.replyWaiting?'Oczekujące odpowiedzi: 1':s.replyProcessed?'Odebrano · Marta · zatrzymano następny krok':''):link(46,'Wybierz osobny Reply-To'))
 }
 function protocols(){
  return '<div class="protocols">'+['SMTP','IMAP'].map((x,i)=>box(heading(x+(i?' · odbieranie':' · wysyłanie')),input(x,'Host',x.toLowerCase()+'.zespol.example'),row(input(x+'port','Port',i?993:587,'number'),select(x+'tls','TLS',['STARTTLS','SSL/TLS'],i?'SSL/TLS':'STARTTLS')),input(x+'user','Nazwa użytkownika',email),input(i?'mailPassword':'outgoingPassword','Hasło testowe','','password'))).join('')+'</div>'
@@ -912,7 +941,7 @@ function screen(n){
   const lang=i>=people.length?'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
   return [i?(i<people.length?recordLink(2,i,name):esc(name)):link(2,name),i<people.length?recordLink(7,i,co):esc(co),country,lang,adam,i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
- const sender=select('sender','Skrzynka',[email,'biuro@zespol.example'])
+ const sender=select('sender','Skrzynka',accounts())
  const detail=stack(heading(marta),link(7,'Port'),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek'))
  const preview=stack(heading('Podgląd · zwykły tekst'),'<p id="liveText" style="white-space:pre-wrap">'+esc(s.text||plain)+'</p>',tag('Śledzenie wyłączone'))
  const diag=stack(heading('Stan połączenia'),tag('SMTP · OK'),'<p class="warning">IMAP · błąd połączenia</p>','Sprawdź host, port i ustawienia TLS. Odbiór odpowiedzi niepotwierdzony.',btn('test','Ponów test'))
@@ -929,7 +958,7 @@ function screen(n){
  case 11:return layout(table('Etykieta|Klucz|Typ|Użycia',[['Liczba miejsc','berths','Liczba',12],['Region','region','Tekst',8]]),stack(input('name','Etykieta','Liczba miejsc'),input('key','Klucz','berths','text','readonly'),input('min','Minimum','0','number'),save('Zapisz pole')))
  case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada'])]),stack(heading('Adres ogólny'), 'biuro@port.example','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
  case 13:return layout(table('Pole|Wpis 1|Wpis 2',[['Osoba',marta,'M. Nowak'],['Adres',esc(s.mail),'mn@port.example'],['Źródło','Poczta','Import'],['Ograniczenia',s.stop?'Sprzeciw':'Brak zapisu','Blokada marketingowa']]),stack(heading('Po scaleniu'),esc(s.mail),'mn@port.example','Zachowaj obie historie i wszystkie blokady.',check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary')))
- case 14:return layout(stack(sender,input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?s.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):'',detail))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?s.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):'',detail))
  case 15:return layout(table('Nazwa|Wersja|Dostęp|Akcja',[['Oferta_Port_v2.pdf','2 · PL','Zespół',btn('attach','Dołącz')],['Plan.pdf','1 · DE','Kwarantanna','Niedostępny']]),stack(heading('Oferta_Port_v2.pdf'),'1,4 MB · PL','Dostęp do biblioteki nie oznacza wysłania pliku.',link(14,'Wróć do szkicu')))
  case 16:{
   const archived=mailIds.filter(k=>['Kosz','Archiwum','Odłożone'].includes(conversation(k).folder))
@@ -944,8 +973,8 @@ function screen(n){
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return layout(stack(heading('Cold mailing · zasady kontaktu'),list(['Po odpowiedzi człowieka','Zatrzymaj kolejne kroki'],['Sprzeciw','Blokada marketingowa'],['Trwały zwrot','Zablokuj adres'],['Odpowiedź automatyczna','Wstrzymaj do oceny'],['Rezygnacja','STOP i bezpośredni adres'],['Subskrypcja','Nie dotyczy'],['Śledzenie','Wyłączone']),'Odstęp kontaktu: 14 dni',link(24,'Nadawcy i czas')),preview)
  case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),Math.max(0,Number(s.fields[45]?.limit||50)-Math.max(s.manual||0,Number(s.fields[45]?.reserve||10)))],['biuro@zespol.example',50,10,40]]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
- case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy','20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum','60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
- case 26:return layout(stack(heading('Kolejka · Porty'),s.started?mint('Nowa partia · 20 odbiorców · '+(s.campaign&&!s.broken?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię'),table('Dzień|Skrzynka|Plan|Maksimum',['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>[d,email,s.campaign?i*5:0,40])),link(27,'Problemy · wynik nieznany')),stack(heading('Wykorzystanie limitu'),'24/40<progress max="40" value="24"></progress>','10 wiadomości rezerwy',link(24,'Zasady nadawców')))
+ case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy','20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum','60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
+ case 26:return layout(stack(heading('Kolejka · Porty'),s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · 20 odbiorców · '+(s.campaign&&!s.broken&&!s.replyDown?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię'),table('Dzień|Skrzynka|Plan|Maksimum',['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>[d,email,s.campaign&&!s.replyDown&&!s.broken?i*5:0,40])),link(27,'Problemy · wynik nieznany')),stack(heading('Wykorzystanie limitu'),'24/40<progress max="40" value="24"></progress>','10 wiadomości rezerwy',link(24,'Zasady nadawców')))
  case 27:return layout(stack(heading('Próba SMTP · #P-1042'),event('Połączono',email,'10:42'),event('Przekazano treść','Oczekiwanie na końcowy wynik','10:42'),event('Zerwanie połączenia','Brak końcowej odpowiedzi serwera. Nie wiadomo, czy przyjęto wiadomość.','10:43')),stack(heading('Nie ponawiaj automatycznie'),area('evidence','Ustalenia operatora',''),btn('resolve','Zakończ bez ponawiania'),' <button disabled>Ponów</button>',link(1,'Wróć do wątku')))
  case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
  case 29:return intro+nav+'<div class="board">'+['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane'].map((stage,i)=>{
@@ -972,7 +1001,7 @@ function screen(n){
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
  case 41:return layout(table('Klucz|Właściciel|Ostatnie użycie|Wygasa|Akcja',[['CRM · ••••abcd',adam,'21.01.2025','31.03.2025',s.revoked?'Unieważniony':btn('revoke','Unieważnij')]]),stack(heading('Nowy token'),input('name','Nazwa'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),'Token wyświetlany tylko raz.',save('Utwórz token testowy')))
  case 42:return layout(stack(heading('Kalendarze zewnętrzne'),list(['Google Calendar',email],['Microsoft 365','Niepołączony']),select('policy','Import',['Tylko status zajętości','Pełne wydarzenia']),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację')),stack(heading('Konflikt terminów'),'Zewnętrzne: zajęty 12:00–13:00','MailLido: telefon 12:30–13:00',link(33,'Sprawdź terminy')))
- case 43:return layout(stack(link(44,'＋ Dodaj skrzynkę'),table('Konto|SMTP|IMAP|Synchronizacja|Rezerwa',[[email,'OK',s.broken?'Błąd':'OK','10:42',esc(s.fields[45]?.reserve||10)+' / '+esc(s.fields[45]?.limit||50)],['biuro@zespol.example','OK','OK','10:39','10 / 50']]),link(45,'Synchronizacja i limity')),s.broken?diag:stack(heading('Diagnostyka'),tag('Połączona'),btn('test','Ponów test'),btn('sample','Wyślij próbkę')))
+ case 43:return layout(stack(link(44,'＋ Dodaj skrzynkę'),table('Konto|SMTP|IMAP|Synchronizacja|Rezerwa',[[email,'OK',s.broken?'Błąd':'OK','10:42',esc(s.fields[45]?.reserve||10)+' / '+esc(s.fields[45]?.limit||50)],...accounts().slice(1).map(a=>[esc(a),'OK',s.replyDown&&a===s.routeReply?'Błąd':'OK',esc(s.lastCheck?.[a]||'10:39'),'10 / 50'])]),mailHealth(),link(45,'Synchronizacja i limity')),s.broken?diag:stack(heading('Diagnostyka'),tag(s.replyDown?'Błąd Reply-To':'Połączona'),btn('test','Ponów test'),btn('sample','Wyślij próbkę')))
  case 44:return layout(stack(select('provider','Metoda',['SMTP / IMAP','Google','Microsoft']),input('address','Konto',email),protocols(),btn('test','Testuj połączenie'),btn('inactive','Zapisz jako nieaktywną')),s.mailCheck?heading('Sprawdź wynik testu przed aktywacją'):diag)
  case 45:return layout(stack(heading(email),list(['Historia','Od 01.01.2024'],['Tryb aktywny','Od 01.03.2024'],['Wysłane','Tylko odczyt'],['Reply-To',s.broken?'Nieaktualny':'Monitorowany']),btn('test','Sprawdź odbiór')),stack(input('limit','Dzienny limit','50','number'),input('reserve','Rezerwa','10','number'),input('hour','Na godzinę','10','number'),save('Zapisz limity')))
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),'<p id="signature">Adam Kowalski · Zespół</p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
@@ -1089,7 +1118,21 @@ function extra(a,k){
  case 'withdraw':s.withdrawn=true;s.approved=false;break
  case 'failDns':s.dnsFailure=true;break
  case 'badRelease':s.badRelease=true;break
- case 'activate':if(s.mailCheck!=='SMTP OK · IMAP OK')return notice('Powtórz test.');s.broken=false;location.hash=url(43);break
+ case 'activate':{
+  if(s.mailCheck!=='SMTP OK · IMAP OK'||!s.checkedMailAt)return notice('Powtórz test.')
+  const address=val('address')
+  if(!accounts().includes(address)){s.connected??=[];s.connected.push(address)}
+  if(address===email)s.broken=false
+  s.lastCheck??={};s.lastCheck[address]=s.checkedMailAt
+  location.hash=url(43);break
+ }
+ case 'replyFailure':
+  s.replyDown=!s.replyDown;invalidateContent()
+  if(!s.replyDown&&s.replyWaiting){
+   s.replyWaiting=false;s.replyProcessed=true;s.personPaused=true;s.exception=false;s.folder='Do odpowiedzi';delete s.fields[21]
+  }
+  break
+ case 'replyWaiting':if(s.replyDown)s.replyWaiting=true;break
  case 'signBatch':case 'runBatch':case 'rules':
   s.rules=ruleInputs()
   s.membership??={}
@@ -1116,7 +1159,7 @@ function extra(a,k){
   if(!s.task)s.task={key:crypto.randomUUID(),owner:ewa,number:s.phone,when:'Piątek, 24.01.2025 12:30',note:'Telefon po odpowiedzi'}
   s.ruleApplied=true;publishTasks();break
  case 'freshBase':case 'baseApprove':case 'baseStart':case 'baseFirst':case 'baseFinish':advance(a);break
- case 'baseTest':s.baseTest=!s.broken&&!s.edgeOff;break
+ case 'baseTest':s.baseTest=!s.broken&&!s.edgeOff&&!s.replyDown;break
  case 'goReply':s.person=+k;s.filter=s.lang='';s.status='Odpowiedź';s.page=1;s.bulk=[];location.hash=url(3);break
  case 'classify':{
   const kind=val('decision'),reason=val('decisionNote'),mail=val('referral')
@@ -1255,6 +1298,10 @@ function extra(a,k){
   }
   if(id===30)s.stage=val('stage')
   if(id===41&&!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
+  if(id===46){
+   if(!accounts().includes(val('reply'))||!val('signature')||!val('name'))return notice('Sprawdź podpis, nazwę i połączony adres Reply-To.')
+   s.identities??={};s.identities[values.sender+'|'+values.locale]={...values};s.routeReply=values.reply;invalidateContent()
+  }
   if(id===45&&(![val('limit'),val('reserve')].every(x=>x&&Number.isInteger(+x)&&+x>=0)||Number(val('reserve'))>=Number(val('limit'))))return notice('Rezerwa musi być mniejsza od limitu.')
   if(id===45)s.approved=false
   if(id===59)s.dark=checked('dark')
@@ -1293,7 +1340,8 @@ function extra(a,k){
   if(['to','cc','bcc'].some(k=>val(k)&&!val(k).split(/[,;]/).every(v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()))))return notice('Sprawdź adresy odbiorców.')
   s.letters??=[]
   const acceptedAt=Date.now()
-  s.letters.unshift({acceptedAt,dueAt:s.remind==='3 dni od przyjęcia'?acceptedAt+72*3600000:null,...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,oldFile:s.oldFile,remind:s.remind})
+  const profile=identity(val('sender'),val('locale'))
+  s.letters.unshift({reply:profile.reply,signature:profile.signature,acceptedAt,dueAt:s.remind==='3 dni od przyjęcia'?acceptedAt+72*3600000:null,...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,oldFile:s.oldFile,remind:s.remind})
   delete s.fields[14];delete s.log[14];delete s.remind
   s.compose='';s.attached=false;s.oldFile=false;s.view='Wysłane'
   notice('Wiadomość zapisana w Wysłanych · symulacja')
@@ -1304,8 +1352,8 @@ function extra(a,k){
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
  case 'sample':if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
- case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
- case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
+ case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
+ case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
  case 'resolve':if(s.resolution)return notice('Próba już rozliczona.');if(!val('evidence'))return notice('Opisz ustalenia.');s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;s.draft='';shareState();msg='Zakończono bez ponawiania';break
  case 'won':case 'lost':s.stage=a==='won'?'Wygrane':'Przegrane';break
  case 'ics':{
@@ -1328,7 +1376,11 @@ function extra(a,k){
  case 'revenue':s.revenue=!s.revenue;break
  case 'revoke':return show('Unieważnić klucz CRM? '+btn('confirmRevoke','Potwierdź unieważnienie'))
  case 'confirmRevoke':dialog.close();s.revoked=true;break
- case 'test':if(id===44){s.mailCheck=val('IMAP')==='imap.demo.example'&&val('SMTP')?'SMTP OK · IMAP OK':'Błąd połączenia';s.fields[44]=Object.fromEntries(['SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}if(id===40)s.webhook=true;msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
+ case 'test':if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
+  const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
+  const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993
+  s.checkedMailAt=new Date().toLocaleString('pl-PL')
+  s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=Object.fromEntries(['SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}if(id===40)s.webhook=true;msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
  case 'inactive':delete s.mailCheck;s.broken=true;s.approved=false;location.hash=url(43);break
  case 'unsubscribe':s.unsub=true;s.approved=false;if(s.edgeOff)s.pending=true;else s.stop=true;break
  case 'cancel':root.innerHTML=authView('Nie wprowadzono zmian');return

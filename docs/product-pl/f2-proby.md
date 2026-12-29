@@ -18,6 +18,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 - [51–52](../../next/web/tests/f2-revisions.spec.ts): naprawa wklejonej tabeli i powrót do jednej partii, późna zgoda a zmiana spotkania.
 
+- [23, 32](../../next/web/tests/f2-accounts.spec.ts): oddzielna skrzynka, język podpisu i przerwa w odbiorze odpowiedzi na Reply-To.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

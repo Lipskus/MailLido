@@ -84,3 +84,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · import z tabeli i rewizja spotkania
 [51 i 52](../next/web/tests/f2-revisions.spec.ts): walidacja prostych tabel bez cytowanych separatorów, wznowienie po zmianie kolejności nagłówków, pojedynczy szkic bez startu, zachowanie identyfikatora ICS i numeru rewizji, odrzucenie odpowiedzi dotyczącej wcześniejszej wersji terminu. [135 testów UI](https://github.com/Lipskus/MailLido/actions/runs/52622582254) przed ostatnimi zmianami.
+
+### F2 · skrzynki i podpisy
+[23/32](../next/web/tests/f2-accounts.spec.ts) — rozdzielenie wyników kontroli SMTP/IMAP, wybór dodanego konta, podpis według konta i języka, przerwa w odbiorze na Reply-To, obsługa zaległości przed następnym krokiem. Test połączenia jest symulacją. Pozostaje weryfikacja rzeczywistych dostawców i uprawnień użytkowników.
