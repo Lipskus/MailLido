@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, copyFileSync, writeFileSync, readFileSync } from 'node:fs'
 
 test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
  const errors:string[]=[]
@@ -29,6 +29,15 @@ test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
   }
  }
  expect(errors).toEqual([])
+ const refs=Array.from(readFileSync('../../docs/product-pl/f2.md','utf8').matchAll(/\(f1\/([\w.-]+\.png)\)/g),m=>m[1])
+ expect(refs).toHaveLength(links.length)
+ const pairs=refs.map((png,i)=>{
+  const n=i+1
+  const url='f1-'+png
+  copyFileSync('../../docs/product-pl/f1/'+png,'evidence/f2/'+url)
+  return '<section id="s'+n+'"><h2><a href="'+url+'">'+png+'</a> · <a href="1440-'+n+'.png">Desktop</a> · <a href="390-'+n+'.png">Telefon</a></h2><div><img loading="lazy" src="'+url+'" alt="F1: otwórz link powyżej"><img loading="lazy" src="1440-'+n+'.png"><img loading="lazy" src="390-'+n+'.png"></div></section>'
+ })
+ writeFileSync('evidence/f2/index.html','<!doctype html><meta charset="utf-8"><title>MailLido F1 / F2</title><style>body{font:14px system-ui}div{display:grid;grid-template-columns:44% 44% 12%;align-items:start}img{width:100%}a{color:#196652}</style><h1>F1 · F2 desktop · F2 telefon</h1>'+pairs.join(''))
 })
 
 test('F2: przekazanie bez kopii wątku, osobna odpowiedź i powrót',async({page})=>{
@@ -103,4 +112,27 @@ test('F2: nowa organizacja, błąd hasła, kontakt bez poczty',async({page})=>{
  await page.locator('[name=phone]').fill('000000000')
  await page.locator('[data-action=save]').click()
  await expect(page.locator('tbody')).toContainText('Nowy kontakt bez poczty')
+})
+
+test('F2: etap zmienia sumę i położenie karty',async({page})=>{
+ await page.goto('/f2/#/sprzedaz')
+ const columns=page.locator('.board > div')
+ await expect(columns.nth(2)).toContainText('43 000 EUR')
+ await page.goto('/f2/#/szansa-sprzedazy')
+ await page.locator('[data-action=won]').click()
+ await page.goto('/f2/#/sprzedaz')
+ await expect(columns.nth(2)).toContainText('31 000 EUR')
+ await expect(columns.nth(4)).toContainText('34 000 EUR')
+ await expect(page.locator('.board a[href="#/szansa-sprzedazy"]')).toHaveCount(1)
+})
+test('F2: segment łączy kraj i język',async({page})=>{
+ await page.goto('/f2/#/grupy-segmenty-i-tagi')
+ await page.locator('[name=country]').selectOption({label:'DE'})
+ await page.locator('[name=language]').selectOption({label:'PL'})
+ const rows=page.locator('tbody tr:visible')
+ await expect(rows.first()).toBeVisible()
+ for(const row of await rows.all()){
+  await expect(row.locator('td').nth(2)).toHaveText('DE')
+  await expect(row.locator('td').nth(3)).toHaveText('PL')
+ }
 })

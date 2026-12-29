@@ -8,7 +8,7 @@ const input=(k,t,v='',type='text',attrs='')=>'<label>'+t+'<input name="'+k+'" ty
 const area=(k,t,v)=>'<label>'+t+'<textarea name="'+k+'">'+esc(v)+'</textarea></label>'
 const select=(k,t,items,val)=>'<label>'+t+'<select name="'+k+'" aria-label="'+(t||k)+'">'+items.map(x=>'<option '+(x===val?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
 const check=(k,t,on=false)=>'<label><input name="'+k+'" type="checkbox" '+(on?'checked':'')+'> '+t+'</label>'
-const box=(...x)=>'<div class="box stack">'+x.join('')+'</div>'
+const box=(...x)=>'<div class="box">'+stack(...x)+'</div>'
 const mint=x=>'<div class="box mint stack">'+x+'</div>'
 const tag=t=>'<span class="tag">'+t+'</span>'
 const heading=t=>'<h2>'+t+'</h2>'
@@ -106,7 +106,7 @@ function render(){
  id=routes.indexOf(location.hash.slice(2).split('?')[0])+1||1
  
  const denied=limited()&&![32,59,61,62,63,64,53].includes(id)
- root.dataset.screen=String(id)
+ delete root.dataset.screen
  root.className=id===67||s.dark?'dark':''
  const auth=id===53||id>=60&&id<=64
  root.innerHTML=(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
@@ -116,8 +116,20 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(id===8&&!denied)filterSegment()
+ root.dataset.screen=String(id)
  persist()
 }
+function filterSegment(){
+ const country=val('country'),language=val('language')
+ root.querySelectorAll('tbody tr').forEach(tr=>{
+  tr.hidden=(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
+    (language!=='Wszystkie'&&tr.cells[3].textContent!==language)
+ })
+}
+document.addEventListener('change',e=>{
+ if(id===8&&['country','language'].includes(e.target.name))filterSegment()
+})
 function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(!s.thread&&location.hash.startsWith(url(1)))s.view=s.folder;render();root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
 window.onhashchange=navigate
 function action(a,k){
@@ -194,7 +206,11 @@ function screen(n){
  const content=grid(left+sections.main,log+right+sections.detail,'module')
  return intro+(sections.side?'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+content+'</div>':nav+content)
 }
- const crm=table('Kontakt|Firma|Język|Opiekun|Następny krok',[...people,...s.contacts].map(([name,co],i)=>[i?esc(name):link(2,name),esc(co),i?i%2?'DE':'PL':esc(s.language),adam,i?'—':esc(s.task?.when||'Odpowiedź')]))
+ const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts].map(([name,co],i)=>{
+  const country=i>=people.length?'—':[1,4,6,8,11].includes(i)?'DE':'PL'
+  const lang=i>=people.length?'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
+  return [i?esc(name):link(2,name),esc(co),country,lang,adam,i?'—':esc(s.task?.when||'Odpowiedź')]
+ }))
  const sender=select('sender','Skrzynka',[email,'biuro@zespol.example'])
  const detail=stack(heading(marta),link(7,'Port'),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek'))
  const preview=stack(heading('Podgląd · zwykły tekst'),'<p style="white-space:pre-wrap">'+esc(s.text||plain)+'</p>',tag('Śledzenie wyłączone'))
@@ -206,7 +222,7 @@ function screen(n){
  case 5:return layout(input('local','Szukaj kontaktu')+crm,stack(heading('Edytuj kontakt'),marta,input('mail','E-mail',s.mail,'email'),input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language),input('affiliation','Druga firma',s.affiliation),save('Zapisz zmiany'),link(65,'Dodaj kontakt')))
  case 6:return layout(input('local','Szukaj firmy')+table('Nazwa|Domena|Kraj|Opiekun',[...people.map(x=>x[1]),...s.companies].map((x,i)=>[i?esc(x):link(7,x),i?'—':'port.example',i%2?'DE':'PL',adam])),stack(heading('Nowa firma'),input('company','Nazwa *'),input('domain','Domena'),input('general','E-mail ogólny'),input('address','Adres pocztowy'),input('phone','Telefon'),save('Zapisz firmę')))
  case 7:return layout(stack(heading('Port · port.example'),table('Osoba|Stanowisko',[[link(2,marta),'Kierowniczka zakupów'],['Tomasz Lewandowski','Dyrektor operacyjny']]),heading('Szanse sprzedaży'),link(31,offer+' · 12 000 EUR'),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
- case 8:return layout(stack(heading('Segmenty · Marina'),row(select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL'])),crm),stack(heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
+ case 8:return layout(stack(heading('Segmenty · Marina'),row(select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN'])),crm),stack(heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Źródło|Przykład|Pole docelowe',['Imię','Firma','E-mail','Język','Kraj'].map((x,i)=>[x,[marta,'Port',esc(s.mail),'PL','PL'][i],select('map'+i,'',['Imię','Firma','E-mail','Język','Kraj','Pomiń'],x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',true),select('owner','Opiekun',[adam,ewa]),btn('map','Sprawdź mapowanie','primary')))
  case 10:return layout(stack(heading('Kontrola · mariny.xlsx'),list(['Wiersze','220'],['Duplikaty','8'],['Błędy','3'],['Kandydaci','209']),link(13,'Porównaj duplikaty'),heading('Eksport'),select('scope','Zakres',['Błędy','Kandydaci'])),stack(heading('Import'),s.imported?'Zapisano 209 wpisów · 0 późniejszych zmian':'Brak zapisów',check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij 209 zapisów':'Zastosuj 209 wpisów','primary')))
  case 11:return layout(table('Etykieta|Klucz|Typ|Użycia',[['Liczba miejsc','berths','Liczba',12],['Region','region','Tekst',8]]),stack(input('name','Etykieta','Liczba miejsc'),input('key','Klucz','berths','text','readonly'),input('min','Minimum','0','number'),save('Zapisz pole')))
@@ -229,10 +245,14 @@ function screen(n){
  case 27:return layout(stack(heading('Próba SMTP · #P-1042'),event('Połączono',email,'10:42'),event('Przekazano treść','Oczekiwanie na końcowy wynik','10:42'),event('Zerwanie połączenia','Brak końcowej odpowiedzi serwera. Nie wiadomo, czy przyjęto wiadomość.','10:43')),stack(heading('Nie ponawiaj automatycznie'),area('evidence','Ustalenia operatora',''),btn('resolve','Zakończ bez ponawiania'),' <button disabled>Ponów</button>',link(1,'Wróć do wątku')))
  case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
  case 29:return intro+nav+'<div class="board">'+['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane'].map((stage,i)=>{
- const values=i===2?[12,10,9,7,5]:[8,6,5,3]
- return '<div class="stack">'+heading(stage)+'<b>'+values.reduce((a,b)=>a+b,0)+' 000 EUR</b>'+values.map((v,j)=>'<article class="box stack">'+(i===2&&!j?link(31,offer):people[(i*3+j+1)%15][1])+'<p><b>'+v+' 000 EUR</b></p>'+adam+'<p>Kontakt · piątek</p></article>').join('')+'</div>'
+ const cards=(i===2?[10,9,7,5]:[8,6,5,3]).map((value,k)=>({
+  value,title:people[(i*3+k+(i===2?2:1))%15][1]
+ }))
+ if(stage===s.stage)cards.unshift({value:12,title:link(31,offer)})
+ const total=cards.reduce((sum,c)=>sum+c.value,0)
+ return '<div class="stack">'+heading(stage)+'<b>'+total+' 000 EUR</b>'+cards.map(c=>'<article class="box stack">'+c.title+'<p><b>'+c.value+' 000 EUR</b></p>'+adam+'<p>Kontakt · piątek</p></article>').join('')+'</div>'
  }).join('')+'</div>'
- case 30:return layout(table('Szansa|Etap|Kwota|Opiekun',[[link(31,offer),s.stage,'12 000 EUR',adam],...people.slice(1).map(([name,co])=>[co,'Kontakt','—',adam])]),stack(heading('Etapy'),select('stage','Etap szansy',['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane'],s.stage),save('Zapisz etap')))
+ case 30:return layout(table('Szansa|Etap|Kwota|Opiekun',[[link(31,offer),s.stage,'12 000 EUR',adam],...people.slice(1).map(([name,co])=>[co,'Kontakt','—',adam])]),stack(heading('Etapy'),select('stage','Etap szansy',['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane'],s.stage),save('Zapisz etap')))
  case 31:return layout(stack(heading(offer),tag(s.stage),heading('12 000 EUR'),detail,event('Oferta wysłana',link(15,'Oferta_Port_v2.pdf'))),stack(heading('Opiekun · '+adam),taskLine(),link(32,'Zadania'),btn('won','Wygrana'),btn('lost','Przegrana')))
  case 33:return intro+nav+stack(title('20–26 stycznia 2025',spacer,link(34,'Zaplanuj spotkanie','primary')),table('Godzina|Pon 20|Wt 21|Śr 22|Czw 23|Pt 24|Sob 25|Nd 26',Array.from({length:10},(_,i)=>[i+8+':00',i===2?mint('Spotkanie zespołu'):'—','—','—','—',i===4?mint(link(32,s.task?esc(s.task.when)+' · '+esc(s.task.owner):'12:30 · zaplanuj telefon')):'—','—','—'])),log)
  case 34:return layout(stack(input('subject','Spotkanie','Prezentacja Marina Keeper'),dates,input('len','Czas (min)','30','number'),input('zone','Strefa','Europe/Warsaw'),input('where','Miejsce / URL'),'<p class="warning">Sprawdź kolizję z telefonem Ewy o 12:30.</p>',save('Zapisz termin')),stack(heading('Uczestnicy'),marta,adam,btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
@@ -396,7 +416,7 @@ function panels(n){
  case 24:case 26:main='<hr>'+heading('Obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa','10 wiadomości na skrzynkę'],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
  case 25:detail+='<hr>'+link(24,'Sprawdź nadawców');break
  case 27:main=attempts;break
- case 28:main=history('Wersje szablonu',[['Wersja 2','Zmieniono treść PL','21 sty'],['Wersja 1','Utworzył Adam','17 sty']]);detail=preview;break
+ case 28:main=history('Wersje szablonu',[['Wersja 2','Zmieniono treść PL','21 sty'],['Wersja 1','Utworzył Adam','17 sty']]);detail=box(heading('Podgląd · zwykły tekst'),'<p style="white-space:pre-wrap">'+esc(s.fields[28]?.body||plain)+'</p>');break
  case 31:main=history('Historia szansy',[['Kontakt',quote,'10:38'],['Przesłano ofertę',link(1,'Wątek Marty'),'10:15'],['Dokumenty',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break
  case 38:main='<hr>'+heading('Wolumen · wiadomości przyjęte')+['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>row(d,'<progress class="grow" max="40" value="'+(24+i)+'"></progress>',24+i)).join('');break
