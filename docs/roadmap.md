@@ -93,3 +93,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · materiały i archiwum
 [13 i 53](../next/web/tests/f2-archive.spec.ts) — rozwiń pierwotny list Adama w rozmowie. Możesz usunąć tylko tę wiadomość, archiwizować oddzielnie i przywrócić ją z kosza. Po nadejściu nowego listu z archiwum wraca rozmowa, a usunięty list zostaje w koszu. Biblioteka pokazuje wysłane kopie powiązane z konkretną wersją. Weryfikacja IMAP i rzeczywistych plików pozostaje poza symulacją.
+
+### F2 · poprawka po CI
+[Przebieg 23/32](https://github.com/Lipskus/MailLido/actions/runs/52623557930) ujawnił na 44 dwie akcje tego samego testu i wynik sugerujący błąd przed pierwszą próbą. Jeden przycisk zmienia teraz nazwę po teście; data i wynik wygasają razem po edycji. Nie zmieniono asercji.
