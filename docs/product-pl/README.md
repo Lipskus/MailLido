@@ -6,6 +6,8 @@ Mały zespół prowadzi w jednym miejscu bazę osób i firm, zwykłą pocztę or
 
 **Przykład:** Marta z firmy Port prosi o telefon w piątek. Otwierasz mail. Obok widzisz, że Marta odpowiedziała na drugi krok kampanii, trzeci został zatrzymany, a kolega prowadzi już ofertę. Dopisujesz telefon do tej oferty, wskazujesz kolegę i piątek. Wysyłasz krótkie potwierdzenie. Przechodzisz do następnej rozmowy. W piątek kolega otwiera zadanie i widzi tę samą wiadomość, jeśli ma dostęp do skrzynki. Nikt nie przepisuje nazwiska ani nie zakłada drugiej oferty.
 
+[F1 · Pierwsze trzy makiety do oceny](f1/README.md) — Poczta, karta klienta, kampania.
+
 ## Gdzie czego szukać
 
 |Miejsce w programie i opis|Co tu załatwisz|
