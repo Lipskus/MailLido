@@ -27,6 +27,12 @@
 - Bez docelowych serwerów: dokumentacja, projekt, prototyp, symulatory, lokalna poczta testowa, testy awarii, odtwarzanie w izolacji. Osobne dowody z uprawnionych środowisk dla dostawców, DNS, certyfikatów, tuneli i odtworzenia na docelowych hostach. Brak danych do testu oznacza „niesprawdzone”.
 - Nie rozpoczynamy od przepisywania działających elementów. Zachowujemy [kierunek techniczny](restart/architecture.md) i sprawdzamy przydatność kodu MailLido dla każdego przebiegu. Bez kopiowania forka, migracji z Sekaro i kasowania starych środowisk.
 
+## F2 · druga iteracja interakcji
+
+Punkt wyjścia 531d2a2: oba przebiegi CI zakończone powodzeniem, 50 testów prototypu. Rozszerzenie: 12 rozmów z własnymi szkicami, historią odpowiedzi, folderami i notatkami, zadania połączone z wątkami, ręczna pauza odbiorców z pomijaniem blokad. Próby: powrót z zadania do drugiej rozmowy, zamknięcie edytora, odwrócenie ręcznej pauzy i zmiana preferencji ruchu. Źródło wyników: [GitHub Actions](https://github.com/Lipskus/MailLido/actions/workflows/prototype.yml). Zapis w karcie przeglądarki, bez SMTP.
+
+Otwarte po porównaniu: karta firmy, kampania i kontrola partii, kalendarz, raporty i ustawienia wymagają pełniejszych sekcji. W 60 rozdzielić organizację i właściciela, w 66 zachować czytelny wątek nad panelem. Nie ma odbioru 1:1 ani próby płynności na urządzeniu docelowym.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.

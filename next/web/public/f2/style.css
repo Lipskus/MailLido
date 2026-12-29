@@ -24,3 +24,20 @@ dialog{width:min(560px,96vw);border:1px solid var(--line);border-radius:12px;pad
 .module{min-height:calc(100dvh - 10.5em)}.module .stack{overflow-wrap:anywhere}.module .stack>button+.stack>button{margin-left:.5em}.module .event{padding-block:.3em}.module .event>div{border-bottom:1px solid var(--line);border-radius:0}.module .scroll+.scroll{margin-top:0}.module .scroll+.scroll thead{display:none}.workspace{display:grid;grid-template-columns:16% 84%}.workspace>.side{border-right:1px solid var(--line);padding:.9em;background:var(--soft)}.workspace>.side a{font-size:.94em;margin-top:.18em}.workspace>.side h2{margin-bottom:.55em}.workspace .module{grid-template-columns:61% 39%;min-height:calc(100dvh - 7.6em)}.module>aside{background:color-mix(in srgb,var(--soft) 37%,var(--bg))}.module section>h2,.module aside>h2{font-size:1.26em}.module textarea{min-height:8em}.auth{padding-top:2em}.auth h1{margin-bottom:1em}.auth a{display:block;text-align:center;margin-inline:auto}.auth button{margin-top:1em}.auth .row{justify-content:center}.module>section>.stack>a{padding:.52em 0;display:block}.module .event time{margin-left:.8em}.grid textarea[name=text]{height:14em}.grid input:read-only:not([type=checkbox]){background:var(--soft)}
 @media(max-width:1050px){.workspace{display:block}.workspace>.side{display:flex;align-items:center;overflow-x:auto;gap:.45em;padding:.35em}.workspace>.side>*{flex:none}.workspace>.side a{width:auto}.workspace>.side>*:not(a){display:none}.workspace .module{min-height:0}}
 @media(max-width:760px){.module{min-height:0}.module .stack>button{margin-left:0!important}.module .event{margin-left:1em}.module>section,.module>aside{padding:.85em}.module select{width:100%}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs a{white-space:nowrap;flex:none}.bar{overflow-wrap:anywhere}}
+
+.messageBody{white-space:pre-wrap;overflow-wrap:anywhere}
+.thread .reply textarea{height:4.7em}
+.inbox .item.selected{box-shadow:inset 3px 0 var(--accent)}
+.inbox .task .stack,.thread,.results aside{overflow-wrap:anywhere}
+dialog textarea[name=draft]{min-height:40vh}
+.results .row{flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .arrive,dialog[open],[role=status]:not(:empty){animation:appear 155ms cubic-bezier(.2,.8,.2,1)}
+ .taskMode>.task.arrive{animation:sheet 190ms ease-out}
+ button,.item,.tabs a,tr{transition:background-color 120ms,color 120ms,box-shadow 120ms}
+ button:active{transform:translateY(1px)}
+ details[open]>p{animation:appear 130ms ease-out}
+ @keyframes appear{from{opacity:.68;transform:translateY(4px)}to{opacity:1;transform:none}}
+ @keyframes sheet{from{opacity:.75;transform:translateY(22px)}to{opacity:1;transform:none}}
+}
