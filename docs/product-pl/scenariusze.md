@@ -4,18 +4,23 @@
 
 To scenariusze przyszłego odbioru, nie wyniki testów. Najpierw przejdź je w tekście, potem na makietach, w prototypie i na trwałych danych. Po każdym przypadku sprawdź wynik także po odświeżeniu i z konta drugiej osoby. Używaj fikcyjnych danych i odbiornika testowego.
 
+Każdą próbę wykonaj na oddzielnej kopii fikcyjnych danych. Użyj dwóch sesji. Adam wykonuje operację, Ewa sprawdza skutki w granicach swoich praw. Jeśli opis nie zawęża dostępu, przyznaj obojgu prawa do wskazanych działań i obiektów. Po przerwaniu wróć przez ten sam link i sprawdź stan także z listy. Zapisz wersję, role, wynik oczekiwany i rzeczywisty, liczby przed i po, dowód oraz wynik powtórki. Brak próby oznacz „niesprawdzone”.
+
 ## Najważniejszy dzień pracy
 
-**01. Od listy do rozmów i sprzedaży.** Adam importuje 220 pozycji (C6), ogląda wyłączenia z przykładu K3 i widzi 200 gotowych. Wybiera kampanię „Porty”, dwie skrzynki i dwie wersje językowe. Sprawdza osobę z każdego języka, wysyła test do siebie, zatwierdza i uruchamia. Zmienia zaznaczenie w Kontaktach. Skład „Portów” wciąż wynosi 200. Po przyjęciu pierwszych listów przychodzi pięć odpowiedzi ludzi oraz trzy automaty.
+**01. Od listy do rozmów i sprzedaży.** Marta ma w firmie Port otwartą szansę z wysłaną ofertą. Adam i Ewa widzą firmę, ale tylko Adam ma dostęp do skrzynek. Adam importuje 220 wierszy: po 8 powtórkach i 3 błędach zostaje 209 kandydatów, po 4 wyłączeniach i 5 blokadach zostaje 200. W „Portach” sprawdza dwa języki i dwie skrzynki, wysyła test do siebie. Zatwierdza: zero prób kampanii, 0/200 i brak podstaw do obliczenia wskaźnika. Dopiero teraz uruchamia. Zmiana zaznaczenia w CRM nie zmienia składu. Po przyjęciu listów dla 80 udziałów przychodzi pięć odpowiedzi od pięciu uczestników: 5/80 = 6,25%.
 
-1. Marta prosi o telefon. Adam otwiera mail, ale jeszcze nie odpowiada. Nadal widzi sprawę w „Do odpowiedzi”. Z panelu dopina rozmowę do istniejącej oferty, zleca Ewie telefon na piątek i wysyła potwierdzenie. Marta nie dostanie kolejnego kroku. W piątek Ewa widzi zadanie z kontekstem i numerem telefonu.
+1. Marta prosi o telefon. Adam otwiera mail, ale jeszcze nie odpowiada. Nadal widzi sprawę w „Do odpowiedzi”. Z panelu dopina rozmowę do istniejącej szansy, zleca Ewie telefon na piątek i wysyła potwierdzenie. Marta nie dostanie kolejnego kroku. W piątek Ewa widzi zadanie z dozwolonym opisem i numerem telefonu. Przerwij sesję Adama po wysyłce przed powrotem do listy: po wejściu widzi tę samą próbę i jedno zadanie. Ewa nie otwiera pliku ani wątku. Po nadaniu dostępu trafia do właściwej rozmowy.
 2. Druga osoba chce cennik. Adam odpowiada z właściwej skrzynki, dodaje sprawdzony PDF, zakłada nową szansę i ustawia „Czekam na klienta” do wtorku. Po potwierdzeniu odpowiedzi otwiera następny wątek bez szukania listy.
 3. Trzecia osoba odmawia tej oferty. Adam kończy ten udział i zapisuje powód. Nie oznacza drugiej, niezwiązanej oferty jako przegranej.
 4. Czwarta prosi, by więcej nie pisać. Adam zapisuje właściwą blokadę, sprawdza skutki w innych kampaniach. Kolejny import nie powinien jej usunąć.
 5. Piąta kieruje do współpracownika. Adam zapisuje drugą osobę przy tej samej firmie, bez przenoszenia historii ani automatycznego startu kampanii.
-6. Automaty trafiają do oceny oddzielnie. W R3 „5 z 200 = 2,5%” prowadzi do tych pięciu osób. K8 wyjaśnia, dlaczego i kiedy wyjdzie każdy następny krok. Nie zakładamy, że pozostałe 195 osób dostanie list jutro.
+6. Automaty trafiają do oceny oddzielnie. Po objęciu pełnych 200 udziałów i przyjęciu 350 listów mamy 7 ludzkich wiadomości od tych samych pięciu uczestników i 3 automaty. W R3 „5 z 200 = 2,5%” prowadzi do tych pięciu osób. K8 wyjaśnia, dlaczego i kiedy wyjdzie każdy następny krok. Nie zakładamy, że pozostałe 195 osób dostanie list jutro.
 
-**02. Tydzień bez kampanii.** Ewa zakłada firmę bez ludzi, dodaje telefon po rozmowie, następnie adres. Pisze zwykły tekst, ustawia przypomnienie, umawia spotkanie, zapisuje wynik i zamyka szansę. Sprawdź, że program nie wymaga kampanii, subskrypcji ani działającej domeny śledzenia.
+**02. Tydzień bez kampanii.** Adam zakłada firmę bez ludzi. Ewa zapisuje rozmowę telefoniczną z centralą i zadanie. Po powrocie dodaje biuro@ jako kontakt ogólny bez fikcyjnej osoby. Tylko Ewa ma skrzynkę. Usługa publiczna nie jest skonfigurowana.
+
+- **02a · bez sprzedaży.** Ewa wysyła zwykły tekst, odbiera odpowiedź i kończy zadanie. Brak śledzenia i dopisanej rezygnacji, zero szans i kampanii.
+- **02b · ze sprzedażą.** Z tego samego punktu Ewa jawnie zakłada szansę dla firmy, planuje spotkanie, zapisuje wynik i zamyka tę szansę. Adam po powrocie widzi wynik w CRM, ale nie czyta poczty.
 
 ## Próby szczegółowe
 
@@ -29,7 +34,7 @@ To scenariusze przyszłego odbioru, nie wyniki testów. Najpierw przejdź je w t
 |08 C5 K3|Dodaj osobę pasującą do segmentu po zatwierdzeniu, usuń grupę|Zmiana w segmencie widoczna, skład zatwierdzony stały. Usunięcie grupy nie usuwa kontaktów|
 |09 C7 C9|Dwie osoby edytują warianty tego samego pola, potem próbują scalić wpisy z różnymi rolami|Konflikt wymaga decyzji. Zachowane ukryte wartości, członkostwa i blokady|
 |10 C8 K8|Archiwizuj kontakt, przywróć, następnie wznów tylko jeden udział|Przywrócenie niczego nie wysyła. Blokada nadal wygrywa z poleceniem wznowienia|
-|11 P1 P2|Dwie osoby odpowiadają jednocześnie, inna skrzynka traci połączenie|Druga osoba widzi pierwszą odpowiedź przed wysłaniem. Błąd dotyczy tylko uszkodzonej skrzynki|
+|11 P1 P2|Dwie osoby odpowiadają jednocześnie, inna skrzynka traci połączenie|Druga próba zatrzymana; widać trwającą wysyłkę, następnie pierwszą odpowiedź. Błąd dotyczy tylko uszkodzonej skrzynki|
 |12 P3 P4|Napisz odpowiedź i przekazanie, załącz plik zablokowany przez skaner, zmień urządzenie|Dwa szkice, brak wysyłki z plikiem, po odpięciu można wysłać; przekazanie nie zatrzymuje kampanii|
 |13 P5|Usuń jeden list, zarchiwizuj wątek, pobierz starą pocztę, potem nową odpowiedź|Tylko nowa odpowiedź przywraca wątek. Usunięty list nie powraca, dostawca zachowuje oryginał|
 |14 K4 K7|Przygotuj tylko PL bez DE. Dodaj osobę IT bez tłumaczenia drugiego kroku B|PL przechodzi samodzielnie. IT wymaga poprawy, pominięcia albo pełnej wersji zastępczej|
@@ -47,11 +52,15 @@ To scenariusze przyszłego odbioru, nie wyniki testów. Najpierw przejdź je w t
 |26 U7 U8|Przywróć obie bazy w izolacji, zasymuluj utratę nowszej decyzji i złą wersję wydania|Nie rusza wysyłka ani niezgodna aktualizacja. Operator dostaje opis rozbieżności i plan naprawy|
 |27 A0–U8|Długi adres, powiększenie 200%, telefon 360 px, klawiatura, ciemny motyw i język niemiecki|Żadna wymagana akcja nie ucieka poza ekran, fokus wraca do wiersza. Osobno sprawdź gęstość pulpitu 1440 i 1920|
 |28 U1 R4|Cofnij dostęp Google, wygaś subskrypcję Graph, wyłącz usługę AI i ponów webhook|Każda awaria ma niezależny stan i powrót. Bez utraty wiadomości, automatycznej zmiany nadawcy i podwójnego skutku|
-
-## Co świadomie proponuję do decyzji przed makietami
-
-1. **Start:** Dzisiaj dla zespołu, z możliwością wybrania Poczty. Zadania i kalendarz pod jednym wejściem Plan, obie listy można przypiąć. Firmy osobno.
-2. **Zakres poczty:** na początek pełna obsługa lokalna bez usuwania u dostawcy. Jeśli foldery mają się synchronizować również z Thunderbirdem, trzeba zmienić P5 i opisać konflikty przed rysowaniem.
-3. **Zespół:** uprawnienia skrzynek niezależne od dostępu do CRM, a zatwierdzanie kampanii jako prawo, nie obowiązek zatrudnienia drugiej osoby. W jednoosobowej instalacji właściciel może sam zatwierdzić i wystartować.
-4. **Języki:** jedna spójna wersja całej serii i domyślnie blokada przy braku tłumaczenia. Brak automatycznego przełączania na angielski.
-5. **Zakres pierwszego wydania:** pełny obieg kontakt → wiadomość → kolejne działanie oraz kampanie i zarządzanie instalacją. Dodatkowe adaptery mają osobne warunki odbioru. Nie przedstawiaj pierwszej używalnej wersji jako pełnego zastępstwa Sekaro.
+|29 P3 C2 · Historia|Adam rejestruje list spoza systemu, zamyka po zapisie.|Ewa z dostępem widzi jeden wpis; po synchronizacji potwierdza dopasowanie, żadnej nowej wysyłki.|
+|30 C3 K7 · Zmiana pracodawcy|Adam przygotowuje list dla Portu. Marta przechodzi do innej firmy przed startem.|Ewa widzi zatrzymaną pozycję i różnicę w danych; stare dokumenty nie trafiają do nowej firmy.|
+|31 C8 C9 U6 · Stary link|Adam scala rekordy, przychodzi rezygnacja z wcześniejszego listu.|Ewa nie wznowi serii innym osobistym adresem. Powtórzyć dla wspólnego biuro@ bez blokowania niezwiązanej osoby.|
+|32 U1 K6 · Odbiór|Adam ustawia Reply-To na innym koncie, które przestaje odbierać przed krokiem 2.|Ewa widzi zaległość, przywraca synchronizację. Odpowiedź zatrzymuje właściwy krok przed wznowieniem.|
+|33 P2 K9 · Równoległe szkice|Adam wysyła i traci połączenie. Ewa ma otwarty szkic odpowiedzi.|Ewa widzi próbę w toku lub wynik nieznany. Adam odzyskuje jej identyfikator; bez drugiego wysłania.|
+|34 K2 K7 · Zmiana wersji|Adam zatwierdza i uruchamia wersję 2 dla 200, tworzy szkic partii dla kolejnych 20, zamyka okno.|Ewa widzi rozdzielone wersje i liczby. Żaden z 20 nie startuje bez decyzji; krok 1 nie powtarza się starym osobom.|
+|35 U4 C6 · Cofnięcie delegacji|Adam planuje wysyłkę i eksport. Ewa odbiera mu prawa przed wykonaniem.|Adam nie pobiera pliku i nie uruchamia zlecenia. Ewa po przejęciu widzi powód pauzy. Powtórzyć po przygotowaniu eksportu.|
+|36 R1 R2 · Późna klasyfikacja|Adam tworzy zadanie zanim oznaczy odpowiedź jako zainteresowanie.|Ewa widzi propozycję powiązania, po ponowieniu nadal jedno zadanie.|
+|37 P2 S3 · Powrót do sprawy|Adam odkłada kontrolę do wtorku, Ewa ustawia niezależny telefon na piątek.|Po poniedziałkowej odpowiedzi wtorkowa kontrola wygasa, piątkowy telefon pozostaje.|
+|38 K6 K8 · Wspólne limity|Adam planuje kampanię A, Ewa B z tej samej skrzynki.|Obie strony widzą to samo obciążenie i dostępne miejsca z przykładu K6. Po zmianie doby przeliczenie w jawnej strefie.|
+|39 P1 U1 · Pierwszy odbiór|Adam podłącza skrzynkę z rokiem historii. Po przerwaniu importuje dalszą część.|Ewa widzi liczbę bieżących spraw bez lawiny historycznych zadań; może otworzyć wybrany stary wątek.|
+|40 R3 U4 · Raport|Adam odbiera pięć odpowiedzi po przyjęciu listów dla 80 z 200 uczestników i zapisuje filtr.|Ewa porównuje wynik przy tym samym zakresie, potem przy węższym prawie. Przed zawężeniem 5/80 = 6,25%; po ograniczeniu do 20 udziałów z jedną odpowiedzią 1/20 = 5%. Licznik i lista odpowiadają sobie, bez ujawniania pozostałych adresów.|

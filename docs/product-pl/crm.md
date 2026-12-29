@@ -2,7 +2,9 @@
 
 [Spis treści](README.md) · [Dalej: poczta](poczta.md)
 
-**Osoba** to człowiek. Może pracować dla dwóch firm i mieć trzy adresy. **Firma** to oddzielny wpis, nawet jeśli jeszcze nie znamy żadnego pracownika. **Adres ogólny** typu biuro@ należy do firmy lub do kontaktu typu „Skrzynka ogólna”, a nie do wymyślonej osoby. **Udział w kampanii** mówi tylko, co dzieje się z tym odbiorcą w jednej konkretnej serii. Jedna osoba może mieć wiele rozmów i ofert.
+**Osoba** to człowiek. Może pracować dla dwóch firm i mieć trzy adresy. **Firma** to oddzielny wpis, nawet jeśli jeszcze nie znamy żadnego pracownika. **Adres ogólny** typu biuro@ ma jeden wpis „Skrzynka ogólna” powiązany z firmą. Nie twórz fikcyjnej osoby. **Udział w kampanii** mówi tylko, co dzieje się z tym odbiorcą w jednej konkretnej serii. Jedna osoba może mieć wiele rozmów i ofert.
+
+Rozdziel kolumny: status relacji z osobą lub firmą, zainteresowanie w konkretnej odpowiedzi, etap wskazanej szansy i zakres zakazu kontaktu. Odmowa jednej oferty nie zmienia pozostałych.
 
 ## C1. Kontakty → Osoby
 
@@ -27,6 +29,8 @@ Nagłówek stale pokazuje nazwę, bieżącą firmę, główny adres, język, opi
 
 Przy adresie wybierz „Dodaj”, wpisz e-mail, etykietę np. służbowy oraz opcjonalną firmę. Oznacz główny. Przy kilku adresach jeden jest domyślny; wybór innego w wiadomości nie zmienia domyślnego. Usuwając główny wskaż następcę lub potwierdź brak adresu. Zmiana adresu nie przekierowuje zatwierdzonych listów. Zatrzymuje zależne pozycje do ponownego sprawdzenia. Historia i blokady poprzedniego adresu zostają.
 
+Wybór „Marta / Port / zakupy / służbowy” wiąże osobę, firmę, rolę, adres i język z planem i historią. Przy zmianie pracodawcy zatrzymaj tylko zależne plany. Pokaż różnice i wymagaj ponownego wyboru treści, podpisu i plików. Nie przenoś starej korespondencji do nowej firmy.
+
 Język kontaktu wybierz osobno od kraju. Obsłuż co najmniej PL, EN, DE, TR, RU, LT, LV, IT, FR oraz ES, UK (ukraiński), NL, CS, SK, PT. „Nieznany” to poprawna wartość. Przy przenoszeniu starego pola „Lang” pokaż np. „Deutsch → DE, D → do decyzji”. Zapisz dopiero po podglądzie, zachowaj źródło. Nie zgaduj języka na podstawie domeny.
 
 „Sprawdź adresy” najpierw podaje liczbę i usługę, której przekażemy adresy. Można ograniczyć się do lokalnego sprawdzenia formatu. Po starcie zobaczysz postęp, datę, wynik dla adresu: poprawny według usługi, ryzykowny, błędny, nieustalony. Awaria usługi nie oznacza błędnego adresu. Ponów nierozstrzygnięte. Rozpoznanie dostawcy domeny jest informacją techniczną, nie zgodą na wysyłkę.
@@ -49,6 +53,8 @@ Widok szczegółów listy łączy definicję, członków, eksport i zależne kam
 
 ## C6. Importy i eksporty
 
+**Zakres:** same firmy, osoby lub adresy. Nieznany adres oznacz „Nierozpoznany”; nie zgaduj imienia, płci ani firmy z domeny. Porównuj też z wcześniejszymi plikami. Identyczna nazwa lub domena firmy daje sugestię: wybierz docelową firmę, sprawdź relacje, przenieś wybrane i archiwizuj zbędny wpis. Konflikt niedostępnego pola skieruj do uprawnionej osoby bez wartości w raporcie.
+
 1. **Wybierz plik** CSV/XLSX, arkusz, wiersz nagłówka, kodowanie i separator tam, gdzie dotyczą. Pokaż próbkę z polskimi znakami i telefonami. Niedozwolony lub uszkodzony plik daje opis przyczyny i przykładowy format.
 2. **Dopasuj kolumny**: po lewej nazwa i trzy przykłady, po prawej pole osoby, firmy, dodatkowy adres, język, tag, nowe pole lub pomiń. Wskaż główny adres i grupę docelową. Zapisz układ do kolejnych plików. Nie utwórz dwóch firm z tej samej jednoznacznej pozycji.
 3. **Sprawdź**: nowi, istniejący, powtórzeni w pliku, sprzeczni, błędni. Dla istniejących wybierz pomiń, uzupełnij puste albo zastąp wskazane pola. Puste komórki nie kasują danych bez wyraźnej decyzji. Rozbieżne dopasowania trafiają do ręcznej decyzji. Blokady pozostają.
@@ -63,7 +69,11 @@ Lista: etykieta, stały klucz do szablonu, typ, użycie, widoczność. Dodaj tek
 
 ## C8. Blokady, archiwum i odzyskiwanie
 
-„Wykluczenia” wyszukuje po adresie lub osobie. Dodaj pojedynczy adres, całą osobę albo importuj listę, wskaż zakres (kampanie / cała poczta wychodząca), źródło i powód. Zobacz liczbę zatrzymanych pozycji i historię. Odblokowanie wymaga prawa, powodu i rozwiązania każdej obowiązującej blokady. Nie wznawia kolejki. Ponowny import ani nowy adres tej samej zablokowanej osoby nie znoszą ograniczenia osoby.
+„Wykluczenia” wyszukuje po adresie lub osobie. Dodaj pojedynczy adres, całą osobę albo importuj listę, wskaż zakres (marketing, także pojedynczy / cała poczta wychodząca), źródło i powód. Zobacz liczbę zatrzymanych pozycji i historię. Odblokowanie wymaga prawa, powodu i rozwiązania każdej obowiązującej blokady. Nie wznawia kolejki. Ponowny import ani nowy adres tej samej zablokowanej osoby nie znoszą ograniczenia osoby.
+
+Po scaleniu zachowaj powiązanie dawnych linków. Późna rezygnacja dotycząca jednoznacznej osoby obejmuje jej obecne i przyszłe osobiste adresy w tym zakresie. Dla biuro@ blokuj adres, nie pracowników. Przy wątpliwości zatrzymaj zależne pozycje do wyjaśnienia. Sprawdzaj też adres wpisany ręcznie. Pokaż wszystkie powody i zakresy przed zmianą.
+
+Dla subskrypcji zapisz źródło, datę, adres, zakres i historię wycofania. Brak blokady nie oznacza zapisu. Wycofanie zatrzymuje zależne wysyłki; zdjęcie blokady nie odtwarza zapisu.
 
 |Polecenie|Co znika lub staje|Co pozostaje|
 |---|---|---|

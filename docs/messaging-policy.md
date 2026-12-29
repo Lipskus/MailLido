@@ -2,11 +2,13 @@
 
 Decision: 2026-12-24, following product-owner approval of P0 and three implementation requirements.
 
+F0.1 clarification (2026-12-29): manual history entries and drafts never submit. Apply the same marketing preflight from the composer. Subscription records require source, date, scope and withdrawal history; absence of suppression is not enrollment. See [C8](product-pl/crm.md) and [P3](product-pl/poczta.md).
+
 ## Two workflows
 
 | Property | Correspondence | Campaign / marketing |
 | --- | --- | --- |
-| Entry point | Conversations: New message, Reply, Reply all, Forward | Campaigns, including individual marketing sends |
+| Entry point | Conversations: New message, Reply, Reply all, Forward | Campaigns or individual marketing from the composer |
 | Purpose | Individual non-marketing conversation, requested reply or operational communication | Promotional outreach, sequences and newsletters |
 | Rendering | Plain text by default; optional email-safe HTML | Plain text or email-safe HTML; same policy in either format |
 | Unsubscribe insertion | No automatic unsubscribe block or List-Unsubscribe headers | Required recipient opt-out under product policy |

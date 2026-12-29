@@ -1,6 +1,6 @@
 # MailLido po Sekaro — jak ma działać program
 
-24.12.2026 · Projekt do przeczytania i skorygowania przed rysowaniem. Poniżej opisujemy **przyszłe** zachowanie. Stan kodu opisuje osobno porównanie. Nazwa robocza pozostaje MailLido.
+29.12.2026 · **F0.1 — specyfikacja przed makietami.** Opisujemy wymagania, nie gotowość kodu. Pierwszy zakres obejmuje pracę bez kampanii, kampanie i utrzymanie. Dodatkowe adaptery mają oddzielny odbiór.
 
 Mały zespół prowadzi w jednym miejscu bazę osób i firm, zwykłą pocztę oraz wielojęzyczne kampanie. Każda rozmowa może skończyć się odpowiedzią, zadaniem, spotkaniem lub sprzedażą. Nie trzeba prowadzić sprzedaży, żeby używać poczty. Nie trzeba uruchamiać kampanii, żeby prowadzić relacje.
 
@@ -21,7 +21,18 @@ Mały zespół prowadzi w jednym miejscu bazę osób i firm, zwykłą pocztę or
 
 ## Kontrola zakresu
 
-- [Ponowny audyt F0 przed makietami](audyt-f0.md) · 29.12.2026 · osiem decyzji do uzgodnienia i próby 29–40. Rekomendacje, nie zatwierdzone zmiany wymagań.
+[Audyt F0](audyt-f0.md) zachowuje stan sprzed korekty. Obowiązują poniższe decyzje i szczegóły w rozdziałach.
+
+|Decyzja F0.1|Gdzie|Próby kontrolne|
+|---|---|---|
+|1. Historia i szkic nie wysyłają. Cel decyduje o kontroli wysyłki.|P3, K5, C8|02, 12, 16, 29|
+|2. Odbiorca ma konkretny kontekst i zakres ograniczeń.|C1–C9, K3|06–10, 30–31|
+|3. Start od własnej pracy i nieprzydzielonych. Jeden wątek, niezależne zadania i lokalne foldery.|A2, P1–P5, S2–S3|01–02, 11–13, 37, 39|
+|4. Sprawdzamy odbiór odpowiedzi i wspólne limity.|U1, K5–K8|17, 23, 32, 38|
+|5. Jeden język serii dla odbiorcy. Zatwierdzenie partii nie uruchamia jej.|K2–K7|08, 14–15, 34|
+|6. Osobne prawa skrzynek i działań, możliwa akceptacja jednoosobowa. Nie ponawiamy niepewnej próby.|U4, K9, R1–R2|18, 22, 33, 35–36|
+|7. Postęp i odpowiedzi mają różne mianowniki.|C6, K3, R3|01, 40|
+|8. Podstawowa praca niezależna od adapterów. Ochrona przed pierwszą wysyłką.|[Roadmapa](../roadmap.md)|02, 24–28|
 
 - [Co miało Sekaro, co mamy w MailLido i co zmieniamy](porownanie.md). Tu są też rzeczy, których nie przenosimy.
 - [Indeks kodu obu repozytoriów i przeznaczenie 60 dawnych widoków](indeks.md). Symbole A0–U8 wskazują odpowiednie opisy, nie numer planszy.

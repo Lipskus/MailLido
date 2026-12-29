@@ -2,7 +2,7 @@
 
 [Spis treści](README.md) · [Dalej: reguły i raporty](reguly.md)
 
-**Szansa sprzedaży** to konkretna sprawa, którą można wygrać lub przegrać. Firma może rozważać dwa różne zakupy. Odmowa jednego nie zamyka drugiego. **Lejek** to nazwana lista etapów, np. Rozmowa → Wycena → Negocjacje. **Zadanie** ma termin wykonania. **Spotkanie** zajmuje czas od–do. Nie trzeba zakładać szansy, aby zaplanować telefon.
+**Szansa sprzedaży** to konkretna sprawa, którą można wygrać lub przegrać. Firma może rozważać dwa różne zakupy. Odmowa jednego nie zamyka drugiego. **Lejek** to nazwana lista etapów, np. Rozmowa → Wycena → Negocjacje. **Zadanie** może trafić do „Bez terminu”; wtedy nie ustawiamy automatycznego alarmu. **Spotkanie** zajmuje czas od–do. Nie trzeba zakładać szansy, aby zaplanować telefon.
 
 ## S1. Sprzedaż → tablica, lista, konfiguracja
 
@@ -14,7 +14,7 @@ Filtry: opiekun, zespół, firma, osoba, proces, etap, bez działania, data otwa
 
 ## S2. Nowa szansa i karta sprawy
 
-Z firmy, osoby, wątku lub tablicy kliknij „Nowa szansa”. Sprawdź podobne otwarte sprawy. Wpisz temat, wskaż firmę lub osobę, proces, etap i właściciela. Opcjonalnie opis, uczestnicy i role, kwota, waluta, szansa procentowa, przewidywane zamknięcie, źródło i następny krok. Nieznana kwota nie jest zerem. „Powiąż z istniejącą” pozwala zamiast tego dopiąć rozmowę.
+Z firmy, osoby, wątku lub tablicy kliknij „Nowa szansa”. Sprawdź podobne otwarte sprawy. Wpisz temat, wskaż firmę lub osobę, proces, etap i właściciela. Opcjonalnie opis, uczestnicy i role, kwota, waluta, szansa procentowa, przewidywane zamknięcie, źródło i następny krok. Nieznana kwota nie jest zerem. „Powiąż z istniejącą” pozwala zamiast tego dopiąć rozmowę. Wybierz konkretne wiadomości; z tego samego wątku można powiązać różne listy z dwiema szansami. Oferta jest dokumentem, nie etapem ani osobnym procesem wycen. Wskaż dokument i wersję PDF; nazwa pliku nie ustala wersji.
 
 Na karcie u góry etap, kwota, termin, opiekun i następne działanie. Niżej:
 - **Przebieg** — chronologia rozmów, notatek i zmian; dodaj podsumowanie telefonu lub poproś współpracownika o pomoc.
@@ -28,7 +28,7 @@ Na karcie u góry etap, kwota, termin, opiekun i następne działanie. Niżej:
 
 Domyślna lista grupuje zaległe, dzisiejsze, nadchodzące i bez terminu. Osobno „Zlecone przeze mnie”, „Zespół”, „Zakończone” i „Anulowane”. Wiersz: rodzaj, tytuł, klient, powiązana sprawa, prowadzący, termin, priorytet, przypomnienie. Obok po zaznaczeniu treść źródłowej rozmowy i poprzednie ustalenia.
 
-„Dodaj” → co zrobić, kto, termin lub świadomie bez daty, priorytet, przypomnienie, notatka, powiązania. Z wątku system wypełnia osobę, firmę i źródło. Adresat zadania widzi tylko dostępne mu dane; przed przekazaniem pokaż, jeśli zabraknie mu kontekstu. Zapis ujawnia to samo zadanie w Dzisiaj, na karcie i w planie, bez tworzenia kopii.
+„Dodaj” → co zrobić, kto, termin lub świadomie bez daty, priorytet, przypomnienie, notatka, powiązania. Z wątku system wypełnia osobę, firmę i źródło. Adresat zadania widzi tylko dostępne mu dane; przed przekazaniem pokaż, jeśli zabraknie mu kontekstu. Zapis ujawnia to samo zadanie w Dzisiaj, na karcie i w planie, bez tworzenia kopii. Jeśli brakuje dostępu do poczty, wpisz oddzielny dozwolony opis albo wybierz inną osobę. Zlecenie nie zmienia prowadzącego wątek.
 
 „Odłóż przypomnienie” zmienia tylko alarm. „Przenieś termin” zmienia zobowiązanie. „Wykonano” pozwala zapisać rezultat i utworzyć kolejny krok z tymi samymi powiązaniami. Anuluj z powodem lub otwórz ponownie. Zakończenie grupowe pokazuje sukcesy i niepowodzenia z możliwością poprawy. Przypomnienia powstają na serwerze także po zamknięciu przeglądarki. Po powrocie jedno powiadomienie na wystąpienie, nie seria duplikatów.
 

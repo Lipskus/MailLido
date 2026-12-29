@@ -1,5 +1,7 @@
 # MailLido po Sekaro — ponowny odbiór F0 przed makietami
 
+> Zapis historyczny. Rozstrzygnięcia z 29.12.2026 wprowadzono w [F0.1](README.md) i [40 scenariuszach](scenariusze.md). Poniższe propozycje opisują punkt wyjścia.
+
 29.12.2026 · [Spis projektu](README.md) · [Roadmapa](../roadmap.md) · [Próby 01–28](scenariusze.md)
 
 **Decyzja audytu: F0 wymaga korekty.** Zachować kierunek produktu, podział prywatny/publiczny i gęste widoki. Wstrzymać komplet makiet do uzgodnienia poniższych ośmiu reguł. To wnioski do decyzji właściciela, nie zmiana ustaleń ani polecenie przebudowy aplikacji.
