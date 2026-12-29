@@ -81,3 +81,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · kontrola po przyjęciu i powrót do sprawy
 [37, 39, 42–44](../next/web/tests/f2-followup.spec.ts) — nowa wiadomość → 3 dni od przyjęcia → zadania. Symulacja 72 h nie wysyła ponownie. Automat pozostawia kontrolę, człowiek ją zamyka, niezależne zadanie można anulować. W 45 można otworzyć konkretny list po wznowieniu importu, w 26 porównać rezerwację dwóch adresów. [133 testy UI](https://github.com/Lipskus/MailLido/actions/runs/52622282351) obejmowały wersję przed zmianą treści i przypomnień.
+
+### F2 · import z tabeli i rewizja spotkania
+[51 i 52](../next/web/tests/f2-revisions.spec.ts): walidacja prostych tabel bez cytowanych separatorów, wznowienie po zmianie kolejności nagłówków, pojedynczy szkic bez startu, zachowanie identyfikatora ICS i numeru rewizji, odrzucenie odpowiedzi dotyczącej wcześniejszej wersji terminu. [135 testów UI](https://github.com/Lipskus/MailLido/actions/runs/52622582254) przed ostatnimi zmianami.

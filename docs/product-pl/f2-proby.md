@@ -16,6 +16,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 - [37, 39, 42–44](../../next/web/tests/f2-followup.spec.ts): automat i kontrola po 72 h, jeden alert, niezależne anulowanie telefonu, odczyt archiwalnego listu, rezerwacja przy drugim adresie.
 
+- [51–52](../../next/web/tests/f2-revisions.spec.ts): naprawa wklejonej tabeli i powrót do jednej partii, późna zgoda a zmiana spotkania.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

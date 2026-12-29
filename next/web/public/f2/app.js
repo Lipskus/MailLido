@@ -771,7 +771,7 @@ function extraPanel(n){
  case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||''),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle','Telefon i szansa'),s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...['zakupy@port.example','anna@port.example'].map((mail,k)=>row('Anna Nowak · '+mail,btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
  case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
- case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'')
+ case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
  case 10:return stack(heading('Przetwarzanie wierszy'),tag('Przetworzono: '+(s.processed||0)+' / 220'),btn('process','Przetwórz 50 wierszy'),btn('downloadRows','Pobierz CSV'),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':'')
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
  case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),contentVersions())
@@ -781,7 +781,10 @@ function extraPanel(n){
  case 52:return stack(btn('failDns','Symuluj nieudane odnowienie'),s.dnsFailure?'Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat':'')
  case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
- case 19:return controls()
+ case 19:{
+  const batch=s.campaignDrafts?.[s.editCampaign]?.batch
+  return batch?stack(heading('Partia z importu · '+batch.length),tag('Próby wysyłki: 0'),table('Firma|Adres',batch.map(r=>[esc(r.company),esc(r.address)])),link(9,'Wróć do mapowania')):controls()
+ }
  case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop?'Sprzeciw':s.reserved?stack('Porty · Mariny DE czeka 14 dni',table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
  case 27:return s.resolution?box(heading('Rozliczono #P-1042'),esc(s.resolution)):''
@@ -798,7 +801,7 @@ function extraPanel(n){
  case 2:return stack(heading('Historia spoza systemu'),area('external','Treść wpisu',''),btn('external','Zarejestruj list'),...(s.external||[]).map((v,k)=>box(esc(v.body),v.matched?'Dopasowano do poczty':btn('match:'+k,'Potwierdź dopasowanie'))))
  case 34:{
   const m=s.meetings?.find(x=>x.key===s.editMeeting)
-  return m?stack(heading('Status zaproszeń'),...['Marta Nowak','Adam Kowalski'].map((name,k)=>box(name,esc(m.answers?.[k]||'Brak odpowiedzi'),m.invited?row(btn('accept:'+k,'Akceptacja'),btn('decline:'+k,'Odmowa')):'')),btn('cancelEvent','Odwołaj spotkanie')):''
+  return m?stack(heading('Status zaproszeń · v'+(m.revision||1)),m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',...['Marta Nowak','Adam Kowalski'].map((name,k)=>box(name,esc(m.answers?.[k]||'Brak odpowiedzi'),m.invited?row(btn('accept:'+k,'Akceptacja'),btn('decline:'+k,'Odmowa')):'')),btn('cancelEvent','Odwołaj spotkanie')):''
  }
  default:return ''
  }
@@ -1028,11 +1031,32 @@ function extra(a,k){
   s.paste=val('paste')
   const [head,...rows]=s.paste.split(/\r?\n/)
   const cols=head.split(/[;\t,]/).map(h=>h.trim().toLowerCase())
+  delete s.pasteBatch
   const missing=(s.schema||['e-mail','firma']).filter(h=>!cols.includes(h))
   if(missing.length)s.pasteResult='Brak kolumn: '+missing.join(', ')
   else if(!rows.length||rows.some(r=>r.split(/[;\t,]/).length!==cols.length))s.pasteResult='Sprawdź liczbę kolumn'
-  else {s.schema=cols;s.pasteResult='Schemat zapisany · wiersze: '+rows.length}
+  else if(new Set(cols).size!==cols.length||cols.includes(''))s.pasteResult='Nagłówki muszą być unikalne i pełne'
+  else {
+   const batch=rows.map(r=>{
+    const parts=r.split(/[;\t,]/).map(x=>x.trim())
+    return {company:parts[cols.indexOf('firma')],address:parts[cols.indexOf('e-mail')].toLowerCase()}
+   })
+   if(batch.some(r=>!r.company||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.address)))s.pasteResult='Popraw firmę lub adres'
+   else if(new Set(batch.map(r=>r.address)).size!==batch.length)s.pasteResult='Sprawdź powtórzone adresy'
+   else {s.schema=cols;s.pasteBatch=batch;s.pasteResult='Schemat zapisany · wiersze: '+rows.length}
+  }
   break
+ }
+ case 'draftBatch':{
+  if(!s.pasteBatch||s.paste!==val('paste'))return notice('Ponownie sprawdź nagłówki.')
+  s.campaignDrafts??=[]
+  const signature=JSON.stringify(s.pasteBatch)
+  let index=s.campaignDrafts.findIndex(d=>d.batch&&JSON.stringify(d.batch)===signature)
+  if(index<0){
+   const name='Import · '+(s.campaignDrafts.length+1)
+   index=s.campaignDrafts.push({name,kind:'Cold mailing',owner:adam,language:'PL',batch:s.pasteBatch})-1
+  }
+  return action('editCampaign',String(index))
  }
  case 'process':s.processed=Math.min(220,(s.processed||0)+50);break
  case 'downloadRows':{
@@ -1146,8 +1170,9 @@ function extra(a,k){
  case 'support':s.supported=checked('supported');break
  case 'cancelEvent':
   s.meetings=s.meetings.filter(m=>m.key!==s.editMeeting);delete s.editMeeting;delete s.fields[34];delete s.log[34];location.hash=url(33);break
- case 'accept':case 'decline':{
+ case 'staleInvite':case 'accept':case 'decline':{
   const m=s.meetings.find(x=>x.key===s.editMeeting)
+  if(a==='staleInvite'&&m?.previousInvite<m.revision){m.late=true;break}
   if(!m?.invited)return
   m.answers??={};m.answers[k]=a==='accept'?'Potwierdzono':'Odrzucono';break
  }
@@ -1195,7 +1220,7 @@ function extra(a,k){
    if(s.campaignDrafts.some((d,i)=>i!==s.editCampaign&&d.name.toLowerCase()===val('name').toLowerCase())||val('name').toLowerCase()==='porty')return notice('Ta nazwa kampanii jest już używana.')
    for(const key of ['listChoice','subscription','basis','offline','all'])delete values[key]
    s.editCampaign??=s.campaignDrafts.length
-   s.campaignDrafts[s.editCampaign]={...values,name:val('name'),kind:s.kind}
+   s.campaignDrafts[s.editCampaign]={batch:s.campaignDrafts[s.editCampaign]?.batch,...values,name:val('name'),kind:s.kind}
   }
   if(id===21){
    if(checked('exception')&&(!val('reason')||s.stop))return notice('Wymagany powód. Blokady nie można ominąć.')
@@ -1220,7 +1245,11 @@ function extra(a,k){
    const clash=[...s.meetings,teamMeeting].find(m=>m.key!==s.editMeeting&&start<instant(m)+Number(m.len)&&end>instant(m))
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
-   s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,invited:false})
+   const old=s.meetings.find(m=>m.key===key)
+   if(old&&meetingFields.every(k=>old[k]===values[k]))return notice('Termin bez zmian.')
+   const revision=(old?.revision||0)+1
+   const previousInvite=old?.invited?old.revision||1:old?.previousInvite
+   s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,revision,previousInvite,invited:false})
    s.editMeeting=key
    s.week=monday(values.date)
   }
@@ -1282,7 +1311,7 @@ function extra(a,k){
  case 'ics':{
   if(!cleanMeeting()||!s.editMeeting)return notice('Najpierw zapisz termin.')
   const {date,time}=s.fields[34],el=document.createElement('a')
-  el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+s.fields[34].subject.replace(/[\\,;]/g,'\\$&'),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
+  el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','SEQUENCE:'+((s.meetings.find(m=>m.key===s.editMeeting).revision||1)-1),'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+s.fields[34].subject.replace(/[\\,;]/g,'\\$&'),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
   el.download='spotkanie.ics';el.click();return
  }
  case 'invite':
