@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **37/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **42/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -43,12 +43,12 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **37/67 PNG**. Nowe widoki s�
 |35|R1|[Automatyzacje](35-automatyzacje.png)|Do oceny|
 |36|R2|[Decyzje i wykonania](36-decyzje-i-wykonania.png)|Do oceny|
 |37|R3|[Raport kampanii](37-raport-kampanii.png)|Do oceny|
-|38|R3|Raporty operacyjne|Plan|
-|39|R3|Raport sprzedaży|Plan|
-|40|R4|Integracje|Plan|
-|41|R4|Dostęp API|Plan|
+|38|R3|[Raporty operacyjne](38-raporty-operacyjne.png)|Do oceny|
+|39|R3|[Raport sprzedaży](39-raport-sprzedazy.png)|Do oceny|
+|40|R4|[Integracje](40-integracje.png)|Do oceny|
+|41|R4|[Dostęp API](41-dostep-api.png)|Do oceny|
 |42|R4|Kalendarze zewnętrzne|Plan|
-|43|U1|Skrzynki|Plan|
+|43|U1|[Skrzynki](43-skrzynki.png)|Do oceny|
 |44|U1|Dodaj skrzynkę|Plan|
 |45|U1|Synchronizacja i limity|Plan|
 |46|U2|Nadawca i podpis|Plan|
@@ -211,3 +211,23 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **37/67 PNG**. Nowe widoki s�
 ### 37 · Raport kampanii
 
 ![Raport kampanii](37-raport-kampanii.png)
+
+### 38 · Raporty operacyjne
+
+![Raporty operacyjne](38-raporty-operacyjne.png)
+
+### 39 · Raport sprzedaży
+
+![Raport sprzedaży](39-raport-sprzedazy.png)
+
+### 40 · Integracje
+
+![Integracje](40-integracje.png)
+
+### 41 · Dostęp API
+
+![Dostęp API](41-dostep-api.png)
+
+### 43 · Skrzynki
+
+![Skrzynki](43-skrzynki.png)
