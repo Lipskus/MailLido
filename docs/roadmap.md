@@ -51,6 +51,8 @@ Kolejne warunki odbioru: pełne warianty [01–59](product-pl/scenariusze.md), w
 
 Przebieg [9f6336d](https://github.com/Lipskus/MailLido/actions/runs/52616954790): 116/117. W 47 po wysłaniu gubiono kolejny wątek z poprzedniego folderu. Zapamiętać następną rozmowę przed zmianą stanu, sprawdzić, czy pozostaje dostępna, i otworzyć ją przy „→”. Test sprawdza treść otwartego wątku. Dodatkowo rozbudowano 05 (karta i firma z trzeciej strony DE), widoki 07, 19, 25, 37, 44, anulowanie zadania i obsługę importu.
 
+Próba 59 ma dodatkowe [cztery testy kontroli odbiorcy](../next/web/tests/f2-policy.spec.ts). Widok 19 zapisuje kopię tekstową z nagłówkami do lokalnego podglądu po zatwierdzeniu, bez połączenia z SMTP. Sprawdza zakaz całej wysyłki, brak usługi publicznej, odrębne zapisy A/B, powtórzenie i wycofanie zapisu. Nie jest to dowód doręczenia ani pełnego MIME.
+
 ## Ślad decyzji
 
 [Poprzedni R0–R9](roadmap-r0-r9.md) · [stan prób offline](restart/offline-status.md) · [P0–P8](roadmap-p0-p8.md) · [dotychczasowe różnice wizualne](../next/web/REVIEW.md). Dawne etapy nie są automatycznie zaliczone w nowym planie.

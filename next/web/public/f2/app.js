@@ -392,6 +392,15 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
  const {name,value,checked}=e.target
+ if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
+ if(id===19&&['listChoice','basis','subscription','offline','all','language'].includes(name)){
+  delete s.previewSignature
+  s.rules=ruleInputs()
+  s.membership??={}
+  s.membership[s.rules.list]=s.rules.subscription
+  s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
+  render();field(name)?.focus({preventScroll:true})
+ }
  if(['forward','forwardTo'].includes(name))s[name]=value
  if(id===44){
   delete s.mailCheck
@@ -484,21 +493,60 @@ function capacity(){
  ['Doba','Europe/Warsaw · 00:00–24:00']),
  row(btn('priority','Zmień pierwszeństwo'),input('manual','Ręczne przed startem',manual,'number'),btn('replan','Przelicz plan')),link(45,'Zmień limit i rezerwę'))
 }
+function outreachReason(kind,d){
+ if(d.all)return 'Zakaz całej wysyłki'
+ if(kind==='Korespondencja')return ''
+ if(s.stop||s.unsub)return 'Sprzeciw'
+ if(s.edgeOff||d.offline)return 'Kontrola publiczna niedostępna'
+ if(!d.basis)return 'Niepotwierdzona dopuszczalność'
+ if(kind==='Newsletter'&&!d.subscription)return 'Brak zapisu na listę '+(d.list||'A')
+ return ''
+}
+function ruleInputs(){
+ const list=val('listChoice')||'A'
+ return {list,basis:field('basis').checked,offline:field('offline').checked,all:field('all').checked,subscription:field('subscription').checked}
+}
+function original(kind,lang){
+ if(kind==='Korespondencja')return lang==='DE'?'Anbei das vereinbarte Dokument.':'Przesyłam uzgodniony dokument.'
+ if(kind==='Cold mailing')return lang==='DE'?'Guten Tag,\nsprechen wir über den Hafen?\nAdam Kowalski\nAntworten Sie mit STOP oder besuchen Sie https://link.zespol.example/r/demo':s.text||plain
+ return 'Informacje zespołu · Zrezygnuj: https://link.zespol.example/r/demo'
+}
+function previewBatch(){
+ const input=ruleInputs()
+ return {kind:s.kind,policy:input,lang:val('language'),body:original(s.kind,val('language')),address:s.mail}
+}
+function controlBatch(action){
+ const batch=previewBatch(),reason=outreachReason(s.kind,batch.policy)
+ const signature=JSON.stringify(batch)
+ if(reason||!batch.address)return notice(reason||'Brak adresu')
+ if(action==='signBatch'){
+  s.previewSignature=signature
+  notice('Zatwierdzono · zero prób')
+ }else{
+  if(signature!==s.previewSignature)return notice('Dane zmienione · zatwierdź ponownie')
+  s.proofs??=[]
+  if(s.proofs.some(p=>p.signature===signature))return notice('Ta próba jest już zapisana')
+  s.proofs.push({...batch,signature})
+  notice('Dodano do lokalnego odbiornika')
+ }
+}
+
 function controls(){
  const d=s.rules||{}
  const kind=s.kind
- const reason=d.all?'Zakaz całej wysyłki':kind==='Korespondencja'?'':s.stop||s.unsub?'Sprzeciw':
-  d.offline?'Kontrola publiczna niedostępna':!d.basis?'Niepotwierdzona dopuszczalność':
-  kind==='Newsletter'&&!d.subscription?'Brak zapisu na listę A':''
- const body=kind==='Cold mailing'?s.text||plain:kind==='Korespondencja'?'Przesyłam uzgodniony dokument.':'Informacje zespołu · Zrezygnuj: https://link.zespol.example/r/demo'
+ const reason=outreachReason(kind,d)
+ const body=original(kind,s.fields[19]?.language)
  return stack(heading('Kontrola kontaktu · '+marta),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
-  check('subscription','Aktywny zapis na listę A',d.subscription),
+  select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription),
   check('offline','Brak usługi publicznej',d.offline),
   check('all','Zakaz całej wysyłki',d.all)),
   btn('rules','Sprawdź odbiorcę'),
   reason?'<p class="warning">'+reason+'</p>':mint('Dopuszczony do dalszej kontroli'),
-  heading('Oryginał próbny · '+kind),'<pre class="source">Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>')
+  heading('Oryginał próbny · '+kind),'<pre class="source">Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
+  row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
+  heading('Odbiornik lokalny · '+(s.proofs||[]).length),
+  ...(s.proofs||[]).map(p=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre></details>'))
 }
 function extraPanel(n){
  switch(n){
@@ -722,8 +770,11 @@ function extra(a,k){
  case 'failDns':s.dnsFailure=true;break
  case 'badRelease':s.badRelease=true;break
  case 'activate':if(s.mailCheck!=='SMTP OK · IMAP OK')return notice('Powtórz test.');s.broken=false;location.hash=url(43);break
- case 'rules':
-  s.rules=Object.fromEntries(['basis','subscription','offline','all'].map(name=>[name,checked(name)]))
+ case 'signBatch':case 'runBatch':case 'rules':
+  s.rules=ruleInputs()
+  s.membership??={}
+  s.membership[s.rules.list]=s.rules.subscription
+  if(a!=='rules')controlBatch(a)
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   break
  case 'reserveContact':s.reserved=true;break
@@ -781,6 +832,7 @@ function extra(a,k){
   location.hash=url(19);break
  }
  case 'kind':
+  delete s.previewSignature
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   s.kind=types[k];break
  case 'save':{
@@ -813,6 +865,7 @@ function extra(a,k){
    if(!val('name'))return notice('Podaj nazwę kampanii.')
    s.campaignDrafts??=[]
    if(s.campaignDrafts.some((d,i)=>i!==s.editCampaign&&d.name.toLowerCase()===val('name').toLowerCase())||val('name').toLowerCase()==='porty')return notice('Ta nazwa kampanii jest już używana.')
+   for(const key of ['listChoice','subscription','basis','offline','all'])delete values[key]
    s.editCampaign??=s.campaignDrafts.length
    s.campaignDrafts[s.editCampaign]={...values,name:val('name'),kind:s.kind}
   }
@@ -881,7 +934,7 @@ function extra(a,k){
  }
  case 'attach':s.oldFile=false;s.attached=true;location.hash=url(14);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
- case 'stop':s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
+ case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
  case 'sample':if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(!s.approved||s.withdrawn||s.edgeOff||s.broken||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
