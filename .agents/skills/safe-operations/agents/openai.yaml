@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bezpieczne operacje"
+  short_description: "Sprawdź zakres, przerwanie i wynik ryzykownych działań"
+  default_prompt: "Użyj $safe-operations, aby zaprojektować plan operacji, zatrzymanie i odzyskanie wyniku po awarii."

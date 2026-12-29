@@ -1,0 +1,4 @@
+interface:
+  display_name: "Odbiór produktu"
+  short_description: "Oceń dowody i wskaż najważniejszą lukę w testach"
+  default_prompt: "Użyj $product-verification, aby ocenić gotowość zmiany i odróżnić wyniki testów od przypuszczeń."

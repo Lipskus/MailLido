@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cykl życia danych"
+  short_description: "Sprawdź migrację, konflikty i odzyskiwanie danych"
+  default_prompt: "Użyj $data-lifecycle, aby zachować oryginały, uzgodnić konflikt wersji i potwierdzić stan po odzyskaniu."

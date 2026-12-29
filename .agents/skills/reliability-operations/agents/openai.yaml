@@ -1,0 +1,4 @@
+interface:
+  display_name: "Niezawodność i utrzymanie"
+  short_description: "Ustal cel usługi i sprawdź odzyskanie po awarii"
+  default_prompt: "Użyj $reliability-operations, aby określić alarm dyżurnego i przygotować mierzalną próbę odtworzenia."

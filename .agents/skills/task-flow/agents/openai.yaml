@@ -1,0 +1,4 @@
+interface:
+  display_name: "Przebieg zadania"
+  short_description: "Zaprojektuj działania, błędy i powrót do pracy"
+  default_prompt: "Użyj $task-flow, aby rozpisać przebieg zadania i sprawdzić, które kroki można usunąć."

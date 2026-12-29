@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wdrożenie interfejsu"
+  short_description: "Zbuduj i przetestuj widok na docelowej platformie"
+  default_prompt: "Użyj $ui-implementation, aby wdrożyć wybrany układ i sprawdzić zachowanie po błędzie."

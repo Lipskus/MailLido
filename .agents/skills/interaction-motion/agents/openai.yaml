@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ruch i interakcje"
+  short_description: "Zaprojektuj płynne przejścia odporne na przerwanie"
+  default_prompt: "Użyj $interaction-motion, aby sprawdzić szybkie zmiany wyboru, ograniczony ruch i płynność na urządzeniu."

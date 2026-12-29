@@ -1,0 +1,4 @@
+interface:
+  display_name: "Odbiór systemów AI"
+  short_description: "Porównaj jakość, dostęp do danych i skutki działań AI"
+  default_prompt: "Użyj $ai-assurance, aby porównać dwie wersje asystenta i ustalić warunki bezpiecznego przełączenia."

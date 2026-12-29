@@ -1,0 +1,4 @@
+interface:
+  display_name: "Projektowanie prywatności"
+  short_description: "Ogranicz dane do celu i sprawdź ich usuwanie"
+  default_prompt: "Użyj $privacy-design, aby ustalić minimalne dane, odbiorców, okres przechowania oraz test usuwania."

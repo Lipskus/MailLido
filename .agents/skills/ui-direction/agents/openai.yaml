@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kierunek wizualny"
+  short_description: "Dobierz hierarchię i kompozycję do zadania użytkownika"
+  default_prompt: "Użyj $ui-direction, aby porównać układy na tych samych danych i wybrać jeden do wdrożenia."

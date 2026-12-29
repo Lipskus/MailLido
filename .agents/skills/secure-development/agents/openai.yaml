@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bezpieczne tworzenie aplikacji"
+  short_description: "Ustal uprawnienia, ryzyka i testy odmowy"
+  default_prompt: "Użyj $secure-development, aby zweryfikować granice dostępu i zaplanować kontrolę po zmianie uprawnień."

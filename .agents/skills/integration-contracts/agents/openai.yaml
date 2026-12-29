@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kontrakty integracji"
+  short_description: "Uzgodnij zdarzenia, ponowienia i skutki u dostawcy"
+  default_prompt: "Użyj $integration-contracts, aby zaprojektować obsługę opóźnionych i powtórzonych zdarzeń oraz próbę bez produkcji."

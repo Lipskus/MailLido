@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "projects": [
+    "application"
+  ],
+  "required": [
+    "ai-assurance",
+    "release-readiness",
+    "reliability-operations"
+  ],
+  "revision": "a51fe610cbb6ce2e11662e9f1ec7771306e5471a",
+  "sets": [
+    "models",
+    "operations"
+  ]
+}

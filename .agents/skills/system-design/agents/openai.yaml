@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architektura systemu"
+  short_description: "Wyznacz granice modułów, danych i odpowiedzialności"
+  default_prompt: "Użyj $system-design, aby ocenić architekturę i wybrać rozwiązanie z uzasadnionym kosztem utrzymania."

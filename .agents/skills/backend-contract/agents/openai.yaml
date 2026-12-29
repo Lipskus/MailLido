@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kontrakt backendu"
+  short_description: "Ustal wynik operacji, błędy i zgodność klientów"
+  default_prompt: "Użyj $backend-contract, aby zaprojektować zapis odporny na powtórzenie i sprawdzić zgodność ze starszym klientem."

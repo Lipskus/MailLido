@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gotowość wydania"
+  short_description: "Sprawdź pochodzenie paczki, aktualizację i odtworzenie"
+  default_prompt: "Użyj $release-readiness, aby ocenić konkretną paczkę, kanał wydania i możliwość bezpiecznego powrotu."

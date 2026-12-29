@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zakres produktu"
+  short_description: "Oceń potrzebę i unikaj powielania funkcji"
+  default_prompt: "Użyj $product-scope, aby ocenić pomysł, znaleźć prostsze rozwiązanie i ustalić warunek rezygnacji."
