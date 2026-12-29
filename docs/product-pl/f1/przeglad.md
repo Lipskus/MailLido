@@ -1,6 +1,6 @@
-# F1 · Uwagi do odczytu makiet
+# F1 · Korekty do 67 makiet · obowiązujące w prototypie
 
-To obrazy koncepcyjne. Przy rozbieżności pierwszeństwo ma [F0.2](../README.md), a nie tekst na bitmapie. Przed F2 trzeba uzgodnić widoki do korekty. Dane i kwoty są ilustracyjne. Nie używać adresów z PNG do testowej wysyłki. [Galeria](galeria.md).
+To obrazy koncepcyjne. Przy rozbieżności pierwszeństwo ma [F0.2](../README.md), a nie tekst na bitmapie. Kierunek 01–67 zaakceptowany. Poniższe reguły zastępują sprzeczne szczegóły w oryginalnych PNG. Nie są dowodem wdrożenia. Dane i kwoty są ilustracyjne. Nie używać adresów z PNG do testowej wysyłki. [Galeria](galeria.md).
 
 ## Wspólny wzorzec
 
@@ -45,7 +45,7 @@ Jedna belka jak w 01–03 z produkcyjnym znakiem z assets/brand, bez powtarzania
 - 60–65: start od pustej bazy albo odtwarzanie. Walidacja przy polu. Krok 62 tylko po włączeniu 2FA. Reset bez potwierdzania istnienia konta. Zaproszenie otwiera osobną stronę, nie formularz w wiadomości. W 64 użyć nazwy organizacji z 60. Pierwsze kroki można pominąć. Nie wymuszać telefonu dla każdego kontaktu, jeżeli podano inny dopuszczalny kanał.
 - 66–67: Ewa ma otrzymać zadanie bez automatycznego dodania do DW. W 66 po zapisie wróć do tej samej wiadomości. W 67 nie zmieniaj danych, sortowania ani uprawnień przy zmianie motywu.
 
-## Próby przed F2
+## Próby kontrolne F2
 
 1. 01: 09 → 10 → 13 → 21 → 25. Wskaż duplikat, zachowaną blokadę, liczbę zakwalifikowanych i przyczynę wykluczenia.
 2. 02a/b: 01 → 02 → 32 → 33 → 04. Wskaż kto dzwoni, kiedy, co widzi Ewa oraz jak Adam wróci do wątku po wykonaniu zadania albo braku odpowiedzi.
