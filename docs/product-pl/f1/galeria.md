@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **7/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **12/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -19,15 +19,15 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **7/67 PNG**. Nowe widoki są
 |11|C7|Pola własne|Plan|
 |12|C8|Blokady i archiwum|Plan|
 |13|C9|Scalanie duplikatów|Plan|
-|14|P3|Nowa wiadomość|Plan|
+|14|P3|[Nowa wiadomość](14-nowa-wiadomosc.png)|Do oceny|
 |15|P4|[Materiały](15-materialy.png)|Do oceny|
-|16|P5|Kosz i archiwum|Plan|
-|17|P1 P2|Do powiązania|Plan|
+|16|P5|[Kosz i archiwum](16-kosz-i-archiwum.png)|Do oceny|
+|17|P1 P2|[Do powiązania](17-do-powiazania.png)|Do oceny|
 |18|K1|[Kampanie](18-kampanie.png)|Do oceny|
 |19|K1 K5|[Nowa kampania](19-nowa-kampania.png)|Do oceny|
-|20|K2|Porty — przegląd|Plan|
+|20|K2|[Porty — przegląd](20-porty-przeglad.png)|Do oceny|
 |21|K3|[Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)|Do oceny|
-|22|K4|Treść i kroki|Plan|
+|22|K4|[Treść i kroki](22-tresc-i-kroki.png)|Do oceny|
 |23|K5|Zasady kontaktu|Plan|
 |24|K6|Nadawcy i czas|Plan|
 |25|K7|Kontrola i start|Plan|
@@ -76,9 +76,21 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **7/67 PNG**. Nowe widoki są
 
 ## Przegląd
 
+### 14 · Nowa wiadomość
+
+![Nowa wiadomość](14-nowa-wiadomosc.png)
+
 ### 15 · Materiały
 
 ![Materiały](15-materialy.png)
+
+### 16 · Kosz i archiwum
+
+![Kosz i archiwum](16-kosz-i-archiwum.png)
+
+### 17 · Do powiązania
+
+![Do powiązania](17-do-powiazania.png)
 
 ### 18 · Kampanie
 
@@ -88,6 +100,14 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **7/67 PNG**. Nowe widoki są
 
 ![Nowa kampania](19-nowa-kampania.png)
 
+### 20 · Porty — przegląd
+
+![Porty — przegląd](20-porty-przeglad.png)
+
 ### 21 · Kwalifikacja odbiorców
 
 ![Kwalifikacja odbiorców](21-kwalifikacja-odbiorcow.png)
+
+### 22 · Treść i kroki
+
+![Treść i kroki](22-tresc-i-kroki.png)
