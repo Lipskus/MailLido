@@ -87,3 +87,6 @@ Dzień: lista i temat obok siebie. Szansa: pasek etapów, dane, aktywności, kol
 
 ### F2 · skrzynki i podpisy
 [23/32](../next/web/tests/f2-accounts.spec.ts) — rozdzielenie wyników kontroli SMTP/IMAP, wybór dodanego konta, podpis według konta i języka, przerwa w odbiorze na Reply-To, obsługa zaległości przed następnym krokiem. Test połączenia jest symulacją. Pozostaje weryfikacja rzeczywistych dostawców i uprawnień użytkowników.
+
+### F2 · katalog i skład grup
+[02/08](../next/web/tests/f2-directory.spec.ts) — nowy układ 05–06, korekta domeny firmy bez tworzenia duplikatu, historia zmiany przynależności, imienny wykaz zatwierdzonych kontaktów po filtrach z adresami w chwili zatwierdzenia. [139 testów](https://github.com/Lipskus/MailLido/actions/runs/52623267771) na rewizji z importem i zmianami terminów. To nie zastępuje ponownej kwalifikacji przed wysyłką.

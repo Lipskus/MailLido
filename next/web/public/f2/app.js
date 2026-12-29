@@ -314,7 +314,7 @@ function inbox(){
 function card(){
  const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+(s.task?event('Telefon · '+esc(s.task.owner),taskLine(),'10:41'):'')+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
  return title(link(5,'←　Kontakty','clean')+' / Marta Nowak',spacer,link(14,'Napisz','primary'),btn('call','Zapisz rozmowę'),btn('task','＋ Zadanie'))+
- '<div class="grid contact"><aside>'+row(ava(marta,'big'),'<div>'+heading(marta)+'Kierowniczka zakupów · Port</div>')+'<br>'+[['E-mail',s.mail],['Telefon',s.phone],['Język',s.language],['Lokalizacja','Polska'],['Opiekun',adam],['Źródło','Polecenie']].map(([k,v])=>'<p style="padding:.32em 0"><span class="label">'+k+'</span>'+esc(v)+'</p>').join('')+'<hr>'+stack(link(7,'Port ↗'),'Zarządzanie portami i marinami','51–200 pracowników','Usługi portowe',tag('Marina')+'　'+tag('PL')+'　'+tag('B2B'))+'<hr>'+'<div class="stack actions">'+link(5,'Edytuj kontakt')+link(34,'Zaplanuj spotkanie')+link(21,'Dodaj do kampanii')+'</div>'+'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska')+'</aside><section class="stack">'+tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']])+row('<input class="grow" name="memo" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note','Zapisz notatkę'))+'<h3>Dzisiaj, 21 stycznia 2025</h3><div>'+s.notes.map(n=>event(adam,esc(n))).join('')+history+extraPanel(2)+'</div></section><aside class="stack">'+mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+'<hr><b>Szansa sprzedaży</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress>Właściciel　　 '+adam+'<hr>'+link(3,'Kampania · Porty')+'<p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+'</p></aside></div>'
+ '<div class="grid contact"><aside>'+row(ava(marta,'big'),'<div>'+heading(marta) +esc(s.position||'Kierowniczka zakupów')+' · Port</div>')+'<br>'+[['E-mail',s.mail],['Telefon',s.phone],['Język',s.language],['Lokalizacja','Polska'],['Opiekun',adam],['Źródło','Polecenie']].map(([k,v])=>'<p style="padding:.32em 0"><span class="label">'+k+'</span>'+esc(v)+'</p>').join('')+'<hr>'+stack(link(7,'Port ↗'),'Zarządzanie portami i marinami','51–200 pracowników','Usługi portowe',tag('Marina')+'　'+tag('PL')+'　'+tag('B2B'))+'<hr>'+'<div class="stack actions">'+link(5,'Edytuj kontakt')+link(34,'Zaplanuj spotkanie')+link(21,'Dodaj do kampanii')+'</div>'+'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska')+'</aside><section class="stack">'+tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']])+row('<input class="grow" name="memo" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note','Zapisz notatkę'))+'<h3>Dzisiaj, 21 stycznia 2025</h3><div>'+s.notes.map(n=>event(adam,esc(n))).join('')+history+extraPanel(2)+'</div></section><aside class="stack">'+mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+'<hr><b>Szansa sprzedaży</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress>Właściciel　　 '+adam+'<hr>'+link(3,'Kampania · Porty')+'<p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+'</p></aside></div>'
 }
 const campaignTabs=()=>tabs([[20,'Przegląd'],[3,'Odbiorcy'],[22,'Przygotowanie'],[26,'Realizacja'],[37,'Wyniki']])
 const audience=Array.from({length:200},(_,i)=>{
@@ -779,7 +779,7 @@ function extraPanel(n){
  switch(n){
  case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||''),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle','Telefon i szansa'),s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...['zakupy@port.example','anna@port.example'].map((mail,k)=>row('Anna Nowak · '+mail,btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
- case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
+ case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup?'':btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
  case 10:return stack(heading('Przetwarzanie wierszy'),tag('Przetworzono: '+(s.processed||0)+' / 220'),btn('process','Przetwórz 50 wierszy'),btn('downloadRows','Pobierz CSV'),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':'')
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
@@ -894,6 +894,21 @@ function slotPanel(){
  const t=s.slot
  return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'),t?mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),t.zone+' · '+localClock(t.ms,t.zone),'Operator · Europe/London · '+localClock(t.ms,'Europe/London'))):'Nie wybrano terminu')
 }
+function companyDirectory(){
+ const items=[...people.map(x=>x[1]),...s.companies]
+ const firmRows=items.map((name,i)=>{
+  const details=s.firmDetails?.['company:'+name]||{}
+  const co=i<people.length?recordLink(7,i,esc(name)):btn('firm:'+i,esc(name),'flat')
+  return [row(ava(name),co),esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—')),esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:2):0,i<people.length?people[i][3]:'—',row(ava(adam),adam)]
+ })
+ const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
+ const form=stack(heading(details?'Dane firmy':'Nowa firma'),input('company','Nazwa *',details?chosen:''),input('domain','Domena',details?.domain),row(input('phone','Telefon',details?.phone),select('country','Kraj',['PL','DE','EN'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
+ return title('Firmy',input('local','Szukaj firmy'),spacer,btn('clearFirm','＋ Nowa firma','primary'),btn('menu','Wszystkie widoki'))+grid(table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form,'module crmList')
+}
+function directory(crm){
+ const right=stack(heading('Edytuj kontakt'),row(ava(marta,'big'),link(2,marta)),heading('Firma'),link(7,'Port'),input('position','Stanowisko',s.position||'Kierowniczka zakupów'),row(input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),input('mail','E-mail',s.mail,'email'),input('affiliation','Druga firma',s.affiliation),heading('Powiązania'),link(31,offer+' · 12 000 EUR'),save('Zapisz zmiany'),...((s.employmentLog||[]).map(esc)))
+ return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),link(8,'Filtruj grupę'),link(10,'Eksport')),crm,extraPanel(5)),right,'module crmList')
+}
 function daily(){
  const filter=s.daily||'Zespół'
  const group=(title,rows)=>rows.length?heading(title+' · '+rows.length)+table('Sprawa|Firma|Osoba|Termin',rows):''
@@ -939,7 +954,7 @@ function screen(n){
  const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co],i)=>{
   const country=i>=people.length?'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
-  return [i?(i<people.length?recordLink(2,i,name):esc(name)):link(2,name),i<people.length?recordLink(7,i,co):esc(co),country,lang,adam,i?'—':esc(s.task?.when||'Odpowiedź')]
+  return [row(ava(name),i?(i<people.length?recordLink(2,i,name):esc(name)):link(2,name)),i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
  const sender=select('sender','Skrzynka',accounts())
  const detail=stack(heading(marta),link(7,'Port'),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek'))
@@ -949,8 +964,8 @@ function screen(n){
  const dates=stack(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time'))
  switch(n){
  case 4:case 67:return daily()
- case 5:return layout(input('local','Szukaj kontaktu')+crm,stack(heading('Edytuj kontakt'),marta,input('mail','E-mail',s.mail,'email'),input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language),input('affiliation','Druga firma',s.affiliation),save('Zapisz zmiany'),link(65,'Dodaj kontakt')))
- case 6:return layout(input('local','Szukaj firmy')+table('Nazwa|Domena|Kraj|Opiekun',[...people.map(x=>x[1]),...s.companies].map((x,i)=>[i?esc(x):link(7,x),i?'—':'port.example',i%2?'DE':'PL',adam])),stack(heading('Nowa firma'),input('company','Nazwa *'),input('domain','Domena'),input('general','E-mail ogólny'),input('address','Adres pocztowy'),input('phone','Telefon'),save('Zapisz firmę')))
+ case 5:return directory(crm)
+ case 6:return companyDirectory()
  case 7:return layout(stack(tabs([[7,'Przegląd'],[5,'Kontakty'],[30,'Sprzedaż'],[18,'Kampanie'],[15,'Pliki']]),heading('Pracownicy (2)'),table('Osoba|Stanowisko|E-mail|Telefon',[[link(2,marta),'Kierowniczka zakupów',esc(s.mail),esc(s.phone)],['Tomasz Lewandowski','Dyrektor operacyjny','tomasz@port.example','—']]),heading('Szanse sprzedaży'),table('Nazwa|Wartość|Etap',[[link(31,offer),'12 000 EUR',esc(s.stage)],['Druga oferta','8 000 PLN',s.otherLost?'Przegrana':'Otwarta']]),heading('Następne działania'),companySteps(),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(heading('Segmenty · Marina'),row(select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN'])),crm),stack(heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Źródło|Przykład|Pole docelowe',['Imię','Firma','E-mail','Język','Kraj'].map((x,i)=>[x,[marta,'Port',esc(s.mail),'PL','PL'][i],select('map'+i,'',['Imię','Firma','E-mail','Język','Kraj','Pomiń'],x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',true),select('owner','Opiekun',[adam,ewa]),btn('map','Sprawdź mapowanie','primary')))
@@ -1054,7 +1069,13 @@ function extra(a,k){
   if(!s.task)return show(taskForm())
   return notice('Zadanie już istnieje.')
  case 'choose':s.fields[14]={to:['zakupy@port.example','anna@port.example'][k]};s.compose='';s.attached=false;location.hash=url(14);break
- case 'freeze':s.frozen=people.length+s.contacts.length+(s.importRows||[]).length;break
+ case 'firm':s.firmIndex=+k;delete s.fields[6];break
+ case 'clearFirm':delete s.firmIndex;delete s.fields[6];break
+ case 'freeze':
+  if(s.removedGroup||s.frozenMembers)return
+  s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{name:tr.cells[0].querySelector('a')?.textContent||tr.cells[0].querySelector('.row').lastChild.textContent,address:i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]}])
+  s.frozen=s.frozenMembers.length
+  s.fields[8]={country:val('country'),language:val('language'),name:val('name')};break
  case 'removeGroup':s.removedGroup=true;break
  case 'pasteTable':{
   s.paste=val('paste')
@@ -1239,12 +1260,18 @@ function extra(a,k){
   }
   if(id===5){
    if(!val('mail')&&!val('phone'))return notice('Podaj telefon lub e-mail.')
-   if(val('affiliation')&&s.affiliation!==val('affiliation')){s.employerChanged=true;s.personPaused=true;s.approved=false}
-   Object.assign(s,{mail:val('mail'),phone:val('phone'),language:val('language'),affiliation:val('affiliation')})
+   if(val('affiliation')&&s.affiliation!==val('affiliation')){s.employmentLog??=[];s.employmentLog.unshift((s.affiliation||'Port')+' → '+val('affiliation'));s.employerChanged=true;s.personPaused=true;s.approved=false}
+   Object.assign(s,{position:val('position'),mail:val('mail'),phone:val('phone'),language:val('language'),affiliation:val('affiliation')})
   }
   if(id===6){
-   if(!val('company')||[...s.companies,...people.map(x=>x[1])].some(x=>x.toLowerCase()===val('company').toLowerCase()))return notice('Podaj nową nazwę firmy.')
-   s.companies.push(val('company'))
+   const index=s.firmIndex===undefined?-1:s.firmIndex-people.length
+   const name=val('company')
+   if(!name||!field('general').validity.valid||people.some(x=>x[1].toLowerCase()===name.toLowerCase())||s.companies.some((x,i)=>i!==index&&x.toLowerCase()===name.toLowerCase()))return notice('Sprawdź nazwę i adres firmy.')
+   s.firmDetails??={}
+   if(index>=0){delete s.firmDetails['company:'+s.companies[index]];s.companies[index]=name}
+   else s.companies.push(name)
+   s.firmDetails['company:'+name]=values
+   delete s.fields[6];delete s.firmIndex;render();return
   }
   if(id===7){
    if(!val('memo'))return notice('Wpisz przebieg rozmowy.')

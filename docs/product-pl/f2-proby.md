@@ -20,6 +20,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 - [23, 32](../../next/web/tests/f2-accounts.spec.ts): oddzielna skrzynka, język podpisu i przerwa w odbiorze odpowiedzi na Reply-To.
 
+- [02 i 08](../../next/web/tests/f2-directory.spec.ts): korekta firmy bez powielenia i stały skład grupy po filtrze DE.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|

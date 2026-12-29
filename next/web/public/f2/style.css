@@ -139,3 +139,17 @@ main[data-screen="60"] .auth{max-width:60em}
  .pipeline{flex-wrap:wrap}
  .pipeline span{flex:1 1 8em}
 }
+
+.crmList td a{color:inherit;text-decoration:none}
+.crmList td a:hover{text-decoration:underline;color:var(--accent)}
+.crmList td:first-child{font-weight:600}
+.crmList td .row{flex-wrap:nowrap;align-items:center}
+.crmList td .avatar{flex:none}
+.crmList tr:has(a[href="#/kontakty/marta"]){background:var(--sel)}
+.crmList aside{background:var(--bg);border-left:1px solid var(--line)}
+.crmList aside>button.primary{width:100%}
+.crmList td{padding:.52em .65em}
+.crmList td .row{gap:.5em}
+.crmList td .row .avatar{font-size:.77em}
+.crmList section>.row label{flex:1}
+@media(min-width:1051px){.crmList{grid-template-columns:71% 29%;font-size:.91em}}
