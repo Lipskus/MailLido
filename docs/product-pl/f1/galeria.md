@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **45/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **51/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -51,14 +51,14 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **45/67 PNG**. Nowe widoki s�
 |43|U1|[Skrzynki](43-skrzynki.png)|Do oceny|
 |44|U1|[Dodaj skrzynkę](44-dodaj-skrzynke.png)|Do oceny|
 |45|U1|[Synchronizacja i limity](45-synchronizacja-i-limity.png)|Do oceny|
-|46|U2|Nadawca i podpis|Plan|
-|47|U3|Domeny|Plan|
-|48|U4|Organizacja i zespół|Plan|
-|49|U4|Role i uprawnienia|Plan|
+|46|U2|[Nadawca i podpis](46-nadawca-i-podpis.png)|Do oceny|
+|47|U3|[Domeny](47-domeny.png)|Do oceny|
+|48|U4|[Organizacja i zespół](48-organizacja-i-zespol.png)|Do oceny|
+|49|U4|[Role i uprawnienia](49-role-i-uprawnienia.png)|Do oceny|
 |50|U4|Dziennik audytu|Plan|
-|51|U5|Sieć i usługi publiczne|Plan|
+|51|U5|[Sieć i usługi publiczne](51-siec-i-uslugi-publiczne.png)|Do oceny|
 |52|U5|Certyfikaty TLS|Plan|
-|53|U6|Rezygnacja|Plan|
+|53|U6|[Rezygnacja](53-rezygnacja.png)|Do oceny|
 |54|U7|Stan systemu|Plan|
 |55|U7|Kopie zapasowe|Plan|
 |56|U7|Odtwarzanie|Plan|
@@ -243,3 +243,27 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **45/67 PNG**. Nowe widoki s�
 ### 45 · Synchronizacja i limity
 
 ![Synchronizacja i limity](45-synchronizacja-i-limity.png)
+
+### 46 · Nadawca i podpis
+
+![Nadawca i podpis](46-nadawca-i-podpis.png)
+
+### 47 · Domeny
+
+![Domeny](47-domeny.png)
+
+### 48 · Organizacja i zespół
+
+![Organizacja i zespół](48-organizacja-i-zespol.png)
+
+### 49 · Role i uprawnienia
+
+![Role i uprawnienia](49-role-i-uprawnienia.png)
+
+### 51 · Sieć i usługi publiczne
+
+![Sieć i usługi publiczne](51-siec-i-uslugi-publiczne.png)
+
+### 53 · Rezygnacja
+
+![Rezygnacja](53-rezygnacja.png)
