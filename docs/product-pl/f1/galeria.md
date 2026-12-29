@@ -2,7 +2,7 @@
 
 [Wzorzec 01–03](README.md) · [Specyfikacja](../README.md) · [Roadmapa](../../roadmap.md) · [Opisy wejściowe](generowanie.md)
 
-Zaakceptowany kierunek 01–03. Łącznie zapisano **55/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
+Zaakceptowany kierunek 01–03. Łącznie zapisano **67/67 PNG**. Nowe widoki są propozycjami do oceny. Identyfikatory porządkują galerię, nie definiują oddzielnych tras w aplikacji.
 
 |Nr|Zakres|Widok|Stan|
 |---|---|---|---|
@@ -55,24 +55,24 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **55/67 PNG**. Nowe widoki s�
 |47|U3|[Domeny](47-domeny.png)|Do oceny|
 |48|U4|[Organizacja i zespół](48-organizacja-i-zespol.png)|Do oceny|
 |49|U4|[Role i uprawnienia](49-role-i-uprawnienia.png)|Do oceny|
-|50|U4|Dziennik audytu|Plan|
+|50|U4|[Dziennik audytu](50-dziennik-audytu.png)|Do oceny|
 |51|U5|[Sieć i usługi publiczne](51-siec-i-uslugi-publiczne.png)|Do oceny|
-|52|U5|Certyfikaty TLS|Plan|
+|52|U5|[Certyfikaty TLS](52-certyfikaty-tls.png)|Do oceny|
 |53|U6|[Rezygnacja](53-rezygnacja.png)|Do oceny|
-|54|U7|Stan systemu|Plan|
+|54|U7|[Stan systemu](54-stan-systemu.png)|Do oceny|
 |55|U7|[Kopie zapasowe](55-kopie-zapasowe.png)|Do oceny|
 |56|U7|[Odtwarzanie](56-odtwarzanie.png)|Do oceny|
 |57|U8|[Aktualizacje](57-aktualizacje.png)|Do oceny|
-|58|A3|Wyszukiwanie i powiadomienia|Plan|
+|58|A3|[Wyszukiwanie i powiadomienia](58-wyszukiwanie-i-powiadomienia.png)|Do oceny|
 |59|A3|[Moje konto](59-moje-konto.png)|Do oceny|
-|60|A1|Pierwsze uruchomienie|Plan|
-|61|A1|Logowanie|Plan|
-|62|A1|Weryfikacja dwuetapowa|Plan|
-|63|A1|Odzyskiwanie hasła|Plan|
-|64|A1|Zaproszenie do zespołu|Plan|
-|65|A1 A2|Pierwszy dzień|Plan|
-|66|A0|Widok mobilny|Plan|
-|67|A0|Tryb ciemny|Plan|
+|60|A1|[Pierwsze uruchomienie](60-pierwsze-uruchomienie.png)|Do oceny|
+|61|A1|[Logowanie](61-logowanie.png)|Do oceny|
+|62|A1|[Weryfikacja dwuetapowa](62-weryfikacja-dwuetapowa.png)|Do oceny|
+|63|A1|[Odzyskiwanie hasła](63-odzyskiwanie-hasla.png)|Do oceny|
+|64|A1|[Zaproszenie do zespołu](64-zaproszenie-do-zespolu.png)|Do oceny|
+|65|A1 A2|[Pierwszy dzień](65-pierwszy-dzien.png)|Do oceny|
+|66|A0|[Widok mobilny](66-widok-mobilny.png)|Do oceny|
+|67|A0|[Tryb ciemny](67-tryb-ciemny.png)|Do oceny|
 
 ## Przegląd
 
@@ -260,13 +260,25 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **55/67 PNG**. Nowe widoki s�
 
 ![Role i uprawnienia](49-role-i-uprawnienia.png)
 
+### 50 · Dziennik audytu
+
+![Dziennik audytu](50-dziennik-audytu.png)
+
 ### 51 · Sieć i usługi publiczne
 
 ![Sieć i usługi publiczne](51-siec-i-uslugi-publiczne.png)
 
+### 52 · Certyfikaty TLS
+
+![Certyfikaty TLS](52-certyfikaty-tls.png)
+
 ### 53 · Rezygnacja
 
 ![Rezygnacja](53-rezygnacja.png)
+
+### 54 · Stan systemu
+
+![Stan systemu](54-stan-systemu.png)
 
 ### 55 · Kopie zapasowe
 
@@ -280,6 +292,42 @@ Zaakceptowany kierunek 01–03. Łącznie zapisano **55/67 PNG**. Nowe widoki s�
 
 ![Aktualizacje](57-aktualizacje.png)
 
+### 58 · Wyszukiwanie i powiadomienia
+
+![Wyszukiwanie i powiadomienia](58-wyszukiwanie-i-powiadomienia.png)
+
 ### 59 · Moje konto
 
 ![Moje konto](59-moje-konto.png)
+
+### 60 · Pierwsze uruchomienie
+
+![Pierwsze uruchomienie](60-pierwsze-uruchomienie.png)
+
+### 61 · Logowanie
+
+![Logowanie](61-logowanie.png)
+
+### 62 · Weryfikacja dwuetapowa
+
+![Weryfikacja dwuetapowa](62-weryfikacja-dwuetapowa.png)
+
+### 63 · Odzyskiwanie hasła
+
+![Odzyskiwanie hasła](63-odzyskiwanie-hasla.png)
+
+### 64 · Zaproszenie do zespołu
+
+![Zaproszenie do zespołu](64-zaproszenie-do-zespolu.png)
+
+### 65 · Pierwszy dzień
+
+![Pierwszy dzień](65-pierwszy-dzien.png)
+
+### 66 · Widok mobilny
+
+![Widok mobilny](66-widok-mobilny.png)
+
+### 67 · Tryb ciemny
+
+![Tryb ciemny](67-tryb-ciemny.png)
