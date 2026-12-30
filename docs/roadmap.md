@@ -551,3 +551,9 @@ Przycisk „Przejdź do treści” omija menu. Próba 67 tras w oknie 720 × 450
 ### F2 · 17, 38, 46 · kolejka 26
 
 Podział dostępnych miejsc na dzień między dwie kampanie oraz liczba zaplanowanych udziałów w tygodniu. W szczegółach widać termin po odwróceniu priorytetu bez zapisu. Próba 17 porównuje prognozę dla odbiorcy 100 z wynikiem po zmianie 25/15 → 15/25.
+
+### F3 · 41–42 · niepełny zapis próby i wspólny adres
+
+W testowym katalogu v2 blokada ma pierwszeństwo przed decyzją o współdzielonym adresie. Trwająca lub nieznana próba, przyjęcie bez potwierdzenia oraz ślad próby na tym samym zleceniu wstrzymują rezerwację. Dwie dodatkowe próby nie uruchamiają nadawania.
+
+[Prototyp 3eb3a63](https://github.com/Lipskus/MailLido/actions/runs/52781917203) przeszedł 254/254 po rozdzieleniu treści i załącznika. Po naprawie formularza telefonu [CRM d64d0f3](https://github.com/Lipskus/MailLido/actions/runs/52782639246/job/163375190430) przeszedł 7/7, a [backend](https://github.com/Lipskus/MailLido/actions/runs/52782639246/job/163375190364) 219/219.

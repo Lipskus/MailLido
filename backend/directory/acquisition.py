@@ -58,23 +58,25 @@ def reserve_first_contact(user, person_id, intent_id):
     identities = list(person.addresses.values_list("identity_id", flat=True))
     if intent.contact_id not in identities:
         return "ineligible"
+    blocks = OutboundBlock.objects.filter(identity_id__in=identities, active=True)
+    opt_outs = Suppression.objects.filter(recipient_key__in=identities)
+    if blocks.exists() or opt_outs.exists():
+        return "blocked"
+
     if (
         PersonAddress.objects.filter(identity_id__in=identities, person__merged_into=None)
         .exclude(person=person)
         .exists()
     ):
         return "review"
-    blocks = OutboundBlock.objects.filter(identity_id__in=identities, active=True)
-    opt_outs = Suppression.objects.filter(recipient_key__in=identities)
-    if blocks.exists() or opt_outs.exists():
-        return "blocked"
-
     opportunities = Opportunity.objects.filter(contact_id__in=identities)
     if opportunities.filter(stage="won").exists():
         return "customer"
     if opportunities.exclude(stage="lost").exists():
         return "review"
 
+    if SendAttempt.objects.filter(intent=intent).exists():
+        return "waiting"
     other = SendIntent.objects.filter(contact_id__in=identities).exclude(pk=intent.pk)
     if other.filter(state__in=["submitting", "unknown"]).exists():
         return "waiting"
@@ -82,7 +84,12 @@ def reserve_first_contact(user, person_id, intent_id):
         return "waiting"
 
     since = timezone.now() - timedelta(days=14)
-    accepted = SendAttempt.objects.filter(intent__in=other, state="accepted")
+    attempts = SendAttempt.objects.filter(intent__in=other)
+    if attempts.filter(state__in=["submitting", "unknown"]).exists():
+        return "waiting"
+    accepted = attempts.filter(state="accepted")
+    if other.filter(state="accepted").exclude(pk__in=accepted.values("intent_id")).exists():
+        return "waiting"
     if accepted.filter(finished_at=None).exists():
         return "waiting"
     replies = Message.objects.filter(

@@ -122,3 +122,38 @@ def test_customer_opportunity_late_reply_and_stop_across_addresses(pair):
     with pytest.raises(PermissionDenied):
         check()
     assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+def test_shared_address_review_never_masks_stop(pair):
+    user, person, (first, second) = pair
+    colleague = Person.objects.create(owner=user, name="Jan")
+    PersonAddress.objects.create(person=colleague, identity_id=first.contact_id)
+    assert reserve_first_contact(user, person.pk, second.pk) == "review"
+    Suppression.objects.create(recipient_key=first.contact_id)
+    assert reserve_first_contact(user, person.pk, second.pk) == "blocked"
+    assert not FirstContact.objects.exists()
+
+
+@pytest.mark.django_db
+def test_unresolved_delivery_cannot_open_another_slot(pair):
+    user, person, (first, second) = pair
+
+    def check():
+        return reserve_first_contact(user, person.pk, second.pk)
+
+    first.state = "accepted"
+    first.save(update_fields=["state"])
+    assert check() == "waiting"
+    attempt = SendAttempt.objects.create(intent=first, state="unknown")
+    first.state = "queued"
+    first.save(update_fields=["state"])
+    assert check() == "waiting"
+    assert reserve_first_contact(user, person.pk, first.pk) == "waiting"
+    attempt.state = "accepted"
+    attempt.save(update_fields=["state"])
+    assert check() == "waiting"
+    attempt.finished_at = timezone.now()
+    attempt.save(update_fields=["finished_at"])
+    assert check() == "review"
+    assert not FirstContact.objects.exists()
