@@ -1373,3 +1373,7 @@ Nowa próba wymusza błąd dziennika po zmianie propozycji przekazania. Sprawdza
 ### F2 · weryfikacja 4b3b064
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. We wszystkich 59 próbach zachowano sprawdzane właściwości interfejsu. W 37 parach zmieniły się piksele. Pomiary dotyczą stanu sprzed poprawek 60–67, nagłówków i scalania.
+
+### F2 · 29–30 · filtrowanie i sortowanie sprzedaży
+
+W jednym rzędzie mieszczą się podpisy i filtry na dużym ekranie. Nazwa i termin zamknięcia sterują kolejnością, puste terminy są na końcu. Strona listy wynika z pozycji wybranej szansy po sortowaniu, również po wejściu z tablicy. Test 19 sprawdza obydwa kierunki, zaznaczenie do porównania, odświeżenie i wejście z tablicy.

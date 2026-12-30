@@ -1947,3 +1947,15 @@ main[data-screen="13"] h1 svg{width:1em;height:1em;vertical-align:-.1em;margin-r
  main[data-screen="13"] .mergeReview td:has(button[aria-pressed]){background:var(--amber)}
  main[data-screen="13"] .mergeDesk .module>aside{background:var(--bg)}
 }
+
+.dealList th button.flat{font:inherit;color:inherit;padding:0;white-space:nowrap}
+.dealList th button.flat:hover{text-decoration:underline}
+@media(min-width:1301px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{grid-template-columns:1.55fr 1.15fr 1.08fr 1.22fr auto auto;gap:.45em;padding-bottom:.35em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label{display:flex;align-items:center;font-size:.88em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label :is(input,select){margin-top:0;flex:1}
+ main[data-screen="30"] .dealList section td{padding-block:.56em}
+ main[data-screen="30"] .dealList section th{font-weight:bold;background:var(--soft)}
+ main[data-screen="30"] .dealList section td:first-child button{font-weight:600}
+ main[data-screen="30"] .dealList aside .stageLabel{font-weight:600}
+}

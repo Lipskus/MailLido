@@ -857,7 +857,10 @@ function render(){
  }
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
- if(id===30&&!denied)dealSelectionSummary()
+ if(id===30&&!denied){
+  dealSelectionSummary()
+  if(s.dealOrder)root.querySelector('[data-action="sortDeals:'+s.dealOrder+'"]')?.closest('th')?.setAttribute('aria-sort',s.dealReverse?'descending':'ascending')
+ }
  if(id===32&&!denied)filterCases()
  if(id===55&&!denied){
   backupProbeStatus()
@@ -3082,6 +3085,15 @@ function salesDesk(n){
  }
  if(n===30){
   const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
+  const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
+  if(s.dealOrder){
+   const value=r=>s.dealOrder==='close'?forecastFor(r).close:r.name
+   rows.sort((a,b)=>{
+    const x=value(a),y=value(b)
+    if(!x||!y)return Number(!x)-Number(!y)
+    return x.localeCompare(y,'pl',{numeric:true})*(s.dealReverse?-1:1)
+   })
+  }
   const size=s.dealSize||10
   if(s.dealAnchor){
    s.salesOffset=Math.floor(Math.max(0,rows.findIndex(r=>r.key===s.dealAnchor))/size)*size
@@ -3108,7 +3120,7 @@ function salesDesk(n){
    row(select('dealSize','Wierszy',['10','15','25'],String(size)),offset?btn('dealPage:'+(offset-size),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+size<rows.length?btn('dealPage:'+(offset+size),'Dalej'):''))
   const details=target?forecastFor(target):null
   const forecast=details?.closed?mint(between('Wynik · '+target.stage,details.chance+'%')+'<p>Prognozę można zmienić po ponownym otwarciu szansy.</p>'):target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
-  return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('<input type="checkbox" id="compareVisible" aria-label="Porównaj widoczne szanse"> Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
+  return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('<input type="checkbox" id="compareVisible" aria-label="Porównaj widoczne szanse"> '+sortHead('name','Szansa')+'|Firma|Kontakt|Wartość|Etap|Prawd.|'+sortHead('close','Zamknięcie')+'|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
  const groups=[...salesStages,'Otwarte']
@@ -4403,6 +4415,12 @@ function extra(a,k){
   else root.querySelector('[data-compare-deal]')?.focus()
   persist();return
  }
+ case 'sortDeals':
+  if(!['name','close'].includes(k))return
+  s.dealReverse=s.dealOrder===k&&!s.dealReverse
+  s.dealOrder=k
+  s.dealAnchor=root.querySelector('.dealList td button.current')?.dataset.action.slice('pickDeal:'.length)
+  break
  case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
  case 'clearDeals':s.salesOffset=0;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
  case 'findDeals':s.salesOffset=0;s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
@@ -4411,7 +4429,7 @@ function extra(a,k){
   s.boardUnit=val('boardUnit')==='Wszystkie'?'':val('boardUnit')
   break
  case 'resetBoard':s.boardOwner=s.boardUnit='';break
- case 'editDeal':s.salesOffset=Math.max(0,Math.floor(pipelineData().findIndex(r=>r.key===k)/(s.dealSize||10))*(s.dealSize||10));s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'editDeal':s.dealAnchor=k;s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
   if(!changeStage(k,val('stage')))return
