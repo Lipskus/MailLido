@@ -358,3 +358,7 @@ Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z
 ### F2 · 37 oraz F3 · powrót z kontaktu po odświeżeniu
 
 [Próba 37](../next/web/tests/f2-weekly-control.spec.ts) ustawia poniedziałek 20.01, odracza kontrolę do wtorku 10:00 w Warszawie, sprawdza automat, powtórną odpowiedź i utrzymanie piątkowego telefonu w drugiej karcie. W [CRM](../frontend/tests/f3/crm.spec.js) kontekst zadania w historii bieżącej karty zachowuje filtry po przeładowaniu kontaktu. Rekord i dostęp są pobierane ponownie z API. Wyniki CI w toku.
+
+### F2 · geometria 01–67
+
+Po pomiarze podziałów PNG zmieniono proporcje paneli, położenie wspólnej belki, gęstość list, odcień tła, formularze dostępu i wysokość nagłówka 66. Szerokie układy obowiązują od 1301 px. Widok wąski zachowuje dotychczasowe przejścia. Punkt odniesienia cc2e342. Konieczny ponowny pomiar renderów, kontrola przewijania i dostępności działań. Zmiana CSS nie rozstrzyga zgodności treści.

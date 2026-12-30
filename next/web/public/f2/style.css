@@ -666,3 +666,117 @@ main[data-screen="30"] .salesDesk aside .between{border-bottom:1px solid var(--l
  .calendarDesk .grid.module{grid-template-columns:59% 41%}
 }
 .variantSamples pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+
+/* F1 desktop proportions. Keep intrinsic sizing at narrow widths. */
+body{--bg:#fefefe;--ink:#0b1325;--soft:#f6f8fa;--line:#dde1e6;--sel:#e0f8ed;--accent:#008755}
+main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--line:#29313d;--sel:#11382f;background:var(--bg)}
+@media(min-width:1301px){
+ main:not([data-screen="66"])>header{
+  display:grid;grid-template-columns:15% 6.85% 8.6% 6.35% 7.65% 8.9% 9% 6.25% 7.65% 1fr auto auto auto;
+  height:clamp(54px,3.8vw,68px);padding:0 1.15vw;gap:0;align-items:center;font-size:clamp(15px,1.19vw,20px)
+ }
+ main>header>a{justify-self:center;padding:.5em .38em .3em}
+ main>header>a:first-child{justify-self:start;padding-left:.25em}
+ main>header img{width:9.1em}
+ main>header>button{margin-left:1.04vw;justify-self:end}
+ main>header>button.flat{padding:.32em}
+ main>header>button[data-action=menu]{padding-right:0}
+ main>header>button.primary{padding:.39em .86em}
+ main>header>button svg{width:1.22em;height:1.22em}
+ main>.bar:first-of-type{padding-inline:1.3vw}
+ main>.bar h1{font-size:1.56em;font-weight:700;letter-spacing:-.037em}
+ main>.bar>button[data-action=menu]{font-size:.84em;color:var(--ink);border-color:var(--line)}
+ main[data-screen="1"] .inbox{grid-template-columns:14.75% 22.9% 37.7% 24.65%;height:calc(100dvh - 7.42em)}
+ main[data-screen="1"] .inbox .item{padding-block:.39em}
+ main[data-screen="2"] .contact{grid-template-columns:24.5% 45.2% 30.3%}
+ main[data-screen="2"] .contact .stack>*+*{margin-top:.65em}
+ main[data-screen="3"] .grid.results{grid-template-columns:68% 32%}
+ main[data-screen="4"] .agenda{grid-template-columns:51.2% 48.8%}
+ main[data-screen="5"] .crmList{grid-template-columns:68.7% 31.3%}
+ main[data-screen="6"] .crmList{grid-template-columns:69.6% 30.4%}
+ main[data-screen="7"] .workspace .module{grid-template-columns:68.4% 31.6%}
+ main[data-screen="8"] .workspace .side{padding:.95em .82em}
+ main[data-screen="9"] .workspace{display:block}
+ main[data-screen="9"] .workspace>.side{display:flex;align-items:center;gap:1em;padding:.35em 1em;border-bottom:1px solid var(--line);background:var(--bg)}
+ main[data-screen="9"] .workspace>.side a{width:auto;margin:0}
+ main[data-screen="9"] .module{grid-template-columns:72.2% 27.8%}
+ main[data-screen="9"] .module table td{padding:.68em}
+ .grid.importDesk{grid-template-columns:26.9% 46.2% 26.9%}
+ .grid.definitionDesk>aside{padding:1.32em}
+ .grid.module.restrictions{grid-template-columns:66.7% 33.3%}
+ main[data-screen="13"] .workspace{grid-template-columns:23.4% 76.6%}
+ main[data-screen="13"] .workspace .module{grid-template-columns:56.2% 43.8%}
+ .grid.letterDesk>section{padding-inline:1.65em}
+ main[data-screen="15"] .triple{grid-template-columns:17.4% 51.5% 31.1%}
+ .archiveGrid{grid-template-columns:16.1% 26% 35% 22.9%}
+ main[data-screen="17"] .workspace{grid-template-columns:25.3% 74.7%}
+ main[data-screen="17"] .module{grid-template-columns:59.2% 40.8%}
+ .grid.campaignDirectory{grid-template-columns:70.75% 29.25%}
+ main[data-screen="19"] .grid.module{grid-template-columns:45.85% 54.15%}
+ .workspace.overview{grid-template-columns:23% 77%}
+ .overview .grid.module{grid-template-columns:59.5% 40.5%}
+ .grid.qualification{grid-template-columns:19% 53.9% 27.1%}
+ main[data-screen="22"] .workspace{grid-template-columns:23.7% 76.3%}
+ main[data-screen="22"] .workspace .module{grid-template-columns:55.1% 44.9%}
+ main[data-screen="22"] textarea[name=text]{min-height:17em}
+ main[data-screen="23"] .workspace .module{grid-template-columns:59.1% 40.9%}
+ main[data-screen="24"] .grid.scheduleDesk{grid-template-columns:71.3% 28.7%}
+ main[data-screen="25"] .grid.module{grid-template-columns:61.35% 38.65%}
+ main[data-screen="26"] .dispatchRows{grid-template-columns:69.4% 30.6%}
+ main[data-screen="27"] .grid.attempts{grid-template-columns:58.65% 41.35%}
+ .workspace.templates{grid-template-columns:16.9% 83.1%}
+ .templates .grid.module{grid-template-columns:50% 50%}
+ .salesBoard{gap:.65em;padding:.65em}
+ main[data-screen="30"] .grid.salesDesk{grid-template-columns:70% 30%}
+ main[data-screen="31"] .triple{grid-template-columns:29.65% 39.15% 31.2%}
+ main[data-screen="32"]>.grid{grid-template-columns:64% 36%}
+ main[data-screen="33"] .planner{grid-template-columns:21.45% 78.55%}
+ .grid.meeting{grid-template-columns:54.25% 45.75%}
+ main[data-screen="35"] .triple{grid-template-columns:38.6% 36.4% 25%}
+ main[data-screen="36"] .workspace{grid-template-columns:22% 78%}
+ main[data-screen="36"] .workspace .module{grid-template-columns:51% 49%}
+ .grid.performance{grid-template-columns:79.1% 20.9%}
+ .grid.performance .trend{max-height:10em}
+ main[data-screen="38"] .workspace{grid-template-columns:14.5% 85.5%}
+ main[data-screen="39"] .grid.salesDesk{grid-template-columns:58.5% 41.5%}
+ main[data-screen="40"] .workspace{grid-template-columns:30.8% 69.2%}
+ main[data-screen="40"] .workspace .module{grid-template-columns:53.3% 46.7%}
+ main[data-screen="41"] .grid.apiDesk{grid-template-columns:68.95% 31.05%}
+ .workspace.calendarDesk{grid-template-columns:26.9% 73.1%}
+ .calendarDesk .grid.module{grid-template-columns:60.3% 39.7%}
+ main[data-screen="43"] .workspace{grid-template-columns:16.4% 83.6%}
+ main[data-screen="44"] .workspace{grid-template-columns:23.15% 76.85%}
+ .grid.limitsDesk{grid-template-columns:63.75% 36.25%}
+ main[data-screen="46"] .workspace{grid-template-columns:24.7% 75.3%}
+ main[data-screen="46"] .workspace .module{grid-template-columns:54.3% 45.7%}
+ .grid.domainDesk{grid-template-columns:67.55% 32.45%}
+ .grid.teamDesk{grid-template-columns:29.35% 70.65%}
+ main .grid.roleDesk{grid-template-columns:20.75% 54.15% 25.1%}
+ .grid.module.auditDesk{grid-template-columns:66.1% 33.9%}
+ main[data-screen="51"] .workspace{grid-template-columns:28.7% 71.3%}
+ main[data-screen="52"] .workspace{grid-template-columns:15.6% 84.4%}
+ main[data-screen="52"] .workspace .module{grid-template-columns:56% 44%}
+ main[data-screen="53"]>.auth{width:min(100%,36em);font-size:1.37em}
+ main[data-screen="53"]>.auth h1{font-size:clamp(32px,3.95vw,68px);margin-bottom:1.15em}
+ .grid.systemDesk{grid-template-columns:44.75% 55.25%}
+ main[data-screen="55"] .backupDesk{grid-template-columns:25% 75%}
+ main[data-screen="56"] .backupDesk{grid-template-columns:32.6% 67.4%}
+ main[data-screen="57"] .workspace{grid-template-columns:33.5% 66.5%}
+ main[data-screen="57"] .workspace .module{grid-template-columns:51% 49%}
+ main[data-screen="58"] .grid.module{grid-template-columns:70.7% 29.3%}
+ main[data-screen="59"]>.grid.module{grid-template-columns:43% 57%}
+ main[data-screen="60"] .setup{gap:0}
+ main[data-screen="60"] .setup>div:first-child{padding-right:1.65em}
+ main[data-screen="61"]>.auth{width:min(100%,27.2em)}
+ main[data-screen="62"]>.auth .primary{max-width:26em}
+ main[data-screen="63"]>.auth{width:min(100%,30.2em)}
+ main[data-screen="64"]>.auth>.stack,main[data-screen="64"]>.auth>.primary{width:min(100%,30.6em)}
+ main[data-screen="65"] .steps{grid-template-columns:34.5% 1fr}
+ .grid.nightDesk{grid-template-columns:20.55% 50.55% 28.9%}
+}
+@media(min-width:761px){
+ main[data-screen="66"] header{height:3.15em}
+ main[data-screen="66"]>.bar{min-height:2.55em;padding-block:.28em}
+ main[data-screen="66"]>.bar h1{font-size:1.12em}
+ main[data-screen="66"] .taskMode>.task{padding:.75em 1.25em}
+}
