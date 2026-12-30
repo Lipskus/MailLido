@@ -1631,3 +1631,7 @@ Przed przekazaniem połączony profil musi zapisać wyczyszczony szkic z oczekiw
 ### F3 · 43 · kontrakt API
 
 Po rozdzieleniu nazw generator przeszedł bez ostrzeżeń. Kontrola zgodności wykazała brak nowych operacji w zapisanych plikach. Zaktualizowano OpenAPI i typy TypeScript zgodnie z wynikiem z GitHub Actions, po sprawdzeniu obu identyfikatorów plików. Ponowny przebieg ma potwierdzić brak różnic.
+
+### F2 · 03, 07 i F3 · U4
+
+Na 07 GitHub zmierzył tylko 75,24% wysokości ostatniego wiersza w kadrze. Zmniejszono odstępy w tabelach i osi aktywności, pozostawiając test na 100%. Na 03 lista rozróżnia odpowiedź, zwrot, odmowę i oczekiwanie na kontrolę kroku. W F3 filtr metod starego API ograniczono do v1, aby uwzględnić odczyt podglądu dezaktywacji w dokumentacji v2.

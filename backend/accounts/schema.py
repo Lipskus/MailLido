@@ -14,7 +14,7 @@ def preprocess(endpoints):
                 continue
         if path.endswith("/team/") and method != "GET":
             continue
-        if "/team/{" in path and method != "PATCH":
+        if "/api/v1/team/{" in path and method != "PATCH":
             continue
         result.append((path, regex, method, callback))
     return result

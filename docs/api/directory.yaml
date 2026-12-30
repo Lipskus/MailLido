@@ -807,6 +807,26 @@ paths:
                 items:
                   $ref: '#/components/schemas/Outcome'
           description: ''
+  /api/v2/team/{member_id}/departure/:
+    get:
+      operationId: team_departure_retrieve
+      parameters:
+      - in: path
+        name: member_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartureCounts'
+          description: ''
 components:
   schemas:
     Activation:
@@ -1123,6 +1143,37 @@ components:
           maxItems: 8
       required:
       - name
+    DepartureCounts:
+      type: object
+      properties:
+        people:
+          type: integer
+        open_tasks:
+          type: integer
+        open_opportunities:
+          type: integer
+        sessions:
+          type: integer
+        mailboxes:
+          type: integer
+        read_keys:
+          type: integer
+        exports:
+          type: integer
+        pending_ownership:
+          type: boolean
+        security_version:
+          type: integer
+      required:
+      - exports
+      - mailboxes
+      - open_opportunities
+      - open_tasks
+      - pending_ownership
+      - people
+      - read_keys
+      - security_version
+      - sessions
     ExportSelection:
       type: object
       properties:

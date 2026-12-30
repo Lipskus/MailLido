@@ -35,3 +35,18 @@ test('03 · preview highlights one row without adding it to the bulk selection',
  await expect(profile).toContainText('kontakt1@port.example')
  await expect(page.locator('.results input:checked')).toHaveCount(0)
 })
+
+test('38 · explain replies, bounces and pending checks without inventing dispatch times',async({page})=>{
+ await page.goto('/f2/#/kampanie/porty')
+ const row=(i:number)=>page.locator('tr:has([data-action="person:'+i+'"])')
+ await expect(row(0)).toContainText('Po odpowiedzi')
+ await expect(row(1)).toContainText('Krok 3 · po kontroli')
+ await expect(row(8)).toContainText('Sprawdź adres')
+ await page.locator('[data-action="person:8"]').click()
+ const panel=page.locator('.results aside')
+ await expect(panel).toContainText('Sprawdź adres')
+ await expect(panel.getByRole('link',{name:'Sprawdź zwrot'})).toBeVisible()
+ await page.locator('[data-action=pause]').click()
+ await expect(row(1)).toContainText('Zatrzymano')
+ await expect(row(1)).not.toContainText('po kontroli')
+})

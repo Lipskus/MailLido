@@ -373,6 +373,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/team/{member_id}/departure/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["team_departure_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -496,6 +512,17 @@ export interface components {
             name: string;
             members?: string[];
             rules?: components["schemas"]["Rule"][][];
+        };
+        DepartureCounts: {
+            people: number;
+            open_tasks: number;
+            open_opportunities: number;
+            sessions: number;
+            mailboxes: number;
+            read_keys: number;
+            exports: number;
+            pending_ownership: boolean;
+            security_version: number;
         };
         ExportSelection: {
             people: string[];
@@ -1422,6 +1449,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Outcome"][];
+                };
+            };
+        };
+    };
+    team_departure_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartureCounts"];
                 };
             };
         };
