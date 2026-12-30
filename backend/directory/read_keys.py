@@ -31,9 +31,11 @@ def issue(user, mailbox_id, label, expires_at):
     member = administrator(user)
     if not label.strip() or len(label) > 100 or expires_at <= timezone.now():
         raise ValidationError("Name and future expiry required")
-    grant = MailboxGrant.objects.select_for_update().filter(
-        user=user, mailbox_id=mailbox_id, mailbox__organization_id=member.organization_id
-    ).first()
+    grant = (
+        MailboxGrant.objects.select_for_update()
+        .filter(user=user, mailbox_id=mailbox_id, mailbox__organization_id=member.organization_id)
+        .first()
+    )
     if not grant:
         raise PermissionDenied()
     secret = secrets.token_urlsafe(32)
@@ -69,24 +71,44 @@ def read_subject(secret, thread_id):
     candidate = MailboxReadKey.objects.filter(digest=digest).first()
     if not candidate:
         raise PermissionDenied()
-    member = Membership.objects.select_for_update().select_related("user").filter(
-        pk=candidate.membership_id, active=True, user__is_active=True,
-        security_version=candidate.security_version,
-    ).first()
+    member = (
+        Membership.objects.select_for_update()
+        .select_related("user")
+        .filter(
+            pk=candidate.membership_id,
+            active=True,
+            user__is_active=True,
+            security_version=candidate.security_version,
+        )
+        .first()
+    )
     if not member:
         raise PermissionDenied()
     require_workspace_admin(member)
-    grant = MailboxGrant.objects.select_for_update().filter(
-        pk=candidate.grant_id,
-        user_id=member.user_id,
-        mailbox__organization_id=member.organization_id,
-    ).first()
+    grant = (
+        MailboxGrant.objects.select_for_update()
+        .filter(
+            pk=candidate.grant_id,
+            user_id=member.user_id,
+            mailbox__organization_id=member.organization_id,
+        )
+        .first()
+    )
     if not grant:
         raise PermissionDenied()
-    key = MailboxReadKey.objects.select_for_update().filter(
-        pk=candidate.pk, digest=digest, membership=member, grant=grant,
-        security_version=member.security_version, revoked_at=None, expires_at__gt=timezone.now(),
-    ).first()
+    key = (
+        MailboxReadKey.objects.select_for_update()
+        .filter(
+            pk=candidate.pk,
+            digest=digest,
+            membership=member,
+            grant=grant,
+            security_version=member.security_version,
+            revoked_at=None,
+            expires_at__gt=timezone.now(),
+        )
+        .first()
+    )
     if not key:
         raise PermissionDenied()
     thread = (

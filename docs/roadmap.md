@@ -727,3 +727,8 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Przed zmianą okresu F2 pokazuje poprzednią i proponowaną wartość oraz wpływ na przykładową rezerwację, przyjęcie, pauzę lub sprzeciw.
 - Katalog testowy v2 ma osobną usługę do prób odczytu tematu wątku przy użyciu klucza. Zakres ograniczono do jednej skrzynki administratora, bez wysyłki, bez autoryzacji v1 i bez nowego publicznego wejścia. Testy obejmują wymianę, wygaśnięcie, odwołanie, utratę praw i ponowne przyznanie skrzynki. Pełny interfejs R4 należy do F6. Wynik nowych prób w toku.
+
+### F2 · 04 i 67 oraz F3 · odczyt skrzynki
+
+- Zaznaczenie spraw do zmiany priorytetu jest oddzielne od otwartego podglądu i szkicu. Przed zmianą zakresu można zachować dotychczasowe zaznaczenie, anulując zmianę filtra. Widok zespołu pokazuje liczbę nieprzypisanych i plan na dziś. Przejęcie sprawy aktualizuje listę bez oznaczania jako wykonana.
+- [Prototyp d568960](https://github.com/Lipskus/MailLido/actions/runs/52800344427) przeszedł 280/280 testów. [Foundation 234f5d1](https://github.com/Lipskus/MailLido/actions/runs/52800970871) przeszło 8/8 zadań. W kolejnym przebiegu c92a04d Ruff zatrzymał backend przed testami usługi kluczy. Poprawiono formatowanie czterech zapytań. Oczekujemy na testy tej zmiany.
