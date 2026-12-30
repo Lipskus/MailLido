@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0da5d43](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób prototypu, **0/67 identycznych PNG**. [Foundation e9adefa](https://github.com/Lipskus/MailLido/actions/runs/52844280806) · 8/8 zadań, 332 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [d121213](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób prototypu, **0/67 identycznych PNG**. [Foundation e9adefa](https://github.com/Lipskus/MailLido/actions/runs/52844280806) · 8/8 zadań, 332 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1349,3 +1349,7 @@ Poprawiono odstępy, nagłówki i opcje instalacji, wygląd pól kodu i dane zap
 ### F2 · 65–67 · dane kontaktu i przydział
 
 Poprawiono nagłówek pierwszego kontaktu i podpis pola telefonu. Tytuł zadania uwzględnia zmianę imienia. Formularz rozpoznaje wcześniej udostępniony wątek, a szczegóły pokazują wykonawcę, termin i notatkę. Dodano porównanie obu agend po zapisie na telefonie. Test w CI. Po poprawce raportu d121213 przeszło 390/390 prób.
+
+### F2 · weryfikacja d121213
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Wszystkie 59 prób zachowało sprawdzane właściwości interfejsu. W 38 z 59 par zmieniły się piksele. Test raportu operacyjnego potwierdził cztery liczby i ich udziały na podstawie dziennych rekordów CSV.
