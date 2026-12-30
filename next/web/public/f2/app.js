@@ -598,13 +598,15 @@ function cohort(){
  })
  return {phase,total,records}
 }
-function reportData(narrow=false){
+function reportData(narrow=false,sender=''){
  const {phase,records}=cohort()
- const scope=narrow?records.filter(r=>r.i===0||r.i>=31&&r.i<50):records
+ const permitted=narrow?records.filter(r=>r.i===0||r.i>=31&&r.i<50):records
+ // The inbox fixture has two accounts. Remaining Porty slots are assigned to hello.
+ const scope=sender?permitted.filter(r=>(mailIds.includes(r.i)?threadMailbox(r.i):email)===sender):permitted
  const replied=scope.filter(r=>r.replies)
  const started=scope.filter(r=>r.sent).length
  const rate=started?replied.length+' / '+started+' · '+(100*replied.length/started).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%':'Brak podstaw do obliczenia'
- return {phase,started,replied,rate,total:scope.length,letters:scope.reduce((a,r)=>a+r.sent,0),humans:replied.reduce((a,r)=>a+r.replies,0),automatic:scope.filter(r=>r.automatic).length}
+ return {phase,scope,started,replied,rate,total:scope.length,letters:scope.reduce((a,r)=>a+r.sent,0),humans:replied.reduce((a,r)=>a+r.replies,0),automatic:scope.filter(r=>r.automatic).length}
 }
 function overviewRecipients(){
  const records=cohort().records
@@ -761,7 +763,7 @@ function advance(action){
  const {phase}=cohort()
  const next={freshBase:['active','draft'],baseApprove:['draft','approved'],baseStart:['approved','running'],baseFirst:['running','active'],baseFinish:['active','complete']}[action]
  if(phase!==next[0])return
- if(action==='freshBase'){delete s.baseSamples;s.baseTest=false;s.outcomes={};s.narrow=false;s.bulk=[];s.page=1}
+ if(action==='freshBase'){delete s.baseSamples;s.baseTest=false;s.outcomes={};s.narrow=false;delete s.reportSender;s.bulk=[];s.page=1}
  else if(!s.campaign||s.broken||s.replyDown||s.edgeOff||s.withdrawn||s.unknown)return notice('Wstrzymano · sprawdź odbiór i uprawnienia.')
  if(['baseApprove','baseStart'].includes(action)&&(s.translationHold||!s.exception||s.stop||s.unsub||s.archived||s.personPaused||!sampleReady()))return notice('Potwierdź wyjątek, kontynuację i próbkę.')
  s.phase=next[1];shareState()
@@ -949,6 +951,10 @@ document.addEventListener('change',e=>{
   history.replaceState(history.state,'',mailURL(s.thread))
   field('inboxAccount')?.focus()
   return
+ }
+ if(id===37&&e.target.name==='reportSender'&&!delegate&&!limited()){
+  s.reportSender=accounts().includes(e.target.value)?e.target.value:''
+  render();field('reportSender')?.focus();return
  }
  if(id===30&&e.target.name==='dealSize'){
   const size=Number(e.target.value)
@@ -1892,8 +1898,8 @@ function extraPanel(n){
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),ruleCount())
  case 37:{
-  const stats=reportData(s.narrow)
-  return stack(heading('Odpowiedzi · zakres raportu'),btn('scope',s.narrow?'Wszystkie udziały':'Ogranicz do 20 udziałów'),stats.rate,metrics([['Przyjęte listy',stats.letters],['Ludzkie wiadomości',stats.humans],['Uczestnicy',stats.replied.length],['Automaty',stats.automatic]]),replyRows(stats))
+  const stats=campaignReportScope()
+  return stack(heading('Odpowiedzi · zakres raportu'),btn('scope',s.narrow?'Wszystkie udziały':'Ogranicz do 20 udziałów'),stats.rate,metrics([['Przyjęte listy',stats.letters],['Ludzkie wiadomości',stats.humans],['Uczestnicy',stats.replied.length],['Automaty',stats.automatic]]),stats.replied.length?replyRows(stats):'Brak odpowiedzi ludzi w tym zakresie')
  }
  case 40:return serviceQueue()
 
@@ -1974,16 +1980,20 @@ function firmPanel(){
 function metrics(items){
  return '<div class="metrics">'+items.map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div>'
 }
+function campaignReportScope(){
+ return reportData(s.narrow,accounts().includes(s.reportSender)?s.reportSender:'')
+}
 function report(){
- const stats=reportData(s.narrow)
+ const stats=campaignReportScope()
  const count=stats.started
- const data=!count?[]:s.narrow?[2,5,8,11,16,20]:count===200?[5,15,32,51,74,80,150,200]:[5,15,32,51,74,80]
+ const milestones=stats.phase==='complete'?[5,15,32,51,74,80,150,200]:[5,15,32,51,74,80]
+ const data=milestones.map(limit=>stats.scope.filter(r=>r.sent&&r.i<limit).length)
  const points=data.map((v,i)=>[i*600/(data.length-1)+15,127-v/count*105])
  const chart='<svg class="trend" role="img" aria-label="Przyjęte pierwsze wiadomości, narastająco: '+data.join(', ')+'" viewBox="0 0 640 158">'+
  [22,57,92,127].map(y=>'<path stroke="var(--line)" d="M15 '+y+'h600"/>').join('')+
  '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" stroke="var(--accent)" stroke-width="2.5" fill="none"/>'+
  points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/><text x="'+x+'" y="'+(y-10)+'">'+data[i]+'</text><text x="'+x+'" y="149">'+(16+i)+' I</text>').join('')+'</svg>'
- return stack(campaignTabs(),heading('Porty · wyniki'),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
+ return stack(campaignTabs(),between(heading('Porty · wyniki'),select('reportSender','Skrzynka nadawcza',['Wszystkie skrzynki',...accounts().map(esc)],esc(s.reportSender))),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
 }
 function accounts(){
  return [...new Set([email,'biuro@zespol.example',...(s.connected||[])])]
@@ -3541,7 +3551,7 @@ function screen(n){
  case 35:return automation()
  case 36:return decisionDesk(intro)
  case 37:{
-  const stats=reportData(s.narrow)
+  const stats=campaignReportScope()
   return intro+grid(report()+extraPanel(37),stack(heading('Szczegóły kampanii'),link(20,'Porty · Wdrożenie Marina Keeper'),list(['Rodzaj','Cold mailing'],['Format','Zwykły tekst'],['Grupa',stats.total],['Odpowiedzi',stats.rate],['Śledzenie','Wyłączone']),link(3,'Przejdź do odbiorców'),heading('Pozostałe raporty'),link(38,'Skrzynki'),link(39,'Sprzedaż'),link(35,'Automatyzacje'),link(40,'Integracje')),'module performance')
  }
  case 38:return intro+operationsReport()

@@ -1855,3 +1855,5 @@ main[data-screen="35"] .triple>section:nth-child(2) .box{position:relative;backg
 main[data-screen="35"] .triple>section:nth-child(2) .box+.box{margin-top:1.55em}
 main[data-screen="35"] .triple>section:nth-child(2) .box+.box:before{content:'↓';position:absolute;top:-1.5em;color:var(--accent);left:1em}
 main[data-screen="35"] .triple th{background:var(--soft)}
+.performance label:has([name=reportSender]){display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+.performance [name=reportSender]{width:auto;margin:0;max-width:100%}

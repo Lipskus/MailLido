@@ -1265,3 +1265,7 @@ W f4f41b1 tekst zmienił się po odświeżeniu tylko w próbie 04. Po powrocie z
 ### F2 · weryfikacja 3502bcb
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 58/59 parach zgodny był też tekst, pola, akcje i stan paneli. W 04 po odświeżeniu znikała treść komunikatu przy pustym polu. Próba ponownego użycia kodu była nadal odrzucana. Weryfikacja poprawki z 0da5d43 trwa.
+
+### F2 · 37 i 40 · raport według konta nadawczego
+
+Zakres raportu i skrzynka są stosowane przed obliczeniem wykresu, mianownika i listy rozmów. W próbce 12 wątków korzysta z dwóch kont, pozostałe pozycje Portów są przypisane do hello. Brak wiadomości nie oznacza zerowej skuteczności. Wariant obejmuje zawężenie do 20 udziałów i powrót do 5/80. [b9cd5f4](https://github.com/Lipskus/MailLido/actions/runs/52839017393) zakończył 377/377 prób, w tym 18 oryginałów w dziewięciu językach.
