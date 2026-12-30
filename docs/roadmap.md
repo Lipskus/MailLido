@@ -1309,3 +1309,7 @@ Dodano trzy próby odcięcia dostępu przy wyłączeniu konta i w chwili wygaśn
 ### F2 · 47 · powtórzenie kontroli DKIM
 
 Brak rekordu i pominięcie kontroli mają osobne ostrzeżenia. Selektor demo w zespol.example pozwala sprawdzić udaną naprawę, powrót po odświeżeniu i brak rekordu dla tej samej nazwy w drugiej domenie. To lokalny scenariusz, bez zapytań DNS. Czeka na wynik CI.
+
+### F2 · 48 i 50 · zaproszenia i dziennik
+
+Zmiana wybranej skrzynki po utworzeniu zaproszenia wymaga ponownego zapisu. Dziennik rozróżnia zapis, symulację wysłania i wycofanie. Zaproszenie nie zwiększa liczby użytkowników. Dodano próbę zmiany skrzynki i przeglądu historii po odświeżeniu. W F3 backend 694146d3 przeszedł 331/331 testów.

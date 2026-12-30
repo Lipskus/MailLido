@@ -3289,6 +3289,9 @@ function permissionsDesk(intro,log){
  '<hr>',heading('Wpływ na pracę'),'Zadanie pozostaje dostępne. Dostęp do rozmowy ustawiasz osobno.',link(50,'Historia zmian'))
  return intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
 }
+function invitationScope(draft){
+ return draft.role+' · '+(draft.access?draft.teamMailbox||email:'Bez skrzynki')
+}
 function auditDesk(intro){
  const history=[...(s.changes||[]),
   {time:'10:41',actor:adam,action:'Zlecenie telefonu',object:ewa,before:'Brak zadania',after:'Telefon do Marty',result:'Zapisano'},
@@ -3615,11 +3618,11 @@ function screen(n){
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',Object.keys(sampleLanguages)),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return domainDesk(intro)
  case 48:{
-  const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
+  const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(p.teamMailbox||email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
   const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'),heading('Pozyskiwanie klientów'),btn('contactPeriod','Odstęp kontaktu: '+contactPeriod()),ownershipPanel())
   const team=stack(between(heading('Zespół'),tag('2 użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example',s.workspaceOwner===ewa?'Administrator':'Administrator · Właściciel',email],[row(ava(ewa),ewa),'ewa@zespol.example',s.workspaceOwner===ewa?'Właściciel':s.workspaceOwner===adam?'Administrator':'Sprzedaż','Brak']]),
-   heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),save('Utwórz zaproszenie')),
-   s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
+   heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),select('teamMailbox','Skrzynka po nadaniu dostępu',accounts()),save('Utwórz zaproszenie')),
+   s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(s.fields[48].teamMailbox||email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
    log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Akcja',pending):'Brak zaproszeń',panels(48).main)
   return intro+grid(organization,team,'teamDesk')
  }
@@ -4528,6 +4531,8 @@ function extra(a,k){
    if(!values.invite||!field('invite').validity.valid)return notice('Podaj poprawny adres e-mail.')
    if([email,'adam@zespol.example','ewa@zespol.example'].includes(values.invite))return notice('Adres jest już w zespole.')
    if(s.pendingTeam?.some(p=>p.invite===values.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')
+   if(values.access&&inactiveAccount(values.teamMailbox))return notice('Wybierz aktywną skrzynkę.')
+   recordChange('Zapis zaproszenia',values.invite,s.fields[48]?.invite===values.invite?invitationScope(s.fields[48]):'Brak',invitationScope(values),'Nie wysłano')
   }
   if(id===59){delete values.profileEmail;delete values.bundleLabel;delete values.bundleOrder;s.dark=checked('dark');s.shortcuts=checked('shortcuts');s.taskLanguage=val('taskLanguage')}
   if(id===65){
@@ -4712,13 +4717,16 @@ function extra(a,k){
  }
  case 'revokeTeam':
   if(!s.pendingTeam?.[+k])return
+  recordChange('Wycofanie zaproszenia',s.pendingTeam[k].invite,invitationScope(s.pendingTeam[k]),'Brak dostępu','Wycofano')
   s.pendingTeam.splice(+k,1);msg='Wycofano zaproszenie';break
  case 'invite':
   if(id===48){
    const draft=s.fields[48]
-   if(!draft?.invite||draft.invite!==val('invite').toLowerCase()||draft.role!==val('role')||draft.access!==checked('access'))return notice('Zapisz aktualne dane zaproszenia przed wysyłką.')
+   if(!draft?.invite||draft.invite!==val('invite').toLowerCase()||draft.role!==val('role')||draft.access!==checked('access')||draft.access&&draft.teamMailbox!==val('teamMailbox'))return notice('Zapisz aktualne dane zaproszenia przed wysyłką.')
    s.pendingTeam??=[]
    if(s.pendingTeam.some(p=>p.invite===draft.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')
+   if(draft.access&&(!accounts().includes(draft.teamMailbox)||inactiveAccount(draft.teamMailbox)))return notice('Wybierz aktywną skrzynkę.')
+   recordChange('Wysłanie zaproszenia',draft.invite,'Nie wysłano',invitationScope(draft),'Oczekuje')
    s.pendingTeam.push(draft);delete s.fields[48]
    msg='Zaproszenie wysłane · symulacja';break
   }
