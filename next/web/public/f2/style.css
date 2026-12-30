@@ -191,9 +191,9 @@ main[data-screen="60"] .auth{max-width:60em}
  .campaignDirectory td{padding:.36em .55em}
  .campaignDirectory td button{padding:.38em}
  .campaignDirectory .avatar{width:2em}
- .campaignDirectory td:nth-child(5){min-width:6em}
+ .campaignDirectory td:nth-child(6){min-width:6em}
  .campaignDirectory aside{background:var(--bg)}
- .campaignDirectory td:first-child{font-weight:bold}
+ .campaignDirectory td:nth-child(2){font-weight:bold}
  .campaignDirectory tr:has(.current){background:var(--sel)}
  .results .tools{align-items:center}
  .results .stateDot::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;border-radius:50%;background:var(--warn)}
@@ -472,7 +472,7 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
 /* F1 12, 21, 24 */
 main:is([data-screen="21"],[data-screen="24"])>.row{padding:.52em 1.1em;background:var(--soft);border-bottom:1px solid var(--line)}
 .qualification>nav,.qualification>aside,.restrictions>aside,.scheduleDesk>aside{background:var(--soft)}
-.qualification>section tr:first-child,.scheduleDesk>section tr:first-child{background:var(--sel)}
+.scheduleDesk>section tr:first-child{background:var(--sel)}
 .qualification>aside button.primary{width:100%}
 .qualification td,.restrictions td,.scheduleDesk td{padding-block:.65em}
 .scheduleDesk>section>.stack+.stack,.restrictions>section>.stack{border-top:1px solid var(--line);padding-top:1em}
@@ -831,7 +831,7 @@ main:is([data-screen="4"],[data-screen="67"]) .bar select{width:auto;margin:0}
 .campaignProgress progress{width:100%;accent-color:var(--accent)}
 .overview h2,.qualificationReview h2{margin-block:0}
 .qualificationReview td .row{flex-wrap:nowrap}
-.qualificationReview tbody tr:first-child{background:var(--sel)}
+.qualificationReview tbody tr:has(button[aria-pressed=true]){background:var(--sel)}
 .qualificationReview .tag{white-space:nowrap}
 .qualificationReview tbody tr:nth-child(n+2):nth-child(-n+6) .tag{background:#ffedef;color:#9e2337}
 .qualificationReview tbody tr:nth-child(n+7) .tag{background:#fff2d6;color:#825200}
@@ -1317,4 +1317,14 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
  .attempts>section td:first-child .avatar{width:2.4em;font-size:1em}
  .attempts>section td button{font-weight:600}
  .attempts section td{height:4.08em}
+}
+.qualificationReview td .flat{padding:0;text-align:left;overflow-wrap:anywhere}
+.qualification [hidden]{display:none}
+@media(min-width:1200px){
+ .campaignDirectory section table{font-size:.92em}
+ .campaignDirectory td:nth-child(6){white-space:nowrap;min-width:8.5em}
+ .campaignDirectory td progress{display:inline-block;width:4em;vertical-align:middle}
+ .campaignDirectory td:nth-child(8){white-space:nowrap}
+ .campaignDirectory section label{min-width:0}
+ .campaignDirectory section label :is(input,select){min-width:0;width:100%}
 }

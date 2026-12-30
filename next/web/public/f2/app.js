@@ -976,6 +976,7 @@ function action(a,k){
  }
  case 'campaignRow':s.campaignRow=+k;break
  case 'filterCampaigns':
+  s.campaignOwner=field('campaignOwner').selectedIndex?val('campaignOwner'):''
   s.campaignQuery=val('campaignSearch').toLowerCase()
   s.campaignType=field('campaignType').selectedIndex?val('campaignType'):''
   s.campaignState=field('campaignState').selectedIndex?val('campaignState'):''
@@ -988,10 +989,27 @@ function action(a,k){
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
  case 'queueSearch':s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
  case 'peekDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=+k;s.queuePage=0;persist();location.hash=url(26);return
+ case 'qualificationRow':{
+  const area=$('.qualificationReview')
+  const index=Number(k)
+  const rows=area.querySelectorAll('tbody tr')
+  if(!rows[index]||rows[index].hidden)return
+  rows.forEach((tr,i)=>tr.querySelector('button').setAttribute('aria-pressed',String(i===index)))
+  $('.qualification .opportunity').hidden=index!==0
+  $('.qualification .ruleDetails').hidden=index===0
+  if(index){
+   const [person,company,result,reason]=rows[index].cells
+   const blocked=!!result.querySelector('[data-exclusion="2"]')
+   $('.qualification .ruleDetails').innerHTML=stack(heading(esc(person.querySelector('button').textContent)),esc(company.textContent),tag(esc(result.textContent)),heading('Powód'),esc(reason.textContent),blocked?'Sprzeciw wyklucza wysyłkę. Wyjątek dla szansy nie ma zastosowania.':index===6?'Aktywny klient nie otrzyma wiadomości pozyskującej.':'Trwa inna kampania. Kontakt pozostaje poza partią.',blocked?link(12,'Sprawdź blokady'):link(18,'Kampanie'),btn('qualificationReturn','Wróć do decyzji'))
+  }
+  return
+ }
+ case 'qualificationReturn':$('.qualificationReview [data-action="qualificationTab:0"]').click();$('.qualificationReview [data-action="qualificationRow:0"]').focus();return
  case 'qualificationTab':{
   const area=$('.qualificationReview')
   area.querySelectorAll('button[data-action^="qualificationTab:"]').forEach((b,i)=>{b.classList.toggle('current',i===+k);b.setAttribute('aria-pressed',String(i===+k))})
   area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.querySelector('[data-exclusion]')?.dataset.exclusion!==k)
+  area.querySelector('tbody tr:not([hidden]) button')?.click()
   return
  }
  case 'queueDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0;break
@@ -1654,18 +1672,23 @@ function campaignDirectory(){
   ...samples.map((name,i)=>({name,kind:types[i%4],owner:i%2?adam:ewa,state:i<5?'Szkic':'Zakończona',sent:i<5?0:20+i,total:20+i,replies:i<5?0:i-4}))
  ]
  let current=entries[s.campaignRow]||entries[0]
- let first,found=false
- const controls=row(input('campaignSearch','Szukaj kampanii',s.campaignQuery),select('campaignType','Rodzaj',['Wszystkie',...types],s.campaignType),select('campaignState','Stan',['Wszystkie','Aktywna','Pauza','Szkic','Zakończona','Zatwierdzona'],s.campaignState),btn('filterCampaigns','Filtruj'))
- const data=entries.flatMap((c,i)=>{
-  if(s.campaignQuery&&!c.name.toLowerCase().includes(s.campaignQuery)||s.campaignType&&s.campaignType!==c.kind||s.campaignState&&s.campaignState!==c.state)return []
-  first??=c;found||=current===c
-  return [[btn(c.edit===undefined?'campaignRow:'+i:'editCampaign:'+c.edit,esc(c.name),c===current?'current':'flat'),c.kind,row(ava(c.owner||adam),esc(c.owner||adam)),tag(c.state),'<progress value="'+c.sent+'" max="'+(c.total||1)+'"></progress> '+c.sent+'/'+c.total,c.sent?c.replies+' / '+c.sent:'—']]
+ const {schedule,hours,days}=weeklyPlan()
+ const nextId=schedule.keys().next().value
+ const next=nextId===undefined?'—':days[schedule.get(nextId)]+' '+hours.get(nextId)
+ const controls=row(input('campaignSearch','Szukaj kampanii',s.campaignQuery),select('campaignType','Rodzaj',['Wszystkie',...types],s.campaignType),select('campaignOwner','Właściciel',['Wszyscy',...new Set(entries.map(c=>c.owner||adam))].map(esc),esc(s.campaignOwner)),select('campaignState','Stan',['Wszystkie','Aktywna','Pauza','Szkic','Zakończona','Zatwierdzona'],s.campaignState),btn('filterCampaigns','Filtruj'))
+ const matches=entries.filter(c=>(!s.campaignOwner||(c.owner||adam)===s.campaignOwner)&&
+  (!s.campaignQuery||c.name.toLowerCase().includes(s.campaignQuery))&&
+  (!s.campaignType||s.campaignType===c.kind)&&(!s.campaignState||s.campaignState===c.state))
+ const first=matches[0]
+ if(!matches.includes(current))current=first
+ const data=matches.map((c,index)=>{
+  const progress='<progress aria-label="Rozpoczęto" value="'+c.sent+'" max="'+(c.total||1)+'"></progress> '+c.sent+'/'+c.total
+  return [index+1,btn(c.edit===undefined?'campaignRow:'+entries.indexOf(c):'editCampaign:'+c.edit,esc(c.name),c===current?'current':'flat'),c.kind,row(ava(c.owner||adam),esc(c.owner||adam)),tag(c.state),progress,c.sent?c.replies+' / '+c.sent:'—',c===entries[0]?link(26,next):'—']
  })
- if(!found&&first)current=first
  const panel=!first?'Brak wyników':stack(heading(esc(current.name)),tag(current.state),current.kind,row(ava(current.owner||adam),esc(current.owner||adam)),metrics([['Odbiorcy',current.total],['Rozpoczęto',current.sent],['Odpowiedzi',current.replies]]),
- current===entries[0]?stack(link(20,'Przegląd kampanii'),link(3,'200 odbiorców'),link(37,'Raport'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'),panels(18).detail):current.edit!==undefined?stack(esc(current.description),btn('openDraft:'+current.edit,'Otwórz szkic')):'Przykład z katalogu demonstracyjnego')
+ current===entries[0]?stack(list(['Wysłane',stats.letters],['Odpowiedzi',stats.rate],['Następna partia',next]),heading('Powiązania'),link(2,marta),link(30,offer),link(20,'Przegląd kampanii'),link(3,'200 odbiorców'),link(37,'Raport'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'),panels(18).detail):current.edit!==undefined?stack(esc(current.description),btn('openDraft:'+current.edit,'Otwórz szkic')):'Przykład z katalogu demonstracyjnego')
  return title('Kampanie',link(26,'Kolejka'),link(28,'Szablony'),spacer,btn('freshCampaign','＋ Nowa kampania','primary'),btn('menu','Wszystkie widoki'))+
- grid(stack(controls,data.length?table('Nazwa kampanii|Typ|Właściciel|Status|Postęp|Odpowiedzi',data):'Brak kampanii dla tych filtrów.'),panel,'module campaignDirectory')
+ grid(stack(controls,data.length?table('#|Nazwa kampanii|Typ|Właściciel|Status|Postęp|Odpowiedzi|Następna partia',data):'Brak kampanii dla tych filtrów.'),panel,'module campaignDirectory')
 }
 function weeklyPlan(priority=s.priority){
  const daily=Number(s.fields[45]?.limit??50),reserve=Number(s.fields[45]?.reserve??10)
@@ -2405,15 +2428,15 @@ function screen(n){
   const decision=campaignDecision()
   const source=stack(heading('Źródła odbiorców'),link(10,'Import · 220 wierszy'),link(8,'Grupy i segmenty'),'<hr>',heading('Podsumowanie importu'),list(['Duplikaty',8],['Błędy',3],['Kandydaci',209]),link(12,'Blokady'))
   const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
-  const rows=[[person(marta,recordLink(2,0,marta)),'Port',tag(decision),'Otwarta szansa'],
+  const rows=[[person(marta,btn('qualificationRow:0',marta,'flat').replace('<button','<button aria-pressed="true"')),'Port',tag(decision),'Otwarta szansa'],
    ...excluded.map(([address,reason,result],i)=>{
     const customer=i===5
     const flag=result==='Blokada'?'2':'1'
-    return [customer?person('Baltic Marina','Baltic Marina'):person(address,esc(address)),customer?'Baltic Marina':address.split('@')[1],
+    return [person(customer?'Baltic Marina':address,btn('qualificationRow:'+(i+1),customer?'Baltic Marina':esc(address),'flat')),customer?'Baltic Marina':address.split('@')[1],
      '<span data-exclusion="'+flag+'">'+tag(customer?'Pomiń w pozyskaniu':result)+'</span>',customer?'Aktywny klient':reason]
    })]
   const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Domena lub firma|Decyzja|Powód',rows))+'</div>'
-  const detail=stack(row(ava(marta),heading(marta)),link(2,'Port · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))
+  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(marta),heading(marta)),link(2,'Port · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))+'</div>'
   return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',8],['Błędy',3],['Kandydaci',209],['Wykluczenia',4],['Blokady',5]])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)

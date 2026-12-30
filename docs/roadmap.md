@@ -751,3 +751,7 @@ Dodano próby PL i DE z surową odpowiedzią po nadaniu na lokalny odbiornik tes
 [Prototyp ca6353a](https://github.com/Lipskus/MailLido/actions/runs/52801950108) zakończył 283 z 284 prób powodzeniem. Adam nie zobaczył wyniku telefonu po powrocie do zadań. Przyczyny tego pojedynczego przekroczenia czasu nie potwierdzono. Usunięto ponowne montowanie niezmienionego formularza i lokalne oznaczanie wyniku jako zakończonego przed potwierdzeniem właściciela. Nowy test przerywa pierwsze przekazanie kodem 503 i sprawdza odzyskanie wyniku po ponowieniu. Bez wydłużania oczekiwania w próbie 01.
 
 [Backend b0d4537](https://github.com/Lipskus/MailLido/actions/runs/52803067725/job/163445270498) przeszedł 250/250 prób. Potwierdzono oba języki po odebraniu STOP, braku uprawnień, zwykłej odpowiedzi, powtórzeniu zdarzenia i ponownym imporcie po sprzeciwie.
+
+### F2 · 18 i 21 · plan kampanii i przyczyny wykluczeń
+
+Lista uwzględnia prowadzącego, wybraną pozycję po filtrowaniu oraz pierwszy termin z kolejki po zmianie stanu kampanii. W kwalifikacji można wybrać konkretną blokadę, aktywnego klienta lub inną kampanię. Powrót do Marty zachowuje wpisany powód. Podgląd wykluczenia nie udostępnia decyzji o wyjątku. Dodano dwie próby przeglądarkowe. Do weryfikacji w CI i na zrzutach. W 9b8051a Foundation zakończono 8/8, backend 250/250 i CRM 10/10.
