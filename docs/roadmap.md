@@ -1297,3 +1297,7 @@ Widać oba przedziały i liczbę wspólnych minut. Po zmianie celu eksportu każ
 ### F2 · 43–45 · naprawa odbioru
 
 Z listy kont i limitów można wrócić do ustawień nieaktywnej skrzynki. Przywracane są wyłącznie pola konfiguracji z wyłączeniem obu haseł. Aktywacja wymaga ponownego testu. Błędy odbioru i nieaktywne konto dostały oddzielne oznaczenia. Próbę naprawy sprawdza CI.
+
+### F2 · 14, 20, 25 i 46 · podpis przed stopką
+
+Dla dziewięciu języków można wybrać podpis przypisany do skrzynki. Próbki obu partii podstawiają aktualny podpis przed rezygnacją i Reply-To z profilu. Dodano sprawdzenie dekodowanych EML przed zmianą i po niej, języków oraz izolacji skrzynek. Trwa weryfikacja.

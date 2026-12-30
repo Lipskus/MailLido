@@ -27,3 +27,26 @@ test('46/59 · message category determines the localized footer, separate from t
  await expect(footer).toBeHidden()
  await expect(page.locator('.signatureSheet')).not.toContainText('https://')
 })
+
+test('23 · dziewięć języków podpisu, odrębne wersje obu skrzynek',async({page})=>{
+ await page.goto('/f2/#/nadawca-i-podpis')
+ const locale=page.locator('[name=locale]')
+ const signature=page.locator('[name=signature]')
+ await page.locator('[name=sampleKind]').selectOption('Cold mailing')
+ for(const [code,stop] of [['PL','odpowiedz'],['DE','Antworten'],['EN','Reply'],['FR','Répondez'],['IT','Rispondi'],['RU','Ответьте'],['TR','yazarak'],['LT','Atsakykite'],['LV','Atbildiet']]){
+  await locale.selectOption(code)
+  await expect(page.locator('#sample-footer')).toContainText(stop)
+  await signature.fill('Port · '+code)
+  await page.locator('[data-action=save]').click()
+ }
+ await page.goto('/f2/#/nowa-wiadomosc')
+ await page.reload()
+ const preview=page.locator('#selectedIdentity')
+ for(const code of ['PL','EN','DE','TR','RU','LT','LV','IT','FR']){
+  await locale.selectOption(code)
+  await expect(preview).toContainText('Port · '+code)
+ }
+ await page.locator('[name=sender]').selectOption('biuro@zespol.example')
+ await expect(preview).not.toContainText('Port · FR')
+ await expect(preview).toContainText('Adam Kowalski · Équipe')
+})

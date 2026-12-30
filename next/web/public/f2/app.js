@@ -618,11 +618,25 @@ function overviewRecipients(){
   table('Odbiorca|Status',rows.slice(offset,offset+10).map(r=>[row(ava(r.name),stack(recordLink(2,r.i,r.name),'<small>'+esc(r.company)+'</small>')),tag(r.status)])),
   row(offset?btn('overviewPage:'+(offset-10),'Wstecz'):'',(offset+1)+'–'+Math.min(offset+10,rows.length)+' z '+rows.length,offset+10<rows.length?btn('overviewPage:'+(offset+10),'Dalej'):''))
 }
+function coldSampleBody(text,lang,profile){
+ const footer=requiredFooter('Cold mailing',lang)
+ const team=sampleLanguages[lang][4]
+ const fallback='Adam Kowalski · '+team
+ let body=text.trimEnd()
+ if(body.endsWith('\n'+footer))body=body.slice(0,-footer.length).trimEnd()
+ for(const signature of [profile.signature,fallback]){
+  if(body.endsWith('\n'+signature)){
+   body=body.slice(0,-signature.length).trimEnd()
+   break
+  }
+ }
+ return [body,profile.signature,footer].join('\n')
+}
 function baseSamples(){
  return accounts().slice(0,2).flatMap(sender=>['PL','DE'].map(lang=>{
   const profile=identity(sender,lang)
   const copy=lang==='PL'?personalCopy():original('Cold mailing',lang)
-  return {sender,lang,address:email,body:copy+'\n'+profile.signature}
+  return {sender,lang,address:email,reply:profile.reply,body:coldSampleBody(copy,lang,profile)}
  }))
 }
 function campaignDecision(){
@@ -685,7 +699,7 @@ function additionalBatch(){
  const letters=accounts().slice(0,2).flatMap(sender=>['PL','DE'].map(lang=>{
   const profile=identity(sender,lang)
   const text=original('Cold mailing',lang)
-  return {sender,lang,address:email,reply:profile.reply,subject:s.fields[22]?.subject||offer,body:text+'\n'+profile.signature}
+  return {sender,lang,address:email,reply:profile.reply,subject:s.fields[22]?.subject||offer,body:coldSampleBody(text,lang,profile)}
  }))
  const samples={count,letters,choice:s.translationChoice||'',revision:s.copyRevision||1}
  const current=!!s.tested&&JSON.stringify(samples)===JSON.stringify(s.batchSamples)
@@ -1936,7 +1950,7 @@ function audienceReply(k){
  const back=recordLink(1,k,'← Wróć do wątku')
  const reason=replyRestriction(r,draft.sender||email)
  return title(back,spacer,tag('Symulacja'))+grid(stack(
-  heading('Odpowiedź · '+esc(r.name)),row(select('sender','Skrzynka',accounts(),draft.sender),select('locale','Język podpisu',['PL','DE','EN'],draft.locale||r.lang)),
+  heading('Odpowiedź · '+esc(r.name)),row(select('sender','Skrzynka',accounts(),draft.sender),select('locale','Język podpisu',Object.keys(sampleLanguages),draft.locale||r.lang)),
   '<p id="selectedIdentity"></p>',input('to','Do',contactMail(k),'email','readonly'),
   input('subject','Temat',draft.subject??('Re: '+r.company)),area('body','Zwykły tekst',draft.body||''),
   between(tag('Korespondencja · bez śledzenia'),btn('answerRecord:'+k,'Wyślij','primary')),
@@ -2008,7 +2022,7 @@ function accounts(){
  return [...new Set([email,'biuro@zespol.example',...(s.connected||[])])]
 }
 function identity(address,language){
- return s.identities?.[address+'|'+language]||{sender:address,locale:language,signature:'Adam Kowalski · Zespół',reply:address,name:'Zespół',identity:'Zespół'}
+ return s.identities?.[address+'|'+language]||{sender:address,locale:language,signature:'Adam Kowalski · '+(sampleLanguages[language]||sampleLanguages.PL)[4],reply:address,name:'Zespół',identity:'Zespół'}
 }
 function syncMailboxChoice(){
  const control=field(id===44?'provider':'sender')
@@ -3540,7 +3554,7 @@ function screen(n){
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
- case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
  case 16:return archiveView()
  case 17:{
@@ -3595,7 +3609,7 @@ function screen(n){
  case 41:return apiDesk(intro,log)
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
- case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
+ case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',Object.keys(sampleLanguages)),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return domainDesk(intro)
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
@@ -5166,7 +5180,7 @@ function panels(n){
  case 40:case 41:detail=history('Ostatnia kontrola',[['Uprawnienia','Sprawdzono zakres','10:42'],['Połączenie','Dostępne','10:41']]);break
  case 43:case 45:main=accountHistory;detail=history('Zespół',[[adam,'Zarządzanie'],[ewa,'Bez dostępu']]);break
  case 44:if(s.mailCheck)break;detail=history('Test przed aktywacją',[['SMTP','Połączono · 45 ms'],['IMAP','Brak połączenia'],['Aktywacja','Zablokowana do naprawy']]);break
- case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje','PL · DE · EN']]);break
+ case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje',Object.keys(sampleLanguages).join(' · ')]]);break
  case 48:case 49:case 50:main=history('Dziennik zespołu',[['Uprawnienia Ewy','Odczyt firm','10:00'],['Dołączenie do zespołu','Ewa Lis','09:45'],['Zaproszenie','Utworzył Adam','09:30']]);break
  case 55:case 56:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break
