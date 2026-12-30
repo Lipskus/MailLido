@@ -329,6 +329,7 @@ async function perform(action,form){
   return directory('Sesja odwołana.')
  }
  if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
+ tell('')
  if(key==='taskContact'){
   const id=shown[index].contact_id
   parentList={section:'tasks',filter:{...filter},taskId:shown[index].id};section='contacts';filter={}
@@ -378,7 +379,8 @@ async function run(action,form){
  if(busy||verifying)return
  busy=true
  root.inert=true
- tell('');status('')
+ if(!root.querySelector('[data-do=reload]'))tell('')
+ status('')
  let focusTarget
  try{focusTarget=await perform(action,form)}
  catch(e){
@@ -412,7 +414,7 @@ root.addEventListener('reset',e=>{
  const reset=form.querySelector('[type=reset]')
  if(reset)reset.hidden=true
  dirty=!!root.querySelector('form[data-dirty]')
- tell('')
+ if(!root.querySelector('[data-do=reload]'))tell('')
 })
 root.addEventListener('input',e=>{
  const form=e.target.form

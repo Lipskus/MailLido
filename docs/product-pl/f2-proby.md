@@ -38,18 +38,18 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek, [pięć decyzji](../../next/web/tests/f2-five-replies.spec.ts), 350 listów w osobnej próbie|całość w dwóch niezależnych sesjach|
-|02|Firma i kontakt ogólny|osobne prawa i oba warianty bez Portu|
+|02|[Firma bez osoby i oba warianty bez Portu](../../next/web/tests/f2-workspace.spec.ts)|oddzielne prawa serwerowe|
 |03|Hasło, pusta baza i pominięcie skrzynki|trwała instalacja|
 |04|Kod zapasowy i odwołanie dostępu karty|drugie urządzenie|
 |05|DE strona 3, karta w osobnej zakładce, firma, wątek, powrót do zaznaczenia|treść z serwera i uprawnienia|
 |06|[Osobna historia trzech adresów](../../next/web/tests/f2-recipient-context.spec.ts)|trwałe relacje z wieloma firmami|
 |07|Wznowienie i korekta [07/50](../../next/web/tests/f2-import-ledger.spec.ts)|trwałość po stronie serwera|
 |08|[Filtry, próbka i zamrożenie składu](../../next/web/tests/f2-context.spec.ts)|faktyczne członkostwo po kwalifikacji|
-|09|Scalanie z blokadą|równoległa edycja pola i role|
+|09|Scalanie z blokadą i [konflikt etykiety](../../next/web/tests/f2-concurrent.spec.ts)|współbieżne scalanie w API|
 |10|Archiwizacja, przywrócenie, wznowienie jednej z dwóch serii, odmowa po STOP|trwała kolejka|
-|11|Konflikt przy odpowiedzi|równoległy zapis drugiej osoby|
+|11|[Dwa szkice i pierwsza odpowiedź w dwóch kartach](../../next/web/tests/f2-concurrent.spec.ts)|kolizja zapisu w API|
 |12|Szkic przekazania|drugie urządzenie|
-|13|Archiwum i nowa odpowiedź|usunięcie listu i historia dostawcy|
+|13|[Usunięty list, import historii i nowa odpowiedź](../../next/web/tests/f2-archive.spec.ts)|historia dostawcy|
 |14|[Brak wersji IT, wykluczenie i wersja PL w trzech krokach](../../next/web/tests/f2-language-account.spec.ts)|weryfikacja rzeczywistych kopii wysyłkowych|
 |15|Treść indywidualna, [porównanie i kopiowanie wersji](../../next/web/tests/f2-template-history.spec.ts)|współbieżny zapis i rzeczywista wysłana kopia|
 |16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
@@ -64,32 +64,32 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |25|Oczekująca decyzja|rozdzielone bazy|
 |26|Wybór pary, blokada i plan naprawy|realne odtworzenie pary baz|
 |27|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts)|pełne tłumaczenie i zoom 200%|
-|28|Awarie integracji|niezależna kolejka powtórzeń|
+|28|[Niezależne wznowienie kolejek](../../next/web/tests/f2-content.spec.ts)|rzeczywisty Microsoft Graph|
 |29|List zewnętrzny i potwierdzenie przez Ewę|rzeczywisty IMAP|
 |30|Zmiana pracodawcy|zatrzymanie wyłącznie powiązanych plików|
 |31|Scalenie i osobny [stary link biura](../../next/web/tests/f2-eml.spec.ts)|trwały rejestr tożsamości|
-|32|Awaria odbioru|osobny Reply-To|
+|32|[Awaria odbioru na oddzielnym Reply-To](../../next/web/tests/f2-accounts.spec.ts)|rzeczywisty odbiór|
 |33|Próba po odświeżeniu i drugi szkic|restart serwera|
-|34|Zatwierdzenie partii|osobny start wersji bazowej|
+|34|[Start bazowy i oddzielny szkic +20](../../next/web/tests/f2-ledger.spec.ts)|trwała kolejka|
 |35|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |36|Zadanie przed regułą|późna klasyfikacja|
 |37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
 |38|Obciążenie konta i zmiana doby w Warszawie|wspólny licznik w dwóch sesjach|
-|39|Pobranie historii|konkretna stara wiadomość|
+|39|[Odczyt starego wątku bez zadań](../../next/web/tests/f2-followup.spec.ts)|historia serwerowa|
 |40|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach|egzekwowanie praw w API|
 |41|Otwarta szansa i osobny klient chroniony, odmowa wyjątku po STOP|kwalifikacja serwerowa|
-|42|Rezerwacja kontaktu|okno drugiego adresu|
-|43|Przekazanie telefonu|osobna próba dwóch kart; anulowanie|
+|42|[Rezerwacja drugiego adresu](../../next/web/tests/f2-followup.spec.ts)|równoległa rezerwacja w API|
+|43|[Przekazanie w dwóch kartach](../../next/web/tests/f2-pair.spec.ts) i [anulowanie](../../next/web/tests/f2-followup.spec.ts)|dwie sesje serwerowe|
 |44|Automat i odpowiedź|czas od przyjęcia|
 |45|Personalizacja|renderowanie surowych listów|
 |46|Rezerwa ręczna|rzeczywista kolejka|
 |47|[Sześć decyzji na stronie 3](../../next/web/tests/f2-quick.spec.ts), powrót i szkic bez wysyłki|równoległa zmiana praw, rzeczywiste pliki i wiele zakresów sprzeciwu|
-|48|Telefon centrali|osobna pusta firma|
+|48|[Telefon centrali w pustej organizacji](../../next/web/tests/f2-workspace.spec.ts)|trwały zapis w API|
 |49|Kopie oferty i korekta źródła|rzeczywisty transport i historia zdarzeń|
 |50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|
 |51|[Wybór nagłówków, zmiana kolejności, szkic z partii](../../next/web/tests/f2-columns.spec.ts)|trwały import i przypisanie odbiorców w API|
 |52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
-|53|Wycofanie materiału|archiwalna kopia i uprawnienia|
+|53|[Wycofanie i zachowanie wysłanej kopii](../../next/web/tests/f2-archive.spec.ts)|uprawnienia dostawcy|
 |54|Stan odbioru i ograniczony widok jednej skrzynki|dwie sesje serwerowe|
 |55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|trwały planista|
 |56|Kalendarz regionu i terminy uczestników DE/PL|rzeczywisty planista|

@@ -316,3 +316,7 @@ Dodano próbę pięciu decyzji w jednej kampanii, obsługę prośby o cennik i d
 ### F2 · przegląd 20 i historia 28
 
 Na 20 odbiorcy, filtry i stronicowanie korzystają z tych samych 200 rekordów co raport. Wybrany status nie zmienia mianownika. Na 28 wyszukiwanie nazwy i treści, porównanie zapisanej wersji ze szkicem, osobne kopiowanie i zapis kolejnej wersji. Lokalna historia od v2 w obrębie karty. [Testy](../next/web/tests/f2-template-history.spec.ts) wymagają wyniku CI. Na 5c25ea8 Foundation 8/8.
+
+### F3 · ponowienie po konflikcie edycji
+
+Anulowanie pobrania po HTTP 409 zachowuje lokalną zmianę, komunikat i jedno działanie ponowienia. Zgoda na odrzucenie edycji pobiera wersję serwera. [Test dwóch sesji CRM](../frontend/tests/f3/crm.spec.js) sprawdza obie decyzje. W [tabeli prób](product-pl/f2-proby.md) uwzględniono osobne testy dwóch kart, archiwum, odbioru i partii. Wynik nowego przebiegu do sprawdzenia.
