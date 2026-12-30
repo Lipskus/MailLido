@@ -2,7 +2,7 @@
 
 MailLido is a self-hosted email outreach and lightweight CRM application for teams.
 
-**Status: [product specification in Polish](docs/product-pl/README.md) under review.** Design and implementation of the replacement are on hold for workflow review. The previous application and [interactive study](next/web/README.md) are separate engineering references, not an accepted release.
+**Work in progress.** The [F2 browser prototype](docs/product-pl/f2.md) and F3 CRM foundations are under active development. See the [product specification in Polish](docs/product-pl/README.md), [screen comparisons](docs/product-pl/f2-pomiary.md), and [scenario coverage](docs/product-pl/f2-proby.md). The prototype uses example records. It remains separate from the operational application and the [earlier study](next/web/README.md).
 
 Start with the [active roadmap](docs/roadmap.md), [capability comparison](docs/product-pl/porownanie.md), [acceptance journeys](docs/product-pl/scenariusze.md) and [technical assessment](docs/restart/assessment.md).
 

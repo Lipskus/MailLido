@@ -2,7 +2,7 @@
 
 [Scenariusze](scenariusze.md) · [Testy](../../next/web/tests/f2-scenarios.spec.ts) · [Roadmapa](../roadmap.md)
 
-Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Dwa profile Vite wymieniają dane próbne przez proces lokalny. Dwie karty jednego profilu używają kanału przeglądarki. W obu przypadkach pozostaje osobna kontrola uprawnień serwera F3 i zgodności wizualnej. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
+Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Dwa profile Vite wymieniają dane próbne przez proces lokalny. Dwie karty jednego profilu używają kanału przeglądarki. W obu przypadkach pozostaje osobna kontrola uprawnień serwera F3 i zgodności wizualnej. Instalacja v1 ma jedną organizację zgodnie z [modelem](../../backend/accounts/models.py). Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
 ### Powrót do każdego wyniku
 
@@ -10,7 +10,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 ### Dodatkowe przebiegi poza podstawową tabelą
 
-- [Dwa profile](../../next/web/tests/f2-independent.spec.ts) przechodzą import, kwalifikację, wyjątek, podgląd wersji i liczby od 0/200 do 5/200. W drugim teście sprawdzają 40 → 38 → 40 miejsc, stan po odłączeniu odbioru oraz zmianę zakresu raportu z pięciu wierszy na jeden i odebranie dostępu.
+- [Dwa profile](../../next/web/tests/f2-independent.spec.ts) przechodzą import, kwalifikację, wyjątek, podgląd wersji i liczby od 0/200 do 5/200. W drugim teście sprawdzają 40 → 38 → 40 miejsc, stan po odłączeniu odbioru oraz zmianę zakresu raportu z pięciu wierszy na jeden i odebranie dostępu. Trzeci test dotyczy odpowiedzi na starszy stan wątku.
 - [Stany po interakcji](../../next/web/tests/f2-reference-states.spec.ts) pokazują ostrzeżenie o podobnej firmie, przywracanie rozmowy, konflikt terminu i formularze dostępu. [Widoki robocze](../../next/web/tests/f2-workspace-details.spec.ts) sprawdzają szkice, mapowanie, zgodność partii z kolejką i filtry kwalifikacji.
 - [Szkice na drugim profilu](../../next/web/tests/f2-draft-devices.spec.ts) obejmują kwarantannę, dwa rodzaje szkicu, konkurencyjny zapis i wybór wersji. [Instrukcja Vite](f2.md).
 
@@ -44,7 +44,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|[Import i kwalifikacja, 4 próbki PL/DE, 5 decyzji, cennik, telefon Ewy i 350 listów](../../next/web/tests/f2-independent.spec.ts) · [ponowienie próbki](../../next/web/tests/f2-ledger.spec.ts)|pełny ciąg na kontach serwerowych i powtórny import po sprzeciwie|
-|[02](../../next/web/tests/f2-scenarios.spec.ts#L134)|[Firma bez osoby i oba warianty bez Portu](../../next/web/tests/f2-workspace.spec.ts) · [Osoba z telefonem bez adresu w v2](../../backend/tests/test_directory_boundary.py)|formularz telefonu w CRM v1 i prawa między organizacjami|
+|[02](../../next/web/tests/f2-scenarios.spec.ts#L134)|[Firma bez osoby i oba warianty bez Portu](../../next/web/tests/f2-workspace.spec.ts) · [Osoba z telefonem bez adresu w v2](../../backend/tests/test_directory_boundary.py)|formularz bez adresu w CRM v1 oraz izolacja dwóch instalacji|
 |[03](../../next/web/tests/f2-scenarios.spec.ts#L165)|Hasło, pusta baza i pominięcie skrzynki · [wariant](../../next/web/tests/f2-access-flow.spec.ts) · [bootstrap właściciela, poprawa hasła i anulowanie](../../backend/tests/test_identity.py)|przejście na nowym hoście instalacyjnym|
 |[04](../../next/web/tests/f2-scenarios.spec.ts#L188)|Kod zapasowy i odwołanie dostępu karty · [wariant](../../next/web/tests/f2-auth-edge.spec.ts), [kolejny test](../../next/web/tests/f2-concurrent.spec.ts) · [Jednorazowy kod, dwie sesje Django i szkic](../../backend/tests/test_drafts.py)|fizyczne urządzenia i ponowne otwarcie edytora po zalogowaniu|
 |[05](../../next/web/tests/f2-scenarios.spec.ts#L217)|DE strona 3, karta w osobnej zakładce, firma, wątek, powrót do zaznaczenia · [wariant](../../next/web/tests/f2-directory-filters.spec.ts) · [Otwarty wątek i odebranie uprawnienia](../../frontend/tests/zz-directory.spec.js)|powrót z pełnego edytora poczty i zapis filtra z frazą|

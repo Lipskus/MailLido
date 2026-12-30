@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod b085441 — [248/248 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52775524651), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52775524788). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 1518631 — [260/260 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52784219341), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -581,3 +581,9 @@ W symulacji Vite udostępnienie rozmowy daje domyślnie odczyt. Właściciel mo�
 Po porównaniu 9041730 dodano filtrowanie telefonów i wiadomości oraz sortowanie firm w obrębie grup w trybie ciemnym. Korekty tabel porównania i kopii dotyczą rozstawu, identyfikacji rekordów i wyróżnienia wybranej pary. Pole wyszukiwania kolejki zachowuje etykietę w całości.
 
 [Prototyp 1518631](https://github.com/Lipskus/MailLido/actions/runs/52784219341) 260/260, w tym 11 i 45. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269) 8/8, w tym backend 221 i CRM 7.
+
+### F2 i F3 · weryfikacja 1518631
+
+Pomiar obejmuje stan przed korektą a1d3b08. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52784219341) przeszedł 260 prób. W tym 59 podstawowych, wariant dwóch profili 11, oryginały 45 i 59 oraz klawiatura na 67 trasach. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269) przeszło 8/8 zadań. Backend 221, CRM 7. Rezerwacja pierwszego kontaktu pozostaje próbą katalogu v2 bez nadawania.
+
+W porównaniu z 5e2e6a4 mniej dużych różnic ma 42 ekrany, więcej 19, sześć bez zmiany. Średnia 13,57% → 13,60%. W 37/59 parach zmienił się obraz po odświeżeniu. Największą różnicę w 11 widać w położeniu rozmowy i powiadomieniu po wysłaniu. Pozostają rozbieżności układu oraz wynikające z zatwierdzonych korekt F1. Nie ma odbioru 1:1 ani wdrożenia na produkcję.
