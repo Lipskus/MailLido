@@ -1683,3 +1683,7 @@ Rozszerzono próby obu rozstrzygnięć telefonu. Błędna rewizja, obca sesja i 
 ### F2 · 35, 46, 65 · podpisy i układ
 
 Każda para skrzynka–język zachowuje własny szkic w sesji. Zapis jednej wersji nie udostępnia innych w nowej wiadomości. W ustawieniach podpisu etykiety są obok pól, w automatyzacjach wyróżniono kroki i dopasowano kolumny. Poprawiono odstępy w pierwszych krokach.
+
+### F3 · U4 · przekazanie własności z ekranów 48 i 59
+
+W testowym Django panel pobiera propozycję po zalogowaniu. Osobne sesje właściciela i Ewy sprawdzają odrzucenie pierwszej propozycji, ponowienie, przyjęcie, unieważnienie obu sesji i rolę po ponownym zalogowaniu. Połączenie działa wyłącznie w lokalnej próbie CI. Produkcyjne API bez zmian.

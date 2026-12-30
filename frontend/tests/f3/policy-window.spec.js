@@ -57,3 +57,50 @@ test('42 · real directory window protects two tabs, revoked rights and local dr
   expect(await (await context.request.get(endpoint)).json()).toEqual({days:28,revision:3})
  }finally{server.kill()}
 })
+
+test('U4 · owner and successor need separate sessions and both must sign in after acceptance',async({browser,page,context})=>{
+ test.setTimeout(90000)
+ const password=randomUUID()
+ const server=spawn('../backend/.venv/bin/python',['tests/f3/policy_fixture.py'],{
+  env:{...process.env,PILOT_PASSWORD:password},stdio:['ignore','pipe','inherit']
+ })
+ const second=await browser.newContext()
+ try{
+  let origin
+  for await(const line of createInterface({input:server.stdout})){
+   if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+  }
+  expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+  const login=async(ctx,username)=>{
+   const {csrfToken}=await (await ctx.request.get(origin+'/api/v1/auth/csrf/')).json()
+   const response=await ctx.request.post(origin+'/api/v1/auth/login/',{
+    headers:{'X-CSRFToken':csrfToken},data:{username,password}
+   })
+   expect(response.ok()).toBeTruthy()
+  }
+  await login(context,'owner')
+  await login(second,'ewa')
+  const ewa=await second.newPage()
+  const pick=(tab,name)=>tab.locator('[data-owner-pilot]').getByRole('button',{name})
+  await page.goto(origin+'/f2/#/organizacja-i-zespol')
+  await pick(page,'Przekaż własność').click()
+  await expect(pick(page,'Anuluj przekazanie')).toBeVisible()
+  await expect(pick(page,'Przyjmij własność')).toHaveCount(0)
+  await ewa.goto(origin+'/f2/#/moje-konto')
+  await pick(ewa,'Odrzuć propozycję').click()
+  await expect(ewa.locator('[data-owner-pilot]')).toContainText('Brak aktywnej')
+  await pick(page,'Odśwież stan').click()
+  await pick(page,'Przekaż własność').click()
+  await expect(pick(page,'Anuluj przekazanie')).toBeVisible()
+  await pick(ewa,'Odśwież stan').click()
+  await pick(ewa,'Przyjmij własność').click()
+  await expect(ewa.locator('[data-owner-pilot]')).toContainText('Zaloguj się ponownie')
+  for(const ctx of [context,second]){
+   const blocked=await ctx.request.get(origin+'/api/v2/ownership/')
+   expect([401,403]).toContain(blocked.status())
+  }
+  await login(second,'ewa')
+  const state=await second.request.get(origin+'/pilot/member/')
+  expect((await state.json()).owner).toBe(true)
+ }finally{server.kill();await second.close()}
+})

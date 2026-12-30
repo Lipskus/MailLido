@@ -61,3 +61,54 @@ async function readToken(){
  if(!csrfToken)throw new Error('csrf')
  return csrfToken
 }
+
+// This panel is present only in the isolated two-session Django fixture.
+export async function connectOwnership(panel){
+ if(!policyPilot||!panel)return
+ const path='/api/v2/ownership/'
+ const button=(label,fn)=>{
+  const el=document.createElement('button')
+  el.type='button'
+  el.textContent=label
+  el.onclick=fn
+  panel.append(el)
+ }
+ const reload=()=>connectOwnership(panel)
+ const failure=()=>{
+  panel.textContent='Sprawdź sesję i aktualny stan przekazania. '
+  button('Odśwież stan',reload)
+ }
+ const submit=async(action,payload)=>{
+  if(!panel.isConnected)return
+  panel.textContent='Sprawdzanie uprawnień…'
+  try{
+   const token=await readToken()
+   if(!panel.isConnected)return
+   const response=await fetch(path+(action?'resolve/':''),{
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token},
+    body:JSON.stringify(payload)
+   })
+   if(!response.ok)throw new Error('transfer')
+   if(action==='accept')panel.textContent='Przekazano własność. Zaloguj się ponownie.'
+   else await reload()
+  }catch{failure()}
+ }
+ panel.textContent='Sprawdzanie dostępu…'
+ try{
+  const [principal,offers]=await Promise.all([fetch('/pilot/member/',{cache:'no-store'}),fetch(path,{cache:'no-store'})])
+  if(!principal.ok||!offers.ok)throw new Error('session')
+  const {member,owner,successor}=await principal.json()
+  const pending=(await offers.json()).find(o=>[o.owner_id,o.successor_id].includes(member))
+  if(!panel.isConnected)return
+  panel.textContent=pending?'Oczekuje na przyjęcie. ':'Brak aktywnej propozycji. '
+  const decide=(label,action)=>button(label,()=>submit(action,{action,offer:pending.id}))
+  if(pending?.owner_id===member)decide('Anuluj przekazanie','cancel')
+  else if(pending?.successor_id===member){
+   decide('Przyjmij własność','accept')
+   decide('Odrzuć propozycję','decline')
+  }else if(owner&&successor){
+   button('Przekaż własność · Ewa Lis',()=>submit('',{successor}))
+  }
+  button('Odśwież stan',reload)
+ }catch{failure()}
+}

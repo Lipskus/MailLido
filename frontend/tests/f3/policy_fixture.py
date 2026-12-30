@@ -27,6 +27,26 @@ with tempfile.TemporaryDirectory() as folder:
     from accounts import views
     from accounts.models import Membership, Organization
     from directory.policy import contact_window
+    from directory import ownership
+    from django.db import transaction
+    from rest_framework.decorators import api_view
+    from rest_framework.response import Response
+
+    @api_view(["GET"])
+    @transaction.atomic
+    def principal(request):
+        actor = ownership.authenticated_member(request)
+        is_owner = actor.role == "owner"
+        target = Membership.objects.filter(
+            organization=actor.organization, active=True, user__username="ewa"
+        ).exclude(pk=actor.pk).first() if is_owner else None
+        response = Response({
+            "member": actor.pk, "owner": is_owner,
+            "successor": target.pk if target else None,
+        })
+        response["Cache-Control"] = "no-store"
+        return response
+
 
     public = root / "next/web/public/f2"
     def index(request):
@@ -40,11 +60,14 @@ with tempfile.TemporaryDirectory() as folder:
         path("api/v1/auth/login/", views.sign_in),
         path("api/v1/auth/logout/", views.sign_out),
         path("api/v2/contact-window/", contact_window),
+        path("api/v2/ownership/", ownership.offers),
+        path("api/v2/ownership/resolve/", ownership.decision),
+        path("pilot/member/", principal),
     ]
     call_command("migrate", verbosity=0, interactive=False)
     org = Organization.objects.create(name="Port")
-    for role in ["owner", "viewer"]:
-        user = get_user_model().objects.create_user(username=role, password=os.environ["PILOT_PASSWORD"])
+    for role in ["owner", "viewer", "member"]:
+        user = get_user_model().objects.create_user(username='ewa' if role == 'member' else role, password=os.environ["PILOT_PASSWORD"])
         Membership.objects.create(user=user, organization=org, role=role)
     with make_server("127.0.0.1", 0, get_wsgi_application()) as server:
         print("PILOT_URL=http://127.0.0.1:" + str(server.server_port), flush=True)

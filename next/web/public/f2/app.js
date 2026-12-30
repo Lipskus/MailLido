@@ -1,4 +1,4 @@
-import {connectPeriod,policyPilot} from './window-policy.js'
+import {connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -930,6 +930,7 @@ function render(){
  if(id===14&&!denied)signaturePreview()
  if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
+ if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.dataset.screen=String(id)
  attachPanelReturn()
@@ -2212,7 +2213,7 @@ function mailboxSettings(n){
   table('Konto|SMTP|IMAP|Ostatnia próba|Rezerwa / limit|Wstrzymana|Akcje',rows),
   grid(stack(between(heading('Diagnostyka · '+esc(selected)),check),
    ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,statusBadge(result,['Nieaktywna','Błąd Reply-To','Błąd'].includes(result)))),
-   row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę','primary full'))),
+   row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę'))),
    stack(checks,mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
 }
 function mailHealth(){
@@ -3543,6 +3544,7 @@ function accountSettings(intro,log){
 }
 function ownershipPanel(){
  if(team||delegate)return ''
+ if(policyPilot)return '<div class="ownership" aria-live="polite">'+heading('Własność organizacji')+'<div data-owner-pilot>Sprawdzanie dostępu…</div></div>'
  const owner=s.workspaceOwner||adam
  const other=owner===adam?ewa:adam
  const pending=s.ownershipPending
