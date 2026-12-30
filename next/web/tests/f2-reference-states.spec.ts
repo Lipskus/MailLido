@@ -101,3 +101,17 @@ test('63 · resend clock survives reload and expires after 45 seconds',async({pa
  await expect(send).toBeEnabled()
  await expect(send).toHaveText('Wyślij ponownie')
 })
+
+test('02 · compare the contact card after delegation, reply and waiting for the team',async({page})=>{
+ await open(page,'poczta/marta',1)
+ await hit(page,'saveTask')
+ await hit(page,'send')
+ await hit(page,'wait')
+ await page.getByText('Otwórz kartę',{exact:false}).click()
+ await expect(page.locator('.contactHistory')).toContainText('Telefon · Ewa Lis')
+ await expect(page.locator('.contactHistory')).toContainText('Adam Kowalski wysłał odpowiedź')
+ await expect(page.locator('.contact .mint')).toContainText('Czekam na zespół')
+ await capture(page,'02-delegated')
+ await page.reload()
+ await expect(page.locator('.contact .mint')).toContainText('Czekam na zespół')
+})

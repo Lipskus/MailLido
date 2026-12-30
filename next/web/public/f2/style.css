@@ -1126,3 +1126,26 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  main[data-screen="5"] .crmList>section>.stack>.row{margin-top:.62em}
  main[data-screen="5"] .crmList .selectionTools+.scroll{margin-top:0}
 }
+.crmList>.bar{padding-block:.65em}
+.crmList>.bar>h1{font-size:1.55em;letter-spacing:-.03em}
+.crmList>.bar>label{white-space:nowrap}
+.crmList>.bar>input[type=search]{min-width:min(100%,13em)}
+@media(min-width:761px){
+ .grid.crmList{grid-template-rows:auto 1fr;min-height:calc(100dvh - 3.8vw)}
+ .grid.crmList>.bar{grid-area:1/1}
+ .grid.crmList>section{grid-area:2/1;padding-top:.45em}
+ .grid.crmList>aside{grid-area:1/2/3/3;border-left:0}
+ .grid.crmList>aside>.stack{min-height:calc(100dvh - 3.8vw - 3em);display:flex;flex-direction:column}
+ .grid.crmList>aside>.stack>.row:has([data-action=save]){margin-top:auto;padding-top:.9em}
+ .grid.crmList>aside>.stack>:has(+.row [data-action=save]){margin-bottom:1em}
+ .grid.crmList>aside>.stack>label>textarea{min-height:4.5em}
+ .grid.crmList>aside>.stack>.row>label{flex:1}
+}
+@media(min-width:1301px){
+ main[data-screen="6"] .crmList>section td{height:3.02em}
+ main[data-screen="5"] .crmList>section td{height:2.51em;padding-block:.21em}
+ main[data-screen="5"] .crmList .tabs{padding-inline:0;gap:.45em;min-height:2.45em}
+ main[data-screen="5"] .crmList .tabs a{padding:.32em .45em}
+ main[data-screen="5"] .crmList>section>.stack>.row:not(.selectionTools){align-items:end}
+ main[data-screen="5"] .crmList .selectionTools{padding-block:.35em}
+}

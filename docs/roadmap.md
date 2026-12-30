@@ -663,3 +663,7 @@ W testowym katalogu v2 administrator lub właściciel może zmienić domyślne 1
 Na liście osób zaznaczenie widocznych wierszy nie usuwa zaznaczeń poza filtrem. Przed utworzeniem lub uzupełnieniem grupy widać obie liczby. Członkowie pozostają powiązani z rekordami po sortowaniu. Ponowne dodanie nie powiela wpisu. W widoku grup można zawęzić grupę według języka i wrócić do wszystkich osób. Próba kontroluje też stan kampanii 80/200. Zmiana czeka na testy.
 
 [Poprzednie sortowanie i szkice](https://github.com/Lipskus/MailLido/actions/runs/52792668619) przeszły 269/269 prób prototypu. [Backend e29e56a](https://github.com/Lipskus/MailLido/actions/runs/52793476364/job/163412452229) przeszedł 232/232 próby z ustawieniem okresu i kontrolą spotkań.
+
+### F2 · 02, 05 i 06 · porównanie po działaniu
+
+W 2f316ac udział dużych różnic względem PNG wyniósł dla 02, 05 i 06 odpowiednio 15,11%, 18,58% i 17,04%, powyżej pomiaru 9ed3a1d. Formularze 05 i 06 na szerokim ekranie zaczynają się teraz na wysokości tytułu. Dla 02 próba najpierw tworzy telefon dla Ewy, zapisuje odpowiedź Adama i przenosi rozmowę do oczekujących na zespół. Zrzut po tych krokach wchodzi do dodatkowych stanów. Nie zastępuje otwarcia karty bez zadania. Wynik wymaga sprawdzenia w artefakcie.
