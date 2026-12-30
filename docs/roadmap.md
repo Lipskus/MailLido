@@ -189,3 +189,6 @@ Dwie kolumny, data, czas i długość w jednym wierszu, lokalizacja, HTTPS, opis
 
 ### Sprawdzenie automatyczne
 [F3 po ponowieniu](https://github.com/Lipskus/MailLido/actions/runs/52727927287) — wszystkie 8 zadań zaliczone, w tym 5 prób frontendu. [Próby ekranu 27](https://github.com/Lipskus/MailLido/actions/runs/52727708622) wykryły zmianę dostępnej nazwy przycisku w 2 testach. Przywrócono „Ponów” bez zmiany warunków blokady ani asercji.
+
+### F2 · 05, 06 i 27
+[Warianty katalogu](../next/web/tests/f2-directory-filters.spec.ts): filtr języka nie zmienia danych osoby, wyszukiwanie uwzględnia adres, lista firm bez pracowników pamięta filtr po przeładowaniu, domena i nazwa wskazują możliwy duplikat. Ostrzeżenie nie scala rekordów. Ekran 27 podświetla Pocztę i prowadzi do kolejki. 

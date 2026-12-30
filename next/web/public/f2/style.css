@@ -305,3 +305,24 @@ main[data-screen="64"]>.auth label{text-align:left}
 .meeting .dateLine{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:1em}
 .meeting textarea{min-height:7em}
 @media(max-width:850px){.meeting{display:block}.meeting .dateLine{grid-template-columns:1fr 1fr}.meeting .dateLine>:first-child{grid-column:span 2}.meeting .between{flex-wrap:wrap}}
+
+.attemptPath{font-size:.86em;padding:.35em 1.25em}
+.attemptPath a{text-decoration:none;color:inherit}
+.attempts aside>*+*{margin-top:.48em}
+.attempts .event p{margin:.12em 0}
+.attempts .event time{margin-left:.5em}
+.attempts .event>div{padding:.14em}
+.attempts textarea{height:3.1em}
+#directoryCount{font-size:.88em}
+#firmMatch:empty{display:none}
+main[data-screen="6"] .bar,main[data-screen="5"] .crmList section>.row{flex-wrap:wrap}
+@media(min-width:1051px){
+ .crmList{grid-template-columns:69% 31%;font-size:.9em}
+ .crmList td{height:2.86em;padding:.35em .6em}
+ .crmList td:nth-child(2){color:var(--accent)}
+ .crmList aside label{font-weight:550}
+ .crmList aside input,.crmList aside select{font-weight:400}
+ .crmList aside>.row>label{flex:1}
+ .crmList aside>.row:last-child{justify-content:flex-end}
+ .attempts td{height:4.15em}
+}

@@ -198,7 +198,7 @@ function connectTeam(){
 let id,toast,listMode=false,taskMode=location.hash===url(66)
 const limited=()=>s.role===ewa
 const ids=[4,5,6,1,18,29,32,37]
-const active=n=>n===2?5:n===3?18:n<5? n:n<14?[6,7].includes(n)?6:5:n<18?1:n<29?18:n<32?29:n<35?32:n>=37&&n<=39?37:n===66?1:n===67?4:0
+const active=n=>n===2?5:n===3?18:n<5? n:n<14?[6,7].includes(n)?6:5:n<18||n===27?1:n<29?18:n<32?29:n<35?32:n>=37&&n<=39?37:n===66?1:n===67?4:0
 function header(){
  return '<header>'+link(4,'<img alt="MailLido" src="logo.svg">')+ids.map(i=>link(i,i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1],active(id)===i?'active':'')).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
 }
@@ -469,6 +469,13 @@ function render(){
  }
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
+ if((id===5||id===6)&&!denied){
+  const filters=s.directoryFilters?.[id]||{}
+  field('local').value=filters.local||''
+  if(id===5)field('directoryLang').value=filters.lang||'Wszystkie'
+  else{field('unassigned').checked=!!filters.unassigned;firmMatch()}
+  filterDirectory()
+ }
  if(id===8&&!denied)filterSegment()
  if(id===14&&!denied)signaturePreview()
  if(id===46&&!denied)$('#signature').textContent=val('signature')
@@ -1016,8 +1023,8 @@ function companyDirectory(){
   return [row(ava(name),co),esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—')),esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:2):0,i<people.length?people[i][3]:'—',row(ava(adam),adam)]
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
- const form=stack(heading(details?'Dane firmy':'Nowa firma'),input('company','Nazwa *',details?chosen:''),input('domain','Domena',details?.domain),row(input('phone','Telefon',details?.phone),select('country','Kraj',['PL','DE','EN'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
- return title('Firmy',input('local','Szukaj firmy'),spacer,btn('clearFirm','＋ Nowa firma','primary'),btn('menu','Wszystkie widoki'))+grid(table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form,'module crmList')
+ const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa *',details?chosen:''),input('domain','Domena',details?.domain),row(input('phone','Telefon',details?.phone),select('country','Kraj',['PL','DE','EN'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
+ return title('Firmy',input('local','Szukaj firmy'),check('unassigned','Bez pracowników'),'<span id="directoryCount" aria-live="polite"></span>',spacer,btn('clearFirm','＋ Nowa firma','primary'),btn('menu','Wszystkie widoki'))+grid(table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form,'module crmList')
 }
 const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.example']
 function recipientPanel(){
@@ -1029,9 +1036,34 @@ function recipientPanel(){
  if(address!==s.mail.toLowerCase())return stack(heading('Adresaci'),esc(address),'Brak jednoznacznego powiązania z kartą.')
  return stack(heading(marta),link(7,'Port'),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek'),heading('Ostatni kontakt'),event('Odpowiedź Marty',quote,'10:38'),event('Krok 2',offer,'10:15'))
 }
+function filterDirectory(){
+ const query=val('local').toLocaleLowerCase('pl')
+ const emptyOnly=id===6&&field('unassigned').checked
+ const lang=id===5?val('directoryLang'):'Wszystkie'
+ const rows=root.querySelectorAll('.crmList>section tbody tr')
+ let count=0
+ rows.forEach((tr,i)=>{
+  const extra=id===5?(i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]):''
+  const matches=(tr.textContent+' '+(extra||'')).toLocaleLowerCase('pl').includes(query)
+  tr.hidden=!matches||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
+  if(!tr.hidden)count++
+ })
+ $('#directoryCount').textContent=count?'Widoczne: '+count+' z '+rows.length:'Brak wyników · zmień filtry'
+}
+function firmMatch(){
+ const norm=x=>(x||'').trim().toLowerCase().replace(/^www\./,'').replace(/\.$/,'')
+ const company=norm(val('company')),domain=norm(val('domain'))
+ const items=[...people.map(p=>p[1]),...s.companies]
+ const index=items.findIndex((name,i)=>{
+  const known=i<people.length?i?'marina'+i+'.example':'port.example':s.firmDetails?.['company:'+name]?.domain
+  return i!==s.firmIndex&&((company&&company===norm(name))||(domain&&domain===norm(known)))
+ })
+ const match=index<0?'':index<people.length?recordLink(7,index,items[index]):btn('firm:'+index,esc(items[index]),'flat')
+ $('#firmMatch').innerHTML=match?'<div class="warning">Podobna firma już istnieje · '+match+'</div>':''
+}
 function directory(crm){
  const right=stack(heading('Edytuj kontakt'),row(ava(marta,'big'),link(2,marta)),heading('Firma'),link(7,'Port'),input('position','Stanowisko',s.position||'Kierowniczka zakupów'),row(input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),input('mail','E-mail',s.mail,'email'),input('affiliation','Druga firma',s.affiliation),heading('Powiązania'),link(31,offer+' · 12 000 EUR'),save('Zapisz zmiany'),...((s.employmentLog||[]).map(esc)))
- return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),link(8,'Filtruj grupę'),link(10,'Eksport')),crm,extraPanel(5)),right,'module crmList')
+ return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(8,'Filtruj grupę'),link(10,'Eksport')),crm,extraPanel(5)),right,'module crmList')
 }
 function archiveView(){
  const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
@@ -1296,7 +1328,7 @@ function attemptReview(){
   t.done?'':area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
   row('<button disabled>Ponów</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
   picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
- return '<div class="tabs">'+link(1,'Poczta')+link(26,'Kolejka wysyłek')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
+ return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div><div class="tabs">'+link(26,'Kolejka · wszystkie')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
@@ -1675,7 +1707,9 @@ function extra(a,k){
    if(!val('date')||!val('time'))return notice('Uzupełnij datę i godzinę przypomnienia.')
    s.remind=shortDate(val('date'))+' · '+val('time')
   }
+  if(id===5||id===6){delete values.local;delete values.directoryLang;delete values.unassigned}
   if(id===5){
+   if(!field('mail').validity.valid)return notice('Sprawdź adres e-mail.')
    if(!val('mail')&&!val('phone'))return notice('Podaj telefon lub e-mail.')
    if((s.affiliation||'')!==val('affiliation')){s.employmentLog??=[];s.employmentLog.unshift((s.affiliation||'Port')+' → '+val('affiliation'));if(s.attached&&(s.fileFor||s.mail)===s.mail)s.fileStale=true;s.employerChanged=true;s.personPaused=true;s.approved=false}
    Object.assign(s,{position:val('position'),mail:val('mail'),phone:val('phone'),language:val('language'),affiliation:val('affiliation')})
@@ -1871,7 +1905,12 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
- if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
+ if(!s.workspace&&id===6&&['company','domain'].includes(name))firmMatch()
+ if(!s.workspace&&[5,6].includes(id)&&['local','directoryLang','unassigned'].includes(name)){
+  s.directoryFilters??={}
+  s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked}
+  filterDirectory();persist()
+ }else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
  if(id===34&&name==='extraGuest'){
