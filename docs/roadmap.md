@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation 8fd6eb9](https://github.com/Lipskus/MailLido/actions/runs/52856009391) · 9/9 zadań, 372 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1579,3 +1579,7 @@ Kolumny obu archiwów są wyrównane. Plik bez zakończonego transferu ma stan �
 ### F3 · U4 · wyłączenie konta w katalogu testowym
 
 Podgląd administratora z bieżącym potwierdzeniem tożsamości podaje liczby osób, otwartych zadań, szans, skrzynek, sesji, kluczy i eksportów oraz stan propozycji własności. Nie zwraca nazwisk ani treści. Dezaktywacja w pilotażu odwołuje klucze i czyści kolejkę eksportów w tej samej transakcji. Awaria zapisu dziennika powinna wycofać wszystkie zmiany. Przekazanie otwartych spraw wymaga odrębnej decyzji.
+
+### F3 · potwierdzenie 8fd6eb9
+
+[Foundation 8fd6eb9](https://github.com/Lipskus/MailLido/actions/runs/52856009391) · 9/9 zadań, 372 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono ponowną kontrolę nadawcy, języka, informacji o wiadomości, odmowę po wycofaniu decyzji oraz blokadę pierwszego kontaktu bez rezerwacji. W próbie załącznika użyto lokalnego odbiornika i sprawdzono również zawartość odebranej wiadomości.
