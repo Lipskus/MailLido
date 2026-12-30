@@ -1,12 +1,12 @@
 # MailLido · porównanie 67 ekranów i 59 scenariuszy
 
-[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200)
+[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504)
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [b141cc1](https://github.com/Lipskus/MailLido/actions/runs/52806656669). Zmianę odnotowano na 41 ekranach — 1 (-0.22), 2 (+0.11), 3 (-1.63), 4 (-0.01), 5 (-0.16), 8 (-0.16), 11 (-0.59), 12 (+0.09), 13 (-0.52), 15 (+1.71), 17 (wzrost poniżej 0,01 p.p.), 23 (spadek poniżej 0,01 p.p.), 26 (+0.13), 29 (+1.56), 30 (-0.17), 32 (+1.18), 33 (+0.03), 36 (+1.06), 38 (+0.01), 40 (+0.14), 41 (+1.11), 42 (+1.14), 43 (+0.90), 44 (+0.30), 45 (+0.36), 46 (+0.03), 47 (+1.90), 48 (+0.01), 50 (+0.17), 51 (-0.30), 52 (+0.61), 53 (-2.17), 54 (+0.02), 55 (-0.52), 56 (+0.45), 57 (+2.90), 58 (+0.50), 59 (-0.44), 65 (-0.05), 66 (+0.95), 67 (+0.06). Średni udział dużych różnic wynosi 13.77%.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [b141cc1](https://github.com/Lipskus/MailLido/actions/runs/52806656669). Zmianę odnotowano na 43 ekranach — 1 (-0.22), 2 (+0.11), 3 (-1.63), 4 (-0.01), 5 (-0.16), 6 (+0.04), 7 (+0.59), 8 (-0.16), 11 (-0.59), 12 (+0.09), 13 (-0.52), 15 (+1.71), 17 (wzrost poniżej 0,01 p.p.), 23 (spadek poniżej 0,01 p.p.), 26 (+0.13), 29 (+1.56), 30 (-0.17), 32 (+1.18), 33 (+0.03), 36 (+1.06), 38 (+0.01), 40 (+0.14), 41 (+1.11), 42 (+1.14), 43 (+0.90), 44 (+0.30), 45 (+0.36), 46 (+0.03), 47 (+1.90), 48 (+0.01), 50 (+0.17), 51 (-0.30), 52 (+0.61), 53 (-2.17), 54 (+0.02), 55 (-0.52), 56 (+0.45), 57 (+2.90), 58 (+0.50), 59 (-0.44), 65 (-0.05), 66 (+0.95), 67 (+0.06). Średni udział dużych różnic wynosi 13.78%.
 
-Dla f331aff CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 39 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 942.9 px, ekran 5 — 984.5 px, ekran 6 — 939.7 px.
+Dla 1609f16 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 37 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 943.4 px, ekran 5 — 987.9 px, ekran 6 — 939.9 px.
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Pokrywają w ten sposób 48 tras. Kreska nie wyklucza osobnych testów modułowych. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
@@ -17,8 +17,8 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|66.92%|15.15%|-1.63|W podglądzie pod nazwą uczestnika widnieją firma i adres. Wybór do operacji grupowej i podgląd rozdzielone. Dalsza różnica w filtrach.|
 |[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|70.21%|16.56%|-0.01|Zakładki wątku, planu, szczegółów i powiązań oraz skrót do notatki. Inna liczba pozycji w grupach niż na PNG.|
 |[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|72.47%|16.39%|-0.16|Imię i nazwisko w dwóch polach. Gwiazdka do wyboru adresu głównego. Pasek grup i akcji zbiorczych różni się od PNG.|
-|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|71.07%|16.42%|0.00|Formularz zaczyna się pusty. Wykrycie podobnej domeny po wpisaniu adresu. Dostępne pola ogólnego e-maila i adresu pocztowego.|
-|[7](f1/07-karta-firmy.png)|C4|`/f2/#/karta-firmy`|02, 48|1586 × 992|69.62%|12.40%|0.00|Na środku widać mniej wpisów historii i plików. Formularz aktywności jest krótszy.|
+|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|71.09%|16.46%|+0.04|Lista oddziela poprzedniego pracodawcę od bieżącego. Liczby otwartych szans i filtry uwzględniają zmianę firmy.|
+|[7](f1/07-karta-firmy.png)|C4|`/f2/#/karta-firmy`|02, 48|1586 × 992|69.24%|12.99%|+0.59|Zadanie dla wykonawcy nie przenosi treści poufnej notatki. Dane kontaktowe pracownika po zmianie firmy znikają z listy poprzedniej firmy.|
 |[8](f1/08-grupy-segmenty-i-tagi.png)|C5|`/f2/#/grupy-segmenty-i-tagi`|08|1586 × 992|78.26%|15.07%|-0.16|Licznik adresów i różnice względem stałego składu zmieniają się z filtrem. Układ warunków różni się od PNG.|
 |[9](f1/09-import-i-mapowanie.png)|C6|`/f2/#/import-i-mapowanie`|01, 07, 51|1586 × 992|73.78%|13.07%|0.00|Widoczne etapy, mapowanie i wybór opiekuna. Inna liczba kolumn źródłowych i gęstość ustawień.|
 |[10](f1/10-kontrola-importu-i-eksport.png)|C6|`/f2/#/kontrola-importu-i-eksport`|01, 07, 35, 50|1586 × 992|73.12%|13.01%|0.00|Podgląd przed zastosowaniem importu, własny układ zakładek i wyników. Cofnięcie dopiero po imporcie.|
@@ -92,7 +92,7 @@ Weryfikacja A0 dotyczy trzech list z co najmniej 15 wpisami. Pozycje w pikselach
 
 |Trasa|Początek wiersza 1|Koniec wiersza 15|Zapas do dołu okna|
 |---|---:|---:|---:|
-|kampanie/porty|340.6|810.9|89.1|
+|kampanie/porty|341.1|811.5|88.5|
 |kontakty-i-edycja-osoby|305.6|850.5|49.5|
 |firmy|155.9|811.7|88.3|
 
@@ -122,14 +122,14 @@ Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany.
 |[64](f1/64-zaproszenie-do-zespolu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
 |[66](f1/66-widok-mobilny.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 
-## Dodatkowe stany po interakcji · pomiar [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200)
+## Dodatkowe stany po interakcji · pomiar [1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504)
 
 W katalogu evidence/f2/states są osobne ujęcia. Tu Δ oznacza zmianę względem otwarcia tej samej trasy w tym samym przebiegu, przy tym samym rozmiarze. W obu przypadkach wzorcem jest oryginalny PNG. Stan po akcji nie zastępuje bazowego. Plik 27-keyboard.png dotyczy próby 27 na ekranie poczty i nie jest porównywany z makietą 27.
 
 |Ekran|Plik|Duże|Δ p.p.|
 |---|---|---|---|
 |2|02-delegated.png|16.82%|+1.53|
-|6|06-domain.png|17.41%|+0.99|
+|6|06-domain.png|17.44%|+0.99|
 |16|16-trash.png|13.01%|+0.38|
 |34|34-clash.png|14.08%|+2.20|
 |60|60-short.png|13.68%|+0.44|

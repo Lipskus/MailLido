@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation 1b6a83d](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób prototypu, **0/67 identycznych PNG**. [Foundation 1b6a83d](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1211,3 +1211,7 @@ Bieżący wpis pokazuje aktualne imię i adres, a zdarzenia zachowują dane z ch
 ### F3 · 1b6a83d · weryfikacja uprawnień
 
 [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317/317 backendu i 10/10 CRM. Próba odczytu historii obejmuje zmianę roli i utratę dostępu w izolowanym API v2.
+
+### F2 · weryfikacja 1609f16
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 37 z 59 par ma różnice po przeładowaniu. Próby 06 i 07 potwierdzają rozdzielenie pracowników i starych szans po zmianie firmy. Mapa adresów w f2.md uwzględnia również nowe próby oczekujące na CI.
