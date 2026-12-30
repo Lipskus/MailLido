@@ -1,10 +1,12 @@
 import uuid
 
+import pyotp
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 
 from accounts.models import Membership, Organization
+from campaigns.models import SendAttempt, SendIntent
 from conversations.models import ComposerDraft
 from mailboxes.models import Mailbox, MailboxGrant
 
@@ -82,3 +84,55 @@ def test_two_live_sessions_detect_conflict_then_both_lose_draft_access(client):
         assert save(device, 2, "Denied edit").status_code == 404
         assert device.get("/api/v1/drafts/").json()["count"] == 0
     assert ComposerDraft.objects.get().text == "New version"
+
+
+def test_recovery_session_revokes_original_then_reopens_draft_without_a_send():
+    org = Organization.objects.create(name="Port")
+    credentials = {"username": "writer-mfa", "password": str(uuid.uuid4())}
+    user = get_user_model().objects.create_user(**credentials)
+    Membership.objects.create(user=user, organization=org, role="member")
+    box = Mailbox.objects.create(organization=org, name="Team")
+    MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+    original, recovery = Client(), Client()
+    verify = "/api/v1/auth/mfa/verify/"
+    sessions = "/api/v1/security/sessions/"
+    url = f"/api/v1/drafts/{uuid.uuid4()}/"
+    data = {
+        "mailbox_id": str(box.pk),
+        "purpose": "correspondence",
+        "language": "pl",
+        "text": "Draft awaiting review",
+        "revision": 0,
+    }
+
+    def login(device):
+        response = device.post(
+            "/api/v1/auth/login/",
+            credentials,
+            content_type="application/json",
+            REMOTE_ADDR="192.0.2.41",
+        )
+        assert response.status_code == 200
+
+    login(original)
+    secret = original.post("/api/v1/auth/mfa/enroll/").json()["secret"]
+    token = pyotp.TOTP(secret).now()
+    codes = original.post(verify, {"token": token}, content_type="application/json").json()
+    assert original.put(url, data, content_type="application/json").status_code == 200
+    login(recovery)
+    assert recovery.get(url).status_code == 403
+    one_use = {"token": codes["recovery_codes"][0], "recovery": True}
+    assert recovery.post(verify, one_use, content_type="application/json").status_code == 200
+    previous = [entry for entry in recovery.get(sessions).json() if not entry["current"]]
+    assert len(previous) == 1
+    assert recovery.delete(f"{sessions}{previous[0]['id']}/").status_code == 204
+    hidden = original.get(url)
+    assert hidden.status_code in (401, 403)
+    assert b"Draft awaiting review" not in hidden.content
+    assert "no-store" in hidden["Cache-Control"]
+    login(original)
+    assert original.post(verify, one_use, content_type="application/json").status_code == 403
+    assert original.get(url).status_code == 403
+    restored = recovery.get(url).json()
+    assert restored["text"] == data["text"] and restored["revision"] == 1
+    assert not SendIntent.objects.exists() and not SendAttempt.objects.exists()

@@ -519,3 +519,9 @@ Dwie osobne koperty dla firm zawierają próbny dokument Ustalenia.txt. W kontro
 Na podstawie 54 obrazów z porównywalną belką skorygowano pozycje zakładek, odstępy po prawej, wielkość ikon i linię tekstu. Aktywna sekcja odróżnia własną stronę od powiązanej karty w czytniku ekranu. Pozostawiono zatwierdzony znak produktu. Efekt wymaga porównania na komplecie 67 obrazów.
 
 F3 · [8/8 zadań](https://github.com/Lipskus/MailLido/actions/runs/52780257283). Test z kartą osoby, firmą, rozmową i zmianą uprawnień przeszedł na rzeczywistym Django w odizolowanym środowisku testowym.
+
+### F3 · 04, drugi klient Django i zapisany szkic
+
+Kod w CRM v1 jest maskowany i usuwany z pola przy próbie potwierdzenia. [Test](../backend/tests/test_drafts.py) przechodzi przez rejestrację 2FA, zapis szkicu, logowanie z drugiej sesji kodem zapasowym, odebranie pierwszej sesji i odmowę ponownego użycia kodu. Kontrola odczytu szkicu wymaga nadal jednej wersji, bez zlecenia ani próby wysyłki. Dwa klienty API w CI, bez testu fizycznych urządzeń.
+
+W 73e4338 przeszły [252 testy prototypu](https://github.com/Lipskus/MailLido/actions/runs/52779958847), w tym dwie korekty CSV z odświeżeniem i prognoza na stronie drugiej.
