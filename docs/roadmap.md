@@ -161,3 +161,6 @@ Moje konto → nazwa i kolejność → wątek Marty → podgląd → osobne potw
 
 ### F2 · 35 — czas życia eksportu
 Przed przygotowaniem pliku i po przygotowaniu, odebranie uprawnienia usuwa wiersze z oczekującego eksportu oraz blokuje pobranie. [Dwa okna](../next/web/tests/f2-concurrent.spec.ts) — do widoku delegacji trafia stan, nie wiersze CSV. Prób nie należy utożsamiać z cofnięciem już pobranej kopii ani kontrolą na serwerze.
+
+### Korekta 19/49
+Pierwszy przebieg po połączeniu danych ujawnił niezgodne wartości wcześniejszych szans. Zachowano pierwotny test: oferta 43 000 → 31 000 EUR, wygrane 22 000 → 34 000 EUR. Źródło pojedynczej oferty odpowiada za zmianę 12 000 EUR. Druga oferta 8 000 PLN ma własny adres. [F3.5: 5 testów frontendu](https://github.com/Lipskus/MailLido/actions/runs/52718470764/job/163157969811).

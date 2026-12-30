@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test'
 
 test('49: kopia oferty i korekta źródła nie zwiększają przychodu',async({page})=>{
  const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click({timeout:5000})
+ await page.goto('/f2/#/raport-sprzedazy')
+ await expect(page.locator('.salesDesk section tbody').first().locator('tr').first().locator('td').nth(2)).toHaveText('22 000 EUR')
  await page.goto('/f2/#/szansa-sprzedazy')
  await page.locator('[name=supported]').check()
  await hit('support')
@@ -19,7 +21,7 @@ test('49: kopia oferty i korekta źródła nie zwiększają przychodu',async({pa
  await page.reload()
  await expect(summary.locator('tr').filter({hasText:'Mariny DE'})).toContainText('12 000 EUR')
  await expect(summary.locator('tr').filter({hasText:'Porty'}).locator('td').last()).toHaveText('0 EUR')
- await expect(page.locator('.salesDesk section tbody').first().locator('tr').first().locator('td').nth(2)).toHaveText('12 000 EUR')
+ await expect(page.locator('.salesDesk section tbody').first().locator('tr').first().locator('td').nth(2)).toHaveText('34 000 EUR')
 })
 test('26: wynik odtwarzania należy tylko do wybranej pary',async({page})=>{
  await page.goto('/f2/#/kopie-zapasowe')

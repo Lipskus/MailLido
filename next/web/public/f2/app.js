@@ -1172,6 +1172,7 @@ function daily(){
 }
 function dealPage(){
  const phases=['Kontakt','Rozmowa','Oferta','Negocjacje','Zamknięcie']
+ if(location.hash.endsWith('?offer=pln'))return title('Sprzedaż / Druga oferta · Port',tag('8 000 PLN'),spacer,link(29,'Lejek sprzedaży'))+grid(stack(heading('Historia szansy'),...(s.dealHistory||[]).map(esc),link(31,offer)),stack(heading('Druga oferta · Port'),tag(s.otherLost?'Przegrane':'Oferta'),link(7,'Port'),input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną')))
  const head=title('Sprzedaż / '+offer,tag('12 000 EUR'),spacer,btn('won','Oznacz jako wygraną'),btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
  const step=['Wygrane','Przegrane'].includes(s.stage)?4:phases.indexOf(s.stage)
  const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
@@ -1205,7 +1206,13 @@ const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegran
 const money=(n,c='EUR')=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' '+c
 function pipelineData(){
  const deals=[{key:'primary',name:offer,stage:s.stage,value:12000,unit:'EUR',owner:adam,i:0},{key:'second',name:'Druga oferta · Port',stage:s.otherLost?'Przegrane':'Oferta',value:8000,unit:'PLN',owner:ewa,i:0}]
- people.slice(1).forEach(([name,co],j)=>deals.push({key:'lead'+j,name:co,stage:salesStages[j%4],owner:j%2?adam:ewa,value:[10000,9000,7000,5000][j%4],unit:'EUR',i:j+1}))
+ salesStages.slice(0,5).forEach((stage,index)=>{
+  const values=index===2?[10000,9000,7000,5000]:[8000,6000,5000,3000]
+  values.forEach((value,k)=>{
+   const i=1+(index*3+k+(index===2?1:0))%(people.length-1)
+   deals.push({key:'lead'+index+'-'+k,name:people[i][1]+' · '+(index+1)+'.'+(k+1),stage,owner:k%2?adam:ewa,value,unit:'EUR',i})
+  })
+ })
  for(const i of mailIds){
   const deal=conversation(i).quick?.[0]
   if(deal)deals.push({key:'mail'+i,name:deal,stage:'Kontakt',owner:adam,value:0,unit:'EUR',i})
@@ -1213,7 +1220,8 @@ function pipelineData(){
  return deals.map(r=>({...r,stage:s.dealSteps?.[r.key]||r.stage}))
 }
 function dealLabel(r){
- if(r.key==='primary'||r.key==='second')return link(31,r.name)
+ if(r.key==='primary')return link(31,r.name)
+ if(r.key==='second')return '<a href="'+url(31)+'?offer=pln">'+esc(r.name)+'</a>'
  if(r.key.startsWith('mail'))return '<a href="'+mailURL(r.i)+'">'+esc(r.name)+'</a>'
  return recordLink(7,r.i,r.name)
 }
