@@ -1603,3 +1603,10 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  main[data-screen="55"] .pairSummary .between{gap:.3em}
  main[data-screen="55"] .pairSummary small{font-size:.96em}
 }
+.results aside .event{margin-left:1em;padding-left:1.55em}
+.results aside .event:before{width:1.58em;line-height:1.58em;left:-.82em;top:.35em}
+.results aside .event:nth-of-type(-n+2):before{color:var(--bg);background:var(--accent)}
+.results aside .event:nth-of-type(3):before{content:'↩'}
+.results aside .event:nth-of-type(4):before{content:'Ⅱ';color:var(--ink)}
+.results aside .event p{font-size:.92em;line-height:1.35}
+.results .tools>input[type=search]{border:1px solid var(--line);border-radius:.45em;padding:.5em .7em;background:var(--bg);color:var(--ink)}

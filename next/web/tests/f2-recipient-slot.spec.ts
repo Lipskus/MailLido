@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test'
+
+test('38 · a recipient follows the planned hour, the priority and a campaign pause',async({page})=>{
+ const go=()=>page.goto('/f2/#/kampanie/porty')
+ const hit=(k:string)=>page.locator('[data-action="'+k+'"]').click({timeout:6000})
+ await go()
+ await page.locator('[name=status]').selectOption('Zaplanowano')
+ const first=page.locator('.results tbody tr').first()
+ const detail=page.locator('.results aside')
+ await expect(first).toContainText('Pon 20 sty, 09:00')
+ await expect(detail).toContainText('Pon 20 sty, 09:00')
+ await page.goto('/f2/#/nadawcy-i-czas')
+ await hit('priority')
+ await go()
+ await expect(first).toContainText('Pon 20 sty, 11:00')
+ await expect(detail).toContainText('Pon 20 sty, 11:00')
+ await hit('pause')
+ await page.reload()
+ await expect(first).toContainText('Zatrzymano')
+ await expect(detail).not.toContainText('11:00')
+})

@@ -1007,3 +1007,7 @@ Dwa warianty testowe. Zdarzenie z wcześniejszego adresu przychodzi między podg
 ### F2 · 55 · wspólna kolejność obu tabel
 
 Sortowanie po utworzeniu w dowolnej tabeli zmienia kolejność obu archiwów. Wybrana para pozostaje ta sama. Szczegóły pokazują osobny czas transferu dla CRM i modułu publicznego. Wariant 26 obejmuje przeładowanie i zmianę kierunku sortowania. 8786195 przeszedł 326/326 prób.
+
+### F2 · 03, 20 i 26 · jedna godzina w trzech widokach
+
+Uczestnik bez nadania widzi termin z planu lub informację o braku miejsca. Nie wyświetla zapisanej na stałe środy o 14:30 ani historii dwóch nieistniejących wysyłek. Próba 38 sprawdza pierwszą pozycję przed zmianą pierwszeństwa, po niej i po wstrzymaniu.
