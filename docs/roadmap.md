@@ -215,3 +215,6 @@ Zmiana listy DW lub UDW po wyborze pliku wymaga ponownego wyboru materiału. Kol
 
 ### F3 · edycja zadań na karcie
 Tytuł, termin w czasie urządzenia i wykonawca otwartego zadania w /crm/. PATCH przekazuje rewizję i tylko zmienione pola. Próba w dwóch kartach: zmiana terminu i tytułu, konflikt ze starszą edycją, zachowanie wpisanego tytułu w formularzu i niezależny odczyt wyniku. [Poprzedni przebieg F2](https://github.com/Lipskus/MailLido/actions/runs/52731471179): 186 testów, 0/67 identycznych PNG.
+
+### Skrzynki 43–45 · warianty 23/39/46/54
+Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne limity oraz pobieranie historii. Nowe nieaktywne konto nie wyłącza głównego. [Test izolacji](../next/web/tests/f2-accounts.spec.ts). Kontrole SMTP/IMAP w /f2/ pozostają symulacją.

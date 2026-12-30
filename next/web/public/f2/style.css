@@ -349,3 +349,20 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  .grid.meeting .guest:not([hidden]){padding-block:1.1em}
  .grid.meeting>section>.stack>label,.grid.meeting>section>.stack>.dateLine{margin-bottom:1.1em}
 }
+
+.accountDesk{padding:1.15em;overflow-wrap:anywhere;min-height:calc(100dvh - 8em)}
+.accountDesk .inspector{grid-template-columns:58% 42%;min-height:0;border-top:1px solid var(--line);font-size:.94em}
+.accountDesk .inspector .between{padding:.44em 0;border-bottom:1px solid var(--line)}
+.accountDesk .primary{padding:.55em .85em;text-decoration:none;border-radius:6px}
+.accountDesk table{font-size:.93em}
+.accountDesk td{padding:.85em .55em}
+.accountDesk td button{text-align:left}
+.accountDesk td small{display:block;font-weight:400}
+.accountDesk progress,.limitsDesk progress{accent-color:var(--accent);height:.65em;width:100%}
+.accountDesk .protocols .box{border:0;border-right:1px solid var(--line);padding:.8em}
+.accountDesk .row,.accountDesk .between,.limitsDesk .row{flex-wrap:wrap}
+.accountDesk>.stack>.row{border-top:1px solid var(--line);padding:1em 0}
+.accountDesk>.stack>.row>.stack{flex:1}
+.limitsDesk{grid-template-columns:62% 38%}
+@media(min-width:1051px){main:is([data-screen="43"],[data-screen="44"]) .workspace{grid-template-columns:21% 79%}.accountDesk .protocols label{font-weight:550}.accountDesk .protocols :is(input,select){font-weight:400}}
+@media(max-width:850px){.accountDesk{padding:.6em}.accountDesk .inspector,.limitsDesk{display:block}.accountDesk table{min-width:55em}.accountDesk>.stack>.row>.stack{flex-basis:100%}}
