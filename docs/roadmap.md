@@ -1139,3 +1139,7 @@ Próby serwerowe z odbiornikiem SMTP wyłącznie na 127.0.0.1 obejmują awarię 
 ### F2 · 26 / próba 38 i F3 · 59
 
 W kolejce można wybrać skrzynkę i wyszukać kampanię lub nadawcę. Skrzynka bez partii nie pokazuje szczegółów innego konta. [Pierwsza kontrola 59](https://github.com/Lipskus/MailLido/actions/runs/52829757923) wykryła brak dwóch zmiennych po wydzieleniu przygotowania odbiornika. Powtórny import CSV ma teraz własne żądanie.
+
+### F2 · 30 / próba 19
+
+Wybór 10, 15 albo 25 wierszy zachowuje otwartą szansę. Pole w nagłówku zaznacza i odznacza bieżącą stronę, pozostawiając wcześniejsze zaznaczenia na innych stronach. Próba kontroluje zmianę wielkości strony, stan częściowego zaznaczenia, powrót po odświeżeniu i sumę PLN.

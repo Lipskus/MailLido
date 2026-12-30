@@ -1751,3 +1751,6 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .dispatchRows [name=queueSender]{max-width:16em;width:100%;margin-top:0;text-overflow:ellipsis}
 .dispatchRows .row label:has([name=batchScope]){display:flex;align-items:center;gap:.45em;white-space:nowrap}
 .dispatchRows .row label:has([name=batchScope]) select{margin-top:0}
+.dealList label:has([name=dealSize]){display:flex;align-items:center;gap:.45em}
+.dealList select[name=dealSize]{width:auto;margin:0}
+.dealList #compareVisible{vertical-align:middle}
