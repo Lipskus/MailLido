@@ -248,7 +248,7 @@ def test_concurrent_ownership_requests_leave_one_decision(members, race):
 
 
 @pytest.mark.parametrize("action", ["accept", "cancel", "decline"])
-def test_failed_audit_rolls_back_ownership_decision_and_all_sessions(members, monkeypatch):
+def test_failed_audit_rolls_back_decision_and_sessions(members, monkeypatch, action):
     (owner, first), (target, second), (_, third) = members
     offer = propose(current(first), target.pk)
     sessions = LoginSession.objects.order_by("pk").values_list("pk", "revoked")

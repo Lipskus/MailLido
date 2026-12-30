@@ -1377,3 +1377,7 @@ Nowa próba wymusza błąd dziennika po zmianie propozycji przekazania. Sprawdza
 ### F2 · 29–30 · filtrowanie i sortowanie sprzedaży
 
 W jednym rzędzie mieszczą się podpisy i filtry na dużym ekranie. Nazwa i termin zamknięcia sterują kolejnością, puste terminy są na końcu. Strona listy wynika z pozycji wybranej szansy po sortowaniu, również po wejściu z tablicy. Test 19 sprawdza obydwa kierunki, zaznaczenie do porównania, odświeżenie i wejście z tablicy.
+
+### F3 · U4 · kontrola statyczna
+
+[Foundation 3c44e46](https://github.com/Lipskus/MailLido/actions/runs/52846519320) wykryło brak parametru `action` w sygnaturze nowego testu. Uzupełniono argument dla trzech decyzji. Oczekuje na pełne uruchomienie.
