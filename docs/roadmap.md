@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870400) · 400/400 prób prototypu, **0/67 identycznych PNG**. [Foundation e6dcb74](https://github.com/Lipskus/MailLido/actions/runs/52847619844) · 8/8 zadań, 337 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [12be83c](https://github.com/Lipskus/MailLido/actions/runs/52848063773) · 404/404 prób prototypu, **0/67 identycznych PNG**. [Foundation 21ae290](https://github.com/Lipskus/MailLido/actions/runs/52849405692) · 9/9 zadań, 337 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -719,7 +719,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
 - Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
-- [10/10 testów przeglądarkowych CRM](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
+- [10/10 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
 
 ### F2 · 42 i F3 · 22
 
@@ -1443,3 +1443,7 @@ Kwota na tablicy otwiera odpowiadające jej sprawy z uwzględnieniem etapu, walu
 ### F2 · 19 i 49 · wygrana z nieznaną wartością
 
 Zamknięcie z listy albo karty wymaga potwierdzenia daty i wartości lub jawnego oznaczenia braku kwoty. W zestawieniu sumujemy znane wartości w groszach lub centach i liczymy osobno brakujące. Ponowne otwarcie przywraca wycenę oferty. Próba 49 obejmuje pustą kwotę, nieznany wynik finansowy, ponowne otwarcie i przychód z częścią ułamkową.
+
+### F2 · weryfikacja 12be83c
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52848063773) · 404/404 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 59/59 bez zmian tekstu, widocznych pól, paneli i akcji. Różnice pikseli po odświeżeniu wystąpiły w 39 parach. W Foundation 21ae290 przeszło 9/9 zadań po rozdzieleniu środowisk. Potwierdzono trzeci kontekst dla powtórnego użycia kodu i odebranie wątku przy otwartym formularzu.
