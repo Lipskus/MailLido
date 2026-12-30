@@ -1346,3 +1346,18 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
 .agendaHealth.offline{color:#a32b25;font-weight:700}
 main.dark .agendaHealth.offline{color:#ffafa2}
 .agendaHealth:focus-visible,.agendaHealth:hover{text-decoration:underline}
+
+.dealSelection{background:var(--sel);padding:.75em}
+.dealSelection details{margin-top:.7em}
+.dealSelection[hidden]{display:none}
+.dealList section td:first-child .row{gap:.15em}
+.dealList section td:first-child input{flex:none}
+.dealList section td:first-child button{min-width:0;overflow-wrap:anywhere}
+@media(min-width:1200px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{display:grid;grid-template-columns:1.55fr 1.15fr 1fr 1.2fr auto auto}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label{display:block;max-width:none;min-width:0}
+ .dealList section>.stack>.row:first-child label :is(input,select){width:100%;min-width:0}
+ .dealList section td{padding-block:.68em}
+ .dealList section td:first-child{width:18%}
+ .dealList section td:nth-child(3){width:20%}
+}

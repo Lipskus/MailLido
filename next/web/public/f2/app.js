@@ -694,6 +694,7 @@ function render(){
  else if(el&&el.type!=='password')el.value=value
  }
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
+ if(id===30&&!denied)dealSelectionSummary()
  if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
@@ -770,6 +771,14 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===30&&e.target.matches('[data-compare-deal]')){
+  const key=e.target.dataset.compareDeal
+  const chosen=new Set(s.comparedDeals||[])
+  if(e.target.checked)chosen.add(key)
+  else chosen.delete(key)
+  s.comparedDeals=[...chosen]
+  dealSelectionSummary();persist();return
+ }
  if(id===5&&e.target.matches('#chooseVisible,[data-contact-key]')){
   if(e.target.id==='chooseVisible')for(const el of root.querySelectorAll('tr:not([hidden]) input[data-contact-key]'))el.checked=e.target.checked
   selectionStatus();persist();return
@@ -2120,6 +2129,22 @@ function dealLabel(r){
  if(r.key.startsWith('mail'))return '<a href="'+mailURL(r.i)+'">'+esc(r.name)+'</a>'
  return recordLink(7,r.i,r.name)
 }
+function dealSelectionSummary(){
+ const selected=pipelineData().filter(r=>s.comparedDeals?.includes(r.key))
+ const panel=$('.dealSelection')
+ if(!panel)return
+ panel.hidden=!selected.length
+ if(!selected.length){panel.innerHTML='';return}
+ const visible=new Set([...root.querySelectorAll('input[data-compare-deal]')].map(el=>el.dataset.compareDeal))
+ const outside=selected.filter(r=>!visible.has(r.key)).length
+ const totals=['EUR','PLN'].flatMap(unit=>{
+  const group=selected.filter(r=>r.unit===unit)
+  return group.length?[money(group.reduce((sum,r)=>sum+r.value,0),unit)]:[]
+ })
+ const rows=selected.map(r=>row(esc(r.name),spacer,money(r.value,r.unit),btn('dropDeal:'+r.key,'Usuń z porównania')))
+ panel.innerHTML=between(row('<b>Wybrano: '+selected.length+'</b>',...totals,outside?'Poza widokiem: '+outside:''),btn('clearCompared','Wyczyść wybór'))+
+  '<details><summary>Wybrane szanse</summary>'+stack(...rows)+'</details>'
+}
 function salesDesk(n){
  const data=pipelineData()
  const sum=(rows,c)=>money(rows.filter(r=>r.unit===c).reduce((a,r)=>a+r.value,0),c)
@@ -2140,7 +2165,8 @@ function salesDesk(n){
    const chance=r.stage==='Wygrane'?100:r.stage==='Przegrane'?0:info?.chance
    const owner=row(ava(r.owner),r.owner)
    const email=contactMail(r.i)
-   return [btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat'),
+   const check='<input type="checkbox" data-compare-deal="'+r.key+'" aria-label="Porównaj: '+esc(r.name)+'" '+(s.comparedDeals?.includes(r.key)?'checked':'')+'>'
+   return [row(check,btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat')),
     row(ava(people[r.i][1]),esc(people[r.i][1])),
     row(ava(customer(r.i)),stack(esc(customer(r.i)),'<small>'+esc(email||'Brak adresu')+'</small>')),
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
@@ -2150,7 +2176,7 @@ function salesDesk(n){
    row(offset?btn('dealPage:'+(offset-10),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+10<rows.length?btn('dealPage:'+(offset+10),'Dalej'):''))
   const details=target?s.dealInfo?.[target.key]:null
   const forecast=target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
-  return grid(stack(controls,table('Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
+  return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
  const totals=['EUR','PLN'].map(unit=>[unit,...[r=>!salesStages.slice(4).includes(r.stage),r=>r.stage==='Wygrane',r=>r.stage==='Przegrane'].map(fn=>sum(data.filter(fn),unit))])
@@ -3001,6 +3027,17 @@ function extra(a,k){
   if(field('chance').validity.badInput||!field('chance').validity.valid||!field('close').validity.valid)return notice('Sprawdź datę i prawdopodobieństwo od 0 do 100%.')
   s.dealInfo??={};s.dealInfo[k]={chance,close:val('close')};s.dealKey=k
   msg='Zapisano prognozę';break
+ }
+ case 'clearCompared':
+ case 'dropDeal':{
+  const open=$('.dealSelection details')?.open
+  s.comparedDeals=(s.comparedDeals||[]).filter(key=>a==='dropDeal'&&key!==k)
+  for(const el of root.querySelectorAll('[data-compare-deal]'))el.checked=s.comparedDeals.includes(el.dataset.compareDeal)
+  dealSelectionSummary()
+  const details=$('.dealSelection details')
+  if(details){details.open=open;details.querySelector('summary').focus()}
+  else root.querySelector('[data-compare-deal]')?.focus()
+  persist();return
  }
  case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
  case 'clearDeals':s.salesOffset=0;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break

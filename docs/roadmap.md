@@ -787,3 +787,7 @@ Dla 565092b przeszło [290 testów prototypu](https://github.com/Lipskus/MailLid
 ### F2 · 54 · powrót ze stanu skrzynek
 
 W 4653bde przeszło 290/291 prób. Powiązania dublowały odsyłacz do wątku. Usunięto drugi odsyłacz, zachowując ścisły test wyboru. Agenda pokazuje czas ostatniego sukcesu po odłączeniu głównej skrzynki oraz liczbę nierozliczonych prób. Powrót z listy skrzynek lub problemów przywraca fokus wiersza i zaznaczenia. Dodano wariant jasny i ciemny. [Foundation c021dd6](https://github.com/Lipskus/MailLido/actions/runs/52805666122) zakończyło 8/8 zadań, w tym 267/267 testów backendu i 10/10 CRM.
+
+### F2 · 30 · zestawienie zaznaczonych szans
+
+Pola wyboru przy nazwach pozwalają zestawić oferty z kilku stron. Salda EUR i PLN liczone są osobno. Po filtrowaniu widać liczbę wybranych pozycji spoza widoku. Usunięcie z zestawienia nie kasuje szansy. Filtry przy 1440 px używają całej szerokości nad listą. Nowa próba obejmuje zmianę filtra i odświeżenie. Czeka na wynik CI.
