@@ -863,3 +863,7 @@ Dziesięć materiałów demonstracyjnych i oddzielna kwarantanna. Foldery, daty,
 ### F2 · 19 i ekran 30 · prognozy i zamknięcie
 
 Wprowadzono daty i prawdopodobieństwa dla pierwszych dziesięciu przykładowych szans. Po wygranej widoczny jest wynik 100%, po przegranej 0%. Ponowne otwarcie odtwarza poprzednią prognozę, także zapisane zero i usuniętą datę. Test w CI.
+
+### F2 · 30 i 53 · ponowne dołączenie dokumentu
+
+Wersje 1 i 2 oferty Portu oraz angielska kopia wymagają rozpoznanych adresów tej firmy w Do, DW i UDW. Sama domena nie wystarcza. Przykładowy cennik ogólny pozostaje dostępny po zmianie firmy. Sprawdzenie dotyczy danych demonstracyjnych, bez udostępniania plików lub wysyłki. Testy rozróżniają oba rodzaje materiałów.

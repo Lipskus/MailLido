@@ -1642,10 +1642,20 @@ const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.exam
 function copyRecipients(cc='',bcc=''){
  return JSON.stringify([cc,bcc].map(line=>line.split(/[;,]/).map(v=>v.trim().toLowerCase()).filter(Boolean).sort()))
 }
+function materialRecipientsAllowed(n,to,cc='',bcc=''){
+ if(![0,1,3].includes(n))return true
+ // The demonstration has explicit Port addresses. A matching domain is insufficient.
+ const allowed=new Set([annaAddresses[0],annaAddresses[1],'biuro@port.example'])
+ if(!s.employerChanged&&s.mail.toLowerCase()==='marta@port.example')allowed.add('marta@port.example')
+ if(s.employerChanged)allowed.delete(s.mail.toLowerCase())
+ const addresses=[to,cc,bcc].flatMap(value=>value.split(/[;,]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
+ return !!to.trim()&&addresses.every(address=>allowed.has(address))
+}
 function approveAttachment(old,n=Number(old)){
  if(s.withdrawn||limited()||libraryFiles()[n]?.[2]!=='Zespół')return notice('Materiał niedostępny.')
- s.materialIndex=n
  const {to,cc,bcc}=s.fields[14]||{}
+ if(!materialRecipientsAllowed(n,to??s.mail,cc,bcc))return notice('Oferta Portu wymaga potwierdzonych adresów tej firmy. Sprawdź Do, DW i UDW.')
+ s.materialIndex=n
  s.fileCopies=copyRecipients(cc,bcc)
  s.fileFor=to??s.mail
  s.fileEmployer=s.affiliation||'Port'
@@ -3558,6 +3568,7 @@ function extra(a,k){
   const recipients=['to','cc','bcc'].flatMap(k=>val(k).split(/[,;]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
   if((s.rules?.all||s.archived)&&recipients.includes(s.mail.toLowerCase()))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
   if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
+  if(s.attached&&!materialRecipientsAllowed(materialIndex(s),val('to'),val('cc'),val('bcc')))return notice('Usuń załącznik. Oferta Portu wymaga potwierdzonych adresów tej firmy.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
   if(s.attached&&libraryFiles()[materialIndex(s)]?.[2]!=='Zespół')return notice('Materiał niedostępny.')
   if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
