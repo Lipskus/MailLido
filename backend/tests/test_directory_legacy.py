@@ -6,7 +6,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, ContactNote, OutboundBlock, RecipientIdentity
 from directory.legacy import map_legacy_contacts
-from directory.models import Affiliation, Person, PersonAddress
+from directory.models import Affiliation, AffiliationChange, Person, PersonAddress
 from directory.views import Conflict, scope
 from recipient_control.models import Suppression
 
@@ -111,6 +111,7 @@ def test_rehearsal_preserves_full_rows_visibility_and_multiple_employers(sample)
         Person,
         PersonAddress,
         Affiliation,
+        AffiliationChange,
         AuditEvent,
     )
 
@@ -130,6 +131,9 @@ def test_rehearsal_preserves_full_rows_visibility_and_multiple_employers(sample)
         assert person.affiliations.get(primary=True).company.name == "Port"
         assert person.affiliations.get(primary=False).company == second
         assert person.addresses.get(primary=False).identity_id == secondary
+        change = AffiliationChange.objects.get(person=person)
+        assert change.operation == "legacy" and change.before == []
+        assert len(change.after) == 2
         mapped = snapshot()
         for model in (RecipientIdentity, Company, Contact, ContactNote, OutboundBlock, Suppression):
             assert mapped[model] == before[model]

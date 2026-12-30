@@ -9,6 +9,7 @@ from accounts.security import audit
 from contacts.models import Contact, ContactNote, OutboundBlock, RecipientIdentity
 from recipient_control.models import Suppression
 
+from .history import record_affiliations
 from .models import Affiliation, CompanyInbox, Person, PersonAddress
 from .views import Conflict, writer
 
@@ -68,6 +69,7 @@ def map_legacy_contacts(user, groups, *, commit=False):
                 Affiliation.objects.create(person=person, company_id=company, primary=not companies)
                 companies.append(company)
                 links += 1
+        record_affiliations(user, person, "legacy", [])
         audit(user, "directory.legacy_mapping", person.pk)
     counts = {
         "people": len(groups),

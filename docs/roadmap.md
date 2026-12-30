@@ -1187,3 +1187,7 @@ Dla telefonów rozdzielono Moje, Zlecone przeze mnie i Zespół. Zmiana wykonawc
 ### F2 · 06, 07 i 26 / próby 19, 30, 48
 
 Licznik pracowników i karta Portu korzystają ze wspólnej listy. Zmiana pracodawcy usuwa bieżące dane z tej listy i zachowuje szanse w EUR oraz PLN. Filtr „Z otwartą szansą” uwzględnia zamknięcie i wznowienie. Historia firmy przechowuje rodzaj aktywności, rozmówcę i notatkę. Do wykonawcy trafia tylko kolejny krok z terminem. W tabeli nadawców dopuszczono podział adresu po znaku @.
+
+### F3 · 06, 30 i 31 · zmiany powiązań w katalogu v2
+
+Historia w transakcji zapisuje poprzedni i bieżący zestaw identyfikatorów firm, stanowisk i oznaczeń firmy głównej. Zapis dotyczy zmian, scalania i próbnego przenoszenia danych. Odczyt w warstwie usług respektuje zakres osoby. Bez rekonstrukcji wcześniejszych zdarzeń i bez publikacji nowych tras w CRM. Testy obejmują zmianę pracodawcy, usunięcie powiązania, zamianę głównej firmy, ponowienie, konflikt wersji, obcego użytkownika i wycofanie transakcji.

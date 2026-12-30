@@ -3,10 +3,12 @@ import uuid
 import pytest
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.http import Http404
 from django.test import Client, override_settings
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
+from directory.history import affiliation_history
 from directory.inboxes import register_inbox
 from directory.models import Affiliation, Audience, Person, PersonAddress, Receipt
 from recipient_control.models import Suppression
@@ -108,9 +110,16 @@ def test_merge_confirmation_detects_changes_and_retains_source_restrictions():
     assert link(other, source, [("Marina", "Office")], 2).status_code == 200
     data.update(source_revision=3)
     assert submit().json()["address_count"] == 2
+    previous = affiliation_history(user, target)
+    assert len(previous) == 1
     saved = submit(preview=False)
     assert saved.status_code == 200
     assert submit(preview=False).json() == saved.json()
+    history = affiliation_history(user, target)
+    assert len(history) == 2 and history[0] == previous[0]
+    assert history[1]["operation"] == "merge"
+    assert history[1]["before"] == history[0]["after"]
+    assert len(history[1]["after"]) == 2
     assert AuditEvent.objects.filter(action="directory.merge").count() == 1
     assert str(group.members.get().pk) == target
     assert Person.objects.get(pk=source).merged_into_id == uuid.UUID(target)
@@ -348,3 +357,55 @@ def test_lookup_by_secondary_address_or_company_keeps_one_row_and_rechecks_scope
     assert adam.get(base, {"q": "Port West", "offset": 1}).json()["items"] == []
     assert link(adam, first, [("Port East", "Sales")], revision=2).status_code == 200
     assert adam.get(base, {"q": "West"}).json()["total"] == 0
+
+
+def test_employer_history_retains_old_role_without_granting_access_to_another_user():
+    org = Organization.objects.create(name="Port")
+    user, client = operator(org, "adam")
+    outsider, _ = operator(org, "ewa")
+    identifier = person(client, ["anna@port.example"])
+    assert link(client, identifier, [("Port", "Sales")]).status_code == 200
+    assert link(client, identifier, [("Marina", "Director")], 2).status_code == 200
+    assert link(client, identifier, [], 2).status_code == 409
+    assert link(client, identifier, [], 3).status_code == 200
+    with pytest.raises(Http404):
+        affiliation_history(outsider, identifier)
+    changes = affiliation_history(user, identifier)
+    assert [row["revision"] for row in changes] == [2, 3, 4]
+    first, second, last = changes
+    assert first["before"] == [] and last["after"] == []
+    assert first["after"] == second["before"]
+    assert second["after"] == last["before"]
+    assert first["after"][0]["role"] == "Sales"
+    assert second["after"][0]["role"] == "Director"
+    assert first["after"][0]["company"] != second["after"][0]["company"]
+    assert not Person.objects.get(pk=identifier).affiliations.exists()
+    assert "anna@port.example" not in str(changes)
+
+
+def test_primary_company_change_is_idempotent_and_rolls_back_with_the_person():
+    org = Organization.objects.create(name="Port")
+    user, client = operator(org, "adam")
+    identifier = person(client, ["anna@port.example"])
+    roles = [("Port", "Owner"), ("Marina", "Director")]
+    assert link(client, identifier, roles).status_code == 200
+    body = {
+        "key": str(uuid.uuid4()),
+        "revision": 2,
+        "companies": [
+            {"name": name, "role": role, "primary": index == 1}
+            for index, (name, role) in enumerate(roles)
+        ],
+    }
+    with transaction.atomic():
+        for _ in range(2):
+            response = client.put(
+                f"{base}{identifier}/affiliations/", body, content_type="application/json"
+            )
+            assert response.status_code == 200
+        first, second = affiliation_history(user, identifier)
+        assert second["before"] == first["after"]
+        assert [r["role"] for r in second["after"] if r["primary"]] == ["Director"]
+        transaction.set_rollback(True)
+    assert len(affiliation_history(user, identifier)) == 1
+    assert Person.objects.get(pk=identifier).affiliations.get(primary=True).role == "Owner"

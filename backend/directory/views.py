@@ -18,6 +18,7 @@ from contacts.serializers import LANGUAGES, ContactInput, CustomFieldInput
 from contacts.views import field_collection
 from recipient_control.models import Suppression
 
+from .history import affiliations_of, record_affiliations
 from .models import Affiliation, CompanyInbox, Person, PersonAddress, Receipt
 
 
@@ -337,6 +338,7 @@ def affiliations(request, person_id):
             raise Http404
         if data["revision"] != person.revision:
             raise Conflict()
+        before = affiliations_of(person)
         person.affiliations.all().delete()
         for row in sorted(data["companies"], key=lambda item: item["name"].casefold()):
             company, _ = Company.objects.get_or_create(
@@ -347,6 +349,7 @@ def affiliations(request, person_id):
             )
         person.revision += 1
         person.save(update_fields=["revision"])
+        record_affiliations(request.user, person, "edit", before)
         return {
             "id": str(person.pk),
             "revision": person.revision,
@@ -413,6 +416,7 @@ def merge(request, person_id):
         if len(set(existing) | {link.company_id for link in incoming}) > 50:
             raise Conflict("Too many company affiliations")
         if not data["preview"]:
+            before = affiliations_of(target)
             target.addresses.update(primary=False)
             for identity in identities:
                 PersonAddress.objects.update_or_create(
@@ -445,6 +449,7 @@ def merge(request, person_id):
             for person in (source, target):
                 person.revision += 1
                 person.save()
+            record_affiliations(request.user, target, "merge", before)
         return {"id": str(target.pk), "revision": target.revision, "address_count": len(identities)}
 
     return Response(run()) if data["preview"] else once(request.user, "merge", data, run)

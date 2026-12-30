@@ -137,3 +137,18 @@ class DirectoryExport(models.Model):
     fingerprint = models.CharField(max_length=64, blank=True)
     state = models.CharField(max_length=16, default="scheduled")
     expires_at = models.DateTimeField()
+
+
+class AffiliationChange(models.Model):
+    person = models.ForeignKey(Person, on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    revision = models.PositiveIntegerField()
+    operation = models.CharField(max_length=16)
+    before = models.JSONField()
+    after = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["person", "revision"], name="person_affiliation_change")
+        ]
