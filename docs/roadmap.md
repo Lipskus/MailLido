@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [b318f6d](https://github.com/Lipskus/MailLido/actions/runs/52849677305) · 407/407 prób prototypu, **0/67 identycznych PNG**. [Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1511,3 +1511,7 @@ Przebieg ce015a9 zatrzymał się na formatowaniu zapytania do katalogu przed uru
 ### F2 · 03 · pierwsza instalacja → zespół → przyjęcie zaproszenia
 
 Ekran 64 w nowej organizacji odczytuje nazwę oraz właściciela z ekranu 60. Próba odrzuca ten sam adres właściciela zapisany inną wielkością liter, sprawdza poprawną organizację po przeładowaniu, brak automatycznego dostępu do skrzynki i jednorazowe przyjęcie zaproszenia. Dane nowej organizacji są oddzielone od przykładowego zespołu.
+
+### F2 · weryfikacja 61a6647
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Przeszło sprawdzenie obu sum po wygranej oraz pięciu kolumn i szóstej po stracie. W 59/59 parach zgodny tekst, pola, akcje i otwarcie paneli. Dla tej rewizji pomiar geometrii nadal sygnalizuje 19 podziałów słów i 15 trafień w inny element. Trwa weryfikacja zmian z cc7f646.
