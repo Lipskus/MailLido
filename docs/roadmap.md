@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6a61a2f](https://github.com/Lipskus/MailLido/actions/runs/52830592297) · 360/360 prób prototypu, **0/67 identycznych PNG**. [Foundation 6378268](https://github.com/Lipskus/MailLido/actions/runs/52831792514) · 8/8 zadań, 314 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124286) · 8/8 zadań, 314 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1179,3 +1179,7 @@ Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane
 ### F2 · 32 i 66 / próby 27 i 43
 
 Dla telefonów rozdzielono Moje, Zlecone przeze mnie i Zespół. Zmiana wykonawcy wyprowadza z nieaktualnego filtra. Widok Ewy nie pokazuje liczników zespołu. Mobilny panel ma osobne odrzucenie edycji bez usuwania zapisanego zadania. Stan ostrzeżenia wynika z wybranego wykonawcy również po powrocie. W nagłówku wątku są firma, dane kontaktu i nazwa szansy obok kwoty. [F2 4d66500](https://github.com/Lipskus/MailLido/actions/runs/52831288294) · 361/361 z wyszukiwaniem domeny i telefonu.
+
+### F2 · weryfikacja f331aff
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 39 parach zmieniły się piksele po odświeżeniu. Sprawdzono na zrzutach nagłówek i formularz ekranu 66, zakładki telefonów 32 i wyniki 58. Przy 390 px w kolejce 26 adresy nie nachodzą już na poniedziałek, lecz przy zawijaniu na końcu zostaje pojedyncza litera. [Foundation f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124286) · 8/8 zadań, 314/314 backend i 10/10 CRM. Trasy katalogu v2 są nadal dostępne wyłącznie w konfiguracji testowej.
