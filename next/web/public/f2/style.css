@@ -576,3 +576,31 @@ main[data-screen="50"]>.row label{flex:1;min-width:12em}
  .grid.roleDesk,.grid.auditDesk,.grid.apiDesk{display:block}
  .roleDesk>nav .stack{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
 }
+
+/* Keep the owner form and primary action in the first viewport. */
+@media(min-width:961px){
+ main[data-screen="60"]:has(>.auth){padding:1.1vw 1.5vw;align-content:start}
+ main[data-screen="60"]>.auth{width:88vw;max-width:none}
+ main[data-screen="60"]>.auth img{margin-bottom:.4em}
+ main[data-screen="60"]>.auth input,main[data-screen="60"]>.auth select{padding-block:.36em}
+ main[data-screen="60"] .auth .installChoices .box{padding:.75em}
+ main[data-screen="60"] .auth .installChoices .stack>*+*{margin-top:.25em}
+ main[data-screen="60"] .auth .setup{margin-top:1.1em;padding-top:1.05em}
+ main[data-screen="60"] .auth .setup .stack>*+*{margin-top:.6em}
+ main[data-screen="60"] .auth .setup label>*{margin-top:.18em}
+ main[data-screen="60"] .auth .passwordLine button.flat{margin:0;bottom:0;padding:.45em}
+ main[data-screen="61"]:has(>.auth){padding-top:10vw}
+ main[data-screen="61"]>.auth .primary{padding-block:.7em;margin-top:1.6em}
+ main[data-screen="61"]>.auth>a{width:100%;margin-inline:0;text-align:right}
+ main[data-screen="62"]>.auth .primary{max-width:28em;margin-top:1.7em;padding-block:.68em}
+ main[data-screen="62"]>.auth .codeEntry{font-size:1.18em;font-weight:400}
+ main[data-screen="62"]>.auth .codeCells{width:22em}
+ main[data-screen="63"]>.auth .primary{margin-top:1.6em}
+ main[data-screen="64"]>.auth .primary{margin-top:1.4em}
+ main[data-screen="21"]>.metrics>div{display:flex;flex-direction:column;justify-content:center;padding-block:.45em}
+ main[data-screen="21"]>.metrics strong{font-size:1.38em}
+}
+main>.auth input,main>.auth select{border-color:color-mix(in srgb,var(--ink) 24%,var(--bg))}
+.inbox .thread .row>div,.inbox .task label,.inbox .reply label{overflow-wrap:anywhere}
+.inbox .task label>input,.inbox .task label>select,.inbox .task label>textarea{max-width:100%}
+.inbox .task button{white-space:normal;overflow-wrap:anywhere}

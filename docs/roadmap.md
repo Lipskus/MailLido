@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52735653190) — 195 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
+[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Pomiar 26c42dc](https://github.com/Lipskus/MailLido/actions/runs/52759292248) — 0/67 identycznych PNG. [5488001 prototyp](https://github.com/Lipskus/MailLido/actions/runs/52759775075) — 217 testów zaliczonych, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52759775168) — 8/8. Nowsze zmiany wymagają własnego wyniku.
 
 ## Kolejność i warunki przejścia
 
@@ -302,3 +302,9 @@ Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/r
 ### F2 · 41, 49, 50, 54 i F3 · klawiatura
 
 41 rozdziela klucze testowe i ich zakresy, 49 pokazuje zapisany zakres roli, 50 pozwala przefiltrować zdarzenia i porównać stan przed i po. Brak rzeczywistych sekretów. 54 uwzględnia błąd synchronizacji po odłączeniu odbioru. [Próby 22 i 35](../next/web/tests/f2-audit-scope.spec.ts) dotyczą symulacji. W CRM F3 po zamknięciu formularza fokus trafia do wiersza lub przycisku tworzenia. Esc uwzględnia niezapisane zmiany. Sprawdzono składnię, lokalną nawigację, 67 szablonów i odczyt dwóch EML. Wyniki przeglądarkowe wymagają CI. F2 i F3 w toku.
+
+### F2 · 01, 27 i pomiar 26c42dc
+
+[213/213](https://github.com/Lipskus/MailLido/actions/runs/52759292248), w tym poprawiona asercja STOP. W artefakcie są widoki 1440 i 390 oraz zestawienie 67 PNG. W porównaniu z b5afc82 udział dużych różnic spadł na 12 i 66, wzrósł na 21, 24, 49, 60–65, reszta bez zmiany. Na 66 usunięto trzy kolumny. Na 60 przycisk znalazł się poniżej pierwszego widoku, więc skorygowano skalę i odstępy. [5488001](https://github.com/Lipskus/MailLido/actions/runs/52759775075) — 217 zaliczonych, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52759775168) 8/8.
+
+Dodano próbę pięciu decyzji w jednej kampanii, obsługę prośby o cennik i deduplikację polecenia. Wariant niemiecki obejmuje formularz zadania, 360, 720, 1440 i 1920 px. Zmiana szerokości nie sprawdza powiększenia przeglądarki. Nowe próby oczekują na CI.

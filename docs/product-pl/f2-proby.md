@@ -37,7 +37,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
-|01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|
+|01|Import, wyjątek, [pięć decyzji](../../next/web/tests/f2-five-replies.spec.ts), 350 listów w osobnej próbie|całość w dwóch niezależnych sesjach|
 |02|Firma i kontakt ogólny|osobne prawa i oba warianty bez Portu|
 |03|Hasło, pusta baza i pominięcie skrzynki|trwała instalacja|
 |04|Kod zapasowy i odwołanie dostępu karty|drugie urządzenie|
@@ -63,7 +63,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |24|Nieudane odnowienie|dziennik dostawcy DNS|
 |25|Oczekująca decyzja|rozdzielone bazy|
 |26|Wybór pary, blokada i plan naprawy|realne odtworzenie pary baz|
-|27|Wąski ekran i motyw|niemiecki interfejs i zoom|
+|27|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts)|pełne tłumaczenie i zoom 200%|
 |28|Awarie integracji|niezależna kolejka powtórzeń|
 |29|List zewnętrzny i potwierdzenie przez Ewę|rzeczywisty IMAP|
 |30|Zmiana pracodawcy|zatrzymanie wyłącznie powiązanych plików|
