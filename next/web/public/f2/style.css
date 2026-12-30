@@ -2125,3 +2125,11 @@ main[data-screen="67"] .bar [data-action^="agendaDate:"]{padding:.35em .72em}
  main[data-screen="66"] .taskMode .task .box label>:is([name=number],[name=owner],[name=note]){margin-top:0}
  main[data-screen="66"] .taskMode .task .box label>[name=number]{color:var(--accent);font-weight:600}
 }
+
+.contactGroups{display:flex;align-items:center;gap:.56em;flex-wrap:wrap}
+.contactGroups button{border:1px solid var(--line);padding:.38em .74em;border-radius:1.6em;overflow-wrap:anywhere;max-width:100%}
+.contactGroups button[aria-pressed=true]{background:var(--sel);border-color:var(--accent)}
+main[data-screen="5"] .crmList>section tr[data-source="0"]{background:var(--sel)}
+main[data-screen="5"] .crmList>section>.stack>.between{flex-wrap:wrap}
+main[data-screen="5"] .crmList>section>.stack>.between a{color:inherit;text-decoration:none}
+main[data-screen="5"] .crmList>section>.stack>.between a:hover{text-decoration:underline}

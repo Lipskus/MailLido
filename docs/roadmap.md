@@ -1547,3 +1547,7 @@ Migracja 0014 testowego katalogu rozdziela zapisy na listę i decyzję o kontakc
 ### F3 · 59 · osobne pliki i blokada po zatwierdzeniu
 
 Druga wersja próby korespondencji do dwóch firm dodaje rzeczywiste pliki tekstowe z fikcyjną treścią. Porównujemy odbiorcę, nazwę pliku oraz bajty po dekodowaniu MIME. Dodano sprawdzenie blokady całej wysyłki po zatwierdzeniu trzech rodzajów marketingowych i kontrolę, że zwykła promocja ani pierwszy kontakt nie tworzą zapisów na listę. Bez zewnętrznego transportu. Oczekuje na CI.
+
+### F2 · 05 i 08 · filtrowanie i usuwanie grup ręcznych
+
+Wybrana grupa filtruje kontakty również po odświeżeniu. Potwierdzone usunięcie usuwa grupę z katalogu i wyłącza przypisany filtr bez utraty osób i zatwierdzonego składu. Próba sprawdza anulowanie oraz powrót po usunięciu.

@@ -1949,7 +1949,7 @@ function extraPanel(n){
  switch(n){
  case 1:return stack(!team&&paired?row(btn('draftDevices','Szkice na drugim urządzeniu'),'<small data-draft-status></small>'):'',heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...annaAddresses.map((mail,k)=>row('Anna Nowak · '+(k===0?'Zakupy · Port':k===1?'Biuro · Port':'Biuro · Marina'),btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
- case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup?'':btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
+ case 8:return stack(heading(esc(s.manualGroups?.[s.manualGroup]?.name||'Zapisana grupa')),s.lastRemovedManual?'Grupa usunięta · '+esc(s.lastRemovedManual):'',tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup&&s.manualGroup==null?'':btn('freeze','Zatwierdź skład'),s.removedGroup&&s.manualGroup==null?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),row(input('companyHeader','Kolumna firmy',s.sourceMap?.company||'Firma'),input('addressHeader','Kolumna adresu',s.sourceMap?.address||'E-mail')),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
 
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
@@ -2273,6 +2273,8 @@ function filterDirectory(){
  const openOnly=id===6&&field('openDeals').checked
  const companies=openOnly?new Set(pipelineData().filter(r=>!forecastFor(r).closed).map(r=>r.i)):null
  const lang=id===5?val('directoryLang'):'Wszystkie'
+ const group=id===5?s.manualGroups?.find(g=>g.name===s.directoryGroup):null
+ const members=group?new Set(group.members):null
  const rows=root.querySelectorAll('.crmList>section tbody tr')
  let count=0
  rows.forEach(tr=>{
@@ -2280,7 +2282,7 @@ function filterDirectory(){
   const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate,s.phone].join(' '):i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]):''
   const detail=id===6&&i>=people.length?s.firmDetails?.['company:'+s.companies[i-people.length]]:null
   const matches=[tr.textContent,extra,detail?.general,detail?.phone].join(' ').toLocaleLowerCase('pl').includes(query)
-  tr.hidden=!matches||(openOnly&&!companies.has(i))||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
+  tr.hidden=!matches||(members&&!members.has(directoryIdentity(i)))||(openOnly&&!companies.has(i))||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
   if(!tr.hidden)count++
  })
  if(id===5)selectionStatus()
@@ -2298,6 +2300,14 @@ function firmMatch(){
  $('#firmMatch').innerHTML=match?'<div class="warning">Podobna firma już istnieje · '+match+'</div>':''
 }
 function directory(crm){
+ const groups=s.manualGroups||[]
+ const active=groups.findIndex(g=>g.name===s.directoryGroup)
+ const known=new Set([...people,...s.contacts,...(s.importRows||[])].map((_,i)=>directoryIdentity(i)))
+ const filters='<div class="contactGroups" role="group" aria-label="Grupy kontaktów">Grupy '+[null,...groups].map((g,index)=>{
+  const count=g?g.members.filter(k=>known.has(k)).length:known.size
+  const label=g?esc(g.name):'Wszystkie'
+  return btn('directoryGroup:'+(index-1),label+' ('+count+')','flat').replace('<button','<button aria-pressed="'+(active===index-1)+'"')
+ }).join('')+link(8,'Grupy i segmenty')+'</div>'
  const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+btn('selectionClear','Odznacz')+'</div>'
  const right=stack(between(heading('Edytuj kontakt'),link(2,'Karta osoby')),
   row(input('firstName','Imię','Marta'),input('lastName','Nazwisko','Nowak')),
@@ -2308,7 +2318,7 @@ function directory(crm){
   input('alternate','Dodatkowy e-mail','','email')+'<button type="button" class="flat" data-action="primaryAddress" title="Ustaw jako główny" aria-label="Ustaw dodatkowy adres jako główny">☆</button></div>',
   input('street','Adres (główny)'),heading('Powiązania'),row('Firma',currentEmployer()),row('Szansa',link(31,offer+' · '+primaryValue())),
   ...((s.employmentLog||[]).map(esc)),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')))
- return directoryLayout(title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(8,'Filtruj grupę'),link(10,'Eksport')),selection,crm,extraPanel(5)),right)
+ return directoryLayout(title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(between(filters,row(link(9,'Import'),link(10,'Eksport'),link(13,'Duplikaty'))),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(6,'Firmy'),link(11,'Pola'),link(12,'Blokady i wykluczenia')),selection,crm,extraPanel(5)),right)
 }
 function archiveView(){
  const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
@@ -3997,6 +4007,11 @@ function extra(a,k){
  }
  case 'choose':if(s.fields[14]?.body||s.attached){if(!confirm('Zastąpić bieżący szkic i usunąć załącznik?'))return}
   s.fields[14]={to:annaAddresses[k],subject:''};s.compose='';s.attached=false;s.oldFile=false;delete s.remind;delete s.log[14];location.hash=url(14);break
+ case 'directoryGroup':{
+  s.directoryGroup=s.manualGroups?.[+k]?.name||''
+  for(const el of root.querySelectorAll('.contactGroups button'))el.setAttribute('aria-pressed',String(el.dataset.action==='directoryGroup:'+k))
+  filterDirectory();persist();return
+ }
  case 'selectionClear':
   for(const el of root.querySelectorAll('[data-contact-key]'))el.checked=false
   selectionStatus();persist();return
@@ -4049,16 +4064,32 @@ function extra(a,k){
  case 'firm':s.firmIndex=+k;delete s.fields[6];break
  case 'clearFirm':if(s.directoryDrafts)delete s.directoryDrafts[directoryKey()];delete s.firmIndex;delete s.fields[6];break
  case 'preset':case 'localeFilter':
-  if(a==='preset'){delete s.manualGroup;root.querySelectorAll('[data-action^=manualGroup]').forEach(b=>b.classList.remove('current'));persist();field('country').value=k==='all'?'Wszystkie':k;field('language').value='Wszystkie';field('addressFilter').value='Wszystkie'}
+  if(a==='preset'){
+   delete s.manualGroup
+   s.fields[8]={...s.fields[8],name:val('name'),country:k==='all'?'Wszystkie':k,language:'Wszystkie',addressFilter:'Wszystkie'}
+   render();return
+  }
   else field('language').value=k
   filterSegment();return
  case 'freeze':
   if(!root.querySelector('tbody tr:not([hidden])'))return notice('Nie można zatwierdzić pustej grupy.')
-  if(s.removedGroup||s.frozenMembers)return
+  if((s.removedGroup&&s.manualGroup==null)||s.frozenMembers)return
   s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{key:directoryIdentity(i),name:tr.cells[0].querySelector('a,.directoryName')?.textContent,address:segmentAddress(i)}])
   s.frozen=s.frozenMembers.length
   s.fields[8]={country:val('country'),language:val('language'),addressFilter:val('addressFilter'),name:val('name')};break
- case 'removeGroup':s.removedGroup=true;break
+ case 'removeGroup':{
+  const group=s.manualGroups?.[s.manualGroup]
+  if(group){
+   if(!confirm('Usunąć grupę „'+group.name+'”? Kontakty i zatwierdzony skład pozostaną bez zmian.'))return
+   if(s.directoryGroup===group.name)delete s.directoryGroup
+   s.manualGroups.splice(s.manualGroup,1)
+   delete s.manualGroup
+   recordChange('Usunięcie grupy',group.name,'Osoby: '+group.members.length,'Zachowano kontakty')
+   msg='Grupa usunięta'
+   s.lastRemovedManual=group.name
+  }else s.removedGroup=true
+  break
+ }
  case 'pasteTable':{
   s.paste=val('paste')
   const [head,...rows]=s.paste.split(/\r?\n/)
