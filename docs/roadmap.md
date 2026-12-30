@@ -1635,3 +1635,7 @@ Po rozdzieleniu nazw generator przeszedł bez ostrzeżeń. Kontrola zgodności w
 ### F2 · 03, 07 i F3 · U4
 
 Na 07 GitHub zmierzył tylko 75,24% wysokości ostatniego wiersza w kadrze. Zmniejszono odstępy w tabelach i osi aktywności, pozostawiając test na 100%. Na 03 lista rozróżnia odpowiedź, zwrot, odmowę i oczekiwanie na kontrolę kroku. W F3 filtr metod starego API ograniczono do v1, aby uwzględnić odczyt podglądu dezaktywacji w dokumentacji v2.
+
+### F2 · 12 i 27 · przekazanie na telefonie
+
+Na ekranie 66 można usunąć załącznik z kwarantanny i przekazać osobny szkic. Wcześniejsza odpowiedź pozostaje w edytorze. Dodano niemieckie etykiety akcji w rozmowie, przekazaniu i panelu wątku. Treść otrzymanej wiadomości zostaje w języku autora. Próba przy szerokości 360 px sprawdza też szerokość okna.
