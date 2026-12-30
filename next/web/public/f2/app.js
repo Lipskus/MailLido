@@ -1220,6 +1220,10 @@ function action(a,k){
   return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?attachmentLink(letter):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
  case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
+ case 'agendaDate':
+  s.calendarDate=shiftDate(agendaDate,+k)
+  s.week=monday(s.calendarDate);delete s.monthPage
+  s.plannerMode='day';location.hash=url(33);break
  case 'week':
   s.calendarDate=+k?shiftDate(s.calendarDate||s.week||'2025-01-20',+k):'2025-01-21'
   s.week=monday(s.calendarDate);delete s.monthPage;break
@@ -1638,10 +1642,11 @@ function calendar(){
  const items=[...new Map(spans.map(m=>[m.key,m])).values()]
  const taskEvents=jobList().flatMap(k=>{
   const job=conversation(k).task
-  const match=job.when.match(/(\d{2})\.(\d{2})\.(\d{4})\s+(\d\d?:\d\d)/)
-  if(!match||job.result)return []
-  const date=match[3]+'-'+match[2]+'-'+match[1]
-  return days.includes(date)?[{date,time:match[4],k}]:[]
+  const match=job.when.match(/(?:^|\s)(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})[T ]([01]?\d|2[0-3]):([0-5]\d)$/)
+  if(!match||job.result||agendaDeadline(match[1])==='Do ustalenia')return []
+  const date=match[1].split('.').reverse().map(v=>v.padStart(2,'0')).join('-')
+  const time=match[2].padStart(2,'0')+':'+match[3]
+  return days.includes(date)?[{date,time,k}]:[]
  })
  const events=[...spans,...taskEvents]
  const hours=Array.from(new Set([...Array.from({length:10},(_,i)=>i+8),...events.map(e=>parseInt(e.time))])).sort((a,b)=>a-b)
@@ -2753,7 +2758,9 @@ function daily(){
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
  const last=s.broken?' · ostatni sukces '+esc(s.lastCheck?.[email]||'10:42'):''
  const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">wtorek, 21 stycznia 2025</time>':''
- const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
+ const health=[link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth')]
+ const dates=row(...[-1,0,1].map(delta=>btn('agendaDate:'+delta,delta?delta<0?'‹':'›':'Dzisiaj','small').replace('<button','<button aria-label="Kalendarz · '+['wczoraj','dzisiaj','jutro'][delta+1]+'"')))
+ const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),...(dark?[dates]:health),btn('menu','Wszystkie widoki'))
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
  const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
@@ -2768,7 +2775,7 @@ function daily(){
   '<hr>',heading('Zespół'),...team.map(name=>{
    const owned=entries.filter(x=>x.owner===name)
    return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>Otwarte zadania · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
-  }),'<hr>',upcomingMeetings())
+  }),'<hr>',upcomingMeetings(),'<hr>',...health)
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania ('+agendaMeetings().length+')'),link(1,'Wiadomości ('+mailbox('Do odpowiedzi').length+')'),link(29,'Szanse ('+deals.length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
@@ -3161,7 +3168,7 @@ function salesDesk(n){
   const controls=title('Sprzedaż',row('<b>Portfel</b>',...totals(shown)),spacer,row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
-   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy','current')),tag('Symulacja'),btn('menu',limited()?'Menu':'Wszystkie widoki'))
+   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy','current')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
   const columns=salesStages.filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
@@ -3169,7 +3176,7 @@ function salesDesk(n){
     return box(row(icon('building'),esc(people[r.i][1])),dealLabel(r),
      row('<b>'+money(r.value,r.unit)+'</b>',f.close?row(icon('date'),shortDate(f.close)):''),
      row(icon('user'),esc(customer(r.i))),
-     between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small')))
+     between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
    }))
   })
   return '<div class="boardTools">'+controls+'</div>'+(shown.length?'':'<p role="status">Brak szans dla tych filtrów.</p>')+

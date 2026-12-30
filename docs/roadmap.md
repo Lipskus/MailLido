@@ -1515,3 +1515,7 @@ Ekran 64 w nowej organizacji odczytuje nazwę oraz właściciela z ekranu 60. Pr
 ### F2 · weryfikacja 61a6647
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Przeszło sprawdzenie obu sum po wygranej oraz pięciu kolumn i szóstej po stracie. W 59/59 parach zgodny tekst, pola, akcje i otwarcie paneli. Dla tej rewizji pomiar geometrii nadal sygnalizuje 19 podziałów słów i 15 trafień w inny element. Trwa weryfikacja zmian z cc7f646.
+
+### F2 · 29, 33 i 67 · przejście do dnia i wybór szansy
+
+Ciemna agenda ma przyciski wczoraj, dzisiaj i jutro prowadzące do właściwego dnia w kalendarzu. Stan skrzynek i kolejki przesunięto do podsumowania zespołu. Kalendarz rozpoznaje również terminy ISO, które dotąd pokazywała tylko agenda. Na tablicy wyróżniono wybraną szansę i skrócono przycisk menu z zachowaniem nazwy dla czytników.
