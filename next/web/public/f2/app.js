@@ -55,6 +55,10 @@ const shared=room&&/^[a-z0-9-]{8,48}$/i.test(room)
 const team=shared?new BroadcastChannel('ml-tasks-'+room):null
 const sessionKey='maillido-f2'+(shared?':'+room+':'+(delegate?'ewa':'adam'):'')
 const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null')||structuredClone(initial)
+// Older F2 sessions stored either a weekday or a recipient appointment in slot.
+if(s.slot && typeof s.slot==='object' && Number.isFinite(s.slot.ms))s.recipientSlot??=s.slot
+if(Number.isInteger(s.slot))s.queueWeekday??=s.slot
+delete s.slot
 if(delegate)s.role=ewa
 const persist=()=>sessionStorage.setItem(sessionKey,JSON.stringify(s))
 function publishTasks(){
@@ -630,7 +634,7 @@ function action(a,k){
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
- case 'pause':s.openBatch=null;s.slot=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
@@ -649,12 +653,12 @@ function action(a,k){
   delete s.campaignRow;break
  case 'batch':s.batchKey=k;break
  case 'drill':s.openBatch=k;s.queuePage=0;break
- case 'batches':s.queueTerm='';s.slot=s.openBatch=null;s.queuePage=0;break
+ case 'batches':s.queueTerm='';s.queueWeekday=s.openBatch=null;s.queuePage=0;break
  case 'queueInfo':s.queueInfo=+k;break
  case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
- case 'queueSearch':s.openBatch=null;s.slot=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
- case 'queueDay':s.openBatch=null;s.queueTerm='';s.slot=k==='all'?null:+k;s.queuePage=0;break
+ case 'queueSearch':s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
+ case 'queueDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0;break
  case 'queuePerson':
   s.person=+k;s.filter=s.status=s.lang='';s.bulk=[];s.page=Math.floor(+k/15)+1;location.hash=url(3);break
  case 'person':s.person=+k;break
@@ -1075,10 +1079,10 @@ function scheduleOne(){
  if(matches.length>1&&choice==='Wybierz')return notice('Godzina występuje dwa razy. Wybierz wystąpienie.')
  const ms=choice==='Drugie'?matches.at(-1):matches[0]
  s.fields[24]={...s.fields[24],zone,localSlot:local,fold:choice}
- s.slot={ms,zone};render()
+ s.recipientSlot={ms,zone};render()
 }
 function slotPanel(){
- const t=s.slot
+ const t=s.recipientSlot
  return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'),t?mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),t.zone+' · '+localClock(t.ms,t.zone),'Operator · Europe/London · '+localClock(t.ms,'Europe/London'))):'Nie wybrano terminu')
 }
 function companyDirectory(){
@@ -1206,9 +1210,9 @@ function queueView(){
   const room=s.priority?Math.max(0,budget-25):Math.min(25,budget)
   const batch=active?candidates.slice(0,room):[]
   batch.forEach(r=>schedule.set(r.i,d))
-  return btn('queueDay:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.slot===d?'primary':'flat')
+  return btn('queueDay:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
  })
- const filtered=waiting.filter(r=>(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.slot==null||schedule.get(r.i)===s.slot)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
+ const filtered=waiting.filter(r=>(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.queueWeekday==null||schedule.get(r.i)===s.queueWeekday)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
  const offset=(s.queuePage||0)*12
  const shown=filtered.slice(offset,offset+12)
  const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, 09:00':'Oczekuje'
@@ -1220,7 +1224,7 @@ function queueView(){
   if(members.length)batches.push({key:(d+1)+region,region,members,d})
  }
  const batch=batches.find(b=>b.key===s.batchKey)||batches[0]
- const inspecting=s.slot!=null||!!s.queueTerm||!!s.openBatch
+ const inspecting=s.queueWeekday!=null||!!s.queueTerm||!!s.openBatch
  const batchRows=batches.map(b=>[when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat'),email,b.members.length,tag(b.d<0?'Wstrzymano':'Zaplanowano'),b.d<0?(active?'Limit tygodnia':'Pauza'):s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
  const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],['Planowany termin',when(batch.members[0])],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak oczekujących partii'
  const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table('Termin wysyłki|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
@@ -1788,7 +1792,7 @@ function extra(a,k){
  case 'slot':scheduleOne();return
  case 'holiday':case 'holidayCheck':
   s.region=val('region');s.year=val('year')
-  if(a==='holiday'&&s.year==='2025'){s.holiday=s.region;s.queuePage=0;s.slot=null}
+  if(a==='holiday'&&s.year==='2025'){s.holiday=s.region;s.queuePage=0;s.queueWeekday=null}
   s.windowResult=s.year!=='2025'?'Brak kalendarza na wybrany rok':s.region+' · '+(s.holiday===s.region?'Wtorek':'Poniedziałek')+' 09:00'
   break
  case 'priority':s.priority=!s.priority;break

@@ -270,3 +270,7 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - 54: wybór okresu 24 h, 7 lub 30 dni. Eksport JSON ograniczony do pomiarów dysku, statusu usług, godzin i informacji o symulacji. Odnośniki zależą od usługi. 48: liczba skrzynek i dostępność usługi publicznej wynikają z konfiguracji prototypu.
 - W artefakcie 5a5d538 sprawdzono 67 zrzutów 1440, 67 zrzutów 390 i 59 par przed odświeżeniem i po nim. Porównanie z 1ffd154: spadek liczby dużych różnic w 43, 44 i 47, wzrost w 08, 09, 11, 14, 48, 54. Na 14 i 44 główne działania mieszczą się na pierwszym ekranie w rozmiarze makiety.
+
+### F2 · 55 · Termin odbiorcy i filtr kolejki
+
+Na podstawie 6c5185e rozdzielono termin UTC na ekranie 24 i dzień kolejki na 26. Stara sesja zachowuje ostatnią zapisaną wartość. Wcześniej nadpisanego terminu nie da się odzyskać. Lokalna próba logiki w Node przeszła dla Warszawy i Berlina, obu wystąpień 02:30, wiosennej luki, zmiany dnia, wyszukiwania i ponownego odczytu. [Test przeglądarkowy](../next/web/tests/f2-queue-time.spec.ts) wymaga potwierdzenia w CI. Nadal otwarte są pomiary 67 ekranów, pozostałe warianty prób i F3.

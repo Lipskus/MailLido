@@ -86,7 +86,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
 |54|Stan odbioru|dwa konta operatorów|
-|55|Brak strefy|czas podwójny i UTC|
+|55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|potwierdzenie w CI i trwały planista|
 |56|Kalendarz regionu i terminy uczestników DE/PL|rok poza kalendarzem, rzeczywisty planista|
 |57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |58|Synchronizacja kalendarza|zewnętrzni dostawcy|
