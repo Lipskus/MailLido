@@ -1586,7 +1586,7 @@ function mergePreview(){
  const chosen=records[choice]
  const label=s.sharedField?.name||'Liczba miejsc'
  const role=(r,i)=>s.merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat')
- const compare=table('Pole|Marta Nowak (A)|Marta Nowak (B)',[
+ const compare=table('Pole|'+ava(marta)+' Marta Nowak (A)|'+ava('M. Nowak')+' Marta Nowak (B)',[
   ['Imię i nazwisko',marta,'M. Nowak'],
   ['Firma',esc(s.affiliation||'Port'),'Port'],
   ['Stanowisko',role(a,0),role(b,1)],
@@ -1663,7 +1663,10 @@ function daily(){
   return {i,name,company,subject:task||proposed?'Telefon '+(i?'· '+name:'do Marty'):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
  const scoped=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
- const visible=scoped.filter(x=>!s.dailyGroup||x.group===s.dailyGroup)
+ const work=dark?s.agendaType:''
+ const visible=scoped.filter(x=>(!s.dailyGroup||x.group===s.dailyGroup)&&
+  (!work||work==='Wszystkie'||(work==='Telefony'?x.task||!x.i:!x.task&&x.i)))
+ if(dark&&s.agendaSort==='Firma')visible.sort((a,b)=>a.company.localeCompare(b.company,'pl'))
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
  const groupRows=group=>visible.filter(x=>x.group===group)
  const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Bez terminu','Wykonane'].map(group=>{
@@ -1672,7 +1675,8 @@ function daily(){
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t,t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,s.broken?'Skrzynki 1/2':'Skrzynki 2/2'),link(26,'Kolejka wysyłek'),btn('menu','Wszystkie widoki'))
- const left='<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th></tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const controls=dark?row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma'],s.agendaSort),spacer,tag('Widoczne: '+visible.length)):''
+ const left=controls+'<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th></tr></thead><tbody>'+lines+'</tbody></table></div>'
  const summary=stack(heading('Agenda zespołu'),list(['Sprawy',entries.length],['Otwarte zadania',entries.filter(x=>x.task&&!x.task.result).length],['Do odpowiedzi',mailbox('Do odpowiedzi').length]),'<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
  let detail='Brak spraw w tym widoku'
@@ -1719,7 +1723,7 @@ function backupDesk(){
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
   const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
-  return '<section class="pairArchive">'+heading(description)+'<small>'+note+'</small>'+
+  return '<section class="pairArchive">'+heading(icon(core?'archive':'mail')+description)+'<small>'+note+'</small>'+
    table('Utworzono|Rozmiar|Powiązana|Weryfikacja pliku|Próba odtworzenia',pairs.map(k=>{
     const stamp=k.startsWith('DEMO-')?s.pairDates?.[k]||'Próba lokalna':k.slice(6)+'.'+k.slice(4,6)+'.'+k.slice(0,4)
     const result=k==='20261228'?'<span class="restoreWarning">36 brakujących usunięć</span>':'Nie sprawdzono'
@@ -1727,7 +1731,7 @@ function backupDesk(){
    }))+'</section>'
  }
  const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary · '+esc(key)),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228'
@@ -2956,6 +2960,9 @@ document.addEventListener('input',e=>{
  if((id===4||id===67)&&name==='agendaNote'){
   const chosen=root.querySelector('tr.chosen [data-action^="agendaItem:"]')
   if(chosen){s.dailyDrafts??={};s.dailyDrafts[chosen.dataset.action.split(':')[1]]=value;persist()}
+ }
+ if(id===67&&['agendaType','agendaSort'].includes(name)){
+  s[name]=value;persist();render();field(name)?.focus();return
  }
  if((id===4||id===67)&&name==='dailyGroup'){
   s.dailyGroup=value==='Wszystkie'?'':value;render();field(name)?.focus();return

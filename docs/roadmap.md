@@ -575,3 +575,9 @@ Osobne próbki EML dla Marty i centrali. Temat UTF-8 jest łamany pomiędzy znak
 W symulacji Vite udostępnienie rozmowy daje domyślnie odczyt. Właściciel może osobno zezwolić na odpowiedź. Przeterminowane żądanie znika, a odebranie prawa usuwa oczekujące żądanie. Test dwóch niezależnych profili sprawdza pierwszą odpowiedź, zachowanie szkicu po konflikcie, jawne odświeżenie i odebranie dostępu. Sprawdzone lokalnie odrzucenie drugiej próby, potwierdzenie i cofnięcie uprawnień.
 
 [Prototyp 2157b41](https://github.com/Lipskus/MailLido/actions/runs/52782932467) przeszedł 256/256 prób, w tym zmianę terminu odbiorcy 100.
+
+### F2 · 13, 26, 55, 67 · korekty po pomiarze
+
+Po porównaniu 9041730 dodano filtrowanie telefonów i wiadomości oraz sortowanie firm w obrębie grup w trybie ciemnym. Korekty tabel porównania i kopii dotyczą rozstawu, identyfikacji rekordów i wyróżnienia wybranej pary. Pole wyszukiwania kolejki zachowuje etykietę w całości.
+
+[Prototyp 1518631](https://github.com/Lipskus/MailLido/actions/runs/52784219341) 260/260, w tym 11 i 45. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269) 8/8, w tym backend 221 i CRM 7.

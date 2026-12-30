@@ -973,3 +973,35 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .todayDesk>aside>.stack>.row:first-child .avatar{font-size:1.2em;background:#8151b3;color:white}
  .todayDesk>aside>.stack>.row:has([data-action^="agendaCall:"]){border-block:1px solid var(--line);padding-block:.75em}
 }
+
+.dispatchRows .row label:has([name=queueTerm]){white-space:nowrap;overflow-wrap:normal;flex:1 1 11em}
+.dispatchRows .row input[name=queueTerm]{flex:1;width:7em}
+.dispatchRows .row label:has([name=queueTerm]) input{min-width:4em}
+.pairArchive h2 svg{width:1.28em;height:1.28em;vertical-align:middle;margin-right:.55em;color:var(--accent)}
+.pairArchive th{background:var(--soft)}
+.pairArchive .scroll{border:1px solid var(--line);border-radius:.5em}
+.mergeReview th .avatar{width:1.65em;margin-right:.45em;font-size:.95em}
+.nightDesk>section:nth-child(2)>.row:has([name=agendaType]){gap:.65em;padding:.6em}
+.nightDesk label:has([name^=agenda]) select{margin-top:0;width:auto}
+.nightDesk label:has([name^=agenda]){display:flex;align-items:center;gap:.45em}
+.nightDesk label:has([name=agendaNote]){display:block}
+.nightDesk .row .avatar,.nightDesk td .avatar{background:#173f34;color:#9beccd}
+.nightDesk .row .avatar{margin-right:0}
+.nightDesk .agendaContact{display:grid;grid-template-columns:1fr}
+@media(min-width:1201px){
+ .nightDesk>section:nth-child(2) td{padding:.52em .45em}
+ .nightDesk>section:nth-child(2) td button{font-size:1.06em}
+ .nightDesk .group th{padding:.35em .75em}
+ .nightDesk>aside>.stack>h2:first-of-type{font-size:1.45em;margin-top:.35em;padding-top:.45em}
+ main[data-screen="13"] .side .stack>button.flat{padding:.55em .3em}
+ main[data-screen="13"] .side .stack>button.flat .avatar{width:2.1em;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+ main[data-screen="13"] .side .stack>button.flat small{font-size:.84em}
+ .mergeReview tr td{padding:.69em .48em}
+ .mergeReview td:first-child{font-weight:600;background:var(--soft)}
+ .mergeReview table{border:1px solid var(--line)}
+ .pairArchive table{font-size:1.02em}
+ .pairArchive td{padding:.4em .5em}
+ .pairArchive td:first-child b{font-weight:500}
+ .pairArchive td small{font-size:.93em}
+ .pairArchive h2{font-size:1.32em}
+}

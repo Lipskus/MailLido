@@ -113,3 +113,20 @@ for(const screen of ['dzisiaj','tryb-ciemny']){
   await expect(note).toHaveValue('Robocza uwaga')
  })
 }
+
+test('67 · filter by work type and sort companies without losing the selected note',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ await hit(page,'agendaItem:0')
+ await page.locator('[name=agendaNote]').fill('Telefon do portu')
+ const filter=page.locator('[name=agendaType]')
+ await filter.selectOption('Wiadomości')
+ await expect(page.locator('[data-action="agendaItem:0"]')).toHaveCount(0)
+ await expect(page.locator('[name=agendaNote]')).toHaveValue('')
+ await page.locator('[name=agendaSort]').selectOption('Firma')
+ await page.reload()
+ await expect(filter).toHaveValue('Wiadomości')
+ await expect(page.locator('[name=agendaSort]')).toHaveValue('Firma')
+ await filter.selectOption('Telefony')
+ await expect(page.locator('[data-action^="agendaItem:"]')).toHaveCount(1)
+ await expect(page.locator('[name=agendaNote]')).toHaveValue('Telefon do portu')
+})
