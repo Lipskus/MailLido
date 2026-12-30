@@ -1647,3 +1647,7 @@ Na ekranie 66 można usunąć załącznik z kwarantanny i przekazać osobny szki
 ### F2 · 19 i 30 · historia oferty po zmianie firmy
 
 Po zmianie pracodawcy karta szansy Portu zachowuje wartość i historię, pomija nowe dane służbowe i blokuje ponowne przekazanie pliku. Filtry aktywności, notatka wewnętrzna i szkic dotyczą konkretnej oferty. Kolejność otwartych etapów jest wspólna z lejkiem. Po pomiarach poprawiono odstępy na 30, 31 i 55.
+
+### F3 · 41, 42 i 59 · kolejny krok po pierwszym kontakcie
+
+Pierwszy list wymaga rezerwacji. Kolejny krok odwołuje się do przyjętego początku tej samej serii i sprawdza poprzedni list, zgodność adresu, zwłokę, blokady adresów osoby, odpowiedź i zmianę na klienta. Dodano warianty zwykłej odpowiedzi, STOP, zmiany opóźnienia, blokady aliasu, poprawnego terminu i przywrócenia usługi publicznej. Odbiornik działa na pętli lokalnej.

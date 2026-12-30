@@ -120,6 +120,20 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         or not scope(user).filter(addresses__identity_id=intent.contact_id).exists()
     ):
         raise Conflict()
+    if intent.step:
+        previous = intent.predecessor
+        if (
+            not previous
+            or previous.campaign_id != intent.campaign_id
+            or previous.contact_id != intent.contact_id
+            or previous.step != intent.step - 1
+            or previous.recipient != intent.recipient
+            or previous.message_id != intent.in_reply_to
+            or intent.conversation_thread_id not in (None, previous.conversation_thread_id)
+        ):
+            raise Conflict()
+    elif intent.predecessor_id:
+        raise Conflict()
     if campaign.kind == "cold" and (
         intent.html or campaign.tracking_enabled or "STOP" not in intent.text
     ):
@@ -149,7 +163,8 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         intent.unsubscribe_url,
         intent.step,
         str(intent.predecessor_id),
-        str(intent.conversation_thread_id),
+        intent.delay_days,
+        str(intent.conversation_thread_id) if not intent.step else None,
         str(member.pk),
         member.security_version,
         str(grant.pk),

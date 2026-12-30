@@ -815,7 +815,7 @@ def prepared_review(client, settings, local_receiver):
     person = Person.objects.create(owner=user, name=contact.name)
     PersonAddress.objects.create(person=person, identity=contact.identity, primary=True)
 
-    def draft(kind, markup=""):
+    def draft(kind, markup="", *, followup=False):
         variant = {"subject": "Port", "text": "Odpowiedz STOP", "html": markup}
         campaign = Campaign.objects.create(
             mailbox=box,
@@ -824,12 +824,13 @@ def prepared_review(client, settings, local_receiver):
             kind=kind,
             purpose="marketing",
             variants={"pl": variant},
+            steps=[{"delay_days": 1, "variants": {"pl": variant}}] if followup else [],
             window_start=0,
             window_end=24,
         )
         campaign.audience.add(contact)
         prepare(campaign.pk, user, edge)
-        return campaign.sendintent_set.get()
+        return campaign.sendintent_set.get(step=0)
 
     return user, contact, edge, draft
 
@@ -1055,4 +1056,48 @@ def test_confirmation_rechecks_scope_and_rolls_back_on_audit_failure(prepared_re
     monkeypatch.setattr("directory.contact_review.audit", fail)
     with pytest.raises(RuntimeError, match="unavailable audit"):
         confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    assert not ListSubscription.objects.exists()
+
+
+@pytest.mark.parametrize("event", ["due", "edit", "stop", "reply", "blocked_alias", "outage"])
+def test_reviewed_cold_followup(prepared_review, local_receiver, event):
+    user, contact, edge, draft = prepared_review
+    first = draft("cold", followup=True)
+    second = first.campaign.sendintent_set.get(step=1)
+    review(user, first.pk, "CRM-12")
+    review(user, second.pk, "CRM-13")
+    assert start_reviewed(first, edge) == "accepted"
+    assert deliver(second.pk, edge) == "followup_not_due"
+    SendAttempt.objects.filter(intent=first).update(finished_at=timezone.now() - timedelta(days=2))
+    if event == "edit":
+        SendIntent.objects.filter(pk=second.pk).update(delay_days=0)
+        assert deliver(second.pk, edge) == "contact_blocked"
+    elif event == "blocked_alias":
+        person = Person.objects.get(owner=user)
+        alias = RecipientIdentity.objects.create(email="alias@port.example")
+        PersonAddress.objects.create(person=person, identity=alias)
+        OutboundBlock.objects.create(identity=alias, updated_by=user, note="All mail")
+        assert deliver(second.pk, edge) == "acquisition_blocked"
+    elif event in ("stop", "reply"):
+        response = EmailMessage()
+        response["From"] = first.recipient
+        response["To"] = first.sender
+        response["In-Reply-To"] = first.message_id
+        response["Message-ID"] = "<inbound-2@port.example>"
+        response["Subject"] = "Re: Port"
+        response.set_content("STOP" if event == "stop" else "How do I stop the timer?")
+        reply = ingest(first.campaign.mailbox_id, "INBOX", 1, 1, response.as_bytes())
+        if event == "stop":
+            assert confirm_reply_stop(user, reply.pk)
+            assert not confirm_reply_stop(user, reply.pk)
+        assert Suppression.objects.filter(recipient_key=contact.pk).exists() == (event == "stop")
+    else:
+        if event == "outage":
+            edge.available = False
+            assert deliver(second.pk, edge) == "marketing_blocked"
+            edge.available = True
+        assert deliver(second.pk, edge) == "accepted"
+    assert deliver(second.pk, edge) == "not_claimed"
+    expected = 2 if event in ("due", "outage") else 1
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == expected
     assert not ListSubscription.objects.exists()

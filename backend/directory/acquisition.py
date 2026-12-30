@@ -274,6 +274,49 @@ def qualify_candidates(user, campaign_id, identifiers):
     return results
 
 
+def valid_continuation(intent):
+    # The initial reservation covers this exact series only, never another mailbox or contact.
+    first = (
+        FirstContact.objects.select_for_update()
+        .select_related("person")
+        .filter(
+            intent__campaign_id=intent.campaign_id,
+            intent__contact_id=intent.contact_id,
+            intent__recipient=intent.recipient,
+            intent__step=0,
+            intent__state="accepted",
+            person__merged_into=None,
+        )
+        .first()
+    )
+    if not first or not first.snapshot:
+        return False
+    user = intent.campaign.created_by
+    if not scope(user).filter(pk=first.person_id).exists():
+        return False
+    identities = list(first.person.addresses.values_list("identity_id", flat=True))
+    if intent.contact_id not in identities:
+        return False
+    if (
+        PersonAddress.objects.filter(identity_id__in=identities, person__merged_into=None)
+        .exclude(person=first.person)
+        .exists()
+    ):
+        return False
+    if OutboundBlock.objects.filter(identity_id__in=identities, active=True).exists():
+        return False
+    if Suppression.objects.filter(recipient_key__in=identities).exists():
+        return False
+    if Opportunity.objects.filter(contact_id__in=identities, stage="won").exists():
+        return False
+    return not Message.objects.filter(
+        thread__contact_id__in=identities,
+        direction="inbound",
+        automatic=False,
+        received_at__gte=first.reserved_at,
+    ).exists()
+
+
 def recheck_reservation(intent_id, payload=None):
     """Called under the delivery transaction, before locking the campaign."""
     intent = SendIntent.objects.select_related("campaign__created_by", "campaign__mailbox").get(
@@ -293,6 +336,11 @@ def recheck_reservation(intent_id, payload=None):
     hold = FirstContact.objects.filter(intent_id=intent_id).first()
     if hold is None and intent.campaign.kind != "cold":
         return None
+    if hold is None and intent.step:
+        if intent.predecessor.state != "accepted":
+            return "predecessor_not_accepted"
+        if valid_continuation(intent):
+            return None
     result = "missing_reservation"
     if hold is not None:
         try:
