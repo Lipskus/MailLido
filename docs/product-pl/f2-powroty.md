@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy e6f251e](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -15,7 +15,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[05](../../next/web/tests/f2-scenarios.spec.ts#L221)|Filtr DE i powrót|03|„Strona 3” · Filtr DE|0%|
 |[06](../../next/web/tests/f2-scenarios.spec.ts#L258)|Dwie Anny|14|Adresat anna@port.example|0.106%|
 |[07](../../next/web/tests/f2-scenarios.spec.ts#L277)|Wznowienie partii|10|„150 /”|0.343%|
-|[08](../../next/web/tests/f2-scenarios.spec.ts#L301)|Zamrożenie składu|05|„Tester”|1.908%|
+|[08](../../next/web/tests/f2-scenarios.spec.ts#L301)|Zamrożenie składu|05|„Tester”|1.911%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L332)|Scalanie z blokadą|12|„STOP”|1.147%|
 |[10](../../next/web/tests/f2-scenarios.spec.ts#L355)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|8.442%|
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L377)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.505%|

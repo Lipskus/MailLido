@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation 1c05f91](https://github.com/Lipskus/MailLido/actions/runs/52856915741) · 9/9 zadań, 374 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e6f251e](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób prototypu, **0/67 identycznych PNG**. [Foundation 1c05f91](https://github.com/Lipskus/MailLido/actions/runs/52856915741) · 9/9 zadań, 374 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1599,3 +1599,7 @@ Zmianę kolejności otwartych etapów można anulować lub zapisać. Wygrane i p
 ### F3 · 59 · potwierdzenie zapisu
 
 W katalogu testowym zdarzenie potwierdzenia jest przypisane do listy i adresu. Powtórzenie nie tworzy drugiego zapisu ani nie przywraca wycofanego. Sam import, członkostwo w grupie i stary wpis bez potwierdzenia nie wystarczą. Zaufany identyfikator pochodzi z danych próbnych. Nie otwarto publicznego przyjmowania zgód.
+
+### F2 · weryfikacja e6f251e
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Po odświeżeniu 59/59 par ma ten sam widoczny tekst, stan pól, akcje i panele. Brak zgłoszeń sondy w 268 widokach. W porównaniu z 5ed885c udział pikseli z różnicą ponad 32 wzrósł o 0,48 p.p. na 07 i 1,02 p.p. na 67. Na 07 ostatnie pliki nadal wypadają poniżej dolnej krawędzi. Na 67 aktywna sprawa jest niżej niż w koncepcji.
