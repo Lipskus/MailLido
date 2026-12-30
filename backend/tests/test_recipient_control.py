@@ -1,10 +1,25 @@
+import json
+import smtplib
+import socketserver
+import threading
 import time
 import uuid
+from datetime import timedelta
+from email import policy
+from email.parser import BytesParser
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from accounts.models import AuditEvent, Membership, Organization
+from accounts.security import cipher
+from campaigns.models import Campaign, SendAttempt, SenderSignature, SendIntent
+from campaigns.services import deliver, prepare
+from campaigns.tasks import ready_batch
+from contacts.models import Contact
+from mailboxes import transports
+from mailboxes.models import ConnectionTest, Mailbox, MailboxGrant
 from recipient_control.client import PublicUnavailable
 from recipient_control.models import RecipientLink, Suppression, SyncState
 from recipient_control.services import (
@@ -218,3 +233,166 @@ def test_paused_retry_explicit_pages_and_no_progress():
     assert SyncState.objects.get().cursor == 101
     assert SyncState.objects.get().paused
     assert Suppression.objects.count() == 1
+
+
+class Sink(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.connection.settimeout(4)
+        self.wfile.write(b"220 localhost\r\n")
+        recipients = []
+        while line := self.rfile.readline(2048):
+            command = line.split()[0].upper()
+            if command == b"QUIT":
+                self.wfile.write(b"221 bye\r\n")
+                return
+            if command == b"EHLO":
+                self.wfile.write(b"250-localhost\r\n250 AUTH PLAIN\r\n")
+                continue
+            if command == b"AUTH":
+                self.wfile.write(b"235 authenticated\r\n")
+                continue
+            if command == b"RCPT":
+                recipients.append(line.split(b"<")[1].split(b">")[0].decode("ascii"))
+            elif command == b"DATA":
+                self.wfile.write(b"354 end with dot\r\n")
+                parts = []
+                while chunk := self.rfile.readline(2048):
+                    if chunk == b".\r\n":
+                        break
+                    parts.append(chunk[1:] if chunk.startswith(b"..") else chunk)
+                self.server.messages.append((recipients, b"".join(parts)))
+                recipients = []
+            elif command not in (b"EHLO", b"HELO", b"MAIL"):
+                self.wfile.write(b"502 unsupported\r\n")
+                return
+            self.wfile.write(b"250 ok\r\n")
+
+
+@pytest.fixture
+def local_receiver(monkeypatch):
+    with socketserver.TCPServer(("127.0.0.1", 0), Sink) as server:
+        server.messages = []
+        server.timeout = 6
+
+        def local_smtp(host, port, timeout):
+            assert (host, port) == server.server_address
+            return smtplib.SMTP(host, port, local_hostname="localhost", timeout=timeout)
+
+        monkeypatch.setattr(transports, "SMTP", local_smtp)
+        worker = threading.Thread(target=server.handle_request, daemon=True)
+        worker.start()
+        yield server
+        worker.join(timeout=7)
+        assert not worker.is_alive()
+
+
+@pytest.mark.parametrize("language", ["pl", "de"])
+def test_csv_to_smtp_then_stop_across_mailboxes(client, settings, local_receiver, language):
+    settings.CORE_SENDING_ENABLED = True
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
+    edge = Edge()
+    initialize(edge)
+    org = Organization.objects.create(name="Port")
+    user = get_user_model().objects.create_user(username="op")
+    Membership.objects.create(user=user, organization=org, role="member")
+    client.force_login(user)
+    path = "/api/v1/contacts/import/apply/"
+    data = {
+        "csv": f"email,name,language\nmarta@port.example,Marta,{language}\n",
+        "request_key": str(uuid.uuid4()),
+    }
+    assert client.post(path, data, content_type="application/json").json()["created"] == 1
+    contact = Contact.objects.get()
+    smtp = {
+        "host": "127.0.0.1",
+        "port": local_receiver.server_address[1],
+        "tls": "fixture",
+        "username": "demo",
+        "password": "demo",
+    }
+    encrypted = cipher().encrypt(json.dumps({"smtp": smtp}).encode()).decode()
+    greeting = "Dzień dobry" if language == "pl" else "Guten Tag"
+
+    def queue(sender):
+        box = Mailbox.objects.create(
+            organization=org,
+            name=sender,
+            email=sender,
+            active=True,
+            configuration_ciphertext=encrypted,
+        )
+        MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+        for protocol in ("smtp", "imap"):
+            ConnectionTest.objects.create(
+                mailbox=box,
+                protocol=protocol,
+                configuration_version=box.configuration_version,
+                status="passed",
+                checked_at=timezone.now(),
+                code="ok",
+            )
+        SenderSignature.objects.create(mailbox=box, language=language, text="Adam Kowalski")
+        variant = {"subject": "Port {{ name }}", "text": greeting + " {{ name }}\nSTOP"}
+        followup = {"subject": "Re: Port {{ name }}", "text": "STOP"}
+        campaign = Campaign.objects.create(
+            mailbox=box,
+            created_by=user,
+            name="Port",
+            purpose="marketing",
+            variants={language: variant},
+            steps=[{"delay_days": 1, "variants": {language: followup}}],
+            window_start=0,
+            window_end=24,
+        )
+        campaign.audience.add(contact)
+        prepare(campaign.pk, user, edge)
+        Campaign.objects.filter(pk=campaign.pk).update(state="running")
+        return list(campaign.sendintent_set.order_by("step"))
+
+    first, second = queue("adam@port.example")
+    assert ready_batch() == [first.pk]
+    wrong = create_link(uuid.uuid4())
+    provision(edge, wrong)
+    SendIntent.objects.filter(pk=first.pk).update(recipient_link=wrong)
+    assert deliver(first.pk, edge) == "marketing_blocked"
+    assert not SendAttempt.objects.exists()
+    SendIntent.objects.filter(pk=first.pk).update(recipient_link=first.recipient_link)
+    assert deliver(first.pk, edge) == "accepted"
+    assert deliver(first.pk, edge) == "not_claimed"
+    assert not ready_batch()
+    assert deliver(second.pk, edge) == "followup_not_due"
+    SendAttempt.objects.filter(intent=first).update(finished_at=timezone.now() - timedelta(days=2))
+    assert ready_batch() == [second.pk]
+
+    edge.events = [{"sequence": 1, "handle": str(first.recipient_link_id)}]
+    reconcile(edge)
+    reconcile(edge)
+    assert SyncState.objects.get().cursor == 1
+    assert Suppression.objects.get().recipient_key == contact.pk
+    assert deliver(second.pk, edge) == "marketing_blocked"
+    assert deliver(second.pk, edge) == "not_claimed"
+    second.refresh_from_db()
+    assert second.state == "suppressed"
+
+    data.update(
+        request_key=str(uuid.uuid4()),
+        duplicate_policy="update",
+        csv=f"email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,{language}\n",
+    )
+    assert client.post(path, data, content_type="application/json").json()["updated"] == 1
+    assert Contact.objects.get().pk == contact.pk
+    assert [i.state for i in queue("ewa@port.example")] == ["suppressed", "suppressed"]
+    assert not ready_batch()
+    assert SendAttempt.objects.get().state == "accepted"
+    [(recipients, raw)] = local_receiver.messages
+    assert recipients == ["marta@port.example"]
+    letter = BytesParser(policy=policy.default).parsebytes(raw)
+    assert not letter.defects and not letter["Cc"] and not letter["Bcc"]
+    assert letter["Subject"] == "Port Marta"
+    assert letter["From"] == first.sender and letter["To"] == first.recipient
+    assert letter["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+    assert str(letter["List-Unsubscribe"]).strip() == f"<{first.unsubscribe_url}>"
+    assert letter.get_content_type() == "text/plain"
+    body = letter.get_content()
+    assert greeting + " Marta" in body and "Adam Kowalski" in body and "STOP" in body
+    assert first.unsubscribe_url in body and "utm_" not in body

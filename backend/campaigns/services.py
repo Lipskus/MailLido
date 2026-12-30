@@ -275,8 +275,10 @@ def deliver(intent_id, edge=None, transport=submit):
         if used + intent.recipient_count > min(campaign.daily_limit, mailbox.daily_limit):
             return "daily_limit"
         if campaign.purpose == "marketing":
-            if not intent.recipient_link_id or not marketing_allowed(
-                edge or public_client(), intent.recipient_link
+            if (
+                not intent.recipient_link_id
+                or intent.recipient_link.recipient_key != intent.contact_id
+                or not marketing_allowed(edge or public_client(), intent.recipient_link)
             ):
                 if Suppression.objects.filter(recipient_key=intent.contact_id).exists():
                     intent.state = "suppressed"

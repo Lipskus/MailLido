@@ -181,7 +181,9 @@ test('F3 22: company card removes a revoked mailbox task but preserves unsaved c
  const company=(await response.json()).company_id
  expect(company).toBeTruthy()
  mailboxFixture(operator.name,email)
- await page.goto('/crm/?fixture=company#companies/'+company)
+ await page.goto('/crm/#companies/'+company)
+ await page.reload()
+ await expect(page.locator('#edit [name=name]')).toHaveValue(name)
  const tasks=page.locator('#companyTasks')
  await expect(tasks).toContainText('Poufne zadanie ze skrzynki')
  const notes=page.locator('#edit textarea[name=notes]')

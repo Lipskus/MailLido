@@ -629,3 +629,7 @@ Na 55 osobne czasy utworzenia i transferu w tabelach CRM i usługi rezygnacji. N
 ### F3 · 22 · prywatne zadanie na karcie firmy
 
 Oprócz historii osoby i agendy ponowna weryfikacja obejmuje teraz otwartą kartę firmy. CRM odświeża listę zadań i zachowuje niezapisane pola oraz wersję edytowanego rekordu. Dodano oddzielny test z odebraniem dostępu w czasie edycji notatki firmy. [Agenda e1270c7](https://github.com/Lipskus/MailLido/actions/runs/52790210513/job/163401186685) przeszła w zestawie 8/8 prób przeglądarkowych CRM.
+
+### F3 · 22 i 59 · połączenie importu z kolejką
+
+W [próbie 22](https://github.com/Lipskus/MailLido/actions/runs/52790755367) 8/9 testów CRM przeszło. Parametr zapytania otworzył główny panel. Test wraca teraz na adres CRM z identyfikatorem firmy i kontroluje jej nazwę przed odebraniem dostępu. W 59 nadanie wymaga zgodności identyfikatora odbiorcy z kluczem odsyłacza. Nowe próby PL i DE obejmują rzeczywisty MIME na 127.0.0.1, zdarzenie z atrapy API po pierwszym kroku, jego ponowienie, drugi krok, aktualizację CSV i kolejną skrzynkę. Wyniki oczekują na CI. Produkcyjna konfiguracja nadawania bez zmian.
