@@ -97,7 +97,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[44](../../next/web/tests/f2-scenarios.spec.ts#L1176)|72 h od przyjęcia, automat, pojedynczy alert i odpowiedź · [wariant](../../next/web/tests/f2-followup.spec.ts)|restart procesu i rzeczywisty transport|
 |[45](../../next/web/tests/f2-scenarios.spec.ts#L1207)|Komunikat dla Marty i centrali, blokada DE · [wariant](../../next/web/tests/f2-copy-variants.spec.ts) · [EML 2B dla osoby i centrali](../../next/web/tests/f2-eml.spec.ts)|weryfikacja rzeczywistej kopii w kolejce serwera|
 |[46](../../next/web/tests/f2-scenarios.spec.ts#L1227)|50/10, jedna i dwanaście ręcznych wiadomości · [wariant](../../next/web/tests/f2-queue.spec.ts)|rzeczywista kolejka|
-|[47](../../next/web/tests/f2-scenarios.spec.ts#L1254)|[Sześć decyzji na stronie 3](../../next/web/tests/f2-quick.spec.ts), powrót i szkic bez wysyłki|równoległa zmiana praw, rzeczywiste pliki i wiele zakresów sprzeciwu|
+|[47](../../next/web/tests/f2-scenarios.spec.ts#L1254)|[Sześć decyzji na stronie 3](../../next/web/tests/f2-quick.spec.ts), powrót i szkic bez wysyłki · [utrata delegacji przed i po zapisie szkicu](../../next/web/tests/f2-quick-rights.spec.ts)|rzeczywiste pliki i wiele zakresów sprzeciwu|
 |[48](../../next/web/tests/f2-scenarios.spec.ts#L1279)|[Telefon centrali w pustej organizacji](../../next/web/tests/f2-workspace.spec.ts)|trwały zapis w API|
 |[49](../../next/web/tests/f2-scenarios.spec.ts#L1302)|Kopie oferty i korekta źródła · [wariant](../../next/web/tests/f2-reconciliation.spec.ts)|rzeczywisty transport i historia zdarzeń|
 |[50](../../next/web/tests/f2-scenarios.spec.ts#L1325)|Cofnięcie z zachowaniem telefonu, rozmowy i STOP · [wariant](../../next/web/tests/f2-import-ledger.spec.ts)|trwałe rekordy Django|

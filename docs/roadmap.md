@@ -995,3 +995,7 @@ Podsumowanie korzysta z godzin wyznaczonych przez plan, także kiedy pierwsze mi
 ### F2 · 41 i 50 · klucz i audyt
 
 Syntetyczny token demo pojawia się przy utworzeniu. Stan karty przechowuje tylko końcówkę, opis i metadane. Odwołanie klucza po wygaśnięciu zachowuje stan sprzed decyzji. Dodano wyszukiwanie opisu oraz datę ostatniego dozwolonego odczytu. Próba 22 czeka na wynik. 9f8c710 i 5d0866b przeszły odpowiednio 324/324 oraz 325/325 testów. Foundation e3b4b3f potwierdziło wycofanie przypisań w katalogu.
+
+### F2 · 47 · cofnięcie delegacji z drugiej karty
+
+Dwa warianty na trzeciej stronie poczty. Po utracie prawa otwarte okno blokuje potwierdzenie. Zapisany wcześniej szkic z materiałem pozostaje dostępny bez wysyłki. Ponowna próba nadania materiału po odświeżeniu sprawdza prawo i sprzeciw. Test dotyczy dwóch kart symulacji.
