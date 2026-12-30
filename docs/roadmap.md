@@ -186,3 +186,6 @@ W /crm/ jedna niepotwierdzona próba na kartę. W sessionStorage wyłącznie los
 
 ### F2 · 34, spotkanie i zaproszenia
 Dwie kolumny, data, czas i długość w jednym wierszu, lokalizacja, HTTPS, opis i trzeci uczestnik. Test 52 odczytuje plik ICS przed i po korekcie i sprawdza, czy stara zgoda nie nadpisze odmowy. Wysyłka zaproszeń pozostaje symulacją. [Wcześniejszy przebieg odbiorców](https://github.com/Lipskus/MailLido/actions/runs/52727360297): 170 testów zaliczonych, 0/67 identycznych PNG.
+
+### Sprawdzenie automatyczne
+[F3 po ponowieniu](https://github.com/Lipskus/MailLido/actions/runs/52727927287) — wszystkie 8 zadań zaliczone, w tym 5 prób frontendu. [Próby ekranu 27](https://github.com/Lipskus/MailLido/actions/runs/52727708622) wykryły zmianę dostępnej nazwy przycisku w 2 testach. Przywrócono „Ponów” bez zmiany warunków blokady ani asercji.

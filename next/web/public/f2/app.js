@@ -1294,7 +1294,7 @@ function attemptReview(){
   heading('Oś czasu (SMTP)'),event('Połączono z serwerem',email,t.time),event('Przekazano treść','Oczekiwanie na wynik',t.time),event('Zerwanie połączenia','Przyjęcie wiadomości niepotwierdzone',t.time),
   heading('Dowód techniczny'),'<code>Message-ID: &lt;'+t.ref.slice(1)+'@zespol.example&gt;<br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>',
   t.done?'':area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
-  row('<button disabled>Ponów wysyłkę</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
+  row('<button disabled>Ponów</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
   picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="tabs">'+link(1,'Poczta')+link(26,'Kolejka wysyłek')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
