@@ -38,3 +38,23 @@ test('27 · German task form, narrow viewport, dark theme and long address',asyn
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
  }
 })
+
+test('27 · keyboard navigation at 720 × 450 CSS pixels with double density',async({browser})=>{
+ const page=await browser.newPage({baseURL:'http://127.0.0.1:4179',viewport:{width:720,height:450},deviceScaleFactor:2})
+ try{
+  await page.goto('/f2/#/poczta/marta')
+  const trigger=page.locator('.thread [data-action=task]')
+  await trigger.focus({timeout:7000})
+  await page.keyboard.press('Enter')
+  const panel=page.locator('.inbox>.task')
+  await expect(panel.locator('[name=number]')).toBeFocused()
+  const save=panel.locator('[data-action=saveTask]')
+  for(let i=0;i<20&&!await save.evaluate(el=>el===document.activeElement);i++)await page.keyboard.press('Tab')
+  await expect(save).toBeFocused()
+  await expect(save).toBeInViewport({ratio:0.95})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(721)
+  await page.screenshot({path:'evidence/f2/states/27-keyboard.png',animations:'disabled'})
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+ }finally{await page.close()}
+})

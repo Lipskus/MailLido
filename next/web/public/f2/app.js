@@ -553,6 +553,7 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if((id===5||id===6)&&!denied){
@@ -869,11 +870,25 @@ function monday(value){
 const shortDate=d=>d.split('-').reverse().join('.')
 const teamMeeting={date:'2025-01-20',time:'10:00',len:'30',key:'team',subject:'Plan tygodnia'}
 const meetingFields=['date','time','len','subject','zone','where','description','joinUrl']
+function meetingCollision(values){
+ const instant=m=>Date.parse(m.date+'T00:00Z')/60000+Number(m.time.slice(0,2))*60+Number(m.time.slice(3,5))
+ const start=instant(values),end=start+Number(values.len)
+ return [...(s.meetings||[]),teamMeeting].find(m=>m.key!==s.editMeeting&&start<instant(m)+Number(m.len)&&end>instant(m))
+}
+function previewMeeting(){
+ const warning=$('#meetingWarning')
+ if(!warning)return
+ const date=val('date'),time=val('time'),len=Number(val('len'))
+ const match=date&&time&&len>0&&len<=480&&meetingCollision({date,time,len})
+ warning.hidden=!match
+ warning.textContent=match?'Kolizja: '+match.date+' · '+match.time+' · '+match.subject+'. Zmień godzinę.':''
+}
 function meetingEditor(){
  const m=s.meetings?.find(x=>x.key===s.editMeeting)
  const extra=m?.extraGuest??false
  const left=stack(input('subject','Tytuł spotkania *','Prezentacja Marina Keeper'),
   '<div class="dateLine">'+input('date','Data *','2025-01-24','date')+input('time','Godzina *','12:30','time')+input('len','Czas (min)','30','number','min="1" max="480"')+'</div>',
+  '<div class="warning" id="meetingWarning" aria-live="polite" hidden></div>',
   select('zone','Strefa czasowa',['Europe/Warsaw']),
   input('where','Lokalizacja'),input('joinUrl','Link spotkania online','','url'),
   heading('Powiązane z'),row(link(7,'Firma: Port'),link(31,'Szansa: '+offer)),
@@ -2295,12 +2310,8 @@ function extra(a,k){
    if(values.joinUrl&&(!/^https:\/\//i.test(values.joinUrl)||!field('joinUrl').validity.valid))return notice('Podaj poprawny adres HTTPS spotkania.')
    const duration=Number(values.len)
    if(!val('subject')||!values.date||!values.time||!Number.isInteger(duration)||duration<1||duration>480||values.zone!=='Europe/Warsaw')return notice('Uzupełnij tytuł, datę, godzinę, 1–480 minut i strefę Europe/Warsaw.')
-   const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5))
-   const instant=m=>Date.parse(m.date+'T00:00Z')/60000+minutes(m.time)
-   const start=instant(values),end=start+duration
-
    s.meetings??=[]
-   const clash=[...s.meetings,teamMeeting].find(m=>m.key!==s.editMeeting&&start<instant(m)+Number(m.len)&&end>instant(m))
+   const clash=meetingCollision(values)
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
    const old=s.meetings.find(m=>m.key===key)
@@ -2601,6 +2612,7 @@ document.addEventListener('input',e=>{
  }
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
+ if(id===34&&['date','time','len'].includes(name))previewMeeting()
  if(id===34&&name==='extraGuest'){
   root.querySelectorAll('.guest')[2].hidden=!e.target.checked
   $('#guestTotal').textContent=e.target.checked?'(3)':'(2)'
