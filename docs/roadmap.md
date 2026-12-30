@@ -1035,3 +1035,7 @@ Dwie karty próbują odpowiedzieć z nieaktywnej skrzynki. Próbne odpowiedzi, p
 ### F2 · 33 i 34 · odwołanie po zmianie godziny
 
 Plik odwołania zachowuje identyfikator i kolejną wersję. Nie zawiera notatek ani linku do rozmowy. Spóźniona zgoda po odwołaniu nie odtwarza spotkania. Test 52 sprawdza też długi polski tytuł i zawijanie wierszy ICS według liczby bajtów. Symulacja nie wysyła zaproszeń.
+
+### F2 · 29 / próba 19
+
+Filtry opiekuna i waluty działają na całej tablicy i na nagłówkach etapów. Karty pokazują firmę, osobę i znany termin zamknięcia. Próba przechodzi z pojedynczej oferty PLN do listy, wraca przez historię i sprawdza pusty wynik oraz sumę 43 000 EUR po wyczyszczeniu. Czeka na CI.

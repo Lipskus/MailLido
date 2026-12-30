@@ -2637,10 +2637,25 @@ function salesDesk(n){
  const data=pipelineData()
  const sum=(rows,c)=>money(rows.filter(r=>r.unit===c).reduce((a,r)=>a+r.value,0),c)
  const line=r=>[btn('pickDeal:'+r.key,esc(r.name),r.key===(s.dealKey||'primary')?'current':'flat'),tag(r.stage),row(ava(customer(r.i)),customer(r.i)),money(r.value,r.unit),r.owner]
- if(n===29)return '<div class="board salesBoard">'+salesStages.map(stage=>{
-  const cards=data.filter(d=>d.stage===stage)
-  return stack(heading(stage+' · '+cards.length),sum(cards,'EUR'),sum(cards,'PLN'),...cards.map(r=>box(dealLabel(r),money(r.value,r.unit),row(ava(r.owner),r.owner),btn('editDeal:'+r.key,'Zmień etap'))))
- }).join('')+'</div>'
+ if(n===29){
+  const shown=data.filter(d=>(!s.boardOwner||s.boardOwner===d.owner)&&(!s.boardUnit||s.boardUnit===d.unit))
+  const totals=items=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>'<b>'+sum(items,unit)+'</b>')
+  const controls=between(row(heading('Portfel'),...totals(shown)),row(
+   select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
+   select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
+   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy')))
+  const columns=salesStages.map(stage=>{
+   const cards=shown.filter(d=>d.stage===stage)
+   return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards))),...cards.map(r=>{
+    const f=forecastFor(r)
+    return box(row(icon('building'),dealLabel(r)),esc(people[r.i][1]),'<b>'+money(r.value,r.unit)+'</b>',
+     row(icon('user'),esc(customer(r.i))),f.close?row(icon('date'),shortDate(f.close)):'',
+     between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small')))
+   }))
+  })
+  return '<div class="boardTools">'+controls+'</div>'+(shown.length?'':'<p role="status">Brak szans dla tych filtrów.</p>')+
+   '<div class="board salesBoard">'+columns.join('')+'</div>'
+ }
  if(n===30){
   const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
   const offset=Math.max(0,Math.min(s.salesOffset||0,Math.floor((rows.length-1)/10)*10))
@@ -3782,6 +3797,11 @@ function extra(a,k){
  case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
  case 'clearDeals':s.salesOffset=0;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
  case 'findDeals':s.salesOffset=0;s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
+ case 'filterBoard':
+  s.boardOwner=val('boardOwner')==='Wszyscy'?'':val('boardOwner')
+  s.boardUnit=val('boardUnit')==='Wszystkie'?'':val('boardUnit')
+  break
+ case 'resetBoard':s.boardOwner=s.boardUnit='';break
  case 'editDeal':s.salesOffset=Math.max(0,Math.floor(pipelineData().findIndex(r=>r.key===k)/10)*10);s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
