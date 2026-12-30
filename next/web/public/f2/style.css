@@ -1754,3 +1754,13 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .dealList label:has([name=dealSize]){display:flex;align-items:center;gap:.45em}
 .dealList select[name=dealSize]{width:auto;margin:0}
 .dealList #compareVisible{vertical-align:middle}
+.replyStop svg{width:1.15em;height:1.15em;vertical-align:middle;margin-right:.55em;color:var(--accent)}
+.results tr.selected td{background:var(--sel)}
+.results tr.selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
+.results aside>.stack>.row:first-child>.stack{gap:.18em}
+.results aside>.stack>.row:first-child>.stack>small:last-child{color:var(--muted)}
+@media(min-width:1200px){
+ main[data-screen="1"] .inbox>.task>.row:first-child{gap:.65em;flex-wrap:nowrap}
+ main[data-screen="1"] .inbox>.task>.row:first-child>.avatar{flex:none}
+ main[data-screen="1"] .inbox>.task>.row:first-child>a{flex:none;white-space:nowrap}
+}

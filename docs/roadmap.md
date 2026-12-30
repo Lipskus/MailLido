@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ec88115](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób prototypu, **0/67 identycznych PNG**. [Foundation 4a1c7ff](https://github.com/Lipskus/MailLido/actions/runs/52828558189) · 8/8 zadań, 308 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ec88115](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób prototypu, **0/67 identycznych PNG**. [Foundation 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025109) · 8/8 zadań, 310 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -894,7 +894,7 @@ Liczby dokumentów i ich parametry mają własne kolumny. Profil pozwala wybrać
 
 ### F2 · 56 · region i termin
 
-Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 308/308 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.
+Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 310/310 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.
 
 ### F2 · 04 i 67 · wybór widocznych spraw
 
@@ -1143,3 +1143,7 @@ W kolejce można wybrać skrzynkę i wyszukać kampanię lub nadawcę. Skrzynka 
 ### F2 · 30 / próba 19
 
 Wybór 10, 15 albo 25 wierszy zachowuje otwartą szansę. Pole w nagłówku zaznacza i odznacza bieżącą stronę, pozostawiając wcześniejsze zaznaczenia na innych stronach. Próba kontroluje zmianę wielkości strony, stan częściowego zaznaczenia, powrót po odświeżeniu i sumę PLN.
+
+### F2 · 01 i 03 / F3 · 59
+
+W panelu osoby obok wątku nazwa ma więcej miejsca. Przyczyna zatrzymania kroku jest w jednym akapicie z kampanią. Na liście odbiorców wyróżniono wiersz podglądu niezależnie od zaznaczenia. Pod nazwą odbiorcy umieszczono firmę i adres. [Foundation 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025109) · 8/8 zadań, 310/310 backend, 10/10 CRM. Po poprawce przeszły próby korespondencji PL/DE podczas awarii publicznej i ponownego importu.
