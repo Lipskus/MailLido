@@ -170,3 +170,6 @@ Pierwszy przebieg po połączeniu danych ujawnił niezgodne wartości wcześniej
 
 ### F3.6 · zadania na karcie kontaktu
 /crm/ → kontakt → Zaplanuj zadanie. Lista z API Django jest ograniczana do kontaktu w obrębie dostępnych zadań, z wykonawcą, terminem lokalnym, zamykaniem i ponownym otwieraniem. [Próba](../frontend/tests/f3/crm.spec.js): utrata odpowiedzi po POST, ponowienie z tym samym request_key w otwartym formularzu, jedno zadanie, konflikt drugiej karty, ponowny odczyt i otwarcie. Klucz nie przeżywa zamknięcia formularza. Brak wysyłki i dostępu do nowych skrzynek.
+
+### F2 · 51, 53 i 60–64
+Układ konta i publicznej decyzji, klawisz Enter, maskowanie kodu, walidacja e-mail, ochrona przed ponownym użyciem kodu po przełączeniu 2FA. [Próby 04/25/27](../next/web/tests/f2-auth-edge.spec.ts) dotyczą symulacji na 360 px i synchronizacji decyzji. Wymogi [korekt F1](product-pl/f1/przeglad.md) mają pierwszeństwo przed sprzecznymi danymi i grafikami koncepcyjnymi. Pomiar pikseli pozostaje bez zmian.
