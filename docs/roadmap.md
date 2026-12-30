@@ -643,3 +643,9 @@ Na karcie Marty etykiety, ikony, firma i tagi tworzą lewą kolumnę, a wpisy na
 ### F3 · ponowne sprawdzenie rezerwacji w kolejce 41 i 42
 
 [Foundation 2aa1fb0](https://github.com/Lipskus/MailLido/actions/runs/52791617742) 8/8 zadań, w tym 9/9 prób interfejsu CRM z poprawionym testem firmy. W katalogu v2 działającym tylko w bazie testowej kolejka przed nadaniem ponawia sprawdzenie rezerwacji. Próby obejmują sprzeciw i odpowiedź na inny adres, odebranie uprawnienia, wygraną sprzedaż oraz zmianę opiekuna. Odmowa zatrzymuje próbę i trafia do dziennika bez treści rozmowy. Próba pozytywna korzysta z lokalnego SMTP z 59. Wynik weryfikuje CI. Produkcyjne API bez zmian.
+
+### F2 · 05 i 06 · powrót z podobnej firmy
+
+Kontakty i firmy mają sortowanie po nazwie w obu kierunkach z powrotem do początkowej kolejności. Filtr adresu po zmianie kolejności nadal sprawdza właściwą osobę. Odrębne szkice nowej firmy i edytowanego wpisu zachowują dane po przejściu z ostrzeżenia o podobnej domenie. Anulowanie dotyczy otwartego formularza. Zmiany w tabeli i formularzu wymagają pomiaru. Próby w [f2-desk-details](../next/web/tests/f2-desk-details.spec.ts).
+
+[Backend 1ddbec3](https://github.com/Lipskus/MailLido/actions/runs/52792284185/job/163408342180) przeszedł 230/230 testów. Sprawdzono odmowę po zmianie okoliczności rezerwacji i nadanie na pętli lokalnej przy zgodnej rezerwacji.

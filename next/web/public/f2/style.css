@@ -1090,3 +1090,25 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .contact section>.row{margin-block:1.25em}
  .contact aside:last-child>.mint{padding:1.2em}
 }
+.crmList th [data-action=sortDirectory]{padding:0;text-align:left;font-weight:700}
+.crmList th[aria-sort=ascending],.crmList th[aria-sort=descending]{color:var(--accent)}
+.crmList aside .row:has([data-action=save]){padding-top:.85em;border-top:1px solid var(--line);justify-content:flex-end}
+.crmList aside #firmMatch:empty{display:none}
+.crmList aside #firmMatch .warning{display:block;padding:.85em 1em;border:1px solid var(--warn)}
+.crmList aside #firmMatch a{display:block;margin-top:.4em}
+@media(min-width:1051px){
+ .crmList>section{padding-inline:1.15vw}
+ .crmList>section table{font-size:.98em}
+ .crmList>section :is(td,th){padding-inline:.5em}
+ .crmList>section td .row .avatar{font-size:.84em}
+ .crmList>section td:nth-child(2){color:inherit}
+ main[data-screen="6"] .crmList>section td:nth-child(2){color:var(--accent)}
+ main[data-screen="6"] .crmList>section td{height:3.34em}
+ main[data-screen="6"] .crmList>section td:nth-child(4){text-align:center}
+ main[data-screen="5"] .crmList>section td{height:2.87em}
+ .crmList>aside{padding:1.25em 1.4em}
+ .crmList>aside>h2:first-child{font-size:1.64em;letter-spacing:-.025em}
+ .crmList>aside :is(input,select,textarea){margin-top:.34em;background:var(--soft)}
+ .crmList>aside .row:has([data-action=save]){margin-top:1.55em}
+ .crmList>aside .row [data-action=save]{flex:1}
+}
