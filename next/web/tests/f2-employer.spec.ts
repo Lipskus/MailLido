@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test'
+
+test('30 · current employer and previous Port opportunity stay separate after reload',async({page})=>{
+ const main=page.locator('main')
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ const save=()=>main.locator('[data-action="save"]').first().click()
+ const employer=main.locator('[name=affiliation]')
+ await save()
+ await expect(main).not.toContainText('Port → Port')
+ const company='Druga Marina & Synowie <PL>'
+ await employer.fill(company)
+ await save()
+ await expect(main).toContainText('Port → '+company)
+ await page.reload()
+ const row=main.locator('tr').filter({hasText:'Marta Nowak'}).first()
+ await expect(row).toContainText(company)
+ await expect(row.locator('a[href*="karta-firmy"]')).toHaveCount(0)
+ await row.locator('a[href*="kontakty/marta"]').first().click()
+ await expect(main).toHaveAttribute('data-screen','2')
+ const profile=main.locator('.contact>aside').first()
+ await expect(profile).toContainText(company)
+ await expect(profile).not.toContainText('Usługi portowe')
+ await expect(profile.locator('a[href*="karta-firmy"]')).toHaveText('Port ↗')
+ await expect(main).toContainText('Szansa sprzedaży · Port')
+})

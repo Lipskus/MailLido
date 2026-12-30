@@ -847,3 +847,7 @@ Segment pokazuje na żywo liczbę osób z adresem i bez adresu, nowe dopasowania
 ### F2 · 03 · fokus po utworzeniu organizacji
 
 Rozszerzony test w 64667ef dał 298/299. W 58 próbach podstawowych sprawdzono zmianę rozmiaru po powrocie, w 03 klawiatura zatrzymała się na nawigacji nowej organizacji. Dodano do pustej przestrzeni ten sam skrót „Przejdź do treści”, którego używa główny nagłówek. Wymagania testu 360 px pozostają bez zmian. Czeka na ponowienie.
+
+### F2 · 30 · zmiana pracodawcy
+
+Karta, lista, edytor, podgląd wiadomości, porównanie i agenda korzystają z bieżącej firmy. Nazwa wpisana ręcznie nie prowadzi do karty Portu. Dotychczasowa szansa pozostaje przy Porcie. Test obejmuje ponowny zapis, znaki specjalne, odświeżenie i przejście z listy na kartę. Weryfikacja w CI.
