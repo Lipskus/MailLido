@@ -17,6 +17,7 @@ test('27 · keyboard entry on all 67 routes with a narrow work area',async({page
   await page.goto('/f2/'+route)
   const main=page.locator('main')
   await expect(main).toHaveAttribute('data-screen',String(screen))
+  await expect(main.getByRole('checkbox',{name:'',exact:true}),'checkbox labels '+screen).toHaveCount(0)
   await main.focus()
   await page.keyboard.press('Tab')
   if(await main.locator(':scope > header').count()){
@@ -108,4 +109,39 @@ test('22 · direct routes deny the local task role without exposing workspace sh
  expect(errors).toEqual([])
  mkdirSync('evidence/f2',{recursive:true})
  writeFileSync('evidence/f2/task-role.json',JSON.stringify({denied},null,2))
+})
+
+test('A0 · fifteen complete rows in directory lists and campaign at 1440 × 900',async({page})=>{
+ await page.setViewportSize({width:1440,height:900})
+ const measurements=[]
+ for(const [screen,route] of Object.entries({3:'kampanie/porty',5:'kontakty-i-edycja-osoby',6:'firmy'})){
+  await page.goto('/f2/#/'+route)
+  await expect(page.locator('main')).toHaveAttribute('data-screen',screen)
+  const rows=page.locator('main :is(.results,.crmList)>section tbody tr')
+  await expect(rows.nth(14)).toBeVisible()
+  const bounds=await rows.evaluateAll(items=>items.slice(0,15).map(row=>{
+   const {top,bottom}=row.getBoundingClientRect()
+   return {top,bottom}
+  }))
+  expect(bounds,route).toHaveLength(15)
+  expect(bounds.every(r=>r.top>=0&&r.top<r.bottom&&r.bottom<=900),route).toBe(true)
+  measurements.push({route,bounds})
+ }
+ mkdirSync('evidence/f2',{recursive:true})
+ writeFileSync('evidence/f2/density-1440.json',JSON.stringify(measurements,null,2))
+})
+
+test('03/09 · keyboard labels identify recipients and source columns after filtering',async({page})=>{
+ await page.goto('/f2/#/kampanie/porty')
+ await page.getByLabel('Język odbiorców',{exact:true}).selectOption('DE')
+ await page.getByLabel('Stan odbiorcy',{exact:true}).selectOption('Wysłano')
+ const first=page.getByRole('checkbox',{name:'Wybierz odbiorcę: Klaus Weber · Hafenlogistik GmbH'})
+ await first.focus()
+ await page.keyboard.press('Space')
+ await expect(first).toBeChecked()
+ await expect(first).toBeFocused()
+ await page.goto('/f2/#/import-i-mapowanie')
+ for(const field of ['Imię','Firma','E-mail','Język','Kraj']){
+  await expect(page.getByRole('combobox',{name:'Pole docelowe: '+field,exact:true})).toHaveValue(field)
+ }
 })

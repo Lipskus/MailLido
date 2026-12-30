@@ -685,3 +685,7 @@ W lokalnej symulacji przejście między Adamem i Ewą rozdziela dane formularza 
 W 2954690 po poprawie położenia formularzy duże różnice w 05 zmalały z 18,58% do 16,55%, w 06 z 17,04% do 16,42% względem 2f316ac. Na karcie 02 nadal różni się historia. Usunięto powtórzenie nazwy i wykonawcy telefonu. Agenda 04 i 67 ma wspólny priorytet sprawy, filtr i sortowanie wewnątrz grup. Zmiana priorytetu może wyłączyć sprawę z filtra, ale jej notatka pozostaje przy tej samej osobie. W 67 dochodzi kolumna z etykietą. Wartości początkowe są danymi demonstracyjnymi. Trwa ponowny pomiar.
 
 [Prototyp a1de735](https://github.com/Lipskus/MailLido/actions/runs/52794918972) przeszedł 273/273 próby w tym 60 tras bez dostępu dla roli wykonawcy. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52794918846) 8/8.
+
+### F2 · A0 · nazwy kontrolek i pełne wiersze
+
+Kontrola szablonów 01–67 wykazała 15 pustych etykiet zaznaczania na pierwszej stronie odbiorców. Każda nazwa zawiera teraz osobę i firmę. Spacja zachowuje fokus po przerysowaniu tabeli. Filtry odbiorców i pięć pól mapowania CSV otrzymały polskie etykiety. Wprowadzono próbę pustych nazw pól wyboru na każdej z 67 tras oraz pomiar granic 15 wierszy w 03, 05 i 06 przy 1440 × 900. Czekają na pomiar z przeglądarki. [Wynik 60 ograniczonych tras i profilu Ewy](https://github.com/Lipskus/MailLido/actions/runs/52794918972) potwierdzony w artefakcie task-role.json.
