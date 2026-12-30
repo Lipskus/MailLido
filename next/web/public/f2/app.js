@@ -342,8 +342,12 @@ function conversation(i){
  s.threads??={}
  return s.threads[i]??={folder:'Do odpowiedzi',draft:'',sent:'',notes:[]}
 }
+// The twelve demo conversations belong to two sample inboxes.
+const threadMailbox=i=>i%2?'biuro@zespol.example':email
+const inMailbox=address=>id!==1||!s.inboxAccount||s.inboxAccount===address
 function mailbox(folder){
  return mailIds.filter(i=>{
+  if(!inMailbox(threadMailbox(i)))return false
   const c=conversation(i)
   if(folder===c.folder)return true
   if(folder==='Wysłane')return !!c.sent
@@ -354,7 +358,7 @@ function mailbox(folder){
   return folder==='Nieprzypisane'&&i&&!c.task&&!c.agendaOwner
  })
 }
-const mailURL=i=>url(1)+'?list='+i
+const mailURL=i=>url(1)+'?list='+i+(id===1&&s.inboxAccount?'&box='+mailboxes().indexOf(s.inboxAccount):'')
 const currentId=()=>[1,66].includes(id)?s.thread:id===32?s.activeJob||0:0
 const customer=i=>people[i][0]
 const contactMail=i=>i?'kontakt'+i+'@port.example':s.mail
@@ -513,13 +517,14 @@ function inbox(){
  const folders=folderNames
  const folder=s.view||s.folder
  const visible=mailbox(folder)
+ const letters=sentLetters().map((letter,k)=>({letter,k})).filter(({letter})=>inMailbox(letter.sender))
  const info=inboxSnippets
  const i=visible.includes(s.thread)?s.thread:visible[0], person=people[i]
  s.thread=i??0
  const c=conversation(s.thread)
- const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
+ const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?letters.length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const size=s.mailSize||12,page=Math.max(0,Math.floor(visible.indexOf(i)/size))
- const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
+ const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?letters.map(({letter,k})=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="'+mailURL(k)+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
  const tools=person?'<div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>'):''
  const body=person?
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter','Usuń tylko tę wiadomość')+'</details><hr>')+
@@ -527,10 +532,10 @@ function inbox(){
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint('<span class="replyStop">'+icon('clock')+link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi</span>'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
  '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>':''
- const thread=person?id===66?mobileConversation(i,c,person,body):'<article class="thread stack" data-thread="'+i+'">'+tools+body+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
+ const thread=person?id===66?mobileConversation(i,c,person,body):'<article class="thread stack" data-thread="'+i+'">'+tools+body+'</article>':'<div class="blank">'+(folder==='Wysłane'&&letters.length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',
   i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
- const top=id===66?title(link(1,'← '+(s.taskLanguage==='Deutsch'?'Post':'Poczta')),spacer,btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','flat')):title('Poczta',btn('folders','Foldery　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))
+ const top=id===66?title(link(1,'← '+(s.taskLanguage==='Deutsch'?'Post':'Poczta')),spacer,btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','flat')):title('Poczta',select('inboxAccount','',['Wszystkie skrzynki',...mailboxes().map(esc)],esc(s.inboxAccount),'Wybierz skrzynkę'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))
  return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){
@@ -904,6 +909,15 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===1&&e.target.name==='inboxAccount'){
+  const account=e.target.value
+  s.inboxAccount=mailboxes().includes(account)?account:''
+  s.afterSend=null
+  listMode=true;taskMode=false;render()
+  history.replaceState(history.state,'',mailURL(s.thread))
+  field('inboxAccount')?.focus()
+  return
+ }
  if(id===30&&e.target.name==='dealSize'){
   const size=Number(e.target.value)
   if(![10,15,25].includes(size))return
@@ -996,7 +1010,12 @@ function reveal(selector){
  void el.offsetWidth
  el.classList.add('arrive')
 }
-function navigate(){panelOrigin=null;const previous=id;dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
+function navigate(){
+ panelOrigin=null;const previous=id;dialog.close()
+ const params=new URLSearchParams(location.hash.split('?')[1])
+ const box=params.get('box')
+ s.inboxAccount=location.hash.startsWith(url(1))&&box!==null?mailboxes()[Number(box)]||'':''
+ taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
  if(previous===14&&id===1)root.querySelector('a[href^="'+url(14)+'?person="]')?.focus()
  if([4,67].includes(id)&&[26,27,43].includes(previous))root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.focus()
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
@@ -1115,7 +1134,7 @@ function action(a,k){
   const letter=sentLetters()[+k]
   return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?attachmentLink(letter):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
- case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),esc(contactMail(i)),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
+ case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
  case 'week':
   s.calendarDate=+k?shiftDate(s.calendarDate||s.week||'2025-01-20',+k):'2025-01-21'
   s.week=monday(s.calendarDate);delete s.monthPage;break
@@ -1213,7 +1232,7 @@ function action(a,k){
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
-   if(inactiveAccount(email))return notice('Skrzynka jest nieaktywna.')
+   if(inactiveAccount(threadMailbox(i)))return notice('Skrzynka jest nieaktywna.')
    if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}

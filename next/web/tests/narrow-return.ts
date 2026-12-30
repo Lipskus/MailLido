@@ -34,6 +34,7 @@ export async function verifyNarrowReturn(page:Page,nr:string,screen:string,addre
 // Only category names leave this process, never field values or message text.
 export async function readSurface(page:Page):Promise<Record<string,string>>{
  return page.locator('main').evaluate(el=>{
+  if(!(el instanceof HTMLElement))throw Error('Missing HTML surface')
   const visible=(item:Element)=>!!item.getClientRects().length
   const fields=Array.from(el.querySelectorAll('input,textarea,select')).filter(visible)
   const controls=Array.from(el.querySelectorAll('button,a')).filter(visible)

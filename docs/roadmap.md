@@ -1223,3 +1223,7 @@ W koszu podgląd pojedynczego listu nie pokazuje późniejszych odpowiedzi. Osob
 ### F3 · 41 i 42 · ważność rezerwacji
 
 Dodano do weryfikacji siedem wariantów po rezerwacji bez wyjątku dla szansy sprzedaży. Ponowne przyznanie skrzynki nowym wpisem, zmiana wersji dostępu, konfiguracji skrzynki, wiadomości, adresów lub osoby i brak danych historycznych wymagają ponownej oceny. F2 [36cf556](https://github.com/Lipskus/MailLido/actions/runs/52836324386) · 370/370 prób, w tym 08 po zmianie adresu.
+
+### F2 · poczta 01 i kontrola 59 powrotów
+
+Dodano wybór skrzynki, niezależne szkice i przejście do następnego wątku w wybranej skrzynce. Dwanaście przykładowych rozmów rozdzielono po sześć pomiędzy dwa konta testowe. Okno odpowiedzi pokazuje nadawcę i adresata. W 8be89d4 i 1277c20 kompilacja kontroli powrotów zgłosiła TS2339. Dodano sprawdzenie elementu HTML przed odczytem tekstu. Powtórzenie w CI.
