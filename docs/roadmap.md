@@ -119,3 +119,6 @@ Administrator może zmienić rolę członka i nałożyć blokadę wysyłki z uza
 ### F2 · 07/50 — kontrola partii
 Korekta po wznowieniu aktualizuje kandydatów i eksport. Cofnięcie zachowuje później zmieniony kontakt. [Próba w przeglądarce](../next/web/tests/f2-import-ledger.spec.ts) sprawdza też stan po odświeżeniu. Dane symulowane.
 Odbiór wizualny pozostaje otwarty: [pomiar](https://github.com/Lipskus/MailLido/actions/runs/52705474558) 0/67 identycznych obrazów. [Próby F3](https://github.com/Lipskus/MailLido/actions/runs/52705832854/job/163115920740) przeszły na oddzielnych kontach.
+
+### F2 · 05 — ciągłość kontekstu
+[Próba 05](../next/web/tests/f2-scenarios.spec.ts) — nowa karta osoby po adresie, firma, korespondencja z krokami wg rejestru wysyłek i powrót do zaznaczenia na trzeciej stronie DE. Usunięto drugi znacznik stanu. Treść przykładowa, bez wysyłki.

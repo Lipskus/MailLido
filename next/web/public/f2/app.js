@@ -383,7 +383,7 @@ function results(){
  const visible=rows.slice((s.page-1)*15,s.page*15)
  const x=visible.find(x=>x.i===s.person)||visible[0]
  const data=table(' |Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i)),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',['Wysłano','Zaplanowano'].includes(r.status)&&s.campaign?'Środa, 14:30':'Zatrzymano']))
- const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),heading(x.name),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),x.company,'<hr><h3>Przebieg wysyłki</h3>',x.i?stack(tag(x.status),x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':'',x.i<12?threadHistory(conversation(x.i)):''):event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi'),'<hr><p>Zwykły tekst</p><p>Śledzenie wyłączone</p>',x.i?'':taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
+ const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),heading(x.name),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),x.company,'<hr><h3>Przebieg wysyłki</h3>',x.i?stack(tag(x.status),x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi'),'<hr><p>Zwykły tekst</p><p>Śledzenie wyłączone</p>',x.i?'':taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
  return title(link(18,'← Kampanie','clean')+' / Porty',tag(s.campaign?'Aktywna':'Wstrzymana'),'Cold mailing　 ·　 Adam Kowalski',spacer,btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
  '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →')+'</div>'+
  grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw'],s.status)+select('lang','',['PL + DE','PL','DE'],s.lang)+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',s.page>1?btn('prev','←'):'','Strona '+s.page,s.page*15<rows.length?btn('more','→'):'')),detail,'results')
@@ -407,7 +407,7 @@ function render(){
  root.className=id===67||s.dark?'dark':''
  const auth=id===53||id>=60&&id<=64
  if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
- root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
+ root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
  if(!denied&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
  const el=root.querySelector('[name="'+key+'"]')
@@ -834,11 +834,16 @@ function recordLink(n,k,label){
  return '<a href="'+url(n)+'?person='+k+'">'+esc(label)+'</a>'
 }
 function directoryCard(k){
- const r=audience[k]
+ const r=cohort().records[k]
  const person=id===2
+ if(id===1)return title(link(3,'← Odbiorcy')+' / Porty',spacer,tag('Symulacja'))+
+ grid(stack(heading('Korespondencja · '+r.name),r.sent?Array.from({length:r.sent},(_,i)=>event('Wysłane · krok '+(i+1),r.lang==='DE'?(i?'Darf ich noch einmal nachfragen?':'Guten Tag, wer ist bei '+esc(r.company)+' für den Hafenbetrieb zuständig?'):i?'Wracam do pytania o obsługę mariny. Czy możemy porozmawiać?':'Dzień dobry, kto w firmie '+esc(r.company)+' odpowiada za obsługę mariny?')).join(''):'Brak wysłanych wiadomości',
+ r.replies?tag('Odpowiedzi: '+r.replies):'',r.automatic?tag('Odpowiedź automatyczna'):''),
+ stack(heading('Powiązania'),recordLink(2,k,r.name),recordLink(7,k,r.company),tag(r.status),heading('Notatki wewnętrzne'),...conversation(k).notes.map(esc),link(3,'Wróć do odbiorców')))
+
  return title(link(3,'← Odbiorcy')+' / '+(person?r.name:r.company),spacer,tag('Symulacja'))+
  grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),heading('Historia'),...(conversation(k).notes||[]).map(esc),
-  k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':'Brak powiązanej rozmowy'),
+  k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':r.sent?recordLink(1,k,'Otwórz wątek'):'Brak powiązanej rozmowy'),
   stack(heading('Notatka wewnętrzna'),area('recordMemo','Treść',''),btn('recordNote:'+k,'Zapisz notatkę','primary'),link(3,'Wróć do odbiorców')))
 }
 function firmPanel(){
