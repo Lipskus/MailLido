@@ -1549,7 +1549,7 @@ function screen(n){
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
-  const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),link(43,'Skrzynki zespołu'),link(51,'Sieć i dostęp'),link(50,'Historia zmian'),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'))
+  const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'))
   const team=stack(between(heading('Zespół'),tag('2 użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example','Administrator',email],[row(ava(ewa),ewa),'ewa@zespol.example','Sprzedaż','Brak']]),
    heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),save('Utwórz zaproszenie')),
    s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
@@ -1565,9 +1565,18 @@ function screen(n){
   const services=['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja']
   const notes=['Połączenie z bazą CRM','Dostępna kolejka','Dwa opóźnione zadania','Następne uruchomienie 10:25','Wykorzystanie 41%','Kontrola załączników','Odbiór poczty']
   const index=s.serviceIndex??2
+  const days=s.diskWindow||1
+  const samples={1:[37,38,38,39,39,40,41],7:[29,31,34,32,36,37,41],30:[17,20,19,24,31,35,41]}[days]
+  const points=samples.map((v,i)=>[i*100,120-2*v].join(',')).join(' ')
+  const trend=stack(between(heading('Wykorzystanie dysku · 41%'),row(...[1,7,30].map(n=>btn('diskWindow:'+n,n===1?'24 h':n+' dni',days===n?'current':'flat')))),
+   '<svg class="storageTrend" viewBox="0 0 600 120" role="img" aria-label="Zajętość w procentach: '+samples.join(', ')+'"><polygon fill="var(--sel)" points="0,120 '+points+' 600,120"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+points+'"/></svg>',
+   between(days===1?'24 godziny temu':days+' dni temu','Teraz · 41%'))
+  const health=services.map((service,i)=>({service,state:i===2?'delayed':'ok',checked:s.controls?.[i]||'10:24'}))
+  const report=JSON.stringify({simulation:true,health,days,usagePercent:samples},null,2)
+  const download='<a download="diagnostyka.json" href="data:application/json;charset=utf-8,'+encodeURIComponent(report)+'">Pobierz raport</a>'
   const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(i===2?'Opóźnienie':'OK'),s.controls?.[i]||'10:24',notes[i]])
-  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Kontekst CRM'),link(43,'Skrzynki pocztowe'),link(51,'Usługa publiczna'),link(55,'Kopie zapasowe')),
-   stack(between(heading(services[index]),tag(index===2?'Opóźnienie':'OK')),notes[index],index===2?'Ostatnia udana kontrola 10:17':'',row(test,link(27,'Sprawdź wynik próby')),log,heading('Dysk · 41%'),'<progress value="41" max="100"></progress>',panels(54).main),'systemDesk')
+  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Kontekst CRM'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
+   stack(between(heading(services[index]),tag(index===2?'Opóźnienie':'OK')),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return intro+backupDesk()
  case 56:return intro+restoreDesk()
@@ -2079,6 +2088,7 @@ function extra(a,k){
  case 'confirmRevoke':dialog.close();s.revoked=true;break
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
+ case 'diskWindow':s.diskWindow=+k;break
  case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
  case 'test':
   if(id===58){s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
@@ -2207,7 +2217,6 @@ function panels(n){
  case 47:main=history('Wyniki kontroli DNS',[['SPF','Poprawny'],['DKIM',s.fields[47]&&!s.fields[47].selector?'Nie wykonano kontroli':'Brak rekordu dla '+esc(s.fields[47]?.selector||'ml1')],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']]);break
  case 48:case 49:case 50:main=history('Dziennik zespołu',[['Uprawnienia Ewy','Odczyt firm','10:00'],['Dołączenie do zespołu','Ewa Lis','09:45'],['Zaproszenie','Utworzył Adam','09:30']]);break
  case 51:case 52:main=history('Ostatnie testy',[['Usługa publiczna','HTTP 200','10:42'],['VPN','Połączono','10:37'],['Usługa publiczna','Przekroczony czas','10:28']]);break
- case 54:main=accountHistory;break
  case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break
  case 59:detail=history('Aktywne sesje',[['Laptop','Dzisiaj, 10:24'],['Telefon','Wczoraj, 18:35']]);break

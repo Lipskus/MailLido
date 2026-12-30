@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52734290319) — 189 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
+[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52735653190) — 195 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
 
 ## Kolejność i warunki przejścia
 
@@ -265,3 +265,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - 08 kończy się w kontaktach po skasowaniu grupy: po odświeżeniu pozostaje Tester. 21 kończy się w zadaniach po dwukrotnym wykonaniu reguły: pozostaje telefon. Kontrola grupy i liczby utworzonych zadań odbywa się wcześniej w tych samych próbach.
 - [5a5d538](https://github.com/Lipskus/MailLido/actions/runs/52735653190): 195 zaliczonych testów prototypu. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52735653202): 8/8. Nadal 0/67 identycznych PNG.
+
+### Diagnostyka i ponowny pomiar
+
+- 54: wybór okresu 24 h, 7 lub 30 dni. Eksport JSON ograniczony do pomiarów dysku, statusu usług, godzin i informacji o symulacji. Odnośniki zależą od usługi. 48: liczba skrzynek i dostępność usługi publicznej wynikają z konfiguracji prototypu.
+- W artefakcie 5a5d538 sprawdzono 67 zrzutów 1440, 67 zrzutów 390 i 59 par przed odświeżeniem i po nim. Porównanie z 1ffd154: spadek liczby dużych różnic w 43, 44 i 47, wzrost w 08, 09, 11, 14, 48, 54. Na 14 i 44 główne działania mieszczą się na pierwszym ekranie w rozmiarze makiety.

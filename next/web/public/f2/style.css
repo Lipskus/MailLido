@@ -460,3 +460,11 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
 .volumes i{background:var(--accent)}
 @media(min-width:1051px){main[data-screen="38"] .workspace{grid-template-columns:14.4% 85.6%}}
 @media(max-width:850px){.ops .opsChart{display:block}.ops>.between label{flex-basis:100%}}
+
+.systemDesk .between,.systemDesk .row{flex-wrap:wrap}
+.systemDesk .storageTrend{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+.systemDesk .between,.teamDesk>section .between{padding-block:.67em;border-bottom:1px solid var(--line)}
+.systemDesk .metrics strong{font-size:1.04em}
+.systemDesk .between .row button{font-size:.92em}
+.systemDesk [download]{padding:.5em .8em;border:1px solid var(--accent);border-radius:5px}
+@media(min-width:1051px){.systemDesk table{font-size:.86em}.systemDesk td{padding:.71em .42em}.systemDesk aside>.stack>.stack{padding-block:1em}}
