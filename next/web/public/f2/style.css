@@ -1361,3 +1361,16 @@ main.dark .agendaHealth.offline{color:#ffafa2}
  .dealList section td:first-child{width:18%}
  .dealList section td:nth-child(3){width:20%}
 }
+
+.mergeRelations{padding-block:.75em;border-block:1px solid var(--line)}
+.mergeRelations>.between{gap:.65em;padding:.35em 0;align-items:flex-start}
+.mergeRelations>.between>:last-child{max-width:70%;text-align:right}
+.mergeRelations .row{justify-content:flex-end;flex-wrap:wrap}
+@media(min-width:1200px){
+ .mergeDesk .mergePair>a{min-height:4.7em;padding-block:.53em}
+ .mergeDesk .mergePair .avatar{width:2.18em;height:2.18em}
+ .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.35em}
+ .mergeDesk .mergePair>a>small{font-size:.82em}
+ .mergeDesk .mergeReview tr td{padding-block:.76em}
+ .mergeDesk .mergeReview td button{padding:.35em .5em}
+}

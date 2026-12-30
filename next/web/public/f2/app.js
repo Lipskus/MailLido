@@ -1828,6 +1828,13 @@ function mergePreview(){
  const choice=data?.choice??s.mergeChoices?.[person]??0
  const chosen=records[choice]
  const label=s.sharedField?.name||'Liczba miejsc'
+ const talks=conversation(person)
+ const opportunities=pipelineData().filter(r=>r.i===person&&!['Wygrane','Przegrane'].includes(r.stage))
+ const links='<div class="mergeRelations">'+heading('Zachowane powiązania')+
+  between('Firma',person?recordLink(7,person,company):link(7,esc(firm)))+
+  between('Wątek','<a href="'+mailURL(person)+'">'+esc(people[person][2])+'</a>')+
+  (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
+  opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat')
  const compare=table('Pole|'+ava(name)+' '+name+' (A)|'+ava(alias)+' '+alias+' (B)',[
   [icon('user')+'Imię i nazwisko',name,alias],
@@ -1848,7 +1855,8 @@ function mergePreview(){
   stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(name,'big'),stack('<h2>'+name+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
    between('Telefon','<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(esc(r.address||'—'),tag(r.source))),
-   row(tag(a.group),tag(b.group)),heading('Zachowane wartości'),...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths),
+   row(tag(a.group),tag(b.group)),links,
+   '<details><summary>Zachowane wartości</summary>'+stack(...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths))+'</details>',
    '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>'),confirmation
  ]
 }
@@ -2398,7 +2406,7 @@ function screen(n){
   }),link(10,'Wróć do kontroli'))
   const history=person?event('Wiadomość · '+people[person][0],esc(people[person][2]),people[person][3])+event('Import · mariny.csv',esc(mergeSources(person)[1].address)):sections.main
   return intro+'<div class="workspace mergeDesk"><nav class="side stack">'+sections.side+'</nav>'+
-   grid(left+'<details><summary>Historia adresów</summary>'+history+'</details>',right+heading('Historia kontaktu')+event('Wiadomość · '+people[person][0],esc(people[person][2]),people[person][3])+event('Import · mariny.csv',esc(mergeSources(person)[1].address)),'module')+'</div>'+footer
+   grid(left+'<details><summary>Historia adresów</summary>'+history+'</details>',right+heading('Historia kontaktu')+event('Wiadomość · '+people[person][0],esc(people[person][2]),people[person][3])+event('Import · mariny.csv',esc(mergeSources(person)[1].address))+conversation(person).notes.map(note=>event('Notatka wewnętrzna',esc(note))).join(''),'module')+'</div>'+footer
  }
  if(n===17){
   const status=s.fields[17]?'Powiązano':'Wymaga decyzji'

@@ -791,3 +791,7 @@ W 4653bde przeszło 290/291 prób. Powiązania dublowały odsyłacz do wątku. U
 ### F2 · 30 · zestawienie zaznaczonych szans
 
 Pola wyboru przy nazwach pozwalają zestawić oferty z kilku stron. Salda EUR i PLN liczone są osobno. Po filtrowaniu widać liczbę wybranych pozycji spoza widoku. Usunięcie z zestawienia nie kasuje szansy. Filtry przy 1440 px używają całej szerokości nad listą. Nowa próba obejmuje zmianę filtra i odświeżenie. Czeka na wynik CI.
+
+### F2 · 09 i 31 · ekran 13
+
+Podgląd scalenia pokazuje firmę, właściwy wątek, telefon po utworzeniu zadania, otwarte szanse i notatki danej osoby. Wartości źródłowe obu stanowisk pozostają dostępne. Zmniejszono odstępy na liście par, by ograniczyć zawijanie. Nowa próba sprawdza powrót z wątku, oddzielne kwoty i brak notatki Marty po wybraniu innej pary. Do sprawdzenia w CI.
