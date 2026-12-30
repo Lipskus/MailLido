@@ -167,3 +167,6 @@ Pierwszy przebieg po połączeniu danych ujawnił niezgodne wartości wcześniej
 
 ### F3 · stabilizacja prób
 [Ślad 5cccdcc](https://github.com/Lipskus/MailLido/actions/runs/52719071315/job/163159976092) pokazuje HTTP 500 przy POST /contacts/ przed wyświetleniem edytora. Nie zawiera wyjątku serwera. Scenariusze E2E zapisujące wspólną bazę SQLite uruchamiamy kolejno; w ramach scenariusza pozostają równoczesne sesje i kontrola konfliktu 409. Nie jest to dowód usunięcia przyczyny 500 w produkcji.
+
+### F3.6 · zadania na karcie kontaktu
+/crm/ → kontakt → Zaplanuj zadanie. Lista z API Django jest ograniczana do kontaktu w obrębie dostępnych zadań, z wykonawcą, terminem lokalnym, zamykaniem i ponownym otwieraniem. [Próba](../frontend/tests/f3/crm.spec.js): utrata odpowiedzi po POST, ponowienie z tym samym request_key w otwartym formularzu, jedno zadanie, konflikt drugiej karty, ponowny odczyt i otwarcie. Klucz nie przeżywa zamknięcia formularza. Brak wysyłki i dostępu do nowych skrzynek.

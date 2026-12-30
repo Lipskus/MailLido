@@ -38,6 +38,7 @@ async function api(path,method='GET',data){
 function reset(){
  sessionVersion++
  parentList=null
+ taskRows=[];taskOffset=0
  ++epoch;user=csrf=selected=revision=null;filter={};shown=[];dirty=false;section='contacts'
  root.innerHTML=''
 }
@@ -114,6 +115,22 @@ async function directory(message=''){
  (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
  status(message)
 }
+let taskOffset=0
+function taskPanel(history){
+ const {tasks,operators}=history
+ const names=new Map(operators.results.map(o=>[o.user_id,o.user__username]))
+ const options=operators.results.map(o=>'<option value="'+o.user_id+'" '+(o.user__username===user.username?'selected':'')+'>'+esc(o.user__username)+'</option>').join('')
+ const create=canWrite()?'<details><summary>Zaplanuj zadanie</summary><form id="planTask">'+
+  input('title','Zadanie','Telefon','required maxlength="200"')+
+  input('due_at','Termin (czas urządzenia)','','type="datetime-local" required')+
+  '<label>Wykonawca<select name="owner_id" required>'+options+'</select></label>'+submit('Dodaj zadanie')+'</form></details>':''
+ const rows=tasks.results.map((t,i)=>'<div class="taskRow"><strong>'+esc(t.title)+'</strong><small>'+date(t.due_at)+' · '+esc(names.get(t.owner_id)||'Nieaktywny')+'</small>'+
+  (t.completed_at?'Wykonano · '+date(t.completed_at):'Otwarte')+
+  (canWrite()?btn('taskState:'+i,t.completed_at?'Otwórz ponownie':'Oznacz jako wykonane'):'')+'</div>')
+ return '<section class="taskList"><h3>Zadania kontaktu · '+tasks.count+'</h3>'+create+rows.join('')+
+  (taskOffset?btn('taskPrev','Poprzednie zadania'):'')+(taskOffset+tasks.results.length<tasks.count?btn('taskNext','Kolejne zadania'):'')+'</section>'
+}
+let taskRows=[]
 function detail(r={},history){
  selected=r.id;revision=r.revision;dirty=false
  const company=section==='companies'
@@ -129,7 +146,8 @@ function detail(r={},history){
  side.innerHTML='<h2>'+(r.id?esc(r.name||r.email):company?'Nowa firma':'Nowy kontakt')+'</h2><form id="edit"><fieldset '+(canWrite()?'':'disabled')+'>'+input('name',company?'Nazwa firmy':'Imię i nazwisko',r.name,'maxlength="160" required')+fields+(canWrite()?submit('Zapisz'):'')+'</fieldset></form>'+btn('cancel','Zamknij')
  if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+list('Zadania',r.tasks.map(d=>'<p>'+esc(d.title)+'</p>')))
  if(history){
-  side.insertAdjacentHTML('beforeend',restrictions(r))
+  taskRows=history.tasks.results
+  side.insertAdjacentHTML('beforeend',restrictions(r)+taskPanel(history))
   const events=[...history.notes.map(n=>[n.created_at,n.author__username,n.text]),...history.conversations.map(t=>[t.updated_at,'Poczta',t.subject]),...history.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
   events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
   side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
@@ -140,14 +158,20 @@ function detail(r={},history){
  }
  side.scrollIntoView({block:'nearest'})
 }
-async function openRecord(id){
+async function openRecord(id,offset=0){
  const token=++epoch
  const item=await api(url()+id+'/')
  const index=shown.findIndex(row=>row.id===id)
  if(token===epoch&&index>=0)shown[index]=item
  if(token===epoch&&index<0)shown.push(item)
  if(token!==epoch)return
- const history=section==='contacts'?await api('contacts/'+id+'/history/'):null
+ let history=null
+ if(section==='contacts'){
+  const [events,tasks,operators]=await Promise.all([api('contacts/'+id+'/history/'),api('tasks/?completed=all&contact='+id+'&offset='+offset),api('sales/assignees/')])
+  if(token!==epoch)return
+  taskOffset=offset
+  history={...events,tasks,operators}
+ }
  if(token===epoch)detail(item,history)
 }
 async function perform(action,form){
@@ -166,7 +190,32 @@ async function perform(action,form){
   return session()
  }
  if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');tabs?.postMessage('logout');auth();return}
- if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
+ if(['note','block','edit','planTask','taskState','taskPrev','taskNext'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
+ if(key==='taskPrev'||key==='taskNext')return openRecord(selected,Math.max(0,taskOffset+(key==='taskNext'?100:-100)))
+ if(key==='planTask'){
+  const local=new Date(values.due_at)
+  if(!Number.isFinite(local.getTime())||local.getHours()!==Number(values.due_at.slice(11,13)))return tell('Sprawdź godzinę w lokalnej strefie.')
+  const payload={title:values.title,contact_id:selected,owner_id:Number(values.owner_id),due_at:local.toISOString()}
+  const signature=JSON.stringify(payload)
+  if(form.dataset.signature!==signature){
+   form.dataset.signature=signature
+   form.dataset.requestKey=crypto.randomUUID()
+  }
+  try{
+   await api('tasks/','POST',{...payload,request_key:form.dataset.requestKey})
+  }catch(e){
+   if(e.code<500||e.message==='stale')throw e
+   return tell('Brak potwierdzenia. Ponów bez zmiany formularza, aby sprawdzić tę samą próbę.')
+  }
+  await openRecord(selected)
+  return status('Zapisano zadanie.')
+ }
+ if(key==='taskState'){
+  const task=taskRows[index]
+  await api('tasks/'+task.id+'/','PATCH',{completed:!task.completed_at,revision:task.revision})
+  await openRecord(selected,taskOffset)
+  return status(task.completed_at?'Ponownie otwarto zadanie.':'Zadanie wykonane.')
+ }
  if(key==='permission'){
   if(!confirm('Zapisać rolę i zakończyć sesje tej osoby?'))return
   await api('team/'+selected+'/','PATCH',{role:values.role,can_export:false})
@@ -256,7 +305,7 @@ root.addEventListener('reset',e=>{
 })
 root.addEventListener('input',e=>{
  const form=e.target.form
- if(['edit','note','block','permission'].includes(form?.id)){dirty=true;form.dataset.dirty='1';const reset=form.querySelector('[type=reset]');if(reset)reset.hidden=false}
+ if(['edit','note','block','permission','planTask'].includes(form?.id)){dirty=true;form.dataset.dirty='1';const reset=form.querySelector('[type=reset]');if(reset)reset.hidden=false}
 })
 root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
 root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})

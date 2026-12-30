@@ -318,6 +318,7 @@ def tasks(request):
     if request.method == "GET":
         query = task_scope(request.user).order_by("due_at", "id")
         for param, lookup, field in (
+            ("contact", "contact_id", serializers.UUIDField()),
             ("owner", "owner_id", serializers.IntegerField(min_value=1, max_value=2147483647)),
             ("after", "due_at__gte", serializers.DateTimeField()),
             ("before", "due_at__lt", serializers.DateTimeField()),

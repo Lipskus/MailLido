@@ -43,3 +43,5 @@ article{border-left:3px solid var(--green);padding:10px 14px;background:#f4f8f6;
 
 tr.picked{background:#e5f7ef;box-shadow:inset 3px 0 var(--green)}
 aside>a[target]{font-size:14px;justify-self:start}
+
+.taskList,.taskRow{display:grid;gap:8px}.taskRow{padding:10px 12px;border-left:3px solid var(--green);background:#f4f8f6}.taskRow button{justify-self:start}.taskList summary{cursor:pointer;color:var(--green);font-weight:600}
