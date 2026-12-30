@@ -1743,7 +1743,7 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .crmList .directoryEmails input{padding-right:3em}
 .crmList .directoryEmails :is(span,button){position:relative;grid-column:2;display:grid;place-items:center;min-height:0;height:2em;padding:0;font-size:1.28em;color:var(--accent)}
 .directoryEmails span{pointer-events:none}
-.agendaDate{color:var(--muted);font-size:.9em;font-weight:400;margin-left:.15em}
+.agendaDate{background:var(--soft);font-size:.9em;font-weight:400;margin-left:.15em}
 .nightDesk>section:nth-child(2)>.row:first-child{padding:.25em .6em 0;gap:1.55em}
 .nightDesk>section:nth-child(2)>.row:first-child a{padding:.75em 0;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .nightDesk>section:nth-child(2)>.row:first-child a:is(:hover,:focus-visible){border-color:var(--accent)}
@@ -1758,7 +1758,7 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .results tr.selected td{background:var(--sel)}
 .results tr.selected td:first-child{box-shadow:inset 3px 0 var(--accent)}
 .results aside>.stack>.row:first-child>.stack{gap:.18em}
-.results aside>.stack>.row:first-child>.stack>small:last-child{color:var(--muted)}
+.results aside>.stack>.row:first-child>.stack>small:last-child{background:var(--soft)}
 @media(min-width:1200px){
  main[data-screen="1"] .inbox>.task>.row:first-child{gap:.65em;flex-wrap:nowrap}
  main[data-screen="1"] .inbox>.task>.row:first-child>.avatar{flex:none}
@@ -1811,4 +1811,12 @@ main[data-screen="8"] .module th:is(:nth-child(3),:nth-child(4)){white-space:now
  main[data-screen="8"] .module th{padding-inline:.38em}
  main[data-screen="8"] .module td:nth-child(5){overflow-wrap:anywhere}
  main[data-screen="8"] .module td:nth-child(6){font-variant-numeric:tabular-nums}
+}
+.mappingDesk td:first-child label{display:flex;align-items:center;gap:.45em}
+.mappingDesk tr:has(input:not(:checked)) td:nth-child(2){background:var(--soft)}
+.mappingDesk td:nth-child(2){overflow-wrap:anywhere}
+.mappingDesk td select{width:100%;margin:0}
+@media(min-width:1000px){
+ .mappingDesk table:first-child:has([name=map0]) th:first-child{width:23%}
+ .mappingDesk table:first-child:has([name=map0]) th:last-child{width:31%}
 }

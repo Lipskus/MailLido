@@ -1199,3 +1199,7 @@ Tabela pokazuje e-mail i telefon, a podsumowanie porównuje adres tej samej osob
 ### F3 · 06 i 22 · odczyt historii w dwóch sesjach
 
 Foundation 1609f16 zakończyło 8/8 zadań, w tym 316 testów backendu i 10 CRM. Dodano do sprawdzenia odczyt historii w izolowanym katalogu, odebranie uprawnienia, wyłączenie konta i zgodność typów z OpenAPI. Bez zmian routingu produkcyjnego.
+
+### F2 · 07 i 50 · zgodność podglądu z wynikiem importu
+
+Dodano wybór kolumn, telefon i przykłady z tej samej próbki. Import respektuje pominiętą firmę, język i kraj oraz wybranego opiekuna. Pominięcie kolumny języka usuwa błąd wiersza 38, co zmienia liczbę kandydatów w kwalifikacji. Korekta nie może zająć adresu innego wiersza lub kontaktu. Próbka nie aktualizuje istniejących kontaktów. Kontrola w CI w toku.
