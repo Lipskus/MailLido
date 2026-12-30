@@ -721,9 +721,27 @@ function monday(value){
 }
 const shortDate=d=>d.split('-').reverse().join('.')
 const teamMeeting={date:'2025-01-20',time:'10:00',len:'30',key:'team',subject:'Plan tygodnia'}
-const meetingFields=['date','time','len','subject','zone','where']
+const meetingFields=['date','time','len','subject','zone','where','description','joinUrl']
+function meetingEditor(){
+ const m=s.meetings?.find(x=>x.key===s.editMeeting)
+ const extra=m?.extraGuest??false
+ const left=stack(input('subject','Tytuł spotkania *','Prezentacja Marina Keeper'),
+  '<div class="dateLine">'+input('date','Data *','2025-01-24','date')+input('time','Godzina *','12:30','time')+input('len','Czas (min)','30','number','min="1" max="480"')+'</div>',
+  select('zone','Strefa czasowa',['Europe/Warsaw']),
+  input('where','Lokalizacja'),input('joinUrl','Link spotkania online','','url'),
+  heading('Powiązane z'),row(link(7,'Firma: Port'),link(31,'Szansa: '+offer)),
+  area('description','Opis spotkania',''))
+ const guests=[[marta,s.mail],[adam,email],[ewa,'ewa@zespol.example']]
+ const right=stack(between(heading('Uczestnicy <span id="guestTotal">('+(extra?3:2)+')</span>'),check('extraGuest','Dodaj Ewę Lis',extra)),
+  ...guests.map(([name,addr],k)=>'<div class="guest" '+(k===2&&!extra?'hidden':'')+'>'+ava(name)+stack('<b>'+esc(name)+'</b>','<small>'+esc(addr)+'</small>')+spacer+
+   stack(tag(esc(m?.answers?.[k]||'Brak odpowiedzi')),m?.invited?row(btn('accept:'+k,'Akceptacja','small'),btn('decline:'+k,'Odmowa','small')):'')+'</div>'),
+  heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
+  m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
+  s.log[34]?mint(esc(s.log[34])):'',row(save('Zapisz termin'),btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
+ return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Plan'),' / Spotkanie')+grid(left,right,'meeting')
+}
 function cleanMeeting(){
- return s.fields[34]&&meetingFields.every(k=>field(k).value===s.fields[34][k])
+ return s.fields[34]&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
 }
 function openMeeting(key){
  const item=(s.meetings||[]).find(m=>m.key===key)
@@ -903,10 +921,6 @@ function extraPanel(n){
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',s.pending?'Oczekujące decyzje: 1':'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
  case 12:return stack(heading(marta),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',s.personPaused?btn('resumePerson','Wznów udział Porty'):'')
  case 2:return stack(heading('Historia spoza systemu'),area('external','Treść wpisu',''),btn('external','Zarejestruj list'),...(s.external||[]).map((v,k)=>box(esc(v.body),v.matched?'Dopasowano do poczty':btn('match:'+k,'Potwierdź dopasowanie'))))
- case 34:{
-  const m=s.meetings?.find(x=>x.key===s.editMeeting)
-  return m?stack(heading('Status zaproszeń · v'+(m.revision||1)),m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',...['Marta Nowak','Adam Kowalski'].map((name,k)=>box(name,esc(m.answers?.[k]||'Brak odpowiedzi'),m.invited?row(btn('accept:'+k,'Akceptacja'),btn('decline:'+k,'Odmowa')):'')),heading('Przypomnienie'),m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):''
- }
  default:return ''
  }
 }
@@ -1336,7 +1350,7 @@ function screen(n){
  case 29:case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
  case 33:return intro+nav+calendar()
- case 34:return layout(stack(input('subject','Spotkanie','Prezentacja Marina Keeper'),dates,input('len','Czas (min)','30','number'),input('zone','Strefa','Europe/Warsaw'),input('where','Miejsce / URL'),'<p>Terminy zespołu · Europe/Warsaw</p>',save('Zapisz termin'),link(33,'Wróć do kalendarza')),stack(heading('Uczestnicy'),marta,adam,btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
+ case 34:return meetingEditor()
 
  case 35:return automation()
  case 36:return layout(stack(heading('Reguły · Porty'),list(['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']),btn('simulate','Symuluj regułę'),link(36,'Decyzje i wykonania')),stack(heading('Propozycja dla Ewy'),taskLine(),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
@@ -1628,6 +1642,7 @@ function extra(a,k){
   s.dealKey=k;break
  case 'support':s.supported=checked('supported');s.mainSource=s.supported?val('mainSource'):'Porty';break
  case 'snoozeMeeting':{
+  if(!cleanMeeting())return notice('Zapisz zmiany terminu.')
   const m=s.meetings.find(x=>x.key===s.editMeeting)
   if(m&&!m.snoozed)m.snoozed=new Date(Date.now()+600000).toISOString()
   break
@@ -1635,6 +1650,7 @@ function extra(a,k){
  case 'cancelEvent':
   s.meetings=s.meetings.filter(m=>m.key!==s.editMeeting);delete s.editMeeting;delete s.fields[34];delete s.log[34];location.hash=url(33);break
  case 'staleInvite':case 'accept':case 'decline':{
+  if(!cleanMeeting())return notice('Zapisz zmiany terminu.')
   const m=s.meetings.find(x=>x.key===s.editMeeting)
   if(a==='staleInvite'&&m?.previousInvite<m.revision){m.late=true;break}
   if(!m?.invited)return
@@ -1706,6 +1722,7 @@ function extra(a,k){
    s.text=val('text');s.copyRevision=(s.copyRevision||1)+1;invalidateContent()
   }
   if(id===34){
+   if(values.joinUrl&&(!/^https:\/\//i.test(values.joinUrl)||!field('joinUrl').validity.valid))return notice('Podaj poprawny adres HTTPS spotkania.')
    const duration=Number(values.len)
    if(!val('subject')||!values.date||!values.time||!Number.isInteger(duration)||duration<1||duration>480||values.zone!=='Europe/Warsaw')return notice('Uzupełnij tytuł, datę, godzinę, 1–480 minut i strefę Europe/Warsaw.')
    const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5))
@@ -1717,7 +1734,7 @@ function extra(a,k){
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
    const old=s.meetings.find(m=>m.key===key)
-   if(old&&meetingFields.every(k=>old[k]===values[k]))return notice('Termin bez zmian.')
+   if(old&&!!old.extraGuest===values.extraGuest&&meetingFields.every(k=>old[k]===values[k]))return notice('Termin bez zmian.')
    const revision=(old?.revision||0)+1
    const previousInvite=old?.invited?old.revision||1:old?.previousInvite
    s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,revision,previousInvite,invited:false})
@@ -1798,7 +1815,8 @@ function extra(a,k){
  case 'ics':{
   if(!cleanMeeting()||!s.editMeeting)return notice('Najpierw zapisz termin.')
   const {date,time}=s.fields[34],el=document.createElement('a')
-  el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','SEQUENCE:'+((s.meetings.find(m=>m.key===s.editMeeting).revision||1)-1),'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+s.fields[34].subject.replace(/[\\,;]/g,'\\$&'),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
+  const escapeIcs=x=>String(x||'').replace(/[\\,;]/g,'\\$&').replace(/\r\n?|\n/g,'\\n')
+  el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','SEQUENCE:'+((s.meetings.find(m=>m.key===s.editMeeting).revision||1)-1),'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+escapeIcs(val('subject')),'LOCATION:'+escapeIcs(val('where')),'DESCRIPTION:'+escapeIcs(val('description')),...(val('joinUrl')?['URL:'+val('joinUrl')]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
   el.download='spotkanie.ics';el.click();return
  }
  case 'invite':
@@ -1856,6 +1874,10 @@ document.addEventListener('input',e=>{
  if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
+ if(id===34&&name==='extraGuest'){
+  root.querySelectorAll('.guest')[2].hidden=!e.target.checked
+  $('#guestTotal').textContent=e.target.checked?'(3)':'(2)'
+ }
  if(id===27&&name==='evidence'){s.reviewNotes??={};s.reviewNotes[s.attemptIndex||0]=value;persist()}
  if(!s.workspace&&id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;if(name==='to'&&$('#recipientPanel'))$('#recipientPanel').innerHTML=recipientPanel();persist()}
 })

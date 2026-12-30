@@ -79,7 +79,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |49|Kopie oferty i korekta źródła|rzeczywisty transport i historia zdarzeń|
 |50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|
 |51|Schemat importu|mapowanie i start z partii|
-|52|Dwa zaproszenia|zmiana i spóźniona zgoda|
+|52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
 |54|Stan odbioru|dwa konta operatorów|
 |55|Brak strefy|czas podwójny i UTC|

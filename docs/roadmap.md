@@ -183,3 +183,6 @@ Lista 12 prób z historią SMTP, identyfikatorem i osobnymi ustaleniami po prze�
 
 ### F3 · ponowienie zapisu po przeładowaniu
 W /crm/ jedna niepotwierdzona próba na kartę. W sessionStorage wyłącznie losowy UUID operacji; dane wpisuje się ponownie. Django weryfikuje autora, zakres dostępu i zgodność danych. Rozpoczęcie osobnego zapisu wymaga potwierdzenia po sprawdzeniu listy. Po sukcesie lub przejściu do logowania znacznik znika. Bez pamięci sesji ponowienie działa w otwartym formularzu. [Próba](../frontend/tests/f3/crm.spec.js): utrata odpowiedzi po 201, odświeżenie, inne dane odrzucone, ponowienie oryginału, odczyt z drugiej karty.
+
+### F2 · 34, spotkanie i zaproszenia
+Dwie kolumny, data, czas i długość w jednym wierszu, lokalizacja, HTTPS, opis i trzeci uczestnik. Test 52 odczytuje plik ICS przed i po korekcie i sprawdza, czy stara zgoda nie nadpisze odmowy. Wysyłka zaproszeń pozostaje symulacją. [Wcześniejszy przebieg odbiorców](https://github.com/Lipskus/MailLido/actions/runs/52727360297): 170 testów zaliczonych, 0/67 identycznych PNG.
