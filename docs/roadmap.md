@@ -1123,3 +1123,7 @@ Od zlecenia przez przygotowanie po pobranie serwer porównuje zawartość cztere
 ### F2 · weryfikacja ec88115
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. 38 z 59 par różni się po odświeżeniu. W 11 różnica spadła do 1,51%, z czego 23 673 na 23 680 pikseli leży w obszarze powiadomienia. Zrzuty potwierdzają trzy kolumny aktualizacji i pustą początkowo historię decyzji. [Foundation 4a1c7ff](https://github.com/Lipskus/MailLido/actions/runs/52828558189) · 8/8 zadań, 308/308 testów backendu, 10/10 CRM.
+
+### F2 · 35–36 / próba 21
+
+Reguła telefonu bez numeru zapisuje błąd i pozostawia propozycję do ponowienia. Dziennik zachowuje osobę i firmę z chwili decyzji. Po zatwierdzeniu na ekranie reguły znika możliwość odrzucenia. Test obejmuje korektę danych i ponowne wykonanie po zmianie pracodawcy.

@@ -2557,7 +2557,7 @@ function dealPage(){
 function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
 function logRule(kind,result){
  s.ruleEvents??=[]
- s.ruleEvents.unshift({kind,result,when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
+ s.ruleEvents.unshift({kind,result,person:directoryName(),employer:s.affiliation||'Port',when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
  s.ruleEvents.length=Math.min(100,s.ruleEvents.length)
  persist()
 }
@@ -2566,13 +2566,14 @@ function decisionDesk(intro){
  const history=kind=>{
   const rows=events.filter(e=>e.kind===kind)
   return stack(heading((kind==='error'?'Ostatnie błędy wykonania':'Ostatnie wykonania')+' ('+rows.length+')'),
-   rows.length?table('Czas|Reguła|Kontakt / firma|Wynik',rows.map(e=>[esc(e.when),'Zleć telefon',marta+' · Port',esc(e.result)])):'Brak wpisów')
+   rows.length?table('Czas|Reguła|Kontakt / firma|Wynik',rows.map(e=>[esc(e.when),'Zleć telefon',esc(e.person||marta)+' · '+esc(e.employer||'Port'),esc(e.result)])):'Brak wpisów')
  }
  const pending=!s.ruleApplied&&!s.rejected
+ const name=directoryName(),company=s.affiliation||'Port'
  const queue=stack(heading('Kolejka do zatwierdzenia'),
-  pending?table('Propozycja|Kontakt / firma|Reguła|Stan',[[row(icon('phone'),'Zleć telefon'),link(2,marta+' · Port'),'Zainteresowanie',tag(s.rulePaused?'Wstrzymano':'Oczekuje')]]):'Brak oczekujących propozycji',
+  pending?table('Propozycja|Kontakt / firma|Reguła|Stan',[[row(icon('phone'),'Zleć telefon'),link(2,esc(name)+' · '+esc(company)),'Zainteresowanie',tag(s.rulePaused?'Wstrzymano':'Oczekuje')]]):'Brak oczekujących propozycji',
   extraPanel(36),row(btn('simulate','Symuluj regułę'),link(35,'Reguły automatyzacji')),s.log[36]?mint(esc(s.log[36])):'')
- const proposal=stack(heading('Propozycja dla Ewy'),row(ava(marta),link(2,marta),link(7,'Port'),tag('Porty')),
+ const proposal=stack(heading('Propozycja dla Ewy'),row(ava(name),link(2,esc(name)),currentEmployer(),tag('Porty')),
   table('Pole|Wartość obecna|Wartość proponowana',[
    ['Telefon',esc(s.phone),'Bez zmian'],['Zadanie',s.task?'Telefon do Marty':'Brak',s.task?'Powiąż istniejące':'Zleć telefon'],
    ['Opiekun zadania',esc(s.task?.owner||'—'),esc(s.task?.owner||ewa)]]),
@@ -2585,7 +2586,7 @@ function automation(){
  const head=title('Automatyzacje',spacer,link(36,'Decyzje i wykonania'),btn('menu','Wszystkie widoki'))
  const left=stack(heading('Automatyzacje'),mint('Kiedy potwierdzono zainteresowanie'),panels(35).main)
  const middle=stack(heading('Kiedy potwierdzono zainteresowanie'),tag(s.rulePaused?'Wstrzymana':'Dostępna'),...[['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']].map(([k,v])=>box(heading(k),v)),btn('simulate','Symuluj regułę','primary'),s.log[35]?mint(esc(s.log[35])):'')
- const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
+ const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
 function releaseDesk(){
@@ -3875,6 +3876,11 @@ function extra(a,k){
   if(s.rejected)return notice('Odrzucono propozycję.')
   const existing=!!s.task
   if(s.ruleApplied)return notice('Odpowiedź już przetworzona.')
+  if(!existing&&!s.phone.trim()){
+   logRule('error','Brak numeru telefonu')
+   render()
+   return notice('Uzupełnij telefon na karcie kontaktu.')
+  }
   if(!s.task)s.task={key:crypto.randomUUID(),owner:ewa,number:s.phone,when:'Piątek, 24.01.2025 12:30',note:'Telefon po odpowiedzi'}
   else if(team&&s.task.owner===ewa&&!s.task.result)s.task.rule='pending'
   s.ruleApplied=true
@@ -4481,7 +4487,7 @@ function extra(a,k){
   if(s.dailyDrafts)delete s.dailyDrafts[k]
   break
  }
- case 'simulate':msg=s.task?'Istniejące zadanie · pominięto':s.rejected?'Odrzucono propozycję':'Utworzono propozycję · reguła nadal nieaktywna';break
+ case 'simulate':msg=s.rejected?'Odrzucono propozycję':s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
  case 'reject':if(s.ruleApplied||s.rejected)return;s.rejected=true;logRule('ok','Odrzucono propozycję');msg='Odrzucono propozycję';break
  case 'revenue':s.revenue=!s.revenue;break
  case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break
