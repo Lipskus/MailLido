@@ -2549,7 +2549,7 @@ function mergePreview(){
   between('Wątek','<a href="'+mailURL(person)+'">'+esc(people[person][2])+'</a>')+
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
- const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat')
+ const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
  const compare=table('Pole|'+ava(name)+' '+esc(name)+' (A)|'+ava(alias)+' '+alias+' (B)',[
   [icon('user')+'Imię i nazwisko',esc(name),alias],
   [icon('building')+'Firma',esc(firm),company],
@@ -3563,7 +3563,8 @@ function screen(n){
     '<button data-action="duplicateRow:'+r.line+'" class="flat" title="Wiersz '+r.line+'" aria-label="Pokaż wiersz '+r.line+' w imporcie">›</button></div>'
   }),link(10,'Wróć do kontroli'))
   const history=person?event('Wiadomość · '+esc(person?people[person][0]:directoryName()),esc(people[person][2]),people[person][3])+event('Import · mariny.csv',esc(mergeSources(person)[1].address)):sections.main
-  return intro+'<div class="workspace mergeDesk"><nav class="side stack">'+sections.side+'</nav>'+
+  const trail='<div class="mergeTrail">'+link(5,'Kontakty')+' / '+link(10,'Duplikaty')+'</div>'
+  return trail+title(icon('contacts')+names[12],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+'<div class="workspace mergeDesk"><nav class="side stack">'+sections.side+'</nav>'+
    grid(left+'<details><summary>Historia adresów</summary>'+history+'</details>',right+heading('Historia kontaktu')+event('Wiadomość · '+esc(person?people[person][0]:directoryName()),esc(people[person][2]),people[person][3])+event('Import · mariny.csv',esc(mergeSources(person)[1].address))+conversation(person).notes.map(note=>event('Notatka wewnętrzna',esc(note))).join(''),'module')+'</div>'+footer
  }
  if(n===17){
@@ -4679,6 +4680,10 @@ function extra(a,k){
  case 'mergeChoice':
   if(mergedPair(mergePerson())||!['0','1'].includes(k))return
   if(+root.querySelector('[data-field-version]').dataset.fieldVersion!==(s.sharedField?.revision||0))return notice('Odśwież porównanie przed zmianą.')
+  if((s.mergeChoices?.[mergePerson()]??0)!==+k){
+   field('confirm').checked=false
+   if(s.fields[13])delete s.fields[13].confirm
+  }
   s.mergeChoices??={};s.mergeChoices[mergePerson()]=+k;break
  case 'merge':{
   const person=mergePerson()

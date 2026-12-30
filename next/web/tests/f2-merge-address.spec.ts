@@ -23,3 +23,20 @@ test('09 · updated profile, postal address and secondary mailbox survive a merg
   await expect(page.locator('.mergeHistory')).toContainText(value)
  }
 })
+
+test('09 · switching the source requires reviewing the new profile before merging',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ const review=page.locator('.mergeReview')
+ const chosen=review.locator('[aria-pressed=true]')
+ const confirm=page.locator('[name=confirm]')
+ await expect(chosen).toHaveText('Kierowniczka zakupów')
+ await confirm.check()
+ await review.getByRole('button',{name:'Kontakt handlowy'}).click()
+ await expect(confirm).not.toBeChecked()
+ await expect(chosen).toHaveText('Kontakt handlowy')
+ await page.locator('[data-action=merge]').click()
+ await expect(confirm).toBeVisible()
+ await page.reload()
+ await expect(chosen).toHaveText('Kontakt handlowy')
+ await expect(confirm).not.toBeChecked()
+})

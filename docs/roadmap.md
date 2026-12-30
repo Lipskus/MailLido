@@ -1357,3 +1357,7 @@ Poprawiono nagłówek pierwszego kontaktu i podpis pola telefonu. Tytuł zadania
 ### F2 · nawigacja 39, 55, 65 i archiwum kopii
 
 Porównanie nagłówków 67 wzorców wskazało trzy z ikonami działów. Piktogramy pozostawiają nazwę dostępną dla czytnika. Próba sprawdza widoczność linku, liczbę ikon i szerokość paska przy 1301 px. Na 55 powiększono wiersze kopii i podsumowanie, rozdzielono ustawienia. Poprawny plik nadal nie oznacza udanej próby odtworzenia. Wynik wizualny do ponownego pomiaru.
+
+### F2 · 13 · zmiana źródła podczas scalania
+
+Przywrócono ścieżkę nad tytułem, oznaczenie wybranego stanowiska w tabeli i jasne tło listy. Zmiana stanowiska po potwierdzeniu wymaga ponownego potwierdzenia. Próba 09 sprawdza powrót z zachowanym wyborem i bez zgody na scalenie.

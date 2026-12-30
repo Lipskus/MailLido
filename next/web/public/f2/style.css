@@ -1926,3 +1926,24 @@ main>header>a>svg{display:none}
  main[data-screen="55"] .backupDesk .pairSummary>div{font-size:.96em}
  main[data-screen="55"] .backupDesk>section h2:not(:first-child){border-top:1px solid var(--line);padding-top:.85em}
 }
+
+.mergeTrail{padding:1em 1.15em .1em}
+.mergeTrail a{color:inherit;text-decoration:none}
+.mergeTrail a:hover{text-decoration:underline}
+main[data-screen="13"] h1 svg{width:1em;height:1em;vertical-align:-.1em;margin-right:.45em}
+.mergeReview button[aria-pressed]::before{content:'';display:inline-block;width:.87em;height:.87em;margin-right:.4em;border-radius:50%;box-sizing:border-box;border:1px solid currentColor;vertical-align:-.04em}
+.mergeReview button[aria-pressed=true]::before{background:var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
+@media(min-width:1301px){
+ main[data-screen="13"]>.bar{min-height:3.3em;padding-block:.3em .85em}
+ main[data-screen="13"] .mergeDesk .side{background:var(--bg);padding-inline:.85em .42em}
+ main[data-screen="13"] .mergeDesk .mergePair>a{min-height:4.38em;font-size:.965em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.22em}
+ main[data-screen="13"] .mergeDesk .mergeReview th:first-child{width:26%}
+ main[data-screen="13"] .mergeReview td:first-child svg{margin-right:.45em}
+ main[data-screen="13"] .mergeReview td{padding:.77em .48em}
+ main[data-screen="13"] .mergeReview button[aria-pressed]{background:transparent;color:inherit;text-align:left;display:flex;align-items:center;border:0;padding:.3em .1em}
+ main[data-screen="13"] .mergeReview button[aria-pressed]::before{flex:none}
+ main[data-screen="13"] .mergeReview button[aria-pressed=true]::before{color:var(--accent)}
+ main[data-screen="13"] .mergeReview td:has(button[aria-pressed]){background:var(--amber)}
+ main[data-screen="13"] .mergeDesk .module>aside{background:var(--bg)}
+}
