@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób prototypu, **0/67 identycznych PNG**. [Foundation 1277c20](https://github.com/Lipskus/MailLido/actions/runs/52838031526) · 8/8 zadań, 324 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e2557f4](https://github.com/Lipskus/MailLido/actions/runs/52836913369) · 372/372 prób prototypu, **0/67 identycznych PNG**. [Foundation 1277c20](https://github.com/Lipskus/MailLido/actions/runs/52838031526) · 8/8 zadań, 324 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1237,3 +1237,7 @@ W [47e0348](https://github.com/Lipskus/MailLido/actions/runs/52837187887) po prz
 ### F2 · 19 i 59 · język próbki
 
 Próbki z ekranu 19 dla EN, TR, RU, LT, LV, IT i FR używały polskiej treści. Teraz dziewięć języków ma własne teksty i stopki, a wersja HTML korzysta z tych samych etykiet. W próbie sprawdzamy 18 wiadomości EML w lokalnym odbiorniku. Treść próbna nie uzupełnia brakujących tłumaczeń kroków kampanii. Nowy szkic nie dziedziczy zatwierdzenia poprzedniej próby.
+
+### F2 · weryfikacja e2557f4
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52836913369) · 372/372 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Sprawdzono próbkę 09 i stan początkowy 10 oraz nowe warianty wyboru kolumn, adresów i opiekuna. Późniejsze zmiany mają oddzielne przebiegi CI.
