@@ -1427,3 +1427,7 @@ Na 13 zmniejszono odstęp przed porównaniem. Na 55 zgrupowano próbę magazynu 
 ### F3 · 22 · otwarty podgląd bez zmiany karty
 
 W CRM v1 przy widocznym podglądzie sprawdzamy historię i powiązane zadania co 15 sekund. Odpowiedź dotycząca poprzedniej karty osoby jest pomijana. Jeśli wątek zniknął z dostępnej historii, zamykamy podgląd. Niepowodzenie samego sprawdzenia kończy lokalny widok sesji. Nowa próba Chromium odbiera dostęp bez zmiany fokusu i sprawdza zachowanie wpisanego tytułu niezależnego telefonu. To kontrola widoczności. Serwer sprawdza uprawnienia przy żądaniach.
+
+### F2 · 05, 06, 14 i 21 · firma i dane osoby
+
+Firma ma osobny wybór opiekuna przy telefonie. Usunięto język EN z kodów krajów. Przy zapisie sprawdzamy też konflikt z adresem osoby lub innej firmy. Wyszukiwarka listy uwzględnia ogólny e-mail i telefon zapisanej firmy. Podgląd adresata i kwalifikacja używają aktualnego imienia z karty. Próba 06 sprawdza dwie odmowy i ponowną edycję po odświeżeniu.
