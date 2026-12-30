@@ -1389,3 +1389,7 @@ Naprawiono kwalifikowanie piątkowego telefonu do wtorkowych zadań. Oba widoki 
 ### F2 · wspólna belka zgodna z korektą F1
 
 Weryfikacja reguły „Jedna belka jak w 01–03” rozstrzyga rozbieżność z ikonami działów na grafikach 39, 55 i 65. Wycofano wyjątek dla tych trzech grafik. Próba porównuje dziewięć linków, ich teksty, cele, znak i ikony ze wzorcem 01 oraz sprawdza szerokość 1301 px. Zmiany w archiwum kopii pozostają.
+
+### F2 · 26 · plan tygodnia i wstrzymane partie
+
+Ścieżka powrotu do kampanii jest pod tytułem, a plan tygodnia ma podsumowanie wszystkich odbiorców niezależne od filtrów tabeli. Dla wstrzymanej partii pokazujemy powód również w szczegółach. Strona odbiorców mieści się w aktualnym zakresie po zmianie liczby wyników. Próba 38 sumuje dni przed pauzą, po odświeżeniu i po wznowieniu. W Foundation 2498497 przeszło 335 testów backendu.

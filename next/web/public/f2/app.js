@@ -2428,7 +2428,7 @@ function weeklyPlan(priority=s.priority){
    hours.set(r.i,String(9+Math.floor(position/hourly)).padStart(2,'0')+':00')
   }
   const start=batch.length?hours.get(batch[0].i):'—'
-  return btn('queueDay:'+d,'<b>'+start+'</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
+  return btn('queueDay:'+d,'<b>'+start+'</b><br>Porty · '+batch.length+'<progress aria-label="Porty · '+day+' '+(20+d)+' sty" value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
  })
  return {daily,reserve,limit,active,waiting,limitPorty,schedule,hours,days,slots}
 }
@@ -2439,7 +2439,8 @@ function queueView(){
  const assigned=sender==='Wszystkie skrzynki'||sender===email
  const fits=d=>assigned&&(batchScope==='Wszystkie'||(batchScope==='W planie'?d>=0:d<0))
  const filtered=waiting.filter(r=>fits(schedule.get(r.i)??-1)&&(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.queueWeekday==null||schedule.get(r.i)===s.queueWeekday)&&(!s.queueTerm||('Porty '+r.name+' '+r.company+' '+r.lang+' '+email).toLowerCase().includes(s.queueTerm)))
- const offset=(s.queuePage||0)*12
+ s.queuePage=Math.min(s.queuePage||0,Math.max(0,Math.ceil(filtered.length/12)-1))
+ const offset=s.queuePage*12
  const shown=filtered.slice(offset,offset+12)
  const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, '+hours.get(r.i):'Oczekuje'
  const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name),'flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
@@ -2450,10 +2451,12 @@ function queueView(){
   if(fits(d)&&members.length)batches.push({key:(d+1)+region,region,members,d})
  }
  const batch=batches.find(b=>b.key===s.batchKey)||batches[0]
+ const reason=s.withdrawn?'Cofnięto uprawnienia':s.broken?'Brak odbioru IMAP':s.replyDown?'Brak odbioru Reply-To':s.edgeOff?'Usługa rezygnacji niedostępna':s.unknown?'Nieznany wynik wysyłki':!s.campaign?'Pauza kampanii':!active?'Kampania nieaktywna':'Limit tygodnia'
+ const counts='<div class="queueLegend">W planie: '+schedule.size+' · Wstrzymane: '+(waiting.length-schedule.size)+'</div>'
  const inspecting=s.queueWeekday!=null||!!s.queueTerm||!!s.openBatch
- const batchRows=batches.map(b=>[when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat'),email,b.members.length,tag(b.d<0?'Wstrzymano':'Zaplanowano'),b.d<0?(active?'Limit tygodnia':'Pauza'):s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
+ const batchRows=batches.map(b=>[when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat'),email,b.members.length,tag(b.d<0?'Wstrzymano':'Zaplanowano'),b.d<0?reason:s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
  const emptySender=stack(heading(esc(sender)),'Brak partii dla tej skrzynki.',link(24,'Zasady nadawców'))
- const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],['Planowany termin',when(batch.members[0])],['Ostatni termin',when(batch.members.at(-1))],['Na godzinę',accountLimits(email).hour||10],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak partii w wybranym stanie'
+ const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],...(batch.d<0?[['Przyczyna',reason]]:[]),['Planowany termin',when(batch.members[0])],['Ostatni termin',when(batch.members.at(-1))],['Na godzinę',accountLimits(email).hour||10],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak partii w wybranym stanie'
  const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table('Termin wysyłki|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
  const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
  const {allocation,available,day}=sharedCapacity()
@@ -2461,9 +2464,9 @@ function queueView(){
  const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,i?0:s.manual||0)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)
  const alternate=inspecting&&current&&active?weeklyPlan(!s.priority):null
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
- return title('Kolejka wysyłek',link(18,'Kampanie'),spacer,btn('pause',s.campaign?'Wstrzymaj':'Wznów'),btn('menu','Wszystkie widoki'))+
+ return '<div class="queueTitle">'+title('Kolejka wysyłek',spacer,btn('pause',s.campaign?'Wstrzymaj':'Wznów'),btn('menu','Wszystkie widoki'))+'<div class="queuePath">'+link(18,'Kampanie')+' / Kolejka</div></div>'+
  tabs([[26,'Plan'],[3,'Odbiorcy'],[24,'Nadawcy i czas'],[27,'Problemy']])+
- grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),tag('Europe/Warsaw')),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
+ grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
  grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','Stan partii',['Wszystkie','W planie','Wstrzymane'],batchScope),input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){

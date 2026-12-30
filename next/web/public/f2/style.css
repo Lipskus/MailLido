@@ -1969,3 +1969,18 @@ main[data-screen="13"] h1 svg{width:1em;height:1em;vertical-align:-.1em;margin-r
  main[data-screen="67"] .nightDesk>aside>.stack>.row:nth-child(3){padding-block:.38em}
  main[data-screen="67"] .nightDesk>aside .agendaContact{margin-top:.25em}
 }
+
+.queueTitle .bar{border:0;min-height:0;padding-bottom:.12em}
+.queuePath{font-size:.92em;padding:0 1.25em .6em;border-bottom:1px solid var(--line)}
+.queueLegend{display:flex;align-items:center;gap:.45em;font-size:.95em}
+.queueLegend::before{content:'';display:block;width:.94em;height:.94em;border-radius:.2em;background:var(--sel);border:1px solid var(--accent)}
+.dispatch aside>.stack>.between>.row{flex-wrap:wrap}
+.dispatch .weekPlan td button:has(progress[value="0"]):not(.primary){background:var(--soft);color:var(--ink);border-left-color:var(--line)}
+@media(min-width:1301px){
+ main[data-screen="26"] .dispatch{grid-template-columns:26.3% 73.7%}
+ main[data-screen="26"] .dispatch .weekPlan th{padding-block:.8em}
+ main[data-screen="26"] .dispatch .weekPlan td{height:6em}
+ main[data-screen="26"] .dispatch .weekPlan td button{font-size:1.04em;padding:.68em .53em}
+ main[data-screen="26"] .dispatch .weekPlan td button progress{margin-top:.45em}
+ main[data-screen="26"] .dispatchRows .scroll tr td{padding:.49em .6em}
+}
