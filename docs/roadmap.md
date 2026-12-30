@@ -639,3 +639,7 @@ W [próbie 22](https://github.com/Lipskus/MailLido/actions/runs/52790755367) 8/9
 Na karcie Marty etykiety, ikony, firma i tagi tworzą lewą kolumnę, a wpisy na osi czasu mają oddzielne daty i odstępy. Historia prowadzi do wpisów spoza systemu. Edycja wyniku rozmowy i notatki ma dwa niezależne szkice w sesji. Zapis jednego zachowuje drugi. Karta pokazuje stan rzeczywistych danych demonstracyjnych, bez dopisywania wykonanego połączenia lub zaplanowanego zadania na podstawie PNG.
 
 [Backend 2aa1fb0](https://github.com/Lipskus/MailLido/actions/runs/52791617742/job/163406047687) 225/225, w tym 59 PL/DE z rzeczywistym połączeniem SMTP na pętli lokalnej i symulowanym zdarzeniem. [Próby 55 i 56](https://github.com/Lipskus/MailLido/actions/runs/52790568477) przeszły w prototypie 1e7fd37. Karta 02 oczekuje na pomiar.
+
+### F3 · ponowne sprawdzenie rezerwacji w kolejce 41 i 42
+
+[Foundation 2aa1fb0](https://github.com/Lipskus/MailLido/actions/runs/52791617742) 8/8 zadań, w tym 9/9 prób interfejsu CRM z poprawionym testem firmy. W katalogu v2 działającym tylko w bazie testowej kolejka przed nadaniem ponawia sprawdzenie rezerwacji. Próby obejmują sprzeciw i odpowiedź na inny adres, odebranie uprawnienia, wygraną sprzedaż oraz zmianę opiekuna. Odmowa zatrzymuje próbę i trafia do dziennika bez treści rozmowy. Próba pozytywna korzysta z lokalnego SMTP z 59. Wynik weryfikuje CI. Produkcyjne API bez zmian.

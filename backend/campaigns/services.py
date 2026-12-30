@@ -7,6 +7,7 @@ from html import escape
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from django.apps import apps
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
@@ -225,6 +226,13 @@ def deliver(intent_id, edge=None, transport=submit):
         control = DeliveryControl.objects.select_for_update().get(pk=control.pk)
         if control.paused:
             return "paused"
+        # The directory pilot takes the workspace lock before campaign locks.
+        if apps.is_installed("directory"):
+            from directory.acquisition import recheck_reservation
+
+            refusal = recheck_reservation(intent_id)
+            if refusal:
+                return refusal
         # Shared claim lock order: delivery control -> campaign -> mailbox -> contact -> intent.
         campaign = Campaign.objects.select_for_update().get(pk=target["campaign_id"])
         mailbox = Mailbox.objects.select_for_update().get(pk=campaign.mailbox_id)

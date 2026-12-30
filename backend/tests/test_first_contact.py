@@ -11,6 +11,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, Membership, Organization
 from campaigns.models import Campaign, SendAttempt, SendIntent
+from campaigns.services import deliver
 from contacts.models import Company, Contact, RecipientIdentity
 from conversations.models import Message, Thread
 from directory.acquisition import reserve_first_contact
@@ -184,3 +185,45 @@ def test_old_office_link_does_not_suppress_an_employee(pair):
     assert reserve_first_contact(user, person.pk, second.pk) == "reserved"
     assert Suppression.objects.filter(recipient_key=inbox.pk).exists()
     assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("change", ["stop", "reply", "grant", "customer", "owner"])
+def test_worker_rechecks_reserved_first_contact_before_smtp(pair, settings, change):
+    settings.CORE_SENDING_ENABLED = True
+    user, person, (other, target) = pair
+    assert reserve_first_contact(user, person.pk, target.pk) == "reserved"
+    if change == "stop":
+        Suppression.objects.create(recipient_key=other.contact_id)
+    elif change == "reply":
+        box = other.campaign.mailbox
+        thread = Thread.objects.create(mailbox=box, contact=other.contact)
+        Message.objects.create(
+            thread=thread,
+            mailbox=box,
+            direction="inbound",
+            text="Proszę o telefon",
+            received_at=timezone.now(),
+        )
+        MailboxGrant.objects.filter(mailbox=box).delete()
+    elif change == "grant":
+        MailboxGrant.objects.filter(mailbox=target.campaign.mailbox).update(can_send=False)
+    elif change == "customer":
+        Opportunity.objects.create(
+            request_key=uuid.uuid4(),
+            created_by=user,
+            owner=user,
+            contact=other.contact,
+            title="Port",
+            stage="won",
+        )
+    else:
+        person.owner = get_user_model().objects.create_user(username="next")
+        person.save(update_fields=["owner"])
+
+    assert deliver(target.pk) == "acquisition_blocked"
+    target.refresh_from_db()
+    assert target.state == "blocked"
+    assert deliver(target.pk) == "not_claimed"
+    assert not SendAttempt.objects.exists()
+    assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1

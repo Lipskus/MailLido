@@ -18,6 +18,8 @@ from campaigns.models import Campaign, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch
 from contacts.models import Contact
+from directory.acquisition import reserve_first_contact
+from directory.models import Person, PersonAddress
 from mailboxes import transports
 from mailboxes.models import ConnectionTest, Mailbox, MailboxGrant
 from recipient_control.client import PublicUnavailable
@@ -351,6 +353,9 @@ def test_csv_to_smtp_then_stop_across_mailboxes(client, settings, local_receiver
 
     first, second = queue("adam@port.example")
     assert ready_batch() == [first.pk]
+    person = Person.objects.create(owner=user, name=contact.name)
+    PersonAddress.objects.create(person=person, identity=contact.identity, primary=True)
+    assert reserve_first_contact(user, person.pk, first.pk) == "reserved"
     wrong = create_link(uuid.uuid4())
     provision(edge, wrong)
     SendIntent.objects.filter(pk=first.pk).update(recipient_link=wrong)
