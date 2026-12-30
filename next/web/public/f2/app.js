@@ -3424,18 +3424,23 @@ function calendarAccounts(intro,log){
  })
  const meetings=s.meetings||[]
  const picker=meetings.length?'<label>Termin do eksportu<select name="meetingKey">'+meetings.map(m=>'<option value="'+esc(m.key)+'" '+(m.key===s.exportMeeting?'selected':'')+'>'+esc(m.subject+' · '+m.date+' '+m.time)+'</option>').join('')+'</select></label>':link(34,'Dodaj termin')
- const editor=stack(heading('Udostępnianie terminów'),tag('Import · tylko status zajętości'),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację'),log,picker,...controls)
+ const editor=stack(heading('Udostępnianie terminów'),tag('Import · tylko status zajętości'),'<small>CRM → kalendarz zewnętrzny · ręczny eksport bez zaproszeń</small>',input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację'),log,picker,...controls)
  const conflicts=providers.flatMap((name,k)=>{
   if(!s['busy'+k]||s['disconnect'+k])return []
   const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
   const [start,end]=s['busy'+k].split('–').map(minutes)
   const overlap=meetings.filter(m=>m.date==='2025-01-24'&&minutes(m.time)<end&&minutes(m.time)+Number(m.len)>start)
-  return [box(name,'24.01.2025 · '+esc(s['busy'+k]),overlap.length?'Kolizja · '+overlap.map(m=>esc(m.subject)).join(', '):'Bez konfliktu',
-    ...overlap.map(m=>btn('meet:'+m.key,'Zmień termin · '+esc(m.time))))]
+  const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+  const collisions=overlap.map(m=>{
+   const from=minutes(m.time),to=from+Number(m.len)
+   return stack(heading('Kolizja · '+esc(m.subject)),between('CRM',esc(m.time)+'–'+clock(to%1440)+(to>=1440?' (+1 dzień)':'')),
+    between('Wspólny czas',tag((Math.min(to,end)-Math.max(from,start))+' min')),btn('meet:'+m.key,'Zmień termin · '+esc(m.time)))
+  })
+  return [box(heading(name),'24.01.2025 · Europe/Warsaw',between('Zajęty',esc(s['busy'+k])),...(collisions.length?collisions:['Bez konfliktu']))]
  })
  const copies=providers.flatMap((name,k)=>Object.entries(s.calendarCopies?.[k]||{}).map(([key,m])=>{
   const local=meetings.find(item=>item.key===key)
-  const status=!local?'Odwołano lokalnie':local.revision!==m.revision?'Lokalnie v'+local.revision+' · eksport nieaktualny':'Zgodna wersja'
+  const status=!local?'Odwołano lokalnie':local.revision!==m.revision?'Lokalnie v'+local.revision+' · eksport nieaktualny':m.target!==(s.fields[42]?.target||'Kalendarz zespołu')?'Zmieniono kalendarz docelowy · eksport nieaktualny':'Zgodna wersja'
   return event(name,esc(m.subject)+' · v'+m.revision+' · '+esc(m.target)+'<br>'+status,esc((m.date?shortDate(m.date)+' · ':'')+m.time))
  }))
  const pending=providers.filter((name,k)=>!s['busy'+k]&&!s['disconnect'+k])

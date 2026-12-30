@@ -1289,3 +1289,7 @@ Domyślnie webhook zawiera wyłącznie próbne dane szansy. Po włączeniu konta
 ### F2 · weryfikacja 0da5d43
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 59/59 przypadków są zgodne tekst, widoczne pola, akcje i otwarcie paneli. W 39/59 parach pozostają różnice pikseli po odświeżeniu.
+
+### F2 · 42 · kolizje i zmiana kalendarza docelowego
+
+Widać oba przedziały i liczbę wspólnych minut. Po zmianie celu eksportu każdy dostawca zachowuje ostatni cel i wymaga osobnego odświeżenia. Dodano próbę częściowego nakładania i zmiany celu. Wyniki w CI.
