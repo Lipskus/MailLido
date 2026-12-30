@@ -1731,3 +1731,7 @@ Menu obejmuje kontakt, firmę, wiadomość, kampanię, szansę, telefon i spotka
 ### F2 · 13 · dolna krawędź potwierdzenia
 
 [Chromium w CI](https://github.com/Lipskus/MailLido/actions/runs/52863286253) pokazało 99,44% paska potwierdzenia. Wprowadzono 1 px zapasu od dolnej krawędzi. W lokalnym Chromium pomiar przez IntersectionObserver wynosi 1 dla paska, ostatniej pary oraz ograniczeń przy wszystkich trzech rozmiarach. Test w CI nadal wymaga pełnej widoczności.
+
+### F3 · 05 · powrót do prywatnego filtra
+
+W CRM v1 dla listy kontaktów bez ograniczenia do firmy fraza z formularza trafia do Django w treści POST. Historia widoku przechowuje odwołanie związane z sesją, rolą i wersją uprawnień. Ostatnie osiem filtrów można przywrócić przez 15 minut. Wyniki są pobierane od nowa, po wygaśnięciu widok wraca do pierwszej strony. Próby obejmują drugą sesję tego samego użytkownika, archiwizację, wylogowanie i powrót w Chromium do trzeciej strony DE. Kontrakt API czeka na porównanie w CI.

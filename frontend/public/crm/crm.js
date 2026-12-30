@@ -78,9 +78,9 @@ function taskHistory(hash,filters,taskId){
  return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId,filter:{day,completed,owner,offset}}
 }
 function directoryOrigin(hash){
- if(section!=='contacts'||parentList||filter.company||filter.q||(!filter.language&&!filter.offset))return null
+ if(section!=='contacts'||parentList||filter.company||(!filter.reference&&(filter.q||!filter.language&&!filter.offset)))return null
  return {hash,workspace:user.workspace,username:user.username,role:user.role,kind:'contactList',
-  language:filter.language||'',offset:filter.offset||0}
+  language:filter.language||'',offset:filter.offset||0,reference:filter.reference}
 }
 function taskOrigin(hash){
  if(!hash||section!=='contacts'||parentList?.section!=='tasks')return null
@@ -93,6 +93,7 @@ function recoverTaskOrigin(){
   if(section==='contacts'&&(entry.language===''||langs.includes(entry.language))&&
      Number.isSafeInteger(entry.offset)&&entry.offset>=0&&entry.offset%100===0){
    filter={language:entry.language,offset:entry.offset}
+   if(typeof entry.reference==='string'&&/^[a-f0-9-]{36}$/i.test(entry.reference))filter.reference=entry.reference
   }
   return
  }
@@ -225,7 +226,20 @@ async function directory(message=''){
  const params=new URLSearchParams({offset,q:filter.q||''})
  if(filter.language)params.set('language',filter.language)
  if(filter.company)params.set('company',filter.company)
- const result=await api((sessions||audit?'security/':'')+url()+'?'+params)
+ let result
+ if(section==='contacts'&&!filter.company&&(filter.reference||filter.q?.trim()&&filter.q.length<=200)){
+  const query=filter.reference?{reference:filter.reference}:{phrase:filter.q}
+  try{
+   result=await api('contacts/search/','POST',{...query,offset,language:filter.language||''})
+  }catch(error){
+   if(token!==epoch)return
+   if(error.code!==404||!filter.reference)throw error
+   filter={language:filter.language,offset:0}
+   return directory('Filtr wygasł. Wpisz ponownie szukaną frazę.')
+  }
+  if(token!==epoch)return
+  filter={...filter,reference:result.reference,q:result.phrase}
+ }else result=await api((sessions||audit?'security/':'')+url()+'?'+params)
  if(token!==epoch)return
  dirty=false;selected=revision=null
  shown=result.results||result

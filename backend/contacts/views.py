@@ -38,7 +38,7 @@ def writable(request):
         raise PermissionDenied("Read-only role")
 
 
-def filtered(request):
+def filtered(request, *, phrase=None):
     state = request.query_params.get("state", "active")
     if state not in {"active", "archived", "trash"}:
         raise ValidationError("Invalid state")
@@ -95,7 +95,7 @@ def filtered(request):
         except ValueError:
             raise ValidationError("Invalid company") from None
         query = query.filter(company_record_id=identifier)
-    if search := request.query_params.get("q"):
+    if search := phrase or request.query_params.get("q"):
         query = query.filter(
             Q(name__icontains=search[:200])
             | Q(company__icontains=search[:200])

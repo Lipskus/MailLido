@@ -564,3 +564,42 @@ def test_csv_reimport_after_stop_keeps_one_identity_and_decision(member_client):
     detail = client.get(f"/api/v1/contacts/{original.pk}/").json()
     assert detail["suppressed"] is True
     assert Suppression.objects.get().recipient_key == original.pk
+
+
+def test_contact_search_reference_is_session_bound_and_requeries(member_client):
+    path = "/api/v1/contacts/search/"
+    client = member_client
+    user = get_user_model().objects.get(username="contact-member")
+    other = type(client)()
+    other.force_login(user)
+    contact = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="private@port.example"),
+        name="Harbour",
+        language="de",
+    )
+    response = post(client, path, {"phrase": "private@", "language": "de"})
+    assert response.status_code == 200 and "no-store" in response["Cache-Control"]
+    assert response.json()["count"] == 1
+    ref = {"reference": response.json()["reference"]}
+    assert post(other, path, ref).status_code == 404
+    assert post(client, path, ref | {"language": "pl"}).json()["count"] == 0
+    assert post(client, path, ref | {"phrase": "x"}).status_code == 400
+    assert post(client, path, ref | {"offset": -1}).status_code == 400
+    assert post(client, path + "?state=trash", ref).status_code == 400
+    Contact.objects.filter(pk=contact.pk).update(state="archived")
+    assert post(client, path, ref).json()["count"] == 0
+    client.logout()
+    client.force_login(user)
+    assert post(client, path, ref).status_code == 404
+
+
+def test_contact_search_reference_expires_and_is_bounded(member_client):
+    path = "/api/v1/contacts/search/"
+    client = member_client
+    keys = [post(client, path, {"phrase": str(i)}).json()["reference"] for i in range(9)]
+    assert post(client, path, {"reference": keys[0]}).status_code == 404
+    session = client.session
+    session["contact_queries"][keys[-1]]["expires"] = 0
+    session.save()
+    assert post(client, path, {"reference": keys[-1]}).status_code == 404
+    assert post(client, path, {"reference": keys[1]}).status_code == 200

@@ -55,9 +55,10 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  expect((await response.json()).created).toBe(201)
  const language=page.locator('#search [name=language]')
  await language.selectOption('de')
+ await page.locator('#search [name=q]').fill(prefix)
  await page.locator('#search button.primary').click()
  for(const offset of [100,200]){
-  const loaded=page.waitForResponse(r=>r.url().includes('/api/v1/contacts/?')&&new URL(r.url()).searchParams.get('offset')===String(offset))
+  const loaded=page.waitForResponse(r=>r.url().endsWith('/api/v1/contacts/search/')&&r.request().postDataJSON().offset===offset)
   await button('Dalej').click()
   expect((await loaded).ok()).toBeTruthy()
  }
@@ -81,6 +82,10 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  await expect(page.locator('tr.picked')).toContainText(name)
  const state=await page.evaluate(()=>history.state)
  expect(state.offset).toBe(200)
+ expect(state.reference).toBeTruthy()
+ expect(JSON.stringify(state)).not.toContain(prefix)
+ expect(page.url()).not.toContain(prefix)
+ await expect(page.locator('#search [name=q]')).toHaveValue(prefix)
  expect(JSON.stringify(state)).not.toContain('@port.example')
  const thread=button('Otwórz wątek')
  const preview=page.locator('#mailPreview')
