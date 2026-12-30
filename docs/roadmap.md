@@ -1759,3 +1759,7 @@ Wyszukiwanie szans obejmuje adres kontaktu. Po zmianie pracodawcy ani oferta EUR
 ### F2 · 55 · wariant 26 oraz F3 · 05
 
 Przegląd szczegółów i sortowanie archiwów zachowują niezapisany harmonogram w sesji. Można cofnąć zmiany bez utraty wybranej pary. Osobne stany weryfikacji pliku i odtworzenia pozostają widoczne. Próba lokalna przeszła, trwa CI. [Foundation 4aec7b7](https://github.com/Lipskus/MailLido/actions/runs/52865874940) potwierdziło 9/9 zadań, w tym 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+
+### F3 · 05 · powrót z listy firmy
+
+Po odświeżeniu karty kontaktu otwartej z firmy CRM odczytuje bieżącą nazwę firmy z Django. W historii zapisuje identyfikator firmy i odwołanie do filtra, bez nazwy ani frazy. Próba w drugiej karcie obejmuje powrót do tej samej firmy i ustawienie fokusu na przycisku kontaktów. Test czeka na wynik GitHub Actions.

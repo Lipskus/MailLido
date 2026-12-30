@@ -78,8 +78,9 @@ function taskHistory(hash,filters,taskId){
  return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId,filter:{day,completed,owner,offset}}
 }
 function directoryOrigin(hash){
- if(section!=='contacts'||parentList||filter.company||(!filter.reference&&(filter.q||!filter.language&&!filter.offset)))return null
- return {hash,workspace:user.workspace,username:user.username,role:user.role,kind:'contactList',
+ if(section!=='contacts'||parentList&&parentList.section!=='companies')return null
+ if(!filter.company&&!filter.reference&&(filter.q||!filter.language&&!filter.offset))return null
+ return {hash,workspace:user.workspace,username:user.username,role:user.role,kind:'contactList',company:filter.company,
   language:filter.language||'',offset:filter.offset||0,reference:filter.reference}
 }
 function taskOrigin(hash){
@@ -93,6 +94,11 @@ function recoverTaskOrigin(){
   if(section==='contacts'&&(entry.language===''||langs.includes(entry.language))&&
      Number.isSafeInteger(entry.offset)&&entry.offset>=0&&entry.offset%100===0){
    filter={language:entry.language,offset:entry.offset}
+   if(entry.company!=null){
+    if(typeof entry.company!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(entry.company)){filter={};return}
+    filter.company=entry.company
+    parentList={section:'companies',id:entry.company,filter:{}}
+   }
    if(typeof entry.reference==='string'&&/^[a-f0-9-]{36}$/i.test(entry.reference))filter.reference=entry.reference
   }
   return
@@ -130,6 +136,19 @@ async function session(){
  if(location.hash==='#tasks'){section='tasks';recoverTaskOrigin()}
  else if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
  else if(location.hash==='#contacts')recoverTaskOrigin()
+ if(section==='contacts'&&filter.company){
+  const token=epoch
+  try{
+   const company=await api('companies/'+filter.company+'/')
+   if(token!==epoch)return
+   filter.label=company.name
+  }catch(error){
+   if(token!==epoch)return
+   if(error.code!==404)throw error
+   filter={};parentList=null;section='companies'
+   return directory('Firma jest niedostępna. Wybierz inną firmę.')
+  }
+ }
  await directory()
  if(route){
   try{await openRecord(route[2])}
