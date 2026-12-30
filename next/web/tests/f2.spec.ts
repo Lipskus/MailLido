@@ -79,7 +79,10 @@ test('F2: podgląd nie zmienia wyboru zbiorczego',async({page})=>{
 test('F2: sprzeciw blokuje wyjątek, wyłączony tracking to brak pomiaru',async({page})=>{
  await page.goto('/f2/#/do-powiazania')
  await page.locator('[data-action=stop]').click()
- await expect(page.locator('tbody')).toContainText('STOP')
+ const blocks=page.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Zakres',exact:true})})
+ const recipient=blocks.getByRole('row').filter({hasText:'marta@port.example'})
+ await expect(recipient).toContainText('STOP')
+ await expect(recipient).toContainText('Blokada')
  await page.goto('/f2/#/kwalifikacja-odbiorcow')
  await page.locator('[name=exception]').check()
  await page.locator('[name=reason]').fill('Aktywna szansa')

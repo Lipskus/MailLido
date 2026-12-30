@@ -32,12 +32,15 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 
 - [10, 38, 41, 56](../../next/web/tests/f2-series.spec.ts) — rozdzielenie pauz, doba, ochrona klienta i nieznany rok. Stan po odświeżeniu dotyczy tej samej karty.
 
+- [30, 38, 40, 54](../../next/web/tests/f2-shared-scope.spec.ts) — różnica pracodawcy, podgląd obciążenia i odbioru oraz osobne uprawnienie do raportu. Dwie karty w tym samym profilu. Dane ograniczane przed wysłaniem widoku przez BroadcastChannel. Nie zastępuje autoryzacji w API.
+- [03, 04, 66](../../next/web/tests/f2-access-flow.spec.ts) — pusta organizacja, błąd kodu i powrót do szkicu.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|
 |02|Firma i kontakt ogólny|osobne prawa i oba warianty bez Portu|
-|03|Hasło i pominięcie skrzynki|pusta baza bez danych demonstracyjnych|
-|04|Kod zapasowy|odwołanie sesji drugiego urządzenia|
+|03|Hasło, pusta baza i pominięcie skrzynki|trwała instalacja|
+|04|Kod zapasowy i odwołanie dostępu karty|drugie urządzenie|
 |05|DE strona 3, karta w osobnej zakładce, firma, wątek, powrót do zaznaczenia|treść z serwera i uprawnienia|
 |06|[Osobna historia trzech adresów](../../next/web/tests/f2-recipient-context.spec.ts)|trwałe relacje z wieloma firmami|
 |07|Wznowienie i korekta [07/50](../../next/web/tests/f2-import-ledger.spec.ts)|trwałość po stronie serwera|
@@ -62,18 +65,18 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |26|Wybór pary, blokada i plan naprawy|realne odtworzenie pary baz|
 |27|Wąski ekran i motyw|niemiecki interfejs i zoom|
 |28|Awarie integracji|niezależna kolejka powtórzeń|
-|29|List zewnętrzny|potwierdzenie przez Ewę|
+|29|List zewnętrzny i potwierdzenie przez Ewę|rzeczywisty IMAP|
 |30|Zmiana pracodawcy|zatrzymanie wyłącznie powiązanych plików|
 |31|Scalenie i stary link|osobne zasady dla adresu wspólnego|
 |32|Awaria odbioru|osobny Reply-To|
-|33|Próba po restarcie|drugi równoległy szkic|
+|33|Próba po odświeżeniu i drugi szkic|restart serwera|
 |34|Zatwierdzenie partii|osobny start wersji bazowej|
 |35|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |36|Zadanie przed regułą|późna klasyfikacja|
 |37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
 |38|Obciążenie konta i zmiana doby w Warszawie|wspólny licznik w dwóch sesjach|
 |39|Pobranie historii|konkretna stara wiadomość|
-|40|Zakres odpowiedzi|odrębne uprawnienia|
+|40|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach|egzekwowanie praw w API|
 |41|Otwarta szansa i osobny klient chroniony, odmowa wyjątku po STOP|kwalifikacja serwerowa|
 |42|Rezerwacja kontaktu|okno drugiego adresu|
 |43|Przekazanie telefonu|osobna próba dwóch kart; anulowanie|
@@ -87,7 +90,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |51|[Wybór nagłówków, zmiana kolejności, szkic z partii](../../next/web/tests/f2-columns.spec.ts)|trwały import i przypisanie odbiorców w API|
 |52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
-|54|Stan odbioru|dwa konta operatorów|
+|54|Stan odbioru i ograniczony widok jednej skrzynki|dwie sesje serwerowe|
 |55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|trwały planista|
 |56|Kalendarz regionu i terminy uczestników DE/PL|rzeczywisty planista|
 |57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|

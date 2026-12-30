@@ -290,3 +290,7 @@ Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/r
 ### F2 · 60–66 i F3 · powrót klawiaturą
 
 [7d8a5d3](https://github.com/Lipskus/MailLido/actions/runs/52757509338) — 200 zaliczonych testów prototypu, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52757509117) 8/8. [65b62e0 Foundation](https://github.com/Lipskus/MailLido/actions/runs/52758097275) 8/8. Na 60–64 zmieniono skalę, układ zaproszenia i obsługę błędu kodu. 65 ma skrót do formularza. 66 pokazuje wiadomość i dolny panel również przy 992 × 1586. [Testy](../next/web/tests/f2-access-flow.spec.ts) obejmują pustą organizację, błędny kod, zmianę adresu przy resecie oraz powrót do szkicu na 360 i 992 px. F3 szuka zadania po identyfikatorze, a przy braku wiersza wraca do filtra. Lokalna próba nawigacji Node zaliczona. Testy CI i nowy pomiar w toku.
+
+### F2 · 30, 38, 40, 54 · dwa okna
+
+[65b62e0](https://github.com/Lipskus/MailLido/actions/runs/52758097200) — 203 zaliczone, 1 błąd jednoznaczności selektora po dodaniu drugiej tabeli na 12. Próba STOP sprawdza teraz adres Marty, źródło i blokadę we właściwej tabeli. [Nowe warianty](../next/web/tests/f2-shared-scope.spec.ts) sprawdzają zakres przed i po ograniczeniu, zmianę firmy, dzień i awarię odbioru. Odrębne przełączniki dla rozmowy, obciążenia i raportu na 49. Lokalna próba Node wygenerowała 67 szablonów, sprawdziła 5/80 → 1/20 → brak raportu i zmianę obciążenia. To symulacja, bez drugiego urządzenia i bez potwierdzenia serwerowego. Oczekuje na CI.

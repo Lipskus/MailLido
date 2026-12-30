@@ -1,0 +1,77 @@
+import {test, expect, type Page} from '@playwright/test'
+
+const go=(page:Page,path:string,peer=false)=>page.goto('/f2/?room=scope-check'+(peer?'&view=ewa':'')+'#/'+path)
+const click=(page:Page,name:string)=>page.locator('[data-action="'+name+'"]').first().click()
+async function pair(page:Page,path:string){
+ const other=await page.context().newPage()
+ await go(page,'role-i-uprawnienia')
+ await go(other,path,true)
+ await expect(other.locator('main')).toContainText('Brak dostępu')
+ return other
+}
+
+test('40 · independently scope and withdraw the report during review',async({page})=>{
+ const other=await pair(page,'raport-kampanii')
+ const body=other.locator('main')
+ await click(page,'grantReport:all')
+ await expect(body).toContainText('5 / 80 · 6,25%')
+ const rows=body.locator('tbody tr')
+ await expect(rows).toHaveCount(5)
+ const removed=await rows.nth(1).locator('td').first().innerText()
+ await click(page,'grantReport:limited')
+ await expect(body).toContainText('1 / 20 · 5%')
+ await expect(rows).toHaveCount(1)
+ await expect(body).not.toContainText(removed)
+ await other.reload()
+ await expect(body).toContainText('1 / 20 · 5%')
+ await click(page,'grantReport:none')
+ await expect(body).toContainText('Brak dostępu')
+ await expect(rows).toHaveCount(0)
+})
+
+test('38 · both operators see recalculated capacity and day change',async({page})=>{
+ const route='nadawcy-i-czas'
+ const other=await pair(page,route)
+ await click(page,'grantSchedule')
+ const available=other.locator('tr').filter({hasText:'Łącznie kampanie'})
+ await expect(available).toContainText('40')
+ await go(page,route)
+ await page.locator('[name=manual]').fill('12')
+ await click(page,'replan')
+ await expect(available).toContainText('38')
+ await click(page,'advanceDay')
+ await expect(available).toContainText('40')
+ await expect(other.locator('main')).toContainText('21 sty 2025')
+ await go(page,'role-i-uprawnienia')
+ await click(page,'grantSchedule')
+ await expect(other.locator('main')).toContainText('Brak dostępu')
+})
+
+test('54 · mailbox outage and return with a single visible account',async({page})=>{
+ const other=await pair(page,'stan-systemu')
+ const body=other.locator('main')
+ await click(page,'grantSchedule')
+ await expect(body).toContainText('Połączona')
+ await go(page,'dodaj-skrzynke')
+ await click(page,'inactive')
+ await expect(body).toContainText('Błąd odbioru')
+ await expect(body).toContainText('10:42')
+ await other.getByText('Sprawdź skrzynkę').click()
+ await expect(body.locator('tbody tr')).toHaveCount(1)
+ await expect(body).not.toContainText('biuro@zespol.example')
+ await other.getByText('Wróć do stanu systemu').click()
+ await expect(body).toHaveAttribute('data-screen','54')
+ await expect(body).toContainText('Błąd odbioru')
+})
+
+test('30 · employer change appears without sharing the old attachment',async({page})=>{
+ const other=await pair(page,'kontakty/marta')
+ await click(page,'grantMail')
+ await expect(other.locator('main')).toContainText('Zarejestrowane listy')
+ await go(page,'kontakty-i-edycja-osoby')
+ await page.locator('[name=affiliation]').fill('NowaFirma')
+ await click(page,'save')
+ await expect(other.locator('main')).toContainText('Port → NowaFirma')
+ await expect(other.locator('main')).toContainText('Udział wstrzymany')
+ await expect(other.locator('[download]')).toHaveCount(0)
+})
