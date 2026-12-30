@@ -1431,3 +1431,7 @@ W CRM v1 przy widocznym podglądzie sprawdzamy historię i powiązane zadania co
 ### F2 · 05, 06, 14 i 21 · firma i dane osoby
 
 Firma ma osobny wybór opiekuna przy telefonie. Usunięto język EN z kodów krajów. Przy zapisie sprawdzamy też konflikt z adresem osoby lub innej firmy. Wyszukiwarka listy uwzględnia ogólny e-mail i telefon zapisanej firmy. Podgląd adresata i kwalifikacja używają aktualnego imienia z karty. Próba 06 sprawdza dwie odmowy i ponowną edycję po odświeżeniu.
+
+### F3 · oddzielne środowiska testów powrotu do szkicu
+
+[Foundation 2848057](https://github.com/Lipskus/MailLido/actions/runs/52848778951) pokazało limit logowań przed wejściem do wariantu 2FA. Uruchomienia CRM i obu wariantów pliku zz-recovery mają oddzielne procesy Django oraz bazy na runnerach CI, z rozłącznymi raportami. Bez zmiany limitów aplikacji.

@@ -52,6 +52,10 @@ jobs:
       - run: docker build -t maillido-test:${{ matrix.service }} ${{ matrix.service }}
   frontend:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [crm, recovery]
     env:
       MAILLIDO_ENV: development
       DJANGO_SETTINGS_MODULE: config.dev_settings
@@ -90,12 +94,17 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - run: npm run test:e2e
+      # Each runner has its own dev database and source login budget.
+      - if: matrix.suite == 'crm'
+        run: npm run test:e2e -- --grep-invert zz-recovery
+        working-directory: frontend
+      - if: matrix.suite == 'recovery'
+        run: npm run test:e2e -- zz-recovery.spec.js
         working-directory: frontend
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: browser-evidence
+          name: browser-evidence-${{ matrix.suite }}
           path: |
             frontend/test-results/
             frontend/playwright-report/
