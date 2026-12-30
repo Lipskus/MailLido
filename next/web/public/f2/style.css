@@ -1820,3 +1820,6 @@ main[data-screen="8"] .module th:is(:nth-child(3),:nth-child(4)){white-space:now
  .mappingDesk table:first-child:has([name=map0]) th:first-child{width:23%}
  .mappingDesk table:first-child:has([name=map0]) th:last-child{width:31%}
 }
+.restrictionHistory{border-top:1px solid var(--line);margin-top:.7em;padding-top:.85em}
+.restrictionHistory .event{font-size:.92em;overflow-wrap:anywhere}
+.restrictionHistory .event time{display:block;float:none;margin:0;font-variant-numeric:tabular-nums}

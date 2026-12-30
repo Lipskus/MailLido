@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation 1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735302) · 8/8 zadań, 316 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation 1b6a83d](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 316/316 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 317/317 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1203,3 +1203,11 @@ Foundation 1609f16 zakończyło 8/8 zadań, w tym 316 testów backendu i 10 CRM.
 ### F2 · 07 i 50 · zgodność podglądu z wynikiem importu
 
 Dodano wybór kolumn, telefon i przykłady z tej samej próbki. Import respektuje pominiętą firmę, język i kraj oraz wybranego opiekuna. Pominięcie kolumny języka usuwa błąd wiersza 38, co zmienia liczbę kandydatów w kwalifikacji. Korekta nie może zająć adresu innego wiersza lub kontaktu. Próbka nie aktualizuje istniejących kontaktów. Kontrola w CI w toku.
+
+### F2 · 10 · historia sprzeciwu i archiwizacji
+
+Bieżący wpis pokazuje aktualne imię i adres, a zdarzenia zachowują dane z chwili decyzji. Próba obejmuje archiwizację, przywrócenie, zmianę danych i przejście na adres ogólny bez historii osoby. Historia dotyczy sesji prototypu.
+
+### F3 · 1b6a83d · weryfikacja uprawnień
+
+[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317/317 backendu i 10/10 CRM. Próba odczytu historii obejmuje zmianę roli i utratę dostępu w izolowanym API v2.

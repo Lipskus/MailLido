@@ -474,6 +474,7 @@ function commitQuick(i,n,c){
   if(!reason)return notice('Podaj uzasadnienie.')
   summary=reason
   if(n===4){
+   recordRestriction('Sprzeciw w rozmowie',i)
    s.blockedPeople=[...new Set([...(s.blockedPeople||[]),i])]
    if(!i)s.stop=true
   }
@@ -1741,11 +1742,25 @@ function bundleSummary(){
  const canCall=phone&&!s.task
  return box(heading('Podgląd zestawu'),...steps.map(k=>between(k,lines[k])),pending?input('bundleDeal','Nazwa szansy'):'',pending?input('bundleDate','Termin szansy','','date'):'',canCall||pending?btn('applyBundle',s.withdrawn&&deal?'Zatwierdź tylko telefon':'Zatwierdź pozostałe działania','primary'):'Brak czynności do wykonania',btn('cancelBundle','Zamknij podgląd'))
 }
+function recordRestriction(action,person=0){
+ const entry={action,person,address:contactMail(person),name:person?customer(person):directoryName(),
+  company:person?people[person][1]:s.affiliation||'Port',when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})}
+ s.restrictionEvents??=[]
+ s.restrictionEvents.unshift(entry)
+}
+function restrictionHistory(current){
+ if(current.person===undefined)return ''
+ const entries=(s.restrictionEvents||[]).filter(r=>r.person===current.person)
+ if(!entries.length)return ''
+ return '<div class="restrictionHistory">'+heading('Historia zmian')+entries.map(r=>event(
+  esc(r.action),esc([r.name,r.address,r.company].filter(Boolean).join(' · ')),esc(r.when)
+ )).join('')+'</div>'
+}
 function restrictionRecords(){
  const rows=[{key:'office',address:'biuro@port.example',company:'Port',reason:'Sprzeciw',source:'Adres ogólny'}]
  if(s.officeStopped)rows.push({key:'marina',address:'biuro@marina.example',company:'Marina',reason:'Sprzeciw · wcześniejszy list',source:'Adres ogólny'})
  if(s.stop||s.unsub||s.rules?.all||s.blockedPeople?.includes(0))rows.push({
-  key:'person',address:s.mail,name:marta,company:s.affiliation||'Port',reason:s.pending?'STOP · oczekuje':s.stop||s.unsub?'STOP':'Blokada kontaktu',
+  key:'person',address:s.mail,name:directoryName(),company:s.affiliation||'Port',reason:s.pending?'STOP · oczekuje':s.stop||s.unsub?'STOP':'Blokada kontaktu',
   scope:s.rules?.all?'Wszystkie':'Marketing',source:s.unsub?'Rezygnacja':s.merged?'Import':'Kontakt',person:0})
  for(const i of new Set(s.blockedPeople||[])){
   if(!i)continue
@@ -1758,7 +1773,7 @@ function restrictionRecords(){
  for(const [name,company,,address,,,,blocked] of s.importRows||[]){
   if(blocked)rows.push({key:'csv-'+rows.length,address,name,company,reason:'STOP',source:'Import'})
  }
- if(s.archived)rows.push({key:'archive',address:s.mail,name:marta,company:s.affiliation||'Port',reason:'Archiwum',source:'Kontakt',scope:'Wszystkie',person:0})
+ if(s.archived)rows.push({key:'archive',address:s.mail,name:directoryName(),company:s.affiliation||'Port',reason:'Archiwum',source:'Kontakt',scope:'Wszystkie',person:0})
  return rows
 }
 function restrictionDesk(){
@@ -1774,7 +1789,7 @@ function restrictionDesk(){
  const detail=current?stack(heading(esc(current.address||current.name)),tag(current.key==='archive'?'Archiwum':'Blokada'),heading(current.source),
   list(['Powód',esc(current.reason)],['Zakres',current.scope||'Marketing'],['Firma',esc(current.company||'—')]),
   current.source==='Adres ogólny'?'Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.':current.person!==undefined&&people[current.person]?recordLink(2,current.person,current.name):esc(current.name),
-  current.source==='Import'?link(10,'Sprawdź import'):''):'Brak pozycji do podglądu'
+  current.source==='Import'?link(10,'Sprawdź import'):'',restrictionHistory(current)):'Brak pozycji do podglądu'
  const links=stack('<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty'))
  return [stack(controls,'<div class="blockTable">'+(rows.length?table('Adres e-mail|Kontakt|Firma|Powód|Źródło|Zakres|Stan',rows):'Brak wyników dla tych filtrów')+'</div>','<small aria-live="polite">Widoczne: '+rows.length+'</small>'),stack('<div class="blockPreview">'+detail+'</div>',links)]
 }
@@ -1812,7 +1827,7 @@ function extraPanel(n){
 
  case 45:return stack(heading('Pierwsze pobranie'),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',s.pending?'Oczekujące decyzje: 1':'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
- case 12:return stack(heading(marta),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
+ case 12:return stack(heading(esc(directoryName())),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
  table('Kampania|Stan udziału',[
  ['Porty',participation(s.personPaused,'resumePerson')],
  ['Mariny DE',participation(s.dePaused,'resumeDE')]]))
@@ -4020,6 +4035,7 @@ function extra(a,k){
   }
   s.outcomes[k]={kind,reason,...(kind==='Polecenie'?{address}:{})}
   if(kind==='Sprzeciw'){
+   if(people[+k])recordRestriction('Sprzeciw w kampanii',+k)
    s.blockedPeople??=[];s.blockedPeople.push(+k)
    if(+k===0)s.stop=true
   }
@@ -4060,7 +4076,7 @@ function extra(a,k){
   s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]
   if(s.edgeOff){s.campaign=false;s.openBatch=null;s.queuePage=0}
   const checkedAt=networkLog(s.edgeOff?'Odłączono synchronizację':'Przywrócono synchronizację')
-  if(!s.edgeOff&&s.pending){s.pending=false;s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=checkedAt}
+  if(!s.edgeOff&&s.pending){recordRestriction('Potwierdzono synchronizację');s.pending=false;s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=checkedAt}
   break
  case 'filterBlocks':
   s.restrictionFilters={term:val('blockTerm'),origin:val('blockOrigin'),scope:val('blockScope'),state:val('blockState')}
@@ -4068,10 +4084,12 @@ function extra(a,k){
  case 'clearBlocks':delete s.restrictionFilters;delete s.restrictionKey;break
  case 'pickBlock':s.restrictionKey=k;break
  case 'archivePerson':
+  recordRestriction(s.archived?'Przywrócenie bez wznowienia':'Archiwizacja kontaktu')
   s.archived=!s.archived;s.personPaused=s.dePaused=true
   s.approved=s.exception=false;delete s.fields[21];break
  case 'resumeDE':case 'resumePerson':
   if(s.stop||s.archived||s.unsub)return notice('Blokada kontaktu nie pozwala wznowić udziału.')
+  recordRestriction(a==='resumeDE'?'Wznowienie · Mariny DE':'Wznowienie · Porty')
   if(a==='resumeDE')s.dePaused=false
   else s.personPaused=false
   notice('Zdjęto pauzę kontaktu. Nie wysłano wiadomości.');break
@@ -4199,6 +4217,7 @@ function extra(a,k){
    if(!val('affiliation'))return notice('Podaj nazwę pracodawcy.')
    if((s.affiliation||'Port')!==val('affiliation')){s.employmentLog??=[];s.employmentLog.unshift((s.affiliation||'Port')+' → '+val('affiliation'));if(s.attached&&(s.fileFor||s.mail)===s.mail)s.fileStale=true;s.employerChanged=true;s.personPaused=true;s.approved=false}
    if(primary!==s.mail.toLowerCase()){
+    if(s.stop||s.unsub||s.archived||s.rules?.all)recordRestriction('Zmiana adresu · poprzednie dane')
     if(s.rules){s.rules.basis=false;s.rules.subscription=false}
     if(s.attached)s.fileStale=true
     s.personPaused=true;s.approved=false;delete s.previewSignature
@@ -4379,6 +4398,7 @@ function extra(a,k){
   }
   if(!checked('confirm'))return notice('Potwierdź zgodność osoby.')
   const records=mergeSources(person),choice=s.mergeChoices?.[person]||0
+  recordRestriction('Scalenie · zachowano blokadę',person)
   if(person){
    s.pairMerges??={}
    s.pairMerges[person]={records,choice}
@@ -4450,7 +4470,7 @@ function extra(a,k){
  }
  case 'attach':approveAttachment(false);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
- case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
+ case 'stop':recordRestriction('Sprzeciw · STOP');delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
  case 'sample':if(id===43&&inactiveAccount(selectedMailbox())||id===46&&inactiveAccount(val('sender'))||id===25&&inactiveAccount(email))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
@@ -4709,6 +4729,7 @@ function extra(a,k){
    break
   }
   if(s.unsub)return
+  recordRestriction(s.edgeOff?'Rezygnacja · oczekuje':'Rezygnacja z wiadomości')
   s.unsub=true;s.approved=false
   if(s.edgeOff)s.pending=true
   else {s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=new Date().toLocaleTimeString('pl-PL')}
