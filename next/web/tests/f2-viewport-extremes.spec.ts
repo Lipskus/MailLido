@@ -1,7 +1,9 @@
+import {inspectControls} from './f2-controls'
 import {test,expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
 
 test('27 · 67 direct routes at 360 and 1920 including desktop row density',async({page})=>{
+ const audit:{screen:number,width:number,visible:number,flags:number[][]}[]=[]
  const errors:string[]=[]
  page.on('pageerror',error=>errors.push(error.message))
  mkdirSync('evidence/f2',{recursive:true})
@@ -23,6 +25,7 @@ test('27 · 67 direct routes at 360 and 1920 including desktop row density',asyn
     await document.fonts.ready
     await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
    })
+   audit.push({screen:screen,width,...await page.locator('main').evaluate(inspectControls)})
    const actual=await page.evaluate(()=>document.documentElement.scrollWidth)
    expect.soft(actual,'screen '+screen+' at '+width).toBeLessThanOrEqual(width)
    let bottom=0
@@ -38,5 +41,7 @@ test('27 · 67 direct routes at 360 and 1920 including desktop row density',asyn
   }
  }
  writeFileSync('evidence/f2/viewport-extremes.json',JSON.stringify(metrics))
+ expect(audit).toHaveLength(134)
+ writeFileSync('evidence/f2/controls-extremes.json',JSON.stringify(audit))
  expect(errors).toEqual([])
 })

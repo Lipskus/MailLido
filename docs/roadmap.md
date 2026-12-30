@@ -1451,3 +1451,7 @@ Zamknięcie z listy albo karty wymaga potwierdzenia daty i wartości lub jawnego
 ### F2 · 66 · czytelność terminu
 
 Po porównaniu 992 × 1586 poprawiono łamanie etykiety godziny i dodano identyfikację rozmówcy oraz firmy na arkuszu zadania. Nowa próba mierzy liczbę wierszy podpisu i prawą krawędź przy 360, 640, 720 oraz 992 px.
+
+### F2 · pomiar przycięć i łamania tekstu
+
+Do 67 ekranów przy 360, 390, 1440 i 1920 px dodano pomiary widocznych nagłówków, etykiet, odnośników, podsumowań i przycisków. Pliki controls-standard.json i controls-extremes.json wskazują pozycję, szerokość nadmiaru, podzielone wyrazy oraz trafienie w inną kontrolkę. Rejestrujemy geometrię bez treści pól. To lista do oględzin, nie automatyczna akceptacja wizualna.

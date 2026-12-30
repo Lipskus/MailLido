@@ -1,7 +1,9 @@
+import {inspectControls} from './f2-controls'
 import { test, expect } from '@playwright/test'
 import { mkdirSync, copyFileSync, writeFileSync, readFileSync } from 'node:fs'
 
 test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
+ const audit:{screen:number,width:number,visible:number,flags:number[][]}[]=[]
  const errors:string[]=[]
  page.on('pageerror',err=>errors.push(err.message))
  mkdirSync('evidence/f2',{recursive:true})
@@ -20,6 +22,7 @@ test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
    await expect(page.locator('main')).toHaveAttribute('data-screen',String(n))
    if(n===1&&width===1440)await expect(page.locator('[data-action=send]')).toBeInViewport({ratio:1})
    expect.soft(await page.locator('main').innerText()).not.toContain('undefined')
+   audit.push({screen:n,width,...await page.locator('main').evaluate(inspectControls)})
    await page.screenshot({path:'evidence/f2/'+width+'-'+n+'.png',fullPage:true})
    expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth),'width '+width+' screen '+n).toBeLessThanOrEqual(width)
    if(n===3&&width===1440){
@@ -28,6 +31,8 @@ test('F2: wymiary, błędy i zrzuty widoków', async ({page})=>{
    }
   }
  }
+ expect(audit).toHaveLength(134)
+ writeFileSync('evidence/f2/controls-standard.json',JSON.stringify(audit))
  expect(errors).toEqual([])
  const refs=Array.from(readFileSync('../../docs/product-pl/f2.md','utf8').matchAll(/\(f1\/([\w.-]+\.png)\)/g),m=>m[1])
  expect(refs).toHaveLength(links.length)
