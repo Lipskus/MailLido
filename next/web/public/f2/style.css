@@ -1790,3 +1790,17 @@ main[data-screen="66"] .task .phoneSave [data-action=saveTask]{position:static;m
 .callScopes button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
 .callScopes a{margin-left:auto}
 @media(max-width:600px){.callScopes{gap:.5em;font-size:.88em}.callScopes a{margin:.5em 0}}
+main[data-screen="7"] .module aside .row:has([name=date]){display:flex;flex-wrap:wrap;gap:.65em}
+main[data-screen="7"] .module aside .row:has([name=date]) label{min-width:0;flex:1 1 8em}
+main[data-screen="7"] .module aside [name=memo]{min-height:6.4em}
+main[data-screen="7"] .module aside [data-action=save]{width:100%}
+main[data-screen="7"] :is(.portStaff,.portDeals) :is(td,th){padding:.55em .48em}
+main[data-screen="7"] :is(.portStaff,.portDeals) td:first-child{font-weight:600}
+main[data-screen="7"] .portDeals td:nth-child(2){white-space:nowrap}
+main[data-screen="7"] .portDeals td:nth-child(4){text-align:center}
+@media(min-width:1200px){
+ main[data-screen="7"] .module>section>.stack{font-size:.94em}
+ main[data-screen="7"] .module>section>.stack>h2{font-size:1.16em;margin-top:1.3em}
+ main[data-screen="7"] .module aside>.stack{gap:.65em}
+ main[data-screen="6"] .bar label{display:flex;align-items:center;gap:.35em}
+}

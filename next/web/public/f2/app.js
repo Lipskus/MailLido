@@ -811,7 +811,7 @@ function render(){
   const filters=s.directoryFilters?.[id]||{}
   field('local').value=filters.local||''
   if(id===5)field('directoryLang').value=filters.lang||'Wszystkie'
-  else{field('unassigned').checked=!!filters.unassigned;firmMatch()}
+  else{field('unassigned').checked=!!filters.unassigned;field('openDeals').checked=!!filters.openDeals;firmMatch()}
   sortDirectory();filterDirectory()
  }
  if(id===8&&!denied)filterSegment()
@@ -1854,6 +1854,25 @@ function directoryCard(k){
   k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':r.sent?recordLink(1,k,'Otwórz wątek'):'Brak powiązanej rozmowy'),
   stack(heading('Notatka wewnętrzna'),area('recordMemo','Treść',''),btn('recordNote:'+k,'Zapisz notatkę','primary'),link(3,'Wróć do odbiorców')))
 }
+function portStaff(){
+ const staff=[['Tomasz Lewandowski','Dyrektor operacyjny','tomasz@port.example','—']]
+ if((s.affiliation||'Port')==='Port')staff.unshift([link(2,esc(directoryName())),esc(s.position||'Kierowniczka zakupów'),esc(s.mail||'—'),esc(s.phone||'—')])
+ return staff
+}
+function companyOverview(){
+ const staff=portStaff(),steps=companySteps()
+ const chances=pipelineData().filter(r=>r.i===0)
+ const rows=chances.map(r=>{
+  const forecast=forecastFor(r)
+  return [dealLabel(r),money(r.value,r.unit),tag(r.stage),forecast.chance===''?'—':forecast.chance+'%',forecast.close?shortDate(forecast.close):'—']
+ })
+ return stack(tabs([[7,'Przegląd'],[5,'Kontakty'],[30,'Sprzedaż'],[18,'Kampanie'],[15,'Pliki']]),
+  heading('Pracownicy ('+staff.length+')'),'<div class="portStaff">'+table('Osoba|Stanowisko|E-mail|Telefon',staff)+'</div>',
+  heading('Szanse sprzedaży ('+rows.length+')'),'<div class="portDeals">'+table('Nazwa|Wartość|Etap|Prawdopodobieństwo|Zamknięcie',rows)+'</div>',
+  steps?stack(heading('Następne działania'),steps):'',
+  heading('Aktywności (ostatnie)'),...(s.portHistory||[]).map(a=>event(esc(a.kind),esc([a.contact,a.memo].filter(Boolean).join(' · ')))),
+  event('Odpowiedź Marty',link(1,'Poczta'),'10:38'))
+}
 function firmPanel(){
  return stack(row(ava('Port','big'),stack(heading('Port'),'port.example')),tag('Centrala'),list(['Branża','Porty'],['Pracownicy','51–200'],['Adres','ul. Portowa 12, Gdańsk'],['Telefon',phone],['Ogólny e-mail','biuro@port.example'],['Opiekun',adam],['Zespół',ewa]),row(tag('Porty'),tag('B2B')),link(6,'Wszystkie firmy'))
 }
@@ -2009,11 +2028,11 @@ function companyDirectory(){
  const firmRows=items.map((name,i)=>{
   const details=s.firmDetails?.['company:'+name]||{}
   const co=i<people.length?recordLink(7,i,esc(name)):btn('firm:'+i,esc(name),'flat')
-  return [row(ava(name),co),esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—')),esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:2):0,i<people.length?people[i][3]:'—',row(ava(adam),adam)]
+  return [row(ava(name),co),esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—')),esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(adam),adam)]
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
  const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa *',details?chosen:''),input('domain','Domena',details?.domain),row(input('phone','Telefon',details?.phone),select('country','Kraj',['PL','DE','EN'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
- return directoryLayout(title('Firmy','<input class="grow" name="local" type="search" aria-label="Szukaj firmy" placeholder="Szukaj firmy lub domeny">',check('unassigned','Bez pracowników'),'<span id="directoryCount" aria-live="polite"></span>',btn('newFirm','＋ Nowa firma','primary')),table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form)
+ return directoryLayout(title('Firmy','<input class="grow" name="local" type="search" aria-label="Szukaj firmy" placeholder="Szukaj firmy lub domeny">',check('unassigned','Bez pracowników'),check('openDeals','Z otwartą szansą'),'<span id="directoryCount" aria-live="polite"></span>',btn('newFirm','＋ Nowa firma','primary')),table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form)
 }
 const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.example']
 function copyRecipients(cc='',bcc=''){
@@ -2072,6 +2091,8 @@ function sortDirectory(){
 function filterDirectory(){
  const query=val('local').toLocaleLowerCase('pl')
  const emptyOnly=id===6&&field('unassigned').checked
+ const openOnly=id===6&&field('openDeals').checked
+ const companies=openOnly?new Set(pipelineData().filter(r=>!forecastFor(r).closed).map(r=>r.i)):null
  const lang=id===5?val('directoryLang'):'Wszystkie'
  const rows=root.querySelectorAll('.crmList>section tbody tr')
  let count=0
@@ -2079,7 +2100,7 @@ function filterDirectory(){
   const i=Number(tr.dataset.source)
   const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate,s.phone].join(' '):i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]):''
   const matches=(tr.textContent+' '+(extra||'')).toLocaleLowerCase('pl').includes(query)
-  tr.hidden=!matches||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
+  tr.hidden=!matches||(openOnly&&!companies.has(i))||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
   if(!tr.hidden)count++
  })
  if(id===5)selectionStatus()
@@ -2276,7 +2297,7 @@ function queueView(){
  const emptySender=stack(heading(esc(sender)),'Brak partii dla tej skrzynki.',link(24,'Zasady nadawców'))
  const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],['Planowany termin',when(batch.members[0])],['Ostatni termin',when(batch.members.at(-1))],['Na godzinę',accountLimits(email).hour||10],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak partii w wybranym stanie'
  const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table('Termin wysyłki|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
- const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[icon('mail')+esc(a),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
+ const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
  const {allocation,available,day}=sharedCapacity()
  const meters=allocation.map((count,i)=>'<div class="dispatchMeter">'+between(esc(i?'Mariny DE':'Porty'),'<strong>'+count+' / '+available+'</strong>')+'<progress aria-label="'+(i?'Mariny DE':'Porty')+'" value="'+count+'" max="'+(available||1)+'"></progress></div>')
  const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,i?0:s.manual||0)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)
@@ -3313,7 +3334,7 @@ function screen(n){
  case 4:case 67:return daily()
  case 5:return directory(crm)
  case 6:return companyDirectory()
- case 7:return layout(stack(tabs([[7,'Przegląd'],[5,'Kontakty'],[30,'Sprzedaż'],[18,'Kampanie'],[15,'Pliki']]),heading('Pracownicy (2)'),table('Osoba|Stanowisko|E-mail|Telefon',[[link(2,marta),'Kierowniczka zakupów',esc(s.mail),esc(s.phone)],['Tomasz Lewandowski','Dyrektor operacyjny','tomasz@port.example','—']]),heading('Szanse sprzedaży'),table('Nazwa|Wartość|Etap',[[link(31,offer),'12 000 EUR',esc(s.stage)],['Druga oferta','8 000 PLN',s.otherLost?'Przegrana':'Otwarta']]),heading('Następne działania'),companySteps(),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
+ case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),heading('Warunki segmentu'),
   '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Źródło|Przykład|Pole docelowe',['Imię','Firma','E-mail','Język','Kraj'].map((x,i)=>[x,[marta,'Port',esc(s.mail),'PL','PL'][i],select('map'+i,'',['Imię','Firma','E-mail','Język','Kraj','Pomiń'],s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
@@ -4138,7 +4159,7 @@ function extra(a,k){
   if(id===17){
    if(val('match')===marta){s.personPaused=true;s.exception=false;s.approved=false;delete s.fields[21];delete s.previewSignature}
   }
-  if(id===5||id===6){delete values.local;delete values.directoryLang;delete values.unassigned}
+  if(id===5||id===6){delete values.local;delete values.directoryLang;delete values.unassigned;delete values.openDeals}
   if(id===5){
    if(!val('firstName')&&!val('lastName'))return notice('Podaj imię lub nazwisko.')
    values.firstName=val('firstName');values.lastName=val('lastName')
@@ -4172,10 +4193,11 @@ function extra(a,k){
   if(id===7){
    if(!val('memo'))return notice('Wpisz przebieg rozmowy.')
    if(val('step')&&(!val('date')||!val('time')))return notice('Wybierz datę i godzinę następnego kroku.')
-   s.notes.unshift(val('memo'))
+   s.portHistory??=[]
+   s.portHistory.unshift({kind:val('activityKind'),contact:val('activityContact'),memo:val('memo')})
    if(val('step')){
     s.activities??=[]
-    s.activities.unshift({...values})
+    s.activities.unshift({step:val('step'),date:val('date'),time:val('time'),owner:val('owner')})
    }
    delete s.fields[7];notice('Aktywność zapisana · Port')
    render();return
@@ -4747,9 +4769,9 @@ document.addEventListener('input',e=>{
   persist()
  }
  if(!s.workspace&&id===6&&['company','domain'].includes(name))firmMatch()
- if(!s.workspace&&[5,6].includes(id)&&['local','directoryLang','unassigned'].includes(name)){
+ if(!s.workspace&&[5,6].includes(id)&&['local','directoryLang','unassigned','openDeals'].includes(name)){
   s.directoryFilters??={}
-  s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked}
+  s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked,openDeals:field('openDeals')?.checked}
   filterDirectory();persist()
  }else if(id===58&&name==='local'&&!s.workspace){s.searchText=value;filterResults();persist()}
  else if(id===15&&name==='local'&&!s.workspace){s.materialQuery=value;filterMaterials();persist()}

@@ -1183,3 +1183,7 @@ Dla telefonów rozdzielono Moje, Zlecone przeze mnie i Zespół. Zmiana wykonawc
 ### F2 · weryfikacja f331aff
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 39 parach zmieniły się piksele po odświeżeniu. Sprawdzono na zrzutach nagłówek i formularz ekranu 66, zakładki telefonów 32 i wyniki 58. Przy 390 px w kolejce 26 adresy nie nachodzą już na poniedziałek, lecz przy zawijaniu na końcu zostaje pojedyncza litera. [Foundation f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124286) · 8/8 zadań, 314/314 backend i 10/10 CRM. Trasy katalogu v2 są nadal dostępne wyłącznie w konfiguracji testowej.
+
+### F2 · 06, 07 i 26 / próby 19, 30, 48
+
+Licznik pracowników i karta Portu korzystają ze wspólnej listy. Zmiana pracodawcy usuwa bieżące dane z tej listy i zachowuje szanse w EUR oraz PLN. Filtr „Z otwartą szansą” uwzględnia zamknięcie i wznowienie. Historia firmy przechowuje rodzaj aktywności, rozmówcę i notatkę. Do wykonawcy trafia tylko kolejny krok z terminem. W tabeli nadawców dopuszczono podział adresu po znaku @.
