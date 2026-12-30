@@ -22,8 +22,10 @@ from campaigns.tasks import ready_batch, recover_interrupted
 from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
-from directory.models import Person, PersonAddress
+from directory.contact_review import review, withdraw
+from directory.models import Audience, ContactReview, ListSubscription, Person, PersonAddress
 from directory.reply_stop import confirm_reply_stop
+from directory.views import Conflict
 from mailboxes import transports
 from mailboxes.models import ConnectionTest, Mailbox, MailboxGrant
 from recipient_control.client import PublicUnavailable
@@ -779,3 +781,95 @@ def test_two_firms_get_separate_agreed_documents_without_public_service(
         assert letter["Message-ID"]
         message_ids.add(str(letter["Message-ID"]))
     assert len(message_ids) == 2
+
+
+@pytest.fixture
+def prepared_review(client, settings, local_receiver):
+    settings.CORE_SENDING_ENABLED = True
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
+    edge = Edge()
+    initialize(edge)
+    org, user, contact, encrypted = imported_receiver(client, local_receiver, "pl")
+    box = local_box(org, user, "adam@port.example", encrypted, "pl")
+    person = Person.objects.create(owner=user, name=contact.name)
+    PersonAddress.objects.create(person=person, identity=contact.identity, primary=True)
+
+    def draft(kind, markup=""):
+        variant = {"subject": "Port", "text": "Odpowiedz STOP", "html": markup}
+        campaign = Campaign.objects.create(
+            mailbox=box,
+            created_by=user,
+            name="Port",
+            kind=kind,
+            purpose="marketing",
+            variants={"pl": variant},
+            window_start=0,
+            window_end=24,
+        )
+        campaign.audience.add(contact)
+        prepare(campaign.pk, user, edge)
+        return campaign.sendintent_set.get()
+
+    return user, contact, edge, draft
+
+
+def start_reviewed(intent, edge):
+    Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+    return deliver(intent.pk, edge)
+
+
+@pytest.mark.parametrize("change", ["withdraw", "resubscribe", "other_address", "unchanged"])
+def test_newsletter_review_binds_list_and_address(prepared_review, local_receiver, change):
+    user, contact, edge, draft = prepared_review
+    a = Audience.objects.create(owner=user, name="A")
+    b = Audience.objects.create(owner=user, name="B")
+    intent = draft("newsletter")
+    with pytest.raises(Conflict):
+        review(user, intent.pk, "CRM-1", audience=a.pk)
+    sub = ListSubscription.objects.create(audience=a, identity=contact.identity)
+    with pytest.raises(Conflict):
+        review(user, intent.pk, "CRM-1", audience=b.pk)
+    review(user, intent.pk, "CRM-1", audience=a.pk)
+    if change != "unchanged":
+        assert withdraw(user, sub.pk)
+        assert not withdraw(user, sub.pk)
+        if change == "resubscribe":
+            ListSubscription.objects.create(audience=a, identity=contact.identity)
+        if change == "other_address":
+            other = RecipientIdentity.objects.create(email="other@port.example")
+            ListSubscription.objects.create(audience=a, identity=other)
+    expected = "accepted" if change == "unchanged" else "contact_blocked"
+    assert start_reviewed(intent, edge) == expected
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(change == "unchanged")
+    assert not ListSubscription.objects.filter(audience=b).exists()
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+def test_format_cannot_replace_missing_contact_decision(prepared_review, local_receiver, kind):
+    user, _, edge, draft = prepared_review
+    intent = draft(kind, "<p>Port</p>")
+    with pytest.raises(ValidationError):
+        review(user, intent.pk, "  ")
+    if kind == "cold":
+        with pytest.raises(Conflict):
+            review(user, intent.pk, "CRM-2")
+    assert not ContactReview.objects.exists()
+    assert start_reviewed(intent, edge) == "contact_blocked"
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+def test_review_does_not_replace_the_public_service(prepared_review, local_receiver, kind):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        ListSubscription.objects.create(audience=audience, identity=contact.identity)
+    review(user, intent.pk, "CRM-3", audience=audience.pk if audience else None)
+    edge.available = False
+    assert start_reviewed(intent, edge) == "marketing_blocked"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+    assert ListSubscription.objects.count() == int(kind == "newsletter")

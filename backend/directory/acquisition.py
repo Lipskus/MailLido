@@ -20,6 +20,7 @@ from mailboxes.models import MailboxGrant
 from recipient_control.models import Suppression
 from sales.models import Opportunity, Task
 
+from .contact_review import verify_review
 from .models import ContactWindow, FirstContact, PersonAddress
 from .views import Conflict, scope, writer
 
@@ -283,6 +284,12 @@ def recheck_reservation(intent_id):
     # Serialize with reserve_first_contact, including the first insertion of a hold.
     org = intent.campaign.mailbox.organization_id
     Organization.objects.select_for_update().get(pk=org)
+    if not verify_review(intent_id):
+        updated = SendIntent.objects.filter(pk=intent_id, state="queued").update(state="blocked")
+        if not updated:
+            return "not_claimed"
+        audit(intent.campaign.created_by, "directory.contact_blocked", intent.pk)
+        return "contact_blocked"
     hold = FirstContact.objects.filter(intent_id=intent_id).first()
     if hold is None:
         return None

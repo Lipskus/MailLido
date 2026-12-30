@@ -1535,3 +1535,7 @@ Nowa próba używa jednej kampanii z dwoma adresatami PL i DE i oddzielnymi wers
 ### F2 · 27 · kontrola dostępności przy przewijaniu
 
 Ponowne przeliczenie plików geometrii cc7f646 dało 0 podzielonych słów, 0 przepełnionych kontrolek i 0 zasłoniętych środków w widocznej części paneli. Dla sześciu przypadków poza obszarem przewijania na ekranie 66 dodano próbę wskazania elementu po przewinięciu. Telefon, wykonawca i notatka w wąskim widoku mają etykiety obok pól. Raport CI zgłasza błąd po wykryciu powrotu problemu w dowolnym z 268 widoków. Nie zastępuje to porównania z makietami.
+
+### F3 · 59 · kontrola zapisu przed przyjęciem próby
+
+Migracja 0014 testowego katalogu rozdziela zapisy na listę i decyzję o kontakcie dla konkretnej wiadomości. W trzech testowych wariantach marketingowych sprawdzamy treść, konto, przydział skrzynki i adres. Newsletter wymaga niewycofanego zapisu na właściwą listę. Nowy zapis nie przywraca dawnego zatwierdzenia. Rozbudowano próby lokalne o A i B, ponowny zapis, inny adres, HTML bez podstawy i niedostępność usługi publicznej. Bez podłączenia do produkcyjnego formularza i bez połączeń z rzeczywistymi dostawcami. Czekamy na CI.

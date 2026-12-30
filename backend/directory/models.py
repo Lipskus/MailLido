@@ -153,3 +153,30 @@ class AffiliationChange(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["person", "revision"], name="person_affiliation_change")
         ]
+
+
+class ListSubscription(models.Model):
+    audience = models.ForeignKey(Audience, on_delete=models.PROTECT)
+    identity = models.ForeignKey(RecipientIdentity, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    withdrawn_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["audience", "identity"],
+                condition=models.Q(withdrawn_at=None),
+                name="active_list_address",
+            )
+        ]
+
+
+class ContactReview(models.Model):
+    intent = models.OneToOneField(
+        "campaigns.SendIntent", primary_key=True, on_delete=models.PROTECT
+    )
+    subscription = models.ForeignKey(ListSubscription, null=True, on_delete=models.PROTECT)
+    basis = models.CharField(max_length=200)
+    snapshot = models.CharField(max_length=64, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    withdrawn_at = models.DateTimeField(null=True)
