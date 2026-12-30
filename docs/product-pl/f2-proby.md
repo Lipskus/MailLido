@@ -72,7 +72,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |33|Próba po odświeżeniu i drugi szkic|restart serwera|
 |34|[Start bazowy i oddzielny szkic +20](../../next/web/tests/f2-ledger.spec.ts)|trwała kolejka|
 |35|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
-|36|Zadanie przed regułą|późna klasyfikacja|
+|36|[Propozycja powiązania telefonu przy późnej klasyfikacji](../../next/web/tests/f2-late-rule.spec.ts)|dwa niezależne konta i trwałość zdarzenia|
 |37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
 |38|Obciążenie konta i zmiana doby w Warszawie|wspólny licznik w dwóch sesjach|
 |39|[Odczyt starego wątku bez zadań](../../next/web/tests/f2-followup.spec.ts)|historia serwerowa|

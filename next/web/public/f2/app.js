@@ -138,6 +138,13 @@ function handlePeer(data){
     case 'match':
      if(s.shareMail&&s.external?.[data.index]){s.external[data.index].matched=true;message='Dopasowano do poczty'}
      break
+    case 'linkTask':
+     if(s.task?.owner!==ewa||s.task.key!==data.key||s.task.rule!=='pending'||s.rulePaused||s.task.result)break
+     s.task.rule='linked'
+     message='Powiązano istniejący telefon'
+     publishTasks()
+     if(id===35||id===36||id===32)render()
+     break
     case 'withdraw':
      revokeDelegation()
      message='Delegacja cofnięta';break
@@ -324,7 +331,9 @@ function workQueue(){
  return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),link(33,'Kalendarz'))+tabs([[32,limited()?'Moje':'Zespół'],[4,'Dzisiaj']])+grid(
   (limited()?'':reminders())+companySteps()+heading('Telefony · '+jobList().length)+jobList().map(k=>{
    const job=conversation(k).task
-   return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
+   return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),
+    job.rule==='linked'?tag('Powiązano z zainteresowaniem'):job.rule==='pending'&&!job.result?stack(tag('Zainteresowanie · propozycja powiązania'),delegate?btn('linkTask:'+k,'Powiąż telefon'):''):'',
+    job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
   }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()?'':agendaTable()),
   limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):taskForm(i))
 }
@@ -596,6 +605,7 @@ function action(a,k){
 
  const previousHash=location.hash
  switch(a){
+ case 'linkTask':return peerCommand('linkTask',{key:conversation(+k).task?.key})
  case 'peerSend':return peerCommand('send',{body:s.peerDraft,version:+field('peerDraft').dataset.version})
  case 'peerMatch':return peerCommand('match',{index:+k})
  case 'peerWithdraw':return peerCommand('withdraw')
@@ -686,7 +696,7 @@ function action(a,k){
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
    if(!val('when')||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
-   s.activeJob=i;c.task={key:crypto.randomUUID(),number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
+   s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
  case 'result':if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.');if(!val('outcome'))return notice('Opisz wynik rozmowy.');c.task.result=val('outcome');if(delegate)team?.postMessage({kind:'result',key:c.task.key,i,value:c.task.result});c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi');break
  case 'wait':c.folder=s.view='Czekam na zespół';break
@@ -1042,7 +1052,7 @@ function extraPanel(n){
  }
  case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka 14 dni',table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
- case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
+ case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.task?.rule==='pending'?'Propozycja powiązania dla Ewy':s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
  case 37:{
   const stats=reportData(s.narrow)
   return stack(heading('Odpowiedzi · zakres raportu'),btn('scope',s.narrow?'Wszystkie udziały':'Ogranicz do 20 udziałów'),stats.rate,metrics([['Przyjęte listy',stats.letters],['Ludzkie wiadomości',stats.humans],['Uczestnicy',stats.replied.length],['Automaty',stats.automatic]]),replyRows(stats))
@@ -2017,6 +2027,7 @@ function extra(a,k){
   if(s.rulePaused)return notice('Reguła wstrzymana.')
   if(s.ruleApplied)return notice('Odpowiedź już przetworzona.')
   if(!s.task)s.task={key:crypto.randomUUID(),owner:ewa,number:s.phone,when:'Piątek, 24.01.2025 12:30',note:'Telefon po odpowiedzi'}
+  else if(team&&s.task.owner===ewa&&!s.task.result)s.task.rule='pending'
   s.ruleApplied=true;publishTasks();break
  case 'freshBase':case 'baseApprove':case 'baseStart':case 'baseFirst':case 'baseFinish':advance(a);break
  case 'baseTest':s.baseTest=!s.broken&&!s.edgeOff&&!s.replyDown;break

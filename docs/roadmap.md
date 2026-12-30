@@ -320,3 +320,7 @@ Na 20 odbiorcy, filtry i stronicowanie korzystają z tych samych 200 rekordów c
 ### F3 · ponowienie po konflikcie edycji
 
 Anulowanie pobrania po HTTP 409 zachowuje lokalną zmianę, komunikat i jedno działanie ponowienia. Zgoda na odrzucenie edycji pobiera wersję serwera. [Test dwóch sesji CRM](../frontend/tests/f3/crm.spec.js) sprawdza obie decyzje. W [tabeli prób](product-pl/f2-proby.md) uwzględniono osobne testy dwóch kart, archiwum, odbioru i partii. Wynik nowego przebiegu do sprawdzenia.
+
+### F2 · 36, klasyfikacja po utworzeniu telefonu
+
+W dwóch kartach Ewa potwierdza propozycję przypisaną do klucza bieżącego telefonu. Przetworzenie tej samej odpowiedzi drugi raz nie dokłada telefonu. [Próba](../next/web/tests/f2-late-rule.spec.ts) sprawdza też zachowanie roboczego wyniku bez udostępniania szkicu poczty. To symulacja w jednym profilu. Ostatni potwierdzony komplet dla 5c25ea8 — [224/224](https://github.com/Lipskus/MailLido/actions/runs/52761509349) i [8/8](https://github.com/Lipskus/MailLido/actions/runs/52761509391).
