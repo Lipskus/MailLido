@@ -137,3 +137,6 @@ Historia bieżącej sesji i filtrowanie operacji, korekty, 19 stron podglądu, d
 
 ### F3.4 · 05 — adres karty i powrót
 W /crm/ link „Otwórz w nowej karcie” odczytuje firmę lub kontakt z API po sprawdzeniu sesji. Bez adresu e-mail i zapytania w URL. Edycja zachowuje filtr i stronę. Z kontaktów firmy można wrócić do tej samej firmy. [Test CRM](../frontend/tests/f3/crm.spec.js) sprawdza adres, notatkę w drugiej karcie i przejście firma → kontakt → firma.
+
+### F2 · 04 i 67 — Dzisiaj
+Jasny układ dwukolumnowy i ciemny z dodatkową agendą zespołu. Zaznaczenie, filtr przydziału, szczegóły właściwego kontaktu i [powrót z wątku](../next/web/tests/f2-agenda.spec.ts). Demonstracja na 12 rozmowach. Brak pełnego odwzorowania zadań z innych źródeł.

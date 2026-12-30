@@ -226,3 +226,17 @@ main[data-screen="60"] .auth{max-width:60em}
 .importDesk aside button.primary{width:100%}
 .importDesk input,.importDesk select{max-width:100%}
 @media(max-width:600px){.importDesk .metrics{grid-template-columns:repeat(2,1fr)}}
+
+.nightDesk{grid-template-columns:20% 51% 29%;font-size:.83em}
+.nightDesk section:nth-child(2){padding:.55em}
+.nightDesk section:nth-child(2)>.row{padding:.75em}
+.nightDesk .group th,.todayDesk .group th{background:var(--soft);text-align:left;padding:.48em .8em}
+.nightDesk .chosen,.todayDesk .chosen{background:var(--sel);box-shadow:inset 3px 0 var(--accent)}
+.todayDesk>section{padding:0}
+:is(.nightDesk,.todayDesk) td{padding:.4em .5em}
+:is(.nightDesk,.todayDesk) td button{display:flex;align-items:center;text-align:left;gap:.45em;padding:.35em}
+:is(.nightDesk,.todayDesk) td svg{color:var(--accent);flex:none;width:1.15em;height:1.15em}
+:is(.nightDesk,.todayDesk) .row{flex-wrap:wrap}
+:is(.nightDesk,.todayDesk) td .row{flex-wrap:nowrap}
+:is(.nightDesk,.todayDesk) aside{overflow-wrap:anywhere}
+@media(max-width:1000px){.nightDesk{display:flex;flex-direction:column;font-size:1em}.nightDesk>section:first-child{order:3}}

@@ -1045,17 +1045,38 @@ function importReview(){
  '<div class="grid importDesk"><section>'+history+'</section><section>'+center+'</section><aside>'+side+'</aside></div>'
 }
 function daily(){
+ const dark=id===67
  const filter=s.daily||'Zespół'
- const group=(title,rows)=>rows.length?heading(title+' · '+rows.length)+table('Sprawa|Firma|Osoba|Termin',rows):''
- const mail=people.slice(0,12).map(([name,co,subject,time],i)=>['<a class="clean" href="'+mailURL(i)+'">'+esc(subject)+'</a>',esc(co),row(ava(name),esc(name)),time])
- const phoneOwner=s.task?.owner||ewa
- const own=filter==='Zespół'||filter==='Moje'&&phoneOwner===s.role
- const call=own&&!s.task?.result?[[link(32,'Telefon do Marty'),'Port',row(ava(phoneOwner),esc(phoneOwner)),esc(s.task?.when||'Piątek 12:30')]]:[]
- const messages=filter==='Nieprzypisane'?mail.slice(4):filter==='Moje'?mail.slice(0,4):mail
+ const entries=mailIds.map(i=>{
+  const [name,company,subject,time]=people[i],c=conversation(i)
+  const task=c.task
+  const proposed=!i&&!task
+  const owner=task?.owner||(proposed?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
+  const group=task?.result?'Wykonane':task||proposed?'Dzisiaj':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
+  return {i,name,company,subject:task||proposed?'Telefon '+(i?'· '+name:'do Marty'):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
+ })
+ const visible=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
+ const current=visible.find(x=>x.i===s.agendaId)||visible[0]
+ const groupRows=group=>visible.filter(x=>x.group===group)
+ const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Bez terminu','Wykonane'].map(group=>{
+  const batch=groupRows(group)
+  return batch.length?'<tr class="group"><th colspan="4">'+group+' · '+batch.length+'</th></tr>'+batch.map(x=>'<tr class="'+(x===current?'chosen':'')+'"><td>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'date':'mail')+esc(x.subject),'flat')+'</td><td>'+esc(x.company)+'</td><td>'+esc(x.when)+'</td><td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td></tr>').join(''):''
+ }).join('')
  const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t,t===filter?'current':'flat')),spacer,link(43,s.broken?'Skrzynki 1/2':'Skrzynki 2/2'),link(26,'Kolejka wysyłek'),btn('menu','Wszystkie widoki'))
- const left=stack(row(link(32,'Zadania'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse')),group('Do odpowiedzi',messages.slice(0,4)),group('Do wykonania',call),group('Pozostałe wiadomości',messages.slice(4)))
- const right=stack(row(ava(phoneOwner,'big'),heading(esc(phoneOwner))),heading('Telefon do Marty'),row(tag(s.task?.result?'Wykonane':s.task?'Do wykonania':'Propozycja'),link(32,'Otwórz zadanie')),taskLine(),quote,row(link(2,marta),link(7,'Port'),link(31,offer)),esc(s.phone),tabs([[1,'Wątek'],[32,'Plan działania'],[7,'Szczegóły'],[15,'Powiązane']]),event(marta,quote,'10:38',true),event(adam,link(15,'Oferta_Port_v2.pdf'),'10:15'),row(link(1,'Odpowiedz','primary'),link(34,'Zaplanuj spotkanie')),panels(4).detail)
- return head+grid(left,right,'module agenda')
+ const left='<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th></tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const summary=stack(heading('Agenda zespołu'),list(['Sprawy',entries.length],['Otwarte zadania',entries.filter(x=>x.task&&!x.task.result).length],['Do odpowiedzi',mailbox('Do odpowiedzi').length]),'<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
+ const nav=row(link(32,'Zadania'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse'))
+ let detail='Brak spraw w tym widoku'
+ if(current){
+  const {i,name,company,subject,when,owner,task}=current,c=conversation(i)
+  const thread='<a href="'+mailURL(i)+'">Otwórz wątek ↗</a>'
+  detail=stack(row(ava(owner||name,'big'),heading(esc(owner||'Nieprzypisane')),spacer,link(33,'Kalendarz')),heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')),
+  task?esc(task.note||''):i?esc(people[i][2]):quote,
+  list(['Kontakt',i?recordLink(2,i,name):link(2,marta)],['Firma',i?recordLink(7,i,company):link(7,'Port')],['E-mail',esc(contactMail(i))],['Telefon',esc(task?.number||(!i?s.phone:'—'))]),
+  row(thread,link(32,'Plan działania'),link(34,'Zaplanuj spotkanie')),event(esc(name),esc(people[i][2]),people[i][3],true),threadHistory(c),
+  ...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),task?.result?mint(esc(task.result)):'',task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'',i?'':row(link(1,'Odpowiedz','primary'),link(31,offer)))
+ }
+ return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
 function dealPage(){
  const phases=['Pozyskanie','Kwalifikacja','Oferta','Negocjacje','Zamknięcie']
@@ -1565,6 +1586,8 @@ function extra(a,k){
    meeting.invited=true
   }
   if(!s.fields[id])return notice('Najpierw zapisz dane.');msg='Zaproszenie wysłane · symulacja';break
+ case 'agendaItem':s.agendaId=+k;break
+ case 'agendaJob':s.activeJob=+k;location.hash=url(32);break
  case 'daily':s.daily=k;break
  case 'simulate':s.rejected=false;msg=s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
  case 'reject':s.rejected=true;msg='Odrzucono propozycję';break
