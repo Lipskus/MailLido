@@ -1699,3 +1699,7 @@ W testowym Django panel pobiera propozycję po zalogowaniu. Osobne sesje właśc
 ### F2 · 58 i 57 · powiadomienia i prace w tle
 
 W panelu są filtry wszystkich i nieprzeczytanych wpisów, licznik, telefony oraz ostrzeżenie eksportu. Odczyt nie uruchamia ponowienia, a zmiana stanu telefonu tworzy odrębne powiadomienie. Próba kontroluje powrót z filtrem i zachowanie zapytania. W aktualizacjach rozdzielono wizualnie warunki planowania.
+
+### F3 · 31 i 59 · blokady adresów osobistych
+
+W pilotażu weryfikacja promocji i newslettera przed nadaniem sprawdza także inne adresy osoby. Niejednoznaczne powiązanie wstrzymuje wysyłkę. Osiem wariantów po zatwierdzeniu wiadomości obejmuje pełną blokadę, sprzeciw, konflikt przypisania i adres innej osoby. Próby sprawdzają liczbę wywołań odbiornika SMTP i brak automatycznego zapisu na listę.

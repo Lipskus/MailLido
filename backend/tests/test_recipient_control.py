@@ -1109,3 +1109,32 @@ def test_reviewed_cold_followup(prepared_review, local_receiver, event):
     expected = 2 if event == "due" else 1
     assert len(local_receiver.messages) == SendAttempt.objects.count() == expected
     assert not ListSubscription.objects.exists()
+
+
+@pytest.mark.parametrize("kind", ["promotion", "newsletter"])
+@pytest.mark.parametrize("change", ["full", "stop", "ambiguous", "unrelated"])
+def test_personal_alias_checked_after_review(prepared_review, local_receiver, kind, change):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="Port")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    person = Person.objects.get(owner=user)
+    other = Person.objects.create(owner=user, name="Other")
+    alias = RecipientIdentity.objects.create(email="old@port.example")
+    PersonAddress.objects.create(
+        person=other if change == "unrelated" else person, identity=alias
+    )
+    if change == "ambiguous":
+        PersonAddress.objects.create(person=other, identity=alias)
+    elif change == "stop":
+        Suppression.objects.create(recipient_key=alias.pk)
+    else:
+        OutboundBlock.objects.create(identity=alias, updated_by=user, note="All mail")
+    expected = "accepted" if change == "unrelated" else "contact_blocked"
+    assert start_reviewed(intent, edge) == expected
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(expected == "accepted")
+    assert ListSubscription.objects.count() == int(kind == "newsletter")

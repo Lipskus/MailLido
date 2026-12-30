@@ -317,6 +317,30 @@ def valid_continuation(intent):
     ).exists()
 
 
+def alias_refusal(intent):
+    """Check linked personal aliases only. Delivery checks the selected address separately."""
+    if intent.campaign.kind not in {"promotion", "newsletter"}:
+        return False
+    people = list(
+        PersonAddress.objects.filter(identity_id=intent.contact_id, person__merged_into=None)
+        .values_list("person_id", flat=True)[:2]
+    )
+    if len(people) != 1:
+        return True
+    aliases = (
+        PersonAddress.objects.filter(person_id=people[0])
+        .exclude(identity_id=intent.contact_id)
+        .values_list("identity_id", flat=True)
+    )
+    return (
+        PersonAddress.objects.filter(identity_id__in=aliases, person__merged_into=None)
+        .exclude(person_id=people[0])
+        .exists()
+        or OutboundBlock.objects.filter(identity_id__in=aliases, active=True).exists()
+        or Suppression.objects.filter(recipient_key__in=aliases).exists()
+    )
+
+
 def recheck_reservation(intent_id, payload=None):
     """Called under the delivery transaction, before locking the campaign."""
     intent = SendIntent.objects.select_related("campaign__created_by", "campaign__mailbox").get(
@@ -327,7 +351,7 @@ def recheck_reservation(intent_id, payload=None):
     # Serialize with reserve_first_contact, including the first insertion of a hold.
     org = intent.campaign.mailbox.organization_id
     Organization.objects.select_for_update().get(pk=org)
-    if not verify_review(intent_id, payload):
+    if not verify_review(intent_id, payload) or alias_refusal(intent):
         updated = SendIntent.objects.filter(pk=intent_id, state="queued").update(state="blocked")
         if not updated:
             return "not_claimed"
