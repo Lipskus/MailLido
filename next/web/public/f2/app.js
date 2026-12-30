@@ -713,6 +713,7 @@ function render(){
  else if(el&&el.type!=='password')el.value=value
  }
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
+ if([4,67].includes(id)&&!denied)syncAgendaPicker()
  if(id===30&&!denied)dealSelectionSummary()
  if(id===55&&!denied)backupProbeStatus()
  if(id===15&&!denied)filterMaterials()
@@ -2051,6 +2052,15 @@ function agendaPriority(i){
 function agendaSelection(){
  return [...root.querySelectorAll('input[data-agenda]:checked')].map(el=>Number(el.dataset.agenda))
 }
+function syncAgendaPicker(){
+ const picker=root.querySelector('#agendaAll')
+ if(!picker)return
+ const total=root.querySelectorAll('input[data-agenda]').length
+ const count=agendaSelection().length
+ picker.disabled=!total
+ picker.checked=!!total&&count===total
+ picker.indeterminate=!!count&&count<total
+}
 function clearAgendaSelection(){
  if(!agendaSelection().length)return true
  if(!confirm('Zmiana widoku wyczyści zaznaczenie spraw. Kontynuować?'))return false
@@ -2094,8 +2104,13 @@ function daily(){
  const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
- const left=controls+bulk+'<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
- const summary=stack(heading('Agenda zespołu'),list(['Sprawy',entries.length],['Otwarte zadania',entries.filter(x=>x.task&&!x.task.result).length],['Do odpowiedzi',mailbox('Do odpowiedzi').length]),'<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
+ const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const summary=stack(heading('Agenda zespołu'),
+  row(icon('date'),link(32,'Otwarte zadania'),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
+  row(icon('mail'),link(1,'Do odpowiedzi'),spacer,tag(mailbox('Do odpowiedzi').length)),
+  row(icon('archive'),link(29,'Szanse aktywne'),spacer,tag(pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage)).length)),
+  row(icon('user'),'Sprawy',spacer,tag(entries.length)),
+  '<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
@@ -2123,7 +2138,7 @@ function daily(){
   dark?contact:description,dark?row(thread,link(32,'Plan działania'),i?'':link(31,offer)):contact,
   dark?stack(heading('Opis'),description,threadHistory(c)):tabs,
   actions,
-  heading('Notatki ('+c.notes.length+')'),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),
+  (dark?between(heading('Notatki ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="Nowa notatka w sprawie"')):heading('Notatki ('+c.notes.length+')')),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),
   row(input('agendaNote','Notatka wewnętrzna',s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,'Dodaj notatkę')),task?.result?mint(esc(task.result)):'')
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
@@ -3756,6 +3771,7 @@ function extra(a,k){
   if(k==='notes')field('agendaNote').focus()
   return
  }
+ case 'focusDailyNote':field('agendaNote')?.focus();return
  case 'agendaItem':s.agendaId=+k;break
  case 'agendaJob':s.activeJob=+k;location.hash=url(32);break
  case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyGroup;break
@@ -3882,7 +3898,9 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
- if((id===4||id===67)&&e.target.hasAttribute('data-agenda')){
+ if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){
+  if(e.target.id==='agendaAll')for(const el of root.querySelectorAll('input[data-agenda]'))el.checked=e.target.checked
+  syncAgendaPicker()
   s.agendaSelection=agendaSelection()
   const bulk=root.querySelector('.agendaBulk')
   bulk.hidden=!s.agendaSelection.length

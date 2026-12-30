@@ -895,3 +895,7 @@ Liczby dokumentów i ich parametry mają własne kolumny. Profil pozwala wybrać
 ### F2 · 56 · region i termin
 
 Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 308/308 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.
+
+### F2 · 04 i 67 · wybór widocznych spraw
+
+W nagłówku obu agend można zaznaczyć wszystkie sprawy z widocznego filtra. Stan częściowy wraca po odświeżeniu i przejściu między motywami. Ciemny widok ma odnośniki do zadań, wiadomości i szans, obrys wybranej sprawy oraz przycisk dodania notatki. Test sprawdza zaznaczenie, zaznaczenie częściowe i zachowanie szkicu. Czeka na CI.

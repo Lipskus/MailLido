@@ -1466,3 +1466,19 @@ main[data-screen="15"] button.current[data-action^="folderFiles:"]{background:va
 }
 main.roomy:is([data-screen="3"],[data-screen="5"],[data-screen="6"],[data-screen="8"],[data-screen="15"],[data-screen="30"]) table tbody tr td{padding-block:.95em}
 main.roomy .inbox .list .item{padding-block:1.2em}
+#agendaAll{vertical-align:middle;margin-left:0;accent-color:var(--accent)}
+.nightDesk>section:first-child>.stack>.row{padding-block:.36em;gap:.58em}
+.nightDesk>section:first-child>.stack>.row svg{width:1.15em;height:1.15em}
+.nightDesk>section:first-child>.stack>.row a{color:inherit;text-decoration:none}
+.nightDesk>section:first-child>.stack>.row a:hover{text-decoration:underline}
+.nightDesk>section:first-child .row .tag{font-weight:bold;background:none;color:var(--ink)}
+.nightDesk>aside>.stack>.between{border-top:1px solid var(--line);padding-top:.6em}
+.nightDesk>aside>.stack>.between button{font-size:1.45em;padding:.1em .3em}
+@media(min-width:1200px){
+ .nightDesk>section:nth-child(2) .scroll td{padding:.49em .4em}
+ .nightDesk>section:nth-child(2) .scroll .group th{font-size:.87em;padding-block:.28em;color:#acbdd2}
+ .nightDesk>section:nth-child(2) .scroll tr.chosen{outline:2px solid #16bd87;outline-offset:-2px;border-radius:.5em}
+ .nightDesk .agendaSubject{gap:.52em}
+ .nightDesk .agendaSubject button{gap:.75em}
+ .nightDesk .agendaSubject svg{color:#dae4ef}
+}
