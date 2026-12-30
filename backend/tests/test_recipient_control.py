@@ -1091,13 +1091,21 @@ def test_reviewed_cold_followup(prepared_review, local_receiver, event):
             assert confirm_reply_stop(user, reply.pk)
             assert not confirm_reply_stop(user, reply.pk)
         assert Suppression.objects.filter(recipient_key=contact.pk).exists() == (event == "stop")
+    elif event == "outage":
+        edge.available = False
+        assert deliver(second.pk, edge) == "marketing_blocked"
+        edge.available = True
+        assert retry_paused(edge)
+        assert SyncState.objects.get(pk=1).paused
+        assert deliver(second.pk, edge) == "marketing_blocked"
+        second.refresh_from_db()
+        assert second.state == "queued"
+        assert len(local_receiver.messages) == SendAttempt.objects.count() == 1
+        assert not ListSubscription.objects.exists()
+        return
     else:
-        if event == "outage":
-            edge.available = False
-            assert deliver(second.pk, edge) == "marketing_blocked"
-            edge.available = True
         assert deliver(second.pk, edge) == "accepted"
     assert deliver(second.pk, edge) == "not_claimed"
-    expected = 2 if event in ("due", "outage") else 1
+    expected = 2 if event == "due" else 1
     assert len(local_receiver.messages) == SendAttempt.objects.count() == expected
     assert not ListSubscription.objects.exists()

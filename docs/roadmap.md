@@ -1651,3 +1651,7 @@ Po zmianie pracodawcy karta szansy Portu zachowuje wartość i historię, pomija
 ### F3 · 41, 42 i 59 · kolejny krok po pierwszym kontakcie
 
 Pierwszy list wymaga rezerwacji. Kolejny krok odwołuje się do przyjętego początku tej samej serii i sprawdza poprzedni list, zgodność adresu, zwłokę, blokady adresów osoby, odpowiedź i zmianę na klienta. Dodano warianty zwykłej odpowiedzi, STOP, zmiany opóźnienia, blokady aliasu, poprawnego terminu i przywrócenia usługi publicznej. Odbiornik działa na pętli lokalnej.
+
+### F3 · 59 · powrót usługi rezygnacji
+
+[Próba 92abaf2](https://github.com/Lipskus/MailLido/actions/runs/52860278767) wykazała błędne oczekiwanie w teście. Sam powrót połączenia nie zdejmuje pauzy. Po ponownej synchronizacji sprawdzamy utrzymanie blokady, nadal oczekujący drugi krok i brak drugiej próby SMTP. Osobna próba bez awarii sprawdza skuteczne wysłanie drugiego kroku do odbiornika testowego.
