@@ -1,0 +1,186 @@
+const root=document.querySelector('main')
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(a,t,cls='')=>'<button type="button" class="'+cls+'" data-do="'+a+'">'+esc(t)+'</button>'
+const input=(k,t,v='',attr='')=>'<label>'+t+'<input name="'+k+'" value="'+esc(v)+'" '+attr+'></label>'
+const langs='pl en de tr ru lt lv it fr es uk nl cs sk pt'.split(' ')
+const language=(v,all=false)=>'<label>Język<select name="language">'+(all?'<option value="">Wszystkie</option>':'')+langs.map(l=>'<option value="'+l+'" '+(l===v?'selected':'')+'>'+l.toUpperCase()+'</option>').join('')+'</select></label>'
+const date=x=>new Date(x).toLocaleString('pl-PL')
+const list=(title,rows)=>'<h3>'+title+' · '+rows.length+'</h3>'+rows.join('')
+const submit=t=>'<button class="primary">'+t+'</button>'
+const error='<p role="alert"></p>'
+const logo='<img src="./logo.svg" alt="MailLido">'
+let user,csrf,revision,selected,epoch=0,busy=false,dirty=false,section='contacts',filter={},shown=[]
+const admin=()=>['owner','admin'].includes(user.role)
+const canWrite=()=>user.role!=='viewer'
+const tell=message=>{const el=root.querySelector('[role=alert]');if(el)el.textContent=message}
+const status=message=>{const el=root.querySelector('[role=status]');if(el)el.textContent=message}
+const url=()=>section+'/'
+async function api(path,method='GET',data){
+ const headers={Accept:'application/json'}
+ if(method!=='GET'){
+  if(!csrf)csrf=(await api('auth/csrf/')).csrfToken
+  headers['X-CSRFToken']=csrf
+  headers['Content-Type']='application/json'
+ }
+ const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
+ if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
+ if(!res.ok)throw Object.assign(new Error('API'),{code:res.status})
+ const body=await res.text()
+ return body?JSON.parse(body):null
+}
+function reset(){
+ ++epoch;user=csrf=selected=revision=null;filter={};shown=[];dirty=false;section='contacts'
+ root.innerHTML=''
+}
+function auth(mfa=false,message=''){
+ reset()
+ root.innerHTML='<section class="auth">'+logo+'<h1>'+(mfa?'Weryfikacja dwuetapowa':'Logowanie')+'</h1><form id="'+(mfa?'mfa':'login')+'">'+
+ (mfa?input('token','Kod weryfikacyjny','','required autocomplete="one-time-code"')+'<label><input type="checkbox" name="recovery"> Kod zapasowy</label>':
+ input('username','Nazwa użytkownika','','required autocomplete="username"')+input('password','Hasło','','required type="password" autocomplete="current-password"'))+
+ error+submit(mfa?'Potwierdź':'Zaloguj się')+'</form>'+(mfa?btn('logout','Wyloguj'):'<a href="/">Wróć do MailLido</a>')+'</section>'
+ tell(message)
+}
+async function session(){
+ const token=++epoch
+ const result=await api('session/')
+ if(token!==epoch)return
+ if(result.mfa_required)return auth(true)
+ if(!result.username)throw Error('session')
+ user=result
+ await directory()
+}
+function shell(content){
+ const nav=[['contacts','Kontakty'],['companies','Firmy'],['sessions','Sesje'],...(admin()?[['audit','Dziennik']]:[])]
+ root.innerHTML='<header><a href="/">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
+ '<span class="space"></span><strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
+}
+async function directory(message=''){
+ const token=++epoch
+ const companies=section==='companies',audit=section==='audit',sessions=section==='sessions'
+ const offset=filter.offset||0
+ const params=new URLSearchParams({offset,q:filter.q||''})
+ if(filter.language)params.set('language',filter.language)
+ if(filter.company)params.set('company',filter.company)
+ const result=await api((sessions||audit?'security/':'')+url()+'?'+params)
+ if(token!==epoch)return
+ dirty=false;selected=revision=null
+ shown=result.results||result
+ const title=sessions?'Aktywne sesje':audit?'Dziennik zmian':companies?'Firmy':'Kontakty'
+ document.title=title+' · MailLido'
+ const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
+ const pager=sessions?'':'<footer>'+(offset?btn('prev','Wstecz'):'')+'<span>'+ (shown.length?offset+1+'–'+(offset+shown.length):'0')+(result.count!=null?' z '+result.count:'')+'</span>'+((result.count!=null?offset+shown.length<result.count:shown.length===100)?btn('next','Dalej'):'')+'</footer>'
+ const heads=sessions?['Początek','Urządzenie','Dostęp']:audit?['Czas','Użytkownik','Czynność','Identyfikator']:companies?['Firma','Strona WWW','Branża','Kontakty']:['Kontakt','Firma','E-mail','Język','Wysyłka']
+ const rows=shown.map((r,i)=>{
+  const cells=sessions?[date(r.created_at),r.current?'Bieżąca':'Inna sesja',r.current?'—':btn('revoke:'+i,'Odwołaj')]:
+  audit?[date(r.created_at),esc(r.actor__username),esc(r.action),esc(r.target_id)]:
+  [btn('open:'+i,r.name||r.email,'record'),...(companies?[esc(r.website),esc(r.industry),r.contacts]:[esc(r.company),esc(r.email),esc(r.language.toUpperCase()),r.outbound_blocked?'Blokada':r.suppressed?'Sprzeciw':'—'])]
+  return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
+ }).join('')
+ const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
+ shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ (filter.company?'<p>Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
+ status(message)
+}
+function detail(r={},history){
+ selected=r.id;revision=r.revision;dirty=false
+ const company=section==='companies'
+ const fields=company?input('website','Strona WWW',r.website,'type="url"')+input('industry','Branża',r.industry,'maxlength="160"')+'<label>Notatki<textarea name="notes" maxlength="10000">'+esc(r.notes)+'</textarea></label>':
+ input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+input('company','Firma',r.company,'maxlength="160"')+language(r.language||'pl')
+ const side=root.querySelector('aside')
+ side.innerHTML='<h2>'+(r.id?esc(r.name||r.email):company?'Nowa firma':'Nowy kontakt')+'</h2><form id="edit"><fieldset '+(canWrite()?'':'disabled')+'>'+input('name',company?'Nazwa firmy':'Imię i nazwisko',r.name,'maxlength="160" required')+fields+(canWrite()?submit('Zapisz'):'')+'</fieldset></form>'+btn('cancel','Zamknij')
+ if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+list('Zadania',r.tasks.map(d=>'<p>'+esc(d.title)+'</p>')))
+ if(history){
+  const events=[...history.notes.map(n=>[n.created_at,n.author__username,n.text]),...history.conversations.map(t=>[t.updated_at,'Poczta',t.subject]),...history.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
+  events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
+  side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
+ }
+ side.scrollIntoView({block:'nearest'})
+}
+async function openRecord(id){
+ const token=++epoch
+ const item=await api(url()+id+'/')
+ if(token!==epoch)return
+ const history=section==='contacts'?await api('contacts/'+id+'/history/'):null
+ if(token===epoch)detail(item,history)
+}
+async function perform(action,form){
+ const [key,index]=action.split(':')
+ const values=form?Object.fromEntries(new FormData(form)):{}
+ if(key==='init')return session()
+ if(key==='login'){
+  csrf=null
+  const result=await api('auth/login/','POST',values)
+  csrf=result.csrfToken
+  form.reset()
+  return session()
+ }
+ if(key==='mfa'){
+  await api('auth/mfa/verify/','POST',{token:values.token,recovery:!!values.recovery})
+  return session()
+ }
+ if(key==='logout'){await api('auth/logout/','POST');auth();return}
+ if(key==='edit'){
+  if(form.closest('aside').querySelector('#note')?.dataset.dirty)return tell('Dokończ notatkę przed zmianą danych.')
+  if(selected)values.revision=revision
+  const saved=await api(url()+(selected?selected+'/':''),selected?'PATCH':'POST',values)
+  dirty=false
+  filter={q:section==='contacts'?saved.email:saved.name}
+  await directory('Zapisano dane.')
+  if(shown.some(r=>r.id===saved.id))await openRecord(saved.id)
+  return
+ }
+ if(key==='note'){
+  if(form.closest('aside').querySelector('#edit').dataset.dirty)return tell('Najpierw zapisz zmiany kontaktu.')
+  await api('contacts/'+selected+'/history/','POST',values)
+  await openRecord(selected);status('Dodano notatkę.');return
+ }
+ if(key==='revoke'){
+  if(!confirm('Odwołać tę sesję?'))return
+  await api('security/sessions/'+shown[index].id+'/','DELETE')
+  return directory('Sesja odwołana.')
+ }
+ if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
+ if(key==='new')return detail()
+ if(key==='open')return openRecord(shown[index].id)
+ if(key==='reload')return openRecord(selected)
+ if(key==='members'){
+  filter={company:selected,label:shown.find(r=>r.id===selected).name}
+  section='contacts'
+ }else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
+ else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
+ else if(['contacts','companies','audit','sessions'].includes(key)){section=key;filter={}}
+ else if(key==='clear')filter={}
+ else if(key!=='cancel')return
+ await directory()
+}
+async function run(action,form){
+ if(busy)return
+ busy=true
+ root.inert=true
+ tell('');status('')
+ try{await perform(action,form)}
+ catch(e){
+  if(e.code===401||e.code===403){
+   if(action==='mfa'&&e.code===403)tell('Kod odrzucony. Sprawdź kod lub zaloguj się ponownie.')
+   else auth(false,action==='login'?'Sprawdź dane logowania.':action==='init'?'':'Sesja wygasła lub brak dostępu. Zaloguj się ponownie.')
+  }else if(e.code===409){
+   tell('Ktoś zmienił ten rekord. Twój formularz nie został zapisany.')
+   root.querySelector('[role=alert]').insertAdjacentHTML('beforeend',btn('reload','Pobierz aktualne dane'))
+  }else if(e.code===422)tell('Kontakt z tym adresem już istnieje. Nie zmieniono jego danych.')
+  else if(e.code===400)tell('Sprawdź wymagane pola, format danych i powtórzoną nazwę firmy.')
+  else if(e.code===429)tell('Za dużo prób. Spróbuj później.')
+  else{
+   reset()
+   root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
+  }
+ }finally{busy=false;root.inert=false}
+}
+root.addEventListener('input',e=>{
+ const form=e.target.form
+ if(['edit','note'].includes(form?.id)){dirty=true;form.dataset.dirty='1'}
+})
+root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
+root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})
+addEventListener('pagehide',reset)
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+run('init')

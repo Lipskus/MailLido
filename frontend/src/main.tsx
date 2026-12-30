@@ -561,6 +561,9 @@ function Shell({
               </Suspense>
             ) : current.id === "contacts" ? (
               <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
+                <a className="primary inline" href="/crm/">
+                  CRM
+                </a>
                 <Contacts role={session.role} canExport={session.can_export} />
               </Suspense>
             ) : current.id === "mailboxes" ? (
