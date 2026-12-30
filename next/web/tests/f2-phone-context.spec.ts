@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test'
+import {inspectControls} from './f2-controls'
 
 test('27 · mobile context and return to reply without losing a draft',async({page})=>{
  await page.setViewportSize({width:360,height:800})
@@ -145,6 +146,25 @@ test('27 · the open task never obscures the scrollable conversation or its tabs
    await tab.click({timeout:5000})
    await expect(tab).toHaveAttribute('aria-pressed','true')
    await expect(task).toBeVisible()
+  }
+ }
+})
+
+test('27 · controls outside the scrollport receive pointer events after scrolling',async({page})=>{
+ test.setTimeout(65000)
+ for(const [width,height] of [[360,800],[390,844],[1440,900],[1920,1080]]){
+  await page.setViewportSize({width,height})
+  await page.goto('/f2/#/widok-mobilny')
+  await page.reload()
+  const main=page.locator('main')
+  await expect(main.locator('.phoneConversation')).toBeVisible()
+  const probe=await main.evaluate(inspectControls)
+  expect(probe.flags).toEqual([])
+  const controls=main.locator('button,a[href],label,summary,h1,h2,h3')
+  for(const index of probe.scrollClipped){
+   const target=controls.nth(index)
+   await target.click({trial:true,timeout:5000})
+   await expect(target).toBeInViewport()
   }
  }
 })

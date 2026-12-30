@@ -71,3 +71,5 @@ const controlFlags=controls.filter(c=>c.flags.length).map(c=>[c.screen,c.width,c
 const report={controlFlags,screens,returns,surfaces,narrow,extremes,rows,keyboard:keys.length,denied:denied.length}
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))
+
+if(controlFlags.length)throw Error("Review clipped, split or covered controls: "+JSON.stringify(controlFlags))

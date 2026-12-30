@@ -2115,3 +2115,13 @@ main[data-screen="66"] .inbox.taskMode>.task{position:relative;flex:none;width:1
 .nightDesk>section:first-child a.agendaHealth{display:block}
 .nightDesk>section:first-child a.agendaHealth svg{margin-right:.45em}
 main[data-screen="67"] .bar [data-action^="agendaDate:"]{padding:.35em .72em}
+
+@media(max-width:639px){
+ main[data-screen="66"] .taskMode .task .box label:has(>input[name=number]),
+ main[data-screen="66"] .taskMode .task .box label:has(>select[name=owner]),
+ main[data-screen="66"] .taskMode .task .box label:has(>textarea[name=note]){
+  grid-column:1/-1;display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:.45em
+ }
+ main[data-screen="66"] .taskMode .task .box label>:is([name=number],[name=owner],[name=note]){margin-top:0}
+ main[data-screen="66"] .taskMode .task .box label>[name=number]{color:var(--accent);font-weight:600}
+}

@@ -1531,3 +1531,7 @@ Ciemna agenda ma przyciski wczoraj, dzisiaj i jutro prowadzące do właściwego 
 ### F3 · 59 · korespondencja z dwiema firmami
 
 Nowa próba używa jednej kampanii z dwoma adresatami PL i DE i oddzielnymi wersjami uzgodnionego tekstu. Kontrola obejmuje kopertę SMTP, surowe nagłówki, treść, brak adresu drugiej firmy, brak linku i nagłówków rezygnacji oraz brak powtórki po powrocie usługi. Tylko lokalny odbiornik testowy. Załącznik pozostaje odrębnym wariantem.
+
+### F2 · 27 · kontrola dostępności przy przewijaniu
+
+Ponowne przeliczenie plików geometrii cc7f646 dało 0 podzielonych słów, 0 przepełnionych kontrolek i 0 zasłoniętych środków w widocznej części paneli. Dla sześciu przypadków poza obszarem przewijania na ekranie 66 dodano próbę wskazania elementu po przewinięciu. Telefon, wykonawca i notatka w wąskim widoku mają etykiety obok pól. Raport CI zgłasza błąd po wykryciu powrotu problemu w dowolnym z 268 widoków. Nie zastępuje to porównania z makietami.
