@@ -498,8 +498,9 @@ function inbox(){
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint(link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
  '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
- const context=person?row(ava(person[0]),'<div><b>'+person[0]+'</b><p>'+person[1]+'</p></div>',spacer,i?'':link(2,'Otwórz kartę ↗','small')):''
- return title('Poczta',btn('folders','Wszystkie skrzynki　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
+ const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',spacer,
+  i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
+ return title('Poczta',btn('folders','Foldery　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
  '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){

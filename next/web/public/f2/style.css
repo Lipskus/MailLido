@@ -1677,3 +1677,14 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .results aside .row .stack>small{margin-top:0}
 .results aside .avatar.big,.results tr.selected .avatar{background:var(--sel);color:var(--accent)}
 .results .participantTrail>.event:nth-child(-n+2){border-color:var(--accent)}
+.inbox>.task>.row:first-child a{font-size:.9em}
+.inbox>.task>.row:first-child>div{flex:1}
+.inbox>.task>.row:first-child p{margin:.25em 0}
+@media(min-width:1200px){
+ main[data-screen="1"]:not(.roomy) .inbox>.list .item{line-height:1.28;padding:.48em .82em}
+ main[data-screen="1"] .inbox>.list .item .tag{font-size:.77em;padding:.1em .45em}
+ main[data-screen="1"] .inbox>.list .item .grow>b{font-size:.92em;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ main[data-screen="1"] .inbox>.list .item .grow>small{font-size:.86em}
+ main[data-screen="1"] .inbox>.list .item.selected .avatar{background:var(--sel);color:var(--accent);border:1px solid var(--accent)}
+ main[data-screen="1"] .inbox>.thread>.between h2{font-size:1.38em}
+}

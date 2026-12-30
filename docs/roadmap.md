@@ -1075,3 +1075,7 @@ Wstrzymana kolejka ma czytelny status. Oczekujące kroki odtworzenia nie mają z
 ### F2 · 02, 03 / próba 19
 
 Pięć odcinków na karcie kontaktu odzwierciedla etap oferty, także po przegranej i ponownym otwarciu. Historia i dokumenty korzystają z jednego rozmiaru PDF. Na liście odbiorców panel pokazuje adres i odróżnia wykonane kroki od odpowiedzi i zatrzymania. [Foundation eae7d39](https://github.com/Lipskus/MailLido/actions/runs/52825094140) zakończone 8/8.
+
+### F2 · 01 / próby 05 i 11
+
+Panel kontekstu otwiera kartę osoby i firmy także dla kolejnych wątków. Profil Marty pobiera bieżące dane CRM. Przycisk otwierający foldery ma etykietę odpowiadającą jego działaniu. Dłuższy temat może zająć dwie linie. Próba wraca z obu kart do szkicu Klausa i sprawdza jego oddzielenie od szkicu Marty.
