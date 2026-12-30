@@ -15,10 +15,45 @@ sys.path.insert(0,str(ROOT/"backend"))
 os.environ["DJANGO_SETTINGS_MODULE"]="config.test_settings"
 import django
 django.setup()
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.test import override_settings
+from accounts.models import Membership, Organization
+from campaigns.models import Campaign, SendAttempt, SendIntent
+from campaigns.services import deliver
+from contacts.models import Contact, RecipientIdentity
+from mailboxes.models import Mailbox, MailboxGrant
 from recipient_control.client import PublicClient
 from recipient_control.models import Suppression, SyncState
 from recipient_control.services import create_link, initialize, marketing_allowed, provision, reconcile, retry_paused
+
+
+def queued_messages(client):
+    org = Organization.objects.create(name="Port")
+    user = get_user_model().objects.create_user(username="local-test")
+    Membership.objects.create(user=user, organization=org, role="member")
+    address = RecipientIdentity.objects.create(email="kontakt@port.example")
+    contact = Contact.objects.create(identity=address)
+    for sender in ("adam@port.example", "ewa@port.example"):
+        box = Mailbox.objects.create(organization=org, name=sender, email=sender, active=True)
+        MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+        campaign = Campaign.objects.create(
+            name="Porty", created_by=user, mailbox=box, state="running",
+            purpose="marketing", window_start=0, window_end=24,
+        )
+        link = create_link(contact.pk, "pl")
+        token = provision(client, link)
+        intent = SendIntent.objects.create(
+            campaign=campaign, contact=contact, recipient_link=link,
+            sender=sender, recipient=address.email, language="pl",
+            mailbox_configuration_version=box.configuration_version,
+            message_id=str(uuid.uuid4()),
+        )
+        yield intent, link, token
+
+
+def forbid_transport(*args, **kwargs):
+    raise AssertionError("A blocked message must never reach SMTP")
 
 
 def free_port():
@@ -60,8 +95,8 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
             wait_for(port,process)
         client=PublicClient(f"https://127.0.0.1:{control_port}",str(folder/"ca.pem"),str(folder/"client.pem"),str(folder/"client.key"))
         initialize(client)
-        link=create_link(uuid.uuid4())
-        token=provision(client,link)
+        (first, link, token), (other, alternate, _) = queued_messages(client)
+        assert marketing_allowed(client, alternate)
         assert marketing_allowed(client,link)
         url=f"http://127.0.0.1:{public_port}/u/{link.handle}/{token}/"
         with urllib.request.urlopen(url,timeout=3) as response:
@@ -69,8 +104,19 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         assert marketing_allowed(client,link)
         with urllib.request.urlopen(urllib.request.Request(url,data=b"List-Unsubscribe=One-Click",method="POST"),timeout=3) as response:
             assert response.status==200
-        reconcile(client)
+        assert not Suppression.objects.filter(recipient_key=link.recipient_key).exists()
+        with override_settings(CORE_SENDING_ENABLED=True):
+            assert deliver(first.pk, client, transport=forbid_transport) == "marketing_blocked"
+            assert not SyncState.objects.get().paused
+            reconcile(client)
+            for message in (first, other):
+                assert deliver(message.pk, client, transport=forbid_transport) == "marketing_blocked"
+                message.refresh_from_db()
+                assert message.state == "suppressed"
+                assert deliver(message.pk, client, transport=forbid_transport) == "not_claimed"
+            assert not SendAttempt.objects.exists()
         assert Suppression.objects.filter(recipient_key=link.recipient_key).exists()
+        print("PASS: public POST blocks original queue before sync and both mailboxes after sync")
         assert not marketing_allowed(client,link)
         reconcile(client)
         assert SyncState.objects.get().cursor==1
@@ -116,10 +162,11 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         finally:
             database.close()
         assert second.handle.hex in snapshot or str(second.handle) in snapshot
-        for item in (link, second, untouched):
+        for item in (link, alternate, second, untouched):
             assert item.recipient_key.hex not in snapshot
             assert str(item.recipient_key) not in snapshot
         assert second_token.lower() not in snapshot
+        assert first.recipient not in snapshot and other.sender not in snapshot
 
         restored = subprocess.Popen(
             [*args, "control", f"127.0.0.1:{control_port}"],

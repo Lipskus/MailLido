@@ -1147,3 +1147,9 @@ Wybór 10, 15 albo 25 wierszy zachowuje otwartą szansę. Pole w nagłówku zazn
 ### F2 · 01 i 03 / F3 · 59
 
 W panelu osoby obok wątku nazwa ma więcej miejsca. Przyczyna zatrzymania kroku jest w jednym akapicie z kampanią. Na liście odbiorców wyróżniono wiersz podglądu niezależnie od zaznaczenia. Pod nazwą odbiorcy umieszczono firmę i adres. [Foundation 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025109) · 8/8 zadań, 310/310 backend, 10/10 CRM. Po poprawce przeszły próby korespondencji PL/DE podczas awarii publicznej i ponownego importu.
+
+### F3 · 25 i 59 · sprzeciw z publicznego formularza
+
+[Próba integracyjna](../tests/recipient_e2e.py) używa dwóch skrzynek i jednego adresu. Przed synchronizacją sprawdza blokadę zlecenia powiązanego z użytym linkiem. Po synchronizacji sprawdza oba zlecenia, brak prób SMTP i brak adresów w publicznej bazie. Transport pocztowy zastępuje funkcja zgłaszająca błąd. Drugi link przed synchronizacją pozostaje do sprawdzenia.
+
+[F2 bc6617c](https://github.com/Lipskus/MailLido/actions/runs/52829028254) · 355/355 prób. Powrót do przycisku zadania po zapisie i Escape przeszedł na obu szerokościach 360 i 992 px.
