@@ -877,3 +877,7 @@ Wersje 1 i 2 oferty Portu oraz angielska kopia wymagają rozpoznanych adresów t
 ### F2 · 27 · szerokości skrajne
 
 Dodano kontrolę wszystkich 67 adresów przy 360 × 800 i 1920 × 1080 niezależnie od ekranów końcowych prób. Na dużym ekranie test mierzy dolną krawędź piętnastego wiersza odbiorców, osób i firm. Dane zapisuje w evidence/f2/viewport-extremes.json. Trwa weryfikacja CI.
+
+### F3 · U4, 22, 35 · dostęp po przekazaniu własności
+
+Trzy dodatkowe próby sprawdzają wcześniej wydany klucz odczytu i przygotowane eksporty obu osób. Po akceptacji poprzednie uprawnienia do tych operacji mają wygasnąć. Odmowa i anulowanie mają pozostawić działające dostępy. Każda próba sprawdza usunięcie listy rekordów z rozliczonego eksportu i odmowę powtórzenia. Czeka na wynik GitHub Actions.

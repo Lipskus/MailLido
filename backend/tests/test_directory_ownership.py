@@ -1,16 +1,21 @@
 import time
+from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, override_settings
+from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, LoginSession, Membership, Organization
-from directory.models import OwnershipOffer
+from conversations.models import Thread
+from directory.exports import advance, schedule
+from directory.models import DirectoryExport, OwnershipOffer, Person
 from directory.ownership import propose, resolve
+from directory.read_keys import issue, read_subject
 from directory.views import Conflict
-from mailboxes.models import MailboxGrant
+from mailboxes.models import Mailbox, MailboxGrant
 
 pytestmark = pytest.mark.django_db
 
@@ -144,3 +149,46 @@ def test_ownership_api_closed_offer_cannot_be_accepted(members, action):
         data["action"] = "accept"
         assert second.post(url, data, content_type="application/json").status_code == 409
     assert Membership.objects.get(role="owner") == owner
+
+
+@pytest.mark.parametrize("action", ["accept", "decline", "cancel"])
+def test_only_completed_transfer_invalidates_read_key_and_prepared_exports(members, action):
+    (owner, first), (target, second), _ = members
+    target.can_export = True
+    target.save(update_fields=["can_export"])
+    box = Mailbox.objects.create(organization=owner.organization, name="Team")
+    MailboxGrant.objects.create(user=owner.user, mailbox=box, can_send=False)
+    thread = Thread.objects.create(mailbox=box, subject="Port")
+    expiry = timezone.now() + timedelta(hours=1)
+    _, secret = issue(owner.user, box.pk, "Report", expiry)
+    jobs = []
+    for member in (owner, target):
+        person = Person.objects.create(owner=member.user, name=member.user.username)
+        identifier = schedule(member.user, [person.pk])
+        assert advance(member.user, identifier) == "ready"
+        jobs.append((member.user, identifier))
+
+    offer = propose(current(first), target.pk)
+    assert read_subject(secret, thread.pk) == "Port"
+    resolve(current(first if action == "cancel" else second), offer, action)
+    if action == "accept":
+        with pytest.raises(PermissionDenied):
+            read_subject(secret, thread.pk)
+        with pytest.raises(PermissionDenied):
+            issue(target.user, box.pk, "Report", expiry)
+        assert not MailboxGrant.objects.filter(user=target.user).exists()
+    else:
+        assert read_subject(secret, thread.pk) == "Port"
+
+    for user, identifier in jobs:
+        result = advance(user, identifier, download=True)
+        job = DirectoryExport.objects.get(pk=identifier)
+        if action == "accept":
+            assert result is None
+            assert job.state == "blocked"
+        else:
+            assert [row["name"] for row in result] == [user.username]
+            assert job.state == "downloaded"
+        assert not job.fingerprint and not job.selection
+        with pytest.raises(Conflict):
+            advance(user, identifier, download=True)
