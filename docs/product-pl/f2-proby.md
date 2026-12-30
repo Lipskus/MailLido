@@ -67,7 +67,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |28|Awarie integracji|niezależna kolejka powtórzeń|
 |29|List zewnętrzny i potwierdzenie przez Ewę|rzeczywisty IMAP|
 |30|Zmiana pracodawcy|zatrzymanie wyłącznie powiązanych plików|
-|31|Scalenie i stary link|osobne zasady dla adresu wspólnego|
+|31|Scalenie i osobny [stary link biura](../../next/web/tests/f2-eml.spec.ts)|trwały rejestr tożsamości|
 |32|Awaria odbioru|osobny Reply-To|
 |33|Próba po odświeżeniu i drugi szkic|restart serwera|
 |34|Zatwierdzenie partii|osobny start wersji bazowej|
@@ -95,4 +95,4 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |56|Kalendarz regionu i terminy uczestników DE/PL|rzeczywisty planista|
 |57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |58|Synchronizacja kalendarza|zewnętrzni dostawcy|
-|59|Cztery rodzaje|wszystkie warianty z odbiornikiem SMTP|
+|59|Cztery rodzaje, [EML PL/DE, STOP i zmiana skrzynki](../../next/web/tests/f2-eml.spec.ts)|rzeczywisty odbiornik SMTP i ponowny import|

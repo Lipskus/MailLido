@@ -294,3 +294,7 @@ Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/r
 ### F2 · 30, 38, 40, 54 · dwa okna
 
 [65b62e0](https://github.com/Lipskus/MailLido/actions/runs/52758097200) — 203 zaliczone, 1 błąd jednoznaczności selektora po dodaniu drugiej tabeli na 12. Próba STOP sprawdza teraz adres Marty, źródło i blokadę we właściwej tabeli. [Nowe warianty](../next/web/tests/f2-shared-scope.spec.ts) sprawdzają zakres przed i po ograniczeniu, zmianę firmy, dzień i awarię odbioru. Odrębne przełączniki dla rozmowy, obciążenia i raportu na 49. Lokalna próba Node wygenerowała 67 szablonów, sprawdziła 5/80 → 1/20 → brak raportu i zmianę obciążenia. To symulacja, bez drugiego urządzenia i bez potwierdzenia serwerowego. Oczekuje na CI.
+
+### F2 · 31 i 59 · oryginały w odbiorniku lokalnym
+
+[635cb4d](https://github.com/Lipskus/MailLido/actions/runs/52758808568) — 208 zaliczonych, ten sam błąd selektora STOP poprawiony w 26c42dc. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52758808569) 8/8. Sprawdzono składnię i 67 szablonów. Dwa lokalne EML odczytano niezależnie parserem email Pythona, każdy z jednym adresem i tekstem UTF-8. [Próby przeglądarkowe](../next/web/tests/f2-eml.spec.ts) dotyczą PL/DE, STOP po zmianie skrzynki, starego linku biura oraz zakazu całej wysyłki. Bez połączeń SMTP. Nadal otwarte są wynik CI, ocena wizualna, próby wymagające niezależnych usług i dalsze F3.

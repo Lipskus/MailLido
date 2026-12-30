@@ -117,6 +117,7 @@ function handlePeer(data){
    switch(data.action){
     case 'send':
      if(!s.shareMail)break
+     if(s.rules?.all||s.archived){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
      else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
      else if(typeof data.body==='string'&&data.body.trim()&&!['Kosz','Archiwum'].includes(s.folder)){
@@ -659,6 +660,7 @@ function action(a,k){
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
  case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
+   if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&s.unknown){location.hash=url(27);break}
    if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
@@ -727,6 +729,7 @@ document.addEventListener('input',e=>{
  if(s.workspace)return
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;delete s.resetAddress;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
+ if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
  if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
  if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language'].includes(name)){
   delete s.previewSignature
@@ -859,11 +862,14 @@ function capacity(snapshot=sharedCapacity()){
  ['Doba',day+' sty 2025 · Europe/Warsaw · 00:00–24:00']),
  delegate?'':row(btn('priority','Zmień pierwszeństwo'),input('manual','Ręczne przed startem',manual,'number'),btn('replan','Przelicz plan'),s.nextDay?'':btn('advanceDay','Przejdź do następnej doby')),delegate?'':link(45,'Zmień limit i rezerwę'))
 }
+function sharedOptOut(){
+ return new URLSearchParams(location.hash.split('?')[1]).get('scope')==='office'
+}
 function outreachReason(kind,d){
  if(d.all)return 'Zakaz całej wysyłki'
  if(s.archived)return 'Kontakt w archiwum'
  if(kind==='Korespondencja')return ''
- if(s.stop||s.unsub)return 'Sprzeciw'
+ if(s.stop||s.unsub||s.mail.toLowerCase()==='biuro@port.example'||(s.officeStopped&&s.mail.toLowerCase()==='biuro@marina.example'))return 'Sprzeciw'
  if(s.edgeOff||d.offline)return 'Kontrola publiczna niedostępna'
  if(!d.basis)return 'Niepotwierdzona dopuszczalność'
  if(kind==='Newsletter'&&!d.subscription)return 'Brak zapisu na listę '+(d.list||'A')
@@ -880,22 +886,35 @@ function original(kind,lang){
 }
 function previewBatch(){
  const input=ruleInputs()
- return {kind:s.kind,policy:input,lang:val('language'),body:original(s.kind,val('language')),address:s.mail}
+ return {kind:s.kind,policy:input,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
+}
+// Local fixture only. Each EML represents exactly one accepted envelope.
+function proofFile(proof,index){
+ const bytes=new TextEncoder().encode(proof.body.replace(/\r?\n/g,'\r\n'))
+ let binary=''
+ for(const byte of bytes)binary+=String.fromCharCode(byte)
+ const raw=['From: '+(proof.sender||email),'To: '+proof.address,
+  'Date: '+(proof.date||'Tue, 21 Jan 2025 10:42:00 +0100'),
+  'Message-ID: <proof-'+(index+1)+'@zespol.example>','Subject: MailLido '+proof.lang,
+  'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8',
+  'Content-Transfer-Encoding: base64','',btoa(binary).match(/.{1,76}/g)?.join('\r\n')||'',''].join('\r\n')
+ return '<a download="proba-'+(index+1)+'.eml" href="data:message/rfc822;charset=utf-8,'+encodeURIComponent(raw)+'">Pobierz EML</a>'
 }
 function controlBatch(action){
  const batch=previewBatch(),reason=outreachReason(s.kind,batch.policy)
  const signature=JSON.stringify(batch)
  if(reason||!batch.address)return notice(reason||'Brak adresu')
+ if([batch.address,batch.sender].some(value=>/[\r\n]/.test(value)))return notice('Sprawdź adresy.')
  if(action==='signBatch'){
   s.previewSignature=signature
   notice('Zatwierdzono · zero prób')
  }else{
   if(signature!==s.previewSignature)return notice('Dane zmienione · zatwierdź ponownie')
   s.proofs??=[]
-  if(s.proofs.some(p=>p.signature===signature))return notice('Ta próba jest już zapisana')
+  if(s.proofs.some(p=>p.signature===signature||!p.sender&&batch.sender===email&&p.signature===JSON.stringify({...batch,sender:undefined})))return notice('Ta próba jest już zapisana')
   const addresses=new Set([batch.address])
   if(batch.kind==='Korespondencja'&&batch.policy.second)addresses.add('biuro@marina.example')
-  for(const address of addresses)s.proofs.push({...batch,address,signature})
+  for(const address of addresses)s.proofs.push({...batch,address,signature,date:new Date().toUTCString()})
   notice('Dodano do lokalnego odbiornika')
  }
 }
@@ -905,7 +924,7 @@ function controls(){
  const kind=s.kind
  const reason=outreachReason(kind,d)
  const body=original(kind,s.fields[19]?.language)
- return stack(heading('Kontrola kontaktu · '+marta),row(
+ return stack(heading('Kontrola kontaktu · '+marta),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
   select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription),
   check('offline','Brak usługi publicznej',d.offline),
@@ -915,7 +934,7 @@ function controls(){
   heading('Oryginał próbny · '+kind),'<pre class="source">Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
-  ...(s.proofs||[]).map(p=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre></details>'))
+  ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+proofFile(p,i)+'</details>'))
 }
 function invalidateContent(){
  s.tested=s.approved=s.baseTest=false
@@ -1558,7 +1577,7 @@ function screen(n){
   return intro+grid(stack(row(link(9,'Import'),link(5,'Kontakty')),table('Etykieta|Klucz|Typ|Użycia',defs.map(([label,key,type,count],i)=>[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]))),
    stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),save('Zapisz pole')):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),panels(11).detail),'definitionDesk')
  }
- case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada'])]),stack(heading('Adres ogólny'), 'biuro@port.example','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
+ case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.officeStopped?[['biuro@marina.example','Marketing','Sprzeciw · wcześniejszy list','Blokada']]:[]),...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada'])]),stack(heading('Adres ogólny'), 'biuro@port.example','Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.','<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
  case 13:return layout(table('Pole|Wpis 1|Wpis 2',[['Osoba',marta,'M. Nowak'],['Adres',esc(s.mail),'mn@port.example'],['Źródło','Poczta','Import'],['Ograniczenia',s.stop?'Sprzeciw':'Brak zapisu','Blokada marketingowa']]),stack(heading('Po scaleniu'),esc(s.mail),'mn@port.example','Zachowaj obie historie i wszystkie blokady.',check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary')))
  case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?s.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
@@ -1615,7 +1634,10 @@ function screen(n){
  case 50:return layout(table('Czas|Wykonawca|Operacja|Wynik',[['10:41',adam,'Zlecenie telefonu','Zapisano'],['10:00',adam,'Uprawnienia Ewy','Zapisano'],['09:45',adam,'Utworzenie konta Ewy','Zapisano']]),stack(heading('Zmiana uprawnień'),'Przed: brak dostępu','Po: odczyt firm','Powód: obsługa telefonów','Wstrzymane zadania: 0',link(49,'Role')))
  case 51:return layout(stack(heading('Prywatny CRM'),list(['VPN','NetBird'],['Dostęp','Cloudflare Access']),heading('Usługa publiczna'),list(['Host','link.zespol.example'],['Test','200'],['Ostatnie potwierdzenie',s.confirmedDecisions?'10:28':'—'],['Zaległe zdarzenia',Number(!!s.pending)])),stack(heading(s.edgeOff?'Przerwa w dostępności':'Stan połączenia'),s.edgeOff?'Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Połączono · brak zaległych zdarzeń.',test,link(56,'Sprawdź rozbieżności')))
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
- case 53:return authView(s.unsub?'Rezygnacja zapisana':'Czy chcesz zrezygnować z kolejnych wiadomości?',s.unsub?'Możesz zamknąć stronę.':row(btn('unsubscribe','Potwierdź rezygnację','primary'),btn('cancel','Anuluj')))
+ case 53:{
+  const done=sharedOptOut()?s.officeStopped:s.unsub
+  return authView(done?'Rezygnacja zapisana':'Czy chcesz zrezygnować z kolejnych wiadomości?',done?'Możesz zamknąć stronę.':row(btn('unsubscribe','Potwierdź rezygnację','primary'),btn('cancel','Anuluj')))
+ }
  case 54:{
   const services=['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja']
   const notes=['Połączenie z bazą CRM','Dostępna kolejka','Dwa opóźnione zadania','Następne uruchomienie 10:25','Wykorzystanie 41%','Kontrola załączników','Odbiór poczty']
@@ -2093,6 +2115,8 @@ function extra(a,k){
  }
  case 'cancelReminder':delete s.remind;msg='Przypomnienie usunięte';break
  case 'compose':{
+  const recipients=['to','cc','bcc'].flatMap(k=>val(k).split(/[,;]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
+  if((s.rules?.all||s.archived)&&recipients.includes(s.mail.toLowerCase()))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
   if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
   if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
@@ -2190,6 +2214,11 @@ function extra(a,k){
   delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44];shareState();location.hash=url(43);break
  }
  case 'unsubscribe':
+  if(sharedOptOut()){
+   s.officeStopped=true
+   if(s.mail.toLowerCase()==='biuro@marina.example'){delete s.previewSignature;s.approved=false}
+   break
+  }
   if(s.unsub)return
   s.unsub=true;s.approved=false
   if(s.edgeOff)s.pending=true
