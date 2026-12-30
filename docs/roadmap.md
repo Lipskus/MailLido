@@ -115,3 +115,7 @@ Pierwsza próba CI trafiła na wcześniejszy ekran logowania (domyślny indeks V
 
 ### F3.2 · utrata dostępu
 Administrator może zmienić rolę członka i nałożyć blokadę wysyłki z uzasadnieniem. Próby [sesji](../frontend/tests/f3/crm.spec.js) i [zmiany roli](../frontend/tests/f3/access.spec.js) używają odrębnych kont CI: wcześniejsze współdzielenie użytkownika z testem MFA zmieniało jego listę aktywnych sesji. Kontrola odczytu i odmowy zapisu przez API po ponownym logowaniu. Bez testowych kont dodawanych przy instalacji.
+
+### F2 · 07/50 — kontrola partii
+Korekta po wznowieniu aktualizuje kandydatów i eksport. Cofnięcie zachowuje później zmieniony kontakt. [Próba w przeglądarce](../next/web/tests/f2-import-ledger.spec.ts) sprawdza też stan po odświeżeniu. Dane symulowane.
+Odbiór wizualny pozostaje otwarty: [pomiar](https://github.com/Lipskus/MailLido/actions/runs/52705474558) 0/67 identycznych obrazów. [Próby F3](https://github.com/Lipskus/MailLido/actions/runs/52705832854/job/163115920740) przeszły na oddzielnych kontach.
