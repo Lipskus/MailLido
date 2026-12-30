@@ -2097,3 +2097,15 @@ main[data-screen="66"]:has(.inbox.taskMode)>:is(header,.bar){flex:none}
 main[data-screen="66"] .inbox.taskMode{display:flex;flex-direction:column;flex:1;min-height:0;height:auto}
 main[data-screen="66"] .inbox.taskMode>.phoneConversation{flex:1;min-height:0;overflow-y:auto;padding-bottom:1em;scroll-padding-block:1em}
 main[data-screen="66"] .inbox.taskMode>.task{position:relative;flex:none;width:100%;max-height:min(58dvh,75%)}
+
+.teamDesk>aside td:has(.invitePreview){min-width:12em}
+.teamDesk>aside td:has(.invitePreview) button{white-space:nowrap}
+.teamDesk>aside td:has(.invitePreview) .row{gap:.4em}
+.teamDesk>aside td .stack small{display:block}
+@media(min-width:1051px){
+ .teamDesk>aside table{font-size:.97em}
+ .teamDesk>aside th{background:var(--soft);font-weight:600}
+ .teamDesk>aside>.stack>h2{border-top:1px solid var(--line);padding-top:1em}
+ .teamDesk>section{background:var(--bg)}
+ .teamDesk>section>.stack>h2:not(:first-child){border-top:1px solid var(--line);padding-top:1em}
+}
