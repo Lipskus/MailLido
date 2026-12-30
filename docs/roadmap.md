@@ -621,3 +621,7 @@ Zweryfikowano ponownie różnice RGBA dla wszystkich ekranów i 59 par po odświ
 ### F3 · 22 · ponowna kontrola listy zadań
 
 Po powrocie do agendy zawierającej zadania ze skrzynki CRM pobiera aktualny zakres przed pokazaniem danych. Zaznaczenie wraca po identyfikatorze zadania. Po utracie dostępu do wiersza fokus wraca do filtra dnia. Niezastosowana zmiana filtra pozostaje w formularzu. Dodano próbę w Chromium z odebraniem dostępu w Django.
+
+### F2 · 26 · kopie i rezygnacje
+
+Na 55 osobne czasy utworzenia i transferu w tabelach CRM i usługi rezygnacji. Nowa para w symulacji oczekuje na transfer. Jego potwierdzenie nie nadaje wyniku odtworzenia. Próba 56 wykrywa brak E-103 i nadmiar E-100 przy równych liczbach, zachowuje wynik osobno dla każdej pary. Zgodność identyfikatorów sama nie wznawia kolejki. Bez połączeń z magazynem i bez zmiany danych użytkownika.

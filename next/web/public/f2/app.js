@@ -1729,6 +1729,40 @@ function automation(){
  const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+function decisionTrial(key,loss){
+ // Local fixture: replace the newest event with an older one without changing the count.
+ const expected=['E-101','E-102','E-103']
+ const recovered=loss?['E-100','E-101','E-102']:[...expected]
+ return {key,expected,recovered}
+}
+function reconcileDecisions(key){
+ const trial=s.restoreTrials?.[key]
+ if(!trial||trial.key!==key)return null
+ const {expected,recovered}=trial
+ const missing=expected.filter(x=>!recovered.includes(x))
+ const extra=recovered.filter(x=>!expected.includes(x))
+ const equal=!missing.length&&!extra.length&&new Set(recovered).size===recovered.length
+ return {expected,recovered,missing,extra,equal}
+}
+function trialResult(key){
+ if(key==='20261228')return '<span class="restoreWarning">36 brakujących usunięć</span>'
+ const result=reconcileDecisions(key)
+ if(!result)return 'Nie sprawdzono'
+ return result.equal?tag('Decyzje zgodne · pauza'):'<span class="restoreWarning">Brak decyzji · pauza</span>'
+}
+function trialDetails(key){
+ const result=reconcileDecisions(key)
+ const controls=row(btn('trialDecision:loss','Symuluj utratę nowszej decyzji'),btn('trialDecision:full','Sprawdź pełny dziennik','primary'))
+ if(!result)return box(heading('Brak wyniku próby dla tej pary'),'Nie można wznowić wysyłki bez uzgodnienia dzienników.',controls,link(55,'Wybierz inną parę'))
+ const {expected,recovered,missing,extra,equal}=result
+ const rows=[...new Set([...expected,...recovered])].map(code=>[esc(code),expected.includes(code)?'Tak':'Nie',recovered.includes(code)?'Tak':'Nie',missing.includes(code)?'Brak':extra.includes(code)?'Poza zakresem':'Zgodna'])
+ return stack(heading('Porównanie decyzji w izolacji · '+esc(key)),
+  'Oczekiwano: '+expected.length+' · odczytano: '+recovered.length,
+  table('ID zdarzenia|Dziennik źródłowy|Odtworzono|Wynik',rows),
+  equal?mint('Identyfikatory decyzji zgodne. Nadal sprawdź usunięcia i nierozliczone wysyłki.'):
+   '<p class="warning">Brak decyzji: '+esc(missing.join(', '))+'. Sprawdź nowszy dziennik i uzgodnij identyfikatory przed wznowieniem.</p>',
+  controls,'Próba obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
+}
 function backupDesk(){
  const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
  const key=s.backupKey||pairs[0]
@@ -1736,19 +1770,22 @@ function backupDesk(){
   const core=prefix==='CRM'
   const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
   return '<section class="pairArchive">'+heading(icon(core?'archive':'mail')+description)+'<small>'+note+'</small>'+
-   table('Utworzono|Rozmiar|Powiązana|Weryfikacja pliku|Próba odtworzenia',pairs.map(k=>{
+   table('Utworzono|Rozmiar|Przesłano|Weryfikacja pliku|Próba odtworzenia',pairs.map(k=>{
     const stamp=k.startsWith('DEMO-')?s.pairDates?.[k]||'Próba lokalna':k.slice(6)+'.'+k.slice(4,6)+'.'+k.slice(0,4)
-    const result=k==='20261228'?'<span class="restoreWarning">36 brakujących usunięć</span>':'Nie sprawdzono'
-    return [btn('pickPair:'+k,'<b>'+prefix+'-'+k+'</b><small>'+esc(stamp)+'</small>',k===key?'current':'flat'),size,(core?'EDGE':'CRM')+'-'+k,tag('✓ Poprawna'),result]
+    const result=trialResult(k)
+    const demo=k.startsWith('DEMO-')
+    const created=demo?stamp:stamp+' 02:00'
+    const sent=demo?s.pairSent?.[k]||'Oczekuje':stamp+(core?' 02:06':' 02:04')
+    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),tag('✓ Poprawna'),result]
    }))+'</section>'
  }
- const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary · '+esc(key)),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),btn('save','Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie','primary'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary · '+esc(key)),key.startsWith('DEMO-')&&!s.pairSent?.[key]?btn('transferPair','Symuluj transfer pary'):'','<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
- const key=s.backupKey||'20261228',known=key==='20261228'
- const source=stack(heading('Wybrana para do odtworzenia'),mint('CRM-'+key+' ↔ EDGE-'+key),link(55,'Zmień parę'),list(['Tryb','Izolacja'],['Kolejka','Wyłączona'],['Połączenia zewnętrzne','Wyłączone']),heading('Etapy odtwarzania'),...['Izolacja środowiska','Prywatny CRM','Usługa rezygnacji','Kontrole spójności','Decyzja operatora'].map((name,i)=>event((i+1)+' · '+name,!known?'Oczekuje':i<3?'Ukończono':i===3?'Niezgodność':'Zablokowano')), '<button disabled>Wznów kolejkę</button>')
- const results=known?stack(table('Obszar|Oczekiwano|Odczytano|Wynik',[['Usunięcia',2314,2278,tag('Brakuje 36 usunięć')],['Rezygnacje',2842,2842,tag('Zgodna liczba')],['Wyniki wysyłek',0,7,'Nieznane']]),row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Obie kopie czytelne','✓ Kolejka wstrzymana'),box(heading('Decyzje do uzgodnienia'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide','Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania'),panels(56).main):box(heading('Brak wyniku próby dla tej pary'),'Nie można wznowić wysyłki bez uzgodnienia dzienników.',link(55,'Wybierz inną parę'))
+ const key=s.backupKey||'20261228',known=key==='20261228',trial=reconcileDecisions(key)
+ const source=stack(heading('Wybrana para do odtworzenia'),mint('CRM-'+key+' ↔ EDGE-'+key),link(55,'Zmień parę'),list(['Tryb','Izolacja'],['Kolejka','Wyłączona'],['Połączenia zewnętrzne','Wyłączone']),heading('Etapy odtwarzania'),...['Izolacja środowiska','Prywatny CRM','Usługa rezygnacji','Kontrole spójności','Decyzja operatora'].map((name,i)=>event((i+1)+' · '+name,!known?(trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje'):i<3?'Ukończono':i===3?'Niezgodność':'Zablokowano')), '<button disabled>Wznów kolejkę</button>')
+ const results=known?stack(table('Obszar|Oczekiwano|Odczytano|Wynik',[['Usunięcia',2314,2278,tag('Brakuje 36 usunięć')],['Rezygnacje',2842,2842,tag('Zgodna liczba')],['Wyniki wysyłek',0,7,'Nieznane']]),row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Obie kopie czytelne','✓ Kolejka wstrzymana'),box(heading('Decyzje do uzgodnienia'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide','Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania'),panels(56).main):trialDetails(key)
  return grid(source,stack(between(heading('Weryfikacja odtworzenia · '+key),tag('Kolejka wstrzymana')),results),'backupDesk')
 }
 const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
@@ -2385,6 +2422,21 @@ function extra(a,k){
   s.pairDates??={};s.pairDates[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
   s.pairDest??={};s.pairDest[key]=saved.storage+' · '+saved.backupPath
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
+  break
+ }
+ case 'transferPair':{
+  const key=s.backupKey
+  if(id!==55||!s.createdPairs?.includes(key)||s.pairSent?.[key])return
+  s.pairSent??={}
+  s.pairSent[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
+  msg='Symulacja · obie kopie przesłane. Wynik odtworzenia bez zmian.'
+  break
+ }
+ case 'trialDecision':{
+  const key=s.backupKey
+  if(id!==56||!['loss','full'].includes(k)||!['20261227','20261226','20261225',...(s.createdPairs||[])].includes(key))return
+  s.restoreTrials??={}
+  s.restoreTrials[key]=decisionTrial(key,k==='loss')
   break
  }
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break

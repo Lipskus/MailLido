@@ -1051,3 +1051,14 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .workspace>.side>.stack>button{max-width:100%}
  .workspace>.side>.stack>a{display:block;width:fit-content}
 }
+@media(min-width:1201px){
+ main[data-screen="55"] .backupDesk aside .pairArchive h2{font-size:1.55em}
+ main[data-screen="55"] .pairArchive>small{font-size:.93em;margin-left:2.9em}
+ main[data-screen="55"] .pairArchive td:nth-child(3){white-space:nowrap}
+ main[data-screen="55"] .pairArchive td:first-child button{padding-left:0}
+ main[data-screen="55"] .pairArchive .tag{font-weight:600}
+ main[data-screen="55"] .pairSummary{padding-block:.45em}
+ main[data-screen="55"] .pairSummary>div{padding-inline:.6em}
+ main[data-screen="55"] .pairSummary h2{font-size:1.05em}
+ main[data-screen="55"] .backupDesk>section label{font-size:1.09em}
+}
