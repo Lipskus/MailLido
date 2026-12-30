@@ -362,3 +362,7 @@ Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z
 ### F2 · geometria 01–67
 
 Po pomiarze podziałów PNG zmieniono proporcje paneli, położenie wspólnej belki, gęstość list, odcień tła, formularze dostępu i wysokość nagłówka 66. Szerokie układy obowiązują od 1301 px. Widok wąski zachowuje dotychczasowe przejścia. Punkt odniesienia cc2e342. Konieczny ponowny pomiar renderów, kontrola przewijania i dostępności działań. Zmiana CSS nie rozstrzyga zgodności treści.
+
+### F2 · agenda 04/67, import 09–10, rozpoznanie 13/17 i kroki 22
+
+Dodano filtry grup i notatki rozdzielone według osoby, pasek etapów importu i zapamiętanie mapowania demonstracyjnego po powrocie. Wiersze duplikatów prowadzą do kontroli, powiązanie odpowiedzi Marty zatrzymuje jej udział. Zmiana kroku przy niezapisanej edycji jest blokowana. [Próby przeglądarkowe](../next/web/tests/f2-workspace-details.spec.ts) oczekują na wynik. [Foundation 34273fd](https://github.com/Lipskus/MailLido/actions/runs/52767005198) zakończone sukcesem.

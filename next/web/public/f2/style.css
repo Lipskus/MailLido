@@ -780,3 +780,37 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main[data-screen="66"]>.bar h1{font-size:1.12em}
  main[data-screen="66"] .taskMode>.task{padding:.75em 1.25em}
 }
+.importSteps{display:flex;list-style:none;padding:.75em 1.4em;counter-reset:stage;margin:0;border-bottom:1px solid var(--line);align-items:center;gap:1em}
+.importSteps li{display:flex;align-items:center;gap:.7em;counter-increment:stage;font-weight:600;white-space:nowrap}
+.importSteps li:before{content:counter(stage);border:1px solid var(--line);border-radius:50%;width:2em;height:2em;line-height:2em;text-align:center}
+.importSteps li:is(:first-child,[aria-current]):before{background:var(--accent);color:var(--bg)}
+.importSteps li:not(:last-child){flex:1}
+.importSteps li:not(:last-child):after{content:"";height:1px;flex:auto;background:var(--line)}
+.mappingDesk td select{font-weight:550}
+.mappingDesk tr:has([name=map2]){background:var(--sel)}
+.mappingDesk aside [data-action=map]{width:100%}
+.matchDesk .side,.matchDesk aside{background:var(--bg)}
+.matchDesk .side .row{padding:.75em;background:var(--sel);border-left:3px solid var(--accent)}
+.matchDesk aside [data-action=save]{width:100%}
+main[data-screen="13"] .side button .stack{overflow-wrap:anywhere}
+main[data-screen="13"] .side button{border-bottom:1px solid var(--line);border-radius:0}
+main[data-screen="13"] .side button .avatar{flex:none}
+main[data-screen="22"] .side button{padding:1em;border:1px solid var(--line)}
+main[data-screen="22"] .side button.current{border-color:var(--accent)}
+main:is([data-screen="4"],[data-screen="67"]) .bar label{display:flex;gap:.6em;align-items:center}
+main:is([data-screen="4"],[data-screen="67"]) .bar select{width:auto;margin:0}
+:is(.todayDesk,.nightDesk) .row:has([name=agendaNote]){align-items:flex-end}
+:is(.todayDesk,.nightDesk) .row:has([name=agendaNote]) label{flex:1 1 11em}
+@media(min-width:1051px){
+ .grid.mappingDesk{grid-template-columns:72.2% 27.8%}
+ .mappingDesk td{padding:.78em}
+ .mappingDesk th{padding-block:.98em}
+ .todayDesk>aside{padding:1.55em}
+ .todayDesk>aside>.stack>.row:first-of-type{padding-bottom:.8em;border-bottom:1px solid var(--line)}
+}
+@media(max-width:900px){
+ .importSteps{display:grid;grid-template-columns:1fr 1fr;gap:.5em;padding:.6em}
+ .importSteps li{font-size:.87em;white-space:normal}
+ .importSteps li:after{display:none}
+ .matchDesk .side{display:block}
+}
