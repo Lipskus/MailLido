@@ -224,3 +224,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 - Osobna lista filtrów, licznik dopasowań, próbka adresów i ochrona przed zatwierdzeniem pustej grupy. Zmiana filtra nie przepisuje zatwierdzonego składu.
 - Edytor, dane adresata i historia w osobnych kolumnach. Zmiana adresu na nieznany usuwa kontekst poprzedniej osoby. Testy: `f2-context.spec.ts`.
 - Skorygowano proporcje w 19, 23, 43–45, 51 i 58. Odbiór wizualny nadal otwarty.
+
+### F3 · lista zadań w /crm/
+
+- Zadania widoczne w zakresie użytkownika przez `/api/v1/tasks/`, wykonawcy z `sales/assignees/`. Filtrowanie po osobie, stanie i lokalnym dniu do kolejnej północy, stronicowanie oraz przejście do karty kontaktu.
+- Próba przeglądarkowa: zmiana terminu w drugiej sesji, weryfikacja dwóch dni i powiązania z adresem. To odrębna powierzchnia od symulacji /f2/.

@@ -75,7 +75,7 @@ async function session(){
  }
 }
 function shell(content){
- const nav=[['contacts','Kontakty'],['companies','Firmy'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
+ const nav=[['contacts','Kontakty'],['companies','Firmy'],['tasks','Zadania'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
  root.innerHTML='<header><a href="/">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
  '<span class="space"></span><strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
 }
@@ -95,9 +95,37 @@ function restrictions(r){
  if(!admin())return ''
  return '<details><summary>Blokada wysyłki · '+(r.outbound_blocked?'aktywna':'nieaktywna')+'</summary><form id="block"><p>Zmiana dotyczy całej wysyłki na adres '+esc(r.email)+'. Nie zmienia sprzeciwu marketingowego ani nie wznawia kolejki.</p><label>Uzasadnienie<textarea name="note" required minlength="10" maxlength="1000"></textarea></label>'+submit(r.outbound_blocked?'Zdejmij blokadę':'Zablokuj wysyłkę')+'</form></details>'
 }
+async function agenda(token){
+ const offset=filter.offset||0
+ const params=new URLSearchParams({offset})
+ if(filter.owner)params.set('owner',filter.owner)
+ if(filter.completed==='all')params.set('completed','all')
+ if(filter.day){
+  const start=new Date(filter.day+'T00:00:00')
+  const end=new Date(start)
+  end.setDate(end.getDate()+1)
+  params.set('after',start.toISOString())
+  params.set('before',end.toISOString())
+ }
+ const [data,team]=await Promise.all([api('tasks/?'+params),api('sales/assignees/')])
+ if(epoch!==token)return
+ dirty=false;selected=revision=null
+ shown=data.results
+ const names=new Map(team.results.map(o=>[o.user_id,o.user__username]))
+ const options=[...names].map(([id,name])=>'<option value="'+id+'" '+(String(id)===filter.owner?'selected':'')+'>'+esc(name)+'</option>').join('')
+ const controls='<form id="agenda"><label>Wykonawca<select name="owner"><option value="">Wszyscy</option>'+options+'</select></label>'+
+  input('day','Dzień (czas urządzenia)',filter.day,'type="date"')+
+  '<label>Stan<select name="completed"><option value="open">Otwarte</option><option value="all" '+(filter.completed==='all'?'selected':'')+'>Wszystkie</option></select></label>'+submit('Filtruj')+btn('clear','Wyczyść')+'</form>'
+ const rows=shown.map((r,i)=>'<tr><td>'+esc(r.title)+'</td><td>'+date(r.due_at)+'</td><td>'+esc(names.get(r.owner_id)||'Nieaktywny')+'</td><td>'+(r.completed_at?'Wykonano':new Date(r.due_at)<new Date()?'Po terminie':'Otwarte')+'</td><td>'+(r.contact_id?btn('taskContact:'+i,'Pokaż kontakt'):'—')+'</td></tr>')
+ document.title='Zadania · MailLido'
+ shell('<div class="bar"><h1>Zadania · '+data.count+'</h1>'+controls+'</div><section class="scroll"><table><thead><tr><th>Zadanie</th><th>Termin</th><th>Wykonawca</th><th>Stan</th><th>Kontakt</th></tr></thead><tbody>'+
+  (rows.join('')||'<tr><td colspan="5">Brak zadań dla wybranych filtrów.</td></tr>')+'</tbody></table></section><footer>'+
+  (offset?btn('prev','Wstecz'):'')+(offset+rows.length<data.count?btn('next','Dalej'):'')+'</footer>')
+}
 async function directory(message=''){
  history.replaceState(null,'',location.pathname)
  const token=++epoch
+ if(section==='tasks')return agenda(token)
  const companies=section==='companies',audit=section==='audit',sessions=section==='sessions'
  const offset=filter.offset||0
  const params=new URLSearchParams({offset,q:filter.q||''})
@@ -300,6 +328,12 @@ async function perform(action,form){
   return directory('Sesja odwołana.')
  }
  if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
+ if(key==='taskContact'){
+  const id=shown[index].contact_id
+  parentList=null;section='contacts';filter={}
+  await directory()
+  return openRecord(id)
+ }
  if(key==='access')return accessPage(shown[index])
  if(key==='new')return detail()
  if(key==='open')return openRecord(shown[index].id)
@@ -314,9 +348,10 @@ async function perform(action,form){
   parentList={filter:{...filter},id:selected}
   filter={company:selected,label:shown.find(r=>r.id===selected).name}
   section='contacts'
- }else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
+ }else if(key==='agenda')filter=values
+ else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
  else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
- else if(['contacts','companies','audit','sessions','team'].includes(key)){section=key;filter={}}
+ else if(['contacts','companies','audit','sessions','team','tasks'].includes(key)){section=key;filter={}}
  else if(key==='clear')filter={}
  else if(key!=='cancel')return
  await directory()
