@@ -33,7 +33,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |03|Hasło i pominięcie skrzynki|pusta baza bez danych demonstracyjnych|
 |04|Kod zapasowy|odwołanie sesji drugiego urządzenia|
 |05|DE strona 3, karta w osobnej zakładce, firma, wątek, powrót do zaznaczenia|treść z serwera i uprawnienia|
-|06|Dwie Anny|zmiana powiązań i pełna historia|
+|06|[Osobna historia trzech adresów](../../next/web/tests/f2-recipient-context.spec.ts)|trwałe relacje z wieloma firmami|
 |07|Wznowienie i korekta [07/50](../../next/web/tests/f2-import-ledger.spec.ts)|trwałość po stronie serwera|
 |08|Zamrożenie składu|faktyczne członkostwo po kwalifikacji|
 |09|Scalanie z blokadą|równoległa edycja pola i role|

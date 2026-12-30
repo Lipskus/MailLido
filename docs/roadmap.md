@@ -173,3 +173,7 @@ Pierwszy przebieg po połączeniu danych ujawnił niezgodne wartości wcześniej
 
 ### F2 · 51, 53 i 60–64
 Układ konta i publicznej decyzji, klawisz Enter, maskowanie kodu, walidacja e-mail, ochrona przed ponownym użyciem kodu po przełączeniu 2FA. [Próby 04/25/27](../next/web/tests/f2-auth-edge.spec.ts) dotyczą symulacji na 360 px i synchronizacji decyzji. Wymogi [korekt F1](product-pl/f1/przeglad.md) mają pierwszeństwo przed sprzecznymi danymi i grafikami koncepcyjnymi. Pomiar pikseli pozostaje bez zmian.
+
+### F2 · adresat i pliki
+Historia w edytorze zależy od adresu. Zmiana odbiorcy lub firmy wymaga zdjęcia nieaktualnego załącznika. [Próby 06/30/53](../next/web/tests/f2-recipient-context.spec.ts) obejmują powrót do szkicu po odświeżeniu.
+F3: [Foundation CI dla zadań](https://github.com/Lipskus/MailLido/actions/runs/52726660010) — 8 zadań zakończonych powodzeniem.
