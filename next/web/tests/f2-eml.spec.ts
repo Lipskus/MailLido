@@ -299,3 +299,22 @@ test('59 · localized samples keep matching plain and HTML bodies across all nin
   }
  }
 })
+
+test('59 · full hold checks forwarding before clearing either draft',async({page})=>{
+ await page.goto(campaign)
+ await page.locator('[name=all]').check()
+ await page.goto('/f2/#/poczta/marta')
+ const to=page.locator('main [name=forwardTo]').first()
+ const body=page.locator('main [name=forward]').first()
+ await to.fill('MARTA@port.example')
+ await body.fill('Własna treść')
+ await hit(page,'forwardMail')
+ await expect(page.getByRole('status')).toContainText('Wysyłka zablokowana')
+ await expect(page.locator('[data-forwarded]')).toHaveCount(0)
+ await page.reload()
+ await expect(body).toHaveValue('Własna treść')
+ await expect(to).toHaveValue('MARTA@port.example')
+ await to.fill('kolega@firma.example')
+ await hit(page,'forwardMail')
+ await expect(page.locator('[data-forwarded]')).toBeVisible()
+})

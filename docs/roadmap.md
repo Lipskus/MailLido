@@ -1655,3 +1655,7 @@ Pierwszy list wymaga rezerwacji. Kolejny krok odwołuje się do przyjętego pocz
 ### F3 · 59 · powrót usługi rezygnacji
 
 [Próba 92abaf2](https://github.com/Lipskus/MailLido/actions/runs/52860278767) wykazała błędne oczekiwanie w teście. Sam powrót połączenia nie zdejmuje pauzy. Po ponownej synchronizacji sprawdzamy utrzymanie blokady, nadal oczekujący drugi krok i brak drugiej próby SMTP. Osobna próba bez awarii sprawdza skuteczne wysłanie drugiego kroku do odbiornika testowego.
+
+### F2 · 12 i 59 · przekazanie a pełna blokada
+
+Przed przekazaniem i przy końcowym zapisie kontrolujemy adres. Nowy list i kopie uwzględniają również poprzednie adresy z historii blokady Marty. Próba sprawdza wielkość liter, zachowanie szkicu po odświeżeniu i możliwość przekazania do innego odbiorcy.

@@ -4067,8 +4067,14 @@ function credentials(email='adam@zespol.example'){
 function authView(name,...parts){
  return '<section class="auth stack"><img alt="MailLido" src="logo.svg"><h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
 }
+function directHold(address){
+ if(!s.rules?.all&&!s.archived)return false
+ const normalized=address.trim().toLowerCase()
+ return !!normalized&&[s.mail,s.fields[5]?.alternate,...(s.restrictionEvents||[]).filter(r=>r.person===0).map(r=>r.address)]
+  .some(x=>x&&x.trim().toLowerCase()===normalized)
+}
 function commitForward({forward,forwardTo}){
- if(![1,66].includes(id)||currentId()||limited()||delegate||s.withdrawn||s.blockedFile||inactiveAccount(email)){
+ if(![1,66].includes(id)||currentId()||limited()||delegate||s.withdrawn||s.blockedFile||directHold(forwardTo)||inactiveAccount(email)){
   paired?.changed()
   return notice('Sprawdź szkic i uprawnienia. Nie przekazano wiadomości.')
  }
@@ -4100,6 +4106,7 @@ function extra(a,k){
   if(inactiveAccount(email))return notice('Skrzynka jest nieaktywna.')
   if(s.blockedFile)return notice(mobileText('Plik w kwarantannie.','Datei in Quarantäne.'))
   if(!val('forwardTo')||!field('forwardTo').validity.valid||!val('forward'))return notice(mobileText('Podaj adres i treść.','Adresse und Nachricht eingeben.'))
+  if(directHold(val('forwardTo')))return notice(mobileText('Wysyłka zablokowana · sprawdź kartę kontaktu.','Versand gesperrt · Kontakt prüfen.'))
   return paired?paired.forward(commitForward):commitForward(s)
  case 'keepBundle':
   if(!val('bundleLabel'))return notice('Nazwij zestaw.')
@@ -5120,7 +5127,7 @@ function extra(a,k){
  case 'compose':{
   if(!accounts().includes(val('sender'))||inactiveAccount(val('sender')))return notice('Skrzynka jest nieaktywna.')
   const recipients=['to','cc','bcc'].flatMap(k=>val(k).split(/[,;]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
-  if((s.rules?.all||s.archived)&&[s.mail,s.fields[5]?.alternate].some(x=>x&&recipients.includes(x.toLowerCase())))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
+  if(recipients.some(directHold))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
   if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
   if(s.attached&&!materialRecipientsAllowed(materialIndex(s),val('to'),val('cc'),val('bcc')))return notice('Usuń załącznik. Oferta Portu wymaga potwierdzonych adresów tej firmy.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
