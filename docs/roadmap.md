@@ -140,3 +140,6 @@ W /crm/ link „Otwórz w nowej karcie” odczytuje firmę lub kontakt z API po 
 
 ### F2 · 04 i 67 — Dzisiaj
 Jasny układ dwukolumnowy i ciemny z dodatkową agendą zespołu. Zaznaczenie, filtr przydziału, szczegóły właściwego kontaktu i [powrót z wątku](../next/web/tests/f2-agenda.spec.ts). Demonstracja na 12 rozmowach. Brak pełnego odwzorowania zadań z innych źródeł.
+
+### Regresja 55/56
+[CI](https://github.com/Lipskus/MailLido/actions/runs/52715449572) wykryło przejęcie akcji wyboru strefy przez filtr dnia. Oddzielny identyfikator queueDay dla tabeli, slot zostaje w kontroli pojedynczego terminu. [CRM 5/5](https://github.com/Lipskus/MailLido/actions/runs/52715785175/job/163148927404) z przejściem między kartami i powrotem do firmy.
