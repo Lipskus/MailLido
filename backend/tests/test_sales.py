@@ -3,11 +3,12 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client
 from django.utils import timezone
 
 from accounts.models import Membership, Organization
 from contacts.models import Contact, RecipientIdentity
-from conversations.models import Thread
+from conversations.models import Message, Thread
 from mailboxes.models import Mailbox, MailboxGrant
 from sales.models import Activity, Opportunity, Task
 
@@ -181,7 +182,6 @@ def test_campaign_reply_assignment_task_and_won_journey(setup):
     from accounts.security import cipher
     from campaigns.models import Campaign, RecipientEvent, SendIntent
     from campaigns.services import deliver, prepare
-    from conversations.models import Message
     from conversations.services import ingest
     from mailboxes.models import ConnectionTest
 
@@ -356,3 +356,53 @@ def test_meeting_duration_and_location_are_thread_scoped(setup):
     )
     grant.delete()
     assert client.get("/api/v1/tasks/").json()["count"] == 0
+
+
+def test_contact_call_completion_does_not_close_new_mail_or_grant_read_access(setup):
+    adam, member, contact, mailbox, thread = setup
+    MailboxGrant.objects.create(user=member.user, mailbox=mailbox, can_send=True)
+    colleague = get_user_model().objects.create_user(username="caller")
+    Membership.objects.create(user=colleague, organization=member.organization, role="member")
+    ewa = Client()
+    ewa.force_login(colleague)
+    tasks = "/api/v1/tasks/"
+    payload = {
+        "owner_id": colleague.pk,
+        "request_key": str(uuid.uuid4()),
+        "title": "Call buyer",
+        "contact_id": str(contact.pk),
+        "due_at": timezone.now().isoformat(),
+    }
+    call = post(adam, tasks, payload).json()
+    assert call["thread_id"] is None
+    assert post(adam, tasks, payload).json()["id"] == call["id"]
+    private = payload | {
+        "owner_id": member.user_id,
+        "thread_id": str(thread.pk),
+        "title": "Private follow-up",
+        "request_key": str(uuid.uuid4()),
+    }
+    assert post(adam, tasks, private).status_code == 201
+    assert ewa.get(tasks).json()["results"] == [call]
+    assert ewa.get(f"/api/v1/contacts/{contact.pk}/history/").json()["conversations"] == []
+    path = f"/api/v1/conversations/{thread.pk}/"
+    assert ewa.get(path).status_code == 403
+    Message.objects.create(
+        thread=thread,
+        mailbox=mailbox,
+        direction="inbound",
+        text="New question",
+        received_at=timezone.now(),
+    )
+    url = f"{tasks}{call['id']}/"
+    done = {"revision": call["revision"], "completed": True}
+    assert ewa.patch(url, done, content_type="application/json").status_code == 200
+    assert ewa.patch(url, done, content_type="application/json").status_code == 409
+    assert Activity.objects.filter(task_id=call["id"], action="task.updated").count() == 1
+    result = adam.get(tasks, {"completed": "all", "owner": colleague.pk}).json()
+    assert result["count"] == 1 and result["results"][0]["completed_at"]
+    assert ewa.get(tasks).json()["count"] == 0
+    assert ewa.get(path).status_code == 403
+    detail = adam.get(path).json()
+    assert detail["thread"]["unread"] and detail["thread"]["state"] == "active"
+    assert detail["messages"][0]["text"] == "New question"

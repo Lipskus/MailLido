@@ -325,7 +325,7 @@ async function readThread(id,offset=0){
  const controls=(offset?btn('readThread:'+id+':'+Math.max(0,offset-200),'Nowsze wiadomości'):'')+
   (offset+rows.length<data.message_count?btn('readThread:'+id+':'+(offset+200),'Starsze wiadomości'):'')
  trigger.insertAdjacentHTML('afterend','<section id="mailPreview" data-id="'+id+'" data-offset="'+offset+'">'+
-  btn('closeThread','Wróć do historii')+controls+list('Wiadomości',rows)+'</section>')
+  btn('closeThread','Wróć do historii')+(canWrite()?btn('contactCall','Zaplanuj telefon bez udostępniania wątku'):'')+controls+list('Wiadomości',rows)+'</section>')
  return '[data-do=closeThread]'
 }
 async function refreshMail(){
@@ -333,8 +333,23 @@ async function refreshMail(){
  if(!panel||!selected||section!=='contacts')return
  const current=panel.querySelector('#mailPreview')
  const restoreFocus=current?.contains(document.activeElement)
- const data=await api('contacts/'+selected+'/history/')
+ const [data,tasks]=await Promise.all([
+  api('contacts/'+selected+'/history/'),
+  taskRows.some(t=>t?.thread_id)?api('tasks/?completed=all&contact='+selected+'&offset='+taskOffset):null
+ ])
  if(!panel.isConnected)return
+ if(tasks){
+  const visible=new Set(tasks.results.map(t=>t.id))
+  const rows=root.querySelectorAll('.taskList .taskRow')
+  rows.forEach((row,i)=>{
+   const task=taskRows[i]
+   if(!task?.thread_id||visible.has(task.id))return
+   taskRows[i]=null
+   row.textContent='Zadanie poza bieżącym zakresem.'
+  })
+  root.querySelector('.taskList h3').textContent='Zadania kontaktu · '+tasks.count
+  dirty=!!root.querySelector('form[data-dirty]')
+ }
  contactEvents(data)
  if(current){
   const target=await readThread(current.dataset.id,Number(current.dataset.offset))
@@ -362,6 +377,13 @@ async function perform(action,form){
  const values=form?Object.fromEntries(new FormData(form)):{}
  if(key==='init')return session()
  if(key==='readThread')return readThread(index,Number(action.split(':')[2]||0))
+ if(key==='contactCall'){
+  const form=root.querySelector('#planTask')
+  if(!form||!root.querySelector('#mailPreview'))return
+  form.closest('details').open=true
+  status('Zadanie będzie dotyczyć kontaktu. Nie kopiuj prywatnej treści do tytułu.')
+  return '#planTask [name=title]'
+ }
  if(key==='closeThread'){
   const preview=root.querySelector('#mailPreview')
   if(!preview)return
@@ -539,7 +561,7 @@ async function run(action,form){
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
  }finally{busy=false;root.inert=verifying}
- if(['backTasks','backCompany','cancel','readThread','closeThread'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
+ if(['backTasks','backCompany','cancel','readThread','closeThread','contactCall'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
 }
 root.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return

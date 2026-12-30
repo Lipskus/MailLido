@@ -5,13 +5,14 @@ import {account} from './f3/account.js'
 
 function mailboxFixture(username,email,revoke=false){
  execFileSync('../backend/.venv/bin/python',['manage.py','shell','-c',`
-import os
+import os, uuid
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from contacts.models import Contact
 from conversations.models import Thread, Message
 from mailboxes.models import Mailbox, MailboxGrant
+from sales.models import Task
 if settings.SETTINGS_MODULE != 'config.dev_settings' or os.environ.get('CI') != 'true':
     raise RuntimeError('Isolated CI database required')
 user=get_user_model().objects.get(username=os.environ['FIXTURE_NAME'])
@@ -22,6 +23,8 @@ else:
     box=Mailbox.objects.create(organization_id=1,name=user.username)
     MailboxGrant.objects.create(mailbox=box,user=user)
     thread=Thread.objects.create(mailbox=box,contact=contact,subject='Poufna oferta Portu')
+    Task.objects.create(request_key=uuid.uuid4(),created_by=user,owner=user,contact=contact,
+        title='Poufne zadanie ze skrzynki',thread=thread,due_at=timezone.now())
     Message.objects.create(mailbox=box,thread=thread,direction='inbound',received_at=timezone.now(),
         sender=contact.identity.email,text='Termin <b>piątek</b>',html='<img src="https://invalid.example/">')
 `],{cwd:'../backend',env:{...process.env,FIXTURE_NAME:username,FIXTURE_EMAIL:email,FIXTURE_MODE:revoke?'remove':'create'}})
@@ -89,6 +92,12 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  await expect(email).toHaveValue(name+'@port.example')
  await thread.click()
  await expect(preview).toBeVisible()
+ await expect(page.locator('.taskList')).toContainText('Poufne zadanie ze skrzynki')
+ await button('Zaplanuj telefon bez udostępniania wątku').click()
+ const title=page.locator('#planTask [name=title]')
+ await expect(title).toBeFocused()
+ await expect(title).toHaveValue('Telefon')
+ await title.fill('Rozmowa o porcie')
  mailboxFixture(operator.name,name+'@port.example',true)
  const reloaded=page.waitForResponse(r=>r.url().endsWith('/history/'))
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
@@ -96,6 +105,9 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  await expect(preview).toHaveCount(0)
  await expect(thread).toHaveCount(0)
  await expect(page.locator('main')).not.toContainText('Poufna oferta Portu')
+ await expect(page.locator('.taskList')).not.toContainText('Poufne zadanie ze skrzynki')
+ await expect(title).toHaveValue('Rozmowa o porcie')
+ await page.locator('#planTask button[type=reset]').click()
  await expect(language).toHaveValue('de')
  await email.press('Escape')
  await expect(selected).toBeFocused()

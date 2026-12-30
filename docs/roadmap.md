@@ -529,3 +529,9 @@ W 73e4338 przeszły [252 testy prototypu](https://github.com/Lipskus/MailLido/ac
 ### F3 · 03, pierwsza organizacja
 
 Dodano próby lokalnego bootstrap_owner po krótkim haśle i po przerwaniu konfiguracji. Sprawdzają jednego właściciela, brak danych pokazowych i skrzynek, pominięcie 2FA, odrzucenie ponownej inicjalizacji oraz wycofanie nieukończonej operacji. To test komendy i API w CI, bez instalowania serwera. [Macierz 59 scenariuszy](product-pl/f2-proby.md) zawiera też nowe odnośniki do testów Django, PostgreSQL, mTLS i SMTP. Obecność odnośnika nie oznacza odbioru całego scenariusza.
+
+### F3 · 22 i 43, prywatny wątek i zlecenie telefonu
+
+Przycisk w historii otwiera formularz telefonu bez kopiowania tematu ani treści. Po powrocie do karty weryfikowane są także zadania ze skrzynki. Dodano sprawdzenie usunięcia niedostępnego zadania przy zachowaniu niezapisanego formularza kontaktu oraz dwie sesje API z odrębnymi prawami i ponowieniem zakończenia telefonu.
+
+[Backend 1d7c09f](https://github.com/Lipskus/MailLido/actions/runs/52781452154/job/163371119955) przeszedł 218/218 testów. W tym próby 03 i 04, anulowanie pierwszej konfiguracji i odrzucenie ponownie użytego kodu po odwołaniu sesji.
