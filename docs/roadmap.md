@@ -739,3 +739,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Odtwarzanie prowadzi do siedmiu prób z osobnymi identyfikatorami, bez dostępu do zapisu decyzji i szkicu operatora w zwykłej kolejce.
 - W zwykłym widoku 27 operator może potwierdzić przyjęcie, potwierdzić brak wysyłki, zostawić blokadę albo zakończyć bez ponowienia. Dla próby z wątku Marty możliwe jest jedno symulowane ponowienie po potwierdzeniu braku wysyłki, sprawdzeniu szkicu, adresu, wersji rozmowy i blokad. Nowe próby oczekują na wynik CI.
+
+### F3 · 59 · potwierdzenie sprzeciwu po odpowiedzi
+
+Dodano próby PL i DE z surową odpowiedzią po nadaniu na lokalny odbiornik testowy. Odpowiedź zatrzymuje drugi krok, a uprawniony operator w wydzielonej usłudze może potwierdzić jednoznaczne STOP. Sprawdzamy zgodność nadawcy, skrzynki, zdarzenia i przyjętego listu, utratę prawa, dwukrotne pobranie odpowiedzi, powtórzenie decyzji i ponowny import ze zmianą skrzynki. Zwykła odpowiedź ze słowem „stop” w pytaniu nie tworzy sprzeciwu. Oczekujemy na wynik CI. Zakres to marketing v1 w bazie testowej i usługa v2 bez nowej trasy produkcyjnej.

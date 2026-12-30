@@ -6,20 +6,24 @@ import time
 import uuid
 from datetime import timedelta
 from email import policy
+from email.message import EmailMessage
 from email.parser import BytesParser
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
 from accounts.security import cipher
-from campaigns.models import Campaign, SendAttempt, SenderSignature, SendIntent
+from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch
 from contacts.models import Contact
+from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.models import Person, PersonAddress
+from directory.reply_stop import confirm_reply_stop
 from mailboxes import transports
 from mailboxes.models import ConnectionTest, Mailbox, MailboxGrant
 from recipient_control.client import PublicUnavailable
@@ -289,7 +293,10 @@ def local_receiver(monkeypatch):
 
 
 @pytest.mark.parametrize("language", ["pl", "de"])
-def test_csv_to_smtp_then_stop_across_mailboxes(client, settings, local_receiver, language):
+@pytest.mark.parametrize("decision", ["public", "reply", "ordinary"])
+def test_csv_to_smtp_then_stop_across_mailboxes(
+    client, settings, local_receiver, language, decision
+):
     settings.CORE_SENDING_ENABLED = True
     settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
     edge = Edge()
@@ -369,24 +376,59 @@ def test_csv_to_smtp_then_stop_across_mailboxes(client, settings, local_receiver
     SendAttempt.objects.filter(intent=first).update(finished_at=timezone.now() - timedelta(days=2))
     assert ready_batch() == [second.pk]
 
-    edge.events = [{"sequence": 1, "handle": str(first.recipient_link_id)}]
-    reconcile(edge)
-    reconcile(edge)
-    assert SyncState.objects.get().cursor == 1
-    assert Suppression.objects.get().recipient_key == contact.pk
-    assert deliver(second.pk, edge) == "marketing_blocked"
-    assert deliver(second.pk, edge) == "not_claimed"
-    second.refresh_from_db()
-    assert second.state == "suppressed"
+    if decision == "public":
+        edge.events = [{"sequence": 1, "handle": str(first.recipient_link_id)}]
+        reconcile(edge)
+        reconcile(edge)
+        assert SyncState.objects.get().cursor == 1
+        assert Suppression.objects.get().recipient_key == contact.pk
+        assert deliver(second.pk, edge) == "marketing_blocked"
+        assert deliver(second.pk, edge) == "not_claimed"
+        second.refresh_from_db()
+        assert second.state == "suppressed"
+    else:
+        response = EmailMessage()
+        response["From"] = first.recipient
+        response["To"] = first.sender
+        response["In-Reply-To"] = first.message_id
+        response["Message-ID"] = "<inbound-1@port.example>"
+        response["Subject"] = "Re: Port Marta"
+        response.set_content("STOP" if decision == "reply" else "How do I stop the timer?")
+        args = (first.campaign.mailbox_id, "INBOX", 1, 1, response.as_bytes())
+        reply = ingest(*args)
+        assert ingest(*args).pk == reply.pk
+        assert RecipientEvent.objects.filter(intent=first, kind="replied").count() == 1
+        second.refresh_from_db()
+        assert second.state == "replied"
+        assert not Suppression.objects.exists()
+        if decision == "reply":
+            grant = MailboxGrant.objects.get(user=user, mailbox=first.campaign.mailbox)
+            grant.can_send = False
+            grant.save()
+            with pytest.raises(PermissionDenied):
+                confirm_reply_stop(user, reply.pk)
+            assert not Suppression.objects.exists()
+            grant.can_send = True
+            grant.save()
+            assert confirm_reply_stop(user, reply.pk)
+            assert not confirm_reply_stop(user, reply.pk)
+            assert Suppression.objects.get().recipient_key == contact.pk
+            assert AuditEvent.objects.filter(action="directory.reply_stop").count() == 1
+        else:
+            with pytest.raises(ValidationError):
+                confirm_reply_stop(user, reply.pk)
+            assert not Suppression.objects.exists()
+        assert deliver(second.pk, edge) == "not_claimed"
 
-    data.update(
-        request_key=str(uuid.uuid4()),
-        duplicate_policy="update",
-        csv=f"email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,{language}\n",
-    )
-    assert client.post(path, data, content_type="application/json").json()["updated"] == 1
-    assert Contact.objects.get().pk == contact.pk
-    assert [i.state for i in queue("ewa@port.example")] == ["suppressed", "suppressed"]
+    if decision != "ordinary":
+        data.update(
+            request_key=str(uuid.uuid4()),
+            duplicate_policy="update",
+            csv=f"email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,{language}\n",
+        )
+        assert client.post(path, data, content_type="application/json").json()["updated"] == 1
+        assert Contact.objects.get().pk == contact.pk
+        assert [i.state for i in queue("ewa@port.example")] == ["suppressed", "suppressed"]
     assert not ready_batch()
     assert SendAttempt.objects.get().state == "accepted"
     [(recipients, raw)] = local_receiver.messages
