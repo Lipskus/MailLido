@@ -586,7 +586,7 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
- if(id===17&&!denied)previewMatch()
+ if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
@@ -1463,6 +1463,24 @@ function exportRowsFor(scope){
  const ledger=importLedger()
  return scope==='Błędy'?ledger.errors:scope==='Duplikaty'?ledger.rows.filter(r=>r.duplicate):scope==='Wszystkie wiersze'?ledger.rows:ledger.valid
 }
+function matchThread(){
+ const messages=[
+  [marta,'10:38',quote],
+  [adam,'10:15','Przesyłam ofertę wdrożenia dla Portu. W załączeniu wycena i harmonogram.'],
+  [marta,'20 sty','Proszę o przesłanie wyceny po naszej rozmowie.'],
+  [adam,'17 sty','Dziękuję za rozmowę. Przygotuję propozycję wdrożenia.']
+ ]
+ const list=stack(heading('Wątek (4 wiadomości)'),...messages.map(([name,time,text],i)=>
+  btn('readMatch:'+i,row(ava(name),'<span class="grow"><time>'+time+'</time><b>'+name+'</b><small>Re: '+offer+'</small><small>'+text+'</small></span>'),'matchItem flat full')),
+  link(1,'Otwórz rozmowę'),link(16,'Kosz i archiwum'))
+ const older=messages.slice(1).map(([name,time,text],i)=>
+  '<article tabindex="-1" id="matchMail'+(i+1)+'">'+stack(row('<b>'+name+'</b>',spacer,time),'<p>Dzień dobry,</p>',text,'Pozdrawiam,<br>'+name,i===0?link(15,'Oferta_Port_v2.pdf · 1,4 MB'):'')+'</article>').join('')
+ const body=stack(heading('Re: '+offer+' – kolejne kroki'),row(tag('Odpowiedź przychodząca'),tag('Adres pomocniczy')),
+  '<article tabindex="-1" id="matchMail0">'+row(ava(marta),stack('<b>'+marta+'</b> · mn@port.example','do mnie'),spacer,'10:38')+
+  '<div class="mailtext">Dzień dobry,<br><br>'+quote+'<br><br>Pozdrawiam,<br>Marta Nowak<br>Port<br>mn@port.example</div></article>',
+  '<details open id="matchEarlier"><summary>Poprzednia korespondencja (3)</summary>'+older+'</details>')
+ return {list,body}
+}
 function previewMatch(){
  const summary=$('#matchSummary')
  if(!summary)return
@@ -1472,7 +1490,7 @@ function previewMatch(){
   el.classList.toggle('current',selected);el.classList.toggle('flat',!selected)
   el.setAttribute('aria-pressed',String(selected))
  })
- summary.innerHTML=primary?stack(heading('Kontekst kampanii'),link(31,offer),row(tag('Porty'),tag('Pauza po odpowiedzi'))):
+ summary.innerHTML=primary?stack(heading('Kontekst i kampanie'),row('Firma',link(7,esc(s.affiliation||'Port'))),row('Szansa',link(31,offer)),row('Kampania',link(20,'Porty')),'<hr>',heading('Wstrzymano kroki zależne'),row('Krok 3 · Przypomnienie',tag('Pauza po odpowiedzi'))):
   '<div class="warning">Inna firma. Historia Portu i szansa Marty pozostają osobno.</div>'
 }
 function mergeSources(){
@@ -1489,12 +1507,12 @@ function mergePreview(){
  const chosen=records[choice]
  const label=s.sharedField?.name||'Liczba miejsc'
  const role=(r,i)=>s.merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat')
- const compare=table('Pole|Wpis 1|Wpis 2',[
-  ['Osoba',row(ava(marta),marta),row(ava('M. Nowak'),'M. Nowak')],
+ const compare=table('Pole|Marta Nowak (A)|Marta Nowak (B)',[
+  ['Imię i nazwisko',marta,'M. Nowak'],
+  ['Firma',esc(s.affiliation||'Port'),'Port'],
   ['Stanowisko',role(a,0),role(b,1)],
   ['Adres',esc(a.address||'—'),esc(b.address)],
   ['Telefon',esc(s.phone||'—'),'—'],
-  ['Firma',esc(s.affiliation||'Port'),'Port'],
   ['Grupa',tag(a.group),tag(b.group)],
   [esc(label),a.berths,b.berths],
   ['Źródło',a.source,b.source],
@@ -1503,9 +1521,10 @@ function mergePreview(){
  const confirmation=s.merged?stack(tag('Scalono · blokady zachowane'),link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
   stack(check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary full'))
  return [
-  '<div class="mergeReview stack" data-field-version="'+revision+'">'+heading('Porównanie rekordów · '+marta)+compare+
+  '<div class="mergeReview stack" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+marta)+'<small>Wybierz stanowisko. Oba adresy i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
-  stack(heading(s.merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(marta,'big'),stack(marta,esc(chosen.role))),
+  stack(heading(s.merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(marta,'big'),stack('<h2>'+marta+'</h2>',esc(s.affiliation||'Port')),spacer,tag(s.merged?'Scalono':'Podgląd')),
+   row('Telefon',esc(s.phone||'—')),row('Stanowisko',esc(chosen.role)),
    ...records.map(r=>row(esc(r.address||'—'),tag(r.source))),
    row(tag(a.group),tag(b.group)),heading('Zachowane wartości'),...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths),
    '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>',confirmation)
@@ -1844,12 +1863,13 @@ function screen(n){
  }
  if(n===13){
   const rows=importLedger().rows.filter(r=>r.duplicate)
-  sections.side=stack(heading('Możliwe duplikaty'),'<div class="mergeSelected">'+row(ava(marta),stack(marta,tag(s.merged?'Scalono':'Do decyzji')))+'</div>',
-   heading('Wiersze importu · '+rows.length),...rows.map(r=>btn('duplicateRow:'+r.line,row(ava('Kontakt '+r.line),stack('<b>Wiersz '+r.line+'</b>','<small>'+esc(r.email)+'</small>')),'flat')),link(10,'Wróć do kontroli'))
+  sections.side=stack(heading('Możliwe duplikaty'),'<div class="mergeSelected">'+row(ava(marta)+ava('M. Nowak'),stack(marta,tag(s.merged?'Scalono':'Do decyzji')))+'</div>',
+   heading('Wiersze importu · '+rows.length),...rows.map(r=>btn('duplicateRow:'+r.line,row(ava('W '+r.line),stack('<b>Wiersz '+r.line+'</b>','<small>'+esc(r.email)+'</small>'),spacer,'›'),'flat')),link(10,'Wróć do kontroli'))
  }
  if(n===17){
-  sections.side=stack(heading('Do powiązania'),row(ava(marta),stack(marta,'mn@port.example',tag(s.fields[17]?'Powiązano':'Wymaga decyzji'))),heading('Kontekst'),link(1,'Otwórz rozmowę'),link(16,'Kosz i archiwum'))
-  return intro+'<div class="workspace matchDesk"><section class="side stack">'+sections.side+'</section>'+grid(stack(heading('Re: '+offer),left,sections.main),stack(log,right),'module')+'</div>'
+  const status=s.fields[17]?'Powiązano':'Wymaga decyzji'
+  return title(names[n-1],tag(status),'<small>Odpowiedź z dodatkowego adresu</small>',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+
+   '<div class="workspace matchDesk"><section class="side stack">'+left.list+'</section>'+grid(left.body,stack(log,right),'module')+'</div>'
  }
  if(n===22){
   sections.side=stack(heading('Sekwencja kampanii'),link(20,'Porty · przegląd'),...['Pierwszy kontakt','Oferta','Przypomnienie'].map((x,i)=>btn('inspectStep:'+i,stack('<b>'+(i+1)+' · '+x+'</b>','<small>'+['Start','Po 4 dniach','Przy braku odpowiedzi'][i]+'</small>'),(s.inspectStep??1)===i?'current':'flat')),link(23,'Zasady kontaktu'),link(28,'Szablony'))
@@ -1901,9 +1921,8 @@ function screen(n){
  case 17:{
   const names=[marta,'M. Nowak · Marina']
   const chosen=names.indexOf(s.fields[17]?.match)===1?1:0
-  return layout(stack(row(ava(marta),stack(heading('Odpowiedź z dodatkowego adresu'),'mn@port.example'),spacer,'10:38'),
-   '<div class="mailtext">Dzień dobry,<br><br>'+quote+'<br><br>Pozdrawiam,<br>Marta Nowak</div>',tag('Wstrzymano kroki zależne')),
-   stack(heading('Wybierz właściwy kontakt'),...names.map((name,i)=>btn('pickMatch:'+i,row(ava(name),stack('<b>'+name+'</b>','<small>'+esc(i?'Marina · inna firma':s.mail)+'</small>')),i===chosen?'current full':'flat full')),
+  return layout(matchThread(),
+   stack(heading('Powiąż wiadomość z kontaktem'),'<small>Adres mn@port.example wymaga sprawdzenia. Wybierz właściwy kontakt.</small>', ...names.map((name,i)=>btn('pickMatch:'+i,row(ava(name),stack('<b>'+name+'</b>','<small>'+esc(i?'Marina · inna firma':s.mail)+'</small>')),i===chosen?'current full':'flat full')),
     select('match','Kontakt',names,names[chosen]),'<div id="matchSummary"></div>',save('Powiąż bez wznawiania'),btn('stop','Potwierdź sprzeciw marketingowy')))
  }
 
@@ -2565,6 +2584,14 @@ function extra(a,k){
   s.importEvents??=[];s.importEvents.unshift(['mariny.xlsx','Import',msg])
   break
  }
+ case 'readMatch':{
+  if(+k)$('#matchEarlier').open=true
+  const message=$('#matchMail'+k)
+  message.focus({preventScroll:true})
+  message.scrollIntoView({block:'nearest'})
+  root.querySelectorAll('.matchItem').forEach((el,i)=>el.setAttribute('aria-current',String(i===+k)))
+  return
+ }
  case 'pickMatch':field('match').selectedIndex=+k;previewMatch();return
  case 'reviewMerge':break
  case 'mergeChoice':
@@ -2852,7 +2879,6 @@ function panels(n){
  case 12:case 13:main=history('Historia adresów',[['biuro@port.example','Adres ogólny firmy · sprzeciw marketingowy','20 sty'],['mn@port.example','Adres dodatkowy · blokada','18 sty'],['Źródło danych','Import mariny.xlsx','17 sty']]);detail=history('Zakres zmian',[['Blokady','Pozostają aktywne'],['Kampanie','Bez automatycznego wznowienia']]);break
  case 14:break
  case 15:main=history('Historia wersji',[['Oferta_Port_v2.pdf','Dostęp: zespół · 1,4 MB','20 sty'],['Oferta_Port_v1.pdf','Archiwum · 1,2 MB','17 sty']]);break
- case 17:main=history('Wątek',[[marta,quote,'10:38'],[adam,'W załączeniu oferta wdrożenia.','10:15'],[adam,'Dziękuję za rozmowę.','17 sty']]);detail=history('Powiązania',[[offer,link(31,'Otwórz szansę')],['Porty','Krok 3 zatrzymany']]);break
  case 18:detail=history('Porty · ostatnie zdarzenia',[[marta,'Odpowiedź','10:38'],['Krok 2','Przyjęto','10:15']]);break
 
  case 22:case 23:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break

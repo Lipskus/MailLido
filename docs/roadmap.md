@@ -465,3 +465,7 @@ Po poprawieniu importów [backend w e83d278](https://github.com/Lipskus/MailLido
 W 6c310c5 po zawężeniu selektora w próbie 09 przeszło [248 testów](https://github.com/Lipskus/MailLido/actions/runs/52775163252) i [8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52775163163). Względem 5e2e6a4 mniej dużych różnic na 01 i 61, więcej na 13 i 17, bez zmiany na 63 ekranach. Średnia wzrosła z 13,57% do 13,62%. Na 37 z 59 par zmienił się obraz po odświeżeniu mimo spełnienia asercji. Pozostaje kontrola stanu każdego wariantu.
 
 W b085441 ponownie 248/248 i 8/8, w tym 208 testów backendu i 7 przeglądarkowych frontendu. Powrót do katalogu i ponowienie synchronizacji działają w CRM v1. Próby tożsamości i scalania w osobnym katalogu v2 dotyczą konfiguracji testowej. W v1 nadal potrzebna obsługa osoby bez e-maila.
+
+### F2 · 13 i 17 po drugim porównaniu
+
+W 13 tabela z kolumnami A/B i podglądem telefonu oraz stanowiska. W 17 nawigacja po czterech listach, wcześniejsza korespondencja z odsyłaczem do materiału i kontekst wybranej osoby. Sprawdzenie wcześniejszego listu nie zapisuje decyzji ani nie wznawia kampanii. Nowa próba sprawdza fokus i tymczasowy wybór. Lokalnie 67 szablonów, do sprawdzenia w Chromium.

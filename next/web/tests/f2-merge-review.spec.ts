@@ -45,3 +45,18 @@ test('17 · a different company stays separate and the primary contact is paused
  await page.goto('/f2/#/kwalifikacja-odbiorcow')
  await expect(page.locator('.qualificationReview tr').filter({hasText:'Marta Nowak'})).toContainText('Pomiń · pauza')
 })
+
+test('17 · reading earlier correspondence keeps the pending match and never submits it',async({page})=>{
+ await page.goto('/f2/#/do-powiazania')
+ await hit(page,'pickMatch:1')
+ await page.locator('#matchEarlier summary').click()
+ await hit(page,'readMatch:1')
+ await expect(page.locator('#matchMail1')).toBeFocused()
+ await expect(page.locator('#matchMail1 a')).toContainText('Oferta_Port_v2.pdf')
+ await expect(page.locator('#matchSummary')).toContainText('Inna firma')
+ await hit(page,'readMatch:0')
+ await expect(page.locator('#matchMail0')).toBeFocused()
+ await page.reload()
+ await expect(page.locator('[data-action="pickMatch:0"]')).toHaveAttribute('aria-pressed','true')
+ await expect(page.locator('.matchDesk')).toContainText('Pauza po odpowiedzi')
+})
