@@ -1764,3 +1764,12 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
  main[data-screen="1"] .inbox>.task>.row:first-child>.avatar{flex:none}
  main[data-screen="1"] .inbox>.task>.row:first-child>a{flex:none;white-space:nowrap}
 }
+.dispatch .weekPlan td:first-child{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+@media(max-width:900px){
+ .dispatch .weekPlan th:first-child{width:11em}
+ .dispatch .weekPlan td:first-child{text-align:left;padding:.6em}
+ .dispatch .weekPlan td:first-child svg{display:none}
+ .dispatch .weekPlan table{min-width:calc(11em + 7 * 6.4em)}
+ .dispatch .weekPlan td button{min-height:44px}
+ main[data-screen="26"] .bar h1{margin-right:.5em}
+}

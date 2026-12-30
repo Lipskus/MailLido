@@ -50,3 +50,24 @@ test('38 · mailbox and campaign filters never display a batch belonging to anot
  await expect(scope).toHaveValue('Wszystkie skrzynki')
  await expect(rows).toHaveCount(10)
 })
+
+for(const width of [360,390,720])test('38 · sender text stays in the first column at '+width,async({page})=>{
+ await page.setViewportSize({width,height:800})
+ await page.goto('/f2/#/kolejka-wysylek')
+ const senders=page.locator('.dispatch .weekPlan tbody td:first-child')
+ await expect(senders).toHaveCount(2)
+ for(const cell of await senders.all()){
+  const bounds=await cell.evaluate(td=>{
+   const range=document.createRange()
+   range.selectNodeContents(td)
+   return {text:range.getBoundingClientRect().right,edge:td.getBoundingClientRect().right}
+  })
+  expect(bounds.text).toBeLessThanOrEqual(bounds.edge+1)
+ }
+ const friday=page.locator('[data-action="queueDay:4"]')
+ await friday.scrollIntoViewIfNeeded()
+ await expect(friday).toBeInViewport()
+ await friday.click()
+ await expect(page.locator('.dispatchRows section tbody tr').first()).toContainText('Pt 24 sty')
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+})

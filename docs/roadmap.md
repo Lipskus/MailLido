@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ec88115](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób prototypu, **0/67 identycznych PNG**. [Foundation 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025109) · 8/8 zadań, 310 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6a61a2f](https://github.com/Lipskus/MailLido/actions/runs/52830592297) · 360/360 prób prototypu, **0/67 identycznych PNG**. [Foundation 6378268](https://github.com/Lipskus/MailLido/actions/runs/52831792514) · 8/8 zadań, 314 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -894,7 +894,7 @@ Liczby dokumentów i ich parametry mają własne kolumny. Profil pozwala wybrać
 
 ### F2 · 56 · region i termin
 
-Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 310/310 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.
+Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 314/314 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.
 
 ### F2 · 04 i 67 · wybór widocznych spraw
 
@@ -1171,3 +1171,7 @@ Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane
 ### F3 · 25 i 59 · rozdzielenie awarii w teście
 
 [Integracja mTLS](https://github.com/Lipskus/MailLido/actions/runs/52830970951/job/163540329752) przeszła przy dwóch linkach. W tym samym przebiegu backend miał 313 udanych prób i jeden błąd. Atrapa dla pomiaru kliknięć oczekiwała identyfikatora linku w zapytaniu o stan dziennika. Dodano odpowiedź z pozycją 0 dla pustego dziennika. Pozostawiono kontrolę odmowy nadania przy niedostępnym pomiarze. [F2 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025137) · 358/358, w tym filtrowanie kolejki.
+
+### F2 · weryfikacja 6a61a2f
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52830592297) · 360/360 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Zmiany po odświeżeniu dotyczą 39 z 59 par. Na zrzucie 390 px adres konta nachodził na poniedziałkową partię. Wprowadzono zawijanie w pierwszej kolumnie i trzy próby szerokości z wyborem piątku. [Foundation 6378268](https://github.com/Lipskus/MailLido/actions/runs/52831792514) · 8/8 zadań, backend 314/314, CRM 10/10. Przeszła niezależna obsługa statusu dziennika i niedostępnego pomiaru kliknięć.
