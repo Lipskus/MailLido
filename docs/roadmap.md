@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1563,3 +1563,7 @@ Jedna oś aktywności firmy i trzy powiązane pliki z biblioteki. Karta otwiera 
 ### F3 · ponowna kontrola wiadomości i pliku
 
 W pilotażu właściciel może wycofać decyzję przed wysyłką. Zmiana podpisu nadawcy, języka, treści, nazwy pliku lub jego bajtów unieważnia decyzję. Odbiornik dostaje te same bajty, które porównano przed zgłoszeniem próby. Pierwszy kontakt wymaga też rezerwacji i ponownej kwalifikacji. Nowe próby obejmują podmianę pliku na inny o tym samym rozmiarze i brak pliku.
+
+### F2 · weryfikacja 5ed885c
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W czterech szerokościach 360, 390, 1440 i 1920 px kontrola geometrii nie wykazała podziału słów, przycięć ani przykrycia środka widocznych kontrolek w 268 widokach. Osobna próba przewijania sprawdziła dostęp do rozmowy przy otwartym zadaniu. Po odświeżeniu wszystkie 59 prób zachowało widoczne teksty, pola, akcje i stan paneli.
