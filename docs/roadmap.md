@@ -1401,3 +1401,7 @@ W [Foundation 2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870
 ### F2 · 56–57 · kontrola czasu aktualizacji
 
 Nagłówki ustawień i trzy kolumny aktualizacji odpowiadają podziałowi wzorców. Kontrola okna używa strefy Europe/Warsaw i tej samej funkcji co plan odbiorcy. Godzina nieistniejąca oraz dwuznaczna wymagają korekty przed zapisem. W teście 26 termin pozostaje po odświeżeniu, a korekta czasu nie zastępuje udanej próby kopii. Sprawdzono lokalnie obie zmiany czasu w 2032 r.
+
+### F2 · 66 · data i godzina telefonu
+
+Przy rozpoznanym terminie formularz mobilny udostępnia dwa osobne pola daty i czasu. Nietypowy zapis zachowuje pole tekstowe. Próba 27 obejmuje niemieckie etykiety, pustą godzinę, korektę, powrót fokusu i odczyt nowego terminu po przeładowaniu na 360 px.

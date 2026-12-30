@@ -435,9 +435,25 @@ function workQueue(){
   }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()||scope?'':agendaTable()),
   limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):scope&&!t?stack(heading('Brak telefonów w tym widoku'),btn('callScope:team','Pokaż zespół')):taskForm(i))
 }
+function phoneDeadline(when,de){
+ const matched=when.match(/^(?:(?:Piątek|Freitag), )?(\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2})$/)
+ const iso=when.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})$/)
+ const date=matched?[matched[3],matched[2],matched[1]].join('-'):iso?.[1]
+ const time=matched?.[4]||iso?.[2]
+ if(!date||!time||agendaDeadline(date)==='Do ustalenia'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return input('when','Termin',when)
+ return '<div class="phoneDeadline">'+input('callDate',de?'Datum':'Data',date,'date')+input('callTime',de?'Uhrzeit':'Godzina',time,'time')+'</div>'
+}
+function callDeadline(){
+ if(id!==66||!field('callDate'))return val('when')
+ const date=val('callDate'),time=val('callTime')
+ if(!date||!time)return ''
+ const day=new Date(date+'T12:00Z').getUTCDay()
+ return (day===5?(s.taskLanguage==='Deutsch'?'Freitag, ':'Piątek, '):'')+date.split('-').reverse().join('.')+' '+time
+}
 function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
  const call=esc(callTitle(i,de))
+ const deadline=c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')
  const label=c.task||id===66?call:de?'Neue Aufgabe':'Nowe zadanie'
  const close=de?'Aufgabe schließen':'Zamknij zadanie'
  const save=c.task?(de?'Änderungen speichern':'Zapisz zmiany'):(de?'Aufgabe speichern':'Zapisz zadanie')
@@ -445,7 +461,7 @@ function taskForm(i=0){
   between('<h3>'+icon(id===66?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
   input('number',id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
-  input('when','Termin',c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')),
+  id===66?phoneDeadline(deadline,de):input('when','Termin',deadline),
   area('note',de?'Notiz':'Notatka',c.task?.note??(de?'Angebot besprechen.':'Omówić ofertę.')),
   '<p class="warn small" id="access"'+(c.task&&c.task.owner!==ewa?' hidden':'')+'>⚠ '+(!i&&s.shareMail&&!s.lockPeer?(de?'Ewa hat bereits Zugriff auf die Unterhaltung':'Ewa ma już dostęp do wątku'):(de?'Ewa hat keinen Zugriff auf die Unterhaltung':'Ewa nie ma dostępu do wątku'))+'</p>',
   id===66?'<div class="phoneSave">'+btn('discardPhone',de?'Abbrechen':'Anuluj')+btn('saveTask',save,'primary')+'</div>':btn('saveTask',save,'primary full'),c.task&&!c.task.result?btn('cancelTask',de?'Aufgabe abbrechen':'Anuluj zadanie'):'')
@@ -547,7 +563,7 @@ function inbox(){
  const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',
   i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
  const top=id===66?title(link(1,'← '+(s.taskLanguage==='Deutsch'?'Post':'Poczta')),spacer,btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','flat')):title('Poczta',select('inboxAccount','',['Wszystkie skrzynki',...mailboxes().map(esc)],esc(s.inboxAccount),'Wybierz skrzynkę'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))
- return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
+ return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,s.taskLanguage==='Deutsch'?'Zur Aufgabe ↗':'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){
  return [s.fields[5]?.firstName,s.fields[5]?.lastName].filter(Boolean).join(' ')||marta
@@ -1250,8 +1266,8 @@ function action(a,k){
  case 'discardPhone':case 'closeTask':taskMode=false;break
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
-   if(!val('when')||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
-   s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
+   if(!callDeadline()||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
+   s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:callDeadline(),owner:val('owner'),note:val('note'),result:c.task?.result}
    if(id===32&&s.callScope&&!scopedCalls(s.callScope).includes(i))delete s.callScope
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
  case 'result':{
