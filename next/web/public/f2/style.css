@@ -1039,3 +1039,15 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .agendaControls label,.nightDesk .agendaControls label:has(select){width:100%;display:grid;grid-template-columns:38% minmax(0,1fr)}
  .agendaControls label select,.nightDesk .agendaControls label select{width:100%}
 }
+
+@media(min-width:1051px) and (min-height:600px){
+ main[data-screen="13"] .mergeActions{position:sticky;bottom:0;z-index:3;box-shadow:0 -1px 5px #0f172a0b}
+ .mergeDesk :is(button,a,summary){scroll-margin-bottom:5em}
+}
+@media(max-width:1050px){
+ .workspace>.side:has(>.stack){display:block;max-height:min(20rem,38dvh);overflow:auto;padding:.75em}
+ .workspace>.side>.stack:not(a){display:block;max-width:100%;overflow-wrap:anywhere}
+ .workspace>.side>.stack>.row{flex-wrap:wrap}
+ .workspace>.side>.stack>button{max-width:100%}
+ .workspace>.side>.stack>a{display:block;width:fit-content}
+}

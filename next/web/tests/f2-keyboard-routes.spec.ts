@@ -42,3 +42,22 @@ test('27 · keyboard entry on all 67 routes with a narrow work area',async({page
  writeFileSync('evidence/f2/keyboard-720.json',JSON.stringify(report,null,2))
  expect(errors).toEqual([])
 })
+
+test('13 · confirmation stays in the first desktop viewport and nested side controls remain accessible on phones',async({page})=>{
+ await page.setViewportSize({width:1440,height:900})
+ await page.goto('/f2/#/scalanie-duplikatow')
+ for(const locator of ['.mergeActions [name=confirm]','.mergeActions [data-action=merge]']){
+  await expect(page.locator(locator)).toBeInViewport({ratio:1})
+ }
+ await page.setViewportSize({width:360,height:720})
+ for(const slug of ['grupy-segmenty-i-tagi','scalanie-duplikatow','do-powiazania','tresc-i-kroki','zasady-kontaktu','szablony','raporty-operacyjne']){
+  await page.goto('/f2/#/'+slug)
+  await page.waitForFunction(path=>location.hash==='#/'+path,slug)
+  const panel=page.locator('.workspace>.side>.stack').first()
+  await expect(panel,slug).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth),slug).toBeLessThanOrEqual(360)
+ }
+ await page.goto('/f2/#/scalanie-duplikatow')
+ await page.locator('[data-action="duplicateRow:208"]').click({timeout:5000})
+ await expect(page.locator('main')).toHaveAttribute('data-screen','10')
+})

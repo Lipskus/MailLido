@@ -605,3 +605,7 @@ Przejście między widokami agendy zachowuje rodzaj spraw i kolejność firm. Te
 ### F2 · 59 · tekst i HTML
 
 Dwa dodatkowe przebiegi dla marketingu i newslettera. Osobna kontrola podstawy w obu formatach, ponowne zatwierdzenie po zmianie oraz test jednego listu multipart/alternative przy ponowieniu. Wygenerowane części PL/DE sprawdzono na lokalnym SMTP. Cold mailing pozostaje tekstowy. [Rozpiska wariantów](product-pl/f2-proby.md).
+
+### F2 · 27 · dostęp do paneli przy 360 px
+
+Przy szerokości do 1050 px reguła nawigacji ukrywała również zagnieżdżone panele robocze. Przywrócono dostęp z przewijaniem. Dodatkowy test obejmuje 08, 13, 17, 22, 23, 28 i 38 oraz przejście z ostatniego duplikatu do kontroli importu. Na 13 kontroluje również widoczność pola potwierdzenia i całego przycisku w 1440 × 900. [Poprzedni przebieg 49069a7](https://github.com/Lipskus/MailLido/actions/runs/52787056899) 261/261.
