@@ -1293,3 +1293,7 @@ Domyślnie webhook zawiera wyłącznie próbne dane szansy. Po włączeniu konta
 ### F2 · 42 · kolizje i zmiana kalendarza docelowego
 
 Widać oba przedziały i liczbę wspólnych minut. Po zmianie celu eksportu każdy dostawca zachowuje ostatni cel i wymaga osobnego odświeżenia. Dodano próbę częściowego nakładania i zmiany celu. Wyniki w CI.
+
+### F2 · 43–45 · naprawa odbioru
+
+Z listy kont i limitów można wrócić do ustawień nieaktywnej skrzynki. Przywracane są wyłącznie pola konfiguracji z wyłączeniem obu haseł. Aktywacja wymaga ponownego testu. Błędy odbioru i nieaktywne konto dostały oddzielne oznaczenia. Próbę naprawy sprawdza CI.

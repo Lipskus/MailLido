@@ -1867,3 +1867,6 @@ main[data-screen="35"] .triple th{background:var(--soft)}
 .ops :is(.inVolume,.outVolume)::before{content:'';display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:.4em}
 .opsWaiting{border-block:1px solid var(--line);padding:.8em 0;gap:.45em}
 .ops .opsChart section tbody tr:last-child{font-weight:650;background:var(--soft)}
+.tag.mailProblem{background:#ffede9;color:#9e3025}
+.accountDesk [data-mailcheck]{font-weight:600;line-height:1.55}
+.accountDesk .inspector .row{flex-wrap:wrap}

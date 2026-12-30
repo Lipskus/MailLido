@@ -2050,6 +2050,9 @@ function inactiveAccount(address){
 function accountLimits(address){
  return (address===email?s.fields[45]:s.otherLimits?.[address])||{limit:50,reserve:10,hour:10}
 }
+function mailboxConfig(){
+ return Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]))
+}
 function mailboxSettings(n){
  const selected=selectedMailbox(),bad=inactiveAccount(selected),limits=accountLimits(selected)
  const down=bad||s.replyDown&&selected===s.routeReply
@@ -2065,14 +2068,16 @@ function mailboxSettings(n){
   row(link(43,'Anuluj'),spacer,btn('inactive','Zapisz jako nieaktywną'))))
  const lastTest=s.mailTests?.[selected]
  const state=bad?'Nieaktywna':down?'Błąd Reply-To':'Połączona'
+ const statusBadge=(label,problem)=>problem?'<span class="tag mailProblem">'+esc(label)+'</span>':tag(label)
+ const repair=bad?btn('repairMailbox','Popraw ustawienia'):''
  const count=s.mailHistory?.[selected]||0
  const attempts=s.boxAttempts?.[selected]||[]
  const details=(...items)=>stack(...items.map(([a,b])=>between(a,b)))
- const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(s.lastCheck?.[selected]||(!bad&&selected===email?'10:42':!bad&&selected==='biuro@zespol.example'?'10:39':'—'))],['Pobrane wiadomości',count+' / 1200'],['Stan',tag(state)]),
+ const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(s.lastCheck?.[selected]||(!bad&&selected===email?'10:42':!bad&&selected==='biuro@zespol.example'?'10:39':'—'))],['Pobrane wiadomości',count+' / 1200'],['Stan',statusBadge(state,down)]),
   attempts.length?'<details class="boxChecks"><summary>Historia kontroli ('+attempts.length+')</summary>'+attempts.map(t=>between(esc(t.at),esc(t.result))).join('')+'</details>':'')
  const check=btn('test',n===43?'Ponów test':'Sprawdź odbiór')
  if(n===45)return caption+grid(stack(
-  row(ava(selected),heading(esc(selected)),tag(state),spacer,check),
+  row(ava(selected),heading(esc(selected)),statusBadge(state,down),spacer,check,repair),
   list(['Historia','Od 01.01.2024'],['Tryb aktywny','Od 01.03.2024'],['Wysłane','Tylko odczyt'],['Reply-To',down?'Nieaktualny':'Monitorowany']),
   between('Status synchronizacji',down?'Pobieranie wstrzymane':Math.floor(count/12)+'%'),
   '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
@@ -2083,21 +2088,21 @@ function mailboxSettings(n){
   const off=inactiveAccount(address),failed=off||s.replyDown&&address===s.routeReply
   const l=accountLimits(address)
   return [row(ava(s.boxNames?.[address]||address),btn('inspectBox:'+i,esc(s.boxNames?.[address]||address)+(s.boxNames?.[address]?'<small>'+esc(address)+'</small>':''),address===selected?'current':'flat')),
-  off?'Nieaktywna':tag('OK')+'<small>SMTP · wysyłka</small>',failed?'Błąd':tag('OK')+'<small>IMAP · odbiór</small>',esc(last(address)),
+  off?statusBadge('Nieaktywna',true):tag('OK')+'<small>SMTP · wysyłka</small>',failed?statusBadge('Błąd',true):tag('OK')+'<small>IMAP · odbiór</small>',esc(last(address)),
   '<progress value="'+Number(l.reserve)+'" max="'+Number(l.limit)+'"></progress><small>'+esc(l.reserve)+' / '+esc(l.limit)+'</small>',
-  off?'Tak':'Nie',btn('boxLimits:'+i,'Limity','flat')]
+  failed?statusBadge('Tak',true):'Nie',btn('boxLimits:'+i,'Limity','flat')]
  })
  return page(stack(between(heading('Skrzynki pocztowe'),link(44,'＋ Dodaj skrzynkę','primary')),
   table('Konto|SMTP|IMAP|Ostatnia próba|Rezerwa / limit|Wstrzymana|Akcje',rows),
   grid(stack(between(heading('Diagnostyka · '+esc(selected)),check),
-   ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,tag(result))),
-   row(link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę'))),
+   ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,statusBadge(result,['Nieaktywna','Błąd Reply-To','Błąd'].includes(result)))),
+   row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę'))),
    stack(checks,mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
 }
 function mailHealth(){
  const address=s.routeReply||selectedMailbox()
  return stack(heading('Odbiór odpowiedzi'),esc(address||email),address&&address===s.routeReply&&address!==email?stack(
-  s.replyDown?tag('Synchronizacja przerwana'):tag('Odbiór działa'),
+  s.replyDown?'<span class="tag mailProblem">Synchronizacja przerwana</span>':tag('Odbiór działa'),
   btn('replyFailure',s.replyDown?'Przywróć synchronizację':'Symuluj utratę odbioru'),
   s.replyDown?btn('replyWaiting','Dodaj odpowiedź Marty do zaległości'):'',
   s.replyWaiting?'Oczekujące odpowiedzi: 1':s.replyProcessed?'Odebrano · Marta · zatrzymano następny krok':''):link(46,'Wybierz osobny Reply-To'))
@@ -4038,6 +4043,13 @@ function extra(a,k){
   s.selectedMailbox=mailboxes()[+k];delete s.log[43];delete s.log[45]
   if(a==='boxLimits')location.hash=url(45)
   break
+ case 'repairMailbox':{
+  const address=selectedMailbox()
+  if(![43,45].includes(id)||!inactiveAccount(address))return
+  delete s.mailCheck;delete s.checkedMailAt
+  s.fields[44]={...s.inactiveConfig?.[address],address,mailboxName:s.boxNames?.[address]||address}
+  location.hash=url(44);break
+ }
  case 'activate':{
   if(s.mailCheck!=='SMTP OK · IMAP OK'||!s.checkedMailAt)return notice('Powtórz test.')
   const address=val('address')
@@ -4048,6 +4060,7 @@ function extra(a,k){
   if(address===email)s.broken=false
   s.lastCheck??={};s.lastCheck[address]=s.checkedMailAt;s.activatedBoxes=[...new Set([...(s.activatedBoxes||[]),address])];s.boxVerified??={};s.boxVerified[address]=false
   if(s.mailTests)delete s.mailTests[address]
+  if(s.inactiveConfig)delete s.inactiveConfig[address]
   delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44]
   shareState();location.hash=url(43);break
  }
@@ -4886,13 +4899,14 @@ function extra(a,k){
   const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
   const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
-  s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
+  s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=mailboxConfig();break}msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
  case 'inactive':{
   const address=val('address')
   if(!address||!field('address').validity.valid)return notice('Sprawdź adres konta.')
   if(address!==email&&accounts().includes(address))return notice('Skrzynka już istnieje.')
   if(address===email){s.broken=true;s.approved=false}
   else s.inactiveAddresses=[...new Set([...(s.inactiveAddresses||[]),address])]
+  s.inactiveConfig??={};s.inactiveConfig[address]=mailboxConfig()
   s.selectedMailbox=address;s.boxNames??={};s.boxNames[address]=val('mailboxName')
   delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44];shareState();location.hash=url(43);break
  }
