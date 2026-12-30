@@ -56,9 +56,7 @@ class Create(Attributes):
     key = serializers.UUIDField()
     name = serializers.CharField(max_length=160)
     language = serializers.ChoiceField(choices=LANGUAGES, allow_blank=True, default="")
-    addresses = serializers.ListField(
-        child=serializers.EmailField(max_length=254), max_length=20
-    )
+    addresses = serializers.ListField(child=serializers.EmailField(max_length=254), max_length=20)
 
     def validate(self, attrs):
         if not attrs["addresses"] and not attrs.get("phone"):

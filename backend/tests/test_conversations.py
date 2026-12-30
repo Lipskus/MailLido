@@ -1,10 +1,11 @@
 import json
+import time
 from contextlib import contextmanager
 from email.message import EmailMessage
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.test import override_settings
+from django.test import Client, override_settings
 
 from accounts.models import Membership, Organization
 from accounts.security import cipher
@@ -205,3 +206,46 @@ def test_conversation_assignment_and_pagination_preserve_scope(mailbox_fixture):
     older = client.get(url + "?offset=200").json()
     assert len(older["messages"]) == 1
     assert not {m["id"] for m in page["messages"]} & {m["id"] for m in older["messages"]}
+
+
+def test_revoking_live_access_covers_search_history_thread_and_file(mailbox_fixture):
+    mailbox, client = mailbox_fixture
+    message = ingest(mailbox.pk, "INBOX", 1, 1, raw_message(attachment=True))
+    member = Membership.objects.get()
+    admin = get_user_model().objects.create_user(username="revoking-admin")
+    Membership.objects.create(user=admin, organization=member.organization, role="admin")
+    grant_access(admin, mailbox, admin, True)
+    management = Client()
+    management.force_login(admin)
+    session = management.session
+    session["authenticated_at"] = time.time()
+    session.save()
+
+    contact = client.post(
+        "/api/v1/contacts/", {"email": "linked@example.test"}, content_type="application/json"
+    ).json()
+    thread = message.thread
+    thread.contact_id = contact["id"]
+    thread.save(update_fields=["contact"])
+    history = f"/api/v1/contacts/{thread.contact_id}/history/"
+    search = f"/api/v1/conversations/?mailbox={mailbox.pk}&q=Fixture"
+    detail = f"/api/v1/conversations/{thread.pk}/"
+    file = f"/api/v1/attachments/{Attachment.objects.get().pk}/"
+    assert client.get(search).json()["count"] == 1
+    assert client.get(history).json()["conversations"][0]["id"] == str(thread.pk)
+    assert client.get(detail).json()["messages"][0]["id"] == str(message.pk)
+    response = client.get(file)
+    assert "no-store" in response["Cache-Control"]
+    assert b"fixture" in b"".join(response.streaming_content)
+
+    url = f"/api/v1/mailboxes/{mailbox.pk}/grants/"
+    body = {"member_id": member.pk, "access": "none"}
+    assert management.post(url, body, content_type="application/json").status_code == 200
+    assert client.get(search).json() == {"count": 0, "results": []}
+    assert client.get(history).json()["conversations"] == []
+    for path in (detail, file):
+        denied = client.get(path)
+        assert denied.status_code == 403
+        assert b"fixture" not in denied.content.lower()
+    assert management.get(detail).status_code == 200
+    assert management.get(search).json()["count"] == 1

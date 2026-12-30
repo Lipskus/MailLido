@@ -473,3 +473,7 @@ W 13 tabela z kolumnami A/B i podglądem telefonu oraz stanowiska. W 17 nawigacj
 ### F3 · osoba bez adresu w wydzielonym katalogu v2
 
 Dodanie, import z ponowieniem i wyszukanie osoby po telefonie działają w zakresie widocznych rekordów. Pusta lista adresów wymaga numeru. Nie powstaje odbiorca poczty. Scalenie dwóch osób bez adresu wymaga zgodności telefonów i pustego wyboru adresu głównego. Przy jednym adresie nadal trzeba go wskazać. Testy obejmują też odmowę ujawnienia innej osobie i zachowanie sprzeciwu po scaleniu. Zmieniono kontrakt i typy katalogu testowego. CRM v1 i produkcyjna wysyłka pozostają bez zmian. Wynik CI do weryfikacji.
+
+### F3 · 11 i 22, dostęp podczas pracy
+
+Dodane próby na API v1. Dwie sesje autora odczytują tę samą wersję szkicu, zapis starszej otrzymuje 409. Odwołanie uprawnień ma odciąć obie sesje. W oddzielnej próbie administrator odbiera skrzynkę przez API, a dotychczasowe adresy wątku i załącznika oraz historia osoby i wyszukiwarka są ponownie sprawdzane bez ponownego logowania. Nie obejmuje to osobnego klucza integracji. Poprawiono formatowanie pola adresów zgłoszone przez Ruff w af50eac. Oczekuje na CI.
