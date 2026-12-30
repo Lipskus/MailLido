@@ -41,8 +41,8 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L844)|Scalenie i stary link|12|„Udział wstrzymany”|7.803%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.398%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L902)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
-|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|1.688%|
-|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|0%|
+|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
+|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|2.678%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|Zadanie przed regułą|32|„Omówić ofertę”|0.677%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon|32|„Omówić ofertę”|0.976%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta|24|„Europe/Warsaw”|0%|

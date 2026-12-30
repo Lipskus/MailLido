@@ -4,9 +4,9 @@
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [b141cc1](https://github.com/Lipskus/MailLido/actions/runs/52806656669). Zmianę odnotowano na 25 ekranach — 2 (spadek poniżej 0,01 p.p.), 3 (-0.02), 4 (-0.01), 5 (-0.17), 8 (-0.16), 11 (-0.59), 12 (+0.09), 13 (-0.51), 15 (+1.71), 17 (wzrost poniżej 0,01 p.p.), 30 (+0.01), 33 (+0.03), 40 (+0.14), 41 (+3.50), 42 (+1.14), 43 (+0.89), 44 (+0.30), 45 (+0.35), 46 (+0.03), 48 (+0.01), 53 (-2.17), 55 (+0.15), 59 (-0.44), 66 (spadek poniżej 0,01 p.p.), 67 (-0.21). Średni udział dużych różnic wynosi 13.68%.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [b141cc1](https://github.com/Lipskus/MailLido/actions/runs/52806656669). Zmianę odnotowano na 31 ekranach — 2 (spadek poniżej 0,01 p.p.), 3 (-0.02), 4 (-0.01), 5 (-0.17), 8 (-0.16), 11 (-0.59), 12 (+0.09), 13 (-0.51), 15 (+1.71), 17 (wzrost poniżej 0,01 p.p.), 26 (-0.26), 30 (+0.01), 33 (+0.03), 40 (+0.14), 41 (+3.50), 42 (+1.14), 43 (+0.89), 44 (+0.30), 45 (+0.35), 46 (+0.03), 47 (+1.08), 48 (+0.01), 50 (+0.17), 51 (-0.30), 52 (-1.08), 53 (-2.17), 54 (+0.02), 55 (+0.15), 59 (-0.44), 66 (spadek poniżej 0,01 p.p.), 67 (-0.21). Średni udział dużych różnic wynosi 13.67%.
 
-Dla 187d391 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 38 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 942.3 px, ekran 5 — 985.1 px, ekran 6 — 939.4 px.
+Dla 6929396 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 38 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 945.1 px, ekran 5 — 987.9 px, ekran 6 — 939.9 px.
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Pokrywają w ten sposób 48 tras. Kreska nie wyklucza osobnych testów modułowych. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
@@ -37,7 +37,7 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[23](f1/23-zasady-kontaktu.png)|K5|`/f2/#/zasady-kontaktu`|—|1586 × 992|73.17%|14.80%|0.00|Wynik zasad dla Marty i kontekst szansy po prawej. Zasady obowiązkowe pokazane w tabeli, bez przełączników.|
 |[24](f1/24-nadawcy-i-czas.png)|K6|`/f2/#/nadawcy-i-czas`|17, 38, 46, 55, 56|1586 × 992|63.17%|12.93%|0.00|Szczegóły limitów zajmują kilka wierszy. Tygodniowy rozkład obciążenia jest niżej niż w PNG.|
 |[25](f1/25-kontrola-i-start.png)|K7|`/f2/#/kontrola-i-start`|01, 32, 34, 35|1586 × 992|80.38%|12.84%|0.00|Widok startowy ma mniej widocznych pozycji kontrolnych. Podgląd i działania są inaczej rozmieszczone.|
-|[26](f1/26-kolejka-wysylek.png)|K8|`/f2/#/kolejka-wysylek`|34, 42|1586 × 992|71.27%|19.57%|0.00|Podział miejsc uwzględnia limit godzinowy i ręczne wiadomości. W planie podano godziny i limit każdej skrzynki. Inna liczba partii i rozmieszczenie filtrów.|
+|[26](f1/26-kolejka-wysylek.png)|K8|`/f2/#/kolejka-wysylek`|34, 42|1586 × 992|71.10%|19.31%|-0.26|Filtr partii i plan godzinowy pokazują status odbiorców w jednej kampanii. Druga skrzynka nie ma własnego planu tygodniowego.|
 |[27](f1/27-nieznany-wynik-wysylki.png)|K9|`/f2/#/nieznany-wynik-wysylki`|18, 33|1586 × 992|69.20%|17.01%|0.00|Zerwanie po przekazaniu treści, wynik nieznany. Cztery decyzje w formularzu. Widok kopii ma siedem wydzielonych prób bez zapisu.|
 |[28](f1/28-szablony.png)|K10|`/f2/#/szablony`|—|1586 × 992|69.75%|11.17%|0.00|Domyślnie jedna wersja i pusty obszar porównania. PNG pokazuje bibliotekę z wieloma szablonami.|
 |[29](f1/29-sprzedaz.png)|S1|`/f2/#/sprzedaz`|—|1586 × 992|91.19%|16.09%|0.00|Tablica ma mniej informacji na karcie. Brakuje widocznego na makiecie zestawu filtrów nad kolumnami.|
@@ -57,15 +57,15 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[43](f1/43-skrzynki.png)|U1|`/f2/#/skrzynki`|23, 32, 54|1586 × 992|72.30%|12.48%|+0.89|Dwie skrzynki zamiast pięciu, ostatni sukces i licznik pobrań w diagnostyce. Przed ponowną kontrolą nie ma historii prób.|
 |[44](f1/44-dodaj-skrzynke.png)|U1|`/f2/#/dodaj-skrzynke`|23, 32, 54|1586 × 992|47.72%|12.80%|+0.30|Wybór dostawcy nad rozdzielonymi ustawieniami SMTP i IMAP. Przed pierwszym testem brak wyniku zamiast błędu IMAP. Bez danych CRM.|
 |[45](f1/45-synchronizacja-i-limity.png)|U1|`/f2/#/synchronizacja-i-limity`|39, 46, 54|1586 × 992|60.56%|12.76%|+0.35|Foldery i limity pod postępem pobrania. Po prawej uprawnienia i diagnostyka. Przy starcie licznik wynosi zero.|
-|[46](f1/46-nadawca-i-podpis.png)|U2|`/f2/#/nadawca-i-podpis`|—|1586 × 992|68.95%|10.67%|+0.03|Lista tożsamości, edytor i podgląd tekstowy. Bez formatowania i logo zgodnie z korektą F1. Inna wysokość edytora.|
-|[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|45.60%|10.86%|0.00|Widać mniej domen i krótszą listę wyników DNS. Brak kart powiązań w dolnej części.|
+|[46](f1/46-nadawca-i-podpis.png)|U2|`/f2/#/nadawca-i-podpis`|—|1586 × 992|67.79%|10.68%|+0.03|Oddzielne pola podpisu i próbki dla czterech rodzajów wysyłki. Bez HTML i logo zgodnie z F1. Podgląd jest niżej niż na PNG.|
+|[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|44.92%|11.94%|+1.08|Trzy domeny z własnymi selektorami. Po prawej nazwy i wyniki sklejają się w pary bez odstępu. Osobna korekta w 1784c3f wymaga pomiaru.|
 |[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|—|1586 × 992|61.19%|15.57%|+0.01|Obok zespołu i zaproszeń jest okres kontaktu. Przed zmianą widać wpływ na przykładową rezerwację. Inny układ kontroli organizacji.|
 |[49](f1/49-role-i-uprawnienia.png)|U4|`/f2/#/role-i-uprawnienia`|35, 57|1586 × 992|79.80%|10.93%|0.00|Macierz ma mniej wierszy niż wzorzec. Brakuje równie czytelnego wyróżnienia skutków zmiany praw.|
-|[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|—|1586 × 992|78.55%|14.46%|0.00|Mało zdarzeń w tabeli. Stan przed zmianą i po niej ma inny układ niż we wzorcu.|
-|[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|86.35%|15.67%|0.00|Nie widać tabeli ostatnich zdarzeń i zestawienia testów połączeń w środkowej kolumnie.|
-|[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|68.77%|10.98%|0.00|Widoczna jest jedna domena. Lista certyfikatów i formularz odnowienia mają inny podział niż wzorzec.|
+|[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|—|1586 × 992|78.66%|14.63%|+0.17|Filtry użytkownika, operacji i wyniku oraz porównanie zmian. Krótsza historia i brak filtra daty względem PNG.|
+|[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|77.64%|15.37%|-0.30|Trzy kolumny. Zdarzenia i stan połączeń pośrodku, decyzje zamiast kontekstu CRM. W kilku wierszach etykieta łączy się z wartością.|
+|[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|46.95%|9.89%|-1.08|Sześć domen. Edytor TLS spadł pod listę, poza pierwszym ekranem. Usunięto starą regułę układu w 5d08a5c, pomiar poprawki oczekuje.|
 |[53](f1/53-rezygnacja.png)|U6|`/f2/#/rezygnacja`|16, 25, 31|1586 × 992|15.67%|2.53%|-2.17|Wybór PL, DE lub EN oraz wersje pytania i wyniku. Widoczny stan zależy od zakresu rezygnacji.|
-|[54](f1/54-stan-systemu.png)|U7|`/f2/#/stan-systemu`|—|1586 × 992|47.77%|14.97%|0.00|Wykres wykorzystania dysku jest widoczny. Sekcja szczegółów opóźnionego zadania jest krótsza.|
+|[54](f1/54-stan-systemu.png)|U7|`/f2/#/stan-systemu`|—|1586 × 992|47.79%|14.99%|+0.02|Wykres wykorzystania dysku jest widoczny. Sekcja szczegółów opóźnionego zadania jest krótsza.|
 |[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|—|1587 × 991|72.87%|21.10%|+0.15|Menu przy kopiach CRM i EDGE rozróżnia częściowy transfer i wynik próby odtworzenia. Stan początkowy obejmuje 36 brakujących usunięć.|
 |[56](f1/56-odtwarzanie.png)|U7|`/f2/#/odtwarzanie`|26|1586 × 992|68.10%|17.45%|0.00|Etapy izolacji, kontrola danych, dziennik z poziomami oraz plan naprawy. Ostrzeżenie przy równej liczbie decyzji o niepotwierdzonej zgodności ID.|
 |[57](f1/57-aktualizacje.png)|U8|`/f2/#/aktualizacje`|26|1586 × 992|84.16%|14.89%|0.00|Menu zastępuje lewy panel z historią wersji. Brak rozwiniętego zestawienia zmian wydania.|
@@ -92,7 +92,7 @@ Weryfikacja A0 dotyczy trzech list z co najmniej 15 wpisami. Pozycje w pikselach
 
 |Trasa|Początek wiersza 1|Koniec wiersza 15|Zapas do dołu okna|
 |---|---:|---:|---:|
-|kampanie/porty|339.7|810.1|89.9|
+|kampanie/porty|339.4|809.8|90.2|
 |kontakty-i-edycja-osoby|305.6|850.5|49.5|
 |firmy|155.9|811.7|88.3|
 

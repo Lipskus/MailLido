@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation 98e63c2](https://github.com/Lipskus/MailLido/actions/runs/52821426204) · 8/8 zadań, 299 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6929396](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób prototypu, **0/67 identycznych PNG**. [Foundation 98e63c2](https://github.com/Lipskus/MailLido/actions/runs/52821426204) · 8/8 zadań, 299 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1023,3 +1023,7 @@ Rozszerzono próbę natywnego powiększenia Chromium do 200% o wszystkie 67 wej�
 ### F2 · 47, 51 i 52 · geometria diagnostyki
 
 Na zrzucie 6929396 stara reguła dwóch kolumn przenosiła edytor TLS pod tabelę. Usunięto tę regułę. Dodano pomiar krawędzi kolumn przy 1440, 1586 i 1920 px oraz widoczności metody i testu certyfikatu. Wynik oczekuje. f3c5955 przeszedł 330/330 prób prototypu.
+
+### F2 · weryfikacja 6929396
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Ponowna ocena obrazów 26, 47, 50, 51 i 52. Na 52 udział dużych różnic spadł mimo złamania układu, dlatego dodano osobną kontrolę pozycji paneli. Liczba zmienionych par po odświeżeniu pozostaje równa 38 z 59.
