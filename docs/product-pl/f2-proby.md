@@ -10,6 +10,9 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 ### Dodatkowe przebiegi poza podstawową tabelą
 
+- [67 tras w dwóch szerokościach](../../next/web/tests/f2-viewport-extremes.spec.ts) · [gęstość według profilu](../../next/web/tests/f2-density-profile.spec.ts) · [zakres wyboru i notatka w agendzie](../../next/web/tests/f2-agenda-scope.spec.ts).
+- [Filtr archiwum i sprzeciw](../../next/web/tests/f2-block-filter.spec.ts) · [szczegóły jednej kopii](../../next/web/tests/f2-transfer-info.spec.ts) · [terminy regionu bez święta](../../next/web/tests/f2-region-time.spec.ts).
+
 - [Ochrona profilu](../../next/web/tests/f2-profile-controls.spec.ts) obejmuje odwołanie urządzenia, kod zapasowy w symulacji i skróty. [Trzy sesje w testowym API v2](../../backend/tests/test_directory_ownership.py) obejmują zmianę właściciela, odmowę i wycofanie.
 - [Powrót w wąskim oknie](../../next/web/tests/narrow-return.ts) po każdym scenariuszu sprawdza widoczne wejście klawiaturą przy 360 × 800, następnie adres, numer widoku i szerokość dokumentu przy 1920 × 1080.
 

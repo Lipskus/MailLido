@@ -1425,6 +1425,43 @@ function bundleSummary(){
  const canCall=phone&&!s.task
  return box(heading('Podgląd zestawu'),...steps.map(k=>between(k,lines[k])),pending?input('bundleDeal','Nazwa szansy'):'',pending?input('bundleDate','Termin szansy','','date'):'',canCall||pending?btn('applyBundle',s.withdrawn&&deal?'Zatwierdź tylko telefon':'Zatwierdź pozostałe działania','primary'):'Brak czynności do wykonania',btn('cancelBundle','Zamknij podgląd'))
 }
+function restrictionRecords(){
+ const rows=[{key:'office',address:'biuro@port.example',company:'Port',reason:'Sprzeciw',source:'Adres ogólny'}]
+ if(s.officeStopped)rows.push({key:'marina',address:'biuro@marina.example',company:'Marina',reason:'Sprzeciw · wcześniejszy list',source:'Adres ogólny'})
+ if(s.stop||s.unsub||s.rules?.all||s.blockedPeople?.includes(0))rows.push({
+  key:'person',address:s.mail,name:marta,company:s.affiliation||'Port',reason:s.pending?'STOP · oczekuje':s.stop||s.unsub?'STOP':'Blokada kontaktu',
+  scope:s.rules?.all?'Wszystkie':'Marketing',source:s.unsub?'Rezygnacja':s.merged?'Import':'Kontakt',person:0})
+ for(const i of new Set(s.blockedPeople||[])){
+  if(!i)continue
+  rows.push({key:'person-'+i,address:contactMail(i),name:audience[i].name,company:audience[i].company,reason:'STOP',source:mergedPair(i)?'Import':'Kontakt',person:i})
+ }
+ for(const i of mergePeople){
+  const pair=mergedPair(i)
+  if(pair)rows.push({key:'merge-'+i,address:pair.records[1].address,name:customer(i),company:people[i][1],reason:'Import po scaleniu',source:'Import',person:i})
+ }
+ for(const [name,company,,address,,,,blocked] of s.importRows||[]){
+  if(blocked)rows.push({key:'csv-'+rows.length,address,name,company,reason:'STOP',source:'Import'})
+ }
+ if(s.archived)rows.push({key:'archive',address:s.mail,name:marta,company:s.affiliation||'Port',reason:'Archiwum',source:'Kontakt',scope:'Wszystkie',person:0})
+ return rows
+}
+function restrictionDesk(){
+ const filters=s.restrictionFilters||{}
+ const term=(filters.term||'').trim().toLocaleLowerCase('pl')
+ const filtered=restrictionRecords().filter(r=>(!term||[r.address,r.company,r.name].some(v=>v?.toLocaleLowerCase('pl').includes(term)))&&
+  (!filters.origin||filters.origin==='Dowolne'||filters.origin===r.source)&&
+  (!filters.scope||filters.scope==='Dowolny'||filters.scope===(r.scope||'Marketing'))&&
+  (!filters.state||filters.state==='Wszystkie'||(filters.state==='Archiwum')===(r.key==='archive')))
+ const current=filtered.find(r=>r.key===s.restrictionKey)||filtered[0]
+ const controls=row(input('blockTerm','Adres, kontakt lub firma',filters.term||''),select('blockOrigin','Źródło',['Dowolne','Adres ogólny','Kontakt','Import','Rezygnacja'],filters.origin),select('blockScope','Zakres',['Dowolny','Marketing','Wszystkie'],filters.scope),select('blockState','Stan',['Wszystkie','Blokada','Archiwum'],filters.state),btn('filterBlocks','Filtruj'),btn('clearBlocks','Wyczyść'))
+ const rows=filtered.map(r=>[btn('pickBlock:'+r.key,esc(r.address||'Brak adresu'),r===current?'current':'flat'),esc(r.name||'—'),esc(r.company||'—'),esc(r.reason),r.source,r.scope||'Marketing',r.key==='archive'?'Archiwum':tag('Blokada')])
+ const detail=current?stack(heading(esc(current.address||current.name)),tag(current.key==='archive'?'Archiwum':'Blokada'),heading(current.source),
+  list(['Powód',esc(current.reason)],['Zakres',current.scope||'Marketing'],['Firma',esc(current.company||'—')]),
+  current.source==='Adres ogólny'?'Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.':current.person!==undefined&&people[current.person]?recordLink(2,current.person,current.name):esc(current.name),
+  current.source==='Import'?link(10,'Sprawdź import'):''):'Brak pozycji do podglądu'
+ const links=stack('<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty'))
+ return [stack(controls,'<div class="blockTable">'+(rows.length?table('Adres e-mail|Kontakt|Firma|Powód|Źródło|Zakres|Stan',rows):'Brak wyników dla tych filtrów')+'</div>','<small aria-live="polite">Widoczne: '+rows.length+'</small>'),stack('<div class="blockPreview">'+detail+'</div>',links)]
+}
 function participation(paused,action){
  if(s.archived)return 'Archiwum'
  const blocked=s.stop||s.unsub
@@ -2685,7 +2722,7 @@ function screen(n){
   return intro+grid(stack(row(link(9,'Import'),link(5,'Kontakty')),table('Etykieta|Klucz|Typ|Użycia',defs.map(([label,key,type,count],i)=>[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]))),
    stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),save('Zapisz pole')):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),panels(11).detail),'definitionDesk')
  }
- case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.officeStopped?[['biuro@marina.example','Marketing','Sprzeciw · wcześniejszy list','Blokada']]:[]),...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada']),...mergePeople.flatMap(k=>mergedPair(k)?[[esc(mergedPair(k).records[1].address),'Marketing','Import po scaleniu','Blokada']]:[])]),stack(heading('Adres ogólny'), 'biuro@port.example','Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.','<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
+ case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
  case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
@@ -3297,6 +3334,11 @@ function extra(a,k){
   s.edgeOff=!s.edgeOff;s.approved=false
   if(!s.edgeOff&&s.pending){s.pending=false;s.stop=true;s.confirmedDecisions=1}
   break
+ case 'filterBlocks':
+  s.restrictionFilters={term:val('blockTerm'),origin:val('blockOrigin'),scope:val('blockScope'),state:val('blockState')}
+  break
+ case 'clearBlocks':delete s.restrictionFilters;delete s.restrictionKey;break
+ case 'pickBlock':s.restrictionKey=k;break
  case 'archivePerson':
   s.archived=!s.archived;s.personPaused=s.dePaused=true
   s.approved=s.exception=false;delete s.fields[21];break
@@ -3996,7 +4038,8 @@ function panels(n){
  case 7:main=history('Historia firmy',[['Prośba o telefon',link(1,'Otwórz wiadomość'),'10:38'],['Krok 2',link(3,'Porty'),'10:15'],['Oferta',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 9:main='<hr>'+heading('Wiersze do wyjaśnienia')+table('Wiersz|Wartość|Problem|Zalecenie',[[12,'port@','Adres','Popraw domenę'],[38,'DE?','Język','Wskaż język'],[89,'—','Brak danych','Pomiń'],[102,'mn@port.example','Duplikat',link(13,'Porównaj')]]);detail=history('Po weryfikacji',[['Lista robocza','209 kandydatów'],['Kwalifikacja',link(21,'Sprawdź ograniczenia')]]);break
  case 11:detail=history('Zależności',[['Oferta','Używane w szablonie'],['Import','Mapowanie kolumn']]);break
- case 12:case 13:main=history('Historia adresów',[['biuro@port.example','Adres ogólny firmy · sprzeciw marketingowy','20 sty'],['mn@port.example','Adres dodatkowy · blokada','18 sty'],['Źródło danych','Import mariny.xlsx','17 sty']]);detail=history('Zakres zmian',[['Blokady','Pozostają aktywne'],['Kampanie','Bez automatycznego wznowienia']]);break
+ case 12:break
+ case 13:main=history('Historia adresów',[['biuro@port.example','Adres ogólny firmy · sprzeciw marketingowy','20 sty'],['mn@port.example','Adres dodatkowy · blokada','18 sty'],['Źródło danych','Import mariny.xlsx','17 sty']]);detail=history('Zakres zmian',[['Blokady','Pozostają aktywne'],['Kampanie','Bez automatycznego wznowienia']]);break
  case 14:break
  case 15:main=history('Historia wersji',[['Oferta_Port_v2.pdf','Dostęp: zespół · 2,1 MB','21 sty'],['Oferta_Port_v1.pdf','Archiwum · 1,9 MB','14 sty']]);break
  case 18:detail=history('Porty · ostatnie zdarzenia',[[marta,'Odpowiedź','10:38'],['Krok 2','Przyjęto','10:15']]);break

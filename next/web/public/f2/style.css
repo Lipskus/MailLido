@@ -1482,3 +1482,16 @@ main.roomy .inbox .list .item{padding-block:1.2em}
  .nightDesk .agendaSubject button{gap:.75em}
  .nightDesk .agendaSubject svg{color:#dae4ef}
 }
+.blockTable tr:has(.current){background:var(--sel)}
+.blockTable td:first-child button{color:inherit;border:0;background:transparent;text-align:left;overflow-wrap:anywhere}
+.blockTable td:first-child button.current{font-weight:bold}
+.blockTable td{padding-inline:.4em}
+.blockTable th{background:var(--soft)}
+.blockPreview{overflow-wrap:anywhere}
+.restrictions>section>.stack>.row:has([name=blockTerm]){align-items:flex-end}
+.restrictions label:has([name=blockTerm]){flex:1 1 14em;min-width:0}
+.restrictions label:has([name=blockTerm]) input{width:100%}
+@media(min-width:1200px){
+ .restrictions>section>.stack>.row:has([name=blockTerm]){display:grid;grid-template-columns:1.55fr 1.1fr 1fr 1fr auto auto;gap:.45em}
+ .restrictions>section>.stack>.row:has([name=blockTerm]) :is(label,input,select){min-width:0;width:100%}
+}
