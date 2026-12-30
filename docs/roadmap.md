@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [12be83c](https://github.com/Lipskus/MailLido/actions/runs/52848063773) · 404/404 prób prototypu, **0/67 identycznych PNG**. [Foundation 21ae290](https://github.com/Lipskus/MailLido/actions/runs/52849405692) · 9/9 zadań, 337 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [12be83c](https://github.com/Lipskus/MailLido/actions/runs/52848063773) · 404/404 prób prototypu, **0/67 identycznych PNG**. [Foundation 061a8f9](https://github.com/Lipskus/MailLido/actions/runs/52850897616) · 9/9 zadań, 337 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1467,3 +1467,7 @@ Próba 27 obejmuje wybór osoby z bocznego panelu lub listy, licznik otwartych z
 ### F3 · U4 · wyłączenie konta i powrót
 
 Wyłączenie członkostwa usuwa dodatkowe nadanie eksportu. Nieaktywnej osobie nie można go nadać. Zwykła reaktywacja nie przywraca nadania. Prawa wynikające z roli pozostają osobnym źródłem. Próba łączy zmianę członkostwa v1 z wcześniejszą propozycją własności, gotowym plikiem i kluczem do ponownie nadanej skrzynki w testowym v2. Weryfikacja w CI.
+
+### F3 · potwierdzenie 061a8f9
+
+[Foundation 061a8f9](https://github.com/Lipskus/MailLido/actions/runs/52850897616) · 9/9 zadań, 337 testów backendu, 10 CRM i 2 odzyskiwania szkicu. W próbie 22 dwie odpowiedzi 503 ukryły podgląd i szkic, udana kontrola przywróciła wpisany tytuł i fokus, a późniejsze odebranie skrzynki usunęło prywatne dane bez utraty tytułu. Zastępuje wcześniejsze kończenie sesji przy chwilowym błędzie podglądu.
