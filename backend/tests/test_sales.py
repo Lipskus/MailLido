@@ -410,7 +410,9 @@ def test_contact_call_completion_does_not_close_new_mail_or_grant_read_access(se
 
 
 @pytest.mark.parametrize("cancel", [True, False])
-def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mail(setup, cancel):
+def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mail(
+    setup, cancel, monkeypatch
+):
     adam, member, contact, mailbox, thread = setup
     MailboxGrant.objects.create(user=member.user, mailbox=mailbox, can_send=True)
     clients = []
@@ -444,7 +446,23 @@ def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mai
         assert ewa.get(url).json()["state"] == "pending"
         assert post(peer, url, decision).status_code == 403
         assert post(actor, url, decision | {"note": " "}).status_code == 400
+        assert post(actor, url, decision | {"revision": call["revision"] + 1}).status_code == 409
+        assert post(other, url, decision).status_code == 403
+        assert post(actor, url, decision | {"revision": True}).status_code == 400
+        assert post(actor, url, decision | {"note": "x" * 501}).status_code == 400
+
+        def unavailable(*args):
+            raise RuntimeError("no audit")
+
+        with monkeypatch.context() as patch:
+            patch.setattr("directory.calls.audit", unavailable)
+            with pytest.raises(RuntimeError, match="no audit"):
+                post(actor, url, decision)
+        assert not CallOutcome.objects.exists()
+        assert adam.get(url).json() == {"revision": call["revision"], "state": "pending", "note": ""}
         assert post(actor, url, decision).status_code == 200
+        opposite = "completed" if cancel else "cancelled"
+        assert post(peer, url, decision | {"state": opposite}).status_code == 409
         assert post(actor, url, decision).status_code == 409
         assert other.get(url).status_code == 403
         result = adam.get(url)

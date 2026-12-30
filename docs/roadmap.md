@@ -1667,3 +1667,7 @@ Powiązania z osobą, firmą i wątkiem są w karcie telefonu. Po zmianie pracod
 ### F2 · 27 · wynik nieznany
 
 Oś SMTP rozróżnia przyjęcie nadawcy i odbiorcy, przekazanie treści i brak końcowego potwierdzenia. Ostatni krok ma znak ostrzeżenia. Decyzja operatora oraz niedostępne ponowienie pozostają obok siebie. W powiązaniach zadania na ekranie 32 poprawiono ikonę firmy.
+
+### F3 · 43 · konflikt decyzji i niedostępny dziennik
+
+Rozszerzono próby obu rozstrzygnięć telefonu. Błędna rewizja, obca sesja i za długa notatka nie mogą zakończyć zadania. Awaria dziennika ma cofnąć wynik i zmianę rewizji, a przeciwna decyzja po skutecznym zapisie ma zwrócić konflikt.
