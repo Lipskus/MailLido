@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e6f251e](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób prototypu, **0/67 identycznych PNG**. [Foundation e956831](https://github.com/Lipskus/MailLido/actions/runs/52858331102) · 9/9 zadań, 377 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f088612](https://github.com/Lipskus/MailLido/actions/runs/52857526535) · 422/422 prób prototypu, **0/67 identycznych PNG**. [Foundation 7f82f5c](https://github.com/Lipskus/MailLido/actions/runs/52859106443) · 9/9 zadań, 379 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1639,3 +1639,7 @@ Na 07 GitHub zmierzył tylko 75,24% wysokości ostatniego wiersza w kadrze. Zmni
 ### F2 · 12 i 27 · przekazanie na telefonie
 
 Na ekranie 66 można usunąć załącznik z kwarantanny i przekazać osobny szkic. Wcześniejsza odpowiedź pozostaje w edytorze. Dodano niemieckie etykiety akcji w rozmowie, przekazaniu i panelu wątku. Treść otrzymanej wiadomości zostaje w języku autora. Próba przy szerokości 360 px sprawdza też szerokość okna.
+
+### F2 · weryfikacja f088612
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52857526535) · 422/422 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Porównanie 59/59 stanów interfejsu po odświeżeniu bez zmian. W 268 widokach bez przycięć wykrywalnych sondą. Względem e6f251e udział dużych różnic wzrósł o 0,72 p.p. na 30, 0,05 na 55 i 0,01 na 13. Osobna próba kadru 07 z późniejszego przebiegu pozostaje w weryfikacji.
