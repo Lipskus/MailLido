@@ -1688,3 +1688,15 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  main[data-screen="1"] .inbox>.list .item.selected .avatar{background:var(--sel);color:var(--accent);border:1px solid var(--accent)}
  main[data-screen="1"] .inbox>.thread>.between h2{font-size:1.38em}
 }
+.steps h1{font-size:1.28em;letter-spacing:-.03em}
+.steps>section.stack a{width:100%}
+.steps>section .between{width:100%}
+.steps>section .between .row{flex:1}
+.steps>section>.stack>a:last-child{margin-top:1.3em}
+.salesBoard .box>.stack>*+*,.salesBoard .between>.stack>*+*{margin-top:.21em}
+.salesBoard .box>.stack>.between{margin-top:.42em}
+.salesBoard .box{padding:.52em}
+.salesBoard .box .small{padding:.22em .4em}
+.salesBoard .box .avatar{width:1.68em}
+.salesBoard>.stack>.box+.box{margin-top:.56em}
+.salesBoard>.stack>.between>.stack{font-size:.92em;text-align:right}

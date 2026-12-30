@@ -492,7 +492,7 @@ function inbox(){
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const size=s.mailSize||12,page=Math.max(0,Math.floor(visible.indexOf(i)/size))
  const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
- const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
+ const thread=person?'<article class="thread stack" data-thread="'+i+'"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter','Usuń tylko tę wiadomość')+'</details><hr>')+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
@@ -741,7 +741,7 @@ function render(){
  const oldScreen=id
  const active=document.activeElement
  const listTop=$('.inbox .list')?.scrollTop||0
- const threadTop=$('.thread')?.scrollTop||0
+ const threadTop=$('.thread')?.scrollTop||0,previousThread=$('.thread')?.dataset.thread
  id=routes.indexOf(location.hash.slice(2).split('?')[0])+1||1
  
  const record=Number(new URLSearchParams(location.hash.split('?')[1]).get('person'))
@@ -796,7 +796,7 @@ function render(){
  if(id===63)resetCountdown()
  if(oldScreen===id){
   if($('.inbox .list'))$('.inbox .list').scrollTop=listTop
-  if($('.thread')&&!active?.closest?.('.list'))$('.thread').scrollTop=threadTop
+  if($('.thread')&&$('.thread').dataset.thread===previousThread&&!active?.closest?.('.list'))$('.thread').scrollTop=threadTop
   const key=active?.dataset.action
   if(key)root.querySelector('[data-action="'+key+'"]')?.focus({preventScroll:true})
  }
@@ -953,6 +953,23 @@ function navigate(){panelOrigin=null;const previous=id;dialog.close();taskMode=l
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
 }
 window.onhashchange=navigate
+window.addEventListener('pagehide',()=>{
+ const thread=$('.inbox>.thread')
+ if(id!==1||!thread||!thread.clientHeight||delegate||limited())return
+ s.mailScroll={person:s.thread,folder:s.view||s.folder,width:thread.clientWidth,top:thread.scrollTop,list:$('.inbox>.list').scrollTop}
+ persist()
+})
+function recoverMailScroll(){
+ const position=s.mailScroll
+ if(!position)return
+ delete s.mailScroll
+ persist()
+ const thread=$('.inbox>.thread')
+ if(performance.getEntriesByType('navigation')[0]?.type!=='reload'||id!==1||!thread||
+    s.thread!==position.person||(s.view||s.folder)!==position.folder||thread.clientWidth!==position.width)return
+ thread.scrollTop=position.top
+ $('.inbox>.list').scrollTop=position.list
+}
 let paired
 function action(a,k){
  if(['draftDevices','newDrafts','joinDrafts','refreshDrafts','endDrafts','takeDrafts','keepDrafts'].includes(a)){
@@ -3299,7 +3316,7 @@ function screen(n){
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji '+esc(s.team||'Zespół')+'.','<div class="inviteInfo"><b>Zaproszenie dla: ewa@zespol.example</b><span>Ważne do 04.01.2027</span></div>',credentials('ewa@zespol.example'),btn('register','Przyjmij zaproszenie','primary full'),link(61,'Mam konto — zaloguj się'))
- case 65:return title('Pierwsze kroki',spacer,btn('menu','Wszystkie widoki'))+firstSteps()
+ case 65:return firstSteps()
 
  }
 }
@@ -3329,7 +3346,7 @@ function firstSteps(w){
   ['user','Zaproś zespół',48,s.pendingTeam?.length]
  ]
  const count=items.filter(item=>item[3]).length
- const progress=between(heading('Pierwsze kroki'),'<b>'+count+'/'+items.length+'</b>')+
+ const progress=between('<h1>Pierwsze kroki</h1>','<b>'+count+'/'+items.length+'</b>')+
   '<progress aria-label="Ukończone kroki" max="'+items.length+'" value="'+count+'"></progress>'
  const links=items.map(([symbol,label,n,done])=>{
   const line=between(row(icon(symbol),label),'<span class="stepDot" aria-label="'+(done?'Gotowe':'Do wykonania')+'">'+(done?'✓':'')+'</span>')
@@ -4692,4 +4709,5 @@ function panels(n){
  
 if(!remoteRoom&&!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
 navigate()
+recoverMailScroll()
 connectTeam()

@@ -1083,3 +1083,7 @@ Panel kontekstu otwiera kartę osoby i firmy także dla kolejnych wątków. Prof
 ### F2 · weryfikacja 03424ab
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52824425820) · 342/342 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. 37 par różni się po odświeżeniu. Weryfikacja 67 tras przy natywnym powiększeniu 200% zakończona bez błędów. Wyrównanie na ekranie 51 i położenie edytora TLS potwierdzone dla trzech szerokości. Na tablicy 29 karty wymagają zagęszczenia. W 65 widoczny jest podwójny tytuł.
+
+### F2 · 01, 29 i 65 / kontrola powrotu 11
+
+Porównanie 03424ab pokazało zmianę przewinięcia w 11, mimo zachowania odpowiedzi. Przywracamy pozycję listy i rozmowy po odświeżeniu tego samego wątku przy tej samej szerokości. Nowy wątek zaczyna się od góry. Usunięto podwójny tytuł pierwszego dnia i zredukowano odstępy kart szans. [1ee4114](https://github.com/Lipskus/MailLido/actions/runs/52824921861) · 345/345 prób wraz z decyzjami i kontrolą wydania.
