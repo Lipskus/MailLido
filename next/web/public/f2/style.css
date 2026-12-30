@@ -1873,3 +1873,6 @@ main[data-screen="35"] .triple th{background:var(--soft)}
 .domainDesk .dkimWarning{display:inline-block;background:var(--amber);color:var(--warn);padding:.18em .55em;border-radius:4px;font-weight:600}
 .domainDesk [data-dkim-result][hidden]{display:none}
 .domainDesk tbody td:nth-child(3){width:14%}
+.accountSettings .factorOff{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.searchDesk aside progress{margin-top:.45em}
+.searchDesk aside td{padding:.75em .55em}

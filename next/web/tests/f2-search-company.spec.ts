@@ -31,3 +31,26 @@ test('05 · search a saved company by domain and a contact by phone after changi
  await expect(rows).toContainText('Marta Nowak')
  await expect(rows).toContainText('+48 321 543 123')
 })
+
+test('35 · prace w tle pokazują stan eksportu i liczbę niezakończonych prac',async({page})=>{
+ const search='/f2/#/wyszukiwanie-i-powiadomienia'
+ const panel=page.locator('.searchDesk aside')
+ await page.goto(search)
+ await expect(panel).toContainText('3 łącznie')
+ await expect(panel).toContainText('Niezakończone: 2')
+ await panel.getByRole('button',{name:'Ponów eksport'}).click()
+ await page.reload()
+ await expect(panel).toContainText('Niezakończone: 1')
+ await expect(panel.getByRole('progressbar',{name:'Import firm'})).toHaveAttribute('value','72')
+ await expect(panel.getByRole('button',{name:'Ponów eksport'})).toHaveCount(0)
+})
+
+test('35 · odebranie delegacji blokuje także ponowienie z powiadomień',async({page})=>{
+ await page.goto('/f2/#/role-i-uprawnienia')
+ await page.locator('[data-action=withdraw]').click()
+ await page.goto('/f2/#/wyszukiwanie-i-powiadomienia')
+ await page.reload()
+ const panel=page.locator('.searchDesk aside')
+ await expect(panel).toContainText('Delegacja cofnięta')
+ await expect(panel.getByRole('button',{name:'Ponów eksport'})).toHaveCount(0)
+})

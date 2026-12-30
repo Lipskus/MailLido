@@ -1337,3 +1337,7 @@ Dodano próbę transakcyjną po potwierdzeniu przez lokalny odbiornik, przed zap
 ### F2 · 55–57 · kontrola pary przed planowaniem
 
 Dla nowych kopii DEMO dodano porównanie próbnych usunięć i wyników wysyłek po transferze obu plików. Ponowna kontrola unieważnia stary wynik miejsca. Przy zgodnej parze można zapisać lokalny plan, bez wykonania ani zmiany stanu kolejki. Rozbieżności lub zła wersja blokują plan. Przykładowy dysk ma 100 GB, próg 12 GB. To dane prototypu. Wynik w CI.
+
+### F2 · 42, 52, 58 i 59 · stany dostępu i powiadomienia
+
+W powiadomieniach rozdzielono wszystkie i niezakończone prace. Cofnięcie delegacji blokuje także ponowienie eksportu. Wygasający certyfikat, cofnięty dostęp do kalendarza i wyłączone 2FA mają osobne oznaczenia. Dodano dwie próby. W F3 na e9adefa przeszły 332 testy backendu, w tym odzyskanie po przyjęciu przez lokalny SMTP.

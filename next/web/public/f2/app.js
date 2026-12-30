@@ -165,7 +165,7 @@ function handlePeer(data){
   }
   shareState()
   team.postMessage({kind:'receipt',token:data.token,message})
-  if(data.action==='send'&&id===1||data.action==='match'&&id===2||data.action==='withdraw'&&[10,25,49].includes(id)){
+  if(data.action==='send'&&id===1||data.action==='match'&&id===2||data.action==='withdraw'&&[10,25,49,58].includes(id)){
    dialog.close();render()
   }
   if(data.action==='withdraw'&&s.withdrawn&&[1,66].includes(id)){
@@ -3229,7 +3229,11 @@ function searchDesk(log){
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(name+' <span></span>')+table(columns,rows)+'</section>')
  return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<p id="noHits" hidden>Brak wyników w tym zakresie.</p>',...blocks),
- stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport',s.exportRetry?'Ponowiono · zakończono':'Błąd połączenia'],['Import firm','72%']),s.exportRetry?'':btn('test','Ponów eksport'),log),'module searchDesk')
+ stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3 łącznie'),
+  '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
+  list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
+   ['Import firm','72%<progress value="72" max="100" aria-label="Import firm"></progress>']),
+  s.exportRetry||s.withdrawn?'':btn('test','Ponów eksport'),log),'module searchDesk')
 }
 function filterResults(){
  const tokens=val('local').toLocaleLowerCase('pl').split(/\s+/)
@@ -3274,7 +3278,7 @@ function accountSettings(intro,log){
   check('shortcuts','Skróty klawiaturowe · / wyszukuje, N otwiera menu nowych wpisów',s.shortcuts!==false),
   save('Zapisz zmiany'),log)
  const factor=box(heading('Weryfikacja dwuetapowa · opcjonalna'),'<small>Dodatkowy krok przy logowaniu na konto.</small>',
-  between(tag(s.factor?'Włączona':'Wyłączona'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA','primary')),
+  between(s.factor?tag('Włączona'):'<span class="tag factorOff">Wyłączona</span>',btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA','primary')),
   s.factor?'<details><summary>Kod zapasowy · symulacja</summary>'+(s.usedBackup?'Kod już wykorzystany.':'Jednorazowy kod testowy: 123456')+'</details>':'')
  const devices=[['<b>Ten komputer</b><small>Bieżąca sesja</small>','Dzisiaj, 14:26','—'],...['Telefon','Laptop'].flatMap((device,i)=>
   s.revokedDevices?.includes(i)?[]:[['<b>'+device+'</b><small>'+(i?'Safari · macOS':'Chrome · Android')+'</small>',i?'Wczoraj, 18:35':'Dzisiaj, 10:24',btn('endDevice:'+i,'Zakończ')]])]
@@ -3411,8 +3415,8 @@ function tlsDesk(intro){
  const attempts=s.tlsHistory?.[k]||[]
  const last=attempts[0]
  const mode=last?.mode||tlsMethods[['DNS-01','HTTP-01','Własny'].indexOf(method)]
- const state=i=>i===3?'Wygasa (7 dni)':'Ważny'
- const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,d,i===k?'current':'flat'),m,end,tag(state(i))])
+ const state=i=>i===3?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
+ const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,d,i===k?'current':'flat'),m,end,state(i)])
  const records=attempts.map(item=>{
   const label=' · próba #'+item.n
   const dns=item.mode===tlsMethods[0]
@@ -3421,7 +3425,7 @@ function tlsDesk(intro){
    event('Wynik',item.failed?'Błąd walidacji · nie odnowiono':item.mode===tlsMethods[2]?'Brak pliku · nie wykonano walidacji':'Zweryfikowano · symulacja')+
    (dns?event('TXT','Usunięto własny TXT'+label):'')+'</section>'
  })
- const editor=stack(between(heading(domain),tag(state(k))),row('Aktywny certyfikat',method,until),
+ const editor=stack(between(heading(domain),state(k)),row('Aktywny certyfikat',method,until),
   heading('Metoda wystawienia'),select('mode','Metoda',tlsMethods,mode),
   '<div id="tlsDns">'+select('token','Poświadczenie',['Cloudflare · DNS zespołu'])+heading('Walidacja DNS (TXT)')+esc('_acme-challenge.'+domain)+'</div>',
   row(btn('test','Testuj walidację'),btn('failDns','Symuluj nieudane odnowienie')),
@@ -3485,11 +3489,11 @@ function networkView(intro,log){
 }
 function calendarAccounts(intro,log){
  const providers=['Google Calendar','Microsoft 365']
- const state=k=>s['disconnect'+k]?'Dostęp cofnięty':'Połączone'
- const accounts=stack(heading('Połączone konta'),...providers.map((name,k)=>box(row(ava(name),heading(name)),email,tag(state(k)),s['disconnect'+k]?'Wymiana wyłączona':s['busy'+k]?'Pobrano zajętość':'Oczekuje na pobranie')),heading('Ustawienia'),link(40,'Integracje'),link(33,'Kalendarz'),link(34,'Spotkanie i zaproszenia'))
+ const state=k=>s['disconnect'+k]?'<span class="tag mailProblem">Dostęp cofnięty</span>':tag('Połączone')
+ const accounts=stack(heading('Połączone konta'),...providers.map((name,k)=>box(row(ava(name),heading(name)),email,state(k),s['disconnect'+k]?'Wymiana wyłączona':s['busy'+k]?'Pobrano zajętość':'Oczekuje na pobranie')),heading('Ustawienia'),link(40,'Integracje'),link(33,'Kalendarz'),link(34,'Spotkanie i zaproszenia'))
  const controls=providers.map((name,k)=>{
   const count=Object.keys(s.calendarCopies?.[k]||{}).length
-  return '<section class="calendarProvider" data-provider="'+k+'">'+box(row(heading(name),tag(state(k))),
+  return '<section class="calendarProvider" data-provider="'+k+'">'+box(row(heading(name),state(k)),
    s['disconnect'+k]?'Wymiana zablokowana':stack(row(btn('availability:'+k,'Pobierz zajętość'),btn('disconnect:'+k,'Odłącz')),
     s['busy'+k]?tag('Zajęty · '+s['busy'+k]):'Bez tytułów prywatnych wydarzeń',
     row(btn('sync:'+k,'Eksportuj termin'),tag('Bez zaproszeń'))),
@@ -4981,7 +4985,7 @@ function extra(a,k){
    msg=result+' · symulacja'
    break
   }
-  if(id===58){s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
+  if(id===58){if(s.withdrawn||limited()||delegate)return notice('Eksport zablokowany.');s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
   if(id===54){
    const index=s.serviceIndex??2
    s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL')
