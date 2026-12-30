@@ -635,3 +635,27 @@ main[data-screen="30"] .salesDesk aside .between{border-bottom:1px solid var(--l
  .pairSummary>div{border:0}
 }
 @media(max-width:520px){.pairSummary{grid-template-columns:1fr}}
+.templates textarea{min-height:15em}
+.templates #templatePreview,.templates #versionRead p{white-space:pre-wrap;overflow-wrap:anywhere}
+.templates td button{text-align:left}
+@media(min-width:1051px){
+ .workspace.templates{grid-template-columns:18% minmax(0,1fr)}
+ .templates .grid.module{grid-template-columns:49% 51%}
+ .templates aside{background:var(--bg)}
+}
+.overviewList{padding:1em;border-right:1px solid var(--line)}
+.overviewList td{padding:.37em .2em;font-size:.88em}
+.overviewList td .stack>*+*{margin:0}
+.overviewList td a{font-weight:bold;color:var(--ink)}
+.overviewList td .row{flex-wrap:nowrap}
+.overview .metrics>div:first-child{border-bottom:3px solid var(--accent)}
+@media(min-width:1051px){
+ .workspace.overview{grid-template-columns:25% minmax(0,1fr)}
+ .overview .grid.module{grid-template-columns:61% 39%}
+ .overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .overview aside .row>*{flex:1}
+}
+@media(max-width:1050px){
+ .workspace.overview{display:flex;flex-direction:column}
+ .overviewList{order:2}
+}

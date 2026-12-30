@@ -312,3 +312,7 @@ Dodano próbę pięciu decyzji w jednej kampanii, obsługę prośby o cennik i d
 ### F2 · 18, 19, 26 · próby, waluty i kopie
 
 [e1a3a42 prototyp](https://github.com/Lipskus/MailLido/actions/runs/52760284999) — 219 testów zaliczonych. Lokalnie zweryfikowano niezależnie wyniki 67 porównań z 26c42dc, czytelność 134 PNG dla szerokości 390/1440 i 118 PNG scenariuszy. W 27 filtr rozliczeń zachowuje identyfikator oraz dowód próby. W 30 filtr obejmuje właściciela, firmę i walutę, a odnośnik do straty PLN otwiera drugą ofertę. W 55 nowa symulowana para nie dziedziczy wyniku odtwarzania z 28.12. To symulacja bez plików kopii i bez zmian serwera. [Testy zmian](../next/web/tests/f2-desk-details.spec.ts) oczekują na wynik.
+
+### F2 · przegląd 20 i historia 28
+
+Na 20 odbiorcy, filtry i stronicowanie korzystają z tych samych 200 rekordów co raport. Wybrany status nie zmienia mianownika. Na 28 wyszukiwanie nazwy i treści, porównanie zapisanej wersji ze szkicem, osobne kopiowanie i zapis kolejnej wersji. Lokalna historia od v2 w obrębie karty. [Testy](../next/web/tests/f2-template-history.spec.ts) wymagają wyniku CI. Na 5c25ea8 Foundation 8/8.

@@ -454,10 +454,20 @@ function reportData(narrow=false){
  const rate=started?replied.length+' / '+started+' · '+(100*replied.length/started).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%':'Brak podstaw do obliczenia'
  return {phase,started,replied,rate,total:scope.length,letters:scope.reduce((a,r)=>a+r.sent,0),humans:replied.reduce((a,r)=>a+r.replies,0),automatic:scope.filter(r=>r.automatic).length}
 }
+function overviewRecipients(){
+ const records=cohort().records
+ const statuses=['Wszyscy odbiorcy',...new Set(records.map(r=>r.status))]
+ const filter=statuses.includes(s.overviewStatus)?s.overviewStatus:statuses[0]
+ const rows=records.filter(r=>filter===statuses[0]||r.status===filter)
+ const offset=Math.min(s.overviewOffset||0,Math.floor((rows.length-1)/10)*10)
+ return stack(select('overviewStatus','Odbiorcy',statuses,filter),
+  table('Odbiorca|Status',rows.slice(offset,offset+10).map(r=>[row(ava(r.name),stack(recordLink(2,r.i,r.name),'<small>'+esc(r.company)+'</small>')),tag(r.status)])),
+  row(offset?btn('overviewPage:'+(offset-10),'Wstecz'):'',(offset+1)+'–'+Math.min(offset+10,rows.length)+' z '+rows.length,offset+10<rows.length?btn('overviewPage:'+(offset+10),'Dalej'):''))
+}
 function baseFlow(){
  const data=reportData()
  const action={draft:btn('baseApprove','Zatwierdź wersję 2'),approved:btn('baseStart','Uruchom wersję 2','primary'),running:btn('baseFirst','Odbierz wyniki 80 uczestników'),active:btn('baseFinish','Odbierz pozostałe wyniki'),complete:tag('Przetworzono 200 uczestników')}[data.phase]
- return stack(campaignTabs(),heading('Porty · wersja 2'),metrics([['Rozpoczęto',data.started+' / 200'],['Przyjęte listy',data.letters],['Ludzie',data.replied.length],['Automaty',data.automatic]]),
+ return stack(row(heading('Porty · wersja 2'),spacer,adam),metrics([['Rozpoczęto',data.started+' / 200'],['Przyjęte listy',data.letters],['Ludzie',data.replied.length],['Automaty',data.automatic]]),
   list(['Wskaźnik',link(37,data.rate)],['Pozostało',200-data.started],['Stan',({draft:'Przygotowanie',approved:'Zatwierdzona',running:'Uruchomiona',active:'W toku',complete:'Zakończona'})[data.phase]]),
   heading('Symulacja przebiegu'),row(action,data.phase==='active'?btn('freshBase','Nowa próba od zera'):''),
   heading('Odpowiedzi uczestników'),replyRows(data))
@@ -1634,6 +1644,7 @@ function screen(n){
  if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),link(26,'Plan wysyłek'))+grid(stack(left,extraPanel(n)),stack(log,right,sections.main),'module scheduleDesk')
  if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
  if(n===8)sections.side=stack(heading('Grupy ręczne'),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
+ if(n===20)return intro+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
  if([25,37].includes(n))sections.side=''
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
@@ -1687,7 +1698,15 @@ function screen(n){
  case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy',s.translationOmitted?'19':'20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum',s.translationOmitted?'57 listów':'60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia',s.translationOmitted?'0/19 · maks. 57 wiadomości':'0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
  case 26:return queueView()
  case 27:return intro+attemptReview()
- case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
+ case 28:{
+  const versions=templateVersions(),current=versions[0]
+  const draft=s.fields[28]||current
+  const side=stack(heading('Szablony zespołu'),link(28,'Wszystkie wersje'),link(22,'Treść kampanii'),link(15,'Materiały'),link(20,'Porty · przegląd'))
+  const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'), 'PL', 'v'+v.version,v===current?'Aktualna':'Historia'])
+  const middle=stack(input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
+  const editor=stack(row(heading('Wprowadzenie'),tag('PL · v'+current.version)),input('name','Nazwa',draft.name),area('body','Treść',draft.body),save('Zapisz nową wersję'),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))
+  return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+grid(middle,editor,'module')+'</div>'
+ }
  case 29:case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
  case 33:return intro+nav+calendar()
@@ -1897,6 +1916,21 @@ function extra(a,k){
   s.custom=val('custom')
   if(s.fields[22])s.fields[22].custom=s.custom
   invalidateContent();break
+ case 'readTemplate':{
+  const v=templateVersions().find(t=>t.version===+k)
+  if(v)$('#versionRead').innerHTML=stack(heading(esc(v.name)+' · v'+v.version),'<p>'+esc(v.body)+'</p>',btn('copyTemplate:'+v.version,'Skopiuj do edytora'))
+  return
+ }
+ case 'copyTemplate':{
+  const v=templateVersions().find(t=>t.version===+k)
+  if(v){
+   field('name').value=v.name
+   field('body').value=v.body
+   $('#templatePreview').textContent=v.body
+   field('body').focus()
+  }
+  return
+ }
  case 'adopt':
   if(!s.template?.body.includes('STOP')||!s.template.body.includes('https://link.zespol.example/r/demo'))return notice('Uzupełnij STOP i adres rezygnacji w szablonie.')
   s.text=s.template.body;s.copyRevision=(s.copyRevision||1)+1
@@ -2133,8 +2167,11 @@ function extra(a,k){
    s.exception=checked('exception')
   }
   if(id===28){
-   if(!val('body')||!val('name'))return notice('Uzupełnij nazwę i treść.')
-   s.template={version:(s.template?.version||2)+1,body:val('body')}
+   const versions=templateVersions()
+   if(!val('body').trim()||!val('name').trim())return notice('Uzupełnij nazwę i treść.')
+   s.template={version:versions[0].version+1,name:val('name'),body:val('body')}
+   s.templateVersions=[s.template,...versions]
+   delete values.versionFilter
   }
   if(id===22){
    if(!val('text').includes('STOP')||!val('text').includes('https://link.zespol.example/r/demo'))return notice('Zachowaj STOP i adres rezygnacji.')
@@ -2253,6 +2290,7 @@ function extra(a,k){
  case 'sample':if(id===43&&inactiveAccount(selectedMailbox()))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
+ case 'overviewPage':s.overviewOffset=+k;break
  case 'attemptFilter':s.attemptFilter=k;break
  case 'attempt':s.attemptIndex=+k;break
  case 'resolve':{
@@ -2405,6 +2443,14 @@ document.addEventListener('input',e=>{
   filterDirectory();persist()
  }else if(id===58&&name==='local'&&!s.workspace){s.searchText=value;filterResults();persist()}
  else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
+ if(id===20&&name==='overviewStatus'){s.overviewStatus=value;s.overviewOffset=0;persist();render();field(name)?.focus();return}
+ if(id===28&&name==='body')$('#templatePreview').textContent=value
+ if(id===28&&name==='versionFilter'){
+  const versions=templateVersions()
+  const rows=[...root.querySelectorAll('.templates tbody tr')]
+  rows.forEach((tr,i)=>tr.hidden=!(versions[i].name+' '+versions[i].body).toLowerCase().includes(value.trim().toLowerCase()))
+  $('#noTemplate').hidden=rows.some(tr=>!tr.hidden)
+ }
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
  if(id===34&&name==='extraGuest'){
@@ -2420,6 +2466,11 @@ function agendaTable(){
  return group('Zaległe',1,2)+group('Dzisiaj · 21 stycznia',3,6)+group('Bez terminu',9,4)
 }
 
+function templateVersions(){
+ const initial={version:2,name:'Wprowadzenie',body:plain}
+ if(s.templateVersions)return s.templateVersions
+ return s.template?[{...initial,...s.template,name:s.fields[28]?.name||initial.name},initial]:[initial]
+}
 function panels(n){
  let main='',detail='',side=''
  const menu=(title,items)=>heading(title)+items.map(i=>link(i,names[i-1],n===i?'current':'')).join('')
@@ -2456,7 +2507,6 @@ function panels(n){
    ['4. Uruchomienie',s.started?link(26,'W kolejce'):'Nie rozpoczęto']
   ])
   detail+='<hr>'+link(24,'Sprawdź nadawców');break
- case 28:main=history('Wersje szablonu',[['Wersja 2','Zmieniono treść PL','21 sty'],['Wersja 1','Utworzył Adam','17 sty']]);detail=box(heading('Podgląd · zwykły tekst'),'<p style="white-space:pre-wrap">'+esc(s.fields[28]?.body||plain)+'</p>');break
  case 31:main=history('Historia szansy',[['Kontakt',quote,'10:38'],['Przesłano ofertę',link(1,'Wątek Marty'),'10:15'],['Dokumenty',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break
  case 39:main='<hr>'+heading('Oferta · jedna waluta')+table('Szansa|Etap|Kwota',[...[12,10,9,7,5].map((v,i)=>[i?people[i+7][1]:link(31,offer),i?'Oferta':s.stage,v+' 000 EUR'])]);break

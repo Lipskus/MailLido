@@ -51,7 +51,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |12|Szkic przekazania|drugie urządzenie|
 |13|Archiwum i nowa odpowiedź|usunięcie listu i historia dostawcy|
 |14|[Brak wersji IT, wykluczenie i wersja PL w trzech krokach](../../next/web/tests/f2-language-account.spec.ts)|weryfikacja rzeczywistych kopii wysyłkowych|
-|15|Treść indywidualna|porównanie oryginału i nowej wersji|
+|15|Treść indywidualna, [porównanie i kopiowanie wersji](../../next/web/tests/f2-template-history.spec.ts)|współbieżny zapis i rzeczywista wysłana kopia|
 |16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
 |17|Pierwszeństwo kampanii|kolejność w czasie|
 |18|[Rozliczanie osobnych prób i zachowanie szkicu](../../next/web/tests/f2-attempts.spec.ts)|restart pracownika na serwerze|
