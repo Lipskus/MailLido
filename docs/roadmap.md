@@ -155,3 +155,6 @@ Tablica, lista i raport używają tych samych szans. Zmiana źródła nie nalicz
 
 ### F3.5 · 04/22 — widoczność danych po wylogowaniu
 Karty /crm/ w tym samym profilu odbierają komunikat wylogowania bez danych użytkownika. Przy powrocie do karty klient sprawdza sesję Django, rolę i organizację przed pokazaniem danych. Zakończenie sesji unieważnia spóźnione odpowiedzi. [Próba](../frontend/tests/f3/crm.spec.js) sprawdza zniknięcie treści z sąsiedniej karty, odrzucenie PATCH i ponowną kontrolę przy uzyskaniu fokusu. To nie jest natychmiastowe powiadomienie między urządzeniami.
+
+### F2 · 57 — zestaw działań
+Moje konto → nazwa i kolejność → wątek Marty → podgląd → osobne potwierdzenie. [Próby pełna i częściowa](../next/web/tests/f2-bundle.spec.ts) dotyczą jednej konfiguracji w sesji prototypu. Bez danych odbiorcy w definicji. Przy cofnięciu uprawnienia do szansy pozostaje jawne potwierdzenie samego telefonu; istniejące działania nie są dodawane ponownie.

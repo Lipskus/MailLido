@@ -84,6 +84,6 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |54|Stan odbioru|dwa konta operatorów|
 |55|Brak strefy|czas podwójny i UTC|
 |56|Kalendarz regionu i terminy uczestników DE/PL|rok poza kalendarzem, rzeczywisty planista|
-|57|Zestaw po utracie praw|edytor własnych zestawów|
+|57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |58|Synchronizacja kalendarza|zewnętrzni dostawcy|
 |59|Cztery rodzaje|wszystkie warianty z odbiornikiem SMTP|

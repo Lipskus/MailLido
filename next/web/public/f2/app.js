@@ -857,9 +857,18 @@ function serviceQueue(){
  })
  return stack(heading('Stan dostawców'),table('Dostawca|Stan|Kolejka|Ukończone|Akcja',rows),tag('Zdarzenia webhooka: '+Number(!!s.webhook)))
 }
+function bundleSummary(){
+ const order=s.recipe?.order||'Telefon → Szansa'
+ const phone=order!=='Tylko szansa',deal=order!=='Tylko telefon'
+ const lines={Telefon:s.task?'Zadanie już istnieje':'Nowy telefon według formularza',Szansa:s.withdrawn?'Brak prawa tworzenia szans':s.quick?.[0]?'Szansa już istnieje':'Nowa szansa'}
+ const steps=(order.startsWith('Szansa')?['Szansa','Telefon']:['Telefon','Szansa']).filter(x=>x==='Telefon'?phone:deal)
+ const pending=deal&&!s.withdrawn&&!s.quick?.[0]
+ const canCall=phone&&!s.task
+ return box(heading('Podgląd zestawu'),...steps.map(k=>between(k,lines[k])),pending?input('bundleDeal','Nazwa szansy'):'',pending?input('bundleDate','Termin szansy','','date'):'',canCall||pending?btn('applyBundle',s.withdrawn&&deal?'Zatwierdź tylko telefon':'Zatwierdź pozostałe działania','primary'):'Brak czynności do wykonania',btn('cancelBundle','Zamknij podgląd'))
+}
 function extraPanel(n){
  switch(n){
- case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||''),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle','Telefon i szansa'),s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
+ case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||''),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...['zakupy@port.example','anna@port.example'].map((mail,k)=>row('Anna Nowak · '+mail,btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
  case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup?'':btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
@@ -1304,7 +1313,7 @@ function screen(n){
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
  case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
- case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany')),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
+ case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),passwordInput('Hasło testowe'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
  case 62:return authView('Weryfikacja dwuetapowa',input('code',s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji','','text','inputmode="numeric" autocomplete="one-time-code" maxlength="6"'),btn('verify','Potwierdź','primary full'),btn('backup','Użyj kodu zapasowego'),link(61,'Wróć do logowania'))
@@ -1338,10 +1347,26 @@ function extra(a,k){
   if(!val('forwardTo')||!val('forward'))return notice('Podaj adres i treść.')
   s.letters??=[];s.letters.unshift({subject:offer,body:s.forward,to:s.forwardTo,sender:email})
   s.forward='';s.forwarded=true;break
- case 'bundle':
-  if(s.withdrawn){s.bundleBlocked=true;break}
-  if(!s.task)return show(taskForm())
-  return notice('Zadanie już istnieje.')
+ case 'keepBundle':
+  if(!val('bundleLabel'))return notice('Nazwij zestaw.')
+  s.recipe={label:val('bundleLabel'),order:val('bundleOrder')};s.bundlePreview=false
+  if(s.fields[59]){delete s.fields[59].bundleLabel;delete s.fields[59].bundleOrder}
+  break
+ case 'bundle':s.bundlePreview=true;s.bundleBlocked=false;break
+ case 'cancelBundle':s.bundlePreview=false;break
+ case 'applyBundle':{
+  if(!s.bundlePreview||limited()||s.changed)return notice('Sprawdź ponownie wątek i prawa.')
+  const order=s.recipe?.order||'Telefon → Szansa'
+  const phone=order!=='Tylko szansa'&&!s.task
+  const deal=order!=='Tylko telefon'&&!s.quick?.[0]&&!s.withdrawn
+  if(phone&&(!val('number')||!val('when')))return notice('Uzupełnij telefon i termin.')
+  if(deal&&(!val('bundleDeal')||!val('bundleDate')))return notice('Podaj nazwę i termin szansy.')
+  for(const kind of order.startsWith('Szansa')?['deal','phone']:['phone','deal']){
+   if(kind==='deal'&&deal){s.quick??={};s.quick[0]=val('bundleDeal')+' · '+val('bundleDate');s.notes.unshift('Szansa · '+s.quick[0])}
+   if(kind==='phone'&&phone){s.task={key:crypto.randomUUID(),number:val('number'),when:val('when'),owner:val('owner'),note:val('note')};publishTasks()}
+  }
+  s.bundlePreview=false;break
+ }
  case 'choose':s.fields[14]={to:['zakupy@port.example','anna@port.example'][k]};s.compose='';s.attached=false;location.hash=url(14);break
  case 'firm':s.firmIndex=+k;delete s.fields[6];break
  case 'clearFirm':delete s.firmIndex;delete s.fields[6];break
