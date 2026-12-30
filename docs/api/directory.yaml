@@ -467,6 +467,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/Result'
           description: ''
+  /api/v2/people/{person_id}/decision/:
+    post:
+      operationId: people_decision_create
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpportunityDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpportunityDecision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v2/people/{person_id}/merge/:
     post:
       operationId: people_merge_create
@@ -974,6 +1003,26 @@ components:
       - source
       - source_revision
       - target_revision
+    OpportunityDecision:
+      type: object
+      properties:
+        intent:
+          type: string
+          format: uuid
+        opportunity:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - intent
+      - opportunity
+      - reason
+      - revision
     Outcome:
       type: object
       properties:

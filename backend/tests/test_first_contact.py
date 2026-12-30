@@ -394,3 +394,57 @@ def test_one_opportunity_decision_never_overrides_new_events(pair, settings, cha
     assert deliver(target.pk) == "acquisition_blocked"
     assert deliver(target.pk) == "not_claimed"
     assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.urls("directory.urls")
+def test_opportunity_api_checks_the_actual_owner_mailbox_and_current_revision(pair, client):
+    user, person, (other, target) = pair
+    client.force_login(user)
+    path = f"/api/v2/people/{person.pk}/decision/"
+    box = other.campaign.mailbox
+    thread = Thread.objects.create(mailbox=box, contact=other.contact)
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        contact=other.contact,
+        source_thread=thread,
+        title="Private proposal",
+        stage="proposal",
+    )
+    payload = {
+        "intent": str(target.pk),
+        "opportunity": str(deal.pk),
+        "reason": "Kontynuacja rozmowy o ofercie",
+        "revision": 1,
+    }
+
+    def submit(**changes):
+        return client.post(path, payload | changes, content_type="application/json")
+
+    for bad in [{"reason": " "}, {"revision": True}, {"reason": 123}, {"bypass": True}]:
+        assert submit(**bad).status_code == 400
+    assert submit(revision=2).status_code == 409
+    grant = MailboxGrant.objects.filter(user=user, mailbox=target.campaign.mailbox)
+    grant.update(can_send=False)
+    assert submit().status_code == 403
+    grant.update(can_send=True)
+    MailboxGrant.objects.filter(user=user, mailbox=box).delete()
+    denied = submit()
+    assert denied.status_code == 403
+    assert b"Private proposal" not in denied.content
+    assert not FirstContact.objects.exists()
+    MailboxGrant.objects.create(user=user, mailbox=box, can_send=False)
+    assert submit().status_code == 204
+    assert submit().status_code == 409
+    assert FirstContact.objects.get().decision["reason"] == payload["reason"]
+    assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+def test_directory_opportunity_decision_not_in_production(pair, client):
+    user, person, _ = pair
+    client.force_login(user)
+    path = f"/api/v2/people/{person.pk}/decision/"
+    assert client.post(path, {}, content_type="application/json").status_code == 404

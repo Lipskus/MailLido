@@ -8,8 +8,9 @@ from rest_framework.response import Response
 
 from accounts.permissions import membership_for, require_workspace_admin
 
-from .acquisition import update_contact_window
+from .acquisition import reserve_first_contact, update_contact_window
 from .models import ContactWindow
+from .views import Conflict
 
 
 class Window(serializers.Serializer):
@@ -35,3 +36,27 @@ def contact_window(request):
     serializer.is_valid(raise_exception=True)
     policy = update_contact_window(request.user, **serializer.validated_data)
     return Response(Window(policy).data)
+
+
+class OpportunityDecision(serializers.Serializer):
+    intent = serializers.UUIDField()
+    opportunity = serializers.UUIDField()
+    revision = serializers.IntegerField(min_value=1)
+    reason = serializers.CharField(max_length=500)
+
+
+@extend_schema(request=OpportunityDecision, responses={204: None})
+@api_view(["POST"])
+def opportunity_decision(request, person_id):
+    body = request.data
+    if not isinstance(body, dict) or set(body) != set(OpportunityDecision().fields):
+        raise ValidationError("Expected the decision for one recipient")
+    if type(body["revision"]) is not int or not isinstance(body["reason"], str):
+        raise ValidationError("Expected an integer revision and a text reason")
+    serializer = OpportunityDecision(data=body)
+    serializer.is_valid(raise_exception=True)
+    data = dict(serializer.validated_data)
+    intent = data.pop("intent")
+    if reserve_first_contact(request.user, person_id, intent, decision=data) != "reserved":
+        raise Conflict()
+    return Response(status=204)

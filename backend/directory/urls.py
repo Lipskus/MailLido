@@ -20,5 +20,6 @@ urlpatterns = [
     path("api/v2/people/create/", views.create),
     path("api/v2/people/export/", views.export),
     path("api/v2/people/<uuid:person_id>/affiliations/", views.affiliations),
+    path("api/v2/people/<uuid:person_id>/decision/", policy.opportunity_decision),
     path("api/v2/people/<uuid:person_id>/merge/", views.merge),
 ]

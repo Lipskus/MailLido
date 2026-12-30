@@ -775,3 +775,7 @@ W F3 przeszło 250 testów backendu i 10 prób interfejsu CRM. Nadal wymagają p
 ### F2 · 04 i 67 · szczegóły sprawy
 
 Jasny widok udostępnia wątek, plan, szczegóły, powiązania i przejście do pola notatki. W ciemnym widoku temat i termin poprzedzają opiekuna oraz dane kontaktu. Nowy test sprawdza powrót do szkicu i zmianę osoby. Pomiar powyżej dotyczy poprzedniej wersji.
+
+### F3 · 41 · testowe API decyzji
+
+[Foundation 7272051](https://github.com/Lipskus/MailLido/actions/runs/52804909794) zakończyło 8/8 zadań, w tym 265 testów backendu. Następna zmiana dodaje POST do katalogu testowego, sprawdzenie uprawnień do źródłowego wątku i docelowej skrzynki, wersji szansy, powodu oraz ponownego złożenia decyzji. Próba zapisu nie nadaje listu. Osobny test wymaga braku trasy w produkcji. Wynik dla API po CI.

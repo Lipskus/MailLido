@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/people/{person_id}/decision/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["people_decision_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/people/{person_id}/merge/": {
         parameters: {
             query?: never;
@@ -414,6 +430,14 @@ export interface components {
             custom_choices?: {
                 [key: string]: "source" | "target";
             };
+        };
+        OpportunityDecision: {
+            /** Format: uuid */
+            intent: string;
+            /** Format: uuid */
+            opportunity: string;
+            revision: number;
+            reason: string;
         };
         Outcome: {
             /** Format: uuid */
@@ -937,6 +961,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Result"];
                 };
+            };
+        };
+    };
+    people_decision_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["OpportunityDecision"];
+                "multipart/form-data": components["schemas"]["OpportunityDecision"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
