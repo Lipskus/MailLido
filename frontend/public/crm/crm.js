@@ -227,14 +227,14 @@ async function directory(message=''){
  if(filter.language)params.set('language',filter.language)
  if(filter.company)params.set('company',filter.company)
  let result
- if(section==='contacts'&&!filter.company&&(filter.reference||filter.q?.trim()&&filter.q.length<=200)){
+ if(section==='contacts'&&(filter.reference||filter.q?.trim())){
   const query=filter.reference?{reference:filter.reference}:{phrase:filter.q}
   try{
-   result=await api('contacts/search/','POST',{...query,offset,language:filter.language||''})
+   result=await api('contacts/search/','POST',{...query,company:filter.company,offset,language:filter.language||''})
   }catch(error){
    if(token!==epoch)return
    if(error.code!==404||!filter.reference)throw error
-   filter={language:filter.language,offset:0}
+   filter={company:filter.company,label:filter.label,language:filter.language,offset:0}
    return directory('Filtr wygasł. Wpisz ponownie szukaną frazę.')
   }
   if(token!==epoch)return
@@ -248,7 +248,7 @@ async function directory(message=''){
  if(contactState)history.replaceState(contactState,'',location.pathname+'#contacts')
  const title=sessions?'Aktywne sesje':audit?'Dziennik zmian':companies?'Firmy':'Kontakty'
  document.title=title+' · MailLido'
- const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
+ const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,section==='contacts'?'maxlength="254"':'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
  const pager=sessions?'':'<footer>'+(offset?btn('prev','Wstecz'):'')+'<span>'+ (shown.length?offset+1+'–'+(offset+shown.length):'0')+(result.count!=null?' z '+result.count:'')+'</span>'+((result.count!=null?offset+shown.length<result.count:shown.length===100)?btn('next','Dalej'):'')+'</footer>'
  const heads=sessions?['Początek','Urządzenie','Dostęp']:audit?['Czas','Użytkownik','Czynność','Identyfikator']:companies?['Firma','Strona WWW','Branża','Kontakty']:['Kontakt','Firma','E-mail','Język','Wysyłka']
  const rows=shown.map((r,i)=>{

@@ -95,11 +95,11 @@ def filtered(request, *, phrase=None):
         except ValueError:
             raise ValidationError("Invalid company") from None
         query = query.filter(company_record_id=identifier)
-    if search := phrase or request.query_params.get("q"):
+    if search := phrase or request.query_params.get("q", "")[:200]:
         query = query.filter(
-            Q(name__icontains=search[:200])
-            | Q(company__icontains=search[:200])
-            | Q(identity__email__icontains=search[:200])
+            Q(name__icontains=search)
+            | Q(company__icontains=search)
+            | Q(identity__email__icontains=search)
         )
     return query.order_by("name", "pk")
 

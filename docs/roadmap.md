@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 02d1f3d](https://github.com/Lipskus/MailLido/actions/runs/52862816782) · 9/9 zadań, 393 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) · 9/9 zadań, 395 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1743,3 +1743,7 @@ Backend aa17cc8 przeszedł 395/395 testów. Trzy zadania frontendu zatrzymała t
 ### F2 · 04 i 67 · warianty scenariusza 27
 
 Z „Moje” można przejść do spraw bez terminu mimo ustawionych filtrów. Opiekun może przekazać sprawę, zamknąć ją z powodem lub odłożyć do lokalnego terminu urządzenia. W prototypie przypomnienie działa w sesji, także po przeładowaniu. Wcześniejsza odpowiedź w symulacji przywraca tylko wybrany wątek. Lokalnie sprawdzono zmianę motywu, walidację, powrót i zegar. Dwa testy przeglądarkowe czekają na CI.
+
+### F3 · 05 · zakres firmy i długie adresy
+
+[34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) przeszedł 9/9 zadań. Rozszerzenie POST obejmuje teraz frazy do 254 znaków i listę kontaktów otwartą z firmy. Identyfikatora takiego filtra nie można użyć bez firmy ani z inną firmą. Nowy test czeka na CI.

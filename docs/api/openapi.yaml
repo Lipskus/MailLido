@@ -3461,8 +3461,11 @@ components:
       properties:
         phrase:
           type: string
-          maxLength: 200
+          maxLength: 254
         reference:
+          type: string
+          format: uuid
+        company:
           type: string
           format: uuid
         language:

@@ -4,7 +4,7 @@ import pytest
 from django.contrib.auth import get_user_model
 
 from accounts.models import Membership, Organization
-from contacts.models import Contact, CustomField, RecipientIdentity
+from contacts.models import Company, Contact, CustomField, RecipientIdentity
 from recipient_control.models import Suppression
 
 pytestmark = pytest.mark.django_db
@@ -603,3 +603,24 @@ def test_contact_search_reference_expires_and_is_bounded(member_client):
     session.save()
     assert post(client, path, {"reference": keys[-1]}).status_code == 404
     assert post(client, path, {"reference": keys[1]}).status_code == 200
+
+
+def test_contact_reference_cannot_drop_or_change_company(member_client):
+    path = "/api/v1/contacts/search/"
+    firms = [Company.objects.create(name=n, name_key=n) for n in ("port", "marina")]
+    for firm in firms:
+        Contact.objects.create(
+            identity=RecipientIdentity.objects.create(email=f"{firm.name}@port.example"),
+            company_record=firm,
+            name="A" * 150,
+            language="de",
+        )
+    scope = {"company": str(firms[0].pk)}
+    response = post(member_client, path, scope | {"phrase": "@port.example"})
+    assert response.json()["count"] == 1
+    ref = {"reference": response.json()["reference"]}
+    assert post(member_client, path, scope | ref).json()["count"] == 1
+    assert post(member_client, path, ref).status_code == 404
+    assert post(member_client, path, ref | {"company": str(firms[1].pk)}).status_code == 404
+    assert post(member_client, path, {"phrase": "x" * 254}).status_code == 200
+    assert post(member_client, path, {"phrase": "x" * 255}).status_code == 400

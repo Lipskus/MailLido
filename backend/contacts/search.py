@@ -17,8 +17,9 @@ from .views import filtered
 
 
 class ContactSearchInput(serializers.Serializer):
-    phrase = serializers.CharField(required=False, max_length=200)
+    phrase = serializers.CharField(required=False, max_length=254)
     reference = serializers.UUIDField(required=False)
+    company = serializers.UUIDField(required=False)
     language = serializers.ChoiceField(choices=LANGUAGES, allow_blank=True, default="")
     offset = serializers.IntegerField(min_value=0, max_value=2**31 - 1, default=0)
 
@@ -48,9 +49,10 @@ def search(request):
         for key, item in request.session.get("contact_queries", {}).items()
         if item["expires"] > now and item["scope"] == scope
     }
+    company = str(data.get("company", ""))
     if "reference" in data:
         key = str(data["reference"])
-        if key not in recent:
+        if key not in recent or recent[key].get("company", "") != company:
             raise NotFound()
         phrase = recent[key]["phrase"]
     else:
@@ -58,10 +60,17 @@ def search(request):
         phrase = data["phrase"]
         if not isinstance(request.data["phrase"], str):
             raise ValidationError("Expected text")
-        recent[key] = {"phrase": phrase, "scope": scope, "expires": now + 900}
+        recent[key] = {
+            "phrase": phrase,
+            "scope": scope,
+            "expires": now + 900,
+            "company": company,
+        }
         request.session["contact_queries"] = dict(list(recent.items())[-8:])
     offset = data["offset"]
     query = filtered(request, phrase=phrase)
+    if company:
+        query = query.filter(company_record_id=company)
     if data["language"]:
         query = query.filter(language=data["language"])
     response = Response(

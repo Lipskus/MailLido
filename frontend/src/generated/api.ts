@@ -1652,6 +1652,8 @@ export interface components {
             phrase?: string;
             /** Format: uuid */
             reference?: string;
+            /** Format: uuid */
+            company?: string;
             /** @default  */
             language: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
             /** @default 0 */
