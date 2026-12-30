@@ -264,10 +264,8 @@ def qualify_candidates(user, campaign_id, identifiers):
     visible = scope(user)
     results = {}
     for intent in candidates:
-        people = list(
-            visible.filter(addresses__identity_id=intent.contact_id)
-            .values_list("pk", flat=True)[:2]
-        )
+        matching = visible.filter(addresses__identity_id=intent.contact_id)
+        people = list(matching.values_list("pk", flat=True)[:2])
         if len(people) != 1:
             results[intent.pk] = "review"
             continue

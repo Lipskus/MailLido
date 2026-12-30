@@ -1503,3 +1503,7 @@ Zaproszenie testowe ma okres 48 godzin. W tej samej karcie można otworzyć podg
 ### F3 · 41 i 42 · kwalifikacja przed kolejką
 
 W testowym katalogu pozycja candidate pozostaje poza zasięgiem procesu nadającego. Funkcja kwalifikacji partii jednej kampanii rozpoznaje osobę po adresie i atomowo zmienia stan na queued tylko wraz z rezerwacją. Próby sprawdzają konkurencję dwóch skrzynek, decyzję o szansie, późniejszy sprzeciw oraz niepasujące adresy i identyfikatory. Warstwa usług bez podłączenia produkcyjnej kolejki. Oczekuje na CI.
+
+### F3 · 41 i 42 · kontrola formatu
+
+Przebieg ce015a9 zatrzymał się na formatowaniu zapytania do katalogu przed uruchomieniem pytest. Rozdzielono wybór adresów i pobranie identyfikatorów. Ponawiamy sprawdzenie bez zmiany warunków kwalifikacji.
