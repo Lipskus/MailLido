@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Pomiar 26c42dc](https://github.com/Lipskus/MailLido/actions/runs/52759292248) — 0/67 identycznych PNG. [5488001 prototyp](https://github.com/Lipskus/MailLido/actions/runs/52759775075) — 217 testów zaliczonych, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52759775168) — 8/8. Nowsze zmiany wymagają własnego wyniku.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · Kod cc2e342 — [231/231 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52763551335), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52763551448). **0/67 identycznych PNG.** Liczba testów dotyczy całego przebiegu prototypu. F2 pozostaje otwarte.
 
 ## Kolejność i warunki przejścia
 
@@ -332,3 +332,25 @@ Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z
 ### F2 · 12, 16, 45 oraz indeks przebiegów
 
 [Macierz](product-pl/f2-proby.md) prowadzi do 59 prób podstawowych i dodatkowych testów dla każdego numeru. Nie oznacza to ukończenia wszystkich wariantów. Dodano sprawdzenie błędu adresu po kwarantannie, anulowania rezygnacji, pojedynczej decyzji po powrocie i osobnych podglądów 2B. Wariant DE z brakiem danych nie pokazuje kopii PL. Kontrole dotyczą prototypu. W F3 na 1b0bd01 przeszło [8 zadań](https://github.com/Lipskus/MailLido/actions/runs/52762444235), w tym 5 prób przeglądarkowych frontendu.
+
+### Kontrola zbiorcza · 30.12.2026
+
+|Kod|Prototyp · zaliczone|Foundation · zadania|
+|---|---:|---:|
+|26c42dc|[213](https://github.com/Lipskus/MailLido/actions/runs/52759292248)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52759292155)|
+|5488001|[217](https://github.com/Lipskus/MailLido/actions/runs/52759775075)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52759775168)|
+|e1a3a42|[219](https://github.com/Lipskus/MailLido/actions/runs/52760284999)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52760284883)|
+|58bae00|[221](https://github.com/Lipskus/MailLido/actions/runs/52761003103)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52761003118)|
+|5c25ea8|[224](https://github.com/Lipskus/MailLido/actions/runs/52761509349)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52761509391)|
+|c77b89c|[226](https://github.com/Lipskus/MailLido/actions/runs/52762129794)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52762129752)|
+|1b0bd01|[226](https://github.com/Lipskus/MailLido/actions/runs/52762444232)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52762444235)|
+|9a140e3|[227](https://github.com/Lipskus/MailLido/actions/runs/52762719926)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52762719855)|
+|39c0e83|[228](https://github.com/Lipskus/MailLido/actions/runs/52763141360)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52763141367)|
+|cc2e342|[231](https://github.com/Lipskus/MailLido/actions/runs/52763551335)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52763551448)|
+
+**F2.** [Tabela ekranów](product-pl/f2-pomiary.md) łączy wymagania, PNG, trasy, próby, zmianę od b5afc82 i uwagi do pierwszego widoku. W [macierzy](product-pl/f2-proby.md) każdy numer wskazuje test podstawowy i co najmniej jeden plik dodatkowy. Część plików sprawdza tylko jeden warunek. Przy porównywaniu materiałów należy zachować [korekty F1](product-pl/f1/przeglad.md), w szczególności właściwy znak, puste DW oraz rozdzielenie kontaktu i nadawcy.
+
+- Do poprawy układ i gęstość, zwłaszcza 04–11, 15–18, 20–26, 28–40 i 43–59. Przygotować osobne stany do porównania pustej i wypełnionej listy, ostrzeżeń i błędów. Na 60–64 rozróżnić wejście na stronę, błąd kodu i potwierdzenie resetu. W 66 porównać wysokość wątku przy otwartym formularzu. Zachować interaktywne kontrolki.
+- Do przejścia m.in. kompletna ścieżka 01 w dwóch niezależnych sesjach, 12 na drugim urządzeniu, 27 przy 200% powiększenia i z pełnym interfejsem DE oraz 37 z konkretnymi dniami tygodnia. Eksport EML, dane kalendarzy i koordynacja kart pozostają symulacją. Zewnętrzny transport i niezależne sesje serwera mają osobne kryteria odbioru.
+
+**F3.** W CRM sprawdzono zakres firmy po wyczyszczeniu filtrów, powroty do zadania i firmy, klawiaturę, odmowę odrzucenia szkicu po konflikcie i pobranie bieżącego rekordu. [Testy frontendu](https://github.com/Lipskus/MailLido/actions/runs/52763551448/job/163310123796) obejmują też odwołanie sesji i obniżenie roli. Dalej połączyć 03–05, 22 i 25 z testami niezależnych sesji i rozdzielonych usług oraz potwierdzić trwałe blokady i rezerwacje 41–42/59. Bez wdrożenia i bez uruchamiania wysyłki produkcyjnej.
