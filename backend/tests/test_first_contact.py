@@ -7,20 +7,27 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import connection, connections
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
 from campaigns.models import Campaign, SendAttempt, SendIntent
 from campaigns.services import deliver
 from contacts.models import Company, Contact, RecipientIdentity
 from conversations.models import Message, Thread
-from directory.acquisition import reserve_first_contact
+from directory.acquisition import reserve_first_contact, update_contact_window
 from directory.inboxes import register_inbox
-from directory.models import Affiliation, CompanyInbox, FirstContact, Person, PersonAddress
+from directory.models import (
+    Affiliation,
+    CompanyInbox,
+    ContactWindow,
+    FirstContact,
+    Person,
+    PersonAddress,
+)
 from directory.views import Conflict
 from mailboxes.models import Mailbox, MailboxGrant
 from recipient_control.models import Suppression
-from sales.models import Opportunity
+from sales.models import Opportunity, Task
 
 
 @pytest.fixture
@@ -227,3 +234,54 @@ def test_worker_rechecks_reserved_first_contact_before_smtp(pair, settings, chan
     assert deliver(target.pk) == "not_claimed"
     assert not SendAttempt.objects.exists()
     assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1
+
+
+@pytest.mark.django_db
+def test_admin_changes_window_after_reservation_and_worker_rechecks(pair, settings):
+    settings.CORE_SENDING_ENABLED = True
+    user, person, (other, target) = pair
+    other.state = "accepted"
+    other.save(update_fields=["state"])
+    SendAttempt.objects.create(
+        intent=other, state="accepted", finished_at=timezone.now() - timedelta(days=16)
+    )
+    assert reserve_first_contact(user, person.pk, target.pk) == "reserved"
+    with pytest.raises(PermissionDenied):
+        update_contact_window(user, days=21, revision=1)
+    Membership.objects.filter(user=user).update(role="admin")
+    for value in (0, True, 1.5, 32768):
+        with pytest.raises(ValidationError):
+            update_contact_window(user, days=value, revision=1)
+    assert not ContactWindow.objects.exists()
+    assert update_contact_window(user, days=21, revision=1).revision == 2
+    with pytest.raises(Conflict):
+        update_contact_window(user, days=7, revision=1)
+    assert ContactWindow.objects.get().days == 21
+    assert AuditEvent.objects.get(action="directory.contact_window").target_id == "1:14:21:2"
+    assert deliver(target.pk) == "acquisition_blocked"
+    assert not SendAttempt.objects.filter(intent=target).exists()
+
+
+@pytest.mark.django_db
+def test_private_meeting_on_another_address_requires_review_without_revealing_it(pair):
+    user, person, (other, target) = pair
+    box = other.campaign.mailbox
+    thread = Thread.objects.create(mailbox=box, contact=other.contact)
+    MailboxGrant.objects.filter(mailbox=box).delete()
+    meeting = Task.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        thread=thread,
+        due_at=timezone.now() + timedelta(days=2),
+        duration_minutes=45,
+        title="Private appointment",
+    )
+    assert reserve_first_contact(user, person.pk, target.pk) == "review"
+    meeting.completed_at = timezone.now()
+    meeting.save(update_fields=["completed_at"])
+    assert reserve_first_contact(user, person.pk, target.pk) == "review"
+    meeting.completed_at -= timedelta(days=15)
+    meeting.save(update_fields=["completed_at"])
+    assert reserve_first_contact(user, person.pk, target.pk) == "reserved"
+    assert not SendAttempt.objects.exists()

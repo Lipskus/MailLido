@@ -88,3 +88,16 @@ class FirstContact(models.Model):
 class CompanyInbox(models.Model):
     identity = models.OneToOneField(RecipientIdentity, primary_key=True, on_delete=models.PROTECT)
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name="inboxes")
+
+
+class ContactWindow(models.Model):
+    organization = models.OneToOneField(
+        "accounts.Organization", primary_key=True, on_delete=models.PROTECT
+    )
+    days = models.PositiveSmallIntegerField(default=14)
+    revision = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(days__gte=1), name="contact_window_positive")
+        ]

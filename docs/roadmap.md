@@ -653,3 +653,7 @@ Kontakty i firmy mają sortowanie po nazwie w obu kierunkach z powrotem do pocz�
 ### F2 · 05 · z trzeciej strony do odpowiedzi
 
 Dla odbiorców spoza pierwszych 12 rozmów wątek z wysłanym krokiem prowadzi do edytora odpowiedzi z ustalonym adresem i językiem podpisu. Szkic przypisano do konkretnego odbiorcy. Escape przywraca fokus w wątku, a powrót do odbiorców wskazuje zaznaczony wiersz. Próba 05 sprawdza filtr DE, przeładowanie, jedną odpowiedź w symulacji i zachowanie oddzielnego szkicu Marty. Oczekuje na CI. [Foundation 1ddbec3](https://github.com/Lipskus/MailLido/actions/runs/52792284185) 8/8.
+
+### F3 · U4 i 41–42 · zmiana okresu po rezerwacji
+
+W testowym katalogu v2 administrator lub właściciel może zmienić domyślne 14 dni. Funkcja wewnętrzna kontroluje wersję i zapisuje zmianę w dzienniku. Ponowne sprawdzenie dotyczy także już zarezerwowanego kontaktu. Przykład w teście to list przyjęty 16 dni temu i wydłużenie okresu do 21 dni. Otwarte lub niedawno zamknięte spotkanie przy innym adresie wymaga decyzji bez ujawniania szczegółów. Migracja dotyczy tylko testowej aplikacji directory. Formularz i API U4 pozostają otwarte. [Prototyp 113aed1](https://github.com/Lipskus/MailLido/actions/runs/52792023208) 267/267, w tym niezależne szkice rozmowy i notatki w 02.

@@ -3,21 +3,44 @@
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import Organization
-from accounts.permissions import membership_for
+from accounts.permissions import membership_for, require_workspace_admin
 from accounts.security import audit
 from campaigns.models import SendAttempt, SendIntent
 from contacts.models import OutboundBlock
 from conversations.models import Message
 from mailboxes.access import require_mailbox
 from recipient_control.models import Suppression
-from sales.models import Opportunity
+from sales.models import Opportunity, Task
 
-from .models import FirstContact, PersonAddress
-from .views import scope, writer
+from .models import ContactWindow, FirstContact, PersonAddress
+from .views import Conflict, scope, writer
+
+
+@transaction.atomic
+def update_contact_window(user, *, days, revision):
+    org = membership_for(user).organization_id
+    Organization.objects.select_for_update().get(pk=org)
+    member = writer(user)
+    require_workspace_admin(member)
+    if member.organization_id != org:
+        raise PermissionDenied()
+    if type(days) is not int or not 1 <= days <= 32767:
+        raise ValidationError("Expected a positive whole number of days")
+    policy, _ = ContactWindow.objects.get_or_create(organization_id=org)
+    if type(revision) is not int or revision != policy.revision:
+        raise Conflict()
+    if policy.days != days:
+        previous = policy.days
+        policy.days = days
+        policy.revision += 1
+        policy.save(update_fields=["days", "revision"])
+        audit(user, "directory.contact_window", f"{org}:{previous}:{days}:{policy.revision}")
+    return policy
 
 
 @transaction.atomic
@@ -83,7 +106,16 @@ def reserve_first_contact(user, person_id, intent_id):
     if FirstContact.objects.filter(intent__in=other, intent__state="queued").exists():
         return "waiting"
 
-    since = timezone.now() - timedelta(days=14)
+    policy = ContactWindow.objects.filter(organization_id=org).first()
+    since = timezone.now() - timedelta(days=policy.days if policy else 14)
+    meetings = Task.objects.filter(
+        Q(contact_id__in=identities)
+        | Q(thread__contact_id__in=identities)
+        | Q(opportunity__contact_id__in=identities),
+        duration_minutes__gt=0,
+    )
+    if meetings.filter(Q(completed_at=None) | Q(completed_at__gt=since)).exists():
+        return "review"
     attempts = SendAttempt.objects.filter(intent__in=other)
     if attempts.filter(state__in=["submitting", "unknown"]).exists():
         return "waiting"
