@@ -1,9 +1,12 @@
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Barrier
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import connection, connections
 from django.test import Client, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
@@ -192,3 +195,53 @@ def test_only_completed_transfer_invalidates_read_key_and_prepared_exports(membe
         assert not job.fingerprint and not job.selection
         with pytest.raises(Conflict):
             advance(user, identifier, download=True)
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("race", ["propose", "resolve"])
+def test_concurrent_ownership_requests_leave_one_decision(members, race):
+    if connection.vendor != "postgresql":
+        pytest.skip("Concurrent row locks require PostgreSQL")
+    (owner, first), (target, second), (other, third) = members
+    path = "/api/v2/ownership/"
+    if race == "propose":
+        parallel = Client()
+        parallel.cookies.update(first.cookies)
+        calls = [(first, {"successor": target.pk}), (parallel, {"successor": other.pk})]
+    else:
+        offer = str(propose(current(first), target.pk))
+        path += "resolve/"
+        calls = [
+            (first, {"offer": offer, "action": "cancel"}),
+            (second, {"offer": offer, "action": "accept"}),
+        ]
+    ready = Barrier(2, timeout=10)
+
+    def send(call):
+        client, data = call
+        try:
+            ready.wait()
+            return client.post(path, data, content_type="application/json").status_code
+        finally:
+            connections.close_all()
+
+    with override_settings(ROOT_URLCONF="directory.urls"), ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(send, calls))
+    saved = OwnershipOffer.objects.get()
+    assert AuditEvent.objects.filter(action="ownership.proposed").count() == 1
+    if race == "propose":
+        assert sorted(results) == [201, 409]
+        assert saved.state == "pending"
+        assert saved.successor_id == calls[results.index(201)][1]["successor"]
+    else:
+        assert results in ([204, 409], [403, 204], [409, 204])
+        assert saved.state == ("cancelled" if results[0] == 204 else "accepted")
+        decisions = AuditEvent.objects.filter(
+            action__in=["ownership.cancelled", "ownership.accepted"]
+        )
+        assert decisions.get().action == "ownership." + saved.state
+    accepted = saved.state == "accepted"
+    assert Membership.objects.get(role="owner") == (target if accepted else owner)
+    assert LoginSession.objects.filter(revoked=True).count() == (2 if accepted else 0)
+    assert not MailboxGrant.objects.exists()
+    current(third)

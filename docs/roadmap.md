@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6929396](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób prototypu, **0/67 identycznych PNG**. [Foundation 98e63c2](https://github.com/Lipskus/MailLido/actions/runs/52821426204) · 8/8 zadań, 299 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6929396](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób prototypu, **0/67 identycznych PNG**. [Foundation 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262) · 8/8 zadań, 301 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1059,3 +1059,7 @@ Trzy kolumny rozdzielają przykładową historię wydań, kontrolę zgodności o
 ### F2 · 36 / próba 21
 
 Kolejka propozycji, porównanie pól przed decyzją, wykonania i błędy są rozdzielone. Po odrzuceniu podgląd nie przywraca pozycji. Ponowienie tej samej odpowiedzi po zatwierdzeniu nie powinno dodać drugiego zadania. Dwie ścieżki z odświeżeniem czekają na CI. [Foundation 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262) · 8/8, 301/301 backend i 10/10 CRM.
+
+### F3 · U4 / równoczesne żądania
+
+Dwie próby PostgreSQL sprawdzają propozycje przekazania różnym osobom oraz równoczesne wycofanie i przyjęcie. Sprawdzamy końcowe role, dziennik, aktywność trzeciej osoby i brak nadania uprawnień skrzynki. Oczekuje na CI.
