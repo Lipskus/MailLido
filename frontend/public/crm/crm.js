@@ -42,7 +42,16 @@ function reset(){
  ++epoch;user=csrf=selected=revision=null;filter={};shown=[];dirty=false;section='contacts'
  root.innerHTML=''
 }
+const taskMarker='maillido:pending-task'
+function pendingTask(value){
+ try{
+  if(value===null)sessionStorage.removeItem(taskMarker)
+  else if(value)sessionStorage.setItem(taskMarker,value)
+  return sessionStorage.getItem(taskMarker)
+ }catch{return null}
+}
 function auth(mfa=false,message=''){
+ pendingTask(null)
  reset()
  root.innerHTML='<section class="auth">'+logo+'<h1>'+(mfa?'Weryfikacja dwuetapowa':'Logowanie')+'</h1><form id="'+(mfa?'mfa':'login')+'">'+
  (mfa?input('token','Kod weryfikacyjny','','required autocomplete="one-time-code"')+'<label><input type="checkbox" name="recovery"> Kod zapasowy</label>':
@@ -120,10 +129,11 @@ function taskPanel(history){
  const {tasks,operators}=history
  const names=new Map(operators.results.map(o=>[o.user_id,o.user__username]))
  const options=operators.results.map(o=>'<option value="'+o.user_id+'" '+(o.user__username===user.username?'selected':'')+'>'+esc(o.user__username)+'</option>').join('')
- const create=canWrite()?'<details><summary>Zaplanuj zadanie</summary><form id="planTask">'+
+ const warning=pendingTask()?'<p class="pendingTask">W tej karcie pozostała niepotwierdzona próba. Sprawdź listę zadań. Ponów z tym samym kontaktem i danymi lub świadomie rozpocznij nowe zadanie.</p>'+btn('forgetTask','Rozpocznij osobne zadanie'):''
+ const create=canWrite()?warning+'<details><summary>Zaplanuj zadanie</summary><form id="planTask">'+
   input('title','Zadanie','Telefon','required maxlength="200"')+
   input('due_at','Termin (czas urządzenia)','','type="datetime-local" required')+
-  '<label>Wykonawca<select name="owner_id" required>'+options+'</select></label>'+submit('Dodaj zadanie')+'</form></details>':''
+  '<label>Wykonawca<select name="owner_id" required>'+options+'</select></label>'+submit('Dodaj zadanie')+'<button type="reset" hidden>Wycofaj zmiany zadania</button>'+'</form></details>':''
  const rows=tasks.results.map((t,i)=>'<div class="taskRow"><strong>'+esc(t.title)+'</strong><small>'+date(t.due_at)+' · '+esc(names.get(t.owner_id)||'Nieaktywny')+'</small>'+
   (t.completed_at?'Wykonano · '+date(t.completed_at):'Otwarte')+
   (canWrite()?btn('taskState:'+i,t.completed_at?'Otwórz ponownie':'Oznacz jako wykonane'):'')+'</div>')
@@ -192,21 +202,32 @@ async function perform(action,form){
  if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');tabs?.postMessage('logout');auth();return}
  if(['note','block','edit','planTask','taskState','taskPrev','taskNext'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
  if(key==='taskPrev'||key==='taskNext')return openRecord(selected,Math.max(0,taskOffset+(key==='taskNext'?100:-100)))
+ if(key==='forgetTask'){
+  if(!confirm('Usunąć identyfikator próby? Poprzednie zadanie mogło zostać zapisane.'))return
+  pendingTask(null)
+  delete root.querySelector('#planTask').dataset.requestKey
+  root.querySelector('.pendingTask')?.remove()
+  root.querySelector('[data-do=forgetTask]')?.remove()
+  return status('Następny zapis utworzy osobne zadanie.')
+ }
  if(key==='planTask'){
   const local=new Date(values.due_at)
   if(!Number.isFinite(local.getTime())||local.getHours()!==Number(values.due_at.slice(11,13)))return tell('Sprawdź godzinę w lokalnej strefie.')
   const payload={title:values.title,contact_id:selected,owner_id:Number(values.owner_id),due_at:local.toISOString()}
-  const signature=JSON.stringify(payload)
-  if(form.dataset.signature!==signature){
-   form.dataset.signature=signature
-   form.dataset.requestKey=crypto.randomUUID()
-  }
+  form.dataset.requestKey=pendingTask()||form.dataset.requestKey||crypto.randomUUID()
+  const remembered=pendingTask(form.dataset.requestKey)
   try{
    await api('tasks/','POST',{...payload,request_key:form.dataset.requestKey})
   }catch(e){
-   if(e.code<500||e.message==='stale')throw e
-   return tell('Brak potwierdzenia. Ponów bez zmiany formularza, aby sprawdzić tę samą próbę.')
+   if(e.message==='stale')throw e
+   if(e.code===400){
+    if(!root.querySelector('[data-do=forgetTask]'))form.insertAdjacentHTML('beforebegin',btn('forgetTask','Rozpocznij osobne zadanie'))
+    return tell('Nie zapisano. Sprawdź pola i zgodność z poprzednią próbą. Przed osobnym zapisem sprawdź listę zadań.')
+   }
+   if(e.code<500)throw e
+   return tell('Brak potwierdzenia. Ponów bez zmiany formularza, aby sprawdzić tę samą próbę.'+(remembered?'':' Nie odświeżaj karty.'))
   }
+  pendingTask(null)
   await openRecord(selected)
   return status('Zapisano zadanie.')
  }

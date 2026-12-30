@@ -180,3 +180,6 @@ F3: [Foundation CI dla zadań](https://github.com/Lipskus/MailLido/actions/runs/
 
 ### F2 · 27, nieznany wynik
 Lista 12 prób z historią SMTP, identyfikatorem i osobnymi ustaleniami po przeładowaniu. Rozliczenie nie oznacza doręczenia i nie kasuje szkicu odpowiedzi. [Próba 18](../next/web/tests/f2-attempts.spec.ts) dotyczy stanu przeglądarki; nie symuluje restartu procesu Celery.
+
+### F3 · ponowienie zapisu po przeładowaniu
+W /crm/ jedna niepotwierdzona próba na kartę. W sessionStorage wyłącznie losowy UUID operacji; dane wpisuje się ponownie. Django weryfikuje autora, zakres dostępu i zgodność danych. Rozpoczęcie osobnego zapisu wymaga potwierdzenia po sprawdzeniu listy. Po sukcesie lub przejściu do logowania znacznik znika. Bez pamięci sesji ponowienie działa w otwartym formularzu. [Próba](../frontend/tests/f3/crm.spec.js): utrata odpowiedzi po 201, odświeżenie, inne dane odrzucone, ponowienie oryginału, odczyt z drugiej karty.
