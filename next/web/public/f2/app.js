@@ -1620,20 +1620,35 @@ function ruleInputs(){
  const list=val('listChoice')||'A'
  return {list,second:!!field('second')?.checked,basis:field('basis').checked,offline:field('offline').checked,all:field('all').checked,subscription:field('subscription').checked}
 }
-function original(kind,lang){
- if(kind==='Korespondencja')return lang==='DE'?'Anbei das vereinbarte Dokument.':'Przesyłam uzgodniony dokument.'
- if(kind==='Cold mailing')return lang==='DE'?'Guten Tag,\nsprechen wir über den Hafen?\nAdam Kowalski\n'+requiredFooter(kind,lang):s.text||plain
- return (lang==='DE'?'Informationen des Teams':'Informacje zespołu')+'\nAdam Kowalski · Zespół\n'+requiredFooter(kind,lang)
+// These translations are sample messages only. A campaign step still needs its own copy.
+const sampleLanguages={
+ PL:['Dzień dobry,','czy możemy porozmawiać o obsłudze portu?','Przesyłam uzgodniony dokument.','Informacje zespołu','Zespół','Jeśli nie chcesz dalszych wiadomości, odpowiedz STOP lub skorzystaj z:','Zrezygnuj','Plan spotkania','Zakres wdrożenia','Harmonogram prac'],
+ EN:['Hello,','could we discuss marina operations?','Please find the agreed document attached.','Team news','Team','Reply STOP or visit','Unsubscribe','Meeting agenda','Implementation scope','Work schedule'],
+ DE:['Guten Tag,','sprechen wir über den Hafen?','Anbei das vereinbarte Dokument.','Informationen des Teams','Team','Antworten Sie mit STOP oder besuchen Sie','Abmelden','Tagesordnung','Umfang der Umsetzung','Zeitplan'],
+ TR:['Merhaba,','marina işletmesi hakkında konuşabilir miyiz?','Kararlaştırdığımız belgeyi gönderiyorum.','Ekipten haberler','Ekip','STOP yazarak yanıtlayın veya bu bağlantıyı açın:','Abonelikten çık','Toplantı gündemi','Uygulama kapsamı','Çalışma takvimi'],
+ RU:['Здравствуйте!','Можем ли мы обсудить работу марины?','Отправляю согласованный документ.','Новости команды','Команда','Ответьте STOP или перейдите по ссылке:','Отписаться','Повестка встречи','Объём внедрения','График работ'],
+ LT:['Laba diena,','ar galėtume aptarti prieplaukos veiklą?','Siunčiu sutartą dokumentą.','Komandos naujienos','Komanda','Atsakykite STOP arba atidarykite nuorodą:','Atsisakyti prenumeratos','Susitikimo darbotvarkė','Diegimo apimtis','Darbų grafikas'],
+ LV:['Labdien!','Vai varam pārrunāt jahtu ostas darbību?','Nosūtu saskaņoto dokumentu.','Komandas jaunumi','Komanda','Atbildiet ar STOP vai atveriet saiti:','Atteikties no abonementa','Tikšanās darba kārtība','Ieviešanas apjoms','Darbu grafiks'],
+ IT:['Buongiorno,','possiamo parlare della gestione del porto turistico?','Invio il documento concordato.','Novità dal team','Team','Rispondi STOP o visita','Annulla iscrizione','Ordine del giorno','Ambito di attuazione','Calendario dei lavori'],
+ FR:['Bonjour,','pouvons-nous parler de la gestion du port de plaisance ?','Je vous envoie le document convenu.','Actualités de l’équipe','Équipe','Répondez STOP ou consultez','Se désabonner','Ordre du jour','Périmètre du déploiement','Calendrier des travaux']
+}
+function original(kind,lang='PL'){
+ const [greeting,question,letter,news,team]=sampleLanguages[lang]
+ if(kind==='Korespondencja')return letter
+ if(kind==='Cold mailing'&&lang==='PL')return s.text||plain
+ const body=kind==='Cold mailing'?greeting+'\n'+question:news
+ return body+'\nAdam Kowalski · '+team+'\n'+requiredFooter(kind,lang)
 }
 function richKind(kind){return kind==='Marketing'||kind==='Newsletter'}
-function formattedSample(lang){
- const de=lang==='DE'
- return '<html><body><p>'+ (de?'Informationen des Teams':'Informacje zespołu')+'</p>'+
-  '<p>Adam Kowalski · Zespół<br><a href="https://link.zespol.example/r/demo">'+(de?'Abmelden':'Zrezygnuj')+'</a></p></body></html>'
+function formattedSample(lang='PL'){
+ const [,,,news,team,,cancel]=sampleLanguages[lang]
+ return '<html><body><p>'+esc(news)+'</p><p>Adam Kowalski · '+esc(team)+
+  '<br><a href="https://link.zespol.example/r/demo">'+esc(cancel)+'</a></p></body></html>'
 }
 function previewBatch(){
  const input=ruleInputs()
- const document=s.kind==='Korespondencja'&&input.second?'Plan spotkania\n1. Zakres wdrożenia\n2. Harmonogram prac':undefined
+ const [title,scope,schedule]=sampleLanguages[val('language')].slice(7)
+ const document=s.kind==='Korespondencja'&&input.second?[title,'1. '+scope,'2. '+schedule].join('\n'):undefined
  const html=richKind(s.kind)&&field('richSample')?.checked?formattedSample(val('language')):undefined
  return {kind:s.kind,policy:input,document,html,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
 }
@@ -1687,7 +1702,7 @@ function controls(){
  const reason=outreachReason(kind,d)
  const body=original(kind,s.fields[19]?.language)
  const rich=richKind(kind)&&s.richSample
- return stack(heading('Kontrola kontaktu · '+marta),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
+ return stack(heading('Kontrola kontaktu · '+esc(directoryName())),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
   select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription)+(kind==='Newsletter'?'<small class="listAddress">'+esc(s.mail||'Brak adresu')+'</small>':''),
   check('offline','Brak usługi publicznej',d.offline),
@@ -1949,10 +1964,8 @@ function syncMailboxChoice(){
 function requiredFooter(kind,lang){
  if(kind==='Korespondencja')return ''
  const address='https://link.zespol.example/r/demo'
- const cold={PL:'Jeśli nie chcesz dalszych wiadomości, odpowiedz STOP lub skorzystaj z:',DE:'Antworten Sie mit STOP oder besuchen Sie',EN:'Reply STOP or visit'}
- const unsubscribe={PL:'Zrezygnuj:',DE:'Abmelden:',EN:'Unsubscribe:'}
- const action=kind==='Cold mailing'?cold:unsubscribe
- return (action[lang]||action.PL)+' '+address
+ const [stop,cancel]=(sampleLanguages[lang]||sampleLanguages.PL).slice(5)
+ return (kind==='Cold mailing'?stop:cancel+':')+' '+address
 }
 function previewSender(){
  for(const key of ['sender','name','reply','locale','identity']){
@@ -3436,7 +3449,7 @@ function screen(n){
  }
 
  case 18:return campaignDirectory()
- case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',['PL','EN','DE','TR','RU','LT','LV','IT','FR']),area('description','Cel i grupa odbiorców',''),s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter',tag('Śledzenie wyłączone'),save('Zapisz szkic'),link(18,'Wróć do kampanii')))
+ case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',Object.keys(sampleLanguages)),area('description','Cel i grupa odbiorców',''),s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter',tag('Śledzenie wyłączone'),save('Zapisz szkic'),link(18,'Wróć do kampanii')))
  case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
@@ -4220,6 +4233,7 @@ function extra(a,k){
   const draft=a!=='freshCampaign'?s.campaignDrafts[k]:null
   s.campaignQuery=s.campaignType=s.campaignState='';delete s.campaignRow
   s.editCampaign=draft?+k:null
+  delete s.previewSignature
   s.kind=draft?.kind||'Cold mailing'
   s.fields[19]=draft?{...draft}:{}
   delete s.log[19]

@@ -254,3 +254,48 @@ for(const kind of [2,3])test('59 · switching to HTML cannot bypass contact basi
  await hit(page,'kind:1')
  await expect(format).toHaveCount(0)
 })
+
+test('59 · localized samples keep matching plain and HTML bodies across all nine languages',async({page})=>{
+ test.setTimeout(80000)
+ const languages=[
+  ['PL','Dzień dobry','Informacje zespołu','Zrezygnuj'],
+  ['EN','Hello','Team news','Unsubscribe'],
+  ['DE','Guten Tag','Informationen des Teams','Abmelden'],
+  ['TR','Merhaba','Ekipten haberler','Abonelikten çık'],
+  ['RU','Здравствуйте','Новости команды','Отписаться'],
+  ['LT','Laba diena','Komandos naujienos','Atsisakyti prenumeratos'],
+  ['LV','Labdien','Komandas jaunumi','Atteikties no abonementa'],
+  ['IT','Buongiorno','Novità dal team','Annulla iscrizione'],
+  ['FR','Bonjour','Actualités de l’équipe','Se désabonner']
+ ]
+ await page.goto(campaign)
+ await hit(page,'kind:1')
+ await page.locator('[name=basis]').check()
+ for(const kind of [1,2]){
+  if(kind===2){
+   await hit(page,'kind:2')
+   await page.locator('[name=richSample]').check()
+  }
+  for(const [code] of languages){
+   await page.locator('[name=language]').selectOption(code)
+   await hit(page,'signBatch')
+   await hit(page,'runBatch')
+  }
+ }
+ await page.reload()
+ const files=page.locator('a[download$=".eml"]')
+ await expect(files).toHaveCount(18)
+ const messages=await files.evaluateAll(nodes=>nodes.map(node=>decodeURIComponent(node.getAttribute('href')!.split(',')[1])))
+ const originals=capture(messages)
+ for(const [i,[code,greeting,news,cancel]] of languages.entries()){
+  const cold=originals[i],marketing=originals[i+languages.length]
+  expect(cold.body,code).toContain(greeting)
+  expect(cold.body,code).toContain('STOP')
+  expect(cold.html).toBeUndefined()
+  for(const part of [marketing.body,marketing.html]){
+   expect(part,code).toContain(news)
+   expect(part,code).toContain(cancel)
+   expect(part,code).toContain('https://link.zespol.example/r/demo')
+  }
+ }
+})

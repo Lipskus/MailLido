@@ -1233,3 +1233,7 @@ Dodano wybór skrzynki, niezależne szkice i przejście do następnego wątku w 
 [Foundation 1277c20](https://github.com/Lipskus/MailLido/actions/runs/52838031526) zakończyło 8/8 zadań, w tym 324 testy backendu i 10 CRM. Kolejny przebieg f4f41b1 wykazał, że test ponownego użycia MFA generował drugi kod według bieżącej godziny. Test używa teraz dokładnie zaakceptowanego kodu. Kod logowania bez zmian.
 
 W [47e0348](https://github.com/Lipskus/MailLido/actions/runs/52837187887) po przeładowaniu zabrakło kontroli wysłanego cennika. Wykryto ścieżkę kasującą stan profilu również przy przerwanym pobieraniu. Dodano próbę przerwy 503, zachowania szkicu właściciela, powrotu po przeładowaniu i zakończenia sesji obu profili. Przy braku potwierdzenia profil delegowany nadal traci dostęp. Powiązanie awarii z nieudanym przebiegiem wymaga dalszej kontroli.
+
+### F2 · 19 i 59 · język próbki
+
+Próbki z ekranu 19 dla EN, TR, RU, LT, LV, IT i FR używały polskiej treści. Teraz dziewięć języków ma własne teksty i stopki, a wersja HTML korzysta z tych samych etykiet. W próbie sprawdzamy 18 wiadomości EML w lokalnym odbiorniku. Treść próbna nie uzupełnia brakujących tłumaczeń kroków kampanii. Nowy szkic nie dziedziczy zatwierdzenia poprzedniej próby.
