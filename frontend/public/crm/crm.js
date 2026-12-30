@@ -54,6 +54,11 @@ function taskHistory(hash,filters,taskId){
  const {day,completed,owner,offset}=filters
  return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId,filter:{day,completed,owner,offset}}
 }
+function directoryOrigin(hash){
+ if(section!=='contacts'||parentList||filter.company||filter.q||(!filter.language&&!filter.offset))return null
+ return {hash,workspace:user.workspace,username:user.username,role:user.role,kind:'contactList',
+  language:filter.language||'',offset:filter.offset||0}
+}
 function taskOrigin(hash){
  if(!hash||section!=='contacts'||parentList?.section!=='tasks')return null
  return taskHistory(hash,parentList.filter,parentList.taskId)
@@ -61,6 +66,13 @@ function taskOrigin(hash){
 function recoverTaskOrigin(){
  const entry=history.state
  if(!entry||entry.hash!==location.hash||entry.username!==user.username||entry.workspace!==user.workspace||entry.role!==user.role)return
+ if(entry.kind==='contactList'){
+  if(section==='contacts'&&(entry.language===''||langs.includes(entry.language))&&
+     Number.isSafeInteger(entry.offset)&&entry.offset>=0&&entry.offset%100===0){
+   filter={language:entry.language,offset:entry.offset}
+  }
+  return
+ }
  const agenda=location.hash==='#tasks'
  if(!agenda&&(section!=='contacts'||!/^[a-f0-9-]{1,64}$/i.test(String(entry.taskId))))return
  const {day,owner,completed,offset}=entry.filter||{}
@@ -93,6 +105,7 @@ async function session(){
  const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
  if(location.hash==='#tasks'){section='tasks';recoverTaskOrigin()}
  else if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
+ else if(location.hash==='#contacts')recoverTaskOrigin()
  await directory()
  if(route){
   try{await openRecord(route[2])}
@@ -194,6 +207,8 @@ async function directory(message=''){
  dirty=false;selected=revision=null
  shown=result.results||result
  if(section==='team'){teamPage();status(message);return}
+ const contactState=directoryOrigin('#contacts')
+ if(contactState)history.replaceState(contactState,'',location.pathname+'#contacts')
  const title=sessions?'Aktywne sesje':audit?'Dziennik zmian':companies?'Firmy':'Kontakty'
  document.title=title+' · MailLido'
  const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
@@ -249,7 +264,7 @@ function detail(r={},history){
  input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+input('company','Firma',r.company,'maxlength="160"')+language(r.language||'pl')
  const side=root.querySelector('aside')
  const hash=r.id?'#'+section+'/'+encodeURIComponent(r.id):''
- window.history.replaceState(taskOrigin(hash),'',location.pathname+hash)
+ window.history.replaceState(taskOrigin(hash)||(hash?directoryOrigin(hash):null),'',location.pathname+hash)
  for(const b of root.querySelectorAll('button.record')){
   const row=shown[Number(b.dataset.do.split(':')[1])]
   b.closest('tr').classList.toggle('picked',!!r.id&&row.id===r.id)
@@ -262,6 +277,10 @@ function detail(r={},history){
   const events=[...history.notes.map(n=>[n.created_at,n.author__username,n.text]),...history.conversations.map(t=>[t.updated_at,'Poczta',t.subject]),...history.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
   events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
   side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
+ }
+ if(!company&&r.company_id){
+  const companyHash='#companies/'+encodeURIComponent(r.company_id)
+  side.insertAdjacentHTML('afterbegin','<p><a href="'+companyHash+'" target="_blank" rel="noopener">Otwórz firmę w nowej karcie ↗</a></p>')
  }
  if(hash)side.insertAdjacentHTML('afterbegin','<a href="'+hash+'" target="_blank" rel="noopener">Otwórz w nowej karcie ↗</a>')
  for(const form of side.querySelectorAll('form')){

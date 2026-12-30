@@ -443,3 +443,9 @@ Administrator z niedawnym uwierzytelnieniem może wykonać `POST /api/v1/recipie
 ### F3 · dostęp do ponowienia z dziennika
 
 W prywatnym CRM administrator może sprawdzić stan synchronizacji sprzeciwów. Tylko przy kompletnej konfiguracji i aktywnej pauzie pojawia się przycisk ponowienia. Każda strona wymaga jawnego potwierdzenia. Błąd pobrania nie pokazuje sukcesu. Test interfejsu korzysta z rzeczywistej sesji CRM i kontrolowanych odpowiedzi dla awarii i kolejnych stron. W [ecdddd6](https://github.com/Lipskus/MailLido/actions/runs/52774388675) Ruff przerwał zadanie backendu na grupowaniu importów. Poprawiono grupowanie i ponowiono CI.
+
+### F3 · 05 · trzecia strona kontaktów i firma
+
+W CRM dla listy bez zapytania tekstowego i bez ograniczenia do firmy karta kontaktu oraz lista odtwarzają język i pozycję strony. Powiązana firma otwiera się w nowej karcie. Historia nie zawiera treści wyszukiwania ani adresu kontaktu. [Test przeglądarkowy](../frontend/tests/zz-directory.spec.js) importuje 201 kontaktów DE do bazy testowej i sprawdza zaznaczenie, przeładowanie oraz powrót klawiaturą. Przejście do wątku nadal wymaga osobnego sprawdzenia.
+
+Po poprawieniu importów [backend w e83d278](https://github.com/Lipskus/MailLido/actions/runs/52774566330/job/163347662967) zaliczył 206 testów, w tym ponowienie zdarzeń w pauzie.
