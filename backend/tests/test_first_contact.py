@@ -1,0 +1,124 @@
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+from threading import Barrier
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.db import connection, connections
+from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied
+
+from accounts.models import AuditEvent, Membership, Organization
+from campaigns.models import Campaign, SendAttempt, SendIntent
+from contacts.models import Contact, RecipientIdentity
+from conversations.models import Message, Thread
+from directory.acquisition import reserve_first_contact
+from directory.models import FirstContact, Person, PersonAddress
+from mailboxes.models import Mailbox, MailboxGrant
+from recipient_control.models import Suppression
+from sales.models import Opportunity
+
+
+@pytest.fixture
+def pair():
+    org = Organization.objects.create(name="Port")
+    user = get_user_model().objects.create_user(username="op")
+    Membership.objects.create(user=user, organization=org, role="member")
+    person = Person.objects.create(owner=user, name="Anna")
+    intents = []
+    for index in range(2):
+        address = RecipientIdentity.objects.create(email=f"anna{index}@port.example")
+        PersonAddress.objects.create(person=person, identity=address, primary=index == 0)
+        box = Mailbox.objects.create(organization=org, name=f"Team {index}")
+        MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+        campaign = Campaign.objects.create(
+            name=f"Campaign {index}",
+            created_by=user,
+            mailbox=box,
+            state="running",
+            purpose="marketing",
+        )
+        intent = SendIntent.objects.create(
+            campaign=campaign,
+            recipient=address.email,
+            contact=Contact.objects.create(identity=address),
+            language="pl",
+            message_id=str(uuid.uuid4()),
+        )
+        intents.append(intent)
+    return user, person, intents
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_person_reservation_then_recheck_after_acceptance(pair):
+    if connection.vendor != "postgresql":
+        pytest.skip("Concurrent row locks require PostgreSQL")
+    user, person, intents = pair
+    ready = Barrier(2, timeout=10)
+
+    def start(intent):
+        try:
+            ready.wait()
+            return reserve_first_contact(user, person.pk, intent.pk)
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(start, intents))
+    assert sorted(results) == ["reserved", "waiting"]
+    winner = intents[results.index("reserved")]
+    other = intents[results.index("waiting")]
+    assert reserve_first_contact(user, person.pk, winner.pk) == "existing"
+    assert FirstContact.objects.count() == 1
+    assert AuditEvent.objects.filter(action="directory.first_contact_reserved").count() == 1
+    winner.state = "accepted"
+    winner.save(update_fields=["state"])
+    attempt = SendAttempt.objects.create(
+        intent=winner, state="accepted", finished_at=timezone.now()
+    )
+    assert reserve_first_contact(user, person.pk, other.pk) == "review"
+    attempt.finished_at -= timedelta(days=14)
+    attempt.save(update_fields=["finished_at"])
+    assert reserve_first_contact(user, person.pk, other.pk) == "reserved"
+
+
+@pytest.mark.django_db
+def test_customer_opportunity_late_reply_and_stop_across_addresses(pair):
+    user, person, (first, second) = pair
+
+    def check():
+        return reserve_first_contact(user, person.pk, second.pk)
+
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        contact=first.contact,
+        title="Port",
+        stage="won",
+    )
+    assert check() == "customer"
+    deal.stage = "proposal"
+    deal.save()
+    assert check() == "review"
+    deal.stage = "lost"
+    deal.save()
+    assert check() == "reserved"
+    box = first.campaign.mailbox
+    thread = Thread.objects.create(mailbox=box, contact=first.contact)
+    MailboxGrant.objects.filter(mailbox=box).delete()
+    Message.objects.create(
+        thread=thread,
+        mailbox=box,
+        direction="inbound",
+        text="Not visible to the second mailbox",
+        received_at=timezone.now(),
+    )
+    assert check() == "review"
+    Suppression.objects.create(recipient_key=first.contact_id)
+    assert check() == "blocked"
+    MailboxGrant.objects.filter(mailbox=second.campaign.mailbox).delete()
+    with pytest.raises(PermissionDenied):
+        check()
+    assert not SendAttempt.objects.exists()

@@ -491,3 +491,7 @@ W biegu 52777872684 brak kolumny telefonu zatrzymał 13 prób katalogu na Postgr
 Tylko aktualny list ma wyróżnienie. Na 19 pozostaje wymagany formularz nazwy i prowadzącego bez paska klienta. Na 23 widać wynik dla Marty, kontekst szansy, reguły i odsyłacze. 21 i 23 dzielą decyzję. Nowa odpowiedź unieważnia wyjątek i blokuje kolejną zgodę podczas pauzy. Próby sprawdzają też rozdzielenie dwóch plików EML bez usługi publicznej, wznowienie i powtórny import CSV w CRM v1 po sprzeciwie.
 
 Po migracji [212/212 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52778283771/job/163360317297), w tym telefon w v2, dostęp do załącznika i konflikt szkicu w v1. W c4524e6 [249 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52777250455). Bieżące poprawki czekają na osobny pomiar.
+
+### F3 · podstawy 41 i 42 w katalogu testowym
+
+[Rezerwacja](../backend/directory/acquisition.py) sprawdza prawo do skrzynki i osoby, aktywność adresu, ograniczenia osobistych adresów, szanse, odpowiedzi i wcześniejsze przyjęcia. Nie udostępnia treści ukrytej rozmowy. [Test](../backend/tests/test_first_contact.py) uruchamia dwie transakcje PostgreSQL dla różnych adresów i skrzynek. Ponowna ocena po przyjęciu i po 14 dniach. To wewnętrzna funkcja bez endpointu i bez połączenia z wysyłką. Nadal potrzebne m.in. ustawienia U4, decyzje opiekuna i powiązanie z procesem K7. W 80bc4a0 [213/213 prób backendu](https://github.com/Lipskus/MailLido/actions/runs/52778861529/job/163362293246), w tym import CSV po sprzeciwie.

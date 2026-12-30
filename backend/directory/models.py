@@ -75,3 +75,11 @@ class Audience(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["owner", "name"], name="audience_name_per_owner")
         ]
+
+
+class FirstContact(models.Model):
+    intent = models.OneToOneField(
+        "campaigns.SendIntent", primary_key=True, on_delete=models.PROTECT
+    )
+    person = models.ForeignKey(Person, on_delete=models.PROTECT)
+    reserved_at = models.DateTimeField(auto_now_add=True)
