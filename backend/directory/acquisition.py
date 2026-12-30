@@ -322,8 +322,9 @@ def alias_refusal(intent):
     if intent.campaign.kind not in {"promotion", "newsletter"}:
         return False
     people = list(
-        PersonAddress.objects.filter(identity_id=intent.contact_id, person__merged_into=None)
-        .values_list("person_id", flat=True)[:2]
+        PersonAddress.objects.filter(
+            identity_id=intent.contact_id, person__merged_into=None
+        ).values_list("person_id", flat=True)[:2]
     )
     if len(people) != 1:
         return True

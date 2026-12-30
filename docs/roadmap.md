@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation a463685](https://github.com/Lipskus/MailLido/actions/runs/52861725043) · 9/9 zadań, 385 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 5dc46eb](https://github.com/Lipskus/MailLido/actions/runs/52862137006) · 9/9 zadań, 385 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -719,7 +719,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
 - Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
-- [11/11 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
+- [12/12 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
 
 ### F2 · 42 i F3 · 22
 
@@ -1703,3 +1703,7 @@ W panelu są filtry wszystkich i nieprzeczytanych wpisów, licznik, telefony ora
 ### F3 · 31 i 59 · blokady adresów osobistych
 
 W pilotażu weryfikacja promocji i newslettera przed nadaniem sprawdza także inne adresy osoby. Niejednoznaczne powiązanie wstrzymuje wysyłkę. Osiem wariantów po zatwierdzeniu wiadomości obejmuje pełną blokadę, sprzeciw, konflikt przypisania i adres innej osoby. Próby sprawdzają liczbę wywołań odbiornika SMTP i brak automatycznego zapisu na listę.
+
+### F3 · U4 · potwierdzenie 5dc46eb
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52862137006) i 12/12 prób CRM. [Dwa konteksty Chromium](../frontend/tests/f3/policy-window.spec.js) potwierdziły odrzucenie pierwszej propozycji, przyjęcie następnej, utratę obu sesji i nową rolę po zalogowaniu. Test używa Django z tymczasową bazą SQLite na pętli lokalnej. Osiem wariantów aliasów podlega osobnemu sprawdzeniu po poprawce formatu Ruff.

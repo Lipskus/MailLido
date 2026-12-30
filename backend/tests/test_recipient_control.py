@@ -1124,9 +1124,7 @@ def test_personal_alias_checked_after_review(prepared_review, local_receiver, ki
     person = Person.objects.get(owner=user)
     other = Person.objects.create(owner=user, name="Other")
     alias = RecipientIdentity.objects.create(email="old@port.example")
-    PersonAddress.objects.create(
-        person=other if change == "unrelated" else person, identity=alias
-    )
+    PersonAddress.objects.create(person=other if change == "unrelated" else person, identity=alias)
     if change == "ambiguous":
         PersonAddress.objects.create(person=other, identity=alias)
     elif change == "stop":
@@ -1136,5 +1134,7 @@ def test_personal_alias_checked_after_review(prepared_review, local_receiver, ki
     expected = "accepted" if change == "unrelated" else "contact_blocked"
     assert start_reviewed(intent, edge) == expected
     assert deliver(intent.pk, edge) == "not_claimed"
-    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(expected == "accepted")
+    assert (
+        len(local_receiver.messages) == SendAttempt.objects.count() == int(expected == "accepted")
+    )
     assert ListSubscription.objects.count() == int(kind == "newsletter")
