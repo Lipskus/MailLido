@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 9ed3a1d — [264/264 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52788548018), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52788547996). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 33a3b99 — [276/276 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52796768938), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52796769048). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -689,3 +689,11 @@ W 2954690 po poprawie położenia formularzy duże różnice w 05 zmalały z 18,
 ### F2 · A0 · nazwy kontrolek i pełne wiersze
 
 Kontrola szablonów 01–67 wykazała 15 pustych etykiet zaznaczania na pierwszej stronie odbiorców. Każda nazwa zawiera teraz osobę i firmę. Spacja zachowuje fokus po przerysowaniu tabeli. Filtry odbiorców i pięć pól mapowania CSV otrzymały polskie etykiety. Wprowadzono próbę pustych nazw pól wyboru na każdej z 67 tras oraz pomiar granic 15 wierszy w 03, 05 i 06 przy 1440 × 900. Czekają na pomiar z przeglądarki. [Wynik 60 ograniczonych tras i profilu Ewy](https://github.com/Lipskus/MailLido/actions/runs/52794918972) potwierdzony w artefakcie task-role.json.
+
+### F2 i F3 · wyniki 33a3b99
+
+Zweryfikowano 67 par w rozmiarze wzorca, 134 widoki przy 390 i 1440 px, 9 dodatkowych stanów oraz 59 adresów i par przed odświeżeniem i po nim. Różnice RGB po odświeżeniu wystąpiły w 38 parach. Sprawdzono wejście klawiaturą na 67 tras, odmowę dla roli wykonawcy na 60 oraz po 15 pełnych wierszy na trzech listach przy 1440 × 900. Żaden wynik nie zastępuje odbioru wizualnego.
+
+Udział dużych różnic w ostatnio poprawianych widokach względem PNG wynosił odpowiednio 2 – 15,17%, 4 – 16,00%, 5 – 16,55%, 6 – 16,42%, 67 – 20,51%. Względem 9ed3a1d udział dużych różnic spadł na 05, 06, 08, 55 i 67, wzrósł na 02, 03 i 04. Po zleceniu telefonu, odpowiedzi i przejściu do oczekujących na zespół wynik dla 02 wyniósł 16,58%.
+
+W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają pracy m.in. wyjątek dla otwartej szansy w API, powiązanie katalogu z CRM, klucze integracji i rzeczywista kwalifikacja czterech rodzajów kampanii. Bez wdrożenia produkcyjnego.

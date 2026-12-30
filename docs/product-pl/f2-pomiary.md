@@ -1,25 +1,25 @@
 # MailLido · porównanie 67 ekranów i 59 scenariuszy
 
-[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 9ed3a1d](https://github.com/Lipskus/MailLido/actions/runs/52788548018)
+[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 33a3b99](https://github.com/Lipskus/MailLido/actions/runs/52796768938)
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [5e2e6a4](https://github.com/Lipskus/MailLido/actions/runs/52771993263). Liczba dużych różnic spadła na 42 ekranach, wzrosła na 19 (4, 9, 11, 13, 15, 16, 17, 19, 23, 34, 46, 48, 51, 52, 55, 56, 57, 65, 67), bez zmiany na 6. Średni udział dużych różnic zmienił się z 13.57% do 13.58%. Udział dowolnych różnic spadł na 41 ekranach. Każdy ekran ma w średniej tę samą wagę.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [5e2e6a4](https://github.com/Lipskus/MailLido/actions/runs/52771993263). Liczba dużych różnic spadła na 42 ekranach, wzrosła na 19 (2, 4, 9, 11, 13, 15, 16, 17, 19, 23, 34, 46, 48, 51, 52, 55, 56, 57, 65), bez zmiany na 6. Średni udział dużych różnic zmienił się z 13.57% do 13.55%. Udział dowolnych różnic spadł na 39 ekranach. Każdy ekran ma w średniej tę samą wagę.
 
-Dla 9ed3a1d sprawdzono 67 zestawów wzorzec / wynik / różnice, 134 widoki przy 390 i 1440 px, 59 par przed odświeżeniem i po nim oraz ich adresy. Dla 67/67 tras w oknie 720 × 450 px potwierdzono widoczny fokus poza nagłówkiem oraz szerokość dokumentu do 720 px (evidence/f2/keyboard-720.json). Ponowne obliczenie różnic RGBA potwierdziło oba liczniki dla każdego PNG. W 38 parach zmienił się obraz po odświeżeniu. [Zestawienie wyników 01–59](f2-powroty.md).
+Dla 33a3b99 sprawdzono 67 zestawów wzorzec / wynik / różnice, 134 widoki przy 390 i 1440 px, 59 par przed odświeżeniem i po nim oraz ich adresy. Dla 67/67 tras w oknie 720 × 450 px potwierdzono widoczny fokus poza nagłówkiem oraz szerokość dokumentu do 720 px (evidence/f2/keyboard-720.json). Ponowne obliczenie różnic RGBA potwierdziło oba liczniki dla każdego PNG. W 38 parach zmienił się obraz po odświeżeniu. [Zestawienie wyników 01–59](f2-powroty.md).
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Pokrywają w ten sposób 48 tras. Kreska nie wyklucza osobnych testów modułowych. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
 |PNG|Wymaganie|Trasa|Próby|Wymiar|Różne|Duże|Δ p.p.|Obserwacja z porównania pierwszego widoku|
 |---|---|---|---|---|---:|---:|---:|---|
 |[1](f1/01-poczta.png)|P1 P2|`/f2/#/poczta/marta`|11, 12, 13, 18, 27, 33, 36, 37, 41, 43, 44, 47, 57|1586 × 992|69.91%|13.98%|-0.16|Poczta ma podobny układ czterech kolumn. Lista pokazuje mniej pełnych wierszy, a narzędzia odpowiedzi są w innym miejscu.|
-|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|68.04%|14.36%|-0.17|Historia zaczyna się wyżej. W prawej kolumnie brakuje widocznego zestawienia kolejnych kontaktów z makiety.|
-|[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|67.57%|16.74%|-0.13|Pasek filtrów i numeracja stron różnią się wysokością. Historia uczestnika wypiera część akcji z prawej kolumny.|
-|[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|70.58%|15.67%|+1.65|Grupy po lewej i wybór właściciela w filtrze. Szczegóły kontaktu, historia i telefon po prawej. Inna liczba wpisów, wyróżnień i akcji.|
-|[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|70.35%|17.56%|-0.11|Zamiast paska zaznaczonych osób nad tabelą widać dodatkową nawigację. Przycisk zapisu jest wyżej.|
-|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|67.74%|16.70%|-0.02|Pusty formularz na starcie. Po wpisaniu domeny pojawia się ostrzeżenie o podobnej firmie. Dół formularza wymaga przewinięcia.|
+|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|68.88%|15.17%|+0.63|Trzy kolumny z danymi i akcjami, historią oraz zadaniem i szansą. Na wejściu nie ma jeszcze telefonu ani wysłanej odpowiedzi. Stan po zleceniu i odpowiedzi jest mierzony osobno.|
+|[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|67.57%|16.78%|-0.09|Pasek filtrów i numeracja stron różnią się wysokością. Historia uczestnika wypiera część akcji z prawej kolumny.|
+|[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|69.92%|16.00%|+1.98|Widoczny podział na grupy i wybrana sprawa. Inny układ filtrów, treść panelu telefonu i położenie akcji. Brakuje paska zakładek wątku.|
+|[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|71.80%|16.55%|-1.12|Pasek zaznaczenia, filtrowanie osób i edycja Marty. Inny zestaw kolumn, danych, akcji i pól edytora.|
+|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|71.07%|16.42%|-0.30|Formularz zaczyna się pusty. Wykrycie podobnej domeny po wpisaniu adresu. Dostępne pola ogólnego e-maila i adresu pocztowego.|
 |[7](f1/07-karta-firmy.png)|C4|`/f2/#/karta-firmy`|02, 48|1586 × 992|69.62%|12.40%|-0.22|Na środku widać mniej wpisów historii i plików. Formularz aktywności jest krótszy.|
-|[8](f1/08-grupy-segmenty-i-tagi.png)|C5|`/f2/#/grupy-segmenty-i-tagi`|08|1586 × 992|78.39%|15.26%|-0.10|Lista warunków segmentu i podgląd grupy mają inne proporcje. Brakuje rozwiniętego zestawu reguł z PNG.|
+|[8](f1/08-grupy-segmenty-i-tagi.png)|C5|`/f2/#/grupy-segmenty-i-tagi`|08|1586 × 992|78.39%|15.24%|-0.12|Lista warunków segmentu i podgląd grupy mają inne proporcje. Brakuje rozwiniętego zestawu reguł z PNG.|
 |[9](f1/09-import-i-mapowanie.png)|C6|`/f2/#/import-i-mapowanie`|01, 07, 51|1586 × 992|73.78%|13.07%|+0.09|Widoczne etapy, mapowanie i wybór opiekuna. Inna liczba kolumn źródłowych i gęstość ustawień.|
 |[10](f1/10-kontrola-importu-i-eksport.png)|C6|`/f2/#/kontrola-importu-i-eksport`|01, 07, 35, 50|1586 × 992|73.12%|13.01%|-0.23|Podgląd przed zastosowaniem importu, własny układ zakładek i wyników. Cofnięcie dopiero po imporcie.|
 |[11](f1/11-pola-wlasne.png)|C7|`/f2/#/pola-wlasne`|—|1586 × 992|43.25%|15.40%|+0.02|Edytor liczby zajmuje węższy obszar. W widoku początkowym brakuje wyróżnionego ostrzeżenia i stopki działań.|
@@ -66,8 +66,8 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|68.77%|10.98%|+0.22|Widoczna jest jedna domena. Lista certyfikatów i formularz odnowienia mają inny podział niż wzorzec.|
 |[53](f1/53-rezygnacja.png)|U6|`/f2/#/rezygnacja`|16, 25, 31|1586 × 992|16.38%|4.70%|0.00|Pytanie i przyciski są mniejsze. W prawym górnym rogu brak wyboru języka.|
 |[54](f1/54-stan-systemu.png)|U7|`/f2/#/stan-systemu`|—|1586 × 992|47.77%|14.97%|-0.19|Wykres wykorzystania dysku jest widoczny. Sekcja szczegółów opóźnionego zadania jest krótsza.|
-|[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|—|1587 × 991|72.44%|21.37%|+0.99|Daty, typy i identyfikator pary kopii. Oddzielny wynik próby i weryfikacji. Inne wartości i komunikat o brakach.|
-|[56](f1/56-odtwarzanie.png)|U7|`/f2/#/odtwarzanie`|26|1586 × 992|66.90%|15.33%|+0.09|Stan początkowy nie przedstawia rozwiniętej kontroli różnic ani jej kolorowych wyników.|
+|[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|—|1587 × 991|72.29%|20.94%|+0.56|Tworzenie i transfer mają osobne daty. Próba odtworzenia i sprawdzenie plików mają oddzielne wyniki. Różne wartości, rodzaj i opis par kopii.|
+|[56](f1/56-odtwarzanie.png)|U7|`/f2/#/odtwarzanie`|26|1586 × 992|66.90%|15.33%|+0.09|Stan początkowy przed uzgodnieniem. Kontrola uwzględnia brak zdarzenia również przy zgodnej liczbie wpisów. Widok różni się od rozwiniętej kontroli na PNG.|
 |[57](f1/57-aktualizacje.png)|U8|`/f2/#/aktualizacje`|26|1586 × 992|84.16%|14.89%|+0.06|Menu zastępuje lewy panel z historią wersji. Brak rozwiniętego zestawienia zmian wydania.|
 |[58](f1/58-wyszukiwanie-i-powiadomienia.png)|A3|`/f2/#/wyszukiwanie-i-powiadomienia`|—|1586 × 992|78.88%|13.22%|-0.10|Lista wyników ma mniej kolumn. Sekcja powiadomień i pracy w toku jest krótsza.|
 |[59](f1/59-moje-konto.png)|A3|`/f2/#/moje-konto`|04, 27|1586 × 992|66.45%|12.73%|-0.19|Panel profilu jest szerszy. Prawa kolumna z sesjami zawiera mniej szczegółów i akcji.|
@@ -78,11 +78,23 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[64](f1/64-zaproszenie-do-zespolu.png)|A1|`/f2/#/zaproszenie-do-zespolu`|—|1586 × 992|29.37%|11.47%|0.00|Zaproszenie dla użytkownika demonstracyjnego. Walidacja przy powtórzeniu hasła. Inna nazwa organizacji i układ informacji.|
 |[65](f1/65-pierwszy-dzien.png)|A1 A2|`/f2/#/pierwszy-dzien`|03, 08|1586 × 992|40.45%|8.69%|+0.10|Formularz pierwszego kontaktu jest pusty. Brak licznika postępu i ikon poszczególnych kroków.|
 |[66](f1/66-widok-mobilny.png)|A0|`/f2/#/widok-mobilny`|—|992 × 1586|46.54%|12.97%|0.00|Wątek zajmuje inną wysokość. Widoczny pasek działań przesuwa treść, formularz telefonu ma inny podział.|
-|[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.88%|21.80%|+0.97|Trzy kolumny. Filtr rodzaju pracy i sortowanie według firmy w środkowej kolumnie. Inne grupowanie zadań, długość historii i liczba ikon.|
+|[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.85%|20.51%|-0.32|Trzy kolumny i priorytet sprawy. Inne grupowanie zadań, opis, historia i podsumowanie zespołu. Zmienna liczba notatek zależy od danych.|
 
 ## Dostęp do paneli
 
 [Próba klawiatury i paneli](../../next/web/tests/f2-keyboard-routes.spec.ts) sprawdziła też całą kontrolkę potwierdzenia i przycisk scalania w oknie 1440 × 900 oraz dostęp do paneli bocznych na 08, 13, 17, 22, 23, 28 i 38 w oknie 360 × 720. Z ostatniego wiersza duplikatów przechodzi do 10. Tabele mogą wymagać przewijania wewnątrz panelu.
+
+W trybie lokalnym Ewa ma dostęp do zadań i swojego profilu. Sprawdzono odmowę po bezpośrednim wejściu na 60 adresów, wraz z brakiem pól danych i linków poza jej zakresem. Poza kontrolą odmowy były 32, 53, 59 i 61–64. Wyniki są w `evidence/f2/task-role.json`. To pomiar widoczności interfejsu. Kontrola dostępu w Django jest opisana w [F3](f3.md).
+
+## Pierwsze 15 wierszy przy 1440 × 900
+
+Weryfikacja A0 dotyczy trzech list z co najmniej 15 wpisami. Pozycje w pikselach CSS zmierzono względem górnej krawędzi okna. Każdy z 45 wierszy mieścił się w całości w pionie. Surowe współrzędne są w `evidence/f2/density-1440.json`.
+
+|Trasa|Początek wiersza 1|Koniec wiersza 15|Zapas do dołu okna|
+|---|---:|---:|---:|
+|kampanie/porty|339.7|810.1|89.9|
+|kontakty-i-edycja-osoby|305.6|850.5|49.5|
+|firmy|155.9|811.7|88.3|
 
 ## 19 tras poza podstawowymi asercjami numeru widoku
 
@@ -116,7 +128,8 @@ W katalogu evidence/f2/states są osobne ujęcia. Tu Δ oznacza zmianę względe
 
 |Ekran|Plik|Duże|Δ p.p.|
 |---|---|---|---|
-|6|06-domain.png|16.38%|-0.33|
+|2|02-delegated.png|16.58%|+1.41|
+|6|06-domain.png|17.41%|+0.99|
 |16|16-trash.png|13.01%|+0.38|
 |34|34-clash.png|14.08%|+2.20|
 |60|60-short.png|13.68%|+0.44|
