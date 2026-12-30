@@ -720,3 +720,10 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 - Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
 - Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
 - [10/10 testów przeglądarkowych CRM](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
+
+### F2 · 42 i F3 · 22
+
+[Prototyp 65dff53](https://github.com/Lipskus/MailLido/actions/runs/52799958979) przeszedł 280/280 testów. [Foundation d568960](https://github.com/Lipskus/MailLido/actions/runs/52800344303) zakończyło się wynikiem 8/8 po synchronizacji schematu.
+
+- Przed zmianą okresu F2 pokazuje poprzednią i proponowaną wartość oraz wpływ na przykładową rezerwację, przyjęcie, pauzę lub sprzeciw.
+- Katalog testowy v2 ma osobną usługę do prób odczytu tematu wątku przy użyciu klucza. Zakres ograniczono do jednej skrzynki administratora, bez wysyłki, bez autoryzacji v1 i bez nowego publicznego wejścia. Testy obejmują wymianę, wygaśnięcie, odwołanie, utratę praw i ponowne przyznanie skrzynki. Pełny interfejs R4 należy do F6. Wynik nowych prób w toku.

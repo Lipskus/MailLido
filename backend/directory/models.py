@@ -101,3 +101,18 @@ class ContactWindow(models.Model):
         constraints = [
             models.CheckConstraint(condition=models.Q(days__gte=1), name="contact_window_positive")
         ]
+
+
+class MailboxReadKey(models.Model):
+    """Test directory only. Losing a grant permanently detaches the key."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    membership = models.ForeignKey("accounts.Membership", on_delete=models.CASCADE)
+    grant = models.ForeignKey("mailboxes.MailboxGrant", null=True, on_delete=models.SET_NULL)
+    security_version = models.PositiveIntegerField()
+    label = models.CharField(max_length=100)
+    digest = models.CharField(max_length=64, unique=True, editable=False)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    revoked_at = models.DateTimeField(null=True)
+    last_used_at = models.DateTimeField(null=True)

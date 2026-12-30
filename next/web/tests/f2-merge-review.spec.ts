@@ -113,6 +113,7 @@ test('42 · a policy change updates the pending reservation without submitting t
  await hit(page,'savePeriod')
  await expect(page.locator('dialog [role=alert]')).toContainText('pełnych dni')
  await days.fill('21')
+ await expect(page.locator('#periodImpact')).toContainText('Zmiana z 14 dni na 21 dni. Porty zachowują rezerwację')
  await hit(page,'savePeriod')
  await expect(invite).toHaveValue('nowa@port.example')
  await expect(page.locator('[data-action=invite]')).toHaveCount(0)

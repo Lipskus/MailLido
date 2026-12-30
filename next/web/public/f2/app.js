@@ -550,6 +550,14 @@ function contactPeriod(){
  const days=s.contactDays||14
  return days+(days===1?' dzień':' dni')
 }
+function periodImpact(days){
+ const next=Number(days)
+ if(!Number.isInteger(next)||next<1||next>32767)return 'Sprawdź liczbę dni.'
+ const previous=s.contactDays||14
+ if(previous===next)return 'Bez zmian · '+contactPeriod()
+ const effect=s.stop||s.unsub?'Sprzeciw nadal blokuje kontakt.':s.archived||s.personPaused||s.dePaused?'Pauza osoby pozostaje aktywna.':s.firstAccepted?'Mariny DE nadal wymaga decyzji po przyjęciu pierwszej wiadomości.':s.reserved?'Porty zachowują rezerwację. Mariny DE czeka na ponowną kontrolę.':'Brak rezerwacji pierwszego kontaktu w tej próbie.'
+ return 'Zmiana z '+contactPeriod()+' na '+next+(next===1?' dzień. ':' dni. ')+effect
+}
 function contactRules(preview){
  const decision=campaignDecision()
  const basis=s.fields[21]?.reviewBase
@@ -2749,7 +2757,7 @@ function extra(a,k){
   if(id!==48||limited()||delegate||s.withdrawn)return notice('Brak prawa zmiany ustawień organizacji.')
   show(stack(heading('Odstęp między pierwszymi kontaktami'),input('contactDays','Liczba dni',s.contactDays||14,'number','min="1" max="32767" step="1" required'),
    'Obejmuje wszystkie osobiste adresy jednej osoby, we wszystkich skrzynkach. Zmiana nie usuwa sprzeciwu ani nie wznawia kolejki.',
-   '<p role="alert"></p>',btn('savePeriod','Zapisz odstęp','primary')))
+   '<div id="periodImpact" aria-live="polite">'+periodImpact(s.contactDays||14)+'</div><p role="alert"></p>',btn('savePeriod','Zapisz odstęp','primary')))
   field('contactDays').focus()
   return
  case 'savePeriod':{
@@ -3370,6 +3378,11 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
+ if(name==='contactDays'&&dialog.open&&id===48){
+  dialog.querySelector('#periodImpact').textContent=periodImpact(value)
+  dialog.querySelector('[role=alert]').textContent=''
+  return
+ }
  if(!s.workspace&&[5,6].includes(id)&&name&&e.target.closest('.crmList aside')){
   s.directoryDrafts??={}
   s.directoryDrafts[directoryKey()]??={}
