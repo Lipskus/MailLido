@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270331) · 304/304 prób prototypu, **0/67 identycznych PNG**. [Foundation 1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270253) · 8/8 zadań, 287 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270331) · 304/304 prób prototypu, **0/67 identycznych PNG**. [Foundation 4da55ff](https://github.com/Lipskus/MailLido/actions/runs/52814381141) · 8/8 zadań, 290 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -891,3 +891,7 @@ Trzy dodatkowe próby sprawdzają wcześniej wydany klucz odczytu i przygotowane
 Liczby dokumentów i ich parametry mają własne kolumny. Profil pozwala wybrać wygodniejszą wysokość wierszy w poczcie i głównych tabelach, osobno dla Adama i Ewy. Lista sesji rozróżnia przeglądarkę oraz system urządzenia próbnego. Menu przy każdym pliku CRM i EDGE pokazuje jego transfer bez zmiany wybranej pary. Testy obejmują zmianę profilu, powrót i awarię transferu EDGE.
 
 [Foundation 4da55ff](https://github.com/Lipskus/MailLido/actions/runs/52814381141) przeszło 8/8 zadań, w tym 290 testów backendu i 10 CRM. Po akceptacji przekazania własności stary klucz nie odczytał tematu, a oba przygotowane eksporty zostały zablokowane. Odmowa lub anulowanie zachowały dostęp.
+
+### F2 · 56 · region i termin
+
+Dzień wolny pozostawia godziny drugiego regionu bez zmian. Wznowienie poniedziałku usuwa wyjątek. Podgląd korzysta z pierwszego rzeczywiście zaplanowanego odbiorcy. Lokalne sprawdzenie 208 kombinacji limitu, priorytetu, dnia i regionu potwierdziło zachowanie terminów pozostałych osób. Osobny test Chromium porównuje 13 osób PL z obu stron listy. [Poprzedni przebieg f5ae334](https://github.com/Lipskus/MailLido/actions/runs/52813905677) zakończył 308/308 prób prototypu, w tym ponowny wybór materiału po zmianie firmy, DW i UDW.

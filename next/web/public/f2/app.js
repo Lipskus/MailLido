@@ -1449,7 +1449,7 @@ function extraPanel(n){
   const batch=s.campaignDrafts?.[s.editCampaign]?.batch
   return batch?stack(heading('Partia z importu · '+batch.length),tag('Próby wysyłki: 0'),table('Firma|Adres',batch.map(r=>[esc(r.company),esc(r.address)])),link(9,'Wróć do mapowania')):controls()
  }
- case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),esc(s.windowResult||''))
+ case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),s.holiday?btn('restoreMonday','Przywróć poniedziałek · '+s.holiday):'',esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.task?.rule==='pending'?'Propozycja powiązania dla Ewy':s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
  case 37:{
@@ -1845,17 +1845,25 @@ function weeklyPlan(priority=s.priority){
  const limitPorty=priority?Math.max(0,limit-25):Math.min(25,limit)
  const schedule=new Map()
  const days=['Pon','Wt','Śr','Czw','Pt']
+ // Preserve slots outside the affected region, including their hourly positions.
+ const regional=waiting.filter(r=>r.lang===s.holiday)
+ let planned=0,regionalIndex=0
  const slots=days.map((day,d)=>{
-  const candidates=s.nextDay&&d===0?[]:waiting.filter(r=>!schedule.has(r.i)&&(!s.holiday||d>0||r.lang!==s.holiday))
-  if(d===1)candidates.sort((a,b)=>Number(b.lang===s.holiday)-Number(a.lang===s.holiday))
   const budget=d===(s.nextDay?1:0)?limit:campaignRoom(email)
   const room=priority?Math.max(0,budget-25):Math.min(25,budget)
-  const batch=active?candidates.slice(0,room):[]
-  batch.forEach((r,index)=>{
+  const batch=[]
+  if(active&&!(s.nextDay&&d===0))for(let index=0;index<room;index++){
+   let r=waiting[planned++]
+   if(s.holiday&&(!r||r.lang===s.holiday)){
+    if(!d)continue
+    r=regional[regionalIndex++]
+   }
+   if(!r)continue
+   batch.push(r)
    schedule.set(r.i,d)
    const position=(priority?Math.min(25,budget):0)+index
    hours.set(r.i,String(9+Math.floor(position/hourly)).padStart(2,'0')+':00')
-  })
+  }
   const start=batch.length?hours.get(batch[0].i):'—'
   return btn('queueDay:'+d,'<b>'+start+'</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
  })
@@ -3176,11 +3184,20 @@ function extra(a,k){
  case 'acceptFirst':if(s.reserved&&!s.stop&&!s.unsub&&!s.archived&&!s.personPaused)s.firstAccepted=true;break
  case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Import archiwalny · bez tworzenia zadania',esc(['Proszę o przesłanie warunków współpracy.','Dziękujemy za dokumentację.','Potwierdzam spotkanie w środę.','Proszę o nową wycenę.'][k])))
  case 'slot':scheduleOne();return
+ case 'restoreMonday':
+  delete s.holiday;delete s.openBatch;delete s.windowResult;s.queuePage=0;s.queueWeekday=null
+  break
  case 'holiday':case 'holidayCheck':
   s.region=val('region');s.year=val('year')
   if(s.fields[24]){delete s.fields[24].year;delete s.fields[24].region}
-  if(a==='holiday'&&s.year==='2025'){s.holiday=s.region;s.queuePage=0;s.queueWeekday=null}
-  s.windowResult=s.year!=='2025'?'Brak kalendarza na wybrany rok · do sprawdzenia · plan bez zmian':s.region+' · '+(s.holiday===s.region?'Wtorek':'Poniedziałek')+' 09:00'
+  if(a==='holiday'&&s.year==='2025'){s.holiday=s.region;s.queuePage=0;s.queueWeekday=null;delete s.openBatch}
+  if(s.year!=='2025')s.windowResult='Brak kalendarza na wybrany rok · do sprawdzenia · plan bez zmian'
+  else{
+   const {waiting,schedule,hours}=weeklyPlan()
+   const first=waiting.find(r=>r.lang===s.region&&schedule.has(r.i))
+   const days=['Poniedziałek','Wtorek','Środa','Czwartek','Piątek']
+   s.windowResult=s.region+' · '+(first?days[schedule.get(first.i)]+' '+hours.get(first.i):'Brak terminu w planie')
+  }
   break
  case 'priority':s.priority=!s.priority;s.queuePage=0;delete s.openBatch;shareState();break
  case 'advanceDay':
