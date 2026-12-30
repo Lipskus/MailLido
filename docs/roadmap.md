@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation b466e6e](https://github.com/Lipskus/MailLido/actions/runs/52853250591) · 9/9 zadań, 344 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1519,3 +1519,7 @@ Ekran 64 w nowej organizacji odczytuje nazwę oraz właściciela z ekranu 60. Pr
 ### F2 · 29, 33 i 67 · przejście do dnia i wybór szansy
 
 Ciemna agenda ma przyciski wczoraj, dzisiaj i jutro prowadzące do właściwego dnia w kalendarzu. Stan skrzynek i kolejki przesunięto do podsumowania zespołu. Kalendarz rozpoznaje również terminy ISO, które dotąd pokazywała tylko agenda. Na tablicy wyróżniono wybraną szansę i skrócono przycisk menu z zachowaniem nazwy dla czytników.
+
+### F3 · potwierdzenie b466e6e
+
+[Foundation b466e6e](https://github.com/Lipskus/MailLido/actions/runs/52853250591) · 9/9 zadań, 344 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono ponowienie zaproszenia, cofnięcie podczas rejestracji, wycofanie zmian po awarii dziennika oraz kwalifikację w testowym katalogu. Z dwóch równoczesnych kandydatów dla jednej osoby tylko jeden został dopuszczony do kolejki. Drugi czekał, a po przyjęciu pierwszego wymagał decyzji. Odrębna próba zatrzymała zaakceptowany wyjątek po sprzeciwie na innym adresie.
