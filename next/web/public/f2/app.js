@@ -218,6 +218,14 @@ function peerPage(){
  if(id===49&&peerState)return stack(heading('Delegacja Adama'),peerState.blocked?'Delegacja cofnięta · pauza z powodu utraty praw':btn('peerWithdraw','Odbierz delegację'),peerState.exportStatus?'Eksport: '+peerState.exportStatus:'')
  return ''
 }
+function previewBounds(){
+ const result=$('#fieldPreview')
+ if(!result)return
+ const value=val('sampleBerths'),low=val('min'),high=val('max')
+ result.textContent=!low||!high||![+low,+high].every(Number.isSafeInteger)||+low>+high?'Sprawdź zakres.':
+  !value?field('required').checked?'Wartość wymagana':'Pole opcjonalne':
+  !Number.isSafeInteger(+value)||+value<+low||+value>+high?'Wartość poza zakresem':'Wartość poprawna'
+}
 function sharedField(record){
  return box(heading('Etykieta współdzielona · berths'),input('sharedName','Etykieta',record.name),'<span data-revision="'+record.revision+'">Wersja '+record.revision+'</span>',row(btn('renameField','Zapisz etykietę'),btn('refreshField','Odczytaj aktualną wersję')))
 }
@@ -717,6 +725,7 @@ function render(){
  if(id===30&&!denied)dealSelectionSummary()
  if(id===55&&!denied)backupProbeStatus()
  if(id===15&&!denied)filterMaterials()
+ if(id===11&&!denied)previewBounds()
  if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
@@ -866,7 +875,7 @@ function action(a,k){
  case 'peerMatch':return peerCommand('match',{index:+k})
  case 'peerWithdraw':return peerCommand('withdraw')
  case 'refreshPeer':delete s.draftVersion;if(team.remote)return render();team.postMessage({kind:'ready'});return
- case 'refreshField':render();return
+ case 'cancelDefinition':case 'refreshField':render();return
  case 'pickDefinition':s.defIndex=+k;delete s.log[11];break
  case 'renameField':{
   const revision=+root.querySelector('[data-revision]').dataset.revision,name=val('sharedName')
@@ -2720,7 +2729,9 @@ function screen(n){
   const record=s.sharedField||{name:'Liczba miejsc',revision:0}
   const defs=[['Typ obiektu','facility_type','Lista wyboru',148],['Lokalizacja','location','Tekst',146],[esc(record.name),'berths','Liczba',132],['Region','region','Tekst',112],['Długość maks.','max_length','Liczba',109],['Woda','water','Tak / Nie',106],['Wi-Fi','wifi','Tak / Nie',103],['System rezerwacji','booking','Lista wyboru',99],['Data przeglądu','review','Data',92],['Kapitan portu','manager','Tekst',87],['Akwen','basin','Tekst',86],['Sezon','season','Tekst',74]]
   return intro+grid(stack(row(link(9,'Import'),link(5,'Kontakty')),table('Etykieta|Klucz|Typ|Użycia',defs.map(([label,key,type,count],i)=>[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]))),
-   stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),save('Zapisz pole')):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),panels(11).detail),'definitionDesk')
+   stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),row(input('sampleBerths','Podgląd wartości','120','number'),'<span id="fieldPreview" aria-live="polite"></span>'),
+    '<div class="fieldNotice">'+icon('bell')+' <b>Uwaga przed zmianą</b><p>Klucz berths pozostaje stały. Sprawdź wartości w 132 użyciach przed zmianą zakresu. Zapis nie przeliczy istniejących danych.</p></div>',
+    row(spacer,btn('cancelDefinition','Anuluj'),save('Zapisz pole'))):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),panels(11).detail),'definitionDesk')
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
@@ -3540,8 +3551,16 @@ function extra(a,k){
    if(address!==email){s.otherLimits??={};s.otherLimits[address]=values;s.log[45]='Zapisano limity';render();return}
   }
   if(id===11){
+   const revision=Number(root.querySelector('[data-revision]')?.dataset.revision)
+   if(delegate||limited()||s.withdrawn)return notice('Brak prawa zmiany definicji.')
+   if(revision!==(s.sharedField?.revision||0))return notice('Konflikt edycji. Odczytaj aktualną wersję.')
+   const name=val('sharedName')
+   if(!name)return notice('Podaj nazwę pola.')
    delete values.sharedName
+   delete values.sampleBerths
+   delete values.key
    if(!val('min')||!val('max')||![+val('min'),+val('max')].every(Number.isSafeInteger)||+val('min')>+val('max'))return notice('Sprawdź zakres liczb całkowitych.')
+   s.sharedField={name,revision:revision+1}
   }
   if(id===48){
    values.invite=val('invite').toLowerCase()
@@ -3556,7 +3575,7 @@ function extra(a,k){
   }
   if(id===5&&s.directoryDrafts)delete s.directoryDrafts[directoryKey()]
   s.fields[id]=values
-  if(id===5||id===45)shareState()
+  if(id===5||id===11||id===45)shareState()
   msg=({14:'Ustawiono przypomnienie. Nie wysłano wiadomości.',17:'Powiązano z '+val('match')+'. Wysyłka zatrzymana.',19:'Zapisano szkic: '+val('name'),34:'Zapisano termin bez wysyłki zaproszeń.',48:'Utworzono · nie wysłano'})[id]||'Zapisano zmiany'
   break
  }
@@ -3940,6 +3959,7 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
+ if(id===11&&['min','max','required','sampleBerths'].includes(name))previewBounds()
  if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){
   if(e.target.id==='agendaAll')for(const el of root.querySelectorAll('input[data-agenda]'))el.checked=e.target.checked
   syncAgendaPicker()

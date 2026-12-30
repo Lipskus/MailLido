@@ -1495,3 +1495,13 @@ main.roomy .inbox .list .item{padding-block:1.2em}
  .restrictions>section>.stack>.row:has([name=blockTerm]){display:grid;grid-template-columns:1.55fr 1.1fr 1fr 1fr auto auto;gap:.45em}
  .restrictions>section>.stack>.row:has([name=blockTerm]) :is(label,input,select){min-width:0;width:100%}
 }
+.definitionDesk>section tr:has(.current){background:var(--sel)}
+.definitionDesk>section td button.current{background:none;color:var(--ink);font-weight:bold;border-color:transparent}
+.definitionDesk>section th{background:var(--soft)}
+.definitionDesk>section td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+.definitionDesk aside .fieldNotice{background:var(--amber);border:1px solid var(--warn);padding:.9em;border-radius:.5em;color:var(--warn)}
+.definitionDesk aside .fieldNotice p{margin:.36em 0 0}
+.definitionDesk aside .fieldNotice svg{width:1em;height:1em;vertical-align:middle}
+.definitionDesk #fieldPreview{flex:1}
+.definitionDesk aside :is(input[type=text],input[type=number]){width:100%}
+.definitionDesk aside .row>label{min-width:0}

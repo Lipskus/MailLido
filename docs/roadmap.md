@@ -905,3 +905,7 @@ W nagłówku obu agend można zaznaczyć wszystkie sprawy z widocznego filtra. S
 Tabela korzysta z decyzji w bieżącym stanie, w tym zgłoszeń przez stary link, archiwizacji, odmów po scaleniu i blokad z CSV. Filtry obejmują adres, osobę, firmę, źródło, zakres i stan. Podgląd nie pokazuje przypadkowej historii innej osoby. Przywrócenie z archiwum pozostawia STOP. Próbę przekazano do CI.
 
 [Prototyp 4da55ff](https://github.com/Lipskus/MailLido/actions/runs/52814381241) przeszedł 309/309 testów. Dodatkowe 134 pomiary szerokości obejmują 67 ekranów przy 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły 945,1 px dla odbiorców, 984,3 px dla kontaktów i 939,5 px dla firm.
+
+### F2 · 09 i 11 · zapis definicji pola
+
+Pełny zapis nie porzuca już zmienionej etykiety. Zakres i nazwa są sprawdzane przed podniesieniem wersji pola. Dodano wyróżnienie wybranego wiersza, ostrzeżenie o użyciach, próbkę liczby oraz anulowanie. Test potwierdza brak częściowej zmiany po błędzie, stały klucz berths i odtworzenie ustawień bez przechowywania próbki. Weryfikacja w CI.
