@@ -14,6 +14,16 @@ test('38 · zgodność okresu i skrzynki w wykresie, tabeli i CSV',async({page})
  await page.locator('.ops summary').click()
  const rows=await page.locator('.ops details tbody tr').evaluateAll(nodes=>nodes.map(tr=>Array.from(tr.querySelectorAll('td'),td=>td.textContent).join(';')))
  expect(csv.slice(1,-1)).toEqual(rows)
- const accepted=rows.reduce((sum,row)=>sum+Number(row.split(';')[2]),0)
- await expect(page.locator('.opsChart tbody tr').filter({hasText:'Przyjęte'}).locator('td').last()).toHaveText(String(accepted))
+ const counts=[1,2,3,4].map(i=>rows.reduce((sum,row)=>sum+Number(row.split(';')[i]),0))
+ const total=counts.reduce((sum,n)=>sum+n,0)
+ expect(csv.at(-1)).toBe(['Razem',...counts].join(';'))
+ const table=page.locator('.opsChart section table')
+ await expect(table.locator('th')).toHaveText(['Rodzaj','Liczba','Udział'])
+ const labels=['Przychodzące','Przyjęte','Odrzucone','Nieznane']
+ for(const [i,count] of counts.entries()){
+  const share=(100*count/total).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%'
+  const cells=table.locator('tbody tr').filter({hasText:labels[i]}).locator('td')
+  await expect(cells).toHaveText([labels[i],String(count),share])
+ }
+ await expect(table.locator('tbody tr').last().locator('td')).toHaveText(['Razem',String(total),'100%'])
 })

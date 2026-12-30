@@ -1313,3 +1313,7 @@ Brak rekordu i pominięcie kontroli mają osobne ostrzeżenia. Selektor demo w z
 ### F2 · 48 i 50 · zaproszenia i dziennik
 
 Zmiana wybranej skrzynki po utworzeniu zaproszenia wymaga ponownego zapisu. Dziennik rozróżnia zapis, symulację wysłania i wycofanie. Zaproszenie nie zwiększa liczby użytkowników. Dodano próbę zmiany skrzynki i przeglądu historii po odświeżeniu. W F3 backend 694146d3 przeszedł 331/331 testów.
+
+### F2 · 38 · kontrola po dodaniu udziałów
+
+[Próba d4b1836](https://github.com/Lipskus/MailLido/actions/runs/52841981893) zakończyła się błędem 1 z 384. Porównanie wskazywało ostatnią komórkę wiersza, która zawiera teraz 45,6% zamiast 98 wiadomości. Test sprawdza nagłówki, cztery liczby i ich udziały z dziennych rekordów CSV oraz sumę końcową. Czeka na ponowienie.
