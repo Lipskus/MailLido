@@ -2242,3 +2242,26 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="26"] .dispatchRows section td:nth-child(2) button{padding-inline:.2em}
  main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){text-align:center}
 }
+
+.dealValue{display:grid;min-width:9em;margin-left:2em}
+.dealValue b{font-size:1.55em;line-height:1.2}
+.dealActivity>.row{gap:.15em;border-bottom:1px solid var(--line);margin-bottom:.55em}
+.dealActivity>.row button{background:transparent;color:inherit;border:0;border-bottom:3px solid transparent;border-radius:0;padding:.6em}
+.dealActivity>.row button.current{border-color:var(--accent);color:var(--accent)}
+@media(min-width:1301px){
+ main[data-screen="30"]>.bar{min-height:3em;padding-block:.3em;border-bottom:none}
+ main[data-screen="30"]>.tabs{min-height:2.55em}
+ main[data-screen="30"] .grid.salesDesk{grid-template-columns:72.4% 27.6%}
+ main[data-screen="30"] .dealList section>.stack>.between{margin-top:1.65em}
+ main[data-screen="30"] .dealList section td{padding-block:.69em}
+ main[data-screen="31"]>.bar{min-height:5.25em;padding-block:.72em}
+ main[data-screen="31"]>.bar h1 small{display:block;font-size:.54em;letter-spacing:0;font-weight:400}
+ main[data-screen="31"]>.pipeline{padding-block:.92em 1.28em}
+ main[data-screen="31"]>.pipeline span{font-weight:600}
+ main[data-screen="31"] .triple>section{padding:1.1em 1.32em}
+ main[data-screen="31"] .triple>section:first-child table thead{display:none}
+ main[data-screen="31"] .triple>section:first-child td{padding-block:.7em}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive>small{max-width:29em;line-height:1.24}
+ main[data-screen="55"] .backupDesk .pairSummary{align-items:center}
+}
+@media(max-width:760px){.dealValue{margin:0;min-width:0}.dealValue b{font-size:1.12em}}

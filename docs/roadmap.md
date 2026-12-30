@@ -1643,3 +1643,7 @@ Na ekranie 66 można usunąć załącznik z kwarantanny i przekazać osobny szki
 ### F2 · weryfikacja f088612
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52857526535) · 422/422 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Porównanie 59/59 stanów interfejsu po odświeżeniu bez zmian. W 268 widokach bez przycięć wykrywalnych sondą. Względem e6f251e udział dużych różnic wzrósł o 0,72 p.p. na 30, 0,05 na 55 i 0,01 na 13. Osobna próba kadru 07 z późniejszego przebiegu pozostaje w weryfikacji.
+
+### F2 · 19 i 30 · historia oferty po zmianie firmy
+
+Po zmianie pracodawcy karta szansy Portu zachowuje wartość i historię, pomija nowe dane służbowe i blokuje ponowne przekazanie pliku. Filtry aktywności, notatka wewnętrzna i szkic dotyczą konkretnej oferty. Kolejność otwartych etapów jest wspólna z lejkiem. Po pomiarach poprawiono odstępy na 30, 31 i 55.
