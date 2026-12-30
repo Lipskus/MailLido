@@ -260,3 +260,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - W każdym scenariuszu dodatkowa kontrola wyniku po powrocie: treść, formularz, wygląd lub ponowienie zablokowanego działania. Próby 04 i 35 ponownie sprawdzają odmowę. Sam numer ekranu nie wystarcza. Przebieg wymaga weryfikacji CI; to nie potwierdza wszystkich wariantów.
 - Liczba osób w kolejce odzwierciedla decyzję o pominięciu i zostaje utrwalona w momencie startu partii.
+
+### Kontrola końcowych tras 08 i 21
+
+- 08 kończy się w kontaktach po skasowaniu grupy: po odświeżeniu pozostaje Tester. 21 kończy się w zadaniach po dwukrotnym wykonaniu reguły: pozostaje telefon. Kontrola grupy i liczby utworzonych zadań odbywa się wcześniej w tych samych próbach.
+- [5a5d538](https://github.com/Lipskus/MailLido/actions/runs/52735653190): 195 zaliczonych testów prototypu. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52735653202): 8/8. Nadal 0/67 identycznych PNG.
