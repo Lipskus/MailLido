@@ -4,6 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 // Chromium exposes tab zoom to extension service workers, not to web content.
 // Load this minimal fixture only inside an empty Playwright profile.
 test('27 · native 200% tab zoom, German task, keyboard and focus return',async({baseURL},info)=>{
+ test.setTimeout(150000)
  const extension=info.outputPath('zoom-fixture')
  mkdirSync(extension,{recursive:true})
  writeFileSync(extension+'/manifest.json',JSON.stringify({
@@ -53,5 +54,39 @@ test('27 · native 200% tab zoom, German task, keyboard and focus return',async(
   await page.screenshot({path:'evidence/f2/states/27-native-zoom.png',animations:'disabled'})
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
+  const errors:string[]=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  await page.locator('header [data-action=menu]').click()
+  const routes=await page.locator('dialog a').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')!))
+  expect(new Set(routes).size).toBe(67)
+  await page.keyboard.press('Escape')
+  const measurements=[]
+  for(const [index,route] of routes.entries()){
+   await page.goto('/f2/'+route)
+   const main=page.locator('main')
+   await expect(main).toHaveAttribute('data-screen',String(index+1))
+   await main.focus()
+   await page.keyboard.press('Tab')
+   if(await main.locator(':scope > header').count()){
+    await expect(main.locator('.skipNavigation')).toBeFocused({timeout:2000})
+    await page.keyboard.press('Enter')
+   }
+   const result=await main.evaluate(async root=>{
+    await document.fonts.ready
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+    const active=document.activeElement
+    const box=active?.getBoundingClientRect()
+    return {width:innerWidth,height:innerHeight,total:document.documentElement.scrollWidth,
+     inView:!!active&&active!==root&&root.contains(active)&&!active.closest('header,.skipNavigation')&&
+      !!box&&box.width>0&&box.height>0&&box.bottom>0&&box.top<innerHeight&&box.right>0&&box.left<innerWidth}
+   })
+   expect.soft(result.width,route).toBeLessThanOrEqual(baseline/2+1)
+   expect.soft(result.total,route).toBeLessThanOrEqual(result.width+1)
+   expect.soft(result.inView,route).toBe(true)
+   measurements.push({screen:index+1,route,...result})
+  }
+  writeFileSync('evidence/f2/native-zoom-routes.json',JSON.stringify({baseline,factor,measurements}))
+  console.log('F2-NATIVE-ROUTES',JSON.stringify({factor,count:measurements.length,errors}))
+  expect(errors).toEqual([])
  }finally{await context.close()}
 })

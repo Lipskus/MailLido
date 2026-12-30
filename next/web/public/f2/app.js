@@ -23,7 +23,10 @@ const mint=x=>'<div class="box mint stack">'+x+'</div>'
 const tag=t=>'<span class="tag">'+t+'</span>'
 const heading=t=>'<h2>'+t+'</h2>'
 const row=(...x)=>'<div class="row">'+x.join('')+'</div>'
-const between=(...x)=>'<div class="between">'+x.join('')+'</div>'
+const between=(...x)=>{
+ const separate=x.length===2&&x.every(value=>value!=null&&value!==''&&!String(value).startsWith('<'))
+ return '<div class="between">'+(separate?x.map(value=>'<span>'+value+'</span>'):x).join('')+'</div>'
+}
 const stack=(...x)=>'<div class="stack">'+x.map(v=>typeof v==='string'&&!v.startsWith('<')?'<div>'+v+'</div>':v).join('')+'</div>'
 const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'

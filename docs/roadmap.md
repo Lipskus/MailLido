@@ -1015,3 +1015,7 @@ Uczestnik bez nadania widzi termin z planu lub informację o braku miejsca. Nie 
 ### F2 · 27 · powrót z panelu do wiersza
 
 Próba przy 360 i 720 px obejmuje odbiorców, kolejkę, skrzynki, domeny, audyt, TLS i drugą tabelę kopii. Wybór przenosi fokus do szczegółów. Powrót przyciskiem lub Escape wskazuje ten sam wiersz. Wynik oczekuje. W F3 potwierdzono obie kolejności scalenia i odczytu sprzeciwu, Foundation 8/8. Prototyp e3b4b3f przeszedł 328/328.
+
+### F2 · 27 · powiększenie przeglądarki
+
+Rozszerzono próbę natywnego powiększenia Chromium do 200% o wszystkie 67 wejść klawiaturą w ciemnym motywie po ustawieniu niemieckiego formularza zadania. Raport obejmuje szerokość dokumentu i widoczność fokusu. Na wąskim ekranie połączone teksty etykiety i wartości, m.in. dla integracji i skrzynek, otrzymały oddzielne elementy. Wersja 6929396 przeszła 329/329 prób. Nowe pomiary oczekują.
