@@ -195,3 +195,6 @@ Dwie kolumny, data, czas i długość w jednym wierszu, lokalizacja, HTTPS, opis
 
 ### F2 · 19 i 20
 Dodatkowe próby porównują zestawienia EUR/PLN po utracie i wznowieniu szansy oraz czas alertu z terminem po przejściu dnia. Style edytora ograniczone do jego siatki, aby nie rozciągały kafli spotkań w kalendarzu.
+
+### F2 · 04, 34, 67
+W szczegółach agendy sprawa przed wykonawcą, liczniki z danych i osobna wersja kolorystyczna znaku na ciemnym tle. [Regresja powrotu do kalendarza](https://github.com/Lipskus/MailLido/actions/runs/52728304247) — przywrócono bezpośrednio widoczny odnośnik „Wróć do kalendarza”. Zachowano oryginalny test kolizji.

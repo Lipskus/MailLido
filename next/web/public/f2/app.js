@@ -200,7 +200,7 @@ const limited=()=>s.role===ewa
 const ids=[4,5,6,1,18,29,32,37]
 const active=n=>n===2?5:n===3?18:n<5? n:n<14?[6,7].includes(n)?6:5:n<18||n===27?1:n<29?18:n<32?29:n<35?32:n>=37&&n<=39?37:n===66?1:n===67?4:0
 function header(){
- return '<header>'+link(4,'<img alt="MailLido" src="logo.svg">')+ids.map(i=>link(i,i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1],active(id)===i?'active':'')).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
+ return '<header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>link(i,i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1],active(id)===i?'active':'')).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
@@ -745,7 +745,7 @@ function meetingEditor(){
   heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
   m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
   s.log[34]?mint(esc(s.log[34])):'',row(save('Zapisz termin'),btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
- return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Plan'),' / Spotkanie')+grid(left,right,'meeting')
+ return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie')+grid(left,right,'meeting')
 }
 function cleanMeeting(){
  return s.fields[34]&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
@@ -1217,16 +1217,16 @@ function daily(){
  const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t,t===filter?'current':'flat')),spacer,link(43,s.broken?'Skrzynki 1/2':'Skrzynki 2/2'),link(26,'Kolejka wysyłek'),btn('menu','Wszystkie widoki'))
  const left='<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th></tr></thead><tbody>'+lines+'</tbody></table></div>'
  const summary=stack(heading('Agenda zespołu'),list(['Sprawy',entries.length],['Otwarte zadania',entries.filter(x=>x.task&&!x.task.result).length],['Do odpowiedzi',mailbox('Do odpowiedzi').length]),'<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
- const nav=row(link(32,'Zadania'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse'))
+ const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
   const {i,name,company,subject,when,owner,task}=current,c=conversation(i)
   const thread='<a href="'+mailURL(i)+'">Otwórz wątek ↗</a>'
-  detail=stack(row(ava(owner||name,'big'),heading(esc(owner||'Nieprzypisane')),spacer,link(33,'Kalendarz')),heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')),
-  task?esc(task.note||''):i?esc(people[i][2]):quote,
+  detail=stack(heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')),row(ava(owner||name),esc(owner||'Nieprzypisane'),spacer,link(33,'Kalendarz')),
+  heading('Opis'),task?esc(task.note||''):i?esc(people[i][2]):quote,
   list(['Kontakt',i?recordLink(2,i,name):link(2,marta)],['Firma',i?recordLink(7,i,company):link(7,'Port')],['E-mail',esc(contactMail(i))],['Telefon',esc(task?.number||(!i?s.phone:'—'))]),
   row(thread,link(32,'Plan działania'),link(34,'Zaplanuj spotkanie')),event(esc(name),esc(people[i][2]),people[i][3],true),threadHistory(c),
-  ...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),task?.result?mint(esc(task.result)):'',task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'',i?'':row(link(1,'Odpowiedz','primary'),link(31,offer)))
+  heading('Notatki ('+c.notes.length+')'),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),task?.result?mint(esc(task.result)):'',task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'',i?'':row(link(1,'Odpowiedz','primary'),link(31,offer)))
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
