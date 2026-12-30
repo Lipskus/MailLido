@@ -1,12 +1,12 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 03424ab](https://github.com/Lipskus/MailLido/actions/runs/52824425820) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy ec88115](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
-W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 37 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
+W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 38 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
 
-|Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGB|
+|Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGBA|
 |---|---|---|---|---|
 |[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|Import, wyjątek i próbka|37|„6,25%”|0%|
 |[02](../../next/web/tests/f2-scenarios.spec.ts#L134)|Firma i kontakt ogólny|01|„Wysłane”|1.522%|
@@ -18,13 +18,13 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[08](../../next/web/tests/f2-scenarios.spec.ts#L297)|Zamrożenie składu|05|„Tester”|1.908%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L328)|Scalanie z blokadą|12|„STOP”|1.147%|
 |[10](../../next/web/tests/f2-scenarios.spec.ts#L351)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|8.442%|
-|[11](../../next/web/tests/f2-scenarios.spec.ts#L373)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|14.734%|
+|[11](../../next/web/tests/f2-scenarios.spec.ts#L373)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.505%|
 |[12](../../next/web/tests/f2-scenarios.spec.ts#L394)|Szkic przekazania|01|„Przekazano w symulacji”|<0.001%|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L421)|Archiwum i nowa odpowiedź|16|„Nie ma odłożonych”|0.213%|
 |[14](../../next/web/tests/f2-scenarios.spec.ts#L447)|Brak tłumaczenia IT|22|„Brak tłumaczenia”|0.154%|
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L468)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L489)|Potwierdzenie rezygnacji|12|„STOP”|0%|
-|[17](../../next/web/tests/f2-scenarios.spec.ts#L516)|Pierwszeństwo kampanii|03|„Pauza”|0.916%|
+|[17](../../next/web/tests/f2-scenarios.spec.ts#L516)|Pierwszeństwo kampanii|03|„Pauza”|0.940%|
 |[18](../../next/web/tests/f2-scenarios.spec.ts#L540)|Nieznany wynik|27|„Rozliczono #P-1042”|1.024%|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L566)|Dwie waluty|31|„Ponownie otwarta”|0.442%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L587)|Spotkanie nocne|33|„Kontynuacja”|2.897%|
@@ -33,8 +33,8 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[23](../../next/web/tests/f2-scenarios.spec.ts#L654)|Ponowny test IMAP|43|„Połączona”|0.326%|
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L681)|Nieudane odnowienie|52|„zachowano certyfikat”|0%|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L703)|Oczekująca decyzja|12|„STOP”|0%|
-|[26](../../next/web/tests/f2-scenarios.spec.ts#L731)|Blokada odtworzenia|57|„Wersje niezgodne”|0.629%|
-|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran i motyw|01|Motyw ciemny|0.774%|
+|[26](../../next/web/tests/f2-scenarios.spec.ts#L731)|Blokada odtworzenia|57|„Wersje niezgodne”|0.598%|
+|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran i motyw|01|Motyw ciemny|0.770%|
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L780)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L802)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L822)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
@@ -42,7 +42,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.398%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L902)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
-|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|0%|
+|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|2.678%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|Zadanie przed regułą|32|„Omówić ofertę”|0.677%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon|32|„Omówić ofertę”|0.976%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta|24|„Europe/Warsaw”|0%|

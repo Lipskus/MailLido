@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [03424ab](https://github.com/Lipskus/MailLido/actions/runs/52824425820) · 342/342 prób prototypu, **0/67 identycznych PNG**. [Foundation eae7d39](https://github.com/Lipskus/MailLido/actions/runs/52825094140) · 8/8 zadań, 303 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ec88115](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób prototypu, **0/67 identycznych PNG**. [Foundation 4a1c7ff](https://github.com/Lipskus/MailLido/actions/runs/52828558189) · 8/8 zadań, 308 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1119,3 +1119,7 @@ Od zlecenia przez przygotowanie po pobranie serwer porównuje zawartość cztere
 ### F2 · 66 · poprawka próby powrotu
 
 [da0c57c](https://github.com/Lipskus/MailLido/actions/runs/52827469778) · 350 prób przeszło, dwie szukały przycisku zadania wewnątrz wątku po przeniesieniu go na górny pasek. Dla 360 i 992 px sprawdzamy fokus po zapisie i po Escape, widoczność przycisku oraz ponowne otwarcie klawiaturą.
+
+### F2 · weryfikacja ec88115
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52827122956) · 351/351 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. 38 z 59 par różni się po odświeżeniu. W 11 różnica spadła do 1,51%, z czego 23 673 na 23 680 pikseli leży w obszarze powiadomienia. Zrzuty potwierdzają trzy kolumny aktualizacji i pustą początkowo historię decyzji. [Foundation 4a1c7ff](https://github.com/Lipskus/MailLido/actions/runs/52828558189) · 8/8 zadań, 308/308 testów backendu, 10/10 CRM.
