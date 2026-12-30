@@ -187,3 +187,29 @@ test('59 · ordinary response does not subscribe or unsubscribe a person',async(
  await expect(page.getByRole('status')).toContainText('Brak zapisu na listę A')
  await expect(page.locator('a[download$=".eml"]')).toHaveCount(1)
 })
+
+test('45 · decode the PL sample subject and both greetings from EML and block DE',async({page})=>{
+ await page.goto('/f2/#/tresc-i-kroki')
+ const files=page.locator('.variantSamples a[download]')
+ await hit(page,'variantCheck')
+ await expect(files).toHaveCount(2)
+ const letters=await files.evaluateAll(nodes=>nodes.map(a=>decodeURIComponent(a.getAttribute('href')!.split(',')[1])))
+ const captured=capture(letters)
+ expect(captured.map(item=>item.to)).toEqual(['marta@port.example','biuro@marina.example'])
+ expect(captured[0].body).toContain('Pani Marto')
+ expect(captured[1].body).toMatch(/^Dzień dobry,/)
+ expect(captured[1].body).not.toContain('Marto')
+ for(const [i,raw] of letters.entries()){
+  const subject=raw.split('\r\nSubject: ')[1].split('\r\nMIME-Version:')[0]
+  const decoded=subject.split('\r\n ').map(part=>Buffer.from(part.slice(10,-2),'base64').toString('utf8')).join('')
+  expect(decoded).toBe('Wdrożenie Marina Keeper')
+  expect(captured[i].body).toContain('STOP')
+  expect(captured[i].body).not.toMatch(/\{\{|\[\[|\$\{/)
+ }
+ await page.locator('[name=version]').first().selectOption('DE')
+ await expect(files).toHaveCount(0)
+ await hit(page,'variantCheck')
+ await page.reload()
+ await expect(files).toHaveCount(0)
+ await expect(page.locator('main')).toContainText('Brak pola w DE')
+})

@@ -911,6 +911,10 @@ document.addEventListener('input',e=>{
  }
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
+ if(id===22&&['subject','text','custom','version'].includes(name)){
+  root.querySelector('.variantSamples')?.remove()
+  delete s.versionResult
+ }
  if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
  if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
  if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language'].includes(name)){
@@ -1100,9 +1104,11 @@ function proofFile(proof,index){
   '--'+boundary,...part,'--'+boundary,'Content-Type: text/plain; charset=UTF-8',
   'Content-Disposition: attachment; filename="Ustalenia.txt"','Content-Transfer-Encoding: base64','',
   encode(proof.document),'--'+boundary+'--']:part
+ // Fold at Unicode code point boundaries and keep each encoded word below 75 bytes.
+ const subject=proof.subject?Array.from(proof.subject.matchAll(/.{1,10}/gu),m=> '=?UTF-8?B?'+encode(m[0])+'?=').join('\r\n '):'MailLido '+proof.lang
  const raw=['From: '+(proof.sender||email),'To: '+proof.address,
   'Date: '+(proof.date||'Tue, 21 Jan 2025 10:42:00 +0100'),
-  'Message-ID: <proof-'+(index+1)+'@zespol.example>','Subject: MailLido '+proof.lang,
+  'Message-ID: <proof-'+(index+1)+'@zespol.example>','Subject: '+subject,
   'MIME-Version: 1.0',...content,''].join('\r\n')
  return '<a download="proba-'+(index+1)+'.eml" href="data:message/rfc822;charset=utf-8,'+encodeURIComponent(raw)+'">Pobierz EML</a>'
 }
@@ -1143,6 +1149,7 @@ function controls(){
   ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))
 }
 function invalidateContent(){
+ if(id===22)delete s.versionResult
  s.tested=s.approved=s.baseTest=false
  delete s.previewSignature
 }
@@ -1155,8 +1162,12 @@ function variantSamples(){
  const subject=s.fields[22]?.subject||offer
  const shared=s.text||plain
  const links=plain.split('\n').at(-1)
- const samples=[['Marta',personalCopy()],['Centrala',shared.replace(/^Dzień dobry Pani Marto,?/,'Dzień dobry,')]]
- return '<section class="variantSamples">'+samples.map(([label,body])=>box(heading(label+' · 2B'),esc(subject),'<pre>'+esc(body.includes('STOP')?body:body+'\n'+links)+'</pre>')).join('')+'</section>'
+ const samples=[['Marta','marta@port.example',personalCopy()],['Centrala','biuro@marina.example',shared.replace(/^Dzień dobry Pani Marto,?/,'Dzień dobry,')]]
+ if(unresolved(subject)||samples.some(([, ,body])=>unresolved(body)))return ''
+ return '<section class="variantSamples">'+samples.map(([label,address,copy],i)=>{
+  const body=copy.includes('STOP')?copy:copy+'\n'+links
+  return box(heading(label+' · 2B'),esc(subject),'<pre>'+esc(body)+'</pre>',proofFile({subject,address,body,lang:'PL'},i))
+ }).join('')+'</section>'
 }
 function unresolved(text){return /\{\{|\}\}|\$\{|\[\[|\]\]/.test(text)}
 function contentVersions(){
@@ -2337,6 +2348,7 @@ function extra(a,k){
  case 'variantCheck':
   if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
   if(val('subject')!==(s.fields[22]?.subject||offer)||val('text')!==(s.text||plain))return notice('Zapisz wersję przed sprawdzeniem.')
+  if(val('custom')!==(s.custom||''))return notice('Zapisz wyjątek przed sprawdzeniem.')
   s.version=val('version')
   s.translationHold=s.version!=='PL';s.translationOmitted=false;s.translationChoice=''
   if(s.fields[22])s.fields[22].version=s.version

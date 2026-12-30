@@ -563,3 +563,9 @@ W testowym katalogu v2 blokada ma pierwszeństwo przed decyzją o współdzielon
 Dane kontaktu i firmy obok siebie, osobne przejście do odpowiedzi dla zaznaczonej rozmowy. Zapis wyniku symulowanego telefonu nie wykonuje połączenia, nie kończy zadania i nie zastępuje niezapisanej notatki. Dwie próby kontrolują zmianę osoby i odświeżenie w obu motywach.
 
 [Foundation d64d0f3](https://github.com/Lipskus/MailLido/actions/runs/52782639246) zakończone 8/8.
+
+### F2 · 45 · wariant 2B
+
+Osobne próbki EML dla Marty i centrali. Temat UTF-8 jest łamany pomiędzy znakami. Edycja wycofuje poprzednie linki. Próba DE bez pola nie udostępnia próbek. Lokalny odbiornik SMTP sprawdził dwie kopie, adresatów i treść. Są to przykłady, bez wysyłki do sieci.
+
+[Prototyp 5aad64c](https://github.com/Lipskus/MailLido/actions/runs/52782533056) 255/255 z wejściem klawiaturą na 67 tras. [Foundation 212ce2f](https://github.com/Lipskus/MailLido/actions/runs/52783135142) 8/8, w tym 221 prób backendu.
