@@ -1727,3 +1727,7 @@ Wyszukiwanie obejmuje kampanie i szablony. Wątek oraz szansa o numerze 1001 pro
 ### F2 · A0 · menu Nowe i powrót do planu
 
 Menu obejmuje kontakt, firmę, wiadomość, kampanię, szansę, telefon i spotkanie. Na karcie firmy proponuje jej nazwę. Przy wiadomości, szansie i zadaniu pokazuje osobę i adres przed przejściem dalej. Wiadomość nie zastępuje otwartego szkicu. Plan zapamiętuje osobno dla roli wejście do kalendarza albo zadań. Lokalnie po poprawce powtórzono kontrolę całej macierzy 67 × 13 szerokości bez przepełnienia strony lub badanych etykiet.
+
+### F2 · 13 · dolna krawędź potwierdzenia
+
+[Chromium w CI](https://github.com/Lipskus/MailLido/actions/runs/52863286253) pokazało 99,44% paska potwierdzenia. Wprowadzono 1 px zapasu od dolnej krawędzi. W lokalnym Chromium pomiar przez IntersectionObserver wynosi 1 dla paska, ostatniej pary oraz ograniczeń przy wszystkich trzech rozmiarach. Test w CI nadal wymaga pełnej widoczności.
