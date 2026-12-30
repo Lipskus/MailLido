@@ -9,6 +9,8 @@ const list=(title,rows)=>'<h3>'+title+' · '+rows.length+'</h3>'+rows.join('')
 const submit=t=>'<button class="primary">'+t+'</button>'
 const error='<p role="alert"></p>'
 const logo='<img src="./logo.svg" alt="MailLido">'
+const tabs=typeof BroadcastChannel==='function'?new BroadcastChannel('maillido-crm-session'):null
+let verifying=false,sessionVersion=0
 let parentList=null
 let user,csrf,revision,selected,epoch=0,busy=false,dirty=false,section='contacts',filter={},shown=[]
 const admin=()=>['owner','admin'].includes(user.role)
@@ -17,19 +19,24 @@ const tell=message=>{const el=root.querySelector('[role=alert]');if(el)el.textCo
 const status=message=>{const el=root.querySelector('[role=status]');if(el)el.textContent=message}
 const url=()=>section+'/'
 async function api(path,method='GET',data){
+ const requestEpoch=sessionVersion
  const headers={Accept:'application/json'}
  if(method!=='GET'){
   if(!csrf)csrf=(await api('auth/csrf/')).csrfToken
+  if(requestEpoch!==sessionVersion)throw new Error('stale')
   headers['X-CSRFToken']=csrf
   headers['Content-Type']='application/json'
  }
  const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
+ if(requestEpoch!==sessionVersion)throw new Error('stale')
  if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
  if(!res.ok)throw Object.assign(new Error('API'),{code:res.status})
  const body=await res.text()
+ if(requestEpoch!==sessionVersion)throw new Error('stale')
  return body?JSON.parse(body):null
 }
 function reset(){
+ sessionVersion++
  parentList=null
  ++epoch;user=csrf=selected=revision=null;filter={};shown=[];dirty=false;section='contacts'
  root.innerHTML=''
@@ -158,7 +165,7 @@ async function perform(action,form){
   await api('auth/mfa/verify/','POST',{token:values.token,recovery:!!values.recovery})
   return session()
  }
- if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');auth();return}
+ if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');tabs?.postMessage('logout');auth();return}
  if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
  if(key==='permission'){
   if(!confirm('Zapisać rolę i zakończyć sesje tej osoby?'))return
@@ -216,12 +223,13 @@ async function perform(action,form){
  await directory()
 }
 async function run(action,form){
- if(busy)return
+ if(busy||verifying)return
  busy=true
  root.inert=true
  tell('');status('')
  try{await perform(action,form)}
  catch(e){
+  if(e.message==='stale')return
   if(e.code===401||e.code===403){
    if(action==='mfa'&&e.code===403)tell('Kod odrzucony. Sprawdź kod lub zaloguj się ponownie.')
    else auth(false,action==='login'?'Sprawdź dane logowania.':action==='init'?'':'Sesja wygasła lub brak dostępu. Zaloguj się ponownie.')
@@ -235,7 +243,7 @@ async function run(action,form){
    reset()
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
- }finally{busy=false;root.inert=false}
+ }finally{busy=false;root.inert=verifying}
 }
 root.addEventListener('reset',e=>{
  const form=e.target
@@ -252,6 +260,34 @@ root.addEventListener('input',e=>{
 })
 root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
 root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})
+function endLocalSession(){
+ history.replaceState(null,'',location.pathname)
+ auth(false,'Sesja zakończona. Zaloguj się ponownie.')
+}
+if(tabs)tabs.onmessage=e=>{if(e.data==='logout')endLocalSession()}
+async function verifySession(){
+ if(!user||verifying||document.hidden)return
+ if(busy){setTimeout(verifySession,120);return}
+ const active=user
+ verifying=true
+ root.inert=true
+ root.style.visibility='hidden'
+ try{
+  const fresh=await api('session/')
+  if(active===user&&(fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role))endLocalSession()
+ }catch{
+  if(active===user)endLocalSession()
+ }finally{
+  verifying=false
+  root.inert=busy
+  root.style.visibility=document.hidden&&user?'hidden':''
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&user)root.style.visibility='hidden'
+ else if(!document.hidden){if(user)verifySession();else root.style.visibility=''}
+})
+addEventListener('focus',verifySession)
 addEventListener('pagehide',reset)
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 run('init')

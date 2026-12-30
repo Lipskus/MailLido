@@ -152,3 +152,6 @@ Poczta → 12 / str. → 4 / str. → strona 3 → Działania. Sześć potwierdz
 
 ### F2 · 29–31, 39, 55–56
 Tablica, lista i raport używają tych samych szans. Zmiana źródła nie nalicza ponownie kwoty. Widok kopii przypisuje wyniki kontroli do jednej pary, bez odblokowania kolejki przy braku danych. [Próby 26 i 49](../next/web/tests/f2-reconciliation.spec.ts) dotyczą symulacji w przeglądarce. Nie wykonują przywracania ani wysyłki.
+
+### F3.5 · 04/22 — widoczność danych po wylogowaniu
+Karty /crm/ w tym samym profilu odbierają komunikat wylogowania bez danych użytkownika. Przy powrocie do karty klient sprawdza sesję Django, rolę i organizację przed pokazaniem danych. Zakończenie sesji unieważnia spóźnione odpowiedzi. [Próba](../frontend/tests/f3/crm.spec.js) sprawdza zniknięcie treści z sąsiedniej karty, odrzucenie PATCH i ponowną kontrolę przy uzyskaniu fokusu. To nie jest natychmiastowe powiadomienie między urządzeniami.
