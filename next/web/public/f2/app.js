@@ -745,6 +745,7 @@ function render(){
  if(id===8&&!denied)filterSegment()
  if(id===58&&!denied)filterResults()
  if(id===14&&!denied)signaturePreview()
+ if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.dataset.screen=String(id)
@@ -1177,8 +1178,10 @@ document.addEventListener('input',e=>{
  }
  if(id===44){
   if(name==='provider'){
+   syncMailboxChoice()
    const hosts={'SMTP / IMAP':['smtp.zespol.example','imap.zespol.example',587,'STARTTLS'],Google:['smtp.gmail.com','imap.gmail.com',465,'SSL/TLS'],Microsoft:['smtp.office365.com','outlook.office365.com',587,'STARTTLS']}[value]
    if(hosts)for(const [i,key] of ['SMTP','IMAP','SMTPport','SMTPtls'].entries())field(key).value=hosts[i]
+   field('outgoingPassword').value='';field('mailPassword').value=''
    field('IMAPport').value=993;field('IMAPtls').value='SSL/TLS'
   }
   delete s.checkedMailAt
@@ -1657,6 +1660,12 @@ function accounts(){
 function identity(address,language){
  return s.identities?.[address+'|'+language]||{sender:address,locale:language,signature:'Adam Kowalski · Zespół',reply:address,name:'Zespół',identity:'Zespół'}
 }
+function syncMailboxChoice(){
+ const control=field(id===44?'provider':'sender')
+ root.querySelectorAll('[data-action^="pickProvider:"],[data-action^="pickIdentity:"]').forEach((el,i)=>{
+  el.setAttribute('aria-pressed',String(i===control.selectedIndex))
+ })
+}
 function previewSender(){
  for(const key of ['sender','name','reply','locale','identity']){
   const node=document.getElementById('sample-'+key)
@@ -1689,8 +1698,9 @@ function mailboxSettings(n){
  const caption=title(names[n-1],link(43,'Ustawienia / Skrzynki'),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const page=body=>caption+'<div class="workspace"><nav class="side stack">'+panels(n).side+'</nav><section class="accountDesk stack">'+body+'</section></div>'
  const log=s.log[n]?mint(esc(s.log[n])):''
+ const providers=['SMTP / IMAP','Google','Microsoft']
  if(n===44)return page(stack(
-  '<div class="providerRow">'+select('provider','Metoda',['SMTP / IMAP','Google','Microsoft'])+'<small>Symulacja połączenia · bez danych logowania</small></div>',
+  '<div class="providerRow">'+'<div class="methodPicker">'+providers.map((name,i)=>btn('pickProvider:'+i,name,'flat')).join('')+'</div>'+select('provider','Metoda',providers)+'<small>Symulacja połączenia · bez danych logowania</small></div>',
   heading('Podstawowe informacje'),'<div class="protocols">'+input('mailboxName','Nazwa skrzynki','Zespół')+input('address','Adres e-mail',email,'email')+'</div>',
   protocols(),row(btn('test',s.mailCheck?'Ponów test':'Testuj połączenie'),extraPanel(44)),
   row(link(43,'Anuluj'),spacer,btn('inactive','Zapisz jako nieaktywną'))))
@@ -2818,6 +2828,12 @@ function screen(n){
  }
  if(n===12)return intro+tabs([[12,'Blokady'],[13,'Duplikaty'],[5,'Kontakty']])+grid(stack(left,extraPanel(n)),stack(right,sections.main,sections.detail),'module restrictions')
  if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),link(26,'Plan wysyłek'))+grid(stack(left,extraPanel(n)),stack(log,right,sections.main),'module scheduleDesk')
+ if(n===46){
+  const boxes=stack(between(heading('Skrzynki / tożsamości'),link(44,'＋ Dodaj')),
+   ...accounts().map((address,i)=>btn('pickIdentity:'+i,row(ava(s.boxNames?.[address]||address),stack('<b>'+esc(s.boxNames?.[address]||identity(address,'PL').name)+'</b>',esc(address))),'flat')),
+   link(43,'Wszystkie skrzynki'))
+  return intro+'<div class="workspace identities"><nav class="side stack">'+boxes+'</nav>'+grid(left,log+right+sections.detail,'module')+'</div>'
+ }
  if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
  if(n===8)sections.side=stack(heading('Grupy ręczne'),manualGroups(),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
  if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
@@ -3284,6 +3300,13 @@ function extra(a,k){
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'badRelease':s.badRelease=true;break
+ case 'pickProvider':case 'pickIdentity':{
+  const picker=field(a==='pickProvider'?'provider':'sender')
+  if(!picker?.options[+k]||picker.selectedIndex===+k)return
+  picker.selectedIndex=+k
+  picker.dispatchEvent(new Event('input',{bubbles:true}))
+  return
+ }
  case 'inspectBox':case 'boxLimits':
   s.selectedMailbox=mailboxes()[+k];delete s.log[43];delete s.log[45]
   if(a==='boxLimits')location.hash=url(45)

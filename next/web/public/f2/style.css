@@ -1552,3 +1552,13 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .boxChecks summary{cursor:pointer;font-weight:600}
 .limitsDesk section>div.stack>label{display:grid;grid-template-columns:45% 1fr;align-items:center}
 .limitsDesk aside h2,.accountDesk .inspector aside h2{padding-bottom:.65em;border-bottom:1px solid var(--line)}
+.methodPicker{display:flex;flex-wrap:wrap;gap:.8em}
+.methodPicker button{padding:.75em;border-bottom:3px solid transparent;border-radius:0}
+.methodPicker [aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
+.identities .side button{padding:1em .6em;text-align:left;width:100%;overflow-wrap:anywhere}
+.identities .side [aria-pressed=true]{background:var(--sel);border-left:3px solid var(--accent)}
+@media(min-width:1051px){
+ .workspace.identities{grid-template-columns:25.5% minmax(0,1fr)}
+ .identities .grid.module{grid-template-columns:54% 46%}
+ .identities textarea{min-height:14em}
+}

@@ -947,3 +947,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 ### F2 · 42 i 34 · wariant 58
 
 Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 316/316 testów prototypu.
+
+### F2 · 44 i 46 · wybór dostawcy i nadawcy
+
+Przyciski dostawców zmieniają konfigurację obu protokołów. Zmiana dostawcy czyści oba pola haseł testowych i wynik poprzedniej próby. Panel nadawcy pozwala wybrać konto bezpośrednio z listy skrzynek. Wariant 23 czeka na wynik. d7eb362 przeszedł 317/317 prób.
