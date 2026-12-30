@@ -366,3 +366,28 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
 .limitsDesk{grid-template-columns:62% 38%}
 @media(min-width:1051px){main:is([data-screen="43"],[data-screen="44"]) .workspace{grid-template-columns:21% 79%}.accountDesk .protocols label{font-weight:550}.accountDesk .protocols :is(input,select){font-weight:400}}
 @media(max-width:850px){.accountDesk{padding:.6em}.accountDesk .inspector,.limitsDesk{display:block}.accountDesk table{min-width:55em}.accountDesk>.stack>.row>.stack{flex-basis:100%}}
+
+#segmentSample .row{padding-block:.65em;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.letterDesk .row{flex-wrap:wrap}
+.letterDesk textarea{min-height:16em}
+.letterDesk>aside>.stack,.letterHistory{padding:.95em}
+@media(min-width:1051px){
+ main[data-screen="8"] .workspace{grid-template-columns:18.3% 81.7%}
+ main[data-screen="8"] .module{grid-template-columns:73% 27%}
+ main[data-screen="8"] table{font-size:.88em}
+ main[data-screen="8"] .side button{text-align:left}
+ .grid.letterDesk{grid-template-columns:54% 46%}
+ .letterDesk>aside.stack{display:grid;grid-template-columns:46.5% 53.5%;align-content:start;padding:0}
+ #recipientPanel{display:contents}
+ #recipientPanel>.stack:first-child,.letterDesk>aside.stack>:not(#recipientPanel){grid-column:1;padding:1em}
+ .letterHistory{grid-column:2;grid-row:1/span 5;border-left:1px solid var(--line);min-height:calc(100dvh - 9em)}
+ main[data-screen="19"] .grid.module{grid-template-columns:45.7% 54.3%}
+ main[data-screen="23"] .workspace{grid-template-columns:22.9% 77.1%}
+ main[data-screen="23"] .workspace .module{grid-template-columns:59% 41%}
+ main[data-screen="43"] .workspace{grid-template-columns:16.4% 83.6%}
+ main[data-screen="44"] .workspace{grid-template-columns:23% 77%}
+ .grid.limitsDesk{grid-template-columns:63% 37%}
+ main[data-screen="51"] .workspace{grid-template-columns:28.6% 71.4%}
+ main[data-screen="51"] .workspace .module{grid-template-columns:50.8% 49.2%}
+ main[data-screen="58"] .grid.module{grid-template-columns:70.5% 29.5%}
+}

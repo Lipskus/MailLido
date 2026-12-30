@@ -218,3 +218,9 @@ Tytuł, termin w czasie urządzenia i wykonawca otwartego zadania w /crm/. PATCH
 
 ### Skrzynki 43–45 · warianty 23/39/46/54
 Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne limity oraz pobieranie historii. Nowe nieaktywne konto nie wyłącza głównego. [Test izolacji](../next/web/tests/f2-accounts.spec.ts). Kontrole SMTP/IMAP w /f2/ pozostają symulacją.
+
+### Kontekst odbiorcy i segmentów · 08, 14
+
+- Osobna lista filtrów, licznik dopasowań, próbka adresów i ochrona przed zatwierdzeniem pustej grupy. Zmiana filtra nie przepisuje zatwierdzonego składu.
+- Edytor, dane adresata i historia w osobnych kolumnach. Zmiana adresu na nieznany usuwa kontekst poprzedniej osoby. Testy: `f2-context.spec.ts`.
+- Skorygowano proporcje w 19, 23, 43–45, 51 i 58. Odbiór wizualny nadal otwarty.
