@@ -46,8 +46,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
 |17|Pierwszeństwo kampanii|kolejność w czasie|
 |18|[Rozliczanie osobnych prób i zachowanie szkicu](../../next/web/tests/f2-attempts.spec.ts)|restart pracownika na serwerze|
-|19|Dwie waluty|zestawienie po walutach|
-|20|Spotkanie nocne|odroczenie alertu|
+|19|[Utrata i wznowienie w PLN bez zmian EUR](../../next/web/tests/f2-money-alert.spec.ts)|współbieżna edycja na serwerze|
+|20|[Odroczenie, północ i powrót do oryginału](../../next/web/tests/f2-money-alert.spec.ts)|wykonanie alertu przez pracownika|
 |21|Pauza reguły|zdarzenie z kolejki|
 |22|Odwołanie klucza|utrata dostępu do plików i API|
 |23|Ponowny test IMAP|drugie konto i podpis|

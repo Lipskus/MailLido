@@ -192,3 +192,6 @@ Dwie kolumny, data, czas i długość w jednym wierszu, lokalizacja, HTTPS, opis
 
 ### F2 · 05, 06 i 27
 [Warianty katalogu](../next/web/tests/f2-directory-filters.spec.ts): filtr języka nie zmienia danych osoby, wyszukiwanie uwzględnia adres, lista firm bez pracowników pamięta filtr po przeładowaniu, domena i nazwa wskazują możliwy duplikat. Ostrzeżenie nie scala rekordów. Ekran 27 podświetla Pocztę i prowadzi do kolejki. 
+
+### F2 · 19 i 20
+Dodatkowe próby porównują zestawienia EUR/PLN po utracie i wznowieniu szansy oraz czas alertu z terminem po przejściu dnia. Style edytora ograniczone do jego siatki, aby nie rozciągały kafli spotkań w kalendarzu.
