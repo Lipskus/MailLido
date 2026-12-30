@@ -23,7 +23,7 @@ test('09 · an updated definition requires a fresh merge review and preserves bo
  await expect(page.locator('main')).toContainText('blokady zachowane')
  await page.goto(base+'#/kontakty/marta')
  await page.reload()
- await expect(page.locator('.contact>aside')).toContainText('Kontakt handlowy')
+ await expect(page.locator('.contact>aside:has(.mergeHistory) > .row').first()).toContainText('Kontakt handlowy')
  await page.locator('.mergeHistory summary').click()
  const history=page.locator('.mergeHistory')
  for(const v of ['Kierowniczka zakupów','Kontakt handlowy','marta@port.example','mn@port.example','Porty','Mariny','Stanowiska · 120','Stanowiska · 125'])await expect(history).toContainText(v)

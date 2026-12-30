@@ -449,3 +449,7 @@ W prywatnym CRM administrator może sprawdzić stan synchronizacji sprzeciwów. 
 W CRM dla listy bez zapytania tekstowego i bez ograniczenia do firmy karta kontaktu oraz lista odtwarzają język i pozycję strony. Powiązana firma otwiera się w nowej karcie. Historia nie zawiera treści wyszukiwania ani adresu kontaktu. [Test przeglądarkowy](../frontend/tests/zz-directory.spec.js) importuje 201 kontaktów DE do bazy testowej i sprawdza zaznaczenie, przeładowanie oraz powrót klawiaturą. Przejście do wątku nadal wymaga osobnego sprawdzenia.
 
 Po poprawieniu importów [backend w e83d278](https://github.com/Lipskus/MailLido/actions/runs/52774566330/job/163347662967) zaliczył 206 testów, w tym ponowienie zdarzeń w pauzie.
+
+### Kontrola drugiej serii F2 i F3
+
+[756906e](https://github.com/Lipskus/MailLido/actions/runs/52773960255) przeszedł 247/248 prób. W nowej próbie 09 selektor dopasował panel osoby i panel następnego działania. Zawężono asercję do nagłówka panelu z historią scalenia. W [e83d278](https://github.com/Lipskus/MailLido/actions/runs/52774566330/job/163347662777) przeszło 6/6 testów frontendu, w tym anulowanie, błąd, kolejna strona zdarzeń i potwierdzenie podczas pauzy.
