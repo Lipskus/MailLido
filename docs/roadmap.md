@@ -1333,3 +1333,7 @@ Diagnostyka odróżnia opóźnienie i błąd odbioru od poprawnego stanu. Dodano
 ### F3 · próba 18 · przerwanie po przyjęciu przez SMTP
 
 Dodano próbę transakcyjną po potwierdzeniu przez lokalny odbiornik, przed zapisem wyniku w CRM. Dwa wywołania procedury odzyskiwania po upływie limitu i ponowne zlecenie dostarczenia mają pozostawić jedną próbę o nieznanym wyniku. Czeka na Foundation.
+
+### F2 · 55–57 · kontrola pary przed planowaniem
+
+Dla nowych kopii DEMO dodano porównanie próbnych usunięć i wyników wysyłek po transferze obu plików. Ponowna kontrola unieważnia stary wynik miejsca. Przy zgodnej parze można zapisać lokalny plan, bez wykonania ani zmiany stanu kolejki. Rozbieżności lub zła wersja blokują plan. Przykładowy dysk ma 100 GB, próg 12 GB. To dane prototypu. Wynik w CI.

@@ -2826,9 +2826,27 @@ function automation(){
  const right=stack(heading('Ustawienia'),extraPanel(35),heading('Kontrola przed wykonaniem'),list(['Kontakt',esc(directoryName())],['Firma',currentEmployer()],['Wynik',esc(ruleSummary())]),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+function pairChecks(key){
+ const trial=s.pairChecks?.[key]
+ if(!trial||!s.pairSent?.[key])return null
+ const decisions=reconcileDecisions(key)
+ const removed=trial.expected.filter(x=>!trial.removed.includes(x))
+ const unknown=trial.attempts.filter(x=>x.state==='unknown')
+ return {removed,unknown,ok:!!decisions?.equal&&!removed.length&&!unknown.length}
+}
+function releaseBlock(key){
+ if(s.badRelease)return 'Niezgodne wersje usług.'
+ if(!pairChecks(key)?.ok)return 'Wymagana pełna próba odtworzenia przesłanej pary.'
+ if(s.spaceCheck?.key!==key||s.spaceCheck.free<s.spaceCheck.required)return 'Brak potwierdzenia wolnego miejsca.'
+ if(s.unknown||s.edgeOff||pendingDecisions()||s.withdrawn)return 'Sprawdź połączenie, uprawnienia i nierozliczone operacje.'
+ return ''
+}
 function releaseDesk(){
  const key=s.backupKey||'20261228'
  const item=(symbol,label,...body)=>box(row(icon(symbol),heading(label)),...body)
+ const blocked=releaseBlock(key)
+ const plan=s.updatePlan
+ const capacity=s.spaceCheck?.key===key?s.spaceCheck:null
  const versions=[['1.0','Pierwsze stabilne wydanie','2025-01-15'],['0.9','Ulepszenia działania i poprawki','2024-12-10'],['0.8','Nowe opcje w kampaniach','2024-11-05']]
  const source=stack(item('archive','GitHub Releases','Przykładowe wydania obu usług. Wybierz zgodne wersje przed zaplanowaniem prac.',
   s.badRelease?btn('retryRelease','Sprawdź zgodną parę'):btn('badRelease','Sprawdź niezgodne wydanie')),
@@ -2838,14 +2856,18 @@ function releaseDesk(){
   item('file','Kontrola zgodności',between('Integralność pakietu',tag('OK')),
    s.badRelease?'<p role="alert">Wersje niezgodne · aktualizacja wstrzymana. Wybierz usługę rezygnacji 1.1 dla CRM 1.1.</p>':between('Zgodność wersji',tag('OK')),
    heading('Kopie obu usług · '+esc(key)),trialResult(key),link(56,'Sprawdź kopie'),
-   between('Wolne miejsce',link(54,'Sprawdź stan systemu'))))
- const window=s.releaseWindow||{date:'2025-02-08',time:'02:00'}
+   between('Wolne miejsce',link(54,'Sprawdź stan systemu')),
+   capacity?'Próba · wolne '+capacity.free+' GB · wymagane '+capacity.required+' GB':'',
+   btn('checkSpace','Sprawdź miejsce w symulacji')))
+ const window=s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
  const service=stack(item('date','Okno serwisowe','Wskaż planowany termin aktualizacji obu usług.',
   row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time'))),
-  item('clock','Kolejka wysyłek',mint('Planowana pauza na czas aktualizacji. Wybór terminu nie zmienia stanu kolejki.')),
+  item('clock','Kolejka wysyłek',mint('Planowana pauza na czas aktualizacji. Wybór terminu nie zmienia stanu kolejki.'),s.campaign?'Bieżący stan · aktywna':'Bieżący stan · wstrzymana'),
   item('archive','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
-  '<button class="primary full" disabled aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
-  '<p id="releaseGate">Brak pełnej próby odtworzenia i potwierdzenia wolnego miejsca.</p>')
+  '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
+  '<p id="releaseGate">'+(blocked||'Symulacja · bez instalacji lub zatrzymania usług.')+'</p>',
+  plan?box(heading('Plan próbny · '+esc(plan.key)),esc(plan.date+' · '+plan.time+' · Europe/Warsaw'),
+   releaseBlock(plan.key)||plan.key!==key?'Plan wstrzymany · ponownie sprawdź parę.':'Bez wykonania · kolejka bez zmian',btn('cancelDemo','Usuń plan próbny')):'')
  return '<div class="releaseDesk">'+source+checks+service+'</div>'
 }
 function decisionTrial(key,loss){
@@ -2867,6 +2889,7 @@ function trialResult(key){
  if(key==='20261228')return '<span class="restoreWarning">36 brakujących usunięć</span>'
  const result=reconcileDecisions(key)
  if(!result)return 'Nie sprawdzono'
+ if(pairChecks(key)?.ok)return tag('Próba zgodna · izolacja')
  return result.equal?tag('Decyzje zgodne · pauza'):'<span class="restoreWarning">Brak decyzji · pauza</span>'
 }
 function trialDetails(key){
@@ -2874,13 +2897,19 @@ function trialDetails(key){
  const controls=row(btn('trialDecision:loss','Symuluj utratę nowszej decyzji'),btn('trialDecision:full','Sprawdź pełny dziennik','primary'))
  if(!result)return box(heading('Brak wyniku próby dla tej pary'),'Nie można wznowić wysyłki bez uzgodnienia dzienników.',controls,link(55,'Wybierz inną parę'))
  const {expected,recovered,missing,extra,equal}=result
+ const checked=pairChecks(key)
+ const checks=equal&&key.startsWith('DEMO-')?box(heading('Kontrola pary · izolacja'),
+  !s.pairSent?.[key]?'Najpierw prześlij obie kopie.':stack(
+   row(btn('pairCheck:loss','Symuluj rozbieżności'),btn('pairCheck:clean','Porównaj zgodne kopie')),
+   checked?stack('Brakujące usunięcia: '+checked.removed.length,'Nierozliczone próby: '+checked.unknown.length,
+    checked.ok?tag('Próba zgodna · izolacja'):'Porównaj wpisy z dziennikiem źródłowym. Nie ponawiaj wysyłek.',link(57,'Sprawdź wydania')):'')):''
  const rows=[...new Set([...expected,...recovered])].map(code=>[esc(code),expected.includes(code)?'Tak':'Nie',recovered.includes(code)?'Tak':'Nie',missing.includes(code)?'Brak':extra.includes(code)?'Poza zakresem':'Zgodna'])
  return stack(heading('Porównanie decyzji w izolacji · '+esc(key)),
   'Oczekiwano: '+expected.length+' · odczytano: '+recovered.length,
   table('ID zdarzenia|Dziennik źródłowy|Odtworzono|Wynik',rows),
-  equal?mint('Identyfikatory decyzji zgodne. Nadal sprawdź usunięcia i nierozliczone wysyłki.'):
+  checked?.ok?mint('Identyfikatory decyzji zgodne. Usunięcia i próby wysyłki zgodne.'):equal?mint('Identyfikatory decyzji zgodne. Nadal sprawdź usunięcia i nierozliczone wysyłki.'):
    '<p class="warning">Brak decyzji: '+esc(missing.join(', '))+'. Sprawdź nowszy dziennik i uzgodnij identyfikatory przed wznowieniem.</p>',
-  controls,'Próba obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
+  controls,checks,'Porównanie decyzji obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
 }
 function backupProbeStatus(){
  const target=$('#backupProbe')
@@ -2929,7 +2958,7 @@ function restoreDesk(){
   ['Kontrola spójności','Porównanie dzienników i wyników operacji.','09:21'],
   ['Decyzja operatora','Zablokowano wznowienie kolejki.','—']
  ]
- const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
+ const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:pairChecks(key)?.ok?['Izolacja aktywna','Porównano dane próbne CRM','Porównano rezygnacje','Zgodne dane próbne','Wysyłka wyłączona'][i]:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
  const source=stack(heading('Wybrana para do odtworzenia'),mint(between('CRM-'+key+' ↔ EDGE-'+key,link(55,'Zmień parę'))),
   '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
   '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>'))
@@ -4052,6 +4081,8 @@ function extra(a,k){
  case 'trialDecision':{
   const key=s.backupKey
   if(id!==56||!['loss','full'].includes(k)||!['20261227','20261226','20261225',...(s.createdPairs||[])].includes(key))return
+  if(s.pairChecks)delete s.pairChecks[key]
+  if(s.spaceCheck?.key===key)delete s.spaceCheck
   s.restoreTrials??={}
   s.restoreTrials[key]=decisionTrial(key,k==='loss')
   break
@@ -4070,6 +4101,33 @@ function extra(a,k){
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'restoreIssues':s.restoreIssuesOnly=!s.restoreIssuesOnly;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
+ case 'pairCheck':{
+  const key=s.backupKey
+  if(id!==56||!s.pairSent?.[key]||!reconcileDecisions(key)?.equal||!['loss','clean'].includes(k))return
+  const loss=k==='loss'
+  s.pairChecks??={}
+  s.pairChecks[key]={expected:['D1','D2'],removed:loss?['D1']:['D1','D2'],attempts:[{id:'P1',state:loss?'unknown':'accepted'}]}
+  if(s.spaceCheck?.key===key)delete s.spaceCheck
+  break
+ }
+ case 'checkSpace':{
+  if(id!==57)return
+  s.releaseWindow={date:val('date'),time:val('time')}
+  // Simulated 100 GB disk, same utilization as the diagnostics view.
+  s.spaceCheck={key:s.backupKey||'20261228',free:100-41,required:12}
+  break
+ }
+ case 'scheduleDemo':{
+  const key=s.backupKey
+  if(id!==57||s.updatePlan||releaseBlock(key))return
+  const date=val('date'),time=val('time')
+  if(!date||!time||date+'T'+time<=localClock(Date.now(),'Europe/Warsaw'))return notice('Wybierz przyszły termin.')
+  s.releaseWindow={date,time}
+  s.updatePlan={date,time,key}
+  recordChange('Plan próbny',key,'Bez planu',date+' '+time)
+  break
+ }
+ case 'cancelDemo':if(id===57)delete s.updatePlan;break
  case 'retryRelease':case 'badRelease':
   if(id!==57)return
   s.releaseWindow={date:val('date'),time:val('time')}
