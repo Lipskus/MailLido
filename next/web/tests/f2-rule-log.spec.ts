@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test'
+
+for(const reject of [true,false])test('21 · simulation cannot replay a decision, rejected='+reject,async({page})=>{
+ await page.goto('/f2/#/decyzje-i-wykonania')
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click()
+ const desk=page.locator('.decisionDesk')
+ await hit('toggleRule')
+ await hit('applyRule')
+ await expect(desk).toContainText('Ostatnie błędy wykonania (1)')
+ await expect(desk).toContainText('Ostatnie wykonania (0)')
+ await hit('toggleRule')
+ await hit(reject?'reject':'approveRule')
+ await page.reload()
+ await hit('simulate')
+ await hit('applyRule')
+ await expect(desk).toContainText('Ostatnie wykonania (1)')
+ await expect(desk).toContainText(reject?'Odrzucono propozycję':'Utworzono zadanie')
+ await expect(desk.locator('[data-action=approveRule]')).toHaveCount(0)
+ await page.goto('/f2/#/zadania')
+ await expect(page.locator('[data-action^="job:"]')).toHaveCount(reject?0:1)
+})

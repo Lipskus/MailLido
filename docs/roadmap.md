@@ -1055,3 +1055,7 @@ Wersja demonstracyjna pokazuje pięć kroków, nowa organizacja cztery dostępne
 ### F2 · 57 / próba 26 i F3 · 01
 
 Trzy kolumny rozdzielają przykładową historię wydań, kontrolę zgodności oraz okno serwisowe. Przywrócenie zgodnej pary wersji zachowuje termin i wynik próby wybranych kopii. Brak pełnego odtworzenia nadal blokuje planowanie. Symulacja nie uruchamia aktualizacji. [Backend 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262/job/163517559484) · 301/301, w tym obie próby ponownego importu.
+
+### F2 · 36 / próba 21
+
+Kolejka propozycji, porównanie pól przed decyzją, wykonania i błędy są rozdzielone. Po odrzuceniu podgląd nie przywraca pozycji. Ponowienie tej samej odpowiedzi po zatwierdzeniu nie powinno dodać drugiego zadania. Dwie ścieżki z odświeżeniem czekają na CI. [Foundation 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262) · 8/8, 301/301 backend i 10/10 CRM.
