@@ -11,7 +11,7 @@ export function workspace({w,id,link,title,btn,tag,grid,heading,stack,row,input,
  const boxForm=stack(heading('Skrzynka · symulacja'),input('sender','Adres nadawcy',mailbox,'email'),act('connect','Połącz skrzynkę'))
  const summary=stack(heading('Stan organizacji'),esc(w.team)+' · '+esc(w.zone),'Kontakty: '+w.people.length,'Firmy: '+w.orgs.length,'Szanse: '+w.orgs.filter(o=>o.deal).length,'Kampanie: 0',mailbox?esc(mailbox):link(44,'Połącz skrzynkę'),link(48,'Zespół'))
  function view(){
- const nav='<header>'+link(4,'<img alt="MailLido" src="logo.svg">')+[[4,'Dzisiaj'],[5,'Kontakty'],[6,'Firmy'],[32,'Zadania'],[29,'Sprzedaż'],[33,'Kalendarz'],[43,'Skrzynki'],[48,'Zespół']].map(([n,t])=>link(n,t,n===id?'active':'')).join('')+tag(esc(owner))+btn('demo','Wróć do demonstracji')+'</header>'
+ const nav='<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="logo.svg">')+[[4,'Dzisiaj'],[5,'Kontakty'],[6,'Firmy'],[32,'Zadania'],[29,'Sprzedaż'],[33,'Kalendarz'],[43,'Skrzynki'],[48,'Zespół']].map(([n,t])=>link(n,t,n===id?'active':'')).join('')+tag(esc(owner))+btn('demo','Wróć do demonstracji')+'</header>'
  const page=(name,left,right=summary)=>nav+title(name,tag('Symulacja'))+grid(left,right,'module')
  if(id===65)return page('Pierwsze kroki',stack(heading('Organizacja utworzona'),esc(w.team),link(6,'Dodaj firmę'),link(44,'Połącz skrzynkę'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),newContact)
  if([4,67,32].includes(id))return page(id===32?'Zadania':'Dzisiaj',stack(heading('Otwarte zadania · '+tasks.filter(([,j])=>!j.done).length),tasks.length?jobs(tasks):'Nie masz jeszcze zadań.',link(6,'Zaplanuj kontakt z firmą'),link(5,'Dodaj kontakt')))

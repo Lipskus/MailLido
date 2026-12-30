@@ -843,3 +843,7 @@ Dodano nawigację numerami stron, koniec listy po 200 odbiorcach, fokus po skoku
 ### F2 · 08 · osoby poza zatwierdzonym składem
 
 Segment pokazuje na żywo liczbę osób z adresem i bez adresu, nowe dopasowania oraz osoby z zatwierdzonej listy poza bieżącym filtrem. Porównanie korzysta z identyfikatorów kontaktów. Wariant dodaje osobę wyłącznie z telefonem, zmienia filtr i odświeża stronę przed usunięciem grupy. Zatwierdzony skład ma pozostać bez zmian. Czeka na wynik GitHub Actions.
+
+### F2 · 03 · fokus po utworzeniu organizacji
+
+Rozszerzony test w 64667ef dał 298/299. W 58 próbach podstawowych sprawdzono zmianę rozmiaru po powrocie, w 03 klawiatura zatrzymała się na nawigacji nowej organizacji. Dodano do pustej przestrzeni ten sam skrót „Przejdź do treści”, którego używa główny nagłówek. Wymagania testu 360 px pozostają bez zmian. Czeka na ponowienie.
