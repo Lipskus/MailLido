@@ -2133,3 +2133,10 @@ main[data-screen="5"] .crmList>section tr[data-source="0"]{background:var(--sel)
 main[data-screen="5"] .crmList>section>.stack>.between{flex-wrap:wrap}
 main[data-screen="5"] .crmList>section>.stack>.between a{color:inherit;text-decoration:none}
 main[data-screen="5"] .crmList>section>.stack>.between a:hover{text-decoration:underline}
+
+main[data-screen="7"]:not(.dark) :is(.companyMaterials,.portStaff,.portDeals) th{background:#e9edf2;color:#253143}
+main[data-screen="7"] .companyMaterials :is(td,th){padding:.34em .48em}
+main[data-screen="7"] :is(.companyMaterials,.companyEvents) .flat{padding:.15em .2em;color:var(--accent);min-height:1.75em;text-align:left}
+main[data-screen="7"] .companyEvents .event{padding-block:.25em;margin:0}
+main[data-screen="7"] .companyEvents .event p{margin:0}
+main[data-screen="7"] .companyEvents .stack{gap:.15em}

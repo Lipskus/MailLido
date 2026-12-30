@@ -1551,3 +1551,7 @@ Druga wersja próby korespondencji do dwóch firm dodaje rzeczywiste pliki tekst
 ### F2 · 05 i 08 · filtrowanie i usuwanie grup ręcznych
 
 Wybrana grupa filtruje kontakty również po odświeżeniu. Potwierdzone usunięcie usuwa grupę z katalogu i wyłącza przypisany filtr bez utraty osób i zatwierdzonego składu. Próba sprawdza anulowanie oraz powrót po usunięciu.
+
+### F2 · 07 i 15 · pliki firmy
+
+Jedna oś aktywności firmy i trzy powiązane pliki z biblioteki. Karta otwiera konkretną wersję i język oferty oraz pokazuje jej wycofanie. Wpis z rozmowy pozostaje przy firmie. Próba kontroluje też brak pliku z kwarantanny.

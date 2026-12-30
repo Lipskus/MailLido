@@ -72,3 +72,21 @@ test('19 · company filter follows both currencies and reopening after reload',a
  await page.goto(list)
  await expect(rows).toHaveCount(1)
 })
+
+test('48 · company files open the exact language and version and reflect withdrawal',async({page})=>{
+ const company='/f2/#/karta-firmy'
+ const files=page.locator('.companyMaterials')
+ await page.goto(company)
+ await expect(files.locator('tbody tr')).toHaveCount(3)
+ await expect(files).not.toContainText('Plan.pdf')
+ for(const name of ['Oferta_Port_EN_v2.pdf','Oferta_Port_v2.pdf','Oferta_Port_v1.pdf']){
+  await files.getByRole('button',{name,exact:true}).click()
+  await expect(page.locator('.fileRows button.current')).toContainText(name)
+  await expect(page.locator('.materialMeta')).toContainText(name)
+  if(name.endsWith('v1.pdf'))await page.locator('[data-action=retire]').first().click()
+  await page.goto(company)
+ }
+ await page.reload()
+ await expect(files.locator('tr').filter({hasText:'Oferta_Port_v1.pdf'})).toContainText('Wycofana')
+ await expect(files.locator('tr').filter({hasText:'Oferta_Port_EN_v2.pdf'})).toContainText('Zespół')
+})

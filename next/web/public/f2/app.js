@@ -2028,6 +2028,15 @@ function portStaff(){
  if((s.affiliation||'Port')==='Port')staff.unshift([link(2,esc(directoryName())),esc(s.position||'Kierowniczka zakupów'),esc(s.mail||'—'),esc(s.phone||'—')])
  return staff
 }
+const portMaterials=[0,3,1]
+function companyMaterials(){
+ const files=libraryFiles()
+ return '<section class="companyMaterials">'+between(heading('Pliki ('+portMaterials.length+')'),link(15,'Biblioteka materiałów'))+
+  table('Nazwa|Rozmiar|Aktualizacja|Dostęp',portMaterials.map(i=>{
+   const [name,,access,size,date]=files[i]
+   return [btn('openMaterial:'+i,icon('archive')+' '+name,'flat'),size,date,access]
+  }))+'</section>'
+}
 function companyOverview(){
  const staff=portStaff(),steps=companySteps()
  const chances=pipelineData().filter(r=>r.i===0)
@@ -2039,8 +2048,10 @@ function companyOverview(){
   heading('Pracownicy ('+staff.length+')'),'<div class="portStaff">'+table('Osoba|Stanowisko|E-mail|Telefon',staff)+'</div>',
   heading('Szanse sprzedaży ('+rows.length+')'),'<div class="portDeals">'+table('Nazwa|Wartość|Etap|Prawdopodobieństwo|Zamknięcie',rows)+'</div>',
   steps?stack(heading('Następne działania'),steps):'',
-  heading('Aktywności (ostatnie)'),...(s.portHistory||[]).map(a=>event(esc(a.kind),esc([a.contact,a.memo].filter(Boolean).join(' · ')))),
-  event('Odpowiedź Marty',link(1,'Poczta'),'10:38'))
+  '<section class="companyEvents">'+heading('Aktywności (ostatnie)')+stack(...(s.portHistory||[]).map(a=>event(esc(a.kind),esc([a.contact,a.memo].filter(Boolean).join(' · ')))),
+  event('Odpowiedź Marty',link(1,'Prośba o telefon'),'10:38'),
+  event('Krok 2',link(3,'Porty'),'10:15'),
+  event('Oferta',btn('openMaterial:0','Oferta_Port_v2.pdf','flat'),'20 sty'))+'</section>')
 }
 function firmPanel(){
  return stack(row(ava('Port','big'),stack(heading('Port'),'port.example')),tag('Centrala'),list(['Branża','Porty'],['Pracownicy','51–200'],['Adres','ul. Portowa 12, Gdańsk'],['Telefon',phone],['Ogólny e-mail','biuro@port.example'],['Opiekun',adam],['Zespół',ewa]),row(tag('Porty'),tag('B2B')),link(6,'Wszystkie firmy'))
@@ -2396,7 +2407,7 @@ function filesPage(){
  const left=stack(heading('Biblioteka materiałów'),...folders.map((name,n)=>btn('folderFiles:'+n,between('<span>'+icon('archive')+' '+name+'</span>','<span>'+entries(n).length+'</span>'),i!==2&&group===n?'current':'flat')),
   '<hr>',heading('Szybki dostęp'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
  const available=file[2]==='Zespół'
- const related=i<2||i===3
+ const related=portMaterials.includes(i)
  const meta=stack(heading('Szczegóły pliku'),...['Nazwa','Wersja i język','Rozmiar','Zaktualizowano'].map((label,index)=>between('<span>'+label+'</span>','<b>'+file[[0,1,3,4][index]]+'</b>')))
  const crm=related?stack(heading('Powiązania CRM'),between('Firma',link(7,'Port')),between('Kontakt',link(2,marta)),between('Szansa',link(31,offer))):''
  const middle=stack(row(heading(i===2?'Kwarantanna':folders[group]),input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),
@@ -3743,7 +3754,7 @@ function screen(n){
  case 4:case 67:return daily()
  case 5:return directory(crm)
  case 6:return companyDirectory()
- case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
+ case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),heading('Warunki segmentu'),
   '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
@@ -5552,7 +5563,7 @@ function panels(n){
  if([22,23,24,25,26,27,28].includes(n))side=menu('Porty',[20,3,21,22,23,24,25,26,27,28,37])
  switch(n){
 
- case 7:main=history('Historia firmy',[['Prośba o telefon',link(1,'Otwórz wiadomość'),'10:38'],['Krok 2',link(3,'Porty'),'10:15'],['Oferta',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
+ case 7:main=companyMaterials();break
  case 9:main='<hr>'+heading('Wiersze do wyjaśnienia')+table('Wiersz|Wartość|Problem|Zalecenie',[[12,'port@','Adres','Popraw domenę'],[38,'DE?','Język','Wskaż język'],[89,'—','Brak danych','Pomiń'],[102,'mn@port.example','Duplikat',link(13,'Porównaj')]]);detail=history('Po weryfikacji',[['Lista robocza',importLedger().valid.length+' kandydatów'],['Kwalifikacja',link(21,'Sprawdź ograniczenia')]]);break
  case 11:detail=history('Zależności',[['Oferta','Używane w szablonie'],['Import','Mapowanie kolumn']]);break
  case 12:break
