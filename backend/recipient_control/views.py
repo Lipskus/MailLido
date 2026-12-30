@@ -15,7 +15,7 @@ from mailboxes.access import visible_mailboxes
 
 from .client import PublicUnavailable
 from .models import SyncState
-from .services import initialize, validate
+from .services import initialize, retry_paused, validate
 
 
 def configured():
@@ -91,13 +91,27 @@ def check(request, action):
             return Response({"status": "public_https_reachable_from_core", "ready": True})
         except (PublicUnavailable, ValueError, OSError):
             return Response({"status": "public_https_unavailable", "ready": False}, status=503)
-    if action not in {"test", "initialize"}:
+    if action not in {"test", "initialize", "retry-paused"}:
         return Response(status=404)
     if not configured():
         return Response({"status": "configuration_required", "ready": False}, status=409)
     from campaigns.services import public_client
 
     try:
+        if action == "retry-paused":
+            require_recent(request)
+            state = SyncState.objects.filter(pk=1).first()
+            if not state or not state.generation or not state.paused:
+                return Response({"status": "paused_state_required", "ready": False}, status=409)
+            audit(request.user, "recipient_control.retry_requested")
+            try:
+                caught_up = retry_paused(public_client())
+            except (PublicUnavailable, ValueError, OSError):
+                audit(request.user, "recipient_control.retry_failed")
+                return Response({"status": "reconciliation_required", "ready": False}, status=503)
+            outcome = "caught_up_paused" if caught_up else "more_events_paused"
+            audit(request.user, "recipient_control." + outcome)
+            return Response({"status": outcome, "ready": False})
         client = public_client()
         if action == "initialize":
             require_recent(request)

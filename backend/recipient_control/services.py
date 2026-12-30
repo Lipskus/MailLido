@@ -100,11 +100,28 @@ def validate_check(reply, link, generation):
 
 
 def reconcile(client):
+    _apply_page(client, paused=False)
+
+
+def retry_paused(client):
+    """Retry one page and its acknowledgment without lifting a marketing pause."""
+    if not SyncState.objects.filter(pk=1, paused=True, generation__isnull=False).exists():
+        raise PublicUnavailable("No initialized paused generation")
+    return _apply_page(client, paused=True)
+
+
+def _apply_page(client, *, paused):
     try:
         with transaction.atomic():
             state = state_locked()
-            if state.paused or state.generation is None:
-                raise PublicUnavailable("Marketing paused")
+            if state.paused != paused or state.generation is None:
+                raise PublicUnavailable("Unexpected synchronization state")
+            if paused:
+                status = client.call("status", {})
+                validate(status, {"sequence"}, state.generation)
+                target = status["sequence"]
+                if type(target) is not int or target < state.cursor:
+                    raise PublicUnavailable("Public sequence regressed")
             reply = client.call(
                 "events", {"generation": str(state.generation), "cursor": state.cursor}
             )
@@ -129,6 +146,8 @@ def reconcile(client):
                     raise PublicUnavailable("Unknown handle; reconciliation required")
                 Suppression.objects.get_or_create(recipient_key=link.recipient_key)
                 cursor = event["sequence"]
+            if paused and cursor < target and not reply["events"]:
+                raise PublicUnavailable("Incomplete public event stream")
             if reply["cursor"] != cursor:
                 raise PublicUnavailable("Cursor mismatch")
             state.cursor = cursor
@@ -139,6 +158,8 @@ def reconcile(client):
         validate(reply, {"acknowledged"}, generation)
         if type(reply["acknowledged"]) is not int or reply["acknowledged"] != cursor:
             raise PublicUnavailable("Acknowledgment mismatch")
+        if paused:
+            return cursor >= target
     except Exception:
         pause()
         raise PublicUnavailable("Reconciliation failed; marketing paused") from None

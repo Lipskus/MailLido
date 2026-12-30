@@ -433,3 +433,9 @@ F2 nadal wymaga dopracowania list i paneli m.in. 01, 06, 13, 16, 17 i 22, pełne
 - W 13 podgląd pokazuje oba stanowiska i źródła. Wybór stanowiska głównego pozostawia historię, przypisania i wartości obu wpisów. Zmiana etykiety w drugiej karcie unieważnia potwierdzenie. Scalenie zachowuje blokadę marketingową.
 - W 17 wybór propozycji zmienia kontekst firmy. Powiązanie z Martą wstrzymuje jej udział. W 01 i 61 skorygowano wysokości wierszy i położenie pól po pomiarze poprzednich zrzutów.
 - [Testy 09 i 17](../next/web/tests/f2-merge-review.spec.ts) dotyczą stanów w prototypie. Weryfikacja CI i pomiar zmian są w toku.
+
+### F3 · ponowienie uzgodnienia po utracie potwierdzenia
+
+Administrator z niedawnym uwierzytelnieniem może wykonać `POST /api/v1/recipient-service/retry-paused/` w prywatnym API. Operacja dotyczy tylko zainicjalizowanej, zatrzymanej synchronizacji. Odbiera do 100 zdarzeń i ponawia potwierdzenie ostatniego zapisanego numeru. Nie usuwa sprzeciwów i nie wznawia marketingu. Stan `more_events_paused` wymaga pobrania kolejnej strony, `caught_up_paused` oznacza dotarcie do numeru zaobserwowanego na początku próby. Oba pozostawiają `ready=false`.
+
+[Próby Django](../backend/tests/test_recipient_control.py) obejmują awarię potwierdzenia, nowy sprzeciw, duplikaty, pustą stronę przy zaległości, 101 zdarzeń, nieznaną generację, cofnięty licznik, nieznany identyfikator, uprawnienia i audyt. Wynik do potwierdzenia w CI. Nie dodano automatycznego wznowienia ani przejmowania stanu obcej kopii.
