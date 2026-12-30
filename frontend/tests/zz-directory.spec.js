@@ -197,3 +197,34 @@ test('F3 22: company card removes a revoked mailbox task but preserves unsaved c
  await expect(notes).toHaveValue('Rozmowa o stanowisku')
  await expect(page.locator('#edit [type=reset]')).toBeVisible()
 })
+
+test('F3 22: revoke an open conversation without changing browser focus',async({page})=>{
+ test.setTimeout(80000)
+ const operator=account('member')
+ const email=randomUUID()+'@port.example'
+ await page.goto('/crm/')
+ await page.getByLabel('Nazwa użytkownika').fill(operator.name)
+ await page.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+ await page.getByRole('button',{name:'Zaloguj się',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Kontakty',exact:true})).toBeVisible()
+ const csrf=(await (await page.request.get('/api/v1/auth/csrf/')).json()).csrfToken
+ const response=await page.request.post('/api/v1/contacts/',{
+  headers:{'X-CSRFToken':csrf},data:{email,language:'de'}
+ })
+ expect(response.ok()).toBeTruthy()
+ const id=(await response.json()).id
+ mailboxFixture(operator.name,email)
+ await page.goto('/crm/#contacts/'+id)
+ await page.reload()
+ await page.getByRole('button',{name:'Otwórz wątek'}).click()
+ await expect(page.locator('#mailPreview')).toContainText('Termin <b>piątek</b>')
+ await page.getByRole('button',{name:'Zaplanuj telefon bez udostępniania wątku'}).click()
+ const title=page.locator('#planTask [name=title]')
+ await title.fill('Oddzwonić do klienta')
+ mailboxFixture(operator.name,email,true)
+ await expect(page.locator('#mailPreview')).toHaveCount(0,{timeout:35000})
+ await expect(page.locator('main')).not.toContainText('Poufna oferta Portu')
+ await expect(page.locator('main')).not.toContainText('Poufne zadanie ze skrzynki')
+ await expect(title).toHaveValue('Oddzwonić do klienta')
+ await expect(title).toBeFocused()
+})

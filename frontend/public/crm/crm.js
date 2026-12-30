@@ -331,6 +331,42 @@ async function readThread(id,offset=0){
   btn('closeThread','Wróć do historii')+(canWrite()?btn('contactCall','Zaplanuj telefon bez udostępniania wątku'):'')+controls+list('Wiadomości',rows)+'</section>')
  return '[data-do=closeThread]'
 }
+// Revalidate the open preview even when the operator never changes tabs.
+let checkingPreview=false
+async function checkPreview(){
+ const preview=root.querySelector('#mailPreview')
+ if(!preview||checkingPreview||busy||verifying||document.hidden||!user||!selected)return
+ const contact=selected,version=sessionVersion
+ const current=()=>version===sessionVersion&&contact===selected&&preview.isConnected
+ checkingPreview=true
+ try{
+  const [fresh,tasks]=await Promise.all([
+   api('contacts/'+contact+'/history/'),
+   taskRows.some(t=>t?.thread_id)?api('tasks/?completed=all&contact='+contact+'&offset='+taskOffset):null
+  ])
+  if(!current())return
+  const visible=new Set(tasks?.results.map(t=>t.id))
+  let restoreFocus=false
+  root.querySelectorAll('.taskList .taskRow').forEach((row,index)=>{
+   if(!taskRows[index]?.thread_id||visible.has(taskRows[index].id))return
+   restoreFocus ||= row.contains(document.activeElement)
+   taskRows[index]=null
+   row.textContent='Zadanie poza bieżącym zakresem.'
+  })
+  const title=root.querySelector('.taskList h3')
+  if(title&&tasks)title.textContent='Zadania kontaktu · '+tasks.count
+  dirty=!!root.querySelector('form[data-dirty]')
+  if(!fresh.conversations.some(t=>t.id===preview.dataset.id)){
+   restoreFocus ||= preview.contains(document.activeElement)
+   contactEvents(fresh)
+   status('Podgląd zamknięty. Wątek nie jest już dostępny w historii kontaktu.')
+  }
+  if(restoreFocus)root.querySelector('[data-do=cancel]')?.focus({preventScroll:true})
+ }catch{
+  if(current())endLocalSession()
+ }finally{checkingPreview=false}
+}
+setInterval(checkPreview,15000)
 async function refreshAgenda(focused){
  const form=root.querySelector('#agenda')
  if(!form||!shown.some(task=>task.thread_id))return
