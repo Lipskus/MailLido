@@ -689,6 +689,9 @@ components:
     Create:
       type: object
       properties:
+        phone:
+          type: string
+          maxLength: 40
         country:
           oneOf:
           - type: string
@@ -754,7 +757,6 @@ components:
             format: email
             maxLength: 254
           maxItems: 20
-          minItems: 1
       required:
       - addresses
       - key
@@ -909,6 +911,7 @@ components:
         primary:
           type: string
           format: uuid
+          nullable: true
         key:
           type: string
           format: uuid
@@ -1011,6 +1014,9 @@ components:
     PersonOutput:
       type: object
       properties:
+        phone:
+          type: string
+          maxLength: 40
         country:
           oneOf:
           - type: string

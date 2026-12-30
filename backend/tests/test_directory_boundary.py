@@ -122,3 +122,74 @@ def test_merge_confirmation_detects_changes_and_retains_source_restrictions():
     assert main["primary"] and main["email"] == primary.email
     assert not old["primary"] and old["email"] == alternate.email
     assert old["blocked"] and old["opted_out"]
+
+
+def test_phone_only_import_retries_visibility_and_merge_into_email_record():
+    org = Organization.objects.create(name="Port")
+    _, client = operator(org, "adam")
+    _, other = operator(org, "ewa")
+    row = {"key": str(uuid.uuid4()), "name": "Anna Nowak", "addresses": []}
+    phone = "+48 000 000 123"
+
+    def upload(**changes):
+        response = client.post(
+            base + "import/", {"rows": [row | changes]}, content_type="application/json"
+        )
+        assert response.status_code == 200
+        return response.json()[0]
+
+    assert upload()["status"] == "invalid"
+    assert upload(phone="+++123")["status"] == "invalid"
+    saved = upload(phone=phone)
+    assert saved["result"]["address_count"] == 0
+    assert upload(phone=phone) == saved
+    assert upload(phone="+48 000 000 456")["status"] == "conflict"
+    assert not RecipientIdentity.objects.exists()
+    assert other.get(base, {"q": phone}).json()["total"] == 0
+    profile = client.get(base, {"q": phone}).json()["items"][0]
+    assert profile["addresses"] == [] and profile["phone"] == phone
+    target = person(client, ["anna@port.example"])
+    address = RecipientIdentity.objects.get(email="anna@port.example")
+    Suppression.objects.create(recipient_key=address.pk)
+    data = {
+        "source": profile["id"],
+        "source_revision": 1,
+        "target_revision": 1,
+        "primary": None,
+        "preview": False,
+        "key": str(uuid.uuid4()),
+    }
+    url = f"{base}{target}/merge/"
+    assert client.post(url, data, content_type="application/json").status_code == 400
+    data["primary"] = str(address.pk)
+    assert client.post(url, data, content_type="application/json").status_code == 200
+    result = client.get(base, {"q": phone}).json()["items"][0]
+    assert result["id"] == target and result["phone"] == phone
+    assert result["addresses"][0]["opted_out"]
+
+
+def test_phone_only_merge_requires_agreement_and_never_creates_a_recipient():
+    org = Organization.objects.create(name="Port")
+    _, client = operator(org, "adam")
+
+    def create(phone):
+        data = {"key": str(uuid.uuid4()), "name": "Anna", "addresses": [], "phone": phone}
+        return client.post(base + "create/", data, content_type="application/json").json()["id"]
+
+    target = create("+48 000 000 123")
+    url = f"{base}{target}/merge/"
+    data = {
+        "source": create("+48 000 000 456"),
+        "source_revision": 1,
+        "target_revision": 1,
+        "primary": None,
+        "preview": False,
+        "key": str(uuid.uuid4()),
+    }
+    assert client.post(url, data, content_type="application/json").status_code == 409
+    assert not Person.objects.filter(merged_into_id=target).exists()
+    data["source"] = create("+48 000 000 123")
+    result = client.post(url, data, content_type="application/json")
+    assert result.status_code == 200
+    assert result.json()["address_count"] == 0
+    assert not RecipientIdentity.objects.exists()

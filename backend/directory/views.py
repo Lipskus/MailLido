@@ -2,7 +2,7 @@ import hashlib
 import json
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
@@ -28,11 +28,19 @@ class Conflict(APIException):
 
 
 class Attributes(serializers.Serializer):
+    phone = serializers.CharField(max_length=40, required=False)
     country = serializers.RegexField(r"^[A-Za-z]{2}$", allow_blank=True, required=False)
     tags = serializers.ListField(
         child=serializers.CharField(max_length=40), max_length=30, required=False
     )
     custom = serializers.DictField(required=False)
+
+    def validate_phone(self, value):
+        digits = "".join(c for c in value if c in "0123456789")
+        rest = value.removeprefix("+")
+        if not 3 <= len(digits) <= 15 or any(c not in "0123456789 ()-." for c in rest):
+            raise ValidationError("Invalid phone number")
+        return value
 
     def validate_custom(self, value):
         return ContactInput().validate_custom(value)
@@ -49,8 +57,13 @@ class Create(Attributes):
     name = serializers.CharField(max_length=160)
     language = serializers.ChoiceField(choices=LANGUAGES, allow_blank=True, default="")
     addresses = serializers.ListField(
-        child=serializers.EmailField(max_length=254), min_length=1, max_length=20
+        child=serializers.EmailField(max_length=254), max_length=20
     )
+
+    def validate(self, attrs):
+        if not attrs["addresses"] and not attrs.get("phone"):
+            raise ValidationError({"addresses": "Supply a phone number or email address"})
+        return attrs
 
     def validate_addresses(self, values):
         addresses = [v.strip().casefold() for v in values]
@@ -63,7 +76,7 @@ class Merge(serializers.Serializer):
     source = serializers.UUIDField()
     source_revision = serializers.IntegerField(min_value=1)
     target_revision = serializers.IntegerField(min_value=1)
-    primary = serializers.UUIDField()
+    primary = serializers.UUIDField(allow_null=True)
     key = serializers.UUIDField()
     preview = serializers.BooleanField(default=True)
     custom_choices = serializers.DictField(
@@ -158,7 +171,7 @@ def page(request):
     )
     people = (
         scope(request.user)
-        .filter(name__icontains=data["q"])
+        .filter(Q(name__icontains=data["q"]) | Q(phone__icontains=data["q"]))
         .prefetch_related(
             Prefetch("addresses", queryset=links),
             Prefetch(
@@ -235,6 +248,7 @@ def create(request):
 def insert(user, data):
     person = Person.objects.create(
         name=data["name"],
+        phone=data.get("phone", ""),
         language=data["language"],
         owner=user,
         country=data.get("country", ""),
@@ -354,8 +368,10 @@ def merge(request, person_id):
                 "identity_id", flat=True
             )
         )
-        if data["primary"] not in identities:
+        if data["primary"] not in (identities or {None}):
             raise ValidationError("Choose a primary address from these records")
+        if source.phone and target.phone and source.phone != target.phone:
+            raise Conflict("Resolve conflicting phone numbers before merging")
         conflicts = {
             key
             for key, value in source.custom.items()
@@ -399,6 +415,7 @@ def merge(request, person_id):
                 elif not previous.role and link.role:
                     previous.role = link.role
                     previous.save(update_fields=["role"])
+            target.phone = target.phone or source.phone
             target.custom = combined
             target.tags = sorted(set(source.tags + target.tags))
             target.country = target.country or source.country

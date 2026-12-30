@@ -301,6 +301,7 @@ export interface components {
             code: string;
         };
         Create: {
+            phone?: string;
             country?: string;
             tags?: string[];
             custom?: {
@@ -389,7 +390,7 @@ export interface components {
             source_revision: number;
             target_revision: number;
             /** Format: uuid */
-            primary: string;
+            primary: string | null;
             /** Format: uuid */
             key: string;
             /** @default true */
@@ -432,6 +433,7 @@ export interface components {
             options?: string[];
         };
         PersonOutput: {
+            phone?: string;
             country?: string;
             tags?: string[];
             custom?: {

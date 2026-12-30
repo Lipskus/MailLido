@@ -469,3 +469,7 @@ W b085441 ponownie 248/248 i 8/8, w tym 208 testów backendu i 7 przeglądarkowy
 ### F2 · 13 i 17 po drugim porównaniu
 
 W 13 tabela z kolumnami A/B i podglądem telefonu oraz stanowiska. W 17 nawigacja po czterech listach, wcześniejsza korespondencja z odsyłaczem do materiału i kontekst wybranej osoby. Sprawdzenie wcześniejszego listu nie zapisuje decyzji ani nie wznawia kampanii. Nowa próba sprawdza fokus i tymczasowy wybór. Lokalnie 67 szablonów, do sprawdzenia w Chromium.
+
+### F3 · osoba bez adresu w wydzielonym katalogu v2
+
+Dodanie, import z ponowieniem i wyszukanie osoby po telefonie działają w zakresie widocznych rekordów. Pusta lista adresów wymaga numeru. Nie powstaje odbiorca poczty. Scalenie dwóch osób bez adresu wymaga zgodności telefonów i pustego wyboru adresu głównego. Przy jednym adresie nadal trzeba go wskazać. Testy obejmują też odmowę ujawnienia innej osobie i zachowanie sprzeciwu po scaleniu. Zmieniono kontrakt i typy katalogu testowego. CRM v1 i produkcyjna wysyłka pozostają bez zmian. Wynik CI do weryfikacji.
