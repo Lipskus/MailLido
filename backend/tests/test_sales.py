@@ -459,7 +459,11 @@ def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mai
             with pytest.raises(RuntimeError, match="no audit"):
                 post(actor, url, decision)
         assert not CallOutcome.objects.exists()
-        assert adam.get(url).json() == {"revision": call["revision"], "state": "pending", "note": ""}
+        assert adam.get(url).json() == {
+            "revision": call["revision"],
+            "state": "pending",
+            "note": "",
+        }
         assert post(actor, url, decision).status_code == 200
         opposite = "completed" if cancel else "cancelled"
         assert post(peer, url, decision | {"state": opposite}).status_code == 409

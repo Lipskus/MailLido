@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f088612](https://github.com/Lipskus/MailLido/actions/runs/52857526535) · 422/422 prób prototypu, **0/67 identycznych PNG**. [Foundation 7f82f5c](https://github.com/Lipskus/MailLido/actions/runs/52859106443) · 9/9 zadań, 379 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 24ee3b7](https://github.com/Lipskus/MailLido/actions/runs/52860822706) · 9/9 zadań, 385 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1671,3 +1671,11 @@ Oś SMTP rozróżnia przyjęcie nadawcy i odbiorcy, przekazanie treści i brak k
 ### F3 · 43 · konflikt decyzji i niedostępny dziennik
 
 Rozszerzono próby obu rozstrzygnięć telefonu. Błędna rewizja, obca sesja i za długa notatka nie mogą zakończyć zadania. Awaria dziennika ma cofnąć wynik i zmianę rewizji, a przeciwna decyzja po skutecznym zapisie ma zwrócić konflikt.
+
+### F3 · potwierdzenie 24ee3b7
+
+[Foundation 24ee3b7](https://github.com/Lipskus/MailLido/actions/runs/52860822706) zakończyło 9/9 zadań. Przeszło 385 testów backendu, 11 CRM i 2 odzyskiwania szkicu. Sprawdzono drugi krok po terminie, zmianę opóźnienia, blokadę aliasu, STOP, zwykłą odpowiedź i powrót usługi w trakcie pauzy. Nowe próby konfliktu telefonów z ae2aeda mają osobny przebieg po korekcie formatowania.
+
+### F2 · pomiary 1ac82b3
+
+[429/429 prób](https://github.com/Lipskus/MailLido/actions/runs/52860093625). Ponownie przeliczono 67 porównań RGBA i 59 powrotów. W 39 parach zmieniły się piksele, w 59 parach pozostały te same teksty, pola, panele i akcje. Sprawdzono dziewięć stanów po interakcji, powiększenie 200% oraz kontrolki przy czterech szerokościach. Zgodność 1:1 pozostaje otwarta.
