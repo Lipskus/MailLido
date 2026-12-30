@@ -2309,3 +2309,19 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="65"] .steps>aside label{font-weight:600}
 }
 .phoneCount{display:block;margin-top:.7em}
+.searchDesk .noticeLine{display:grid;grid-template-columns:1.55em minmax(0,1fr);gap:.45em;padding:.75em;border-bottom:1px solid var(--line);align-items:start}
+.searchDesk .noticeLine[data-new=true]{background:var(--sel);border-left:3px solid var(--accent)}
+.searchDesk .noticeLine svg{width:1.3em;height:1.3em;color:var(--accent)}
+.searchDesk .noticeLine :is(a,button){padding:0;text-align:left;font-weight:600;white-space:normal}
+.searchDesk .noticeLine>button{grid-column:2;font-weight:400;font-size:.85em;color:var(--accent);justify-self:start}
+.searchDesk .noticeLine small{display:block;margin-top:.25em}
+.searchDesk [data-results] th{background:var(--soft)}
+.searchDesk [data-results] a{color:inherit;text-decoration:none}
+.searchDesk [data-results] a:hover{text-decoration:underline;color:var(--accent)}
+@media(min-width:1051px){
+ .searchDesk [data-results] .scroll{max-height:9.5em}
+ .searchDesk [data-results] :is(th,td){padding-block:.38em}
+ .releaseDesk>.stack>.box{border:1px solid var(--line);box-shadow:0 2px 6px #1221340a}
+ .releaseDesk>.stack:first-child .box:first-child button{color:var(--accent);border:1px solid currentColor}
+ .releaseDesk>.stack:nth-child(2)>.box:last-child .between{border-bottom:1px solid var(--line);padding:.6em 0}
+}

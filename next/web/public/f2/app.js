@@ -3452,6 +3452,27 @@ function operationsReport(){
  const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
  return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
+function workNotifications(){
+ const items=[['mail','mail',link(1,'Odpowiedź Marty'),esc(people[0][2])]]
+ for(const i of jobList()){
+  const t=conversation(i).task
+  items.push(['call-'+i+'-'+t.key+(t.result?'-done':''),'phone',
+   btn('agendaJob:'+i,esc(callTitle(i)),'flat'),esc(t.result?'Zapisano wynik':t.owner+' · '+t.when)])
+ }
+ if(!s.exportRetry)items.push([s.withdrawn?'revoked':'failed','file',link(10,'Eksport kontaktów'),
+  s.withdrawn?'Delegacja cofnięta':'Błąd połączenia'])
+ const seen=new Set(s.seenNotices||[])
+ const unread=items.filter(([key])=>!seen.has(key))
+ const shown=s.unreadOnly?unread:items
+ const filters=row(...['Wszystkie','Nieprzeczytane'].map((label,i)=>
+  btn('noticeFilter:'+i,label,i===Number(!!s.unreadOnly)?'current':'flat')
+   .replace('<button','<button aria-pressed="'+(i===Number(!!s.unreadOnly))+'"')))
+ const lines=shown.map(([key,symbol,action,detail])=>'<div class="noticeLine" data-new="'+!seen.has(key)+'">'+
+  icon(symbol)+stack(action,'<small>'+detail+'</small>')+
+  (seen.has(key)?'':btn('readNotice:'+items.findIndex(item=>item[0]===key),'Oznacz jako przeczytane','flat'))+'</div>')
+ return {items,view:stack(heading('Powiadomienia ('+unread.length+')'),filters,...lines,
+  shown.length?'':'Brak nowych powiadomień.')}
+}
 function searchDesk(log){
  const jobs=jobList().map(i=>{
   const task=conversation(i).task
@@ -3483,7 +3504,7 @@ function searchDesk(log){
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(name+' <span></span>')+table(columns,rows)+'</section>')
  return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<p id="noHits" hidden>Brak wyników w tym zakresie.</p>',...blocks),
- stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3 łącznie'),
+ stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
    ['Import firm','72%<progress value="72" max="100" aria-label="Import firm"></progress>']),
@@ -5385,6 +5406,14 @@ function extra(a,k){
  case 'foundFirm':
   if(!s.companies[+k])return
   s.firmIndex=people.length+(+k);delete s.fields[6];persist();location.hash=url(6);return
+ case 'noticeFilter':s.unreadOnly=k==='1';break
+ case 'readNotice':{
+  if(id!==58||limited()||delegate)return
+  const noticeItem=workNotifications().items[+k]
+  if(!noticeItem)return
+  s.seenNotices=[...new Set([...(s.seenNotices||[]),noticeItem[0]])]
+  break
+ }
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break

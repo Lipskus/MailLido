@@ -1695,3 +1695,7 @@ W testowym Django panel pobiera propozycję po zalogowaniu. Osobne sesje właśc
 ### F2 · 32 · pusta lista telefonów
 
 [Trzy nieudane próby](https://github.com/Lipskus/MailLido/actions/runs/52861116846) ujawniły brak liczby telefonów i opisu pustej listy. Przywrócono oba komunikaty pod filtrami. Bez zmiany warunków prób 37, 39, 42, 43 i 44.
+
+### F2 · 58 i 57 · powiadomienia i prace w tle
+
+W panelu są filtry wszystkich i nieprzeczytanych wpisów, licznik, telefony oraz ostrzeżenie eksportu. Odczyt nie uruchamia ponowienia, a zmiana stanu telefonu tworzy odrębne powiadomienie. Próba kontroluje powrót z filtrem i zachowanie zapytania. W aktualizacjach rozdzielono wizualnie warunki planowania.
