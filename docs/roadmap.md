@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) · 311/311 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7d571e8](https://github.com/Lipskus/MailLido/actions/runs/52817489323) · 318/318 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -955,3 +955,7 @@ Przyciski dostawców zmieniają konfigurację obu protokołów. Zmiana dostawcy 
 ### F2 · 05 i 02 · dane osoby
 
 Oddzielne pola imienia i nazwiska, dodatkowy e-mail i adres na karcie. Wyszukiwanie po dodatkowym adresie i telefonie. Odrzucenie powtórzonego adresu oraz konfliktu z inną osobą. Zmiana podstawowego adresu wstrzymuje kontakt i wymaga ponownej kontroli materiału. Próba 05/06 w CI. Historyczna korespondencja zachowuje pierwotne dane.
+
+### F2 · weryfikacja 7d571e8
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52817489323) · 318/318 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Po odświeżeniu zmienił się obraz w 39 próbach. Późniejszy przebieg [2c9843b](https://github.com/Lipskus/MailLido/actions/runs/52817716376) zakończył się wynikiem 319/319.
