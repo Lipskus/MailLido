@@ -391,3 +391,17 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  main[data-screen="51"] .workspace .module{grid-template-columns:50.8% 49.2%}
  main[data-screen="58"] .grid.module{grid-template-columns:70.5% 29.5%}
 }
+
+.teamDesk .row,.teamDesk .between,.systemDesk .row{flex-wrap:wrap}
+.teamDesk label,.systemDesk progress{max-width:100%}
+.teamDesk table,.systemDesk table{font-size:.94em}
+.teamDesk td,.systemDesk td{padding:.86em .5em}
+.teamDesk>section{background:var(--soft)}
+.systemDesk td button{text-align:left}
+.systemDesk progress{width:100%;accent-color:var(--accent)}
+@media(min-width:1051px){
+ .grid.teamDesk{grid-template-columns:29.2% 70.8%}
+ .grid.systemDesk{grid-template-columns:44.6% 55.4%}
+ .teamDesk>aside>.stack>.row{align-items:end;padding-block:1em}
+ .teamDesk>aside>.stack>.row>label{flex:1}
+}

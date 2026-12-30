@@ -229,3 +229,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - Zadania widoczne w zakresie użytkownika przez `/api/v1/tasks/`, wykonawcy z `sales/assignees/`. Filtrowanie po osobie, stanie i lokalnym dniu do kolejnej północy, stronicowanie oraz przejście do karty kontaktu.
 - Próba przeglądarkowa: zmiana terminu w drugiej sesji, weryfikacja dwóch dni i powiązania z adresem. To odrębna powierzchnia od symulacji /f2/.
+
+### Administracja 48 i 54
+
+- Organizacja i zespół: rozdzielenie zapisania danych i wysłania, kontrola zmian roli i dostępu, odrzucenie duplikatów, lista oczekujących z wycofaniem. Stan systemu: wybór usługi i ponowne sprawdzenie bez kasowania innych alarmów. Symulacja; testy `f2-admin-desk.spec.ts`.
+- [19447c1](https://github.com/Lipskus/MailLido/actions/runs/52733779184): 187 testów zaliczonych, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52733779150): 8/8.

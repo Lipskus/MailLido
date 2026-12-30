@@ -1467,13 +1467,28 @@ function screen(n){
  case 43:case 44:case 45:return mailboxSettings(n)
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),'<p id="signature">Adam Kowalski · Zespół</p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
- case 48:return layout(stack(heading('Zespół · Europe/Warsaw'),table('Osoba|Rola|Skrzynki',[[adam,'Administrator',email],[ewa,'Sprzedaż','Brak']]),link(49,'Zmień uprawnienia')),stack(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),save('Utwórz zaproszenie'),btn('invite','Wyślij zaproszenie')))
+ case 48:{
+  const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
+  const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),link(43,'Skrzynki zespołu'),link(51,'Sieć i dostęp'),link(50,'Historia zmian'),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'))
+  const team=stack(between(heading('Zespół'),tag('2 użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example','Administrator',email],[row(ava(ewa),ewa),'ewa@zespol.example','Sprzedaż','Brak']]),
+   heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),save('Utwórz zaproszenie')),
+   s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
+   log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Akcja',pending):'Brak zaproszeń',panels(48).main)
+  return intro+grid(organization,team,'teamDesk')
+ }
  case 49:return layout(stack(heading('Sprzedaż · Ewa Lis'),table('Obszar|Odczyt|Edycja|Zatwierdzanie|Wykonanie',['Kontakty','Firmy','Szanse','Kampanie','Eksport'].map((x,i)=>[x,...[0,1,2,3].map(j=>check('p'+i+j,'',i<3&&j===0))])),heading('Skrzynki'), 'Brak dostępu',save('Zapisz zmiany')),stack(heading('Wpływ na pracę'),'Zadanie pozostaje dostępne. Korespondencja pozostaje prywatna.',link(50,'Historia zmian')))
  case 50:return layout(table('Czas|Wykonawca|Operacja|Wynik',[['10:41',adam,'Zlecenie telefonu','Zapisano'],['10:00',adam,'Uprawnienia Ewy','Zapisano'],['09:45',adam,'Utworzenie konta Ewy','Zapisano']]),stack(heading('Zmiana uprawnień'),'Przed: brak dostępu','Po: odczyt firm','Powód: obsługa telefonów','Wstrzymane zadania: 0',link(49,'Role')))
  case 51:return layout(stack(heading('Prywatny CRM'),list(['VPN','NetBird'],['Dostęp','Cloudflare Access']),heading('Usługa publiczna'),list(['Host','link.zespol.example'],['Test','200'],['Ostatnie potwierdzenie',s.confirmedDecisions?'10:28':'—'],['Zaległe zdarzenia',Number(!!s.pending)])),stack(heading(s.edgeOff?'Przerwa w dostępności':'Stan połączenia'),s.edgeOff?'Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Połączono · brak zaległych zdarzeń.',test,link(56,'Sprawdź rozbieżności')))
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
  case 53:return authView(s.unsub?'Rezygnacja zapisana':'Czy chcesz zrezygnować z kolejnych wiadomości?',s.unsub?'Możesz zamknąć stronę.':row(btn('unsubscribe','Potwierdź rezygnację','primary'),btn('cancel','Anuluj')))
- case 54:return layout(table('Usługa|Stan|Kontrola',['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja'].map((x,i)=>[x,i===2?'Opóźnienie':'OK','10:24'])),stack(heading('Dwa opóźnione zadania'),'Ostatnia udana kontrola 10:17','Dysk 41%<progress value="41" max="100"></progress>',link(27,'Sprawdź wynik próby'),test))
+ case 54:{
+  const services=['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja']
+  const notes=['Połączenie z bazą CRM','Dostępna kolejka','Dwa opóźnione zadania','Następne uruchomienie 10:25','Wykorzystanie 41%','Kontrola załączników','Odbiór poczty']
+  const index=s.serviceIndex??2
+  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(i===2?'Opóźnienie':'OK'),s.controls?.[i]||'10:24',notes[i]])
+  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Kontekst CRM'),link(43,'Skrzynki pocztowe'),link(51,'Usługa publiczna'),link(55,'Kopie zapasowe')),
+   stack(between(heading(services[index]),tag(index===2?'Opóźnienie':'OK')),notes[index],index===2?'Ostatnia udana kontrola 10:17':'',row(test,link(27,'Sprawdź wynik próby')),log,heading('Dysk · 41%'),'<progress value="41" max="100"></progress>',panels(54).main),'systemDesk')
+ }
  case 55:return intro+backupDesk()
  case 56:return intro+restoreDesk()
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
@@ -1872,6 +1887,12 @@ function extra(a,k){
    const address=selectedMailbox()
    if(address!==email){s.otherLimits??={};s.otherLimits[address]=values;s.log[45]='Zapisano limity';render();return}
   }
+  if(id===48){
+   values.invite=val('invite').toLowerCase()
+   if(!values.invite||!field('invite').validity.valid)return notice('Podaj poprawny adres e-mail.')
+   if([email,'adam@zespol.example','ewa@zespol.example'].includes(values.invite))return notice('Adres jest już w zespole.')
+   if(s.pendingTeam?.some(p=>p.invite===values.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')
+  }
   if(id===59)s.dark=checked('dark')
   if(id===65){
    if(!val('name')||!val('phone')&&!val('email'))return notice('Podaj nazwę i telefon lub e-mail.')
@@ -1941,7 +1962,18 @@ function extra(a,k){
   el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','SEQUENCE:'+((s.meetings.find(m=>m.key===s.editMeeting).revision||1)-1),'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+escapeIcs(val('subject')),'LOCATION:'+escapeIcs(val('where')),'DESCRIPTION:'+escapeIcs(val('description')),...(val('joinUrl')?['URL:'+val('joinUrl')]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
   el.download='spotkanie.ics';el.click();return
  }
+ case 'revokeTeam':
+  if(!s.pendingTeam?.[+k])return
+  s.pendingTeam.splice(+k,1);msg='Wycofano zaproszenie';break
  case 'invite':
+  if(id===48){
+   const draft=s.fields[48]
+   if(!draft?.invite||draft.invite!==val('invite').toLowerCase()||draft.role!==val('role')||draft.access!==checked('access'))return notice('Zapisz aktualne dane zaproszenia przed wysyłką.')
+   s.pendingTeam??=[]
+   if(s.pendingTeam.some(p=>p.invite===draft.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')
+   s.pendingTeam.push(draft);delete s.fields[48]
+   msg='Zaproszenie wysłane · symulacja';break
+  }
   if(id===34){
    if(!cleanMeeting())return notice('Zapisz zmiany przed wysłaniem zaproszenia.')
    const meeting=s.meetings?.find(m=>m.key===s.editMeeting)
@@ -1957,7 +1989,14 @@ function extra(a,k){
  case 'revenue':s.revenue=!s.revenue;break
  case 'revoke':return show('Unieważnić klucz CRM? '+btn('confirmRevoke','Potwierdź unieważnienie'))
  case 'confirmRevoke':dialog.close();s.revoked=true;break
- case 'test':if(id===43||id===45){
+ case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
+ case 'test':
+  if(id===54){
+   const index=s.serviceIndex??2
+   s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL')
+   msg='Kontrola · '+s.controls[index]+(index===2?' · opóźnienie nadal występuje':' · OK');break
+  }
+  if(id===43||id===45){
    const address=selectedMailbox()
    const failed=inactiveAccount(address)||s.replyDown&&address===s.routeReply
    s.mailTests??={};s.mailTests[address]=new Date().toLocaleString('pl-PL')

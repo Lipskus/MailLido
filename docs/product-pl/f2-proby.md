@@ -39,7 +39,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |05|DE strona 3, karta w osobnej zakładce, firma, wątek, powrót do zaznaczenia|treść z serwera i uprawnienia|
 |06|[Osobna historia trzech adresów](../../next/web/tests/f2-recipient-context.spec.ts)|trwałe relacje z wieloma firmami|
 |07|Wznowienie i korekta [07/50](../../next/web/tests/f2-import-ledger.spec.ts)|trwałość po stronie serwera|
-|08|Zamrożenie składu|faktyczne członkostwo po kwalifikacji|
+|08|[Filtry, próbka i zamrożenie składu](../../next/web/tests/f2-context.spec.ts)|faktyczne członkostwo po kwalifikacji|
 |09|Scalanie z blokadą|równoległa edycja pola i role|
 |10|Archiwizacja i sprzeciw|odrębne wznowienie jednej aktywnej serii|
 |11|Konflikt przy odpowiedzi|równoległy zapis drugiej osoby|
@@ -54,7 +54,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |20|[Odroczenie, północ i powrót do oryginału](../../next/web/tests/f2-money-alert.spec.ts)|wykonanie alertu przez pracownika|
 |21|Pauza reguły|zdarzenie z kolejki|
 |22|Odwołanie klucza|utrata dostępu do plików i API|
-|23|Ponowny test IMAP|drugie konto i podpis|
+|23|[Ponowny test, podpis DE, osobne limity i historia](../../next/web/tests/f2-accounts.spec.ts)|rzeczywisty IMAP|
 |24|Nieudane odnowienie|dziennik dostawcy DNS|
 |25|Oczekująca decyzja|rozdzielone bazy|
 |26|Wybór pary, blokada i plan naprawy|realne odtworzenie pary baz|
