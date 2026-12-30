@@ -1543,3 +1543,7 @@ Migracja 0014 testowego katalogu rozdziela zapisy na listę i decyzję o kontakc
 ### F3 · 59 · drugi list do lokalnego odbiornika
 
 [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384642) wykazał, że odbiornik testowy kończył pracę po jednej sesji SMTP. Teraz obsługuje kolejne połączenia na tym samym porcie 127.0.0.1 do końca próby. Nadal wymagane są dwie oddzielne koperty i dokładnie dwa przyjęcia po ponowieniu. Weryfikacja w toku.
+
+### F3 · 59 · osobne pliki i blokada po zatwierdzeniu
+
+Druga wersja próby korespondencji do dwóch firm dodaje rzeczywiste pliki tekstowe z fikcyjną treścią. Porównujemy odbiorcę, nazwę pliku oraz bajty po dekodowaniu MIME. Dodano sprawdzenie blokady całej wysyłki po zatwierdzeniu trzech rodzajów marketingowych i kontrolę, że zwykła promocja ani pierwszy kontakt nie tworzą zapisów na listę. Bez zewnętrznego transportu. Oczekuje na CI.

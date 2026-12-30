@@ -11,6 +11,7 @@ from email.parser import BytesParser
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -20,6 +21,7 @@ from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignat
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch, recover_interrupted
 from contacts.models import Contact, OutboundBlock, RecipientIdentity
+from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.contact_review import review, withdraw
@@ -725,10 +727,10 @@ def test_worker_loss_after_loopback_acceptance_never_requeues(client, settings, 
     assert letter["Subject"] == "Dokument"
 
 
-def test_two_firms_get_separate_agreed_documents_without_public_service(
-    client, settings, local_receiver
-):
+@pytest.mark.parametrize("with_files", [False, True])
+def test_separate_documents_during_outage(client, settings, local_receiver, tmp_path, with_files):
     settings.CORE_SENDING_ENABLED = True
+    settings.MEDIA_ROOT = tmp_path
     org, user, first, encrypted = imported_receiver(client, local_receiver, "pl")
     first.company = "Port"
     first.save(update_fields=["company"])
@@ -759,6 +761,16 @@ def test_two_firms_get_separate_agreed_documents_without_public_service(
     intents = list(campaign.sendintent_set.order_by("recipient"))
     assert len(intents) == 2
     for intent in intents:
+        if with_files:
+            data = texts[intent.language].encode()
+            name = intent.language + ".txt"
+            Attachment.objects.create(
+                intent=intent,
+                name=name,
+                file=ContentFile(data, name=name),
+                content_type="text/plain",
+                size=len(data),
+            )
         assert deliver(intent.pk, edge) == "accepted"
     edge.available = True
     for intent in intents:
@@ -772,14 +784,21 @@ def test_two_firms_get_separate_agreed_documents_without_public_service(
         letter = BytesParser(policy=policy.default).parsebytes(raw)
         assert not letter.defects and not letter["Cc"] and not letter["Bcc"]
         assert recipients == [intent.recipient] and letter["To"] == intent.recipient
-        assert letter.get_content_type() == "text/plain"
-        assert letter.get_content().splitlines() == [texts[intent.language], "", "Adam Kowalski"]
+        body = letter.get_body(preferencelist=("plain",))
+        assert body.get_content_type() == "text/plain"
+        assert body.get_content().splitlines() == [texts[intent.language], "", "Adam Kowalski"]
+        assert not any(part.get_content_type() == "text/html" for part in letter.walk())
+        files = list(letter.iter_attachments())
+        assert len(files) == int(with_files)
+        if with_files:
+            assert files[0].get_filename() == intent.language + ".txt"
+            assert files[0].get_payload(decode=True) == texts[intent.language].encode()
         assert not letter["List-Unsubscribe"] and not letter["List-Unsubscribe-Post"]
         assert not intent.unsubscribe_url and not intent.recipient_link_id
         for other in intents:
             if other.pk != intent.pk:
                 assert other.recipient.encode() not in raw
-                assert texts[other.language] not in letter.get_content()
+                assert texts[other.language] not in body.get_content()
         assert letter["Message-ID"]
         message_ids.add(str(letter["Message-ID"]))
     assert len(message_ids) == 2
@@ -875,3 +894,36 @@ def test_review_does_not_replace_the_public_service(prepared_review, local_recei
     assert start_reviewed(intent, edge) == "marketing_blocked"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
     assert ListSubscription.objects.count() == int(kind == "newsletter")
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+def test_address_block_overrides_approved_review(prepared_review, local_receiver, kind):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        ListSubscription.objects.create(audience=audience, identity=contact.identity)
+    review(user, intent.pk, "CRM-4", audience=audience.pk if audience else None)
+    OutboundBlock.objects.create(identity=contact.identity, updated_by=user, note="All mail")
+    assert start_reviewed(intent, edge) == "recipient_blocked"
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion"])
+def test_marketing_does_not_create_list_membership(prepared_review, local_receiver, kind):
+    user, _, edge, draft = prepared_review
+    intent = draft(kind)
+    review(user, intent.pk, "CRM-5")
+    assert start_reviewed(intent, edge) == "accepted"
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert not ListSubscription.objects.exists()
+    assert SendAttempt.objects.count() == 1
+    [(envelope, raw)] = local_receiver.messages
+    assert envelope == [intent.recipient]
+    letter = BytesParser(policy=policy.default).parsebytes(raw)
+    assert letter.get_content_type() == "text/plain"
+    assert "Odpowiedz STOP" in letter.get_content()
+    assert intent.unsubscribe_url in letter.get_content()
+    assert "utm_" not in letter.get_content()
