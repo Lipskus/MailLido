@@ -281,3 +281,44 @@ def test_failed_audit_rolls_back_decision_and_sessions(members, monkeypatch, act
     assert Membership.objects.get(role="owner") == (target if action == "accept" else owner)
     assert LoginSession.objects.filter(revoked=True).count() == (2 if action == "accept" else 0)
     current(third)
+
+
+def test_reactivation_does_not_restore_prior_authority(members):
+    (owner, first), (target, second), _ = members
+    target.role = "admin"
+    target.can_export = True
+    target.save(update_fields=["role", "can_export"])
+    box = Mailbox.objects.create(organization=owner.organization, name="Team")
+    MailboxGrant.objects.create(user=target.user, mailbox=box)
+    thread = Thread.objects.create(mailbox=box, subject="Port")
+    _, key = issue(target.user, box.pk, "Report", timezone.now() + timedelta(hours=1))
+    person = Person.objects.create(owner=target.user, name="Port")
+    job = schedule(target.user, [person.pk])
+    assert advance(target.user, job) == "ready"
+    offer = propose(current(first), target.pk)
+    assert read_subject(key, thread.pk) == "Port"
+    url = f"/api/v1/team/{target.pk}/"
+    for active in (False, True):
+        response = first.patch(url, {"active": active}, content_type="application/json")
+        assert response.status_code == 200
+        target.refresh_from_db()
+        assert target.active is active and not target.can_export
+        assert not LoginSession.objects.filter(user=target.user, revoked=False).exists()
+        assert not MailboxGrant.objects.filter(user=target.user).exists()
+        assert Person.objects.get(pk=person.pk).owner_id == target.user_id
+
+    MailboxGrant.objects.create(user=target.user, mailbox=box)
+    with pytest.raises(PermissionDenied):
+        read_subject(key, thread.pk)
+    assert advance(target.user, job, download=True) is None
+    assert DirectoryExport.objects.get(pk=job).state == "blocked"
+    login = second.post(
+        "/api/v1/auth/login/",
+        {"username": target.user.username, "password": "test-password-only"},
+        content_type="application/json",
+    )
+    assert login.status_code == 200
+    with pytest.raises(Conflict):
+        resolve(current(second), offer, "accept")
+    resolve(current(first), offer, "cancel")
+    assert Membership.objects.get(role="owner") == owner

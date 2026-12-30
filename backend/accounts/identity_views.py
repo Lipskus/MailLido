@@ -210,9 +210,14 @@ def members(request, member_id=None):
             role = data.validated_data.get("role", target.role)
             if actor.role != "owner" and (target.role == "admin" or role == "admin"):
                 raise PermissionDenied("Only owner can manage administrators")
+            active = data.validated_data.get("active", target.active)
+            if not active and data.validated_data.get("can_export"):
+                raise APIValidationError("Cannot grant export to an inactive account")
             target.role = role
-            target.active = data.validated_data.get("active", target.active)
-            target.can_export = data.validated_data.get("can_export", target.can_export)
+            target.can_export = active and data.validated_data.get(
+                "can_export", target.active and target.can_export
+            )
+            target.active = active
             target.security_version += 1
             target.save()
             if not target.active:

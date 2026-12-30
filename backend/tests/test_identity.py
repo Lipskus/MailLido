@@ -198,7 +198,7 @@ def test_deactivation_removes_mailbox_grants_and_reactivation_does_not_restore(o
     client, _, _ = enrolled(owner)
     member = get_user_model().objects.create_user(username="departing")
     membership = Membership.objects.create(
-        user=member, organization=owner.membership.organization, role="member"
+        user=member, organization=owner.membership.organization, role="member", can_export=True
     )
     mailbox = Mailbox.objects.create(organization=owner.membership.organization, name="Private")
     MailboxGrant.objects.create(user=member, mailbox=mailbox, can_send=True)
@@ -212,6 +212,13 @@ def test_deactivation_removes_mailbox_grants_and_reactivation_does_not_restore(o
             == 200
         )
         assert not MailboxGrant.objects.filter(user=member).exists()
+        membership.refresh_from_db()
+        assert not membership.can_export
+        if not active:
+            response = client.patch(
+                url, {"can_export": True}, content_type="application/json", HTTP_X_CSRFTOKEN=token
+            )
+            assert response.status_code == 400
 
 
 @pytest.mark.parametrize("role", ["owner", "admin", "member", "viewer"])

@@ -1463,3 +1463,7 @@ Przy błędzie sieci, 429 lub 5xx podczas kontroli podglądu CRM ukrywa dane i z
 ### F2 · 04 i 67 · wybór osoby w zespole
 
 Próba 27 obejmuje wybór osoby z bocznego panelu lub listy, licznik otwartych zadań, anulowanie zmiany z zaznaczeniem i przejście między motywami po odświeżeniu. Zakres osoby jest wspólny dla obu agend. Czekamy na pomiar i testy.
+
+### F3 · U4 · wyłączenie konta i powrót
+
+Wyłączenie członkostwa usuwa dodatkowe nadanie eksportu. Nieaktywnej osobie nie można go nadać. Zwykła reaktywacja nie przywraca nadania. Prawa wynikające z roli pozostają osobnym źródłem. Próba łączy zmianę członkostwa v1 z wcześniejszą propozycją własności, gotowym plikiem i kluczem do ponownie nadanej skrzynki w testowym v2. Weryfikacja w CI.
