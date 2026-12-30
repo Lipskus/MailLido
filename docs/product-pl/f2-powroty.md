@@ -1,10 +1,10 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 1518631](https://github.com/Lipskus/MailLido/actions/runs/52784219341) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 9ed3a1d](https://github.com/Lipskus/MailLido/actions/runs/52788548018) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
-W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGB. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 37 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
+W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGB. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 38 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
 
 |Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGB|
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L844)|Scalenie i stary link|12|„Udział wstrzymany”|6.692%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.510%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L902)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
-|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
+|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|1.720%|
 |[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|0%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|Zadanie przed regułą|32|„Omówić ofertę”|0.677%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon|32|„Omówić ofertę”|0.976%|
@@ -66,4 +66,4 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[56](../../next/web/tests/f2-scenarios.spec.ts#L1478)|Kalendarz regionu|24|„Brak kalendarza”|0.270%|
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|Zestaw po utracie praw|32|„Omówić ofertę”|0.639%|
 |[58](../../next/web/tests/f2-scenarios.spec.ts#L1524)|Synchronizacja kalendarza|33|„Prezentacja”|0%|
-|[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje|19|„Zakaz całej”|0.340%|
+|[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje|19|„Zakaz całej”|0.326%|

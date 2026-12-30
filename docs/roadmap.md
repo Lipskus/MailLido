@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 1518631 — [260/260 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52784219341), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 9ed3a1d — [264/264 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52788548018), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52788547996). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -609,3 +609,11 @@ Dwa dodatkowe przebiegi dla marketingu i newslettera. Osobna kontrola podstawy w
 ### F2 · 27 · dostęp do paneli przy 360 px
 
 Przy szerokości do 1050 px reguła nawigacji ukrywała również zagnieżdżone panele robocze. Przywrócono dostęp z przewijaniem. Dodatkowy test obejmuje 08, 13, 17, 22, 23, 28 i 38 oraz przejście z ostatniego duplikatu do kontroli importu. Na 13 kontroluje również widoczność pola potwierdzenia i całego przycisku w 1440 × 900. [Poprzedni przebieg 49069a7](https://github.com/Lipskus/MailLido/actions/runs/52787056899) 261/261.
+
+### F2 i F3 · weryfikacja 9ed3a1d
+
+[Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52788548018) 264/264, w tym 59 prób podstawowych, warianty HTML i tekstu oraz kontrola paneli przy 360 px. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52788547996) 8/8. [Backend](https://github.com/Lipskus/MailLido/actions/runs/52788547996/job/163395489154) 223/223, [przeglądarka CRM](https://github.com/Lipskus/MailLido/actions/runs/52788547996/job/163395489272) 7/7.
+
+Zweryfikowano ponownie różnice RGBA dla wszystkich ekranów i 59 par po odświeżeniu. Wynik względem 5e2e6a4 to 42 ekrany z mniejszym udziałem dużych różnic, 19 z większym, 6 bez zmian. Średnia 13,57% → 13,58%. Identyczne pikselowo 0/67. Najwięcej rozbieżności pozostaje na 67, 55 i 13. W 38 z 59 prób zmienił się obraz po odświeżeniu. Wszystkie asercje powrotu przeszły. Nie każdy element obrazu jest objęty asercją.
+
+[Otwarte warianty](product-pl/f2-proby.md) i [granice prób F3](product-pl/f3.md) pozostają częścią planu. Szczególnie istotne są powrót z pełnego edytora, uprawnienia integracji, tożsamość wieloadresowa w CRM i kontrola przed drugim krokiem przez rzeczywistą kolejkę. Bez wdrożenia produkcyjnego.
