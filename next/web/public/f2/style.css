@@ -2059,3 +2059,21 @@ button.boardSum.flat:is(:focus-visible,:hover){text-decoration:underline;color:v
 .nightDesk [data-action^="agendaPerson:"]{padding:0;text-align:left;font-weight:bold}
 .nightDesk [data-action^="agendaPerson:"][aria-pressed=true]{color:var(--accent);text-decoration:underline}
 .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]) small{font-weight:400}
+
+.boardTools:has(>.bar){padding:0}
+.boardTools>.bar{padding-block:.5em;flex-wrap:wrap}
+.boardTools>.bar>.row{flex-wrap:wrap}
+.boardTools>.bar a{color:inherit;text-decoration:none;padding:.46em .72em;border:1px solid var(--line);border-radius:.32em}
+.boardTools>.bar a.current{color:var(--accent);border-color:currentColor}
+.salesBoard.fiveStages{grid-template-columns:repeat(5,minmax(15.8em,1fr))}
+.salesBoard>.stack .box>.stack>a{display:block;line-height:1.16;font-size:1.07em}
+.salesBoard>.stack .box>.stack>.row{flex-wrap:wrap;gap:.45em}
+.salesBoard>.stack .box>.stack>.row:first-child{color:var(--ink);font-size:.94em}
+.salesBoard>.stack .box>.stack>.row b{font-weight:600}
+.salesBoard>.stack .box>.stack>.between{border:0;padding:0}
+@media(min-width:1200px){
+ .salesBoard.fiveStages{grid-template-columns:repeat(5,minmax(0,1fr));gap:.48em;padding:.6em}
+ .salesBoard.fiveStages>.stack{padding:.52em;overflow-wrap:anywhere}
+ .salesBoard.fiveStages>.stack>.between{min-height:3em;flex-wrap:wrap}
+ .salesBoard.fiveStages>.stack>.box{margin-top:.45em;padding:.6em .7em}
+}

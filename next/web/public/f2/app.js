@@ -3157,21 +3157,22 @@ function salesDesk(n){
  if(n===29){
   const shown=boardScope(data)
   const totals=(items,index='all')=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>btn('boardSum:'+unit+'-'+index,'<b>'+sum(items,unit)+'</b>','flat boardSum'))
-  const controls=between(row(heading('Portfel'),...totals(shown)),row(
+  const controls=title('Sprzedaż',row('<b>Portfel</b>',...totals(shown)),spacer,row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
-   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy')))
-  const columns=salesStages.map(stage=>{
+   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy','current')),tag('Symulacja'),btn('menu',limited()?'Menu':'Wszystkie widoki'))
+  const columns=salesStages.filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
-    return box(row(icon('building'),dealLabel(r)),esc(people[r.i][1]),'<b>'+money(r.value,r.unit)+'</b>',
-     row(icon('user'),esc(customer(r.i))),f.close?row(icon('date'),shortDate(f.close)):'',
+    return box(row(icon('building'),esc(people[r.i][1])),dealLabel(r),
+     row('<b>'+money(r.value,r.unit)+'</b>',f.close?row(icon('date'),shortDate(f.close)):''),
+     row(icon('user'),esc(customer(r.i))),
      between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small')))
    }))
   })
   return '<div class="boardTools">'+controls+'</div>'+(shown.length?'':'<p role="status">Brak szans dla tych filtrów.</p>')+
-   '<div class="board salesBoard">'+columns.join('')+'</div>'
+   '<div class="board salesBoard '+(columns.length===5?'fiveStages':'')+'">'+columns.join('')+'</div>'
  }
  if(n===30){
   const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
@@ -3767,7 +3768,8 @@ function screen(n){
  case 26:return queueView()
  case 27:return intro+attemptReview()
  case 28:return templateScreen(intro)
- case 29:case 30:return intro+nav+salesDesk(n)
+ case 29:return salesDesk(n)
+ case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
  case 33:return intro+nav+calendar()
  case 34:return meetingEditor()

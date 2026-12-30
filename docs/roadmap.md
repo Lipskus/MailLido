@@ -1475,3 +1475,7 @@ Wyłączenie członkostwa usuwa dodatkowe nadanie eksportu. Nieaktywnej osobie n
 ### F2 · 29 i 31 · weryfikacja sum po wygranej
 
 [Przebieg 6dcb01b](https://github.com/Lipskus/MailLido/actions/runs/52849944179) zakończył 407/408 prób. Starsza próba wracała na tablicę bez potwierdzenia wartości. Dodano sprawdzenie 12 000 EUR i zatwierdzenie. Nadal wymagamy spadku sumy ofert z 43 000 do 31 000 EUR, wzrostu wygranych do 34 000 EUR i pojedynczej karty.
+
+### F2 · 29 · szerokość tablicy i przegrane
+
+Połączono nagłówek i filtry. Karta pokazuje firmę nad nazwą szansy, wartość obok terminu i opiekuna pod kontaktem. Widok początkowy ma pięć kolumn jak w F1. Gdy w zakresie jest strata, pokazujemy szóstą kolumnę z jej wartością i linkiem do szczegółów. Nowy test sprawdza pierwszą stratę, powrót i ponowne otwarcie.
