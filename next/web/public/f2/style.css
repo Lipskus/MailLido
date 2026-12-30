@@ -2161,3 +2161,22 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .nightDesk .chosen td .avatar{background:#08775e;color:white}
  .todayDesk>section tr[data-overdue=true] td:nth-child(3){color:#bb2828;font-weight:650}
 }
+
+.backupDesk .localOnly{color:var(--ink);font-weight:500}
+.backupDesk .pairArchive tr:has(.current){background:var(--sel)}
+.backupDesk .pairArchive tr:has(.current) td:first-child{box-shadow:inset 3px 0 var(--accent)}
+.backupDesk .pairSummary .between{gap:.4em;flex-wrap:wrap}
+.backupDesk .pairSummary .tag{font-size:.94em}
+@media(min-width:1301px){
+ main[data-screen="55"] .backupDesk .pairArchive table{table-layout:fixed}
+ .backupDesk .pairArchive th:first-child{width:20%}
+ .backupDesk .pairArchive th:nth-child(2){width:12%}
+ .backupDesk .pairArchive th:nth-child(3){width:22%}
+ .backupDesk .pairArchive th:nth-child(4){width:18%}
+ .backupDesk .pairArchive th:last-child{width:5%}
+ .backupDesk .pairArchive td button[data-action^="pickPair:"]{padding-inline:.26em;text-align:left}
+ main[data-screen="55"] .backupDesk .pairArchive td{padding-block:.12em}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive>small{max-width:36em}
+ .backupDesk .pairSummary>div{align-self:stretch}
+ .backupDesk .pairSummary h2{font-size:1.04em}
+}

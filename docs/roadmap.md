@@ -1571,3 +1571,7 @@ W pilotażu właściciel może wycofać decyzję przed wysyłką. Zmiana podpisu
 ### F2 · 04 i 67 · ta sama kolejność spraw
 
 W ciemnym widoku imię i nazwisko są nad firmą, właściciel przed terminem, a aktywna sprawa ma obrys. Dodano kategorię i powiązanie w szczegółach. Test sprawdza pozycję, grupę, firmę, termin i właściciela każdego wiersza w obu motywach i po odświeżeniu.
+
+### F2 · 55–56 · stan kopii po błędzie
+
+Kolumny obu archiwów są wyrównane. Plik bez zakończonego transferu ma stan „Tylko lokalnie”. Po nieudanej próbie odtworzenia tabela i szczegóły pokazują liczbę niezgodnych usunięć i nierozliczonych prób mimo poprawnego transferu obu plików.
