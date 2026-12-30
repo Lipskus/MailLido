@@ -2764,6 +2764,28 @@ function apiDesk(intro,log){
   stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
    '<div class="warning">Symulacja zapisuje wyłącznie opis i oznaczenie klucza. Dostęp wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
 }
+function networkLog(action){
+ s.networkEvents??=[]
+ const at=new Date().toLocaleTimeString('pl-PL')
+ s.networkEvents.unshift([at,action,s.edgeOff?'Brak połączenia':'HTTP 200'])
+ s.networkEvents.length=Math.min(12,s.networkEvents.length)
+ return at
+}
+function networkView(intro,log){
+ const events=[...(s.networkEvents||[]),['10:42','Test publicznego punktu','HTTP 200'],['10:37','Ponowne połączenie VPN','Połączono'],['10:28','Utrata łączności','Przekroczony czas'],['10:12','Test publicznego punktu','HTTP 200'],['09:55','Aktualizacja dostępu','Cloudflare Access']].slice(0,6)
+ const status=s.edgeOff?'Brak połączenia':'HTTP 200'
+ const left=stack(heading('Dostęp i połączenia'),heading('Prywatny CRM'),between('VPN · NetBird',tag('Połączono')),between('Cloudflare Access',tag('Aktywny')),
+  heading('Publiczny punkt końcowy'),between('Usługa publiczna',s.edgeOff?status:tag(status)),between('Adres publiczny','link.zespol.example'),
+  between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',Number(!!s.pending)),extraPanel(51),btn('test','Sprawdź ponownie'),log)
+ const center=stack(heading('Ostatnie zdarzenia'),table('Godzina|Zdarzenie|Szczegóły',events),
+  heading('Testy połączeń'),table('Test|Wynik|Czas',[
+   ['Publiczny punkt końcowy',status,s.edgeOff?'—':'142 ms'],['VPN (NetBird)','OK','48 ms'],['Cloudflare Access','OK','71 ms'],['DNS (link.zespol.example)','OK','18 ms']]),
+  '<div class="warning">'+(s.edgeOff?'Przerwa w dostępności. Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Poprzednia przerwa w dostępności · 10:28–10:37. Sprawdź potwierdzenia po przywróceniu połączenia.')+'</div>')
+ const paused=s.edgeOff||s.pending||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
+ const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),tag(paused?'Wstrzymana':'Aktywna')),link(26,'Sprawdź kolejkę'),
+  heading('Powiązany kontekst'),row(ava('Port'),link(7,'Port')),row(ava(directoryName()),link(2,esc(directoryName()))),heading('Powiązane osoby'),row(ava(adam),adam),row(ava(ewa),ewa),link(31,offer),link(56,'Sprawdź rozbieżności'),link(52,'Certyfikaty TLS'))
+ return intro+'<div class="networkDesk"><section class="stack">'+left+'</section>'+grid(center,right,'module')+'</div>'
+}
 function calendarAccounts(intro,log){
  const providers=['Google Calendar','Microsoft 365']
  const state=k=>s['disconnect'+k]?'Dostęp cofnięty':'Połączone'
@@ -2958,7 +2980,7 @@ function screen(n){
  }
  case 49:return permissionsDesk(intro,log)
  case 50:return auditDesk(intro)
- case 51:return layout(stack(heading('Prywatny CRM'),list(['VPN','NetBird'],['Dostęp','Cloudflare Access']),heading('Usługa publiczna'),list(['Host','link.zespol.example'],['Test','200'],['Ostatnie potwierdzenie',s.confirmedDecisions?'10:28':'—'],['Zaległe zdarzenia',Number(!!s.pending)])),stack(heading(s.edgeOff?'Przerwa w dostępności':'Stan połączenia'),s.edgeOff?'Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Połączono · brak zaległych zdarzeń.',test,link(56,'Sprawdź rozbieżności')))
+ case 51:return networkView(intro,log)
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
  case 53:return optOutView()
  case 54:{
@@ -3495,8 +3517,9 @@ function extra(a,k){
   s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);break
  }
  case 'edge':
-  s.edgeOff=!s.edgeOff;s.approved=false
-  if(!s.edgeOff&&s.pending){s.pending=false;s.stop=true;s.confirmedDecisions=1}
+  s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]
+  const checkedAt=networkLog(s.edgeOff?'Odłączono synchronizację':'Przywrócono synchronizację')
+  if(!s.edgeOff&&s.pending){s.pending=false;s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=checkedAt}
   break
  case 'filterBlocks':
   s.restrictionFilters={term:val('blockTerm'),origin:val('blockOrigin'),scope:val('blockScope'),state:val('blockState')}
@@ -4048,6 +4071,11 @@ function extra(a,k){
   if(id!==40||s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
   s.webhookPaused=!s.webhookPaused;break
  case 'test':
+  if(id===51){
+   networkLog('Test publicznego punktu')
+   msg=s.edgeOff?'Brak połączenia · synchronizacja zatrzymana':'Połączono · HTTP 200'
+   break
+  }
   if(id===40){
    if(s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
    if(s.webhookPaused)return notice('Webhook wstrzymany. Nie podjęto próby.')
@@ -4100,7 +4128,7 @@ function extra(a,k){
   if(s.unsub)return
   s.unsub=true;s.approved=false
   if(s.edgeOff)s.pending=true
-  else {s.stop=true;s.confirmedDecisions=1}
+  else {s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=new Date().toLocaleTimeString('pl-PL')}
   break
  case 'cancel':root.innerHTML=optOutView(true);return
  case 'endDevice':

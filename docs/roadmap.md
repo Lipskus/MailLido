@@ -959,3 +959,7 @@ Oddzielne pola imienia i nazwiska, dodatkowy e-mail i adres na karcie. Wyszukiwa
 ### F2 · weryfikacja 7d571e8
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52817489323) · 318/318 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Po odświeżeniu zmienił się obraz w 39 próbach. Późniejszy przebieg [2c9843b](https://github.com/Lipskus/MailLido/actions/runs/52817716376) zakończył się wynikiem 319/319.
+
+### F2 · 51 · kontrola połączenia i zaległych rezygnacji
+
+Trzy kolumny zgodne z podziałem makiety. Po odłączeniu wynik HTTP 200 pozostaje tylko w historii. Ponowny test w czasie przerwy nie potwierdza decyzji. Przywrócenie połączenia zapisuje godzinę potwierdzenia. Wariant 25 powtarza kontrolę po połączeniu i sprawdza licznik po odświeżeniu. Wynik oczekuje.

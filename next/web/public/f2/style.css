@@ -1562,3 +1562,13 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  .identities .grid.module{grid-template-columns:54% 46%}
  .identities textarea{min-height:14em}
 }
+.networkDesk>section{padding:1.15em;overflow-wrap:anywhere;border-right:1px solid var(--line)}
+.networkDesk>section>.between{padding:.5em 0;border-bottom:1px solid var(--line)}
+.networkDesk h2{padding:.6em 0}
+.networkDesk .warning{display:block;border:1px solid var(--warn);padding:1em}
+.networkDesk td{white-space:normal;padding:.82em .55em}
+@media(min-width:1051px){
+ .networkDesk{display:grid;grid-template-columns:28.5% minmax(0,1fr)}
+ .networkDesk .grid.module{grid-template-columns:51% 49%}
+ .networkDesk section{min-width:0;font-size:.95em}
+}
