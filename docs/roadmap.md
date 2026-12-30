@@ -1735,3 +1735,7 @@ Menu obejmuje kontakt, firmę, wiadomość, kampanię, szansę, telefon i spotka
 ### F3 · 05 · powrót do prywatnego filtra
 
 W CRM v1 dla listy kontaktów bez ograniczenia do firmy fraza z formularza trafia do Django w treści POST. Historia widoku przechowuje odwołanie związane z sesją, rolą i wersją uprawnień. Ostatnie osiem filtrów można przywrócić przez 15 minut. Wyniki są pobierane od nowa, po wygaśnięciu widok wraca do pierwszej strony. Próby obejmują drugą sesję tego samego użytkownika, archiwizację, wylogowanie i powrót w Chromium do trzeciej strony DE. Kontrakt API czeka na porównanie w CI.
+
+### F3 · 05 · kontrakt powrotu do wyników
+
+Backend aa17cc8 przeszedł 395/395 testów. Trzy zadania frontendu zatrzymała ta sama różnica w generowanych plikach. Zsynchronizowano OpenAPI i typy TypeScript dla POST /api/v1/contacts/search/ z wynikiem generatora CI. Powrót w przeglądarce czeka na ponowny przebieg.

@@ -992,6 +992,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkbookText'
           description: ''
+  /api/v1/contacts/search/:
+    post:
+      operationId: contacts_search_create
+      tags:
+      - contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactSearchInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactSearchInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactSearchInput'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactSearchPage'
+          description: ''
   /api/v1/contacts/segments/:
     get:
       operationId: contacts_segments_list
@@ -3430,6 +3455,44 @@ components:
           type: integer
       required:
       - count
+      - results
+    ContactSearchInput:
+      type: object
+      properties:
+        phrase:
+          type: string
+          maxLength: 200
+        reference:
+          type: string
+          format: uuid
+        language:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        offset:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          default: 0
+    ContactSearchPage:
+      type: object
+      properties:
+        reference:
+          type: string
+          format: uuid
+        phrase:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactOutput'
+        count:
+          type: integer
+      required:
+      - count
+      - phrase
+      - reference
       - results
     ContactTags:
       type: object

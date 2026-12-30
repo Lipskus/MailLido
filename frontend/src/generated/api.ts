@@ -452,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contacts/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["contacts_search_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/segments/": {
         parameters: {
             query?: never;
@@ -1629,6 +1645,22 @@ export interface components {
             revision: number;
         };
         ContactPage: {
+            results: components["schemas"]["ContactOutput"][];
+            count: number;
+        };
+        ContactSearchInput: {
+            phrase?: string;
+            /** Format: uuid */
+            reference?: string;
+            /** @default  */
+            language: components["schemas"]["LanguageEnum"] | components["schemas"]["BlankEnum"];
+            /** @default 0 */
+            offset: number;
+        };
+        ContactSearchPage: {
+            /** Format: uuid */
+            reference: string;
+            phrase: string;
             results: components["schemas"]["ContactOutput"][];
             count: number;
         };
@@ -3458,6 +3490,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkbookText"];
+                };
+            };
+        };
+    };
+    contacts_search_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ContactSearchInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactSearchInput"];
+                "multipart/form-data": components["schemas"]["ContactSearchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactSearchPage"];
                 };
             };
         };
