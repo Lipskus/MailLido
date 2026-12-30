@@ -257,6 +257,9 @@ function taskPanel(history){
   (taskOffset?btn('taskPrev','Poprzednie zadania'):'')+(taskOffset+tasks.results.length<tasks.count?btn('taskNext','Kolejne zadania'):'')+'</section>'
 }
 let taskRows=[]
+function companyTasks(tasks){
+ return list('Zadania',tasks.map(d=>'<p>'+esc(d.title)+'</p>'))
+}
 function detail(r={},history){
  selected=r.id;revision=r.revision;dirty=false
  const company=section==='companies'
@@ -270,7 +273,7 @@ function detail(r={},history){
   b.closest('tr').classList.toggle('picked',!!r.id&&row.id===r.id)
  }
  side.innerHTML='<h2>'+(r.id?esc(r.name||r.email):company?'Nowa firma':'Nowy kontakt')+'</h2><form id="edit"><fieldset '+(canWrite()?'':'disabled')+'>'+input('name',company?'Nazwa firmy':'Imię i nazwisko',r.name,'maxlength="160" required')+fields+(canWrite()?submit('Zapisz'):'')+'</fieldset></form>'+btn('cancel','Zamknij')
- if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+list('Zadania',r.tasks.map(d=>'<p>'+esc(d.title)+'</p>')))
+ if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+'<section id="companyTasks">'+companyTasks(r.tasks)+'</section>')
  if(history){
   taskRows=history.tasks.results
   side.insertAdjacentHTML('beforeend',restrictions(r)+taskPanel(history))
@@ -351,7 +354,19 @@ async function refreshAgenda(focused){
  }
  if(['day','owner','completed'].includes(focused?.name))return '#agenda [name='+focused.name+']'
 }
+async function refreshCompanyTasks(){
+ const panel=root.querySelector('#companyTasks')
+ if(!panel||!selected)return
+ const target=selected
+ const item=await api('companies/'+target+'/')
+ if(!panel.isConnected||target!==selected||section!=='companies')return
+ if(item.id!==target)throw Error('wrong company')
+ const row=shown.find(r=>r.id===target)
+ if(row)row.tasks=item.tasks
+ panel.innerHTML=companyTasks(item.tasks)
+}
 async function refreshMail(){
+ if(section==='companies')return refreshCompanyTasks()
  const panel=root.querySelector('#contactEvents')
  if(!panel||!selected||section!=='contacts')return
  const current=panel.querySelector('#mailPreview')

@@ -625,3 +625,7 @@ Po powrocie do agendy zawierającej zadania ze skrzynki CRM pobiera aktualny zak
 ### F2 · 26 · kopie i rezygnacje
 
 Na 55 osobne czasy utworzenia i transferu w tabelach CRM i usługi rezygnacji. Nowa para w symulacji oczekuje na transfer. Jego potwierdzenie nie nadaje wyniku odtworzenia. Próba 56 wykrywa brak E-103 i nadmiar E-100 przy równych liczbach, zachowuje wynik osobno dla każdej pary. Zgodność identyfikatorów sama nie wznawia kolejki. Bez połączeń z magazynem i bez zmiany danych użytkownika.
+
+### F3 · 22 · prywatne zadanie na karcie firmy
+
+Oprócz historii osoby i agendy ponowna weryfikacja obejmuje teraz otwartą kartę firmy. CRM odświeża listę zadań i zachowuje niezapisane pola oraz wersję edytowanego rekordu. Dodano oddzielny test z odebraniem dostępu w czasie edycji notatki firmy. [Agenda e1270c7](https://github.com/Lipskus/MailLido/actions/runs/52790210513/job/163401186685) przeszła w zestawie 8/8 prób przeglądarkowych CRM.

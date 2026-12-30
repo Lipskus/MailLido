@@ -162,3 +162,36 @@ test('F3 22: revoke mailbox access while the CRM agenda is open',async({page})=>
  await expect(date).toBeFocused()
  await expect(page.locator('[role=status]')).toContainText('Zadanie nie jest już dostępne')
 })
+
+test('F3 22: company card removes a revoked mailbox task but preserves unsaved company notes',async({page})=>{
+ test.setTimeout(60000)
+ const operator=account('member')
+ const email=randomUUID()+'@port.example'
+ const name='Firma '+randomUUID()
+ await page.goto('/crm/')
+ await page.getByLabel('Nazwa użytkownika').fill(operator.name)
+ await page.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+ await page.getByRole('button',{name:'Zaloguj się',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Firmy',exact:true})).toBeVisible()
+ const csrf=(await (await page.request.get('/api/v1/auth/csrf/')).json()).csrfToken
+ const response=await page.request.post('/api/v1/contacts/',{
+  headers:{'X-CSRFToken':csrf},data:{email,company:name,language:'de'}
+ })
+ expect(response.ok()).toBeTruthy()
+ const company=(await response.json()).company_id
+ expect(company).toBeTruthy()
+ mailboxFixture(operator.name,email)
+ await page.goto('/crm/?fixture=company#companies/'+company)
+ const tasks=page.locator('#companyTasks')
+ await expect(tasks).toContainText('Poufne zadanie ze skrzynki')
+ const notes=page.locator('#edit textarea[name=notes]')
+ await notes.fill('Rozmowa o stanowisku')
+ mailboxFixture(operator.name,email,true)
+ const fresh=page.waitForResponse(r=>r.url().endsWith('/companies/'+company+'/'))
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+ expect((await fresh).ok()).toBeTruthy()
+ await expect(tasks).toContainText('Zadania · 0')
+ await expect(page.locator('main')).not.toContainText('Poufne zadanie ze skrzynki')
+ await expect(notes).toHaveValue('Rozmowa o stanowisku')
+ await expect(page.locator('#edit [type=reset]')).toBeVisible()
+})
