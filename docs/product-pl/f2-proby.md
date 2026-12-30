@@ -53,7 +53,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |23|Ponowny test IMAP|drugie konto i podpis|
 |24|Nieudane odnowienie|dziennik dostawcy DNS|
 |25|Oczekująca decyzja|rozdzielone bazy|
-|26|Blokada odtworzenia|realne odtworzenie pary baz|
+|26|Wybór pary, blokada i plan naprawy|realne odtworzenie pary baz|
 |27|Wąski ekran i motyw|niemiecki interfejs i zoom|
 |28|Awarie integracji|niezależna kolejka powtórzeń|
 |29|List zewnętrzny|potwierdzenie przez Ewę|
@@ -76,7 +76,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |46|Rezerwa ręczna|rzeczywista kolejka|
 |47|[Sześć decyzji na stronie 3](../../next/web/tests/f2-quick.spec.ts), powrót i szkic bez wysyłki|równoległa zmiana praw, rzeczywiste pliki i wiele zakresów sprzeciwu|
 |48|Telefon centrali|osobna pusta firma|
-|49|Źródło sprzedaży|ponowna wysyłka oferty|
+|49|Kopie oferty i korekta źródła|rzeczywisty transport i historia zdarzeń|
 |50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|
 |51|Schemat importu|mapowanie i start z partii|
 |52|Dwa zaproszenia|zmiana i spóźniona zgoda|

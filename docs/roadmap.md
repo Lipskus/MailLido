@@ -149,3 +149,6 @@ Poczta → 12 / str. → 4 / str. → strona 3 → Działania. Sześć potwierdz
 
 ### F2 · kolejka partii i rezerwa
 [26/38/46/56](../next/web/tests/f2-queue.spec.ts) — domyślnie partie według terminu i regionu, po wyborze skład partii, bezpośrednio dostępne wyszukiwanie i filtr dnia. Wykorzystanie ręczne dotyczy tylko pierwszej doby planu. Weryfikacja sumy 120 odbiorców i przejścia 4 → 25 miejsc przy 46 wiadomościach ręcznych. Symulacja tygodnia, bez procesów nadawczych.
+
+### F2 · 29–31, 39, 55–56
+Tablica, lista i raport używają tych samych szans. Zmiana źródła nie nalicza ponownie kwoty. Widok kopii przypisuje wyniki kontroli do jednej pary, bez odblokowania kolejki przy braku danych. [Próby 26 i 49](../next/web/tests/f2-reconciliation.spec.ts) dotyczą symulacji w przeglądarce. Nie wykonują przywracania ani wysyłki.

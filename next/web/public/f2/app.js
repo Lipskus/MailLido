@@ -1154,12 +1154,12 @@ function daily(){
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
 function dealPage(){
- const phases=['Pozyskanie','Kwalifikacja','Oferta','Negocjacje','Zamknięcie']
+ const phases=['Kontakt','Rozmowa','Oferta','Negocjacje','Zamknięcie']
  const head=title('Sprzedaż / '+offer,tag('12 000 EUR'),spacer,btn('won','Oznacz jako wygraną'),btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
  const step=['Wygrane','Przegrane'].includes(s.stage)?4:phases.indexOf(s.stage)
  const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
- const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],['Kontakt',link(2,marta)],['E-mail',esc(s.mail)],['Telefon',esc(s.phone)],['Produkt',offer],['Wartość','12 000 EUR'],['Opiekun',adam],['Źródło',link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),row(ava(ewa),ewa))
- const middle=stack(heading('Aktywności sprzedażowe'),row(link(1,'E-mail'),link(32,'Zadania'),link(33,'Spotkania')),panels(31).main,heading('Materiały'),link(15,'Oferta_Port_v2.pdf'),btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Wspierająca · Mariny DE',s.supported),btn('support','Zapisz źródła'))
+ const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],['Kontakt',link(2,marta)],['E-mail',esc(s.mail)],['Telefon',esc(s.phone)],['Produkt',offer],['Wartość','12 000 EUR'],['Opiekun',adam],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),row(ava(ewa),ewa))
+ const middle=stack(heading('Aktywności sprzedażowe'),row(link(1,'E-mail'),link(32,'Zadania'),link(33,'Spotkania')),panels(31).main,heading('Materiały'),link(15,'Oferta_Port_v2.pdf'),btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Powiąż również Mariny DE',s.supported),select('mainSource','Źródło główne',['Porty','Mariny DE'],s.mainSource),btn('support','Zapisz źródła'))
  const right=stack(heading('Najbliższa aktywność'),taskLine(),link(32,'Zadania'),link(34,'Zaplanuj spotkanie'),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
  return head+progress+triple(left,middle,right)
 }
@@ -1171,6 +1171,57 @@ function automation(){
  const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+function backupDesk(){
+ const pairs=['20261228','20261227','20261226','20261225']
+ const key=s.backupKey||pairs[0]
+ const archive=(prefix,description,size)=>stack(heading(description),table('Utworzono|Rozmiar|Powiązana|Weryfikacja|Próba odtworzenia',pairs.map(k=>[btn('pickPair:'+k,prefix+'-'+k,k===key?'current':'flat'),size,(prefix==='CRM'?'EDGE':'CRM')+'-'+k,tag('Poprawna'),k===pairs[0]?'36 brakujących usunięć':'Nie sprawdzono'])))
+ const settings=stack(heading('Harmonogram kopii zapasowych'),input('time','Codziennie','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),'Magazyn NAS',mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),row('CRM-'+key,'EDGE-'+key,spacer,link(56,'Sprawdź parę kopii','primary')))),'backupDesk')
+}
+function restoreDesk(){
+ const key=s.backupKey||'20261228',known=key==='20261228'
+ const source=stack(heading('Wybrana para do odtworzenia'),mint('CRM-'+key+' ↔ EDGE-'+key),link(55,'Zmień parę'),list(['Tryb','Izolacja'],['Kolejka','Wyłączona'],['Połączenia zewnętrzne','Wyłączone']),heading('Etapy odtwarzania'),...['Izolacja środowiska','Prywatny CRM','Usługa rezygnacji','Kontrole spójności','Decyzja operatora'].map((name,i)=>event((i+1)+' · '+name,!known?'Oczekuje':i<3?'Ukończono':i===3?'Niezgodność':'Zablokowano')), '<button disabled>Wznów kolejkę</button>')
+ const results=known?stack(table('Obszar|Oczekiwano|Odczytano|Wynik',[['Usunięcia',2314,2278,tag('Brakuje 36 usunięć')],['Rezygnacje',2842,2842,tag('Zgodna liczba')],['Wyniki wysyłek',0,7,'Nieznane']]),row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Obie kopie czytelne','✓ Kolejka wstrzymana'),box(heading('Decyzje do uzgodnienia'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide','Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania'),panels(56).main):box(heading('Brak wyniku próby dla tej pary'),'Nie można wznowić wysyłki bez uzgodnienia dzienników.',link(55,'Wybierz inną parę'))
+ return grid(source,stack(between(heading('Weryfikacja odtworzenia · '+key),tag('Kolejka wstrzymana')),results),'backupDesk')
+}
+const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
+const money=(n,c='EUR')=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' '+c
+function pipelineData(){
+ const deals=[{key:'primary',name:offer,stage:s.stage,value:12000,unit:'EUR',owner:adam,i:0},{key:'second',name:'Druga oferta · Port',stage:s.otherLost?'Przegrane':'Oferta',value:8000,unit:'PLN',owner:ewa,i:0}]
+ people.slice(1).forEach(([name,co],j)=>deals.push({key:'lead'+j,name:co,stage:salesStages[j%4],owner:j%2?adam:ewa,value:[10000,9000,7000,5000][j%4],unit:'EUR',i:j+1}))
+ for(const i of mailIds){
+  const deal=conversation(i).quick?.[0]
+  if(deal)deals.push({key:'mail'+i,name:deal,stage:'Kontakt',owner:adam,value:0,unit:'EUR',i})
+ }
+ return deals.map(r=>({...r,stage:s.dealSteps?.[r.key]||r.stage}))
+}
+function dealLabel(r){
+ if(r.key==='primary'||r.key==='second')return link(31,r.name)
+ if(r.key.startsWith('mail'))return '<a href="'+mailURL(r.i)+'">'+esc(r.name)+'</a>'
+ return recordLink(7,r.i,r.name)
+}
+function salesDesk(n){
+ const data=pipelineData()
+ const sum=(rows,c)=>money(rows.filter(r=>r.unit===c).reduce((a,r)=>a+r.value,0),c)
+ const line=r=>[btn('pickDeal:'+r.key,esc(r.name),r.key===(s.dealKey||'primary')?'current':'flat'),tag(r.stage),row(ava(customer(r.i)),customer(r.i)),money(r.value,r.unit),r.owner]
+ if(n===29)return '<div class="board salesBoard">'+salesStages.map(stage=>{
+  const cards=data.filter(d=>d.stage===stage)
+  return stack(heading(stage+' · '+cards.length),sum(cards,'EUR'),sum(cards,'PLN'),...cards.map(r=>box(dealLabel(r),money(r.value,r.unit),row(ava(r.owner),r.owner),btn('editDeal:'+r.key,'Zmień etap'))))
+ }).join('')+'</div>'
+ if(n===30){
+  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesText||(r.name+' '+customer(r.i)).toLowerCase().includes(s.salesText)))
+  const target=rows.find(r=>r.key===s.dealKey)||rows[0]
+  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'))
+  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map(stage=>between(tag(stage),String(data.filter(d=>d.stage===stage).length))),target.key==='second'?link(31,'Podaj powód utraty na karcie'):stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+  return grid(stack(controls,table('Szansa|Etap|Kontakt|Wartość|Opiekun',rows.map(line)),row('Liczba: '+rows.length,sum(rows,'EUR'),sum(rows,'PLN'))),sidebar,'salesDesk')
+ }
+ const won=s.stage==='Wygrane'
+ const totals=['EUR','PLN'].map(unit=>[unit,...[r=>!salesStages.slice(4).includes(r.stage),r=>r.stage==='Wygrane',r=>r.stage==='Przegrane'].map(fn=>sum(data.filter(fn),unit))])
+ const source=s.mainSource||'Porty',other=source==='Porty'?'Mariny DE':'Porty'
+ return '<div class="pipeline salesMetrics">'+salesStages.map(stage=>{const selected=data.filter(r=>r.stage===stage);return '<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+selected.length+'<br>'+sum(selected,'EUR')+'<br>'+sum(selected,'PLN')+'</span>'}).join('')+'</div>'+
+ grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',money(won?12000:0)],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?'12 000 EUR':'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
+}
+
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -1220,19 +1271,7 @@ function screen(n){
  case 26:return queueView()
  case 27:return layout(stack(heading('Próba SMTP · #P-1042'),event('Połączono',email,'10:42'),event('Przekazano treść','Oczekiwanie na końcowy wynik','10:42'),event('Zerwanie połączenia','Brak końcowej odpowiedzi serwera. Nie wiadomo, czy przyjęto wiadomość.','10:43')),stack(heading('Nie ponawiaj automatycznie'),area('evidence','Ustalenia operatora',''),btn('resolve','Zakończ bez ponawiania'),' <button disabled>Ponów</button>',link(1,'Wróć do wątku')))
  case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
- case 29:return intro+nav+'<div class="board">'+['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane'].map((stage,i)=>{
- const cards=(i===2?[10,9,7,5]:[8,6,5,3]).map((value,k)=>({
-  value,title:people[(i*3+k+(i===2?2:1))%15][1]
- }))
- if(!i)for(const k of mailIds){
-  const deal=conversation(k).quick?.[0]
-  if(deal)cards.unshift({value:0,title:'<a href="'+mailURL(k)+'">'+esc(deal)+'</a>'})
- }
- if(stage===s.stage)cards.unshift({value:12,title:link(31,offer)})
- const total=cards.reduce((sum,c)=>sum+c.value,0)
- return '<div class="stack">'+heading(stage)+'<b>'+total+' 000 EUR</b>'+cards.map(c=>'<article class="box stack">'+c.title+'<p><b>'+c.value+' 000 EUR</b></p>'+adam+'<p>Kontakt · piątek</p></article>').join('')+'</div>'
- }).join('')+'</div>'
- case 30:return layout(table('Szansa|Etap|Kwota|Opiekun',[[link(31,offer),s.stage,'12 000 EUR',adam],...people.slice(1).map(([name,co])=>[co,'Kontakt','—',adam])]),stack(heading('Etapy'),select('stage','Etap szansy',['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane'],s.stage),save('Zapisz etap')))
+ case 29:case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
  case 33:return intro+nav+calendar()
  case 34:return layout(stack(input('subject','Spotkanie','Prezentacja Marina Keeper'),dates,input('len','Czas (min)','30','number'),input('zone','Strefa','Europe/Warsaw'),input('where','Miejsce / URL'),'<p>Terminy zespołu · Europe/Warsaw</p>',save('Zapisz termin'),link(33,'Wróć do kalendarza')),stack(heading('Uczestnicy'),marta,adam,btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
@@ -1244,7 +1283,7 @@ function screen(n){
   return intro+grid(report()+extraPanel(37),stack(heading('Szczegóły kampanii'),link(20,'Porty · Wdrożenie Marina Keeper'),list(['Rodzaj','Cold mailing'],['Format','Zwykły tekst'],['Grupa',stats.total],['Odpowiedzi',stats.rate],['Śledzenie','Wyłączone']),link(3,'Przejdź do odbiorców'),heading('Pozostałe raporty'),link(38,'Skrzynki'),link(39,'Sprzedaż'),link(35,'Automatyzacje'),link(40,'Integracje')),'module performance')
  }
  case 38:return layout(stack(sender,table('Dzień|Przyjęte|Odrzucone|Nieznane',['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>[d,24+i,1,i%2]))),stack(heading('Obciążenie zespołu'),list([adam,'12 rozmów'],[ewa,'1 zadanie']),link(43,'Diagnostyka skrzynek')))
- case 39:return layout(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',[['EUR',['Wygrane','Przegrane'].includes(s.stage)?0:'12 000',s.stage==='Wygrane'?'12 000':0,s.stage==='Przegrane'?'12 000':0],['PLN',s.otherLost?0:'8 000',0,s.otherLost?'8 000':0]]),heading('Wygrane · EUR'),btn('revenue',s.stage==='Wygrane'?'12 000 EUR':'0 EUR'),s.revenue?(s.stage==='Wygrane'?link(31,offer):'Brak wygranych'):'',heading('Otwarte'),link(29,'Lejek sprzedaży')),stack(heading('Źródło główne'), 'Porty',s.supported?'Mariny DE · wspierająca · 0 EUR':'Udział wspierający bez ponownego naliczania.'))
+ case 39:return intro+nav+salesDesk(n)
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
  case 41:return layout(table('Klucz|Właściciel|Ostatnie użycie|Wygasa|Akcja',[['CRM · ••••abcd',adam,'21.01.2025','31.03.2025',s.revoked?'Unieważniony':btn('revoke','Unieważnij')]]),stack(heading('Nowy token'),input('name','Nazwa'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),'Token wyświetlany tylko raz.',save('Utwórz token testowy')))
  case 42:return layout(stack(heading('Kalendarze zewnętrzne'),list(['Google Calendar',email],['Microsoft 365','Niepołączony']),select('policy','Import',['Tylko status zajętości','Pełne wydarzenia']),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację')),stack(heading('Konflikt terminów'),'Zewnętrzne: zajęty 12:00–13:00','MailLido: telefon 12:30–13:00',link(33,'Sprawdź terminy')))
@@ -1260,8 +1299,8 @@ function screen(n){
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
  case 53:return authView(s.unsub?'Rezygnacja zapisana':'Czy chcesz zrezygnować z kolejnych wiadomości?',s.unsub?'Możesz zamknąć stronę.':row(btn('unsubscribe','Potwierdź rezygnację','primary'),btn('cancel','Anuluj')))
  case 54:return layout(table('Usługa|Stan|Kontrola',['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja'].map((x,i)=>[x,i===2?'Opóźnienie':'OK','10:24'])),stack(heading('Dwa opóźnione zadania'),'Ostatnia udana kontrola 10:17','Dysk 41%<progress value="41" max="100"></progress>',link(27,'Sprawdź wynik próby'),test))
- case 55:return layout(stack(...['Prywatny CRM · poczta, kontakty i firmy','Usługa rezygnacji · tylko losowe ID i zdarzenia'].map((t,i)=>stack(heading(t),table('Data|Rozmiar|Weryfikacja|Próba odtworzenia',[['28.12.2026',i?'2 MB':'5 GB','OK','Wymaga kontroli']])))),stack(heading('Harmonogram'),input('time','Codziennie','02:00','time'),input('retention','Retencja w dniach','90','number'),'Szyfrowany magazyn NAS',save('Zapisz harmonogram'),link(56,'Sprawdź parę kopii')))
- case 56:return layout(stack(heading('Odtwarzanie w izolacji'),'CRM-20261228 ↔ EDGE-20261228',table('Dziennik|Oczekiwano|Odczytano',[['Usunięcia',2314,2278],['Rezygnacje',2842,2842]]),tag('Kolejka wstrzymana')),stack(heading('Niezgodność · 36 usunięć'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),'<button disabled>Wznów kolejkę</button>'))
+ case 55:return intro+backupDesk()
+ case 56:return intro+restoreDesk()
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
  case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
@@ -1399,6 +1438,8 @@ function extra(a,k){
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':s.withdrawn=true;s.approved=false;break
  case 'failDns':s.dnsFailure=true;s.tlsMode='Let’s Encrypt · DNS-01';delete s.log[52];break
+ case 'pickPair':s.backupKey=k;s.repairGuide=false;break
+ case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'badRelease':s.badRelease=true;break
  case 'activate':{
   if(s.mailCheck!=='SMTP OK · IMAP OK'||!s.checkedMailAt)return notice('Powtórz test.')
@@ -1492,7 +1533,14 @@ function extra(a,k){
   s.otherLost=s.otherLost?'':val('loss')
   s.dealHistory??=[];s.dealHistory.unshift(s.otherLost?'Utrata · '+s.otherLost:'Ponownie otwarta');break
  case 'resendOffer':if(s.stop||s.unsub)return notice('Sprawdź sprzeciw.');s.copies=(s.copies||1)+1;break
- case 'support':s.supported=checked('supported');break
+ case 'findDeals':s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
+ case 'editDeal':s.dealKey=k;s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'pickDeal':s.dealKey=k;break
+ case 'moveDeal':
+  if(k==='primary')s.stage=val('stage')
+  else {s.dealSteps??={};s.dealSteps[k]=val('stage')}
+  s.dealKey=k;break
+ case 'support':s.supported=checked('supported');s.mainSource=s.supported?val('mainSource'):'Porty';break
  case 'snoozeMeeting':{
   const m=s.meetings.find(x=>x.key===s.editMeeting)
   if(m&&!m.snoozed)m.snoozed=new Date(Date.now()+600000).toISOString()
@@ -1590,6 +1638,7 @@ function extra(a,k){
    s.editMeeting=key
    s.week=monday(values.date)
   }
+  if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===30)s.stage=val('stage')
   if(id===41&&!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
   if(id===46){

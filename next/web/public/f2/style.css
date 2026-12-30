@@ -240,3 +240,20 @@ main[data-screen="60"] .auth{max-width:60em}
 :is(.nightDesk,.todayDesk) td .row{flex-wrap:nowrap}
 :is(.nightDesk,.todayDesk) aside{overflow-wrap:anywhere}
 @media(max-width:1000px){.nightDesk{display:flex;flex-direction:column;font-size:1em}.nightDesk>section:first-child{order:3}}
+
+.backupDesk{grid-template-columns:26% 74%;font-size:.9em}
+.backupDesk>section{background:var(--soft)}
+.backupDesk .row,.salesDesk .row{flex-wrap:wrap}
+.backupDesk .row>.box{flex:1 1 17em}
+.backupDesk tr:has(.current),.salesDesk tr:has(.current){background:var(--sel)}
+.backupDesk td,.salesDesk td{padding:.44em .55em}
+.backupDesk td button,.salesDesk td button{padding:.26em .4em;text-align:left}
+.salesDesk{grid-template-columns:71% 29%;font-size:.86em}
+.salesDesk aside{background:var(--soft)}
+.salesDesk td .row{flex-wrap:nowrap}
+.salesDesk aside button.primary{width:100%}
+.salesBoard{grid-template-columns:repeat(6,minmax(13em,1fr));overflow:auto;font-size:.86em}
+.salesBoard a{overflow-wrap:anywhere}
+.salesMetrics{font-size:.84em}
+.salesMetrics span{min-width:8em}
+@media(max-width:1000px){.backupDesk,.salesDesk{display:block;font-size:1em}.salesMetrics{flex-wrap:wrap}}
