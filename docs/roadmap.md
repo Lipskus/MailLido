@@ -212,3 +212,6 @@ Zmiana listy DW lub UDW po wyborze pliku wymaga ponownego wyboru materiału. Kol
 
 ### Dowód odświeżeń · 4a05ccb
 [178 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52730273415), [8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52730273410). Zweryfikowany artefakt zawiera 59 par PNG przed/po odświeżeniu oraz 67 zrzutów przy 1440 px i 67 przy 390 px. Pomiar pikseli: 0/67 identycznych. Weryfikacja zrzutu 34 wykazała, że stopka nie dochodziła do dołu panelu; poprawiono zagnieżdżenie i dodano asercję geometrii.
+
+### F3 · edycja zadań na karcie
+Tytuł, termin w czasie urządzenia i wykonawca otwartego zadania w /crm/. PATCH przekazuje rewizję i tylko zmienione pola. Próba w dwóch kartach: zmiana terminu i tytułu, konflikt ze starszą edycją, zachowanie wpisanego tytułu w formularzu i niezależny odczyt wyniku. [Poprzedni przebieg F2](https://github.com/Lipskus/MailLido/actions/runs/52731471179): 186 testów, 0/67 identycznych PNG.

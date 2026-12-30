@@ -125,6 +125,19 @@ async function directory(message=''){
  status(message)
 }
 let taskOffset=0
+function deviceMinute(d){
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+function taskEditor(task,index,operators){
+ if(task.completed_at||!canWrite())return ''
+ const choices=operators.results.map(o=>'<option value="'+o.user_id+'" '+(o.user_id===task.owner_id?'selected':'')+'>'+esc(o.user__username)+'</option>').join('')
+ const unavailable=operators.results.some(o=>o.user_id===task.owner_id)?'':'<option value="" selected disabled>Wybierz aktywną osobę</option>'
+ return '<details><summary>Edytuj zadanie</summary><form id="changeTask-'+index+'" data-task="'+index+'">'+
+  input('title','Tytuł zadania',task.title,'required maxlength="200"')+
+  input('due_at','Termin (czas urządzenia)',deviceMinute(new Date(task.due_at)),'type="datetime-local" required')+
+  '<label>Wykonawca<select name="owner_id" required>'+unavailable+choices+'</select></label>'+
+  submit('Zapisz zadanie')+'<button type="reset" hidden>Wycofaj edycję zadania</button></form></details>'
+}
 function taskPanel(history){
  const {tasks,operators}=history
  const names=new Map(operators.results.map(o=>[o.user_id,o.user__username]))
@@ -136,7 +149,7 @@ function taskPanel(history){
   '<label>Wykonawca<select name="owner_id" required>'+options+'</select></label>'+submit('Dodaj zadanie')+'<button type="reset" hidden>Wycofaj zmiany zadania</button>'+'</form></details>':''
  const rows=tasks.results.map((t,i)=>'<div class="taskRow"><strong>'+esc(t.title)+'</strong><small>'+date(t.due_at)+' · '+esc(names.get(t.owner_id)||'Nieaktywny')+'</small>'+
   (t.completed_at?'Wykonano · '+date(t.completed_at):'Otwarte')+
-  (canWrite()?btn('taskState:'+i,t.completed_at?'Otwórz ponownie':'Oznacz jako wykonane'):'')+'</div>')
+  taskEditor(t,i,operators)+(canWrite()?btn('taskState:'+i,t.completed_at?'Otwórz ponownie':'Oznacz jako wykonane'):'')+'</div>')
  return '<section class="taskList"><h3>Zadania kontaktu · '+tasks.count+'</h3>'+create+rows.join('')+
   (taskOffset?btn('taskPrev','Poprzednie zadania'):'')+(taskOffset+tasks.results.length<tasks.count?btn('taskNext','Kolejne zadania'):'')+'</section>'
 }
@@ -200,7 +213,7 @@ async function perform(action,form){
   return session()
  }
  if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');tabs?.postMessage('logout');auth();return}
- if(['note','block','edit','planTask','taskState','taskPrev','taskNext'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
+ if(['note','block','edit','planTask','changeTask','taskState','taskPrev','taskNext'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
  if(key==='taskPrev'||key==='taskNext')return openRecord(selected,Math.max(0,taskOffset+(key==='taskNext'?100:-100)))
  if(key==='forgetTask'){
   if(!confirm('Usunąć identyfikator próby? Poprzednie zadanie mogło zostać zapisane.'))return
@@ -230,6 +243,22 @@ async function perform(action,form){
   pendingTask(null)
   await openRecord(selected)
   return status('Zapisano zadanie.')
+ }
+ if(key==='changeTask'){
+  const task=taskRows[form.dataset.task]
+  const update={revision:task.revision}
+  if(!values.title.trim())return tell('Podaj tytuł zadania.')
+  if(values.title.trim()!==task.title)update.title=values.title.trim()
+  if(Number(values.owner_id)!==task.owner_id)update.owner_id=Number(values.owner_id)
+  if(values.due_at!==deviceMinute(new Date(task.due_at))){
+   const due=new Date(values.due_at)
+   if(!Number.isFinite(due.getTime())||deviceMinute(due)!==values.due_at)return tell('Sprawdź godzinę w lokalnej strefie.')
+   update.due_at=due.toISOString()
+  }
+  if(Object.keys(update).length===1)return tell('Nie zmieniono zadania.')
+  await api('tasks/'+task.id+'/','PATCH',update)
+  await openRecord(selected,taskOffset)
+  return status('Zmieniono zadanie.')
  }
  if(key==='taskState'){
   const task=taskRows[index]
@@ -326,9 +355,9 @@ root.addEventListener('reset',e=>{
 })
 root.addEventListener('input',e=>{
  const form=e.target.form
- if(['edit','note','block','permission','planTask'].includes(form?.id)){dirty=true;form.dataset.dirty='1';const reset=form.querySelector('[type=reset]');if(reset)reset.hidden=false}
+ if(form?.hasAttribute('data-task')||['edit','note','block','permission','planTask'].includes(form?.id)){dirty=true;form.dataset.dirty='1';const reset=form.querySelector('[type=reset]');if(reset)reset.hidden=false}
 })
-root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
+root.addEventListener('submit',e=>{e.preventDefault();run(e.target.hasAttribute('data-task')?'changeTask':e.target.id,e.target)})
 root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})
 function endLocalSession(){
  history.replaceState(null,'',location.pathname)
