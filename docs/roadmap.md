@@ -547,3 +547,7 @@ Przycisk „Przejdź do treści” omija menu. Próba 67 tras w oknie 720 × 450
 ### F3 · formularz telefonu
 
 [Próba 05](https://github.com/Lipskus/MailLido/actions/runs/52781917246/job/163372707822) wykryła dwa przyciski resetowania w formularzu. Karta pomija teraz formularze z własnym przyciskiem. Test nadal wybiera jeden przycisk i dodatkowo sprawdza jego ukrycie oraz przywrócenie tytułu „Telefon”. Backend przeszedł 219 testów.
+
+### F2 · 17, 38, 46 · kolejka 26
+
+Podział dostępnych miejsc na dzień między dwie kampanie oraz liczba zaplanowanych udziałów w tygodniu. W szczegółach widać termin po odwróceniu priorytetu bez zapisu. Próba 17 porównuje prognozę dla odbiorcy 100 z wynikiem po zmianie 25/15 → 15/25.

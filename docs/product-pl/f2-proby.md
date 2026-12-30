@@ -18,7 +18,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 - [01, 34, 40](../../next/web/tests/f2-ledger.spec.ts): 0 → 80 → 200 udziałów, 350 listów, osobny szkic oraz przejście od liczb do decyzji o poleceniu.
 - [Równoległa praca](../../next/web/tests/f2-concurrent.spec.ts): drugie okno w tym samym profilu przeglądarki. Nie jest to dowód autoryzacji serwerowej.
 
-- [55 i 59](../../next/web/tests/f2-variants.spec.ts): dwie chwile UTC i luka wiosenna, adresy w osobnych kopiach, niedostępna kontrola, zakres zapisu i jego wycofanie. Weryfikacja oryginałów dotyczy tylko odbiornika w przeglądarce.
+- [55 i 59](../../next/web/tests/f2-variants.spec.ts): dwie chwile UTC i luka wiosenna, adresy w osobnych kopiach, niedostępna kontrola, zakres zapisu i jego wycofanie. Odrębna próba 59 przekazuje wygenerowane pliki EML do lokalnego odbiornika SMTP.
 
 - [14, 15 i 28](../../next/web/tests/f2-content.spec.ts): ponowienie próbki po zmianie wersji, kopia sprzed zmiany oraz niezależne ponowienie po przywróceniu Microsoft Graph.
 
@@ -59,7 +59,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[14](../../next/web/tests/f2-scenarios.spec.ts#L447)|[Brak wersji IT, wykluczenie i wersja PL w trzech krokach](../../next/web/tests/f2-language-account.spec.ts)|weryfikacja rzeczywistych kopii wysyłkowych|
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L468)|Treść indywidualna, [porównanie i kopiowanie wersji](../../next/web/tests/f2-template-history.spec.ts)|współbieżny zapis i rzeczywista wysłana kopia|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L489)|Potwierdzenie rezygnacji · [wariant](../../next/web/tests/f2-copy-variants.spec.ts) · [GET bez skutku, powtórzenie POST](../../tests/recipient_e2e.py)|spójność rzeczywistej kopii wiadomości z decyzją o śledzeniu|
-|[17](../../next/web/tests/f2-scenarios.spec.ts#L516)|Podział limitu i zachowanie pauzy odbiorcy · [wariant](../../next/web/tests/f2-queue.spec.ts)|kolejność w czasie|
+|[17](../../next/web/tests/f2-scenarios.spec.ts#L516)|Podział limitu i zachowanie pauzy odbiorcy · [wariant](../../next/web/tests/f2-queue.spec.ts) · [termin odbiorcy po zmianie priorytetu](../../next/web/tests/f2-workspace-details.spec.ts)|przebieg rzeczywistej kolejki w czasie|
 |[18](../../next/web/tests/f2-scenarios.spec.ts#L540)|[Rozliczanie osobnych prób i zachowanie szkicu](../../next/web/tests/f2-attempts.spec.ts)|restart pracownika na serwerze|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L566)|[Utrata i wznowienie w PLN bez zmian EUR](../../next/web/tests/f2-money-alert.spec.ts) · [Prognoza, waluty i trzy strony](../../next/web/tests/f2-desk-details.spec.ts)|współbieżna edycja na serwerze|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L587)|[Odroczenie, północ i powrót do oryginału](../../next/web/tests/f2-money-alert.spec.ts)|wykonanie alertu przez pracownika|
@@ -69,7 +69,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L681)|Nieudane odnowienie i kontrola rekordu TXT · [wariant](../../next/web/tests/f2-alerts.spec.ts)|dziennik dostawcy DNS|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L703)|Wstrzymanie, ponowienie i jedna potwierdzona decyzja · [wariant](../../next/web/tests/f2-auth-edge.spec.ts) · [ponowienie w pauzie](../../backend/tests/test_recipient_control.py) · [Nowa decyzja podczas awarii i powrót mTLS](../../tests/recipient_e2e.py)|odrębne hosty i porównanie kopii|
 |[26](../../next/web/tests/f2-scenarios.spec.ts#L731)|Wybór pary, blokada i plan naprawy · [wariant](../../next/web/tests/f2-desk-details.spec.ts), [kolejny test](../../next/web/tests/f2-reconciliation.spec.ts)|realne odtworzenie pary baz|
-|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts), klawiatura 720 × 450 CSS przy DPR 2|pełne tłumaczenie i natywne powiększenie przeglądarki 200%|
+|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts), klawiatura 720 × 450 CSS przy DPR 2 oraz [wejście na 67 tras](../../next/web/tests/f2-keyboard-routes.spec.ts)|pełne tłumaczenie i natywne powiększenie przeglądarki 200%|
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L780)|[Niezależne wznowienie kolejek](../../next/web/tests/f2-content.spec.ts)|rzeczywisty Microsoft Graph|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L802)|List zewnętrzny i potwierdzenie przez Ewę · [wariant](../../next/web/tests/f2-concurrent.spec.ts)|rzeczywisty IMAP|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L822)|Zmiana pracodawcy, podgląd Ewy i ochrona załącznika · [wariant](../../next/web/tests/f2-shared-scope.spec.ts), [kolejny test](../../next/web/tests/f2-recipient-context.spec.ts)|weryfikacja dokumentów w API|

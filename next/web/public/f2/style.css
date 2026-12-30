@@ -948,3 +948,15 @@ main[data-screen="13"] .side .row{flex-wrap:nowrap}
 .skipNavigation{position:fixed;left:1em;top:1em;z-index:20;transform:translateY(calc(-100% - 2em));background:var(--bg);color:var(--ink)}
 .skipNavigation:focus{transform:none}
 main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.dispatchMeter progress{display:block;width:100%;height:.65em;margin:.3em 0;accent-color:var(--accent)}
+.dispatch>section>.stack>.row{flex-wrap:wrap}
+@media(min-width:1050px){
+ .dispatch>section>.stack{gap:.65em}
+ .dispatch .weekPlan th{padding-block:.65em}
+ .dispatch .weekPlan td{height:5.5em}
+ .dispatch .weekPlan td:first-child{text-align:left;padding-left:.8em;font-weight:600}
+ .dispatch .weekPlan td button{font-size:1em;text-align:left;padding:.6em}
+ .dispatchRows .row label:has([name=queueTerm]){display:flex;align-items:center;gap:.45em;max-width:38%}
+ .dispatchRows .row input[name=queueTerm]{min-width:0}
+}

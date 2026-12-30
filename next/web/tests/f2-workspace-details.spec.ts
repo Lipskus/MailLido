@@ -65,3 +65,28 @@ test('20–21 · planned recipients match queue and qualification filters preser
   await expect(note).toHaveValue('Kontynuacja rozmowy')
  }
 })
+
+test('17 · a priority change moves one identified recipient without exceeding daily capacity',async({page})=>{
+ const plan='/f2/#/kolejka-wysylek'
+ const inspect=async()=>{
+  await page.locator('[name=queueTerm]').fill('Odbiorca 100')
+  await page.locator('[data-action=queueSearch]').click()
+  await expect(page.locator('.dispatchRows section tbody tr')).toHaveCount(1)
+ }
+ const detail=page.locator('.dispatchRows aside')
+ const share=page.locator('.dispatchMeter progress')
+ await page.goto(plan)
+ await expect(share.first()).toHaveAttribute('value','25')
+ await expect(share.last()).toHaveAttribute('value','15')
+ await inspect()
+ await expect(detail).toContainText('TerminPon 20 sty')
+ await expect(detail).toContainText('Po zmianieWt 21 sty')
+ await page.goto('/f2/#/nadawcy-i-czas')
+ await page.locator('[data-action=priority]').click()
+ await page.goto(plan)
+ await expect(share.first()).toHaveAttribute('value','15')
+ await expect(share.last()).toHaveAttribute('value','25')
+ await inspect()
+ await expect(detail).toContainText('TerminWt 21 sty')
+ await expect(detail).toContainText('Po zmianiePon 20 sty')
+})
