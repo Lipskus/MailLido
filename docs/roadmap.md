@@ -1575,3 +1575,7 @@ W ciemnym widoku imię i nazwisko są nad firmą, właściciel przed terminem, a
 ### F2 · 55–56 · stan kopii po błędzie
 
 Kolumny obu archiwów są wyrównane. Plik bez zakończonego transferu ma stan „Tylko lokalnie”. Po nieudanej próbie odtworzenia tabela i szczegóły pokazują liczbę niezgodnych usunięć i nierozliczonych prób mimo poprawnego transferu obu plików.
+
+### F3 · U4 · wyłączenie konta w katalogu testowym
+
+Podgląd administratora z bieżącym potwierdzeniem tożsamości podaje liczby osób, otwartych zadań, szans, skrzynek, sesji, kluczy i eksportów oraz stan propozycji własności. Nie zwraca nazwisk ani treści. Dezaktywacja w pilotażu odwołuje klucze i czyści kolejkę eksportów w tej samej transakcji. Awaria zapisu dziennika powinna wycofać wszystkie zmiany. Przekazanie otwartych spraw wymaga odrębnej decyzji.

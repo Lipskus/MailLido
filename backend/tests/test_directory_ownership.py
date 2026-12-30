@@ -1,4 +1,5 @@
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
@@ -14,11 +15,12 @@ from rest_framework.exceptions import PermissionDenied
 from accounts.models import AuditEvent, LoginSession, Membership, Organization
 from conversations.models import Thread
 from directory.exports import advance, schedule
-from directory.models import DirectoryExport, OwnershipOffer, Person
+from directory.models import DirectoryExport, MailboxReadKey, OwnershipOffer, Person
 from directory.ownership import propose, resolve
 from directory.read_keys import issue, read_subject
 from directory.views import Conflict
 from mailboxes.models import Mailbox, MailboxGrant
+from sales.models import Task
 
 pytestmark = pytest.mark.django_db
 
@@ -310,8 +312,12 @@ def test_reactivation_does_not_restore_prior_authority(members):
     MailboxGrant.objects.create(user=target.user, mailbox=box)
     with pytest.raises(PermissionDenied):
         read_subject(key, thread.pk)
-    assert advance(target.user, job, download=True) is None
-    assert DirectoryExport.objects.get(pk=job).state == "blocked"
+    revoked_job = DirectoryExport.objects.get(pk=job)
+    assert revoked_job.state == "blocked" and revoked_job.selection == {}
+    assert revoked_job.fingerprint == ""
+    assert MailboxReadKey.objects.get(membership=target).revoked_at is not None
+    with pytest.raises(Conflict):
+        advance(target.user, job, download=True)
     login = second.post(
         "/api/v1/auth/login/",
         {"username": target.user.username, "password": "test-password-only"},
@@ -322,3 +328,66 @@ def test_reactivation_does_not_restore_prior_authority(members):
         resolve(current(second), offer, "accept")
     resolve(current(first), offer, "cancel")
     assert Membership.objects.get(role="owner") == owner
+
+
+def test_departure_inventory_requires_admin_and_excludes_completed_work(members):
+    (owner, first), (target, second), (_, third) = members
+    person = Person.objects.create(owner=target.user, name="Private name")
+    Person.objects.create(owner=target.user, name="Old name", merged_into=person)
+    for done in (True, False):
+        Task.objects.create(
+            created_by=owner.user,
+            owner=target.user,
+            request_key=uuid.uuid4(),
+            request_digest="sample",
+            title="Confidential task",
+            due_at=timezone.now(),
+            completed_at=timezone.now() if done else None,
+        )
+    propose(current(first), target.pk)
+    url = f"/api/v2/team/{target.pk}/departure/"
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        assert second.get(url).status_code == third.get(url).status_code == 403
+        assert first.get(f"/api/v2/team/{owner.pk}/departure/").status_code == 403
+        response = first.get(url)
+        assert response.status_code == 200 and "no-store" in response["Cache-Control"]
+        assert response.json() == {
+            "people": 1,
+            "open_tasks": 1,
+            "open_opportunities": 0,
+            "sessions": 1,
+            "mailboxes": 0,
+            "read_keys": 0,
+            "exports": 0,
+            "pending_ownership": True,
+            "security_version": target.security_version,
+        }
+    current(second)
+    assert Task.objects.filter(created_by=owner.user, owner=target.user).count() == 2
+
+
+def test_departure_audit_error_rolls_back_key_export_and_account(members, monkeypatch):
+    (owner, first), (target, second), _ = members
+    target.role = "admin"
+    target.can_export = True
+    target.save(update_fields=["role", "can_export"])
+    box = Mailbox.objects.create(organization=owner.organization, name="Team")
+    MailboxGrant.objects.create(user=target.user, mailbox=box)
+    identifier, _ = issue(target.user, box.pk, "Reports", timezone.now() + timedelta(hours=1))
+    person = Person.objects.create(owner=target.user, name="Private")
+    job = schedule(target.user, [person.pk])
+
+    def fail(*args):
+        raise RuntimeError("unavailable audit")
+
+    monkeypatch.setattr("directory.exports.audit", fail)
+    with pytest.raises(RuntimeError, match="unavailable audit"):
+        first.patch(
+            f"/api/v1/team/{target.pk}/", {"active": False}, content_type="application/json"
+        )
+    target.refresh_from_db()
+    assert target.active and target.can_export
+    assert MailboxReadKey.objects.get(pk=identifier).revoked_at is None
+    assert DirectoryExport.objects.get(pk=job).state == "scheduled"
+    assert MailboxGrant.objects.filter(user=target.user, mailbox=box).exists()
+    current(second)

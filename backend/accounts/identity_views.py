@@ -3,6 +3,7 @@ import time
 from datetime import timedelta
 
 import pyotp
+from django.apps import apps
 from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.sessions.models import Session as StoredSession
@@ -231,6 +232,10 @@ def members(request, member_id=None):
             if not target.active:
                 from mailboxes.models import MailboxGrant
 
+                if apps.is_installed("directory"):
+                    from directory.departure import invalidate
+
+                    invalidate(request.user, target)
                 MailboxGrant.objects.filter(user=target.user).delete()
             LoginSession.objects.filter(user=target.user).update(revoked=True)
             audit(request.user, "membership.changed", target.pk)
