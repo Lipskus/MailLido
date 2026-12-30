@@ -285,3 +285,44 @@ def test_private_meeting_on_another_address_requires_review_without_revealing_it
     meeting.save(update_fields=["completed_at"])
     assert reserve_first_contact(user, person.pk, target.pk) == "reserved"
     assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.urls("directory.urls")
+def test_window_api_rejects_stale_browser_and_revoked_admin(pair, client):
+    user, _, _ = pair
+    client.force_login(user)
+    url = "/api/v2/contact-window/"
+    payload = {"days": 28, "revision": 1}
+
+    def save(body):
+        return client.put(url, body, content_type="application/json")
+
+    assert client.get(url).status_code == 403
+    assert save(payload).status_code == 403
+    membership = Membership.objects.filter(user=user)
+    membership.update(role="admin")
+    assert client.get(url).json() == {"days": 14, "revision": 1}
+    for invalid in [True, "14", 1.5, 0, 32768]:
+        assert save(payload | {"days": invalid}).status_code == 400
+    assert save(payload | {"organization_id": 2}).status_code == 400
+    assert save({"days": 30}).status_code == 400
+    assert not ContactWindow.objects.exists()
+    assert save(payload).json() == {"days": 28, "revision": 2}
+    assert save(payload | {"days": 7}).status_code == 409
+    current = client.get(url).json()
+    assert current == {"days": 28, "revision": 2}
+    assert save(current).json() == current
+    membership.update(role="member")
+    assert save(current | {"days": 1}).status_code == 403
+    assert client.get(url).status_code == 403
+    assert ContactWindow.objects.get().days == 28
+    assert AuditEvent.objects.filter(action="directory.contact_window").count() == 1
+
+
+@pytest.mark.django_db
+def test_directory_contact_window_is_not_a_production_route(pair, client):
+    user, _, _ = pair
+    Membership.objects.filter(user=user).update(role="admin")
+    client.force_login(user)
+    assert client.get("/api/v2/contact-window/").status_code == 404

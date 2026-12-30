@@ -703,3 +703,10 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 - Próba 26 rozdziela czas transferu CRM i usługi rezygnacji. Po symulowanej awarii drugiego transferu można ponowić tylko ten plik w tej samej parze. Dziennik w izolacji pokazuje osobno 36 brakujących usunięć, 28 nieuzgodnionych decyzji mimo równych sum i 7 otwartych wysyłek.
 - Po potwierdzeniu strony zdarzeń serwer ponownie sprawdza generację i pozycję dziennika. Testy obejmują nową rezygnację, zmianę generacji, cofnięcie dziennika i awarię po potwierdzeniu. Pauza pozostaje aktywna.
 - Weryfikacja w Actions w toku. Odtworzenie baz w F2 pozostaje symulacją.
+
+### F2 · 10, 12, 13, 23, 26, 48 oraz F3 · U4
+
+[Foundation 6155746](https://github.com/Lipskus/MailLido/actions/runs/52799048847) przeszło 8/8 zadań, w tym 237 testów backendu i 9 CRM. Po potwierdzeniu strony nowa rezygnacja wymaga kolejnego pobrania. Awaria, zmiana generacji lub cofnięcie dziennika pozostawiają blokady.
+
+- Każda z ośmiu par ma własny adres widoku i historię. Potwierdzenie nie przenosi się na kolejną osobę. Wybór stanowiska i blokada dotyczą wybranej pary. Nieznany wiersz nie otwiera operacji na pierwszej osobie.
+- Formularz okresu kontaktu w lokalnej organizacji zasila reguły i kolejkę F2. W oddzielnej konfiguracji testowej v2 dodano odczyt i zapis okresu z rewizją, kontrolą administratora, walidacją i audytem. Brak podłączenia do produkcyjnego API. Nowe próby wymagają potwierdzenia w Actions.

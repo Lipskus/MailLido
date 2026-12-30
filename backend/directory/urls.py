@@ -2,9 +2,10 @@ from django.urls import path
 
 from mailboxes import views as legacy
 
-from . import audiences, mailbox, views
+from . import audiences, mailbox, policy, views
 
 urlpatterns = [
+    path("api/v2/contact-window/", policy.contact_window),
     path("api/v2/fields/", views.fields),
     path("api/v2/people/<uuid:person_id>/custom/", views.custom),
     path("api/v2/audiences/", audiences.collection),
