@@ -1507,3 +1507,7 @@ W testowym katalogu pozycja candidate pozostaje poza zasięgiem procesu nadając
 ### F3 · 41 i 42 · kontrola formatu
 
 Przebieg ce015a9 zatrzymał się na formatowaniu zapytania do katalogu przed uruchomieniem pytest. Rozdzielono wybór adresów i pobranie identyfikatorów. Ponawiamy sprawdzenie bez zmiany warunków kwalifikacji.
+
+### F2 · 03 · pierwsza instalacja → zespół → przyjęcie zaproszenia
+
+Ekran 64 w nowej organizacji odczytuje nazwę oraz właściciela z ekranu 60. Próba odrzuca ten sam adres właściciela zapisany inną wielkością liter, sprawdza poprawną organizację po przeładowaniu, brak automatycznego dostępu do skrzynki i jednorazowe przyjęcie zaproszenia. Dane nowej organizacji są oddzielone od przykładowego zespołu.

@@ -2,7 +2,7 @@ import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
 function emptyOrg(){
- return workspace({w:s.workspace,id,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
+ return workspace({w:s.workspace,id,url,issueDemoInvite,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
  persist()
  if(next===id)render()
  else location.hash=url(next)
@@ -861,7 +861,7 @@ function render(){
  root.className=id===67||s.dark?'dark':''
  root.classList.toggle('roomy',s.fields[59]?.density==='Wygodna')
  const auth=id===53||id>=60&&id<=64
- if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
+ if(s.workspace){root.innerHTML=id===64?screen(64):emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
  if(!denied&&!replyPerson()&&id!==45&&id!==28&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
@@ -1129,6 +1129,7 @@ function action(a,k){
   return paired?.action(a)
  }
  if(s.workspace){
+  if(id===64&&['register','showPassword','showRepeat'].includes(a))return extra(a,k)
   if(a==='demo'){delete s.workspace;persist();location.hash=url(4);render();return}
   return emptyOrg().action(a,k)
  }
@@ -3450,7 +3451,8 @@ function inviteCode(){
  return new URLSearchParams(location.hash.split('?')[1]).get('invitation')
 }
 function currentInvite(){
- return s.pendingTeam?.find(p=>p.code===inviteCode()&&p.expires>Date.now())
+ const list=s.workspace?[s.workspace.invitation]:s.pendingTeam
+ return list?.find(p=>p&&p.code===inviteCode()&&p.expires>Date.now())
 }
 function invitationScope(draft){
  return draft.role+' · '+(draft.access?draft.teamMailbox||email:'Bez skrzynki')
@@ -3852,10 +3854,10 @@ function screen(n){
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),'<p role="alert" class="warn"></p>',s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:{
-  if(inviteCode()!==null){
+  if(s.workspace||inviteCode()!==null){
    const current=currentInvite()
    if(!current)return authView('Zaproszenie niedostępne','Link wygasł, został zastąpiony lub wykorzystany.',link(48,'Wróć do zespołu'))
-   return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji Porty.',
+   return authView('Dołącz do zespołu',esc(s.workspace?.owner||adam)+' zaprasza Cię do organizacji '+esc(s.workspace?.team||'Porty')+'.',
     '<div class="inviteInfo"><b>'+icon('user')+' Zaproszenie dla: '+esc(current.invite)+'</b><span>'+esc(invitationScope(current))+'</span><span>Ważne do '+esc(new Date(current.expires).toLocaleString('pl-PL'))+'</span></div>',
     credentials(current.invite),btn('register','Przyjmij zaproszenie','primary full'),link(48,'Wróć do zespołu'))
   }
@@ -5296,6 +5298,12 @@ function extra(a,k){
    const current=currentInvite()
    if(!current||current.invite!==val('email'))return render()
    if(current.access&&(!accounts().includes(current.teamMailbox)||inactiveAccount(current.teamMailbox)))return notice('Skrzynka niedostępna. Poproś o nowe zaproszenie.')
+   if(s.workspace){
+    s.workspace.member=current.member
+    delete s.workspace.invitation
+    location.hash=url(48)
+    break
+   }
    const {invite,role,access,teamMailbox}=current
    s.joinedTeam??=[]
    s.joinedTeam.push({invite,role,access,teamMailbox})
@@ -5304,7 +5312,7 @@ function extra(a,k){
    location.hash=url(48)
    break
   }
-  if(id===60){s.team=val('team');s.workspace={owner:val('name'),team:val('team'),zone:val('zone'),people:[],orgs:[]};persist()}location.hash=url(65);break
+  if(id===60){s.team=val('team');s.workspace={owner:val('name'),ownerAddress:val('email').toLowerCase(),team:val('team'),zone:val('zone'),people:[],orgs:[]};persist()}location.hash=url(65);break
  case 'login':if(!val('email')||!field('email').validity.valid)return invalidCredential('email',loginLabels()[8]);if(!val('password'))return invalidCredential('password',loginLabels()[9]);location.hash=url(s.factor?62:4);break
  case 'backup':s.recovery=!s.recovery;render();field('code')?.focus();return
  case 'verify':{

@@ -1,5 +1,5 @@
 // Empty organizations have a separate data set, including the simulated teammate.
-export function workspace({w,id,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh}){
+export function workspace({w,id,url,issueDemoInvite,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh}){
  const org=w.orgs[w.selected]
  const owner=w.agent?w.agent:w.owner
  const mailbox=w.agent?w.agentMail:w.ownerMail
@@ -16,7 +16,9 @@ export function workspace({w,id,firstSteps,contactReady,link,title,btn,tag,grid,
  if(id===65)return nav+firstSteps(w)
  if([4,67,32].includes(id))return page(id===32?'Zadania':'Dzisiaj',stack(heading('Otwarte zadania · '+tasks.filter(([,j])=>!j.done).length),tasks.length?jobs(tasks):'Nie masz jeszcze zadań.',link(6,'Zaplanuj kontakt z firmą'),link(5,'Dodaj kontakt')))
  if(id===5)return page('Kontakty',stack(table('Nazwa|Telefon|E-mail',w.people.map(p=>p.map(esc))),link(6,'Adres ogólny? Dodaj go bezpośrednio do firmy.')),newContact)
- if(id===48)return page('Zespół',stack(heading('Właściciel · '+esc(w.owner)),w.member?btn('switch',w.agent?'Pracuj jako właściciel':'Pracuj jako '+esc(w.member)):stack(input('member','Osoba w zespole'),act('invite','Dodaj do symulacji'))))
+ if(id===48)return page('Zespół',stack(heading('Właściciel · '+esc(w.owner)),w.member?btn('switch',w.agent?'Pracuj jako właściciel':'Pracuj jako '+esc(w.member)):w.invitation?stack(heading('Zaproszenie dla '+esc(w.invitation.member)),esc(w.invitation.invite),
+  '<a class="invitePreview" href="'+url(64)+'?invitation='+encodeURIComponent(w.invitation.code)+'">Otwórz próbnie</a>',btn('cancelInvitation','Wycofaj zaproszenie')):
+  stack(input('member','Osoba w zespole'),input('memberAddress','E-mail do zaproszenia','','email'),act('sendInvitation','Utwórz zaproszenie próbne'),btn('invite','Dodaj do symulacji bez zaproszenia'))))
  if([43,44].includes(id))return page('Skrzynki',boxForm)
  if(id===6)return page('Firmy',table('Firma|Telefon|Adres ogólny',w.orgs.map(o=>[pick(o),esc(o.phone),esc(o.email)])),stack(heading('Nowa firma'),input('company','Nazwa'),input('phone','Telefon'),input('general','Adres ogólny','','email'),act('company','Zapisz firmę')))
  if([29,33].includes(id))return page(id===29?'Sprzedaż':'Kalendarz',table('Firma|Szansa|Spotkanie|Wynik',w.orgs.filter(o=>id===29?o.deal:o.meeting).map(o=>[pick(o),esc(o.deal),esc(o.meeting),esc(o.result)])))
@@ -41,6 +43,14 @@ export function workspace({w,id,firstSteps,contactReady,link,title,btn,tag,grid,
  case 'connect':
   if(!email('sender')||val('sender')===(w.agent?w.ownerMail:w.agentMail))return notice('Sprawdź adres i przypisanie skrzynki.')
   w[w.agent?'agentMail':'ownerMail']=val('sender');next=43;break
+ case 'cancelInvitation':
+  delete w.invitation;break
+ case 'sendInvitation':{
+  const invite=val('memberAddress').toLowerCase()
+  if(!val('member')||val('member')===owner||!email('memberAddress')||invite===w.ownerAddress)return notice('Podaj inną osobę i jej adres e-mail.')
+  w.invitation=issueDemoInvite({invite,member:val('member'),role:'Członek zespołu',access:false})
+  break
+ }
  case 'invite':
   if(!val('member')||val('member')===owner)return notice('Podaj inną osobę.')
   w.member=val('member');break
