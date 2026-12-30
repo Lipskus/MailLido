@@ -1723,3 +1723,7 @@ Po zmianie pracodawcy widok sprawy opisuje ofertę Portu jako historyczną. Odś
 ### F2 · A3 · 27 i 58
 
 Wyszukiwanie obejmuje kampanie i szablony. Wątek oraz szansa o numerze 1001 prowadzą do różnych rekordów. Usunięcie ostrzeżenia eksportu z własnej listy nie usuwa pracy ani ponowienia. Dodano filtr rodzaju i oznaczenie wszystkich jako przeczytanych. Ustawienia są rozdzielone między role. Lokalna kontrola 67 tras przy 13 szerokościach ujawniła przepełnienie zakładek w 27 przy 320 px. Po poprawce powtórzono kontrolę 27 i 58.
+
+### F2 · A0 · menu Nowe i powrót do planu
+
+Menu obejmuje kontakt, firmę, wiadomość, kampanię, szansę, telefon i spotkanie. Na karcie firmy proponuje jej nazwę. Przy wiadomości, szansie i zadaniu pokazuje osobę i adres przed przejściem dalej. Wiadomość nie zastępuje otwartego szkicu. Plan zapamiętuje osobno dla roli wejście do kalendarza albo zadań. Lokalnie po poprawce powtórzono kontrolę całej macierzy 67 × 13 szerokości bez przepełnienia strony lub badanych etykiet.

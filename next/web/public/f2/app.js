@@ -303,7 +303,7 @@ function focusContent(){
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function switchPreviewRole(){
- const keys=['seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -321,7 +321,8 @@ function header(){
   link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
   const label=(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
-  return active(id)===i?'<a class="active" aria-current="'+(i===id?'page':'location')+'" href="'+url(i)+'">'+label+'</a>':link(i,label)
+  const destination=i===32&&s.lastPlan===33?33:i
+  return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
  }).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
@@ -483,7 +484,7 @@ function quickDialog(i,n,c){
  ()=>input('quickReason','Powód odmowy'),
  ()=>input('quickReason','Treść sprzeciwu'),
  ()=>input('quickName','Imię i nazwisko')+input('quickEmail','E-mail','','email')]
- return show(stack(heading(quickKinds[n]),esc(customer(i)+' · '+contactMail(i)),consequences[n],c.task?'Istniejące zadanie: '+esc(c.task.when):'Brak zadania',done?tag('Zapisano · '+esc(done)):n===1&&c.task?'Otwórz istniejące zadanie.':stack(fields[n](),btn('quickSave:'+n,'Potwierdź','primary'))))
+ return show(stack(heading(quickKinds[n]),esc((i?customer(i):directoryName())+' · '+contactMail(i)),consequences[n],c.task?'Istniejące zadanie: '+esc(c.task.when):'Brak zadania',done?tag('Zapisano · '+esc(done)):n===1&&c.task?'Otwórz istniejące zadanie.':stack(fields[n](),btn('quickSave:'+n,'Potwierdź','primary'))))
 }
 function commitQuick(i,n,c){
  if(s.withdrawn||limited()||s.changed&&!i||c.quick?.[n])return notice('Sprawdź dostęp i aktualność wątku.')
@@ -872,7 +873,10 @@ function results(){
 function tasks(){return workQueue()}
 function show(html){dialog.innerHTML=stack(between('<b>MailLido</b>',btn('close',mobileText('Zamknij ×','Schließen ×'))),html);if(!dialog.open)dialog.showModal()}
 let timer
-function notice(msg){clearTimeout(timer);$('[role=status]').textContent=msg;timer=setTimeout(()=>$('[role=status]').textContent='',3500)}
+function notice(msg){
+ const live=dialog.open&&dialog.querySelector('.newRecord [role=alert]')
+ if(live){live.textContent=msg;return}
+ clearTimeout(timer);$('[role=status]').textContent=msg;timer=setTimeout(()=>$('[role=status]').textContent='',3500)}
 const field=k=>document.querySelector((dialog.open?'dialog ':'main ')+'[name="'+k+'"]')
 const val=k=>field(k)?.value.trim()||''
 function render(){
@@ -884,6 +888,7 @@ function render(){
  
  const record=Number(new URLSearchParams(location.hash.split('?')[1]).get('person'))
  const denied=delegate&&id!==32&&id!==59||limited()&&![32,59,61,62,63,64,53].includes(id)
+ if(!denied&&!limited()&&!delegate&&[32,33].includes(id)&&!s.workspace)s.lastPlan=id
  delete root.dataset.screen
  root.className=id===67||s.dark?'dark':''
  root.classList.toggle('roomy',s.fields[59]?.density==='Wygodna')
@@ -1210,7 +1215,61 @@ function action(a,k){
  }
  case 'reset':if(delegate)return;paired?.reset();for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));shareState();publishTasks();location.hash=url(1);break
  case 'role':if(team||delegate)return notice('Role są przypisane do osobnych kart.');switchPreviewRole();taskMode=false;location.hash=url(32);break
- case 'new':return show(stack(link(14,'Wiadomość'),link(5,'Kontakt'),link(19,'Kampania'),link(34,'Spotkanie')))
+ case 'new':{
+  if(limited()||delegate)return
+  const proposed=[1,66].includes(id)?currentId():[2,7].includes(id)?Number(new URLSearchParams(location.hash.split('?')[1]).get('person')):null
+  const person=mailIds.includes(proposed)?proposed:null
+  const options=mailIds.map(j=>'<option value="'+j+'" '+(person===j?'selected':'')+'>'+esc((j?customer(j):directoryName())+' · '+contactMail(j))+'</option>')
+  return show('<div class="stack newRecord">'+heading('Nowe')+
+   row(btn('newAddress','Kontakt'),btn('startFirm','Firma'),link(19,'Kampania'),link(34,'Spotkanie'))+
+   '<label>Kontakt do wiadomości, szansy lub zadania<select name="newTarget"><option value="">Wybierz osobę</option>'+options.join('')+'</select></label>'+
+   row(btn('newAction:mail','Wiadomość'),btn('newAction:deal','Szansa sprzedaży'),btn('newAction:call','Zadanie'))+
+   '<p role="alert"></p></div>')
+ }
+ case 'startFirm':
+  if(limited()||delegate)return
+  delete s.firmIndex;delete s.fields[6];location.hash=url(6);break
+ case 'newAddress':{
+  if(limited()||delegate)return
+  const index=Number(new URLSearchParams(location.hash.split('?')[1]).get('person'))
+  const company=id===7?audience[index]?.company||'':id===1||id===66?currentId()?people[currentId()][1]:s.affiliation||'Port':''
+  return show('<div class="stack newRecord">'+heading('Nowy kontakt')+input('name','Imię i nazwisko')+
+   input('newCompany','Firma',company)+input('phone','Telefon','','tel')+input('email','E-mail','','email')+
+   btn('saveAddress','Dodaj kontakt','primary')+'</div>')
+ }
+ case 'saveAddress':{
+  if(!dialog.open||!field('newCompany')||limited()||delegate)return
+  if(s.withdrawn)return show(heading('Delegacja cofnięta · kontakt nie został dodany'))
+  if(!contactReady(knownAddresses()))return
+  s.contacts.push([val('name'),val('newCompany')||'—',val('phone'),val('email')])
+  location.hash=url(5);break
+ }
+ case 'newAction':{
+  if(!dialog.open||!field('newTarget')||limited()||delegate)return
+  const recipient=val('newTarget')
+  const target=Number(recipient)
+  if(recipient===''||!mailIds.includes(target)){
+   dialog.querySelector('[role=alert]').textContent='Wybierz osobę i sprawdź jej adres.'
+   return field('newTarget').focus()
+  }
+  if(k==='mail'){
+   if(s.fields[14]||s.compose||s.attached)return show(stack(heading('Masz otwarty szkic'), 'Zachowano odbiorców i treść. Nie zmieniono adresu.',link(14,'Wróć do szkicu')))
+   s.fields[14]={to:contactMail(target),subject:''}
+   location.hash=url(14);break
+  }
+  const actionIndex=k==='deal'?0:1
+  quickDialog(target,actionIndex,conversation(target))
+  const confirm=dialog.querySelector('[data-action^="quickSave:"]')
+  if(confirm)confirm.dataset.action='newCommit:'+target+'-'+actionIndex
+  dialog.querySelector('.stack').classList.add('newRecord')
+  dialog.querySelector('.stack').insertAdjacentHTML('beforeend','<p role="alert"></p>')
+  return
+ }
+ case 'newCommit':{
+  const [target,n]=k.split('-').map(Number)
+  if(!dialog.open||!mailIds.includes(target)||![0,1].includes(n)||limited()||delegate)return
+  return commitQuick(target,n,conversation(target))
+ }
  case 'search':case 'notify':location.hash=url(58);break
  case 'folders':return show($('.side').innerHTML)
  case 'folder':s.afterSend=null;s.view=['Do odpowiedzi','Nieprzypisane','Moje','Czekam na klienta','Czekam na zespół','Odłożone','Odebrane','Wysłane','Szkice','Zaplanowane','Archiwum','Kosz'][+k];s.thread=0;listMode=true;break
@@ -1464,6 +1523,7 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('input',e=>{
+ if(e.target.closest('dialog .newRecord'))return
  const {name,value,checked}=e.target
  if(s.workspace)return
  if(name==='wonUnknown'&&dialog.open&&field('wonValue'))field('wonValue').disabled=e.target.checked
@@ -4078,9 +4138,11 @@ function firstSteps(w){
    'Wystarczy telefon lub e-mail.',btn('save','Dodaj kontakt','primary'),
    row(icon('world'),'Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
 }
+function knownAddresses(){return [s.fields[5]?.alternate,...annaAddresses,...people.map((_,i)=>contactMail(i)),...s.contacts.map(c=>c[3]),...(s.importRows||[]).map(c=>c[3]),...Object.values(s.firmDetails||{}).map(f=>f.general)]}
 function contactReady(known){
- root.querySelector('.contactError')?.remove()
- root.querySelectorAll('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})
+ const surface=dialog.open?dialog:root
+ surface.querySelector('.contactError')?.remove()
+ surface.querySelectorAll('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})
  function reject(key,message){
   const el=field(key)
   el.closest('label').insertAdjacentHTML('afterend','<small id="contactError" class="contactError" role="alert">'+message+'</small>')
@@ -5071,7 +5133,7 @@ function extra(a,k){
   }
   if(id===59){delete values.profileEmail;delete values.bundleLabel;delete values.bundleOrder;s.dark=checked('dark');s.shortcuts=checked('shortcuts');s.taskLanguage=val('taskLanguage')}
   if(id===65){
-   if(!contactReady([s.fields[5]?.alternate,...annaAddresses,...people.map((_,i)=>contactMail(i)),...s.contacts.map(c=>c[3]),...(s.importRows||[]).map(c=>c[3]),...Object.values(s.firmDetails||{}).map(f=>f.general)]))return
+   if(!contactReady(knownAddresses()))return
    delete s.fields[65]
    s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5);break
   }
@@ -5615,6 +5677,7 @@ function extra(a,k){
  }
 }
 document.addEventListener('input',e=>{
+ if(e.target.closest('dialog .newRecord'))return
  const {name,value}=e.target
  if(id===32&&!limited()&&['caseSearch','caseOwner','casePriority'].includes(name)){
   s[name]=value;filterCases();persist();return
