@@ -50,3 +50,5 @@ for (const { id, r, a } of views) {
 writeFileSync("evidence/index.html", html + "</html>");
 
 writeFileSync("evidence/manifest.json",JSON.stringify(manifest,null,2))
+
+if (process.env.GITHUB_ACTIONS === "true") await import("./review-f2.mjs");

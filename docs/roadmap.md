@@ -779,3 +779,7 @@ Jasny widok udostępnia wątek, plan, szczegóły, powiązania i przejście do p
 ### F3 · 41 · testowe API decyzji
 
 [Foundation 7272051](https://github.com/Lipskus/MailLido/actions/runs/52804909794) zakończyło 8/8 zadań, w tym 265 testów backendu. Następna zmiana dodaje POST do katalogu testowego, sprawdzenie uprawnień do źródłowego wątku i docelowej skrzynki, wersji szansy, powodu oraz ponownego złożenia decyzji. Próba zapisu nie nadaje listu. Osobny test wymaga braku trasy w produkcji. Wynik dla API po CI.
+
+### F2 · 27 · powiększenie karty i wyniki w Actions
+
+Dla 565092b przeszło [290 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52804148921), w tym filtrowanie kampanii i odczyt wykluczeń. W c021dd6 przeszło 267 testów backendu z trasą decyzji opiekuna i sprawdzeniem jej nieobecności w produkcji. Dodano oddzielny test powiększenia Chromium do 200% w profilu tymczasowym oraz zestawienie 67 ekranów i 59 powrotów po testach w CI. Podsumowanie liczbowe nie zawiera treści wiadomości ani zrzutów. Czeka na wynik.
