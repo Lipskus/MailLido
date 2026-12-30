@@ -1063,3 +1063,7 @@ Kolejka propozycji, porównanie pól przed decyzją, wykonania i błędy są roz
 ### F3 · U4 / równoczesne żądania
 
 Dwie próby PostgreSQL sprawdzają propozycje przekazania różnym osobom oraz równoczesne wycofanie i przyjęcie. Sprawdzamy końcowe role, dziennik, aktywność trzeciej osoby i brak nadania uprawnień skrzynki. Oczekuje na CI.
+
+### F2 · 13 / próba 09
+
+Bieżące imię, nazwisko i firma trafiają do listy duplikatów. Porównanie i podgląd pokazują również dodatkowy adres e-mail i adres pocztowy. Po scaleniu historia zawiera dane z chwili decyzji. Próba wybiera stanowisko z importu i weryfikuje zachowanie trzech adresów e-mail po odświeżeniu.
