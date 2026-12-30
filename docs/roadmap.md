@@ -979,3 +979,7 @@ W podglądzie PL, DE i EN wybór jednego z czterech rodzajów nie zmienia zapisa
 ### F2 · 47 i 50 · selektory i audyt
 
 Każda z trzech domen ma własny selektor i godzinę testu. Podgląd nowej nazwy rekordu informuje o konieczności ponownego testu. Filtry wykonawcy, operacji i wyniku łączą się z wyszukiwaniem. Brak wyniku usuwa poprzednie porównanie. Dodano próby 22 i 24.
+
+### F3 · 05, 06 i 31 · wycofanie przypisań
+
+Próba w testowym katalogu obejmuje dwie firmy tej samej osoby i odrębną osobę o tym samym imieniu należącą do drugiego użytkownika. Porównuje wszystkie pola w dziesięciu tabelach przed podglądem i po wycofaniu właściwego zapisu. Sprawdza też dostęp obu użytkowników w trakcie próby i powtarzalność podglądu. Bez migracji danych użytkowników. Wynik oczekuje.

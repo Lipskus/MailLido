@@ -1,12 +1,13 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, ContactNote, OutboundBlock, RecipientIdentity
 from directory.legacy import map_legacy_contacts
 from directory.models import Affiliation, Person, PersonAddress
-from directory.views import Conflict
+from directory.views import Conflict, scope
 from recipient_control.models import Suppression
 
 pytestmark = pytest.mark.django_db
@@ -89,3 +90,50 @@ def test_mapping_rechecks_every_row_and_admin_before_commit(sample, change):
     assert not PersonAddress.objects.exists()
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
     assert Contact.objects.count() == 3
+
+
+def test_rehearsal_preserves_full_rows_visibility_and_multiple_employers(sample):
+    user, plan = sample
+    member = get_user_model().objects.create_user(username="ewa")
+    Membership.objects.create(user=member, organization=Organization.objects.get(), role="member")
+    existing = Person.objects.create(owner=member, name="Anna", phone="+48000000000")
+    second = Company.objects.create(name="Marina", name_key="marina")
+    secondary = plan[0][1][0]
+    Contact.objects.filter(pk=secondary).update(company_record=second)
+    ContactNote.objects.create(contact_id=secondary, author=member, text="Marina")
+    models = (
+        RecipientIdentity,
+        Company,
+        Contact,
+        ContactNote,
+        OutboundBlock,
+        Suppression,
+        Person,
+        PersonAddress,
+        Affiliation,
+        AuditEvent,
+    )
+
+    def snapshot():
+        return {model: list(model.objects.order_by("pk").values()) for model in models}
+
+    before = snapshot()
+    preview = map_legacy_contacts(user, plan)
+    assert preview["affiliations"] == 3
+    assert preview["notes"] == 2
+    assert snapshot() == before
+    with transaction.atomic():
+        assert map_legacy_contacts(user, plan, commit=True) == preview
+        assert scope(member).get() == existing
+        assert scope(user).count() == 3
+        person = PersonAddress.objects.get(identity_id=secondary).person
+        assert person.affiliations.get(primary=True).company.name == "Port"
+        assert person.affiliations.get(primary=False).company == second
+        assert person.addresses.get(primary=False).identity_id == secondary
+        mapped = snapshot()
+        for model in (RecipientIdentity, Company, Contact, ContactNote, OutboundBlock, Suppression):
+            assert mapped[model] == before[model]
+        transaction.set_rollback(True)
+    assert snapshot() == before
+    assert scope(member).get() == existing
+    assert map_legacy_contacts(user, plan) == preview
