@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation 8fd6eb9](https://github.com/Lipskus/MailLido/actions/runs/52856009391) · 9/9 zadań, 372 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób prototypu, **0/67 identycznych PNG**. [Foundation 1c05f91](https://github.com/Lipskus/MailLido/actions/runs/52856915741) · 9/9 zadań, 374 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1591,3 +1591,7 @@ Nagłówki rozróżniają źródła, a powiązania pokazują grupy ręczne konkr
 ### F2 · 29, 30 i 39 · kolejność etapów sprzedaży
 
 Zmianę kolejności otwartych etapów można anulować lub zapisać. Wygrane i przegrane zachowują znaczenie i położenie. Test sprawdza ofertę po zmianie kolejności, kwoty PLN i EUR oraz przejście do właściwego zestawienia raportu.
+
+### F3 · potwierdzenie 1c05f91
+
+[Foundation 1c05f91](https://github.com/Lipskus/MailLido/actions/runs/52856915741) · 9/9 zadań, 374 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono podgląd zależności konta bez treści spraw oraz cofnięcie całej dezaktywacji przy błędzie dziennika. Klucze są odwoływane, a zakolejkowane i gotowe eksporty czyszczone w chwili dezaktywacji w pilotażu.
