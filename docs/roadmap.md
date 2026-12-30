@@ -714,3 +714,9 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 ### F2 · 26 i F3 · 04, 25, 42
 
 [Prototyp 6155746](https://github.com/Lipskus/MailLido/actions/runs/52799048918) przeszedł 278/278 testów. [Foundation 65dff53](https://github.com/Lipskus/MailLido/actions/runs/52799959020) potwierdziło 239/239 testów backendu i wykryło nieaktualny kontrakt katalogu. Zaktualizowano YAML i typy TypeScript zgodnie z generatorem CI. Dodano próbę w pełnym edytorze wiadomości z odwołaniem sesji, powrotem do szkicu i kontrolą braku żądania wysyłki. Wynik wymaga kolejnego przebiegu.
+
+### F2 · 17 i 19 oraz F3 · 04
+
+- Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
+- Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
+- [10/10 testów przeglądarkowych CRM](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.

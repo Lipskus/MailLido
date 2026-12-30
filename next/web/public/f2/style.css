@@ -1232,3 +1232,46 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
  .mergeDesk .mergeReview th:first-child{width:25%}
  .mergePair>a{min-height:5.25em}
 }
+.dealList .stageLabel:before{content:"";display:inline-block;width:.78em;height:.78em;border-radius:50%;background:#32a9bc;margin-right:.8em}
+.dealList .stageLabel.stage1:before{background:#a17edc}
+.dealList .stageLabel.stage2:before{background:#3290ef}
+.dealList .stageLabel.stage3:before{background:#dfa341}
+.dealList .stageLabel.stage4:before{background:#229667}
+.dealList .stageLabel.stage5:before{background:#dc6877}
+.dealList .dealStage.stage5{color:var(--warn)}
+.dealList .dealStage.stage2{background:#e2eeff;color:#194782}
+.dealList .dealStage.stage1{background:#f2e7ff;color:#653699}
+.dealList .dealStage.stage0{background:#d9f6fc;color:#12546c}
+.dealList tbody tr:nth-child(3n) .avatar{background:#e9e3ff;color:#463ba1}
+.dealList tbody tr:nth-child(3n+1) .avatar{background:#dcecff;color:#1b508f}
+.dealList tbody tr:nth-child(3n+2) .avatar{background:#fff1ce;color:#753e05}
+@media(min-width:1200px){
+ main[data-screen="30"] .grid.salesDesk{grid-template-columns:71.8% 28.2%}
+ .dealList section>.stack>.row:first-child{padding-bottom:.65em;border-bottom:1px solid var(--line)}
+ .dealList section>.stack>.row:first-child label{display:flex;align-items:center;gap:.45em;font-size:.94em}
+ .dealList section>.stack>.row:first-child label input,.dealList section>.stack>.row:first-child label select{margin:0}
+ .dealList section>.stack>.row:first-child label:not(:first-child){max-width:18%}
+ .dealList section table{font-size:.96em}
+ .dealList section td,.dealList section th{padding:.49em .34em}
+ .dealList section td:nth-child(4),.dealList section td:nth-child(6){text-align:right;font-weight:600}
+ .dealList aside .between{padding:.28em}
+ .dealList aside .stack>.between+.between{margin-top:.25em}
+}
+.dispatch svg{width:1.28em;height:1.28em;flex:none;vertical-align:middle}
+.dispatch td svg{margin-right:.5em}
+.dispatch>section>.stack>.row small{font-size:.87em}
+.dispatch>section>.stack>.row .stack>*+*{margin-top:.15em}
+.dispatchRows>section th{background:var(--soft);font-weight:600}
+.dispatchRows>section .scroll{border:1px solid var(--line);border-radius:.5em}
+.dispatchRows>section td .current{border:0;background:transparent}
+@media(min-width:1200px){
+ .dispatch{grid-template-columns:26.5% 73.5%}
+ .dispatch .weekPlan td{height:5.7em}
+ .dispatch .weekPlan td:first-child{font-size:.97em}
+ .dispatch>section>.stack>.row{gap:.42em}
+ .dispatch .weekPlan button.flat{border-left:3px solid var(--accent)}
+ .dispatchRows>section .scroll td{padding:.49em .65em}
+ .dispatchRows>section td:nth-child(4){text-align:center}
+ .dispatchRows>section td:nth-child(2) button{font-weight:600}
+ .dispatchRows>aside>.stack:first-child table td{padding:.24em .55em}
+}
