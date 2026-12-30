@@ -352,7 +352,15 @@ async function perform(action,form){
   const origin=parentList
   section='companies';filter=origin.filter;parentList=null
   await directory()
-  return openRecord(origin.id)
+  await openRecord(origin.id)
+  return '[data-do=members]'
+ }
+ if(key==='cancel'&&['contacts','companies'].includes(section)){
+  const prior=selected
+  await directory()
+  if(!prior)return '[data-do=new]'
+  const index=shown.findIndex(row=>row.id===prior)
+  return index<0?'#search [name=q]':'[data-do="open:'+index+'"]'
  }
  if(key==='members'){
   parentList={section:'companies',filter:{...filter},id:selected}
@@ -389,8 +397,14 @@ async function run(action,form){
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
  }finally{busy=false;root.inert=verifying}
- if(action==='backTasks'&&focusTarget)root.querySelector(focusTarget)?.focus()
+ if(['backTasks','backCompany','cancel'].includes(action)&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
 }
+root.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return
+ if(!root.querySelector('aside #edit')||e.target.matches('select')||e.target.closest('details[open]'))return
+ e.preventDefault()
+ run('cancel')
+})
 root.addEventListener('reset',e=>{
  const form=e.target
  if(!form.dataset.dirty)return

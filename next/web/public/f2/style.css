@@ -556,3 +556,23 @@ main[data-screen="66"] .taskMode .thread{padding-bottom:58dvh}
  main[data-screen="65"] .steps>aside input{padding:.65em}
  main[data-screen="65"] .steps>aside button{padding:.75em 1.4em}
 }
+
+.grid.roleDesk{grid-template-columns:20% 53% 27%;min-height:calc(100dvh - 7.5em)}
+.roleDesk>nav,.roleDesk>aside,.auditDesk>aside,.apiDesk>aside{background:var(--soft)}
+.roleDesk>nav .row{padding:.75em;background:var(--sel);border-radius:.5em}
+.roleDesk td:not(:first-child),.roleDesk th:not(:first-child){text-align:center}
+.roleDesk input[type=checkbox]{width:1.12em;height:1.12em;accent-color:var(--accent);cursor:pointer}
+.roleDesk td,.apiDesk td,.auditDesk td{padding:.8em .48em}
+main[data-screen="50"]>.row{padding:.8em 1em;border-bottom:1px solid var(--line);align-items:flex-end}
+main[data-screen="50"]>.row label{flex:1;min-width:12em}
+.auditDesk tr:has(.current),.apiDesk tr:focus-within{background:var(--sel)}
+.changePair{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+.changePair .box:last-child{background:var(--sel)}
+@media(min-width:1051px){
+ .grid.auditDesk,.grid.apiDesk{grid-template-columns:69% 31%}
+ .roleDesk table,.apiDesk table,.auditDesk table{font-size:.89em}
+}
+@media(max-width:1050px){
+ .grid.roleDesk,.grid.auditDesk,.grid.apiDesk{display:block}
+ .roleDesk>nav .stack{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+}

@@ -1537,6 +1537,53 @@ function filterResults(){
  root.querySelector('[data-total="0"]').textContent='('+total+')'
  $('#noHits').hidden=!!visible
 }
+const permissionAreas=['Kontakty','Firmy','Szanse','Kampanie','Eksport']
+const permissionActions=['Odczyt','Edycja','Zatwierdzanie','Wykonanie']
+function roleRights(values=s.fields[49]){
+ return permissionAreas.flatMap((area,i)=>permissionActions.flatMap((right,j)=>
+  (values?.['p'+i+j]??(i<3&&j===0))?[area+' · '+right]:[]))
+}
+function recordChange(action,object,before,after,result='Zapisano'){
+ s.changes??=[]
+ s.changes.unshift({time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
+ s.auditIndex=0
+}
+function permissionsDesk(intro,log){
+ const rows=permissionAreas.map((name,i)=>[name,...permissionActions.map((right,j)=>
+  '<input type="checkbox" aria-label="'+name+' · '+right+'" name="p'+i+j+'" '+(i<3&&j===0?'checked':'')+'>')])
+ const people=stack(heading('Członkowie zespołu'),row(ava(ewa),ewa),tag('Sprzedaż'),link(48,'Organizacja i zespół'))
+ const main=stack(between(heading('Sprzedaż · Ewa Lis'),save('Zapisz zmiany')),log,
+ table('Obszar|'+permissionActions.join('|'),rows),heading('Skrzynki'),s.shareMail?'Udostępniono rozmowę z Martą':'Brak dostępu',extraPanel(49))
+ const rights=roleRights()
+ const detail=stack(heading('Zapisany zakres roli'),rights.length?rights.map(x=>'<p>'+esc(x)+'</p>').join(''):'Brak uprawnień',
+ '<hr>',heading('Wpływ na pracę'),'Zadanie pozostaje dostępne. Dostęp do rozmowy ustawiasz osobno.',link(50,'Historia zmian'))
+ return intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
+}
+function auditDesk(intro){
+ const history=[...(s.changes||[]),
+  {time:'10:41',actor:adam,action:'Zlecenie telefonu',object:ewa,before:'Brak zadania',after:'Telefon do Marty',result:'Zapisano'},
+  {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
+  {time:'09:45',actor:adam,action:'Utworzenie konta Ewy',object:ewa,before:'Zaproszenie',after:'Aktywne konto',result:'Zapisano'}]
+ const query=s.auditQuery||''
+ const shown=history.map((item,i)=>({...item,i})).filter(item=>
+  [item.action,item.actor,item.object,item.result].join(' ').toLowerCase().includes(query.toLowerCase()))
+ const active=shown.find(item=>item.i===(s.auditIndex??1))||shown[0]
+ const data=shown.map(x=>[esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),tag(esc(x.result))])
+ const filters=row(input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
+ const detail=active?stack(between(heading(esc(active.action)),tag(esc(active.result))),list(['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
+  '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>'):heading('Brak pasujących zdarzeń')
+ return intro+filters+grid(data.length?table('Czas|Wykonawca|Operacja|Obiekt|Wynik',data):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
+}
+function apiDesk(intro,log){
+ const keys=[{label:'CRM',mask:'abcd',scope:'Odczyt kontaktów',expiry:'31.03.2027',revoked:s.revoked},...(s.localKeys||[])]
+ const rows=keys.map((key,i)=>[esc(key.label),'••••'+esc(key.mask),esc(key.scope),esc(i?key.owner:adam),esc(key.expiry),
+  key.revoked?tag('Unieważniony'):btn(i?'revoke:'+i:'revoke','Unieważnij'),btn('checkKey:'+i,'Sprawdź')])
+ return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(heading('Klucze API · '+keys.filter(k=>!k.revoked).length+' aktywnych'),
+  table('Nazwa|Klucz|Zakres|Właściciel|Wygasa|Stan|Próba odczytu',rows),log),
+  stack(heading('Nowy token'),input('name','Nazwa','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),
+   'Symulacja zapisuje wyłącznie opis i oznaczenie klucza.',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+}
+
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -1616,7 +1663,7 @@ function screen(n){
  case 38:return intro+operationsReport()
  case 39:return intro+nav+salesDesk(n)
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
- case 41:return layout(table('Klucz|Właściciel|Ostatnie użycie|Wygasa|Akcja',[['CRM · ••••abcd',adam,'21.01.2025','31.03.2025',s.revoked?'Unieważniony':btn('revoke','Unieważnij')]]),stack(heading('Nowy token'),input('name','Nazwa'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),'Token wyświetlany tylko raz.',save('Utwórz token testowy')))
+ case 41:return apiDesk(intro,log)
  case 42:return layout(stack(heading('Kalendarze zewnętrzne'),list(['Google Calendar',email],['Microsoft 365','Niepołączony']),select('policy','Import',['Tylko status zajętości','Pełne wydarzenia']),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację')),stack(heading('Konflikt terminów'),'Zewnętrzne: zajęty 12:00–13:00','MailLido: telefon 12:30–13:00',link(33,'Sprawdź terminy')))
  case 43:case 44:case 45:return mailboxSettings(n)
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),'<p id="signature">Adam Kowalski · Zespół</p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
@@ -1630,8 +1677,8 @@ function screen(n){
    log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Akcja',pending):'Brak zaproszeń',panels(48).main)
   return intro+grid(organization,team,'teamDesk')
  }
- case 49:return layout(stack(heading('Sprzedaż · Ewa Lis'),table('Obszar|Odczyt|Edycja|Zatwierdzanie|Wykonanie',['Kontakty','Firmy','Szanse','Kampanie','Eksport'].map((x,i)=>[x,...[0,1,2,3].map(j=>check('p'+i+j,'',i<3&&j===0))])),heading('Skrzynki'), 'Brak dostępu',save('Zapisz zmiany')),stack(heading('Wpływ na pracę'),'Zadanie pozostaje dostępne. Korespondencja pozostaje prywatna.',link(50,'Historia zmian')))
- case 50:return layout(table('Czas|Wykonawca|Operacja|Wynik',[['10:41',adam,'Zlecenie telefonu','Zapisano'],['10:00',adam,'Uprawnienia Ewy','Zapisano'],['09:45',adam,'Utworzenie konta Ewy','Zapisano']]),stack(heading('Zmiana uprawnień'),'Przed: brak dostępu','Po: odczyt firm','Powód: obsługa telefonów','Wstrzymane zadania: 0',link(49,'Role')))
+ case 49:return permissionsDesk(intro,log)
+ case 50:return auditDesk(intro)
  case 51:return layout(stack(heading('Prywatny CRM'),list(['VPN','NetBird'],['Dostęp','Cloudflare Access']),heading('Usługa publiczna'),list(['Host','link.zespol.example'],['Test','200'],['Ostatnie potwierdzenie',s.confirmedDecisions?'10:28':'—'],['Zaległe zdarzenia',Number(!!s.pending)])),stack(heading(s.edgeOff?'Przerwa w dostępności':'Stan połączenia'),s.edgeOff?'Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Połączono · brak zaległych zdarzeń.',test,link(56,'Sprawdź rozbieżności')))
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
  case 53:{
@@ -1648,12 +1695,14 @@ function screen(n){
   const trend=stack(between(heading('Wykorzystanie dysku · 41%'),row(...[1,7,30].map(n=>btn('diskWindow:'+n,n===1?'24 h':n+' dni',days===n?'current':'flat')))),
    '<svg class="storageTrend" viewBox="0 0 600 120" role="img" aria-label="Zajętość w procentach: '+samples.join(', ')+'"><polygon fill="var(--sel)" points="0,120 '+points+' 600,120"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+points+'"/></svg>',
    between(days===1?'24 godziny temu':days+' dni temu','Teraz · 41%'))
-  const health=services.map((service,i)=>({service,state:i===2?'delayed':'ok',checked:s.controls?.[i]||'10:24'}))
+  const syncDown=s.broken||s.replyDown
+  const state=i=>i===2?'Opóźnienie':i===6&&syncDown?'Błąd odbioru':'OK'
+  const health=services.map((service,i)=>({service,state:i===2?'delayed':i===6&&syncDown?'error':'ok',checked:s.controls?.[i]||'10:24'}))
   const report=JSON.stringify({simulation:true,health,days,usagePercent:samples},null,2)
   const download='<a download="diagnostyka.json" href="data:application/json;charset=utf-8,'+encodeURIComponent(report)+'">Pobierz raport</a>'
-  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(i===2?'Opóźnienie':'OK'),s.controls?.[i]||'10:24',notes[i]])
+  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(state(i)),s.controls?.[i]||'10:24',notes[i]])
   return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Kontekst CRM'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
-   stack(between(heading(services[index]),tag(index===2?'Opóźnienie':'OK')),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
+   stack(between(heading(services[index]),tag(state(index))),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return intro+backupDesk()
  case 56:return intro+restoreDesk()
@@ -2060,7 +2109,20 @@ function extra(a,k){
   }
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===30)s.stage=val('stage')
-  if(id===41&&!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
+  if(id===41){
+   if(!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
+   if(!val('name')||!val('expiry')||val('expiry')<='2025-01-21')return notice('Podaj nazwę i datę po 21 stycznia 2025 r. (dzień symulacji).')
+   const scope=[checked('read')?'Odczyt kontaktów':'',checked('write')?'Edycja kontaktów':''].filter(Boolean).join(', ')
+   s.localKeys??=[]
+   s.localKeys.push({label:val('name'),scope,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:crypto.randomUUID().slice(-4)})
+   recordChange('Utworzenie klucza',val('name'),'Brak klucza',scope)
+   delete s.fields[41];msg='Utworzono klucz testowy';break
+  }
+  if(id===49){
+   const before=roleRights().join(', ')||'Brak dostępu'
+   const after=roleRights(values).join(', ')||'Brak dostępu'
+   if(before!==after)recordChange('Zmiana uprawnień',ewa,before,after)
+  }
   if(id===46){
    if(!accounts().includes(val('reply'))||!val('signature')||!val('name'))return notice('Sprawdź podpis, nazwę i połączony adres Reply-To.')
    s.identities??={};s.identities[values.sender+'|'+values.locale]={...values};s.routeReply=values.reply;invalidateContent()
@@ -2179,8 +2241,31 @@ function extra(a,k){
  case 'simulate':s.rejected=false;msg=s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
  case 'reject':s.rejected=true;msg='Odrzucono propozycję';break
  case 'revenue':s.revenue=!s.revenue;break
- case 'revoke':return show('Unieważnić klucz CRM? '+btn('confirmRevoke','Potwierdź unieważnienie'))
- case 'confirmRevoke':dialog.close();s.revoked=true;break
+ case 'auditSearch':s.auditQuery=val('auditQuery');s.auditIndex=null;break
+ case 'auditClear':s.auditQuery='';s.auditIndex=null;break
+ case 'auditItem':s.auditIndex=+k;break
+ case 'checkKey':{
+  const key=+k?s.localKeys?.[+k-1]:{label:'CRM',revoked:s.revoked,read:true}
+  if(!key)return
+  const allowed=key.read&&!key.revoked
+  msg=allowed?'Próba odczytu · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':'brak zakresu odczytu')
+  recordChange('Próba odczytu',key.label,'Bez zmian','Bez zmian',allowed?'Dozwolono':'Odmowa')
+  break
+ }
+ case 'revoke':{
+  const key=k?s.localKeys?.[+k-1]:{label:'CRM',revoked:s.revoked}
+  if(!key||key.revoked)return
+  return show('Unieważnić klucz '+esc(key.label)+'? '+btn(k?'confirmRevoke:'+k:'confirmRevoke','Potwierdź unieważnienie'))
+ }
+ case 'confirmRevoke':{
+  dialog.close()
+  const key=k?s.localKeys?.[+k-1]:null
+  if(k&&(!key||key.revoked)||!k&&s.revoked)return
+  if(key)key.revoked=true
+  else s.revoked=true
+  recordChange('Unieważnienie klucza',key?.label||'CRM','Aktywny','Unieważniony')
+  msg='Dalsze próby dostępu tym kluczem będą odrzucane.';break
+ }
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
@@ -2190,7 +2275,7 @@ function extra(a,k){
   if(id===54){
    const index=s.serviceIndex??2
    s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL')
-   msg='Kontrola · '+s.controls[index]+(index===2?' · opóźnienie nadal występuje':' · OK');break
+   msg='Kontrola · '+s.controls[index]+(index===2?' · opóźnienie nadal występuje':index===6&&(s.broken||s.replyDown)?' · błąd odbioru':' · OK');break
   }
   if(id===43||id===45){
    const address=selectedMailbox()

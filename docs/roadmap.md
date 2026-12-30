@@ -298,3 +298,7 @@ Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/r
 ### F2 · 31 i 59 · oryginały w odbiorniku lokalnym
 
 [635cb4d](https://github.com/Lipskus/MailLido/actions/runs/52758808568) — 208 zaliczonych, ten sam błąd selektora STOP poprawiony w 26c42dc. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52758808569) 8/8. Sprawdzono składnię i 67 szablonów. Dwa lokalne EML odczytano niezależnie parserem email Pythona, każdy z jednym adresem i tekstem UTF-8. [Próby przeglądarkowe](../next/web/tests/f2-eml.spec.ts) dotyczą PL/DE, STOP po zmianie skrzynki, starego linku biura oraz zakazu całej wysyłki. Bez połączeń SMTP. Nadal otwarte są wynik CI, ocena wizualna, próby wymagające niezależnych usług i dalsze F3.
+
+### F2 · 41, 49, 50, 54 i F3 · klawiatura
+
+41 rozdziela klucze testowe i ich zakresy, 49 pokazuje zapisany zakres roli, 50 pozwala przefiltrować zdarzenia i porównać stan przed i po. Brak rzeczywistych sekretów. 54 uwzględnia błąd synchronizacji po odłączeniu odbioru. [Próby 22 i 35](../next/web/tests/f2-audit-scope.spec.ts) dotyczą symulacji. W CRM F3 po zamknięciu formularza fokus trafia do wiersza lub przycisku tworzenia. Esc uwzględnia niezapisane zmiany. Sprawdzono składnię, lokalną nawigację, 67 szablonów i odczyt dwóch EML. Wyniki przeglądarkowe wymagają CI. F2 i F3 w toku.
