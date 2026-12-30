@@ -2386,6 +2386,13 @@ function clearAgendaSelection(){
  delete s.agendaSelection
  return true
 }
+function upcomingMeetings(){
+ const start='2025-01-21'
+ const upcoming=[teamMeeting,...(s.meetings||[])].filter(m=>m.date>=start)
+  .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const links=upcoming.slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
+ return '<div class="nextMeetings">'+stack(heading('Najbliższe spotkania'),...(links.length?links:['Brak zaplanowanych spotkań.']),link(33,'Otwórz kalendarz'))+'</div>'
+}
 function daily(){
  const dark=id===67
  const filter=s.daily||'Zespół'
@@ -2424,12 +2431,15 @@ function daily(){
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
  const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
+ const totals=['EUR','PLN'].map(unit=>money(deals.filter(d=>d.unit===unit).reduce((sum,d)=>sum+d.value,0),unit))
  const summary=stack(heading('Agenda zespołu'),
   row(icon('date'),link(32,'Otwarte zadania'),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
   row(icon('mail'),link(1,'Do odpowiedzi'),spacer,tag(mailbox('Do odpowiedzi').length)),
-  row(icon('archive'),link(29,'Szanse aktywne'),spacer,tag(pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage)).length)),
+  row(icon('archive'),link(29,'Szanse aktywne'),spacer,tag(deals.length)),
+  row(icon('archive'),'Wartość szans',spacer,stack(...totals)),
   row(icon('user'),'Sprawy',spacer,tag(entries.length)),
-  '<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
+  '<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),'<hr>',upcomingMeetings())
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
@@ -4672,7 +4682,7 @@ function panels(n){
  if([15,16,17].includes(n))side=menu('Poczta',[1,14,15,16,17])
  if([22,23,24,25,26,27,28].includes(n))side=menu('Porty',[20,3,21,22,23,24,25,26,27,28,37])
  switch(n){
- case 4:case 67:detail=history('Najbliższe spotkania',[['Zespół','Plan tygodnia','10:00'],['Prezentacja','Marina Keeper','12:30'],['Przegląd ofert','Sprzedaż','15:00']]);break
+
  case 7:main=history('Historia firmy',[['Prośba o telefon',link(1,'Otwórz wiadomość'),'10:38'],['Krok 2',link(3,'Porty'),'10:15'],['Oferta',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 9:main='<hr>'+heading('Wiersze do wyjaśnienia')+table('Wiersz|Wartość|Problem|Zalecenie',[[12,'port@','Adres','Popraw domenę'],[38,'DE?','Język','Wskaż język'],[89,'—','Brak danych','Pomiń'],[102,'mn@port.example','Duplikat',link(13,'Porównaj')]]);detail=history('Po weryfikacji',[['Lista robocza','209 kandydatów'],['Kwalifikacja',link(21,'Sprawdź ograniczenia')]]);break
  case 11:detail=history('Zależności',[['Oferta','Używane w szablonie'],['Import','Mapowanie kolumn']]);break

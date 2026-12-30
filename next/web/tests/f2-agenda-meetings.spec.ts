@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test'
+
+test('52 · team summary follows rescheduled meetings and excludes cancellations',async({page})=>{
+ const agenda='/f2/#/tryb-ciemny'
+ const hit=(name:string)=>page.locator('[data-action="'+name+'"]').click()
+ await page.goto('/f2/#/spotkanie-i-zaproszenia')
+ await page.locator('[name=subject]').fill('Plan rozbudowy')
+ await page.locator('[name=date]').fill('2025-01-28')
+ await page.locator('[name=time]').fill('13:30')
+ await hit('save')
+ await page.goto(agenda)
+ const item=page.locator('.nextMeetings button')
+ await expect(item).toContainText('28.01.2025 · 13:30')
+ await item.click()
+ await page.locator('[name=time]').fill('09:00')
+ await hit('save')
+ await page.goto(agenda)
+ await page.reload()
+ await expect(item).toHaveCount(1)
+ await expect(item).toContainText('09:00')
+ await item.click()
+ await hit('cancelEvent')
+ await page.goto(agenda)
+ await expect(item).toHaveCount(0)
+ await expect(page.locator('.nextMeetings')).toContainText('Brak zaplanowanych spotkań')
+})

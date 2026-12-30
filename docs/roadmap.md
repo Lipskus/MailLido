@@ -1091,3 +1091,7 @@ Porównanie 03424ab pokazało zmianę przewinięcia w 11, mimo zachowania odpowi
 ### F3 · 35 / eksport w katalogu testowym
 
 Dodano osobne żądania zlecenia i jednorazowego pobrania CSV. Próby kontrolują odwołanie praw przed i po przygotowaniu, dostęp innej osoby, powtórzenie i odrzucenie mieszanej listy. Wygenerowanie danych między operacjami wywołuje test. Produkcyjna konfiguracja nie ma tych tras. Oczekuje na sprawdzenie kontraktu i testy GitHub.
+
+### F2 · 67 / próba 52
+
+Lista najbliższych spotkań w ciemnej agendzie korzysta z kalendarza od 21 stycznia 2025, czyli dnia demonstracyjnego. Do trzech terminów z przejściem do edycji. Zmiana daty i odwołanie są widoczne po powrocie. Wartości otwartych szans w EUR i PLN liczone są oddzielnie.

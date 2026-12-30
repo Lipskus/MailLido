@@ -1700,3 +1700,11 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .salesBoard .box .avatar{width:1.68em}
 .salesBoard>.stack>.box+.box{margin-top:.56em}
 .salesBoard>.stack>.between>.stack{font-size:.92em;text-align:right}
+.nextMeetings button{text-align:left;padding:.45em .2em;overflow-wrap:anywhere}
+.nextMeetings time{font-weight:bold;font-variant-numeric:tabular-nums}
+.nightDesk>section:first-child .row>.stack{text-align:right;font-weight:bold}
+.nightDesk>section:first-child .row>.stack>*+*{margin-top:.25em}
+.nightDesk>.stack hr,.nightDesk>section:first-child hr{margin-block:1.2em}
+.nightDesk .agendaContact>div{border-bottom:1px solid var(--line);padding:.38em 0}
+.nightDesk .agendaContact>div:last-child{border-bottom:0}
+.nightDesk>aside>.stack>.row:nth-child(3){padding-block:.55em;border-block:1px solid var(--line)}
