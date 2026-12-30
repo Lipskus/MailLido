@@ -1298,3 +1298,23 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
  .todayDesk>aside>.stack>h2:first-of-type{font-size:1.65em;margin-block:.6em}
  .todayDesk>aside>.stack>.row:first-child{border-bottom:1px solid var(--line);padding-bottom:.8em}
 }
+.attempts dt svg{width:1.04em;height:1.04em;margin-right:.6em;vertical-align:middle}
+.attempts aside label:has([name=verdict]){display:flex;align-items:center;gap:.8em}
+.attempts aside label select[name=verdict]{flex:1;margin:0}
+.attempts aside .row{flex-wrap:wrap}
+.attempts tbody tr:nth-child(3n+2) .avatar{background:#ece6ff;color:#492093}
+.attempts tbody tr:nth-child(3n) .avatar{background:#e2ecff;color:#123e91}
+.attempts aside .warning{border-radius:.5em;line-height:1.28}
+@media(min-width:1051px){
+ .attempts>aside>.stack>*+*{margin-top:.52em}
+ .attempts>aside>.stack>.stack>*+*{margin-top:.4em}
+ .attempts>aside>.stack .event{padding-block:.12em}
+ .attempts>aside>.stack .event p{margin-block:0}
+ .attempts>aside>.stack .event>div{padding-block:.08em}
+ .attempts>aside>.stack code{padding:.52em}
+ .attempts>aside>.stack dl{gap:.22em}
+ .attempts>aside>.stack .stack textarea{min-height:2.5em;height:2.5em}
+ .attempts>section td:first-child .avatar{width:2.4em;font-size:1em}
+ .attempts>section td button{font-weight:600}
+ .attempts section td{height:4.08em}
+}

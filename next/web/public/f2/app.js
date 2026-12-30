@@ -126,6 +126,7 @@ function handlePeer(data){
      if(!s.shareMail||(team?.remote&&!s.allowReply))break
      if(s.rules?.all||s.archived){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
+     else if(sameResolvedAttempt(data.body))message='Sprawdź decyzję dla #P-1042'
      else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
      else if(typeof data.body==='string'&&data.body.trim()&&!['Kosz','Archiwum'].includes(s.folder)){
       const draft=s.draft
@@ -918,11 +919,11 @@ function action(a,k){
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
- case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.unknown=true;shareState();location.hash=url(27);break
+ case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
-   if(!i&&s.unknown){location.hash=url(27);break}
+   if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}
    if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
    if(!c.draft.trim()){field('draft').focus();return notice('Wpisz treść odpowiedzi.')}
    if(c.pendingMaterial&&(s.retired||s.withdrawn))return notice('Materiał niedostępny. Sprawdź uprawnienia.')
@@ -1048,7 +1049,7 @@ document.addEventListener('input',e=>{
   if(dialog.open)root.querySelector('[name=draft]').value=value
  }
  if(name==='owner'&&$('#access'))$('#access').hidden=value!==ewa
- if(name?.startsWith('bulk')){const i=+name.slice(4);s.bulk=checked?[...s.bulk,i]:s.bulk.filter(n=>n!==i);render();field(name)?.focus({preventScroll:true})}
+ if(/^bulk[0-9]+$/.test(name)){const i=+name.slice(4);s.bulk=checked?[...s.bulk,i]:s.bulk.filter(n=>n!==i);render();field(name)?.focus({preventScroll:true})}
  if(id===3&&['search','lang','status'].includes(name)){
  s[name==='search'?'filter':name]=e.target.selectedIndex===0?'':value;s.page=1;s.bulk=[]
  const pos=e.target.selectionStart;render();field(name).focus();if(pos!=null)field(name).setSelectionRange(pos,pos)
@@ -2028,7 +2029,7 @@ function restoreDesk(){
   ['09:21:37',warn('Uwaga'),'28 rezygnacji do uzgodnienia mimo równej liczby wpisów.'],
   ['09:21:38',warn('Uwaga'),'7 prób bez potwierdzenia wyniku.']
  ])
- const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania · izolacja'),log):trialDetails(key)
+ const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania · izolacja'),log):trialDetails(key)
  return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
 
 }
@@ -2094,31 +2095,57 @@ function salesDesk(n){
  grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',money(won?12000:0)],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?'12 000 EUR':'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
 }
 
+function sameResolvedAttempt(body){
+ return !!s.attemptSnapshot&&s.attemptSnapshot.address===s.mail&&s.attemptSnapshot.body===body&&['sent','absent'].includes(s.attemptDecisions?.[0])
+}
+function restoreAttempts(){
+ return new URLSearchParams(location.hash.split('?')[1]).has('restore')
+}
+function retryBlock(){
+ const snapshot=s.attemptSnapshot
+ if(!snapshot||!snapshot.body?.trim()||snapshot.material||s.pendingMaterial)return 'Sprawdź treść i materiały w wątku.'
+ if(snapshot.address!==s.mail||snapshot.body!==s.draft||s.changed||s.sequence!==snapshot.version+1)return 'Adres, szkic lub rozmowa uległy zmianie.'
+ if(s.archived||s.stop||s.unsub||s.rules?.all||s.blockedPeople?.includes(0)||['Archiwum','Kosz'].includes(s.folder))return 'Kontakt lub wątek jest zablokowany.'
+ if(s.withdrawn||limited()||delegate||s.broken||s.replyDown||s.edgeOff)return 'Sprawdź uprawnienia i odbiór skrzynki.'
+ return ''
+}
 function attemptReview(){
- let picked=s.attemptIndex||0
- const tries=people.slice(0,12).map(([name,firm,subject,time],i)=>({
-  name,firm,subject,time:i?time:'10:43',address:i?contactMail(i):(s.attemptTo||s.mail),
-  ref:'#P-'+(1042-i),done:i?s.reviewed?.[i]:s.resolution
+ const isolated=restoreAttempts()
+ if(isolated&&(location.hash!==url(27)+'?restore=20261228'||s.backupKey&&s.backupKey!=='20261228'))return box('Wybierz właściwą parę kopii.',link(55,'Kopie zapasowe'))
+
+ let picked=isolated?s.restoreAttempt||0:s.attemptIndex||0
+ const tries=people.slice(0,isolated?7:12).map(([name,firm,subject,time],i)=>({
+  name,firm,subject,time:i?time:'10:43',address:i?contactMail(i):isolated?'marta@port.example':s.attemptTo||s.mail,
+  ref:(isolated?'#R-':'#P-')+(1042-i),done:isolated?null:i?s.reviewed?.[i]:s.resolution
  }))
- const filter=s.attemptFilter||'all'
+ const filter=isolated?'all':s.attemptFilter||'all'
  const visible=tries.map((t,i)=>({...t,i})).filter(t=>filter==='all'||(filter==='done')===!!t.done)
  const t=visible.find(t=>t.i===picked)||visible[0]
- const controls='<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
+ const controls=isolated?row(link(56,'← Wróć do weryfikacji'),tag('Izolacja · 7 prób · tylko odczyt')):'<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
  if(!t)return controls+'<p class="pad">Brak prób w tym widoku.</p>'
- picked=s.attemptIndex=t.i
+ picked=t.i
+ if(!isolated)s.attemptIndex=t.i
+ const decision=s.attemptDecisions?.[picked]
+ const retry=!isolated&&picked===0&&decision==='absent'&&s.attemptSnapshot&&!s.attemptRetry
+ const options=isolated?mint('Porównaj Message-ID z dziennikiem dostawcy. W izolacji nie można zmienić decyzji ani ponowić wysyłki.'):t.done?stack(
+  decision==='sent'?'Potwierdzono wysłanie':decision==='absent'?'Potwierdzono brak wysyłki':'Nierozstrzygnięte · bez zaliczenia do przyjętych',
+  retry?btn('checkRetry','Sprawdź możliwość ponowienia'):s.attemptRetry&&picked===0?tag('Ponowiono raz · symulacja · #P-1043'):'',
+  row('<button disabled>Ponów</button>',btn('resolve','Sprawdź decyzję'))):stack(
+   area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
+   select('verdict','Decyzja',['Zakończ bez ponawiania','Nadal nie wiem','Potwierdzono wysłanie','Potwierdzono brak wysyłki'],s.verdictDrafts?.[picked]),
+   row('<button disabled>Ponów</button>',btn('resolve','Zapisz decyzję')))
+
  const entries=visible.map(x=>[
   row(ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
   esc(x.firm),esc(x.subject),'Dzisiaj, '+x.time,x.done?tag('Rozliczono'):'<span class="uncertain">⚠ Nieznany</span>'
  ])
  const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
- const detail=stack(heading(t.done?'Próba zakończona bez ponowienia':'Wynik wysyłki: Nieznany'),
-  t.done?mint('Rozliczono '+t.ref+' · bez ponowienia<br>'+esc(t.done)):'<div class="warning">Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
-  '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
+ const detail=stack(heading(t.done?'Próba rozliczona':'Wynik wysyłki: Nieznany'),
+  t.done?mint('Rozliczono '+t.ref+'<br>'+esc(t.done)):'<div class="warning">Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
+  '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+icon(['mail','file','clock','user','user','building'][i])+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
   heading('Oś czasu (SMTP)'),event('Połączono z serwerem',email,t.time),event('Przekazano treść','Oczekiwanie na wynik',t.time),event('Zerwanie połączenia','Przyjęcie wiadomości niepotwierdzone',t.time),
   heading('Dowód techniczny'),'<code>Message-ID: &lt;'+t.ref.slice(1)+'@zespol.example&gt;<br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>',
-  t.done?'':area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
-  row('<button disabled>Ponów</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
-  picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
+  options,isolated?'':picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div>'+controls+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
 function operationsReport(){
@@ -3214,14 +3241,38 @@ function extra(a,k){
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break
  case 'attemptFilter':s.attemptFilter=k;break
- case 'attempt':s.attemptIndex=+k;break
+ case 'attempt':if(restoreAttempts())s.restoreAttempt=+k;else s.attemptIndex=+k;break
+ case 'checkRetry':case 'confirmRetry':{
+  if(id!==27||restoreAttempts()||s.attemptIndex!==0||s.attemptDecisions?.[0]!=='absent'||!s.resolution||s.attemptRetry)return
+  const reason=retryBlock()
+  if(reason){dialog.close();return notice(reason)}
+  if(a==='checkRetry')return show(stack(heading('Ponowienie · #P-1042'),esc(s.mail),esc(s.attemptSnapshot.body),esc(s.resolution),btn('confirmRetry','Ponów raz w symulacji','primary')))
+  if(!dialog.open||!dialog.querySelector('[data-action=confirmRetry]'))return
+  dialog.close()
+  s.attemptRetry=true
+  deliver(s,s.attemptSnapshot.body)
+  recordChange('Ponowienie po kontroli','#P-1042','Brak wysyłki','#P-1043')
+  paired?.changed();shareState()
+  break
+ }
  case 'resolve':{
   const idx=s.attemptIndex||0
   if(idx?s.reviewed?.[idx]:s.resolution)return notice('Próba już rozliczona.')
+  if(id!==27||restoreAttempts()||limited()||delegate||s.withdrawn)return notice('Brak prawa do decyzji.')
   if(!val('evidence'))return notice('Opisz ustalenia.')
+  const decision=['close','hold','sent','absent'][field('verdict').selectedIndex]
+  if(!decision)return
+  if(decision==='hold'){
+   if(!idx){s.unknown=true;shareState()}
+   persist()
+   return notice('Zapisano ustalenia. Wynik nieznany · blokada pozostaje.')
+  }
+  s.attemptDecisions??={}
+  s.attemptDecisions[idx]=decision
+  recordChange('Rozliczenie próby','#P-'+(1042-idx),'Nieznany',val('verdict'))
   if(idx){s.reviewed??={};s.reviewed[idx]=val('evidence')}
   else{s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;shareState()}
-  s.attemptFilter='all';msg='Zakończono bez ponawiania';break
+  s.attemptFilter='all';msg='Zapisano decyzję bez wysyłki';break
  }
  case 'won':case 'lost':if(!changeStage('primary',a==='won'?'Wygrane':'Przegrane'))return;break
  case 'ics':{
@@ -3481,6 +3532,7 @@ document.addEventListener('input',e=>{
   root.querySelectorAll('.guest')[2].hidden=!e.target.checked
   $('#guestTotal').textContent=e.target.checked?'(3)':'(2)'
  }
+ if(id===27&&name==='verdict'){s.verdictDrafts??={};s.verdictDrafts[s.attemptIndex||0]=value;persist()}
  if(id===27&&name==='evidence'){s.reviewNotes??={};s.reviewNotes[s.attemptIndex||0]=value;persist()}
  if(!s.workspace&&replyPerson()&&name&&e.target.closest('.audienceReplyDesk')){
   const key=replyPerson()

@@ -732,3 +732,10 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Zaznaczenie spraw do zmiany priorytetu jest oddzielne od otwartego podglądu i szkicu. Przed zmianą zakresu można zachować dotychczasowe zaznaczenie, anulując zmianę filtra. Widok zespołu pokazuje liczbę nieprzypisanych i plan na dziś. Przejęcie sprawy aktualizuje listę bez oznaczania jako wykonana.
 - [Prototyp d568960](https://github.com/Lipskus/MailLido/actions/runs/52800344427) przeszedł 280/280 testów. [Foundation 234f5d1](https://github.com/Lipskus/MailLido/actions/runs/52800970871) przeszło 8/8 zadań. W kolejnym przebiegu c92a04d Ruff zatrzymał backend przed testami usługi kluczy. Poprawiono formatowanie czterech zapytań. Oczekujemy na testy tej zmiany.
+
+### F2 · 18, 26, 33 oraz F3 · 22
+
+[Prototyp 234f5d1](https://github.com/Lipskus/MailLido/actions/runs/52800970784) przeszedł 282/282 testów. [Backend ca6353a](https://github.com/Lipskus/MailLido/actions/runs/52801950161/job/163441396468) przeszedł 246/246, w tym 7 prób klucza odczytu. Pełne R4 i interfejs zewnętrzny pozostają poza pilotem.
+
+- Odtwarzanie prowadzi do siedmiu prób z osobnymi identyfikatorami, bez dostępu do zapisu decyzji i szkicu operatora w zwykłej kolejce.
+- W zwykłym widoku 27 operator może potwierdzić przyjęcie, potwierdzić brak wysyłki, zostawić blokadę albo zakończyć bez ponowienia. Dla próby z wątku Marty możliwe jest jedno symulowane ponowienie po potwierdzeniu braku wysyłki, sprawdzeniu szkicu, adresu, wersji rozmowy i blokad. Nowe próby oczekują na wynik CI.
