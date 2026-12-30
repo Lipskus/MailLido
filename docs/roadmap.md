@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e2557f4](https://github.com/Lipskus/MailLido/actions/runs/52836913369) · 372/372 prób prototypu, **0/67 identycznych PNG**. [Foundation 3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799899) · 8/8 zadań, 324 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób prototypu, **0/67 identycznych PNG**. [Foundation 3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799899) · 8/8 zadań, 324 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1261,3 +1261,7 @@ Po zmianie adresu w kontaktach zaproszenie wymaga sprawdzenia i nowej wersji. Ak
 ### F2 · 04 i 21 · stan po powrocie i kontrola reguły
 
 W f4f41b1 tekst zmienił się po odświeżeniu tylko w próbie 04. Po powrocie zniknął komunikat o wykorzystaniu kodu. Pozostawiono informację przy polu bez odtwarzania kodu. Dodano porównanie wyniku symulacji i wykonania reguły dla kontaktu w archiwum. Liczba powiązanych telefonów zależy od tożsamości zadania.
+
+### F2 · weryfikacja 3502bcb
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 58/59 parach zgodny był też tekst, pola, akcje i stan paneli. W 04 po odświeżeniu znikała treść komunikatu przy pustym polu. Próba ponownego użycia kodu była nadal odrzucana. Weryfikacja poprawki z 0da5d43 trwa.
