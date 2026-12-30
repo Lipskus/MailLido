@@ -274,3 +274,7 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 ### F2 · 55 · Termin odbiorcy i filtr kolejki
 
 Na podstawie 6c5185e rozdzielono termin UTC na ekranie 24 i dzień kolejki na 26. Stara sesja zachowuje ostatnią zapisaną wartość. Wcześniej nadpisanego terminu nie da się odzyskać. Lokalna próba logiki w Node przeszła dla Warszawy i Berlina, obu wystąpień 02:30, wiosennej luki, zmiany dnia, wyszukiwania i ponownego odczytu. [Test przeglądarkowy](../next/web/tests/f2-queue-time.spec.ts) wymaga potwierdzenia w CI. Nadal otwarte są pomiary 67 ekranów, pozostałe warianty prób i F3.
+
+### F3 · Powrót z kontaktu do listy zadań
+
+Z listy zadań otwórz kontakt, a następnie „← Wróć do zadań”. CRM ponownie pobiera dane z API z zachowaniem filtrów wykonawcy, dnia, stanu i przesunięcia strony w bieżącej sesji. Zwykła nawigacja do modułu lub wylogowanie usuwa kontekst powrotu. Anulowanie odrzucenia zmian zostawia otwarty formularz. Lokalnie sprawdzono logikę nawigacji z atrapami, w tym powrót do firmy. [Próba z Django](../frontend/tests/f3/crm.spec.js) i testy F2 z 433980d czekają na wynik CI. Nadal wymagane są przegląd wizualny F2 i weryfikacja pozostałych wariantów.

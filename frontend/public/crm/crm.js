@@ -149,6 +149,7 @@ async function directory(message=''){
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
  shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ (section==='contacts'&&parentList?.section==='tasks'?'<p>'+btn('backTasks','← Wróć do zadań')+'</p>':'')+
  (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
  status(message)
 }
@@ -330,7 +331,7 @@ async function perform(action,form){
  if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
  if(key==='taskContact'){
   const id=shown[index].contact_id
-  parentList=null;section='contacts';filter={}
+  parentList={section:'tasks',filter:{...filter}};section='contacts';filter={}
   await directory()
   return openRecord(id)
  }
@@ -338,20 +339,24 @@ async function perform(action,form){
  if(key==='new')return detail()
  if(key==='open')return openRecord(shown[index].id)
  if(key==='reload')return openRecord(selected)
- if(key==='backCompany'&&parentList){
+ if(key==='backTasks'&&section==='contacts'&&parentList?.section==='tasks'){
+  section='tasks';filter=parentList.filter;parentList=null
+  return directory()
+ }
+ if(key==='backCompany'&&parentList?.section==='companies'){
   const origin=parentList
   section='companies';filter=origin.filter;parentList=null
   await directory()
   return openRecord(origin.id)
  }
  if(key==='members'){
-  parentList={filter:{...filter},id:selected}
+  parentList={section:'companies',filter:{...filter},id:selected}
   filter={company:selected,label:shown.find(r=>r.id===selected).name}
   section='contacts'
  }else if(key==='agenda')filter=values
  else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
  else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
- else if(['contacts','companies','audit','sessions','team','tasks'].includes(key)){section=key;filter={}}
+ else if(['contacts','companies','audit','sessions','team','tasks'].includes(key)){parentList=null;section=key;filter={}}
  else if(key==='clear')filter={}
  else if(key!=='cancel')return
  await directory()
