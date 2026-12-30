@@ -1405,3 +1405,11 @@ main[data-screen="15"] .triple [hidden]{display:none}
  .accountSettings>section label{font-weight:600}
  .accountSettings>section label+:is(label,button){margin-top:1em}
 }
+
+.recipientPages{display:flex;align-items:center;gap:.22em;flex-wrap:wrap}
+.recipientPages button{padding:.32em;min-width:2.2em;min-height:2.2em;border-color:transparent;background:transparent}
+.recipientPages [aria-current=page]{color:var(--accent);border-color:var(--accent);font-weight:700;background:var(--sel)}
+.recipientPages button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.recipientPages .pageLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.results section>.between{flex-wrap:wrap;gap:.55em}
+@media(max-width:760px){.recipientPages button{min-width:2.5em;min-height:2.5em}}

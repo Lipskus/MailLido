@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 9b8051a — [288/288 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52803444939), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52803444697). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) · 299/299 prób prototypu, **0/67 identycznych PNG**. [Foundation 8cf473d](https://github.com/Lipskus/MailLido/actions/runs/52810214012) · 8/8 zadań, 284 testy backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -833,3 +833,9 @@ W 23c133c test nagłówka wykrył, że middleware całej aplikacji ustawia no-st
 ### F2 · 59 · konto, urządzenia i skróty
 
 [Prototyp 1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) przeszedł 299/299 prób, w tym dostęp do odpowiedniej wersji materiału. Ekran 59 otrzymał panel danych, weryfikację dwuetapową, tabelę urządzeń i zestaw akcji. Pokazanie jednorazowego kodu demonstracyjnego zależy od włączenia 2FA. Skróty N i / można wyłączyć, a w polach edycji pozostają nieaktywne. Nowa próba sprawdza też anulowanie i potwierdzenie zakończenia sesji demonstracyjnej oraz zmianę profilu. Prawdziwe sesje sprawdza osobno Django.
+
+### F2 · 03, 05 · lista odbiorców i wyniki weryfikacji
+
+Przeliczono 67 zestawów PNG w rozmiarze makiet i 59 par zrzutów po odświeżeniu dla 1b18355. Liczniki pikseli potwierdzono niezależnie od testu Chromium. Obraz zmienił się w 37 z 59 prób. Zweryfikowano 134 zrzuty przy 390 i 1440 px. Tabela pomiarów zawiera zmiany względem b141cc1. Zmiany po 1b18355 wymagają kolejnego pomiaru.
+
+Dodano nawigację numerami stron, koniec listy po 200 odbiorcach, fokus po skoku i próbę powrotu do wiersza na trzeciej stronie filtra DE. Zachowano po 15 wierszy w pełnej stronie. Do sprawdzenia w CI.

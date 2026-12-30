@@ -659,13 +659,25 @@ function advance(action){
 function results(){
  const stats=reportData()
  const rows=cohort().records.filter(x=>(x.name+' '+x.company).toLowerCase().includes(s.filter.toLowerCase())&&(!s.status||s.status===x.status||s.status==='Odpowiedź'&&x.replies>0)&&(!s.lang||x.lang===s.lang))
+ const totalPages=Math.max(1,Math.ceil(rows.length/15))
+ s.page=Math.min(totalPages,Math.max(1,s.page))
  const visible=rows.slice((s.page-1)*15,s.page*15)
+ const pager='<nav class="recipientPages" aria-label="Strony odbiorców">'+
+  (s.page>1?btn('prev','←').replace('<button','<button aria-label="Poprzednia strona"'):'')+
+  '<span class="pageLabel">Strona '+s.page+'</span>'+
+  Array.from({length:totalPages},(_,i)=>{
+   const page=i+1
+   const near=Math.abs(page-s.page)<=1||s.page<4&&page<=5||s.page>totalPages-3&&page>totalPages-5
+   if(page===1||page===totalPages||near)return '<button type="button" aria-label="Strona '+page+'" data-action="recipientPage:'+page+'" '+(page===s.page?'aria-current="page"':'')+'>'+page+'</button>'
+   return page===(s.page<4?6:s.page+2)||page===2&&s.page>=4?'<span>…</span>':''
+  }).join('')+
+  (s.page<totalPages?btn('more','→').replace('<button','<button aria-label="Następna strona"'):'')+'</nav>'
  const x=visible.find(x=>x.i===s.person)||visible[0]
  const data=table(' |Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',['Wysłano','Zaplanowano'].includes(r.status)&&s.campaign?'Środa, 14:30':'Zatrzymano']))
  const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),heading(x.name),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),x.company,'<hr><h3>Przebieg wysyłki</h3>',x.i?stack(tag(x.status),x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi'),'<hr><p>Zwykły tekst</p><p>Śledzenie wyłączone</p>',x.i?'':taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
  return title(link(18,'← Kampanie','clean')+' / Porty',tag(s.campaign?'Aktywna':'Wstrzymana'),'Cold mailing　 ·　 Adam Kowalski',spacer,btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
  '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →')+'</div>'+
- grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw','Odmowa'],s.status,'Stan odbiorcy')+select('lang','',['PL + DE','PL','DE'],s.lang,'Język odbiorców')+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',s.page>1?btn('prev','←'):'','Strona '+s.page,s.page*15<rows.length?btn('more','→'):'')),detail,'results')
+ grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw','Odmowa'],s.status,'Stan odbiorcy')+select('lang','',['PL + DE','PL','DE'],s.lang,'Język odbiorców')+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',pager)),detail,'results')
 }
 function tasks(){return workQueue()}
 function show(html){dialog.innerHTML=stack(between('<b>MailLido</b>',btn('close','Zamknij ×')),html);if(!dialog.open)dialog.showModal()}
@@ -1029,7 +1041,13 @@ function action(a,k){
  case 'queuePerson':
   s.person=+k;s.filter=s.status=s.lang='';s.bulk=[];s.page=Math.floor(+k/15)+1;location.hash=url(3);break
  case 'person':s.person=+k;break
- case 'more':case 'prev':s.page+=a==='more'?1:-1;break
+ case 'recipientPage':case 'more':case 'prev':{
+  if(id!==3)return
+  s.page=a==='recipientPage'?Number(k):s.page+(a==='more'?1:-1)
+  render()
+  root.querySelector('.recipientPages [aria-current]')?.focus({preventScroll:true})
+  return
+ }
  case 'clear':s.filter=s.lang=s.status='';s.bulk=[];s.page=1;break
  default:return extra(a,k)
  }

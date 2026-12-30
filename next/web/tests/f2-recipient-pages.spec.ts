@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test'
+
+test('05 · navigate by page, keep checked recipients and respect a narrower result set',async({page})=>{
+ await page.goto('/f2/#/kampanie/porty')
+ const nav=page.getByRole('navigation',{name:'Strony odbiorców'})
+ const jump=(n:number)=>nav.getByRole('button',{name:'Strona '+n,exact:true})
+ await page.locator('[name=bulk0]').check()
+ await jump(14).focus()
+ await page.keyboard.press('Enter')
+ await expect(jump(14)).toBeFocused()
+ await expect(jump(14)).toHaveAttribute('aria-current','page')
+ await expect(page.locator('.results section tbody tr')).toHaveCount(5)
+ await expect(page.locator('.results section')).toContainText('196–200 z 200 · Wybrano 1')
+ await jump(1).click()
+ await expect(page.locator('[name=bulk0]')).toBeChecked()
+ await page.locator('[name=lang]').selectOption('DE')
+ await expect(jump(14)).toHaveCount(0)
+ await jump(3).click()
+ await page.locator('[data-action="person:61"]').click()
+ await page.reload()
+ await expect(jump(3)).toHaveAttribute('aria-current','page')
+ await expect(page.locator('tr.selected')).toContainText('Odbiorca 62')
+})
