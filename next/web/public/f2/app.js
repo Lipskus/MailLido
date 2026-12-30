@@ -303,7 +303,7 @@ function focusContent(){
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function switchPreviewRole(){
- const keys=['dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -1503,6 +1503,7 @@ document.addEventListener('input',e=>{
  }
  if(!team&&!limited()&&[1,66].includes(id)&&!currentId()&&['forward','forwardTo','draft'].includes(name))paired?.changed()
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
+ if(id===58&&name==='noticeKind'){s.noticeKind=value;persist();render();field(name)?.focus();return}
  if(id===46&&name==='sampleKind'){s.sampleKind=value;persist()}
  if(id===46&&['sender','locale'].includes(name)){
   const key=val('sender')+'|'+val('locale')
@@ -2477,14 +2478,18 @@ function filesPage(){
  const right='<div class="fileDetails">'+detail+'</div><p class="pickFile" hidden>Wybierz materiał z listy.</p>'
  return title('Materiały',spacer,link(14,'Nowa wiadomość'),btn('menu','Wszystkie widoki'))+triple(left,middle,right)
 }
-function campaignDirectory(){
- const stats=reportData()
+function campaignEntries(stats=reportData()){
  const samples=['Mariny DE','Rozmowy po targach','Wdrożenia','Biuletyn zimowy','Porty Bałtyku','Spotkania','Prezentacje','Biuletyn jesienny','Przeglądy','Rezerwacje','Serwis','Wydarzenia','Zaproszenia','Kontakt PL']
  const entries=[
   {name:'Porty',state:!s.campaign?'Pauza':({draft:'Szkic',approved:'Zatwierdzona',complete:'Zakończona'})[stats.phase]||'Aktywna',owner:adam,kind:'Cold mailing',sent:stats.started,total:stats.total,replies:stats.replied.length},
   ...(s.campaignDrafts||[]).map((d,i)=>({...d,edit:i,state:'Szkic',sent:0,total:d.batch?.length||0,replies:0})),
   ...samples.map((name,i)=>({name,kind:types[i%4],owner:i%2?adam:ewa,state:i<5?'Szkic':'Zakończona',sent:i<5?0:20+i,total:20+i,replies:i<5?0:i-4}))
  ]
+ return entries
+}
+function campaignDirectory(){
+ const stats=reportData()
+ const entries=campaignEntries(stats)
  let current=entries[s.campaignRow]||entries[0]
  const {schedule,hours,days}=weeklyPlan()
  const nextId=schedule.keys().next().value
@@ -3466,15 +3471,19 @@ function workNotifications(){
  if(!s.exportRetry)items.push([s.withdrawn?'revoked':'failed','file',link(10,'Eksport kontaktów'),
   s.withdrawn?'Delegacja cofnięta':'Błąd połączenia'])
  const seen=new Set(s.seenNotices||[])
- const unread=items.filter(([key])=>!seen.has(key))
- const shown=s.unreadOnly?unread:items
+ const kinds={'Wszystkie rodzaje':'','Wiadomości':'mail','Telefony':'phone','Eksport':'file'}
+ const active=items.filter(([key])=>!s.removedNotices?.includes(key))
+ const unread=active.filter(([key])=>!seen.has(key))
+ const shown=(s.unreadOnly?unread:active).filter(([,kind])=>!kinds[s.noticeKind]||kinds[s.noticeKind]===kind)
  const filters=row(...['Wszystkie','Nieprzeczytane'].map((label,i)=>
   btn('noticeFilter:'+i,label,i===Number(!!s.unreadOnly)?'current':'flat')
    .replace('<button','<button aria-pressed="'+(i===Number(!!s.unreadOnly))+'"')))
  const lines=shown.map(([key,symbol,action,detail])=>'<div class="noticeLine" data-new="'+!seen.has(key)+'">'+
   icon(symbol)+stack(action,'<small>'+detail+'</small>')+
-  (seen.has(key)?'':btn('readNotice:'+items.findIndex(item=>item[0]===key),'Oznacz jako przeczytane','flat'))+'</div>')
- return {items,view:stack(heading('Powiadomienia ('+unread.length+')'),filters,...lines,
+  row(seen.has(key)?'':btn('readNotice:'+items.findIndex(item=>item[0]===key),'Oznacz jako przeczytane','flat'),
+   btn('removeNotice:'+items.findIndex(item=>item[0]===key),'Usuń z listy','flat'))+'</div>')
+ return {items,active,view:stack(heading('Powiadomienia ('+unread.length+')'),filters,
+  row(select('noticeKind','Rodzaj',Object.keys(kinds),s.noticeKind),unread.length?btn('readAllNotices','Oznacz wszystkie jako przeczytane','flat'):''),...lines,
   shown.length?'':'Brak nowych powiadomień.')}
 }
 function searchDesk(log){
@@ -3500,14 +3509,16 @@ function searchDesk(log){
  const groups=[
   ['Firmy','Nazwa|Domena|Kontakt|E-mail|Telefon',companies],
   ['Kontakty','Osoba|Firma|Adres|Telefon|Stanowisko',contacts],
-  ['Rozmowy','Temat|Osoba|Firma|Godzina',mailIds.map(i=>['<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>',esc(customer(i)),esc(people[i][1]),esc(people[i][3])])],
-  ['Szanse','Nazwa|Etap|Kwota|Opiekun',pipelineData().map(d=>[dealLabel(d),esc(d.stage),esc(money(d.value,d.unit)),esc(d.owner)])],
+  ['Rozmowy','Temat|Osoba|Firma|Godzina',mailIds.map(i=>['<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a><small>Wątek #'+(1001+i)+'</small>',esc(customer(i)),esc(people[i][1]),esc(people[i][3])])],
+  ['Szanse','Nazwa|Etap|Kwota|Opiekun',pipelineData().map((d,j)=>[dealLabel(d)+'<small>Szansa #'+(d.key.startsWith('mail')?2001+d.i:1001+j)+'</small>',esc(d.stage),esc(money(d.value,d.unit)),esc(d.owner)])],
   ['Zadania','Osoba|Treść|Termin|Opiekun|Stan',jobs],
-  ['Wysłane','Temat|Odbiorca|Nadawca',sentLetters().map((l,k)=>[btn('letter:'+k,esc(l.subject),'flat'),esc(l.to),esc(l.sender)])]
+  ['Wysłane','Temat|Odbiorca|Nadawca',sentLetters().map((l,k)=>[btn('letter:'+k,esc(l.subject),'flat'),esc(l.to),esc(l.sender)])],
+  ['Kampanie','Nazwa|Rodzaj|Właściciel|Stan',campaignEntries().map((c,i)=>[btn('foundCampaign:'+i,esc(c.name),'flat'),esc(c.kind),esc(c.owner||adam),esc(c.state)])],
+  ['Szablony','Nazwa|Grupa|Wersja',templateLibrary().map(t=>[btn('foundTemplate:'+t.index,esc(t.current.name),'flat'),esc(t.group),'v'+t.current.version])]
  ]
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(name+' <span></span>')+table(columns,rows)+'</section>')
- return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<p id="noHits" hidden>Brak wyników w tym zakresie.</p>',...blocks),
+ return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
@@ -5416,13 +5427,29 @@ function extra(a,k){
   if(!s.companies[+k])return
   s.firmIndex=people.length+(+k);delete s.fields[6];persist();location.hash=url(6);return
  case 'noticeFilter':s.unreadOnly=k==='1';break
- case 'readNotice':{
+ case 'readAllNotices':
+  if(id!==58||limited()||delegate)return
+  s.seenNotices=[...new Set([...(s.seenNotices||[]),...workNotifications().active.map(item=>item[0])])]
+  break
+ case 'readNotice':case 'removeNotice':{
   if(id!==58||limited()||delegate)return
   const noticeItem=workNotifications().items[+k]
   if(!noticeItem)return
-  s.seenNotices=[...new Set([...(s.seenNotices||[]),noticeItem[0]])]
+  if(a==='removeNotice')s.removedNotices=[...new Set([...(s.removedNotices||[]),noticeItem[0]])]
+  else s.seenNotices=[...new Set([...(s.seenNotices||[]),noticeItem[0]])]
   break
  }
+ case 'foundCampaign':
+  if(id!==58||limited()||delegate||!campaignEntries()[+k])return
+  s.campaignRow=+k
+  delete s.campaignOwner
+  s.campaignQuery=s.campaignType=s.campaignState=''
+  location.hash=url(18);break
+ case 'foundTemplate':
+  if(id!==58||limited()||delegate||!templateLibrary()[+k])return
+  s.libraryIndex=+k
+  delete s.libraryGroup
+  location.hash=url(28);break
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break

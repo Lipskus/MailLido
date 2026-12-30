@@ -1719,3 +1719,7 @@ W Chromium przy szerokościach 1440, 1586 i 1920 px ósma para oraz wiersz ogran
 ### F2 · 04 i 67 · powrót do powiązań
 
 Po zmianie pracodawcy widok sprawy opisuje ofertę Portu jako historyczną. Odświeżenie przywraca kartę powiązań, wybór innej sprawy otwiera jej wątek. Lokalnie potwierdzono powrót i rozróżnienie firm w obu motywach. Poprawiono odstępy w ciemnym planie. [432/432 testów na 4409c43](https://github.com/Lipskus/MailLido/actions/runs/52862285012) potwierdziły usunięcie regresji pustej listy telefonów. To wcześniejszy przebieg niż zmiany agendy.
+
+### F2 · A3 · 27 i 58
+
+Wyszukiwanie obejmuje kampanie i szablony. Wątek oraz szansa o numerze 1001 prowadzą do różnych rekordów. Usunięcie ostrzeżenia eksportu z własnej listy nie usuwa pracy ani ponowienia. Dodano filtr rodzaju i oznaczenie wszystkich jako przeczytanych. Ustawienia są rozdzielone między role. Lokalna kontrola 67 tras przy 13 szerokościach ujawniła przepełnienie zakładek w 27 przy 320 px. Po poprawce powtórzono kontrolę 27 i 58.

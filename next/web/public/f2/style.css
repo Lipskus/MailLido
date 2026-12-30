@@ -2359,3 +2359,14 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .todayDesk .agendaPanels [data-agenda-panel]{padding-block:.75em}
  .todayDesk .agendaPanels [data-agenda-panel] .row:first-child{margin-bottom:.55em}
 }
+@media(max-width:420px){
+ main[data-screen="27"]>.tabs{gap:.42em}
+ main[data-screen="27"]>.tabs button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+.searchDesk [data-results] td>a+small{display:block;color:var(--ink);margin-top:.18em}
+.searchDesk [data-results] td .flat{text-align:left;padding:.1em;color:var(--accent)}
+.searchDesk .noticeLine>.row{grid-column:2;gap:.45em 1em}
+.searchDesk .noticeLine>.row button{font-weight:400;font-size:.86em;color:var(--accent)}
+.searchDesk aside .row:has([name=noticeKind]){align-items:flex-end}
+.searchDesk aside .row label:has([name=noticeKind]){flex:1 1 9em}
+.searchDesk aside [data-action=readAllNotices]{text-align:left;white-space:normal;flex:1 1 10em;padding:.35em;color:var(--accent)}

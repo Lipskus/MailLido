@@ -103,3 +103,37 @@ test('35 · reading an export warning does not retry the job or reset search',as
  await expect(panel).toContainText('Niezakończone: 1')
  await expect(warning).toHaveCount(0)
 })
+
+test('05 · same number resolves to distinct records and campaign and template results open in context',async({page})=>{
+ await page.goto('/f2/#/wyszukiwanie-i-powiadomienia')
+ const query=page.locator('main [name=local]')
+ const matches=page.locator('[data-results] tbody tr:visible')
+ await query.fill('#1001')
+ await expect(matches).toHaveCount(2)
+ await expect(matches.first()).toContainText('Wątek #1001')
+ await expect(matches.last()).toContainText('Szansa #1001')
+ const links=await matches.locator('a').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')))
+ expect(links[0]).not.toBe(links[1])
+ for(const [term,selector] of [['Mariny DE','.campaignDirectory'],['Cennik usług','.templates']]){
+  await query.fill(term)
+  await matches.getByRole('button',{name:term}).click()
+  await expect(page.locator(selector+' aside h2').first()).toHaveText(term)
+  await page.goBack()
+  await expect(query).toHaveValue(term)
+ }
+})
+
+test('35 · removing a filtered notice leaves the export job and retry available',async({page})=>{
+ await page.goto('/f2/#/wyszukiwanie-i-powiadomienia')
+ const panel=page.locator('.searchDesk aside')
+ const kind=panel.locator('[name=noticeKind]')
+ await kind.selectOption('Eksport')
+ await panel.getByRole('button',{name:'Usuń z listy'}).click()
+ await page.reload()
+ await expect(kind).toHaveValue('Eksport')
+ await expect(panel.locator('.noticeLine')).toHaveCount(0)
+ await expect(panel).toContainText('Niezakończone: 2')
+ await panel.getByRole('button',{name:'Oznacz wszystkie jako przeczytane'}).click()
+ await expect(panel).toContainText('Powiadomienia (0)')
+ await expect(panel.getByRole('button',{name:'Ponów eksport'})).toBeEnabled()
+})
