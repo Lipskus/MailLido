@@ -19,7 +19,7 @@ from accounts.security import cipher
 from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch
-from contacts.models import Contact, RecipientIdentity
+from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.models import Person, PersonAddress
@@ -292,15 +292,7 @@ def local_receiver(monkeypatch):
         assert not worker.is_alive()
 
 
-@pytest.mark.parametrize("language", ["pl", "de"])
-@pytest.mark.parametrize("decision", ["public", "reply", "ordinary"])
-def test_csv_to_smtp_then_stop_across_mailboxes(
-    client, settings, local_receiver, language, decision
-):
-    settings.CORE_SENDING_ENABLED = True
-    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
-    edge = Edge()
-    initialize(edge)
+def imported_receiver(client, local_receiver, language):
     org = Organization.objects.create(name="Port")
     user = get_user_model().objects.create_user(username="op")
     Membership.objects.create(user=user, organization=org, role="member")
@@ -320,27 +312,45 @@ def test_csv_to_smtp_then_stop_across_mailboxes(
         "password": "demo",
     }
     encrypted = cipher().encrypt(json.dumps({"smtp": smtp}).encode()).decode()
+    return org, user, contact, encrypted
+
+
+def local_box(org, user, sender, encrypted, language):
+    box = Mailbox.objects.create(
+        organization=org,
+        name=sender,
+        email=sender,
+        active=True,
+        configuration_ciphertext=encrypted,
+    )
+    MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+    for protocol in ("smtp", "imap"):
+        ConnectionTest.objects.create(
+            mailbox=box,
+            protocol=protocol,
+            configuration_version=box.configuration_version,
+            status="passed",
+            checked_at=timezone.now(),
+            code="ok",
+        )
+    SenderSignature.objects.create(mailbox=box, language=language, text="Adam Kowalski")
+    return box
+
+
+@pytest.mark.parametrize("language", ["pl", "de"])
+@pytest.mark.parametrize("decision", ["public", "reply", "ordinary"])
+def test_csv_to_smtp_then_stop_across_mailboxes(
+    client, settings, local_receiver, language, decision
+):
+    settings.CORE_SENDING_ENABLED = True
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
+    edge = Edge()
+    initialize(edge)
+    org, user, contact, encrypted = imported_receiver(client, local_receiver, language)
     greeting = "Dzień dobry" if language == "pl" else "Guten Tag"
 
     def queue(sender):
-        box = Mailbox.objects.create(
-            organization=org,
-            name=sender,
-            email=sender,
-            active=True,
-            configuration_ciphertext=encrypted,
-        )
-        MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
-        for protocol in ("smtp", "imap"):
-            ConnectionTest.objects.create(
-                mailbox=box,
-                protocol=protocol,
-                configuration_version=box.configuration_version,
-                status="passed",
-                checked_at=timezone.now(),
-                code="ok",
-            )
-        SenderSignature.objects.create(mailbox=box, language=language, text="Adam Kowalski")
+        box = local_box(org, user, sender, encrypted, language)
         variant = {"subject": "Port {{ name }}", "text": greeting + " {{ name }}\nSTOP"}
         followup = {"subject": "Re: Port {{ name }}", "text": "STOP"}
         campaign = Campaign.objects.create(
@@ -567,3 +577,55 @@ def test_old_link_stops_other_personal_address_in_queue(client, settings, event_
     assert deliver(intent.pk) == "not_claimed"
     assert not SendAttempt.objects.exists()
     assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1
+
+
+@pytest.mark.parametrize("language", ["pl", "de"])
+def test_plain_correspondence_during_public_outage_still_checks_local_access(
+    client, settings, local_receiver, language
+):
+    settings.CORE_SENDING_ENABLED = True
+    org, user, contact, encrypted = imported_receiver(client, local_receiver, language)
+    box = local_box(org, user, "adam@port.example", encrypted, language)
+    edge = Edge()
+    edge.available = False
+    subject = "Potwierdzenie" if language == "pl" else "Bestätigung"
+    text = "Dokument nr 34" if language == "pl" else "Dokument Nr. 34"
+
+    def queue():
+        campaign = Campaign.objects.create(
+            mailbox=box,
+            created_by=user,
+            name="Port",
+            kind="correspondence",
+            purpose="correspondence",
+            variants={language: {"subject": subject, "text": text}},
+            window_start=0,
+            window_end=24,
+        )
+        campaign.audience.add(contact)
+        prepare(campaign.pk, user, edge)
+        Campaign.objects.filter(pk=campaign.pk).update(state="running")
+        return campaign.sendintent_set.get()
+
+    first = queue()
+    assert deliver(first.pk, edge) == "accepted"
+    assert deliver(first.pk, edge) == "not_claimed"
+    second = queue()
+    grants = MailboxGrant.objects.filter(user=user, mailbox=box)
+    grants.update(can_send=False)
+    assert deliver(second.pk, edge) == "permission_denied"
+    grants.update(can_send=True)
+    OutboundBlock.objects.create(identity=contact.identity, updated_by=user, note="Requested")
+    assert deliver(second.pk, edge) == "recipient_blocked"
+    assert deliver(second.pk, edge) == "not_claimed"
+    assert SendAttempt.objects.count() == 1
+    assert not RecipientLink.objects.exists()
+    [(recipients, raw)] = local_receiver.messages
+    assert recipients == ["marta@port.example"]
+    letter = BytesParser(policy=policy.default).parsebytes(raw)
+    assert not letter.defects and not letter["Cc"] and not letter["Bcc"]
+    assert letter["Subject"] == subject
+    assert letter["From"] == first.sender and letter["To"] == first.recipient
+    assert not letter["List-Unsubscribe"] and not letter["List-Unsubscribe-Post"]
+    assert letter.get_content_type() == "text/plain"
+    assert letter.get_content().splitlines() == [text, "", "Adam Kowalski"]

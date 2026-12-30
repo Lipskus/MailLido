@@ -1131,3 +1131,7 @@ Reguła telefonu bez numeru zapisuje błąd i pozostawia propozycję do ponowien
 ### F2 · 04 i 67 · dane w agendzie
 
 Po zmianie nazwiska i firmy oba motywy wyświetlają aktualną kartę oraz pracodawcę w wierszu sprawy. Ciemny widok ma datę dnia symulacji, liczbę najbliższych spotkań, wiadomości do odpowiedzi i aktywnych szans. Test porównuje panel z wierszem i licznik spotkań z kalendarzem.
+
+### F3 · 59 · korespondencja indywidualna PL i DE
+
+Próby serwerowe z odbiornikiem SMTP wyłącznie na 127.0.0.1 obejmują awarię symulowanej usługi publicznej, dokładną treść zwykłego tekstu z podpisem, brak nagłówków subskrypcji, odebranie uprawnienia skrzynki i blokadę adresu po przygotowaniu. Weryfikacja obejmuje jedną próbę nadania i brak ponowienia. Kod nadawania produkcyjnego pozostaje bez zmian.
