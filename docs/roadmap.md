@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7d571e8](https://github.com/Lipskus/MailLido/actions/runs/52817489323) · 318/318 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -987,3 +987,7 @@ Próba w testowym katalogu obejmuje dwie firmy tej samej osoby i odrębną osob�
 ### F2 · 20 i 26 · pierwsza godzina i filtr partii
 
 Podsumowanie korzysta z godzin wyznaczonych przez plan, także kiedy pierwsze miejsca zajmuje inna kampania. Filtr stanu rozdziela zaplanowane i wstrzymane partie i ich odbiorców. Nowa próba zmienia pierwszeństwo, przechodzi z przeglądu do kolejki i wstrzymuje kampanię. 1705e38 przeszedł 322/322, 187d391 przeszedł 323/323.
+
+### F2 · weryfikacja 187d391
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Ponowne porównanie wizualne 05 i 41–46. Zmiana w 05 zmniejszyła udział dużych różnic, natomiast dodatkowe kontrolki i treść w 41–46 zwiększyły go. Średnio 13,68% wobec 13,59% w poprzednim zestawie. Po odświeżeniu zmienił się obraz w 38 z 59 prób.

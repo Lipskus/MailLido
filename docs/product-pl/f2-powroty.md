@@ -1,10 +1,10 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 7d571e8](https://github.com/Lipskus/MailLido/actions/runs/52817489323) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
-W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 39 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
+W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 38 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
 
 |Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGB|
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L587)|Spotkanie nocne|33|„Kontynuacja”|2.897%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L609)|Pauza reguły|32|„Telefon po odpowiedzi”|0.677%|
 |[22](../../next/web/tests/f2-scenarios.spec.ts#L635)|Odwołanie klucza|41|„Unieważniony”|0%|
-|[23](../../next/web/tests/f2-scenarios.spec.ts#L654)|Ponowny test IMAP|43|„Połączona”|0.352%|
+|[23](../../next/web/tests/f2-scenarios.spec.ts#L654)|Ponowny test IMAP|43|„Połączona”|0.326%|
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L681)|Nieudane odnowienie|52|„zachowano certyfikat”|0%|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L703)|Oczekująca decyzja|12|„STOP”|0%|
 |[26](../../next/web/tests/f2-scenarios.spec.ts#L731)|Blokada odtworzenia|57|„Wersje niezgodne”|0.629%|
@@ -39,10 +39,10 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L802)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L822)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L844)|Scalenie i stary link|12|„Udział wstrzymany”|7.803%|
-|[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.510%|
+|[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.398%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L902)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
-|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
-|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|2.678%|
+|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|1.688%|
+|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|0%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|Zadanie przed regułą|32|„Omówić ofertę”|0.677%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon|32|„Omówić ofertę”|0.976%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta|24|„Europe/Warsaw”|0%|
@@ -61,7 +61,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[51](../../next/web/tests/f2-scenarios.spec.ts#L1360)|Schemat importu|09|„Brak kolumn”|0.327%|
 |[52](../../next/web/tests/f2-scenarios.spec.ts#L1381)|Dwa zaproszenia|33|Brak odwołanej prezentacji|3.562%|
 |[53](../../next/web/tests/f2-scenarios.spec.ts#L1407)|Wycofanie materiału|01|„Wysłane”|1.522%|
-|[54](../../next/web/tests/f2-scenarios.spec.ts#L1436)|Stan odbioru|45|„Nieaktualny”|0.213%|
+|[54](../../next/web/tests/f2-scenarios.spec.ts#L1436)|Stan odbioru|45|„Nieaktualny”|0%|
 |[55](../../next/web/tests/f2-scenarios.spec.ts#L1459)|Brak strefy|24|Europe/Berlin|0%|
 |[56](../../next/web/tests/f2-scenarios.spec.ts#L1478)|Kalendarz regionu|24|„Brak kalendarza”|0.270%|
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|Zestaw po utracie praw|32|„Omówić ofertę”|0.639%|
