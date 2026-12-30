@@ -4,9 +4,57 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 // The standard screenshot records the result before reload. Keep a second
 // capture to distinguish transient feedback from the restored work surface.
 const durable:Record<string,string>={
- '09':'STOP','16':'STOP','18':'Rozliczono #P-1042','19':'Ponownie otwarta',
- '20':'Kontynuacja','22':'Unieważniony','25':'STOP','30':'Udział wstrzymany',
- '33':'#P-1042','50':'STOP','58':'Prezentacja'
+ '01':'6,25%',
+ '02':'Wysłane',
+ '03':'Pierwsze kroki',
+ '05':'Strona 3',
+ '07':'150 /',
+ '08':'Grupa usunięta',
+ '09':'STOP',
+ '10':'Udział wstrzymany',
+ '11':'Wysłano w symulacji',
+ '12':'Przekazano w symulacji',
+ '13':'Nie ma odłożonych',
+ '14':'Brak tłumaczenia',
+ '16':'STOP',
+ '17':'Pauza',
+ '18':'Rozliczono #P-1042',
+ '19':'Ponownie otwarta',
+ '20':'Kontynuacja',
+ '21':'Powiązane zadania: 1',
+ '22':'Unieważniony',
+ '23':'Połączona',
+ '24':'zachowano certyfikat',
+ '25':'STOP',
+ '26':'Wersje niezgodne',
+ '28':'Zdarzenia webhooka: 1',
+ '29':'Dopasowano do poczty',
+ '30':'Udział wstrzymany',
+ '31':'Udział wstrzymany',
+ '32':'Połączona',
+ '33':'#P-1042',
+ '34':'20 odbiorców',
+ '36':'Omówić ofertę',
+ '37':'Omówić ofertę',
+ '38':'Europe/Warsaw',
+ '39':'Brak przydzielonych',
+ '40':'1 / 20',
+ '41':'Pomiń',
+ '42':'Sprzeciw',
+ '43':'Ustalono',
+ '45':'Brak pola',
+ '46':'38',
+ '47':'Klaus Weber',
+ '48':'Oferta',
+ '49':'Wdrożenie',
+ '50':'STOP',
+ '51':'Brak kolumn',
+ '53':'Wysłane',
+ '54':'Nieaktualny',
+ '56':'Brak kalendarza',
+ '57':'Omówić ofertę',
+ '58':'Prezentacja',
+ '59':'Zakaz całej',
 }
 test.afterEach(async({page},info)=>{
  if(info.status!=='passed')return
@@ -24,6 +72,21 @@ test.afterEach(async({page},info)=>{
  await expect(main).toBeVisible()
  await expect(main).not.toContainText('undefined')
  if(durable[nr])await expect(main).toContainText(durable[nr])
+ if(nr==='04'){
+  await main.locator('[name=code]').fill('123456')
+  await main.locator('[data-action=verify]').click()
+  await expect(page.getByRole('status')).toContainText('wykorzystany')
+ }
+ if(nr==='05')await expect(main.locator('[name=lang]')).toHaveValue('DE')
+ if(nr==='15')await expect(main.locator('[name=custom]')).toHaveValue('Indywidualnie')
+ if(nr==='27')await expect(main).toHaveClass(/dark/)
+ if(nr==='35'){
+  await main.locator('[data-action=start]').click()
+  await expect(page.getByRole('status')).toContainText('blokada')
+  await expect(main).not.toContainText('Partia uruchomiona')
+ }
+ if(nr==='44')await expect(main).not.toContainText('Zamknij przypomnienie')
+ if(nr==='55')await expect(main.locator('[name=zone]')).toHaveValue('Europe/Berlin')
  if(nr==='06')await expect(main.locator('[name=to]')).toHaveValue('anna@port.example')
  if(nr==='33')await expect(page.getByRole('button',{name:'Ponów',exact:true})).toBeDisabled()
  if(nr==='52')await expect(main).not.toContainText('Prezentacja Marina Keeper')

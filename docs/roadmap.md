@@ -255,3 +255,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - Wybór skrzynki i okresu zmienia wspólną serię dla wykresu, tabeli, sum i CSV. Symulowane dane styczniowe wyraźnie oddzielone od listów z edytora. Obciążenie wynika z zadań prototypu. Brak danych nowej skrzynki nie podstawia wyników innego konta.
 - [0e2e424](https://github.com/Lipskus/MailLido/actions/runs/52735177707): 193 testy, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52735177692): 8/8.
+
+### Próby 01–59 po odświeżeniu
+
+- W każdym scenariuszu dodatkowa kontrola wyniku po powrocie: treść, formularz, wygląd lub ponowienie zablokowanego działania. Próby 04 i 35 ponownie sprawdzają odmowę. Sam numer ekranu nie wystarcza. Przebieg wymaga weryfikacji CI; to nie potwierdza wszystkich wariantów.
+- Liczba osób w kolejce odzwierciedla decyzję o pominięciu i zostaje utrwalona w momencie startu partii.
