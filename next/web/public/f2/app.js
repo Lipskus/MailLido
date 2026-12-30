@@ -3036,9 +3036,19 @@ function salesDesk(n){
   return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('<input type="checkbox" id="compareVisible" aria-label="Porównaj widoczne szanse"> Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
- const totals=['EUR','PLN'].map(unit=>[unit,...[r=>!salesStages.slice(4).includes(r.stage),r=>r.stage==='Wygrane',r=>r.stage==='Przegrane'].map(fn=>sum(data.filter(fn),unit))])
+ const groups=[...salesStages,'Otwarte']
+ const members=(index,unit)=>data.filter(r=>r.unit===unit&&(index===6?!salesStages.slice(4).includes(r.stage):r.stage===groups[index]))
+ const amount=(index,unit)=>btn('salesAmount:'+index+'-'+unit,sum(members(index,unit),unit),'flat')
+ const totals=['EUR','PLN'].map(unit=>[unit,...[6,4,5].map(i=>amount(i,unit))])
  const source=s.mainSource||'Porty',other=source==='Porty'?'Mariny DE':'Porty'
- return '<div class="pipeline salesMetrics">'+salesStages.map(stage=>{const selected=data.filter(r=>r.stage===stage);return '<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+selected.length+'<br>'+sum(selected,'EUR')+'<br>'+sum(selected,'PLN')+'</span>'}).join('')+'</div>'+
+ let breakdown=''
+ if(/^[0-6]-(EUR|PLN)$/.test(s.salesAmount)){
+  const [index,unit]=s.salesAmount.split('-')
+  const rows=members(+index,unit)
+  breakdown='<section class="salesAmount stack" aria-live="polite">'+between(heading(groups[index]+' · '+sum(rows,unit)),btn('clearAmount','Zamknij zestawienie'))+
+   (rows.length?table('Szansa|Etap|Opiekun|Wartość',rows.map(r=>[dealLabel(r),tag(r.stage),esc(r.owner),money(r.value,unit)])):'Brak szans w tej walucie i grupie.')+'</section>'
+ }
+ return '<div class="pipeline salesMetrics">'+salesStages.map((stage,i)=>'<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+data.filter(r=>r.stage===stage).length+'<br>'+amount(i,'EUR')+'<br>'+amount(i,'PLN')+'</span>').join('')+'</div>'+breakdown+
  grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',money(won?12000:0)],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?'12 000 EUR':'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
 }
 
@@ -4757,6 +4767,8 @@ function extra(a,k){
  }
  case 'simulate':msg='Symulacja · '+ruleSummary()+' · bez zmian';break
  case 'reject':if(s.ruleApplied||s.rejected)return;s.rejected=true;logRule('ok','Odrzucono propozycję');msg='Odrzucono propozycję';break
+ case 'salesAmount':s.salesAmount=k;break
+ case 'clearAmount':delete s.salesAmount;break
  case 'revenue':s.revenue=!s.revenue;break
  case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break
  case 'auditClear':delete s.auditFilters;s.auditQuery='';s.auditIndex=null;break

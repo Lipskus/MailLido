@@ -38,3 +38,23 @@ test('26: wynik odtwarzania należy tylko do wybranej pary',async({page})=>{
  await expect(page.locator('main')).toContainText('uzgodnij 28 decyzji')
  await expect(page.getByText('Wznów kolejkę')).toBeDisabled()
 })
+
+test('49: każda suma prowadzi do właściwych ofert w jednej walucie',async({page})=>{
+ await page.goto('/f2/#/raport-sprzedazy')
+ const details=page.locator('.salesAmount')
+ for(const [key,count,total] of [['3-EUR',4,'22 000 EUR'],['4-EUR',4,'22 000 EUR'],['4-PLN',0,'0 PLN'],['6-PLN',1,'8 000 PLN'],['6-EUR',17,'109 000 EUR']] as const){
+  const button=page.locator('[data-action="salesAmount:'+key+'"]').first()
+  await expect(button).toHaveText(total)
+  await button.click()
+  await expect(details.locator('tbody tr')).toHaveCount(count)
+  await expect(details).toContainText(total)
+  if(key==='3-EUR')await expect(details).not.toContainText('Wygrane')
+  if(key==='4-EUR')await expect(details).not.toContainText('Negocjacje')
+  if(!count)await expect(details).toContainText('Brak szans')
+ }
+ await page.reload()
+ await expect(details.locator('tbody tr')).toHaveCount(17)
+ await expect(details).not.toContainText('PLN')
+ await page.locator('[data-action=clearAmount]').click()
+ await expect(details).toHaveCount(0)
+})

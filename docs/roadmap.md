@@ -1273,3 +1273,7 @@ Zakres raportu i skrzynka są stosowane przed obliczeniem wykresu, mianownika i 
 ### F3 · dostęp do raportu i pobrania CSV
 
 Dodano ponowną kontrolę uprawnień po zebraniu danych i cztery próby dwóch sesji dla raportu v1. JSON i CSV mają zakaz buforowania. Wynik Foundation do sprawdzenia. Definicje wskaźników pozostają bez zmian.
+
+### F2 · 39 · składowe kwot
+
+Kwoty w lejku i podsumowaniu walut otwierają listę szans. Dodano próbę dla negocjacji, wygranych, pustego wyniku i otwartych pozycji w EUR oraz PLN po odświeżeniu. Wynik weryfikuje CI.
