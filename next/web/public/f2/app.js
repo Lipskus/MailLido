@@ -567,6 +567,11 @@ function action(a,k){
   s.campaignType=field('campaignType').selectedIndex?val('campaignType'):''
   s.campaignState=field('campaignState').selectedIndex?val('campaignState'):''
   delete s.campaignRow;break
+ case 'queueInfo':s.queueInfo=+k;break
+ case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
+ case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
+ case 'queueSearch':s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
+ case 'slot':s.slot=k==='all'?null:+k;s.queuePage=0;break
  case 'queuePerson':
   s.person=+k;s.filter=s.status=s.lang='';s.bulk=[];s.page=Math.floor(+k/15)+1;location.hash=url(3);break
  case 'person':s.person=+k;break
@@ -982,16 +987,27 @@ function queueView(){
  const waiting=records.filter(r=>r.status==='Zaplanowano')
  const active=!stopped&&['running','active'].includes(phase)
  const limitPorty=s.priority?Math.max(0,limit-25):Math.min(25,limit)
- let remaining=waiting.length
- const days=['Pon','Wt','Śr','Czw','Pt'].map(d=>{
-  const count=active&&!(s.holiday==='PL'&&d==='Pon')?Math.min(limitPorty,remaining):0
-  remaining-=count
-  return box(heading(d),tag(count+' listów'),'<progress value="'+count+'" max="'+(limit||1)+'"></progress>')
+ const schedule=new Map()
+ const days=['Pon','Wt','Śr','Czw','Pt']
+ const slots=days.map((day,d)=>{
+  const candidates=waiting.filter(r=>!schedule.has(r.i)&&(!s.holiday||d>0||r.lang!==s.holiday))
+  if(d===1)candidates.sort((a,b)=>Number(b.lang===s.holiday)-Number(a.lang===s.holiday))
+  const batch=active?candidates.slice(0,limitPorty):[]
+  batch.forEach(r=>schedule.set(r.i,d))
+  return btn('slot:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(limit||1)+'"></progress>',s.slot===d?'primary':'flat')
  })
- const rows=waiting.slice(0,12).map((r,i)=>[btn('queuePerson:'+r.i,esc(r.name),'flat'),email,r.lang,active&&i<limitPorty?'W planie':'Oczekuje',r.sent+'/3'])
+ const filtered=waiting.filter(r=>(s.slot==null||schedule.get(r.i)===s.slot)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
+ const offset=(s.queuePage||0)*12
+ const shown=filtered.slice(offset,offset+12)
+ const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, 09:00':'Oczekuje'
+ const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name),'flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
+ const current=shown.find(r=>r.i===s.queueInfo)||shown[0]
+ const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[esc(a),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
+ const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(esc(a),spacer,tag(i?'Bez planu':active?'Aktywna':'Pauza'))),heading('Pojemność · Porty'),schedule.size+' / '+limitPorty*5+' miejsc',link(24,'Zasady nadawców'))
  return title('Kolejka wysyłek',link(18,'Kampanie'),spacer,btn('pause',s.campaign?'Wstrzymaj':'Wznów'),btn('menu','Wszystkie widoki'))+
  tabs([[26,'Plan'],[3,'Odbiorcy'],[24,'Nadawcy i czas'],[27,'Problemy']])+
- grid(stack(heading('Plan tygodnia · Porty'),s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · 20 odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię'),'<div class="weekPlan">'+days.join('')+'</div>',heading('Oczekujące udziały · '+waiting.length),rows.length?table('Odbiorca|Skrzynka|Język|Stan|Krok',rows):'Brak nowych udziałów',link(3,'Wszyscy odbiorcy')),stack(heading('Planowany limit'),esc(email),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0]),link(24,'Zasady nadawców'),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'module')
+ grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),tag('Europe/Warsaw')),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · 20 odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię')),'dispatch')+
+ grid(stack(row(heading('Kolejka wysyłek ('+filtered.length+')'),spacer,input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('slot:all','Wszystkie')),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')),stack(current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function importLedger(){
  const errors=[12,38,89],duplicates=[102,112,117,127,148,174,197,208]
@@ -1293,7 +1309,7 @@ function extra(a,k){
  case 'slot':scheduleOne();return
  case 'holiday':case 'holidayCheck':
   s.region=val('region');s.year=val('year')
-  if(a==='holiday')s.holiday=s.region
+  if(a==='holiday'&&s.year==='2025'){s.holiday=s.region;s.queuePage=0;s.slot=null}
   s.windowResult=s.year!=='2025'?'Brak kalendarza na wybrany rok':s.region+' · '+(s.holiday===s.region?'Wtorek':'Poniedziałek')+' 09:00'
   break
  case 'priority':s.priority=!s.priority;break

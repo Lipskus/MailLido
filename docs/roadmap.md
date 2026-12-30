@@ -128,3 +128,6 @@ Zapis formularza nie może po cichu zgubić szkicu w sąsiednim formularzu. Po o
 
 ### Weryfikacja F2 / F3.3
 [149 testów](https://github.com/Lipskus/MailLido/actions/runs/52706422172) wraz z 07/50 przeszło, 0/67 identycznych PNG. W F3 zapis notatki po przywróceniu nazwy przeszedł; test odwołania roli musi klikać „Zapisz” po nazwie, bo dostępne jest też wycofanie zmian. Nadal wymagane odrzucenie zapisu w starej sesji i odmowa przez API po zalogowaniu.
+
+### F2 · 26/56 — kolejka
+Widok tygodnia, skrzynki i ich plan, filtr dnia, szczegóły i wyszukiwanie poza pierwszą stroną. [Próba 56](../next/web/tests/f2-queue.spec.ts) — rozdzielenie DE i PL przy święcie. Tylko w danych przykładowych język odpowiada regionowi. Nieznany rok nie nadpisuje dostępnego kalendarza. Brak trwałego planisty.

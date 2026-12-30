@@ -200,3 +200,18 @@ main[data-screen="60"] .auth{max-width:60em}
  .results .state-1::before{background:#3185e3}.results .state-2::before{background:var(--accent)}.results .state-3::before{background:#8192a3}
 }
 @media(max-width:760px){.weekPlan{grid-template-columns:repeat(2,minmax(0,1fr))}.campaignDirectory .row label{flex-basis:100%}}
+
+.dispatch,.dispatchRows,.importDesk{font-size:.88em;min-height:0}
+.dispatch{grid-template-columns:26% 74%;border-bottom:1px solid var(--line)}
+.dispatchRows{grid-template-columns:70% 30%}
+.dispatch .weekPlan{display:block}
+.dispatch table{table-layout:fixed;min-width:690px}
+.dispatch th:first-child{width:21%}
+.dispatch td,.dispatch th{padding:.32em;text-align:center;border:1px solid var(--line)}
+.dispatch td button{width:100%;padding:.4em;font-size:.88em}
+.dispatch td button.flat{background:var(--sel);color:var(--accent)}
+.dispatchRows td{padding:.33em .6em}
+.dispatchRows .row{flex-wrap:wrap}
+.dispatchRows .row label{max-width:100%}
+.dispatchRows tbody tr:has(.current){background:var(--sel)}
+@media(max-width:900px){.dispatch,.dispatchRows,.importDesk{display:block;font-size:1em}.dispatch>.stack,.dispatchRows>.stack{padding:.7em}}
