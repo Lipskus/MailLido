@@ -1043,3 +1043,7 @@ Filtry opiekuna i waluty działają na całej tablicy i na nagłówkach etapów.
 ### F2 · 65 / próba 03
 
 Wersja demonstracyjna pokazuje pięć kroków, nowa organizacja cztery dostępne w jej odrębnym zbiorze. Pasek postępu uwzględnia zapisane dane. Błędy nazwy, kanału kontaktu i powtórzonego adresu przenoszą fokus na pole. Dodano dwie próby z powrotem do pustego formularza i ponowieniem zapisu przy innej wielkości liter.
+
+### F2 / F3 · wyniki 27 i próby 01
+
+[Chromium 1784c3f](https://github.com/Lipskus/MailLido/actions/runs/52822460733) · 336/336, natywne 200% na 67 trasach bez błędów pomiaru. [Foundation d193b91](https://github.com/Lipskus/MailLido/actions/runs/52823111870) · 8/8, backend 299/299, przeglądarka CRM 10/10. Dodano do sprawdzenia powtórzenie importu z tym samym oraz nowym kluczem po dwóch rodzajach blokady.

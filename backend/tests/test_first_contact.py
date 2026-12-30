@@ -12,7 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from accounts.models import AuditEvent, Membership, Organization
 from campaigns.models import Campaign, SendAttempt, SendIntent
 from campaigns.services import deliver
-from contacts.models import Company, Contact, RecipientIdentity
+from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Message, Thread
 from directory.acquisition import reserve_first_contact, update_contact_window
 from directory.inboxes import register_inbox
@@ -448,3 +448,47 @@ def test_directory_opportunity_decision_not_in_production(pair, client):
     client.force_login(user)
     path = f"/api/v2/people/{person.pk}/decision/"
     assert client.post(path, {}, content_type="application/json").status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.urls("directory.urls")
+@pytest.mark.parametrize("public", [False, True])
+def test_repeat_import_preserves_stop_on_secondary_address(pair, client, public):
+    user, original, intents = pair
+    client.force_login(user)
+    target, stopped = [intent.contact.identity for intent in intents]
+    row = {
+        "key": str(uuid.uuid4()),
+        "name": original.name,
+        "addresses": [target.email, stopped.email.upper()],
+    }
+    base = "/api/v2/people/"
+
+    def upload():
+        response = client.post(base + "import/", {"rows": [row]}, content_type="application/json")
+        assert response.status_code == 200
+        outcome = response.json()[0]
+        assert outcome["status"] == "saved"
+        return outcome["result"]["id"]
+
+    first = upload()
+    assert reserve_first_contact(user, first, intents[0].pk) == "review"
+    if public:
+        Suppression.objects.create(recipient_key=stopped.pk)
+    else:
+        OutboundBlock.objects.create(identity=stopped, updated_by=user, note="Requested")
+    assert upload() == first
+    row["key"] = str(uuid.uuid4())
+    second = upload()
+    assert upload() == second != first
+    assert RecipientIdentity.objects.count() == 2
+    assert AuditEvent.objects.filter(action="directory.import").count() == 2
+    records = client.get(base, {"q": stopped.email}).json()
+    assert records["total"] == 3
+    for person in records["items"]:
+        address = next(a for a in person["addresses"] if a["email"] == stopped.email)
+        assert address["opted_out"] is public
+        assert address["blocked"] is not public
+        assert reserve_first_contact(user, person["id"], intents[0].pk) == "blocked"
+    assert not FirstContact.objects.exists()
+    assert not SendAttempt.objects.exists()
