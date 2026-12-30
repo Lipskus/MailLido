@@ -159,7 +159,7 @@ function handlePeer(data){
      if(id===35||id===36||id===32)render()
      break
     case 'withdraw':
-     revokeDelegation()
+     revokeDelegation(ewa)
      message='Delegacja cofnięta';break
    }
   }
@@ -2453,7 +2453,11 @@ function queueView(){
  grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),tag('Europe/Warsaw')),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
  grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','Stan partii',['Wszystkie','W planie','Wstrzymane'],batchScope),input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
-function revokeDelegation(){
+function revokeDelegation(actor=s.role){
+ if(s.withdrawn)return
+ const before=s.exportJob?'Eksport · '+s.exportJob.scope+' · '+s.exportJob.state:'Brak zlecenia eksportu'
+ const after=s.exportJob?'Eksport · Zablokowany':'Bez wstrzymanych eksportów'
+ recordChange('Cofnięcie delegacji',adam,before,after,'Cofnięto',actor)
  s.withdrawn=true;s.approved=false
  if(s.exportJob)s.exportJob={state:'Zablokowany',scope:s.exportJob.scope}
 }
@@ -3226,9 +3230,9 @@ function roleRights(values=s.fields[49]){
  return permissionAreas.flatMap((area,i)=>permissionActions.flatMap((right,j)=>
   (values?.['p'+i+j]??(i<3&&j===0))?[area+' · '+right]:[]))
 }
-function recordChange(action,object,before,after,result='Zapisano'){
+function recordChange(action,object,before,after,result='Zapisano',actor=s.role){
  s.changes??=[]
- s.changes.unshift({day:new Date().toLocaleDateString('pl-PL'),time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
+ s.changes.unshift({day:new Date().toLocaleDateString('pl-PL'),time:new Date().toLocaleTimeString('pl-PL'),actor,action,object,before,after,result})
  s.auditIndex=0
 }
 function accountSettings(intro,log){
@@ -3286,7 +3290,7 @@ function permissionsDesk(intro,log){
  table('Obszar|'+permissionActions.join('|'),rows),heading('Skrzynki'),s.shareMail?'Udostępniono rozmowę z Martą':'Brak dostępu',extraPanel(49))
  const rights=roleRights()
  const detail=stack(heading('Zapisany zakres roli'),rights.length?rights.map(x=>'<p>'+esc(x)+'</p>').join(''):'Brak uprawnień',
- '<hr>',heading('Wpływ na pracę'),'Zadanie pozostaje dostępne. Dostęp do rozmowy ustawiasz osobno.',link(50,'Historia zmian'))
+ '<hr>',heading('Wpływ na pracę'),s.exportJob?between('Eksport Adama',esc(s.exportJob.state)):'Brak zlecenia eksportu',s.shareMail&&!s.lockPeer?'Rozmowa z Martą · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):'Rozmowa z Martą · brak dostępu','Dostęp do rozmowy ustawiasz osobno.',link(50,'Historia zmian'))
  return intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
 }
 function invitationScope(draft){
@@ -3304,10 +3308,11 @@ function auditDesk(intro){
   Object.keys(keys).every(key=>!s.auditFilters?.[key]||s.auditFilters[key]==='Wszystkie'||s.auditFilters[key]===item[key])&&
   [item.action,item.actor,item.object,item.result].join(' ').toLowerCase().includes(query.toLowerCase()))
  const active=shown.find(item=>item.i===(s.auditIndex??1))||shown[0]
- const data=shown.map(x=>[esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),tag(esc(x.result))])
+ const outcome=result=>['Odmowa','Cofnięto','Wycofano','Błąd usuwania'].includes(result)?'<span class="tag mailProblem">'+esc(result)+'</span>':tag(esc(result))
+ const data=shown.map(x=>[esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),outcome(x.result)])
  const filters=row(...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
- const detail=active?stack(between(heading(esc(active.action)),tag(esc(active.result))),list(['Data',esc(active.day||'21.01.2025')],['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
-  '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>'):heading('Brak pasujących zdarzeń')
+ const detail=active?stack(between(heading(esc(active.action)),outcome(active.result)),list(['Data',esc(active.day||'21.01.2025')],['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
+  '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>',active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table('Czas|Wykonawca|Operacja|Obiekt|Wynik',data):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
 }
 function apiKeys(){

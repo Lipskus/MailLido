@@ -103,5 +103,12 @@ for(const ready of [false,true]){
   await expect(page.locator('[data-action=fetchExport],[data-action=prepareExport]')).toHaveCount(0)
   await click(page,'downloadRows')
   await expect(page.getByRole('status')).toContainText('Eksport zablokowany')
+  await go(page,'dziennik-audytu')
+  const row=page.locator('.auditDesk section tbody tr').filter({hasText:'Cofnięcie delegacji'})
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('Ewa Lis')
+  await expect(page.locator('.changePair')).toContainText(ready?'Gotowy':'Zaplanowany')
+  await page.getByRole('link',{name:'Wstrzymany eksport'}).click()
+  await expect(page.locator('main')).toContainText('Plik niedostępny')
  })
 }
