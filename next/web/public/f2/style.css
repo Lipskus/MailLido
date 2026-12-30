@@ -1115,3 +1115,14 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
 .audienceReplyDesk textarea{min-height:16em}
 .audienceReplyDesk [readonly]{background:var(--soft)}
 .audienceReplyDesk [role=alert]{color:var(--warn)}
+.crmList .selectionTools{background:var(--soft);border-block:1px solid var(--line);padding:.56em .7em;font-size:.92em;gap:.8em}
+.crmList .selectionTools label:has(input){flex:0 0 auto;display:flex;align-items:center;gap:.5em}
+.crmList .selectionTools button{background:transparent;border:0;padding:.24em .44em}
+.crmList input[data-contact-key],.crmList #chooseVisible{width:1.04em;height:1.04em;flex:none;accent-color:var(--accent);margin:0}
+.crmList tr:has([data-contact-key]:checked){background:var(--sel)}
+.crmList tr:has([data-contact-key]:checked) td:first-child{box-shadow:inset 3px 0 var(--accent)}
+@media(min-width:1051px){
+ main[data-screen="5"] .crmList>section td{height:2.61em}
+ main[data-screen="5"] .crmList>section>.stack>.row{margin-top:.62em}
+ main[data-screen="5"] .crmList .selectionTools+.scroll{margin-top:0}
+}

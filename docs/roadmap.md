@@ -657,3 +657,9 @@ Dla odbiorców spoza pierwszych 12 rozmów wątek z wysłanym krokiem prowadzi d
 ### F3 · U4 i 41–42 · zmiana okresu po rezerwacji
 
 W testowym katalogu v2 administrator lub właściciel może zmienić domyślne 14 dni. Funkcja wewnętrzna kontroluje wersję i zapisuje zmianę w dzienniku. Ponowne sprawdzenie dotyczy także już zarezerwowanego kontaktu. Przykład w teście to list przyjęty 16 dni temu i wydłużenie okresu do 21 dni. Otwarte lub niedawno zamknięte spotkanie przy innym adresie wymaga decyzji bez ujawniania szczegółów. Migracja dotyczy tylko testowej aplikacji directory. Formularz i API U4 pozostają otwarte. [Prototyp 113aed1](https://github.com/Lipskus/MailLido/actions/runs/52792023208) 267/267, w tym niezależne szkice rozmowy i notatki w 02.
+
+### F2 · 05 i 08 · zaznaczenie i grupa ręczna
+
+Na liście osób zaznaczenie widocznych wierszy nie usuwa zaznaczeń poza filtrem. Przed utworzeniem lub uzupełnieniem grupy widać obie liczby. Członkowie pozostają powiązani z rekordami po sortowaniu. Ponowne dodanie nie powiela wpisu. W widoku grup można zawęzić grupę według języka i wrócić do wszystkich osób. Próba kontroluje też stan kampanii 80/200. Zmiana czeka na testy.
+
+[Poprzednie sortowanie i szkice](https://github.com/Lipskus/MailLido/actions/runs/52792668619) przeszły 269/269 prób prototypu. [Backend e29e56a](https://github.com/Lipskus/MailLido/actions/runs/52793476364/job/163412452229) przeszedł 232/232 próby z ustawieniem okresu i kontrolą spotkań.

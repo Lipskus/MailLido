@@ -84,7 +84,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[39](../../next/web/tests/f2-scenarios.spec.ts#L1060)|[Odczyt starego wątku bez zadań](../../next/web/tests/f2-followup.spec.ts)|historia serwerowa|
 |[40](../../next/web/tests/f2-scenarios.spec.ts#L1082)|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach · [wariant](../../next/web/tests/f2-shared-scope.spec.ts), [dwa profile](../../next/web/tests/f2-independent.spec.ts)|egzekwowanie praw w API|
 |[41](../../next/web/tests/f2-scenarios.spec.ts#L1102)|Otwarta szansa i osobny klient chroniony, odmowa wyjątku po STOP · [wariant](../../next/web/tests/f2-series.spec.ts) · [Decyzja po odpowiedzi w 21 i 23](../../next/web/tests/f2-eml.spec.ts) · [klient, szansa, ukryta odpowiedź w v2](../../backend/tests/test_first_contact.py)|zapis wyjątku w API, automatyczna kwalifikacja do rezerwacji|
-|[42](../../next/web/tests/f2-scenarios.spec.ts#L1127)|[Rezerwacja drugiego adresu](../../next/web/tests/f2-followup.spec.ts) · [Równoległe transakcje PostgreSQL i powtórna kontrola kolejki w v2](../../backend/tests/test_first_contact.py)|zmiana okresu w U4, utworzenie rezerwacji przy kwalifikacji|
+|[42](../../next/web/tests/f2-scenarios.spec.ts#L1127)|[Rezerwacja drugiego adresu](../../next/web/tests/f2-followup.spec.ts) · [Równoległe transakcje PostgreSQL i powtórna kontrola kolejki w v2](../../backend/tests/test_first_contact.py)|formularz i API okresu U4, utworzenie rezerwacji przy kwalifikacji|
 |[43](../../next/web/tests/f2-scenarios.spec.ts#L1151)|[Przekazanie w dwóch kartach](../../next/web/tests/f2-pair.spec.ts) i [anulowanie](../../next/web/tests/f2-followup.spec.ts) · [Django, dwie sesje](../../backend/tests/test_sales.py) · [telefon z historii](../../frontend/tests/zz-directory.spec.js)|anulowanie i treść wyniku w API|
 |[44](../../next/web/tests/f2-scenarios.spec.ts#L1176)|72 h od przyjęcia, automat, pojedynczy alert i odpowiedź · [wariant](../../next/web/tests/f2-followup.spec.ts)|restart procesu i rzeczywisty transport|
 |[45](../../next/web/tests/f2-scenarios.spec.ts#L1207)|Komunikat dla Marty i centrali, blokada DE · [wariant](../../next/web/tests/f2-copy-variants.spec.ts) · [EML 2B dla osoby i centrali](../../next/web/tests/f2-eml.spec.ts)|weryfikacja rzeczywistej kopii w kolejce serwera|
@@ -105,7 +105,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 
 ## 59 · odrębne warunki przed próbą nadania
 
-Każdy wiersz odsyła do osobnego testu z nowym stanem przeglądarki. Tylko pliki pobrane przez test trafiają do lokalnego odbiornika SMTP. Sprawdzenie ponownego importu w CRM działa na oddzielnym stanie Django.
+Próby przeglądarkowe przekazują pobrane pliki EML do lokalnego odbiornika SMTP. [Osobna próba Django PL i DE](../../backend/tests/test_recipient_control.py) zaczyna się importem CSV i używa kolejki CRM, transportu SMTP z testowym połączeniem na 127.0.0.1 oraz zdarzenia rezygnacji z atrapy API. Drugi krok i ponowny import ze zmianą skrzynki nie tworzą kolejnej próby nadania.
 
 |Warunek|Sprawdzenie|
 |---|---|

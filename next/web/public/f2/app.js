@@ -682,15 +682,45 @@ function render(){
  }
  persist()
 }
+function directoryIdentity(i){
+ if(i<people.length)return 'contact:'+i
+ const index=i-people.length
+ if(index<s.contacts.length)return 'local:'+index
+ return 'import:'+s.importRows[index-s.contacts.length][3].trim().toLowerCase()
+}
+function groupPicker(i,name){
+ const key=directoryIdentity(i)
+ return '<input type="checkbox" data-contact-key="'+esc(key)+'" aria-label="Wybierz: '+esc(name)+'" '+(s.contactSelection?.includes(key)?'checked':'')+'>'
+}
+function selectionStatus(){
+ const rows=[...root.querySelectorAll('.crmList input[data-contact-key]')]
+ const visible=rows.filter(el=>!el.closest('tr').hidden)
+ const chosen=rows.filter(el=>el.checked)
+ const hidden=chosen.filter(el=>el.closest('tr').hidden).length
+ const toggle=$('#chooseVisible')
+ toggle.disabled=!visible.length
+ toggle.checked=!!visible.length&&visible.every(el=>el.checked)
+ toggle.indeterminate=!toggle.checked&&visible.some(el=>el.checked)
+ s.contactSelection=chosen.map(el=>el.dataset.contactKey)
+ $('#selectedCount').textContent='Wybrano: '+chosen.length+(hidden?' · poza filtrem: '+hidden:'')
+ for(const b of root.querySelectorAll('.selectionTools button'))b.disabled=!chosen.length
+}
+function manualGroups(){
+ if(!s.manualGroups?.length)return ''
+ const known=new Set([...people,...s.contacts,...(s.importRows||[])].map((_,i)=>directoryIdentity(i)))
+ return s.manualGroups.map((g,i)=>btn('manualGroup:'+i,esc(g.name)+' ('+g.members.filter(k=>known.has(k)).length+')',s.manualGroup===i?'current':'')).join('')
+}
 function filterSegment(){
+ const group=s.manualGroups?.[s.manualGroup]
+ const members=group?new Set(group.members):null
  const country=val('country'),language=val('language')
  root.querySelectorAll('tbody tr').forEach(tr=>{
-  tr.hidden=(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
+  tr.hidden=!!members&&!members.has(directoryIdentity(tr.sectionRowIndex))||(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
     (language!=='Wszystkie'&&tr.cells[3].textContent!==language)
  })
  const rows=[...root.querySelectorAll('tbody tr:not([hidden])')]
  if(!$('#segmentCount'))return
- $('#segmentCount').textContent='Dopasowane kontakty: '+rows.length
+ $('#segmentCount').textContent=(group?group.name+' · ':'')+'Dopasowane kontakty: '+rows.length
  $('#segmentSample').innerHTML=rows.length?rows.slice(0,4).map(tr=>{
   const i=tr.sectionRowIndex
   const p=i<people.length?people[i]:[...s.contacts,...(s.importRows||[])][i-people.length]
@@ -698,6 +728,10 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===5&&e.target.matches('#chooseVisible,[data-contact-key]')){
+  if(e.target.id==='chooseVisible')for(const el of root.querySelectorAll('tr:not([hidden]) input[data-contact-key]'))el.checked=e.target.checked
+  selectionStatus();persist();return
+ }
  if(id===61&&e.target.name==='loginLanguage'){
   const email=field('email').value,password=field('password').value
   s.loginLanguage=e.target.value;persist();render()
@@ -1504,6 +1538,7 @@ function filterDirectory(){
   tr.hidden=!matches||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
   if(!tr.hidden)count++
  })
+ if(id===5)selectionStatus()
  $('#directoryCount').textContent=count?'Widoczne: '+count+' z '+rows.length:'Brak wyników · zmień filtry'
 }
 function firmMatch(){
@@ -1518,8 +1553,9 @@ function firmMatch(){
  $('#firmMatch').innerHTML=match?'<div class="warning">Podobna firma już istnieje · '+match+'</div>':''
 }
 function directory(crm){
+ const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+btn('selectionClear','Odznacz')+'</div>'
  const right=stack(heading('Edytuj kontakt'),row(ava(marta,'big'),link(2,marta)),heading('Firma'),link(7,'Port'),input('position','Stanowisko',s.position||'Kierowniczka zakupów'),row(input('phone','Telefon',s.phone),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),input('mail','E-mail',s.mail,'email'),input('affiliation','Druga firma',s.affiliation),heading('Powiązania'),link(31,offer+' · 12 000 EUR'),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')),...((s.employmentLog||[]).map(esc)))
- return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(8,'Filtruj grupę'),link(10,'Eksport')),crm,extraPanel(5)),right,'module crmList')
+ return title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki'))+grid(stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(8,'Filtruj grupę'),link(10,'Eksport')),selection,crm,extraPanel(5)),right,'module crmList')
 }
 function archiveView(){
  const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
@@ -2119,7 +2155,7 @@ function screen(n){
  if(n===12)return intro+tabs([[12,'Blokady'],[13,'Duplikaty'],[5,'Kontakty']])+grid(stack(left,extraPanel(n)),stack(right,sections.main,sections.detail),'module restrictions')
  if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),link(26,'Plan wysyłek'))+grid(stack(left,extraPanel(n)),stack(log,right,sections.main),'module scheduleDesk')
  if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
- if(n===8)sections.side=stack(heading('Grupy ręczne'),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
+ if(n===8)sections.side=stack(heading('Grupy ręczne'),manualGroups(),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
  if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
  if(n===19)return intro+grid(stack(left,extraPanel(n)),stack(log,right),'module newCampaignDesk')
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
@@ -2130,7 +2166,7 @@ function screen(n){
  const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked],i)=>{
   const country=i>=people.length?'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?importLang||'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
-  return [row(ava(name),i?(i<people.length?recordLink(2,i,name):'<span class="directoryName">'+esc(name)+'</span><small>'+esc([phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,name)),i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
+  return [row(n===5?groupPicker(i,name):'',ava(name),i?(i<people.length?recordLink(2,i,name):'<span class="directoryName">'+esc(name)+'</span><small>'+esc([phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,name)),i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
  const sender=select('sender','Skrzynka',accounts())
  const detail=n===14?'<div id="recipientPanel">'+recipientPanel()+'</div>':''
@@ -2351,6 +2387,32 @@ function extra(a,k){
  }
  case 'choose':if(s.fields[14]?.body||s.attached){if(!confirm('Zastąpić bieżący szkic i usunąć załącznik?'))return}
   s.fields[14]={to:annaAddresses[k],subject:''};s.compose='';s.attached=false;s.oldFile=false;delete s.remind;delete s.log[14];location.hash=url(14);break
+ case 'selectionClear':
+  for(const el of root.querySelectorAll('[data-contact-key]'))el.checked=false
+  selectionStatus();persist();return
+ case 'selectionGroup':
+  if(!s.contactSelection?.length)return
+  return show(stack(heading('Dodaj do grupy'),esc($('#selectedCount').textContent),
+   '<p>Grupa ręczna nie zmieni zatwierdzonej kampanii.</p>',
+   select('groupChoice','Grupa',['Nowa grupa',...(s.manualGroups||[]).map(g=>g.name).map(esc)]),
+   input('groupName','Nazwa nowej grupy','','text','maxlength="100"'),btn('selectionApply','Dodaj osoby','primary')))
+ case 'selectionApply':{
+  if(!s.contactSelection?.length)return
+  const i=field('groupChoice').selectedIndex-1
+  s.manualGroups??=[]
+  if(i<0){
+   const name=val('groupName')
+   if(!name||name.length>100||s.manualGroups.some(g=>g.name.toLowerCase()===name.toLowerCase()))return notice('Podaj nową, niepowtarzalną nazwę grupy.')
+   s.manualGroups.push({name,members:[]})
+  }
+  s.manualGroup=i<0?s.manualGroups.length-1:i
+  const group=s.manualGroups[s.manualGroup]
+  group.members=[...new Set([...group.members,...s.contactSelection])]
+  s.contactSelection=[]
+  if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie'})
+  dialog.close();location.hash=url(8);break
+ }
+ case 'manualGroup':s.manualGroup=+k;if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie'});break
  case 'sortDirectory':{
   s.directoryOrder??={}
   const order=s.directoryOrder[id]||0
@@ -2364,13 +2426,13 @@ function extra(a,k){
  case 'firm':s.firmIndex=+k;delete s.fields[6];break
  case 'clearFirm':if(s.directoryDrafts)delete s.directoryDrafts[directoryKey()];delete s.firmIndex;delete s.fields[6];break
  case 'preset':case 'localeFilter':
-  if(a==='preset'){field('country').value=k==='all'?'Wszystkie':k;field('language').value='Wszystkie'}
+  if(a==='preset'){delete s.manualGroup;root.querySelectorAll('[data-action^=manualGroup]').forEach(b=>b.classList.remove('current'));persist();field('country').value=k==='all'?'Wszystkie':k;field('language').value='Wszystkie'}
   else field('language').value=k
   filterSegment();return
  case 'freeze':
   if(!root.querySelector('tbody tr:not([hidden])'))return notice('Nie można zatwierdzić pustej grupy.')
   if(s.removedGroup||s.frozenMembers)return
-  s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{name:tr.cells[0].querySelector('a')?.textContent||tr.cells[0].querySelector('.row').lastChild.textContent,address:i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]}])
+  s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{name:tr.cells[0].querySelector('a,.directoryName')?.textContent,address:i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]}])
   s.frozen=s.frozenMembers.length
   s.fields[8]={country:val('country'),language:val('language'),name:val('name')};break
  case 'removeGroup':s.removedGroup=true;break
