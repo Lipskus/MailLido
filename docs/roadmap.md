@@ -201,3 +201,6 @@ W szczegółach agendy sprawa przed wykonawcą, liczniki z danych i osobna wersj
 
 ### Powrót do pracy · 59 scenariuszy
 [Testy](../next/web/tests/f2-scenarios.spec.ts) rejestrują stan przed i po odświeżeniu strony. [Macierz](product-pl/f2-proby.md) rozróżnia kontrolę trasy od potwierdzenia skutku. Ponowne otwarcie tej samej karty nie potwierdza trwałości w Django. F2 otwarte: porównanie 1:1 i pozostałe warianty merytoryczne.
+
+### F2 · 14, 15, 34
+Zmiana listy DW lub UDW po wyborze pliku wymaga ponownego wyboru materiału. Kolejność adresów w obrębie pola nie zmienia decyzji. Próba 53 obejmuje blokadę po odświeżeniu i poprawny powrót do wysyłki w symulacji. Akcje edytora spotkania przy dolnej krawędzi na pulpicie.

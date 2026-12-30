@@ -339,3 +339,12 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  .nightDesk>section:nth-child(2) td:first-child{width:37%}
  .nightDesk>aside td{padding-block:.65em}
 }
+
+@media(min-width:851px){
+ .grid.meeting>aside{display:flex;flex-direction:column}
+ .grid.meeting>aside>.row:last-child{margin-top:auto;padding-top:1.5em;justify-content:space-between}
+ .grid.meeting>aside>.row:last-child button{flex-grow:1}
+ .grid.meeting .guest{min-height:5.7em}
+ .grid.meeting .guest:not([hidden]){padding-block:1.1em}
+ .grid.meeting>section>label,.grid.meeting>section>.dateLine{margin-bottom:1.1em}
+}

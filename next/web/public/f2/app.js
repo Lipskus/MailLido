@@ -1027,6 +1027,17 @@ function companyDirectory(){
  return title('Firmy',input('local','Szukaj firmy'),check('unassigned','Bez pracowników'),'<span id="directoryCount" aria-live="polite"></span>',spacer,btn('clearFirm','＋ Nowa firma','primary'),btn('menu','Wszystkie widoki'))+grid(table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form,'module crmList')
 }
 const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.example']
+function copyRecipients(cc='',bcc=''){
+ return JSON.stringify([cc,bcc].map(line=>line.split(/[;,]/).map(v=>v.trim().toLowerCase()).filter(Boolean).sort()))
+}
+function approveAttachment(old){
+ const {to,cc,bcc}=s.fields[14]||{}
+ s.fileCopies=copyRecipients(cc,bcc)
+ s.fileFor=to??s.mail
+ s.fileEmployer=s.affiliation||'Port'
+ s.fileStale=false;s.attached=true;s.oldFile=old
+ location.hash=url(14)
+}
 function recipientPanel(){
  const address=(s.fields[14]?.to??s.mail).trim().toLowerCase()
  const index=annaAddresses.indexOf(address)
@@ -1548,7 +1559,7 @@ function extra(a,k){
   el.href='data:text/csv;charset=utf-8,'+encodeURIComponent('ID;E-mail\n'+exportRows.map(r=>r.line+';'+r.email).join('\n'))
   el.download='mariny.csv';el.click();break
  }
- case 'useOld':case 'oldFile':if(s.retired)return notice('Wersja wycofana.');s.fileStale=false;s.fileFor=s.fields[14]?.to||s.mail;s.fileEmployer=s.affiliation||'Port';s.attached=true;s.oldFile=true;location.hash=url(14);break
+ case 'useOld':case 'oldFile':if(s.retired)return notice('Wersja wycofana.');approveAttachment(true);break
  case 'retire':s.retired=true;break
  case 'custom':
   s.custom=val('custom')
@@ -1816,7 +1827,7 @@ function extra(a,k){
  }
  case 'cancelReminder':delete s.remind;msg='Przypomnienie usunięte';break
  case 'compose':{
-  if(s.attached&&(s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
+  if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
   if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
   if(['to','cc','bcc'].some(k=>val(k)&&!val(k).split(/[,;]/).every(v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()))))return notice('Sprawdź adresy odbiorców.')
@@ -1830,7 +1841,7 @@ function extra(a,k){
   location.hash=url(1)+'?sent=1'
   break
  }
- case 'attach':s.oldFile=false;s.fileStale=false;s.fileFor=s.fields[14]?.to||s.mail;s.fileEmployer=s.affiliation||'Port';s.attached=true;location.hash=url(14);break
+ case 'attach':approveAttachment(false);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
  case 'sample':if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break

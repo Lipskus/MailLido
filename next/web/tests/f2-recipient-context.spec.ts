@@ -34,3 +34,22 @@ for(const address of [true,false]){
   await expect(page.locator('[data-action=detach]')).toHaveCount(0)
  })
 }
+
+for(const copy of ['cc','bcc']){
+ test('53: zmiana '+copy+' wymaga ponownego wyboru pliku',async({page})=>{
+  const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click({timeout:5000})
+  await page.goto('/f2/#/materialy')
+  await hit('attach')
+  await page.locator('[name=body]').fill('Kopia dla biura')
+  await page.locator('[name='+copy+']').fill('biuro@port.example')
+  await page.reload()
+  await hit('compose')
+  await expect(page.getByRole('status')).toContainText('Usuń załącznik')
+  await hit('detach')
+  await page.goto('/f2/#/materialy')
+  await hit('attach')
+  await expect(page.locator('[name='+copy+']')).toHaveValue('biuro@port.example')
+  await hit('compose')
+  await expect(page).toHaveURL(/sent=1/)
+ })
+}
