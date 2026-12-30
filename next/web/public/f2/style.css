@@ -1413,3 +1413,14 @@ main[data-screen="15"] .triple [hidden]{display:none}
 .recipientPages .pageLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .results section>.between{flex-wrap:wrap;gap:.55em}
 @media(max-width:760px){.recipientPages button{min-width:2.5em;min-height:2.5em}}
+
+.segmentRules{border-block:1px solid var(--line);padding-block:.65em}
+.segmentRules label{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;padding:.3em .55em;font-weight:600}
+.segmentRules select{width:100%;margin:0;min-width:0}
+#segmentBreakdown .between{padding-block:.32em;border-bottom:1px solid var(--line)}
+#segmentBreakdown small{display:block;color:inherit}
+@media(min-width:1200px){
+ main[data-screen="8"] .module>aside{background:var(--soft)}
+ .segmentRules label{grid-template-columns:24% 53%}
+ .segmentRules select{padding-block:.42em}
+}

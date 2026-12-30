@@ -767,17 +767,34 @@ function manualGroups(){
  const known=new Set([...people,...s.contacts,...(s.importRows||[])].map((_,i)=>directoryIdentity(i)))
  return s.manualGroups.map((g,i)=>btn('manualGroup:'+i,esc(g.name)+' ('+g.members.filter(k=>known.has(k)).length+')',s.manualGroup===i?'current':'')).join('')
 }
+function segmentAddress(i){
+ if(i<people.length)return contactMail(i)||''
+ const index=i-people.length
+ return (index<s.contacts.length?s.contacts[index]:s.importRows?.[index-s.contacts.length])?.[3]||''
+}
 function filterSegment(){
  const group=s.manualGroups?.[s.manualGroup]
  const members=group?new Set(group.members):null
- const country=val('country'),language=val('language')
+ const country=val('country'),language=val('language'),address=val('addressFilter')
  root.querySelectorAll('tbody tr').forEach(tr=>{
-  tr.hidden=!!members&&!members.has(directoryIdentity(tr.sectionRowIndex))||(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
+  const hasMail=!!segmentAddress(tr.sectionRowIndex)
+  tr.hidden=address==='Z adresem'&&!hasMail||address==='Bez adresu'&&hasMail||!!members&&!members.has(directoryIdentity(tr.sectionRowIndex))||(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
     (language!=='Wszystkie'&&tr.cells[3].textContent!==language)
  })
  const rows=[...root.querySelectorAll('tbody tr:not([hidden])')]
  if(!$('#segmentCount'))return
  $('#segmentCount').textContent=(group?group.name+' · ':'')+'Dopasowane kontakty: '+rows.length
+ const addresses=rows.filter(tr=>segmentAddress(tr.sectionRowIndex)).length
+ const selected=new Set(rows.map(tr=>directoryIdentity(tr.sectionRowIndex)))
+ const frozen=s.frozenMembers
+ const baseline=frozen?.every(r=>r.key)?new Set(frozen.map(r=>r.key)):null
+ const counter=(label,value)=>between('<span>'+label+'</span>','<b>'+value+'</b>')
+ const differences=baseline?stack(heading('Od zatwierdzenia'),
+  counter('Nowe dopasowania',String([...selected].filter(k=>!baseline.has(k)).length)),
+  counter('Poza filtrem',String([...baseline].filter(k=>!selected.has(k)).length)),
+  tag('Stały skład: '+frozen.length)):''
+ $('#segmentBreakdown').innerHTML=stack(counter('Z adresem e-mail',String(addresses)),counter('Bez adresu',String(rows.length-addresses)),differences,
+  '<small>Dopasowanie nie zastępuje kontroli blokad.</small>')
  $('#segmentSample').innerHTML=rows.length?rows.slice(0,4).map(tr=>{
   const i=tr.sectionRowIndex
   const p=i<people.length?people[i]:[...s.contacts,...(s.importRows||[])][i-people.length]
@@ -804,7 +821,7 @@ document.addEventListener('change',e=>{
   return
  }
  if(id===17&&e.target.name==='match')previewMatch()
- if(id===8&&['country','language'].includes(e.target.name))filterSegment()
+ if(id===8&&['country','language','addressFilter'].includes(e.target.name))filterSegment()
  if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
   s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
  }
@@ -2552,7 +2569,8 @@ function screen(n){
  case 5:return directory(crm)
  case 6:return companyDirectory()
  case 7:return layout(stack(tabs([[7,'Przegląd'],[5,'Kontakty'],[30,'Sprzedaż'],[18,'Kampanie'],[15,'Pliki']]),heading('Pracownicy (2)'),table('Osoba|Stanowisko|E-mail|Telefon',[[link(2,marta),'Kierowniczka zakupów',esc(s.mail),esc(s.phone)],['Tomasz Lewandowski','Dyrektor operacyjny','tomasz@port.example','—']]),heading('Szanse sprzedaży'),table('Nazwa|Wartość|Etap',[[link(31,offer),'12 000 EUR',esc(s.stage)],['Druga oferta','8 000 PLN',s.otherLost?'Przegrana':'Otwarta']]),heading('Następne działania'),companySteps(),heading('Historia'),...s.notes.map(esc),event('Odpowiedź Marty',link(1,'Poczta'),'10:38')),stack(heading('Dodaj aktywność'),input('memo','Telefon wychodzący · centrala'),input('step','Kolejny krok'),dates,select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
- case 8:return layout(stack(heading('Segmenty · Marina'),row(select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN'])),'<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
+ case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),heading('Warunki segmentu'),
+  '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Źródło|Przykład|Pole docelowe',['Imię','Firma','E-mail','Język','Kraj'].map((x,i)=>[x,[marta,'Port',esc(s.mail),'PL','PL'][i],select('map'+i,'',['Imię','Firma','E-mail','Język','Kraj','Pomiń'],s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
  case 10:return importReview()
  case 11:{
@@ -2783,10 +2801,10 @@ function extra(a,k){
   const group=s.manualGroups[s.manualGroup]
   group.members=[...new Set([...group.members,...s.contactSelection])]
   s.contactSelection=[]
-  if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie'})
+  if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie',addressFilter:'Wszystkie'})
   dialog.close();location.hash=url(8);break
  }
- case 'manualGroup':s.manualGroup=+k;if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie'});break
+ case 'manualGroup':s.manualGroup=+k;if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie',addressFilter:'Wszystkie'});break
  case 'sortDirectory':{
   s.directoryOrder??={}
   const order=s.directoryOrder[id]||0
@@ -2800,15 +2818,15 @@ function extra(a,k){
  case 'firm':s.firmIndex=+k;delete s.fields[6];break
  case 'clearFirm':if(s.directoryDrafts)delete s.directoryDrafts[directoryKey()];delete s.firmIndex;delete s.fields[6];break
  case 'preset':case 'localeFilter':
-  if(a==='preset'){delete s.manualGroup;root.querySelectorAll('[data-action^=manualGroup]').forEach(b=>b.classList.remove('current'));persist();field('country').value=k==='all'?'Wszystkie':k;field('language').value='Wszystkie'}
+  if(a==='preset'){delete s.manualGroup;root.querySelectorAll('[data-action^=manualGroup]').forEach(b=>b.classList.remove('current'));persist();field('country').value=k==='all'?'Wszystkie':k;field('language').value='Wszystkie';field('addressFilter').value='Wszystkie'}
   else field('language').value=k
   filterSegment();return
  case 'freeze':
   if(!root.querySelector('tbody tr:not([hidden])'))return notice('Nie można zatwierdzić pustej grupy.')
   if(s.removedGroup||s.frozenMembers)return
-  s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{name:tr.cells[0].querySelector('a,.directoryName')?.textContent,address:i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]}])
+  s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{key:directoryIdentity(i),name:tr.cells[0].querySelector('a,.directoryName')?.textContent,address:segmentAddress(i)}])
   s.frozen=s.frozenMembers.length
-  s.fields[8]={country:val('country'),language:val('language'),name:val('name')};break
+  s.fields[8]={country:val('country'),language:val('language'),addressFilter:val('addressFilter'),name:val('name')};break
  case 'removeGroup':s.removedGroup=true;break
  case 'pasteTable':{
   s.paste=val('paste')

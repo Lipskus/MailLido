@@ -839,3 +839,7 @@ W 23c133c test nagłówka wykrył, że middleware całej aplikacji ustawia no-st
 Przeliczono 67 zestawów PNG w rozmiarze makiet i 59 par zrzutów po odświeżeniu dla 1b18355. Liczniki pikseli potwierdzono niezależnie od testu Chromium. Obraz zmienił się w 37 z 59 prób. Zweryfikowano 134 zrzuty przy 390 i 1440 px. Tabela pomiarów zawiera zmiany względem b141cc1. Zmiany po 1b18355 wymagają kolejnego pomiaru.
 
 Dodano nawigację numerami stron, koniec listy po 200 odbiorcach, fokus po skoku i próbę powrotu do wiersza na trzeciej stronie filtra DE. Zachowano po 15 wierszy w pełnej stronie. Do sprawdzenia w CI.
+
+### F2 · 08 · osoby poza zatwierdzonym składem
+
+Segment pokazuje na żywo liczbę osób z adresem i bez adresu, nowe dopasowania oraz osoby z zatwierdzonej listy poza bieżącym filtrem. Porównanie korzysta z identyfikatorów kontaktów. Wariant dodaje osobę wyłącznie z telefonem, zmienia filtr i odświeża stronę przed usunięciem grupy. Zatwierdzony skład ma pozostać bez zmian. Czeka na wynik GitHub Actions.
