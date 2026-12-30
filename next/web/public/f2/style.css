@@ -1187,3 +1187,24 @@ main>header.restrictedNav>a:first-child{margin-right:auto}
  .contact>aside:first-child hr{margin:.8em 0}
  .contact>section.stack>.row{margin-block:.82em}
 }
+
+.restoreMeta{display:grid;grid-template-columns:42% 1fr;gap:.48em;padding:.35em}
+.restoreMeta dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.restoreMeta dd:last-child{color:var(--amber)}
+.restoreSteps{border-block:1px solid var(--line);padding:.6em 0}
+.restoreSteps .event:last-child:before{content:"";background:var(--soft);border-color:var(--line)}
+.restoreDesk aside .scroll{border:1px solid var(--line);border-radius:.5em}
+.restoreDesk .row .box{padding:.85em}
+.restoreDesk aside .row .box:first-child{line-height:1.24}
+.restoreDesk aside .row .box .stack>*+*{margin-top:.5em}
+.restoreDesk .restoreWarning{display:inline-block;border-radius:1em;padding:.15em .55em;background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media(min-width:1001px){
+ .restoreDesk>aside>.stack>.stack>*+*{margin-top:.84em}
+ .restoreDesk aside h2,.restoreDesk>section h2{font-size:1.26em}
+ .restoreDesk aside td,.restoreDesk aside th{padding:.33em .72em}
+ .restoreDesk aside .scroll:last-child td{padding:.22em .72em}
+ .restoreDesk .event>div{padding:.55em}
+ .restoreDesk .event p{margin:.16em 0}
+ .restoreDesk .event{padding:.25em 0 .25em 1.8em}
+ .restoreDesk .event time{margin-left:.5em}
+}

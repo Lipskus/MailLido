@@ -697,3 +697,9 @@ Zweryfikowano 67 par w rozmiarze wzorca, 134 widoki przy 390 i 1440 px, 9 dodatk
 Udział dużych różnic w ostatnio poprawianych widokach względem PNG wynosił odpowiednio 2 – 15,17%, 4 – 16,00%, 5 – 16,55%, 6 – 16,42%, 67 – 20,51%. Względem 9ed3a1d udział dużych różnic spadł na 05, 06, 08, 55 i 67, wzrósł na 02, 03 i 04. Po zleceniu telefonu, odpowiedzi i przejściu do oczekujących na zespół wynik dla 02 wyniósł 16,58%.
 
 W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają pracy m.in. wyjątek dla otwartej szansy w API, powiązanie katalogu z CRM, klucze integracji i rzeczywista kwalifikacja czterech rodzajów kampanii. Bez wdrożenia produkcyjnego.
+
+### F2 · 55–56 i F3 · ponowienie podczas pauzy
+
+- Próba 26 rozdziela czas transferu CRM i usługi rezygnacji. Po symulowanej awarii drugiego transferu można ponowić tylko ten plik w tej samej parze. Dziennik w izolacji pokazuje osobno 36 brakujących usunięć, 28 nieuzgodnionych decyzji mimo równych sum i 7 otwartych wysyłek.
+- Po potwierdzeniu strony zdarzeń serwer ponownie sprawdza generację i pozycję dziennika. Testy obejmują nową rezygnację, zmianę generacji, cofnięcie dziennika i awarię po potwierdzeniu. Pauza pozostaje aktywna.
+- Weryfikacja w Actions w toku. Odtworzenie baz w F2 pozostaje symulacją.

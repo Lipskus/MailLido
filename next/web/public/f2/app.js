@@ -1912,18 +1912,45 @@ function backupDesk(){
     const result=trialResult(k)
     const demo=k.startsWith('DEMO-')
     const created=demo?stamp:stamp+' 02:00'
-    const sent=demo?s.pairSent?.[k]||'Oczekuje':stamp+(core?' 02:06':' 02:04')
+    const sent=demo?(core?s.crmSent?.[k]:null)||s.pairSent?.[k]||(s.crmSent?.[k]?'Błąd transferu':'Oczekuje'):stamp+(core?' 02:06':' 02:04')
     return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),tag('✓ Poprawna'),result]
    }))+'</section>'
  }
  const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),btn('save','Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie','primary'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary · '+esc(key)),key.startsWith('DEMO-')&&!s.pairSent?.[key]?btn('transferPair','Symuluj transfer pary'):'','<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary · '+esc(key)),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228',trial=reconcileDecisions(key)
- const source=stack(heading('Wybrana para do odtworzenia'),mint('CRM-'+key+' ↔ EDGE-'+key),link(55,'Zmień parę'),list(['Tryb','Izolacja'],['Kolejka','Wyłączona'],['Połączenia zewnętrzne','Wyłączone']),heading('Etapy odtwarzania'),...['Izolacja środowiska','Prywatny CRM','Usługa rezygnacji','Kontrole spójności','Decyzja operatora'].map((name,i)=>event((i+1)+' · '+name,!known?(trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje'):i<3?'Ukończono':i===3?'Niezgodność':'Zablokowano')), '<button disabled>Wznów kolejkę</button>')
- const results=known?stack(table('Obszar|Oczekiwano|Odczytano|Wynik',[['Usunięcia',2314,2278,tag('Brakuje 36 usunięć')],['Rezygnacje',2842,2842,tag('Zgodna liczba')],['Wyniki wysyłek',0,7,'Nieznane']]),row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Obie kopie czytelne','✓ Kolejka wstrzymana'),box(heading('Decyzje do uzgodnienia'),'28 rezygnacji do uzgodnienia',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide','Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania'),panels(56).main):trialDetails(key)
- return grid(source,stack(between(heading('Weryfikacja odtworzenia · '+key),tag('Kolejka wstrzymana')),results),'backupDesk')
+ const stages=[
+  ['Izolacja środowiska','Uruchomiono odizolowane środowisko.','09:12'],
+  ['Prywatny CRM','Odtworzono prywatny CRM.','09:14'],
+  ['Usługa rezygnacji – tylko losowe ID','Odtworzono usługę bez danych adresowych.','09:17'],
+  ['Kontrola spójności','Porównanie dzienników i wyników operacji.','09:21'],
+  ['Decyzja operatora','Zablokowano wznowienie kolejki.','—']
+ ]
+ const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
+ const source=stack(heading('Wybrana para do odtworzenia'),mint(between('CRM-'+key+' ↔ EDGE-'+key,link(55,'Zmień parę'))),
+  '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
+  '<div class="restoreSteps">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>'))
+ const warn=t=>'<span class="restoreWarning">'+t+'</span>'
+ const checks=table('Obszar|Oczekiwano|Odczytano|Wynik',[
+  ['Dziennik usunięć',2314,2278,warn('Brakuje 36 usunięć')],
+  ['Dziennik rezygnacji',2842,2842,warn('28 decyzji do uzgodnienia')],
+  ['Próby wysyłki (otwarte)',0,7,warn('Nieznane')],
+  ['Liczba mapowań ID w CRM',2842,2842,tag('✓ Zgodna liczba')],
+  ['Integralność obu plików','OK','OK',tag('✓ Zgodność')]
+ ])
+ const log=table('Czas|Poziom|Zdarzenie',[
+  ['09:12:03','Info','Rozpoczęto odtwarzanie CRM-'+key+' ↔ EDGE-'+key],
+  ['09:14:08','Info','Uruchomiono prywatny CRM w izolacji.'],
+  ['09:17:21','Info','Włączono usługę rezygnacji bez adresów.'],
+  ['09:21:36',warn('Błąd'),'36 brakujących usunięć. Kolejka zablokowana.'],
+  ['09:21:37',warn('Uwaga'),'28 rezygnacji do uzgodnienia mimo równej liczby wpisów.'],
+  ['09:21:38',warn('Uwaga'),'7 prób bez potwierdzenia wyniku.']
+ ])
+ const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.',link(27,'7 nieznanych wyników wysyłki'),btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania · izolacja'),log):trialDetails(key)
+ return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
+
 }
 const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
 const money=(n,c='EUR')=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' '+c
@@ -2597,11 +2624,19 @@ function extra(a,k){
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
   break
  }
+ case 'partialTransfer':
  case 'transferPair':{
   const key=s.backupKey
   if(id!==55||!s.createdPairs?.includes(key)||s.pairSent?.[key])return
+  const sent=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
+  s.crmSent??={}
+  s.crmSent[key]??=sent
+  if(a==='partialTransfer'){
+   msg='Symulacja · CRM przesłano. Ponów tylko transfer usługi rezygnacji.'
+   break
+  }
   s.pairSent??={}
-  s.pairSent[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
+  s.pairSent[key]=sent
   msg='Symulacja · obie kopie przesłane. Wynik odtworzenia bez zmian.'
   break
  }
@@ -2882,7 +2917,7 @@ function extra(a,k){
    s.week=monday(values.date)
   }
   if(id===42){if(!val('target').trim())return notice('Podaj kalendarz docelowy.');s.exportMeeting=values.meetingKey;delete values.meetingKey}
-  if(id===55&&!val('backupPath'))return notice('Podaj katalog dla symulacji kopii.')
+  if(id===55&&!val('backupPath').trim())return notice('Podaj katalog dla symulacji kopii.')
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===30)s.stage=val('stage')
   if(id===41){

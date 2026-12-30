@@ -401,3 +401,42 @@ def test_csv_to_smtp_then_stop_across_mailboxes(client, settings, local_receiver
     body = letter.get_content()
     assert greeting + " Marta" in body and "Adam Kowalski" in body and "STOP" in body
     assert first.unsubscribe_url in body and "utm_" not in body
+
+
+@pytest.mark.parametrize("change", ["new", "generation", "rollback", "outage"])
+def test_paused_retry_checks_journal_after_ack(change):
+    edge, link = setup_link()
+    second = create_link(uuid.uuid4())
+    SyncState.objects.update(paused=True)
+    edge.events = [{"sequence": 1, "handle": str(link.handle)}]
+    original = edge.call
+
+    def change_after_ack(operation, data):
+        result = original(operation, data)
+        if operation == "ack":
+            if change == "new":
+                edge.events.append({"sequence": 2, "handle": str(second.handle)})
+            elif change == "generation":
+                edge.generation = str(uuid.uuid4())
+            elif change == "rollback":
+                edge.events.clear()
+            else:
+                edge.available = False
+        return result
+
+    edge.call = change_after_ack
+    if change == "new":
+        assert retry_paused(edge) is False
+    else:
+        with pytest.raises(PublicUnavailable):
+            retry_paused(edge)
+    assert SyncState.objects.get().cursor == 1
+    assert SyncState.objects.get().paused
+    assert Suppression.objects.filter(recipient_key=link.recipient_key).exists()
+    assert not marketing_allowed(edge, second)
+    if change == "new":
+        edge.call = original
+        assert retry_paused(edge)
+        assert SyncState.objects.get().cursor == 2
+        assert Suppression.objects.filter(recipient_key=second.recipient_key).exists()
+        assert SyncState.objects.get().paused

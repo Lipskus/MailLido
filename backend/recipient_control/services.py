@@ -159,7 +159,13 @@ def _apply_page(client, *, paused):
         if type(reply["acknowledged"]) is not int or reply["acknowledged"] != cursor:
             raise PublicUnavailable("Acknowledgment mismatch")
         if paused:
-            return cursor >= target
+            # The public journal can advance while we acknowledge the committed page.
+            latest = client.call("status", {})
+            validate(latest, {"sequence"}, generation)
+            sequence = latest["sequence"]
+            if type(sequence) is not int or sequence < max(target, cursor):
+                raise PublicUnavailable("Public sequence regressed after acknowledgment")
+            return cursor == sequence
     except Exception:
         pause()
         raise PublicUnavailable("Reconciliation failed; marketing paused") from None
