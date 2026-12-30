@@ -734,6 +734,7 @@ function render(){
  if(id===41&&!denied)filterKeys()
  if(id===34&&!denied)previewMeeting()
  if(id===52&&!denied)tlsOptions()
+ if(id===47&&!denied)previewDkim()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if((id===5||id===6)&&!denied){
@@ -1153,6 +1154,7 @@ document.addEventListener('input',e=>{
  const {name,value,checked}=e.target
  if(s.workspace)return
  if(id===52&&name==='mode')tlsOptions()
+ if(id===47&&name==='selector')previewDkim()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
  if((id===60||id===64)&&e.target.hasAttribute('aria-invalid')){
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
@@ -2670,7 +2672,7 @@ function roleRights(values=s.fields[49]){
 }
 function recordChange(action,object,before,after,result='Zapisano'){
  s.changes??=[]
- s.changes.unshift({time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
+ s.changes.unshift({day:new Date().toLocaleDateString('pl-PL'),time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
  s.auditIndex=0
 }
 function accountSettings(intro,log){
@@ -2737,12 +2739,15 @@ function auditDesk(intro){
   {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
   {time:'09:45',actor:adam,action:'Utworzenie konta Ewy',object:ewa,before:'Zaproszenie',after:'Aktywne konto',result:'Zapisano'}]
  const query=s.auditQuery||''
+ const keys={actor:'Wykonawca',action:'Operacja',result:'Wynik'}
+ const choices=Object.entries(keys).map(([key,label])=>select('audit_'+key,label,['Wszystkie',...new Set(history.map(item=>item[key]))],s.auditFilters?.[key]))
  const shown=history.map((item,i)=>({...item,i})).filter(item=>
+  Object.keys(keys).every(key=>!s.auditFilters?.[key]||s.auditFilters[key]==='Wszystkie'||s.auditFilters[key]===item[key])&&
   [item.action,item.actor,item.object,item.result].join(' ').toLowerCase().includes(query.toLowerCase()))
  const active=shown.find(item=>item.i===(s.auditIndex??1))||shown[0]
  const data=shown.map(x=>[esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),tag(esc(x.result))])
- const filters=row(input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
- const detail=active?stack(between(heading(esc(active.action)),tag(esc(active.result))),list(['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
+ const filters=row(...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
+ const detail=active?stack(between(heading(esc(active.action)),tag(esc(active.result))),list(['Data',esc(active.day||'21.01.2025')],['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
   '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>'):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table('Czas|Wykonawca|Operacja|Obiekt|Wynik',data):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
 }
@@ -2776,6 +2781,28 @@ function apiDesk(intro,log){
   filters,'<small id="keyCount" aria-live="polite"></small>',table('Nazwa|Klucz|Zakres|Właściciel|Wygasa|Stan|Próba odczytu',rows),log,clock),
   stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
    '<div class="warning">Symulacja zapisuje wyłącznie opis i oznaczenie klucza. Dostęp wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+}
+const senderDomains=['zespol.example','port.example','marina.example']
+function domainDesk(intro){
+ const k=s.domainIndex||0,domain=senderDomains[k]
+ const result=s.domainChecks?.[k]
+ const selector=result?.selector??'ml1'
+ const label=selector?'Brak DKIM':'Brak selektora'
+ const rows=senderDomains.map((name,i)=>[btn('domainRow:'+i,name,i===k?'current':'flat'),'OK',s.domainChecks?.[i]?.selector===''?'Pominięto':'Brak','OK','OK','OK',s.domainChecks?.[i]?.at||'10:24'])
+ const records=stack(heading('Domeny nadawców'),table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS|Ostatni test',rows),
+  heading('Domena linku publicznego'),between('link.zespol.example',link(51,'Sprawdź połączenie')),
+  heading('Powiązane usługi'),link(43,'Skrzynki'),link(52,'Certyfikaty TLS'))
+ const details=stack(heading(domain),heading('Wynik diagnostyki'),
+  ...[['SPF','Poprawny'],['DKIM',selector?'Brak rekordu dla '+esc(selector):'Nie wykonano kontroli'],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']].map(([key,v])=>between(key,v)),
+  '<hr>',heading(label),input('selector','Selektor',selector),
+  '<div id="dkimPreview" aria-live="polite"></div>',btn('test','Sprawdź ponownie','primary'),s.log[47]?'<p class="warning">'+esc(s.log[47])+'</p>':'')
+ return intro+grid(records,details,'domainDesk')
+}
+const validSelector=value=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(value)
+function previewDkim(){
+ const selector=val('selector'),k=s.domainIndex||0
+ const pending=selector!==(s.domainChecks?.[k]?.selector??'ml1')
+ $('#dkimPreview').innerHTML=stack(!selector?'Podaj selektor':validSelector(selector)?stack('Nazwa: '+esc(selector)+'._domainkey.'+senderDomains[k],'Wartość: pobierz od dostawcy poczty'):'Podaj pojedynczy selektor DNS bez domeny.',pending?'Zmiana wymaga ponownego testu.':'')
 }
 const tlsDomains=[
  ['link.zespol.example','DNS-01','18.04.2025'],['mail.zespol.example','HTTP-01','03.02.2025'],
@@ -2928,7 +2955,6 @@ function screen(n){
    link(43,'Wszystkie skrzynki'))
   return intro+'<div class="workspace identities"><nav class="side stack">'+boxes+'</nav>'+grid(left,log+right+sections.detail,'module')+'</div>'
  }
- if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
  if(n===8)sections.side=stack(heading('Grupy ręczne'),manualGroups(),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
  if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
  if(n===19)return intro+grid(stack(left,extraPanel(n)),stack(log,right),'module newCampaignDesk')
@@ -3029,7 +3055,7 @@ function screen(n){
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
- case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
+ case 47:return domainDesk(intro)
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
   const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'),heading('Pozyskiwanie klientów'),btn('contactPeriod','Odstęp kontaktu: '+contactPeriod()),ownershipPanel())
@@ -3330,6 +3356,7 @@ function extra(a,k){
   if(s.fields[22])s.fields[22].version=s.version
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':revokeDelegation();break
+ case 'domainRow':if(senderDomains[+k]){s.domainIndex=+k;delete s.log[47]}break
  case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
  case 'failDns':validateTls(true);break
  case 'testStorage':{
@@ -4098,8 +4125,8 @@ function extra(a,k){
  case 'simulate':s.rejected=false;msg=s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
  case 'reject':s.rejected=true;msg='Odrzucono propozycję';break
  case 'revenue':s.revenue=!s.revenue;break
- case 'auditSearch':s.auditQuery=val('auditQuery');s.auditIndex=null;break
- case 'auditClear':s.auditQuery='';s.auditIndex=null;break
+ case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break
+ case 'auditClear':delete s.auditFilters;s.auditQuery='';s.auditIndex=null;break
  case 'auditItem':s.auditIndex=+k;break
  case 'resetKeys':delete s.keyQuery;delete s.keyState;break
  case 'keyDay':
@@ -4170,7 +4197,16 @@ function extra(a,k){
    msg=failed?'Błąd odbioru · sprawdź ustawienia skrzynki.':'Połączona · symulacja'
    break
   }
-  if(id===47){if(val('selector')&&!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(val('selector')))return notice('Podaj pojedynczy selektor DNS bez domeny.');s.fields[47]={selector:val('selector')};msg=val('selector')?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli';break}if(id===52){validateTls(false);break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
+  if(id===47){
+   const selector=val('selector')
+   if(selector&&!validSelector(selector))return notice('Podaj pojedynczy selektor DNS bez domeny.')
+   s.domainChecks??={}
+   s.domainChecks[s.domainIndex||0]={selector,at:new Date().toLocaleTimeString('pl-PL')}
+   delete s.fields[47]
+   msg=selector?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli'
+   break
+  }
+  if(id===52){validateTls(false);break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
   const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
   const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
@@ -4366,7 +4402,6 @@ function panels(n){
  case 43:case 45:main=accountHistory;detail=history('Zespół',[[adam,'Zarządzanie'],[ewa,'Bez dostępu']]);break
  case 44:if(s.mailCheck)break;detail=history('Test przed aktywacją',[['SMTP','Połączono · 45 ms'],['IMAP','Brak połączenia'],['Aktywacja','Zablokowana do naprawy']]);break
  case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje','PL · DE · EN']]);break
- case 47:main=history('Wyniki kontroli DNS',[['SPF','Poprawny'],['DKIM',s.fields[47]&&!s.fields[47].selector?'Nie wykonano kontroli':'Brak rekordu dla '+esc(s.fields[47]?.selector||'ml1')],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']]);break
  case 48:case 49:case 50:main=history('Dziennik zespołu',[['Uprawnienia Ewy','Odczyt firm','10:00'],['Dołączenie do zespołu','Ewa Lis','09:45'],['Zaproszenie','Utworzył Adam','09:30']]);break
  case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break

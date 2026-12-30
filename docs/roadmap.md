@@ -975,3 +975,7 @@ Przerwa zatrzymuje kampanię. Ponowne połączenie ani udany test jej nie wznawi
 ### F2 · 46 i 59 · treść pod podpisem
 
 W podglądzie PL, DE i EN wybór jednego z czterech rodzajów nie zmienia zapisanego podpisu. Dla korespondencji bez automatycznego adresu rezygnacji. Dla cold mailingu pełny adres i odpowiedź STOP, dla marketingu i newslettera adres rezygnacji. Wariant sprawdza zmianę rodzaju i powrót do zapisanego podpisu DE. Wersja 7ce79f2 przeszła 321/321 prób.
+
+### F2 · 47 i 50 · selektory i audyt
+
+Każda z trzech domen ma własny selektor i godzinę testu. Podgląd nowej nazwy rekordu informuje o konieczności ponownego testu. Filtry wykonawcy, operacji i wyniku łączą się z wyszukiwaniem. Brak wyniku usuwa poprzednie porównanie. Dodano próby 22 i 24.
