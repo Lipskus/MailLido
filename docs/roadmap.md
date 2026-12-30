@@ -427,3 +427,9 @@ W e244881 i 037aa3e nie przeszły te same dwie kontrole widoków 20 i 21. Popraw
 F2 nadal wymaga dopracowania list i paneli m.in. 01, 06, 13, 16, 17 i 22, pełnego przejścia wariantów ze zmianą użytkownika, kontroli przy rzeczywistym powiększeniu 200% oraz porównania z Sekaro. Zgodnie z [F1](product-pl/f1/przeglad.md) przyjęty znak, puste DW i ograniczenia tekstu zwykłego mają pierwszeństwo przed elementami sprzecznymi z projektem.
 
 [Frontend F3](https://github.com/Lipskus/MailLido/actions/runs/52771993383/job/163338848269) przeszedł 5/5 prób, w tym dwie bezpośrednio dla F3. Po odświeżeniu lista i powrót z kontaktu korzystają z aktualnego API. Pozostaje odbiór całego zakresu F3, w tym ponawiania zdarzeń między usługami. Symulacje Vite nie są częścią uwierzytelnionego CRM. Bez wdrożenia i uruchamiania wysyłki.
+
+### F2 · druga kontrola 01, 13, 17 i 61
+
+- W 13 podgląd pokazuje oba stanowiska i źródła. Wybór stanowiska głównego pozostawia historię, przypisania i wartości obu wpisów. Zmiana etykiety w drugiej karcie unieważnia potwierdzenie. Scalenie zachowuje blokadę marketingową.
+- W 17 wybór propozycji zmienia kontekst firmy. Powiązanie z Martą wstrzymuje jej udział. W 01 i 61 skorygowano wysokości wierszy i położenie pól po pomiarze poprzednich zrzutów.
+- [Testy 09 i 17](../next/web/tests/f2-merge-review.spec.ts) dotyczą stanów w prototypie. Weryfikacja CI i pomiar zmian są w toku.
