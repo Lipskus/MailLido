@@ -2054,3 +2054,8 @@ button.boardSum.flat:is(:focus-visible,:hover){text-decoration:underline;color:v
  main[data-screen="66"] .task .box .phoneDeadline input{font-size:.92em}
  main[data-screen="66"] .task .box .callIdentity{margin-top:.35em}
 }
+
+.nightDesk>section:first-child .row:has([data-action^="agendaPerson:"])>.stack{text-align:left}
+.nightDesk [data-action^="agendaPerson:"]{padding:0;text-align:left;font-weight:bold}
+.nightDesk [data-action^="agendaPerson:"][aria-pressed=true]{color:var(--accent);text-decoration:underline}
+.nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]) small{font-weight:400}

@@ -2720,11 +2720,15 @@ function agendaEntries(){
   return {i,name,company,priority,subject:task||proposed?callTitle(i):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
 }
+const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
 function daily(){
  const dark=id===67
  const filter=s.daily||'Zespół'
  const entries=agendaEntries()
- const scoped=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
+ const team=agendaTeam(entries)
+ if(filter!=='Zespół'||!team.includes(s.dailyOwner))delete s.dailyOwner
+ const scoped=entries.filter(x=>filter==='Zespół'?(!s.dailyOwner||x.owner===s.dailyOwner):(filter==='Moje'?x.owner===s.role:!x.owner))
+ const ownerPicker=filter==='Zespół'?select('dailyOwner','Zespół',['Wszystkie osoby',...team.map(esc)],esc(s.dailyOwner||''),'Osoba w zespole'):''
  if(s.dailyGroup&&!scoped.some(x=>x.group===s.dailyGroup))delete s.dailyGroup
  const work=s.agendaType
  const levels=agendaLevels
@@ -2748,7 +2752,7 @@ function daily(){
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
  const last=s.broken?' · ostatni sukces '+esc(s.lastCheck?.[email]||'10:42'):''
  const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">wtorek, 21 stycznia 2025</time>':''
- const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
+ const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
  const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
@@ -2760,7 +2764,10 @@ function daily(){
   row(icon('archive'),link(29,'Szanse aktywne'),spacer,tag(deals.length)),
   row(icon('archive'),'Wartość szans',spacer,stack(...totals)),
   row(icon('user'),'Sprawy',spacer,tag(entries.length)),
-  '<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),'<hr>',upcomingMeetings())
+  '<hr>',heading('Zespół'),...team.map(name=>{
+   const owned=entries.filter(x=>x.owner===name)
+   return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>Otwarte zadania · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
+  }),'<hr>',upcomingMeetings())
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania ('+agendaMeetings().length+')'),link(1,'Wiadomości ('+mailbox('Do odpowiedzi').length+')'),link(29,'Szanse ('+deals.length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
@@ -5073,7 +5080,15 @@ function extra(a,k){
  case 'focusDailyNote':field('agendaNote')?.focus();return
  case 'agendaItem':s.agendaId=+k;break
  case 'agendaJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
- case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyGroup;break
+ case 'agendaPerson':{
+  if(!clearAgendaSelection())return
+  const person=agendaTeam(agendaEntries())[+k]
+  s.daily='Zespół'
+  s.dailyOwner=s.dailyOwner===person?'':person
+  delete s.dailyGroup
+  break
+ }
+ case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyOwner;delete s.dailyGroup;break
  case 'agendaNote':{
   if(!val('agendaNote'))return notice('Wpisz treść notatki.')
   conversation(+k).notes.push(val('agendaNote'))
@@ -5291,7 +5306,7 @@ document.addEventListener('input',e=>{
   persist()
   return
  }
- if((id===4||id===67)&&['agendaType','priorityFilter','dailyGroup'].includes(name)&&!clearAgendaSelection()){
+ if((id===4||id===67)&&['agendaType','priorityFilter','dailyGroup','dailyOwner'].includes(name)&&!clearAgendaSelection()){
   render();field(name)?.focus();return
  }
  if(name==='contactDays'&&dialog.open&&id===48){
@@ -5319,6 +5334,11 @@ document.addEventListener('input',e=>{
  }
  if((id===4||id===67)&&['agendaType','agendaSort','priorityFilter'].includes(name)){
   s[name]=value;persist();render();field(name)?.focus();return
+ }
+ if((id===4||id===67)&&name==='dailyOwner'){
+  s.dailyOwner=value==='Wszystkie osoby'?'':value
+  delete s.dailyGroup
+  persist();render();field(name)?.focus();return
  }
  if((id===4||id===67)&&name==='dailyGroup'){
   s.dailyGroup=value==='Wszystkie'?'':value;render();field(name)?.focus();return

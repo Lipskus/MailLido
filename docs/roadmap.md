@@ -1459,3 +1459,7 @@ Do 67 ekranów przy 360, 390, 1440 i 1920 px dodano pomiary widocznych nagłówk
 ### F3 · 22 · chwilowy brak odpowiedzi historii
 
 Przy błędzie sieci, 429 lub 5xx podczas kontroli podglądu CRM ukrywa dane i zachowuje szkic telefonu w pamięci karty. Powrót wymaga sprawdzenia sesji, historii i dostępu do zadań. Próba w Chromium obejmuje dwie odpowiedzi 503, odzyskanie pola i późniejsze odebranie skrzynki. Wynik weryfikacji pozostaje otwarty.
+
+### F2 · 04 i 67 · wybór osoby w zespole
+
+Próba 27 obejmuje wybór osoby z bocznego panelu lub listy, licznik otwartych zadań, anulowanie zmiany z zaznaczeniem i przejście między motywami po odświeżeniu. Zakres osoby jest wspólny dla obu agend. Czekamy na pomiar i testy.
