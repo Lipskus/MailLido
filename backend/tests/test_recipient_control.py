@@ -719,3 +719,63 @@ def test_worker_loss_after_loopback_acceptance_never_requeues(client, settings, 
     assert recipients == ["marta@port.example"]
     letter = BytesParser(policy=policy.default).parsebytes(raw)
     assert letter["Subject"] == "Dokument"
+
+
+def test_two_firms_get_separate_agreed_documents_without_public_service(
+    client, settings, local_receiver
+):
+    settings.CORE_SENDING_ENABLED = True
+    org, user, first, encrypted = imported_receiver(client, local_receiver, "pl")
+    first.company = "Port"
+    first.save(update_fields=["company"])
+    second = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="lena@hafen.example"),
+        name="Lena",
+        company="Hafen",
+        language="de",
+    )
+    box = local_box(org, user, "adam@port.example", encrypted, "pl")
+    SenderSignature.objects.create(mailbox=box, language="de", text="Adam Kowalski")
+    texts = {"pl": "Uzgodniony dokument 34", "de": "Vereinbartes Dokument 35"}
+    campaign = Campaign.objects.create(
+        mailbox=box,
+        created_by=user,
+        name="Dokumenty",
+        kind="correspondence",
+        purpose="correspondence",
+        variants={lang: {"subject": body, "text": body} for lang, body in texts.items()},
+        window_start=0,
+        window_end=24,
+    )
+    edge = Edge()
+    edge.available = False
+    campaign.audience.add(first, second)
+    prepare(campaign.pk, user, edge)
+    Campaign.objects.filter(pk=campaign.pk).update(state="running")
+    intents = list(campaign.sendintent_set.order_by("recipient"))
+    assert len(intents) == 2
+    for intent in intents:
+        assert deliver(intent.pk, edge) == "accepted"
+    edge.available = True
+    for intent in intents:
+        assert deliver(intent.pk, edge) == "not_claimed"
+    assert not ready_batch()
+    assert SendAttempt.objects.filter(state="accepted").count() == 2
+    assert not RecipientLink.objects.exists()
+    assert len(local_receiver.messages) == 2
+    message_ids = set()
+    for intent, (recipients, raw) in zip(intents, local_receiver.messages, strict=True):
+        letter = BytesParser(policy=policy.default).parsebytes(raw)
+        assert not letter.defects and not letter["Cc"] and not letter["Bcc"]
+        assert recipients == [intent.recipient] and letter["To"] == intent.recipient
+        assert letter.get_content_type() == "text/plain"
+        assert letter.get_content().splitlines() == [texts[intent.language], "", "Adam Kowalski"]
+        assert not letter["List-Unsubscribe"] and not letter["List-Unsubscribe-Post"]
+        assert not intent.unsubscribe_url and not intent.recipient_link_id
+        for other in intents:
+            if other.pk != intent.pk:
+                assert other.recipient.encode() not in raw
+                assert texts[other.language] not in letter.get_content()
+        assert letter["Message-ID"]
+        message_ids.add(str(letter["Message-ID"]))
+    assert len(message_ids) == 2

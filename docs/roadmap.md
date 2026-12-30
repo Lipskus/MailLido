@@ -1527,3 +1527,7 @@ Ciemna agenda ma przyciski wczoraj, dzisiaj i jutro prowadzące do właściwego 
 ### F2 · 66 · stabilny panel przy otwarciu
 
 [Próba 27 na cc7f646](https://github.com/Lipskus/MailLido/actions/runs/52852360182) wykazała dolną krawędź na 1084 px przy wysokości 1080 px podczas wejścia na ekran. Usunięto przesunięcia o 4 i 22 px z animacji wejściowych. Pozostawiono zmianę przezroczystości. Warunek widoczności i próba rzeczywistych kliknięć pozostały bez zmian.
+
+### F3 · 59 · korespondencja z dwiema firmami
+
+Nowa próba używa jednej kampanii z dwoma adresatami PL i DE i oddzielnymi wersjami uzgodnionego tekstu. Kontrola obejmuje kopertę SMTP, surowe nagłówki, treść, brak adresu drugiej firmy, brak linku i nagłówków rezygnacji oraz brak powtórki po powrocie usługi. Tylko lokalny odbiornik testowy. Załącznik pozostaje odrębnym wariantem.
