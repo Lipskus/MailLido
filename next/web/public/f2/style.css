@@ -1424,3 +1424,12 @@ main[data-screen="15"] .triple [hidden]{display:none}
  .segmentRules label{grid-template-columns:24% 53%}
  .segmentRules select{padding-block:.42em}
 }
+.materialMeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;border-block:1px solid var(--line);padding-block:1em;margin-block:1em;overflow-wrap:anywhere}
+.fileRows td,.fileRows th{padding:.44em .38em}
+.fileRows button{padding:.25em;text-align:left}
+.fileRows button small{border:1px solid currentColor;color:#bc3134;border-radius:.2em;font-size:.74em;padding:.2em;margin-right:.45em}
+.fileRows button.current{color:inherit}
+main[data-screen="15"] .triple>section:first-child button{text-align:left}
+main[data-screen="15"] .triple>section:first-child .between{width:100%;align-items:center}
+main[data-screen="15"] .offerSheet h2{margin-top:.7em}
+main[data-screen="15"] .offerSheet li{margin-bottom:.15em}

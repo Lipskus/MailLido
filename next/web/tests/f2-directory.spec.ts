@@ -7,7 +7,7 @@ test('08 · zatwierdzenie tylko widocznych członków po filtrze',async({page})=
  await page.locator('[data-action=freeze]').click()
  await page.locator('[data-action=removeGroup]').click()
  await page.reload()
- await page.getByText('Stały skład').click()
+ await page.locator('summary').filter({hasText:/^Stały skład$/}).click()
  const members=page.locator('details p')
  await expect(members).toHaveCount(visible)
  await expect(members.first()).toContainText('Klaus Weber')

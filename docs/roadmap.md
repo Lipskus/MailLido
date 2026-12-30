@@ -855,3 +855,7 @@ Karta, lista, edytor, podgląd wiadomości, porównanie i agenda korzystają z b
 ### F3 · U4 · przekazanie własności przez testowe API
 
 Dodano odczyt własnych propozycji, złożenie propozycji, odmowę, wycofanie i przyjęcie. Weryfikacja obejmuje trzy sesje, odrzucenie ponownej decyzji, brak nowych uprawnień skrzynki i niedostępność ścieżek w v1. Oczekuje na CI i porównanie schematu.
+
+### F2 · 15 i 53 · biblioteka i kopie
+
+Dziesięć materiałów demonstracyjnych i oddzielna kwarantanna. Foldery, daty, dostęp, szczegóły i powiązania zależą od rekordu. Szkic i wysłana kopia zachowują numer materiału po zmianie podglądu. Brak plików produkcyjnych. W próbie 08 test rozwija element summary, ponieważ licznik zawiera tę samą frazę.

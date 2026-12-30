@@ -500,7 +500,7 @@ function card(){
   '<h3>Dzisiaj, 21 stycznia 2025</h3><div class="contactHistory">'+s.notes.map(n=>event(adam,esc(n))).join('')+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
  const context=mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+
   '<hr><b>'+icon('archive')+' Szansa sprzedaży'+(moved?' · Port':'')+'</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress><p>'+icon('user')+' Właściciel　　 '+adam+'</p><hr>'+
-  '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)</p>'
+  '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+' (2,1 MB)</p>'
  return title(link(5,'←　Kontakty','clean')+' / Marta Nowak',spacer,link(14,icon('mail')+' Napisz','primary'),btn('call',icon('phone')+' Zapisz rozmowę'),btn('task','＋ Zadanie'))+
   '<div class="grid contact"><aside>'+profile+'</aside><section class="stack">'+timeline+'</section><aside class="stack">'+context+'</aside></div>'
 }
@@ -939,7 +939,7 @@ function action(a,k){
  case 'dismiss':if(!limited())s.letters[k].done=true;break
  case 'letter':{
   const letter=sentLetters()[+k]
-  return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?link(15,letter.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf'):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
+  return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?attachmentLink(letter):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
  case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),esc(contactMail(i)),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
  case 'week':s.week=+k?shiftDate(s.week||'2025-01-20',+k):'2025-01-20';break
@@ -988,7 +988,18 @@ function action(a,k){
  case 'archPick':s.archivedKey=k;break
  case 'archFilter':s.archiveFolder=+k;break
  case 'resetMaterials':s.materialQuery='';field('local').value='';filterMaterials();persist();field('local').focus();return
- case 'fileRow':case 'file':if(a==='file')s.materialQuery='';s.fileIndex=+k;break
+ case 'folderFiles':{
+  const files=libraryFiles()
+  const folder=[...new Set(files.map(r=>r[5]).filter(f=>f!=='Kwarantanna'))][+k-1]
+  s.materialFolder=+k;s.materialQuery='';s.fileIndex=folder?files.findIndex(r=>r[5]===folder):0
+  break
+ }
+ case 'addMaterial':if(+k===s.fileIndex&&+k>2)approveAttachment(false,+k);break
+ case 'openMaterial':dialog.close();location.hash=url(15)
+ // fall through
+ case 'fileRow':case 'file':
+  if(a!=='fileRow'){s.materialQuery='';s.materialFolder=0}
+  s.fileIndex=+k;break
  case 'archive':case 'trash':case 'delay':
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
@@ -1631,7 +1642,9 @@ const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.exam
 function copyRecipients(cc='',bcc=''){
  return JSON.stringify([cc,bcc].map(line=>line.split(/[;,]/).map(v=>v.trim().toLowerCase()).filter(Boolean).sort()))
 }
-function approveAttachment(old){
+function approveAttachment(old,n=Number(old)){
+ if(s.withdrawn||limited()||libraryFiles()[n]?.[2]!=='Zespół')return notice('Materiał niedostępny.')
+ s.materialIndex=n
  const {to,cc,bcc}=s.fields[14]||{}
  s.fileCopies=copyRecipients(cc,bcc)
  s.fileFor=to??s.mail
@@ -1729,20 +1742,57 @@ function filterMaterials(){
  root.querySelector('.fileVersions').hidden=hidden
  root.querySelector('.pickFile').hidden=!hidden
 }
+function libraryFiles(){
+ return [
+  ['Oferta_Port_v2.pdf','2 · PL','Zespół','2,1 MB','21.01.25','Oferty'],
+  ['Oferta_Port_v1.pdf','1 · PL',s.retired?'Wycofana':'Zespół','1,9 MB','14.01.25','Oferty'],
+  ['Plan.pdf','1 · DE','Kwarantanna','2 MB','21.01.25','Kwarantanna'],
+  ['Oferta_Port_EN_v2.pdf','2 · EN','Zespół','2,1 MB','21.01.25','Oferty','Port proposal','Marina setup, data import and staff training.'],
+  ['Oferta_MarinaKeeper.pdf','1 · PL','Zespół','2,8 MB','18.01.25','Oferty','Oferta Marina Keeper','Rezerwacje miejsc i rozliczenia armatorów.'],
+  ['Wdrozenie_MarinaKeeper.pdf','1 · PL','Zespół','3,4 MB','11.01.25','Materiały produktowe','Plan wdrożenia','Inwentaryzacja, przeniesienie danych i uruchomienie.'],
+  ['Cennik_MarinaKeeper_2025.pdf','1 · PL','Zespół','1,2 MB','08.01.25','Cenniki','Cennik na 2025 rok','Cena zależy od liczby obsługiwanych stanowisk.'],
+  ['Prezentacja_MarinaKeeper.pdf','1 · PL','Zespół','5,8 MB','07.01.25','Prezentacje','Dzień w marinie','Od rezerwacji miejsca do rozliczenia postoju.'],
+  ['Case_Studie_Porty.pdf','1 · PL','Zespół','2,6 MB','20.12.24','Case studies','Obsługa portu','Przekazanie dyżuru między bosmanami.'],
+  ['Umowa_Wdrozenie_wzor.pdf','1 · PL','Tylko wybrani','1,7 MB','15.12.24','Umowy i wzory'],
+  ['Oferta_Porty_EN.pdf','1 · EN','Zespół','2,3 MB','10.12.24','Oferty','Marina services','Berth allocation and seasonal reservations.']
+ ]
+}
+function materialIndex(record){
+ return record.materialIndex??Number(!!record.oldFile)
+}
+function attachmentLink(record){
+ const n=materialIndex(record),file=libraryFiles()[n]
+ return file?btn('openMaterial:'+n,file[0],'flat'):'Materiał niedostępny'
+}
 function filesPage(){
- const materials=[['Oferta_Port_v2.pdf','2 · PL','Zespół','1,4 MB'],['Oferta_Port_v1.pdf','1 · PL',s.retired?'Wycofana':'Zespół','1,2 MB'],['Plan.pdf','1 · DE','Kwarantanna','2 MB']]
+ const materials=libraryFiles()
  const i=s.fileIndex||0
  const file=materials[i]
- const left=stack(heading('Biblioteka materiałów'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
- const middle=stack(heading('Oferty i plany'),row(input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),'<small id="fileCount" aria-live="polite"></small>','<div class="fileRows">'+table('Nazwa|Wersja|Dostęp|Rozmiar',materials.map(([name,version,rights,size],n)=>[btn('fileRow:'+n,name,n===i?'current':'flat'),version,rights,size]))+'</div>','<div class="fileVersions">'+(i===2?'':stack(extraPanel(15),panels(15).main))+'</div>')
+ const folders=['Wszystkie materiały',...new Set(materials.map(r=>r[5]).filter(f=>f!=='Kwarantanna'))]
+ const order=[1,0,3,4,5,6,7,8,9,10,2]
+ const group=s.materialFolder||0
+ const entries=n=>order.filter(k=>n===0?k!==2:materials[k][5]===folders[n])
+ const listed=i===2?[2]:entries(group)
+ const left=stack(heading('Biblioteka materiałów'),...folders.map((name,n)=>btn('folderFiles:'+n,between(icon('archive')+' '+name,entries(n).length),i!==2&&group===n?'current':'flat')),
+  '<hr>',heading('Szybki dostęp'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
  const available=file[2]==='Zespół'
- const preview=available?'<article class="offerSheet">'+between('<strong>Port</strong>',tag(file[1]))+
-  heading('Wdrożenie Marina Keeper')+'<p>Oferta dla firmy Port · '+(i?'17':'20')+' stycznia</p><hr>'+
+ const related=i<2||i===3
+ const meta=stack(heading('Szczegóły pliku'),between('Nazwa',file[0]),between('Wersja i język',file[1]),between('Rozmiar',file[3]),between('Zaktualizowano',file[4]))
+ const crm=related?stack(heading('Powiązania CRM'),between('Firma',link(7,'Port')),between('Kontakt',link(2,marta)),between('Szansa',link(31,offer))):''
+ const middle=stack(row(heading(i===2?'Kwarantanna':folders[group]),input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),
+  '<small id="fileCount" aria-live="polite"></small>','<div class="fileRows">'+table('Nazwa|Wersja|Rozmiar|Dostęp|Aktualizacja',listed.map(n=>{
+   const [name,version,rights,size,date]=materials[n]
+   return [btn('fileRow:'+n,'<small aria-hidden="true">PDF</small> '+name,n===i?'current':'flat'),version,size,rights,date]
+  }))+'</div>','<div class="fileVersions"><div class="materialMeta">'+meta+crm+'</div>'+(i<2?stack(extraPanel(15),panels(15).main):'')+'</div>')
+ const preview=available?'<article class="offerSheet">'+between('<strong>MailLido</strong>',tag(file[1]))+
+  (i<2?heading('Oferta dla firmy Port')+'<p>Wdrożenie Marina Keeper · '+(i?'14':'21')+' stycznia</p><hr>'+
   '<b>Zakres wdrożenia</b><ul><li>Konfiguracja miejsc i jednostek</li><li>Import danych armatorów</li>'+
-  (i?'':'<li>Szkolenie zespołu mariny</li>')+'</ul><small>Podgląd przykładowy · '+file[0]+'</small></article>':''
- const detail=stack(between(heading(file[0]),tag(file[2])),preview,
-  available?row(file[3],spacer,i?btn('useOld','Dołącz wersję 1'):btn('attach','Dołącz wersję 2','primary')):'<p class="warning">Podgląd i dołączenie niedostępne</p>',
-  i===2?'':stack(heading('Powiązania'),link(31,offer),link(2,marta),heading('Wysłane kopie'),...(s.letters||[]).flatMap((l,n)=>l.attachment&&Number(!!l.oldFile)===i?[btn('letter:'+n,esc(l.subject))]:[])))
+  (i?'':'<li>Szkolenie zespołu mariny</li>')+'</ul>'+mint(between('Wdrożenie Marina Keeper','12 000 EUR')):heading(file[6])+'<p>'+file[7]+'</p>')+
+  '<small>Podgląd przykładowy · '+file[0]+'</small></article>':''
+ const detail=stack(between(heading(file[0]),tag(file[2])),row(file[1],file[3],file[4]),preview,
+  available?stack(heading('Dostęp i uprawnienia'),row(ava(adam),adam,spacer,'Właściciel'),row(ava(ewa),ewa,spacer,'Edycja'),
+   i===0?btn('attach','Dołącz wersję 2','primary'):i===1?btn('useOld','Dołącz wersję 1'):btn('addMaterial:'+i,'Dołącz wybraną wersję','primary')):'<p class="warning">Podgląd i dołączenie niedostępne</p>',
+  (available||i===1)?stack(heading('Wysłane kopie'),...(s.letters||[]).flatMap((l,n)=>l.attachment&&materialIndex(l)===i?[btn('letter:'+n,esc(l.subject))]:[])):'')
  const right='<div class="fileDetails">'+detail+'</div><p class="pickFile" hidden>Wybierz materiał z listy.</p>'
  return title('Materiały',spacer,link(14,'Nowa wiadomość'),btn('menu','Wszystkie widoki'))+triple(left,middle,right)
 }
@@ -1848,7 +1898,7 @@ function matchThread(){
   btn('readMatch:'+i,row(ava(name),'<span class="grow"><time>'+time+'</time><b>'+name+'</b><small>Re: '+offer+'</small><small>'+text+'</small></span>'),'matchItem flat full')),
   link(1,'Otwórz rozmowę'),link(16,'Kosz i archiwum'))
  const older=messages.slice(1).map(([name,time,text],i)=>
-  '<article tabindex="-1" id="matchMail'+(i+1)+'">'+stack(row('<b>'+name+'</b>',spacer,time),'<p>Dzień dobry,</p>',text,'Pozdrawiam,<br>'+name,i===0?link(15,'Oferta_Port_v2.pdf · 1,4 MB'):'')+'</article>').join('')
+  '<article tabindex="-1" id="matchMail'+(i+1)+'">'+stack(row('<b>'+name+'</b>',spacer,time),'<p>Dzień dobry,</p>',text,'Pozdrawiam,<br>'+name,i===0?link(15,'Oferta_Port_v2.pdf · 2,1 MB'):'')+'</article>').join('')
  const body=stack(heading('Re: '+offer+' – kolejne kroki'),row(tag('Odpowiedź przychodząca'),tag('Adres pomocniczy')),
   '<article tabindex="-1" id="matchMail0">'+row(ava(marta),stack('<b>'+marta+'</b> · mn@port.example','do mnie'),spacer,'10:38')+
   '<div class="mailtext">Dzień dobry,<br><br>'+quote+'<br><br>Pozdrawiam,<br>Marta Nowak<br>Port<br>mn@port.example</div></article>',
@@ -2587,7 +2637,7 @@ function screen(n){
  }
  case 12:return layout(table('Adres|Zakres|Źródło|Stan',[['biuro@port.example','Marketing','Sprzeciw','Blokada'],...(s.officeStopped?[['biuro@marina.example','Marketing','Sprzeciw · wcześniejszy list','Blokada']]:[]),...(s.stop?[[esc(s.mail),'Marketing','STOP','Blokada']]:[]),...(s.blockedPeople||[]).filter(Boolean).map(k=>[audience[k].name,'Marketing','STOP','Blokada']),...mergePeople.flatMap(k=>mergedPair(k)?[[esc(mergedPair(k).records[1].address),'Marketing','Import po scaleniu','Blokada']]:[])]),stack(heading('Adres ogólny'), 'biuro@port.example','Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.','<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty')))
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
- case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(link(15,s.attached?s.oldFile?'Oferta_Port_v1.pdf':'Oferta_Port_v2.pdf':'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',['PL','DE','EN'])),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
  case 16:return archiveView()
  case 17:{
@@ -3496,12 +3546,13 @@ function extra(a,k){
   if((s.rules?.all||s.archived)&&recipients.includes(s.mail.toLowerCase()))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
   if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
+  if(s.attached&&libraryFiles()[materialIndex(s)]?.[2]!=='Zespół')return notice('Materiał niedostępny.')
   if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
   if(['to','cc','bcc'].some(k=>val(k)&&!val(k).split(/[,;]/).every(v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()))))return notice('Sprawdź adresy odbiorców.')
   s.letters??=[]
   const acceptedAt=Date.now()
   const profile=identity(val('sender'),val('locale'))
-  s.letters.unshift({reply:profile.reply,signature:profile.signature,acceptedAt,dueAt:s.remind==='3 dni od przyjęcia'?acceptedAt+72*3600000:null,...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,oldFile:s.oldFile,remind:s.remind})
+  s.letters.unshift({reply:profile.reply,signature:profile.signature,acceptedAt,dueAt:s.remind==='3 dni od przyjęcia'?acceptedAt+72*3600000:null,...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,materialIndex:materialIndex(s),oldFile:s.oldFile,remind:s.remind})
   delete s.fields[14];delete s.log[14];delete s.remind
   s.compose='';s.attached=false;s.oldFile=false;s.view='Wysłane'
   notice('Wiadomość zapisana w Wysłanych · symulacja')
@@ -3872,7 +3923,7 @@ function panels(n){
  case 11:detail=history('Zależności',[['Oferta','Używane w szablonie'],['Import','Mapowanie kolumn']]);break
  case 12:case 13:main=history('Historia adresów',[['biuro@port.example','Adres ogólny firmy · sprzeciw marketingowy','20 sty'],['mn@port.example','Adres dodatkowy · blokada','18 sty'],['Źródło danych','Import mariny.xlsx','17 sty']]);detail=history('Zakres zmian',[['Blokady','Pozostają aktywne'],['Kampanie','Bez automatycznego wznowienia']]);break
  case 14:break
- case 15:main=history('Historia wersji',[['Oferta_Port_v2.pdf','Dostęp: zespół · 1,4 MB','20 sty'],['Oferta_Port_v1.pdf','Archiwum · 1,2 MB','17 sty']]);break
+ case 15:main=history('Historia wersji',[['Oferta_Port_v2.pdf','Dostęp: zespół · 2,1 MB','21 sty'],['Oferta_Port_v1.pdf','Archiwum · 1,9 MB','14 sty']]);break
  case 18:detail=history('Porty · ostatnie zdarzenia',[[marta,'Odpowiedź','10:38'],['Krok 2','Przyjęto','10:15']]);break
 
  case 22:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break

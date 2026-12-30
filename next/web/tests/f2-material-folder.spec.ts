@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test'
+
+test('53 · folder choice cannot replace the attachment in a draft or sent copy',async({page})=>{
+ const choose=(key:string)=>page.locator('[data-action="'+key+'"]').click({timeout:6000})
+ const library='/f2/#/materialy'
+ const filename='Cennik_MarinaKeeper_2025.pdf'
+ await page.goto(library)
+ await expect(page.locator('.fileRows tbody tr')).toHaveCount(10)
+ await choose('fileRow:9')
+ await expect(page.locator('.fileDetails')).toContainText('Tylko wybrani')
+ await expect(page.locator('.fileDetails button,.offerSheet')).toHaveCount(0)
+ await page.getByRole('button',{name:/Cenniki/}).click()
+ await expect(page.locator('.fileRows tbody tr')).toHaveCount(1)
+ await expect(page.locator('.offerSheet')).toContainText(filename)
+ await choose('addMaterial:6')
+ await page.locator('[name=body]').fill('Cennik na sezon')
+ await page.goto(library)
+ await choose('file:0')
+ await page.goto('/f2/#/nowa-wiadomosc')
+ await page.reload()
+ await expect(page.locator('main')).toContainText(filename)
+ await choose('compose')
+ await expect(page).toHaveURL(/sent=1/)
+ await page.goto(library)
+ await expect(page.locator('.fileDetails [data-action="letter:0"]')).toHaveCount(0)
+ await choose('fileRow:6')
+ await choose('letter:0')
+ await expect(page.locator('dialog')).toContainText(filename)
+ await choose('openMaterial:6')
+ await expect(page.locator('.offerSheet')).toContainText(filename)
+})
