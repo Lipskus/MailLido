@@ -509,3 +509,7 @@ F3 · [215/215 testów backendu](https://github.com/Lipskus/MailLido/actions/run
 ### F3 · 05 i 22, korespondencja w karcie CRM v1
 
 W historii osoby można otworzyć wątek z prywatnego API i przejść po stronach. Treść jako tekst, bez pobierania obrazów i bez zapisywania listów w historii przeglądarki. Esc wraca najpierw do historii, potem do wybranego wiersza. Po powrocie do karty ponownie pobierane są uprawnione wpisy. Rozszerzenie [próby na trzeciej stronie DE](../frontend/tests/zz-directory.spec.js) sprawdza odebranie skrzynki przy otwartym liście. Oczekuje na CI.
+
+### F2 · 59, dokument i oryginały w odbiorniku SMTP
+
+Dwie osobne koperty dla firm zawierają próbny dokument Ustalenia.txt. W kontrolowanym teście Python odbiera EML z prototypu przez SMTP na 127.0.0.1 bez przekazywania dalej. Porównuje bajty, adresatów, MIME i treść. Dla cold mailingu PL/DE sprawdza sam tekst, bez załączników. Dodano cofnięcie zapisu A po zatwierdzeniu przy braku zapisu B, próbę bez podstawy oraz odrębną odpowiedź bez rezygnacji. Lokalny test odbiornika przeszedł dla zwykłego listu i dla dwóch dokumentów. Wysyłka CRM do dostawców pozostaje wyłączona w tej próbie.

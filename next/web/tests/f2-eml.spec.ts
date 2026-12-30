@@ -1,6 +1,11 @@
+import {execFileSync} from 'node:child_process'
 import {test,expect,type Page} from '@playwright/test'
 
 const hit=(page:Page,key:string)=>page.locator('[data-action="'+key+'"]').first().click()
+type Captured={to:string,body:string,files:[string,string][]}
+const capture=(messages:string[]):Captured[]=>JSON.parse(execFileSync('python3',['tests/smtp_capture.py'],{
+ input:JSON.stringify(messages),encoding:'utf8',timeout:12000
+}))
 const campaign='/f2/#/nowa-kampania'
 
 for(const language of ['PL','DE'])test('59 · '+language+' plain original and STOP after changing sender',async({page})=>{
@@ -18,6 +23,7 @@ for(const language of ['PL','DE'])test('59 · '+language+' plain original and ST
  expect(head).toContain('Content-Type: text/plain; charset=UTF-8')
  expect(head).not.toMatch(/text\/html|multipart|List-Unsubscribe/i)
  const body=Buffer.from(encoded,'base64').toString('utf8')
+ expect(capture([raw])).toEqual([{to:'marta@port.example',body,files:[]}])
  expect(body).toContain(language==='DE'?'Guten Tag':'Dzień dobry')
  expect(body).toContain('Adam Kowalski')
  expect(body).toContain('STOP')
@@ -112,14 +118,20 @@ test('59 · independent offline correspondence envelopes and replay after reload
  const files=page.locator('a[download$=".eml"]')
  await expect(files).toHaveCount(2)
  const addresses=['marta@port.example','biuro@marina.example']
+ const originals=await Promise.all([0,1].map(async i=>decodeURIComponent((await files.nth(i).getAttribute('href'))!.split(',')[1])))
+ const delivered=capture(originals)
+ expect(delivered).toHaveLength(2)
  for(const [i,address] of addresses.entries()){
-  const raw=decodeURIComponent((await files.nth(i).getAttribute('href'))!.split(',')[1])
-  const [header,data]=raw.split('\r\n\r\n')
-  const body=Buffer.from(data,'base64').toString('utf8')
+  const header=originals[i].split('\r\n\r\n')[0]
+  const {to,body,files:attachments}=delivered[i]
   expect(header).toContain('To: '+address)
-  expect(header+body).not.toContain(addresses[1-i])
-  expect(header+body).not.toMatch(/unsubscribe|STOP|https?:|<img|rezygn/i)
+  expect(header).toContain('multipart/mixed')
+  expect(to).toBe(address)
+  const content=header+body+JSON.stringify(attachments)
+  expect(content).not.toContain(addresses[1-i])
+  expect(content).not.toMatch(/unsubscribe|STOP|https?:|<img|rezygn/i)
   expect(body).toContain('uzgodniony dokument')
+  expect(attachments).toEqual([['Ustalenia.txt','Plan spotkania\r\n1. Zakres wdrożenia\r\n2. Harmonogram prac']])
  }
  for(const i of [1,2,3]){
   await hit(page,'kind:'+i)
@@ -127,4 +139,50 @@ test('59 · independent offline correspondence envelopes and replay after reload
   await expect(page.getByRole('status')).toContainText('Kontrola publiczna niedostępna')
  }
  await expect(files).toHaveCount(2)
+})
+
+test('59 · withdrawing A before launch cancels approval, B stays independent',async({page})=>{
+ await page.goto(campaign)
+ const list=page.locator('[name=listChoice]')
+ const subscription=page.locator('[name=subscription]')
+ const status=page.getByRole('status')
+ await hit(page,'kind:3')
+ await page.locator('[name=basis]').check()
+ await subscription.check()
+ await list.selectOption('B')
+ await expect(subscription).not.toBeChecked()
+ await hit(page,'signBatch')
+ await expect(status).toContainText('Brak zapisu na listę B')
+ await list.selectOption('A')
+ await expect(subscription).toBeChecked()
+ await hit(page,'signBatch')
+ await expect(status).toContainText('zero prób')
+ await subscription.uncheck()
+ await page.reload()
+ await hit(page,'runBatch')
+ await expect(status).toContainText('Brak zapisu na listę A')
+ await subscription.check()
+ await hit(page,'runBatch')
+ await expect(status).toContainText('zatwierdź ponownie')
+ await expect(page.locator('a[download$=".eml"]')).toHaveCount(0)
+})
+
+test('59 · ordinary response does not subscribe or unsubscribe a person',async({page})=>{
+ await page.goto(campaign)
+ await hit(page,'kind:2')
+ await hit(page,'signBatch')
+ await expect(page.getByRole('status')).toContainText('Niepotwierdzona dopuszczalność')
+ await page.locator('[name=basis]').check()
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ await expect(page.locator('[name=subscription]')).not.toBeChecked()
+ await page.goto('/f2/#/poczta/marta')
+ await hit(page,'human')
+ await page.goto('/f2/#/zasady-kontaktu')
+ await expect(page.locator('#policyDecision')).toHaveText('Pomiń · pauza')
+ await page.goto(campaign)
+ await hit(page,'kind:3')
+ await hit(page,'signBatch')
+ await expect(page.getByRole('status')).toContainText('Brak zapisu na listę A')
+ await expect(page.locator('a[download$=".eml"]')).toHaveCount(1)
 })

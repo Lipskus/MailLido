@@ -1070,18 +1070,27 @@ function original(kind,lang){
 }
 function previewBatch(){
  const input=ruleInputs()
- return {kind:s.kind,policy:input,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
+ const document=s.kind==='Korespondencja'&&input.second?'Plan spotkania\n1. Zakres wdrożenia\n2. Harmonogram prac':undefined
+ return {kind:s.kind,policy:input,document,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
 }
 // Local fixture only. Each EML represents exactly one accepted envelope.
 function proofFile(proof,index){
- const bytes=new TextEncoder().encode(proof.body.replace(/\r?\n/g,'\r\n'))
- let binary=''
- for(const byte of bytes)binary+=String.fromCharCode(byte)
+ const encode=text=>{
+  const bytes=new TextEncoder().encode(text.replace(/\r?\n/g,'\r\n'))
+  let binary=''
+  for(const byte of bytes)binary+=String.fromCharCode(byte)
+  return btoa(binary).match(/.{1,76}/g)?.join('\r\n')||''
+ }
+ const part=['Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encode(proof.body)]
+ const boundary='MailLido-document-'+(index+1)
+ const content=proof.document?['Content-Type: multipart/mixed; boundary="'+boundary+'"','',
+  '--'+boundary,...part,'--'+boundary,'Content-Type: text/plain; charset=UTF-8',
+  'Content-Disposition: attachment; filename="Ustalenia.txt"','Content-Transfer-Encoding: base64','',
+  encode(proof.document),'--'+boundary+'--']:part
  const raw=['From: '+(proof.sender||email),'To: '+proof.address,
   'Date: '+(proof.date||'Tue, 21 Jan 2025 10:42:00 +0100'),
   'Message-ID: <proof-'+(index+1)+'@zespol.example>','Subject: MailLido '+proof.lang,
-  'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8',
-  'Content-Transfer-Encoding: base64','',btoa(binary).match(/.{1,76}/g)?.join('\r\n')||'',''].join('\r\n')
+  'MIME-Version: 1.0',...content,''].join('\r\n')
  return '<a download="proba-'+(index+1)+'.eml" href="data:message/rfc822;charset=utf-8,'+encodeURIComponent(raw)+'">Pobierz EML</a>'
 }
 function controlBatch(action){
@@ -1112,13 +1121,13 @@ function controls(){
   check('basis','Potwierdzona dopuszczalność',d.basis),
   select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription),
   check('offline','Brak usługi publicznej',d.offline),
-  check('all','Zakaz całej wysyłki',d.all),kind==='Korespondencja'?check('second','Druga firma · biuro@marina.example',d.second):''),
+  check('all','Zakaz całej wysyłki',d.all),kind==='Korespondencja'?check('second','Dwie firmy · drugi adres biuro@marina.example · załącz Ustalenia.txt',d.second):''),
   btn('rules','Sprawdź odbiorcę'),
   reason?'<p class="warning">'+reason+'</p>':mint('Dopuszczony do dalszej kontroli'),
-  heading('Oryginał próbny · '+kind),'<pre class="source">Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
+  heading('Oryginał próbny · '+kind),'<pre class="source">'+(kind==='Korespondencja'&&d.second?'multipart/mixed · Ustalenia.txt\n':'')+'Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
-  ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+proofFile(p,i)+'</details>'))
+  ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+(p.document?'\nZałącznik: Ustalenia.txt':'')+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+proofFile(p,i)+'</details>'))
 }
 function invalidateContent(){
  s.tested=s.approved=s.baseTest=false
