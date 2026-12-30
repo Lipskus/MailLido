@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [b318f6d](https://github.com/Lipskus/MailLido/actions/runs/52849677305) · 407/407 prób prototypu, **0/67 identycznych PNG**. [Foundation 061a8f9](https://github.com/Lipskus/MailLido/actions/runs/52850897616) · 9/9 zadań, 337 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [b318f6d](https://github.com/Lipskus/MailLido/actions/runs/52849677305) · 407/407 prób prototypu, **0/67 identycznych PNG**. [Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1483,3 +1483,7 @@ Połączono nagłówek i filtry. Karta pokazuje firmę nad nazwą szansy, warto�
 ### F2 · weryfikacja b318f6d
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52849677305) · 407/407 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 39 parach zmieniły się piksele, w 59/59 zachowano tekst, pola, akcje i stan otwartych paneli. Pomiar poprzedza zmianę potwierdzenia wygranej i układu tablicy. Nowsze zmiany wymagają odrębnego sprawdzenia.
+
+### F3 · potwierdzenie 0f8d6f5
+
+[Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Po wyłączeniu i przywróceniu użytkownika dodatkowe prawo eksportu pozostaje wyłączone. W izolowanym v2 ponowne przyznanie skrzynki nie przywraca klucza. Pobranie wcześniej gotowego pliku i przyjęcie starej propozycji własności pozostają zablokowane. Przypisanie osoby w katalogu nie zmieniło się.
