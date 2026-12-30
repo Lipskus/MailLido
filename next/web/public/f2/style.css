@@ -1743,3 +1743,8 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .crmList .directoryEmails input{padding-right:3em}
 .crmList .directoryEmails :is(span,button){position:relative;grid-column:2;display:grid;place-items:center;min-height:0;height:2em;padding:0;font-size:1.28em;color:var(--accent)}
 .directoryEmails span{pointer-events:none}
+.agendaDate{color:var(--muted);font-size:.9em;font-weight:400;margin-left:.15em}
+.nightDesk>section:nth-child(2)>.row:first-child{padding:.25em .6em 0;gap:1.55em}
+.nightDesk>section:nth-child(2)>.row:first-child a{padding:.75em 0;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.nightDesk>section:nth-child(2)>.row:first-child a:is(:hover,:focus-visible){border-color:var(--accent)}
+@media(max-width:1250px){.agendaDate{display:block;margin:.25em 0 0}}

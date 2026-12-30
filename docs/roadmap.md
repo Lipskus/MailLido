@@ -1127,3 +1127,7 @@ Od zlecenia przez przygotowanie po pobranie serwer porównuje zawartość cztere
 ### F2 · 35–36 / próba 21
 
 Reguła telefonu bez numeru zapisuje błąd i pozostawia propozycję do ponowienia. Dziennik zachowuje osobę i firmę z chwili decyzji. Po zatwierdzeniu na ekranie reguły znika możliwość odrzucenia. Test obejmuje korektę danych i ponowne wykonanie po zmianie pracodawcy.
+
+### F2 · 04 i 67 · dane w agendzie
+
+Po zmianie nazwiska i firmy oba motywy wyświetlają aktualną kartę oraz pracodawcę w wierszu sprawy. Ciemny widok ma datę dnia symulacji, liczbę najbliższych spotkań, wiadomości do odpowiedzi i aktywnych szans. Test porównuje panel z wierszem i licznik spotkań z kalendarzem.

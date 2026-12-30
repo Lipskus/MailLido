@@ -26,3 +26,20 @@ test('27 · select only filtered cases and retain a partial selection in both th
  await expect(page.locator('.agendaBulk')).toBeHidden()
  await expect(note).toHaveValue('Do potwierdzenia')
 })
+
+test('27 · both agendas show the current employer and name after reload',async({page})=>{
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ const form=page.locator('.crmList aside')
+ await form.locator('[name=firstName]').fill('Maria')
+ await form.locator('[name=affiliation]').fill('Port Zachodni')
+ await form.locator('[data-action=save]').click()
+ for(const route of ['tryb-ciemny','dzisiaj']){
+  await page.goto('/f2/#/'+route)
+  await page.reload()
+  const item=page.locator('[data-action="agendaItem:0"]')
+  await item.click()
+  await expect(page.locator('.agendaContact')).toContainText('Maria Nowak')
+  await expect(page.locator('.agendaContact')).toContainText('Port Zachodni')
+  await expect(page.locator('tr.chosen')).toContainText('Port Zachodni')
+ }
+})

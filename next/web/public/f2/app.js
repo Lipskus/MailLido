@@ -2432,16 +2432,19 @@ function clearAgendaSelection(){
  delete s.agendaSelection
  return true
 }
-function upcomingMeetings(){
- const start='2025-01-21'
- const upcoming=[teamMeeting,...(s.meetings||[])].filter(m=>m.date>=start)
+const agendaDate='2025-01-21'
+function agendaMeetings(){
+ return [teamMeeting,...(s.meetings||[])].filter(m=>m.date>=agendaDate)
   .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
- const links=upcoming.slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
+}
+function upcomingMeetings(){
+ const links=agendaMeetings().slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
  return '<div class="nextMeetings">'+stack(heading('Najbliższe spotkania'),...(links.length?links:['Brak zaplanowanych spotkań.']),link(33,'Otwórz kalendarz'))+'</div>'
 }
 function agendaEntries(){
  return mailIds.map(i=>{
-  const [name,company,subject,time]=people[i],c=conversation(i)
+  const [originalName,originalCompany,subject,time]=people[i],c=conversation(i)
+  const name=i?originalName:directoryName(),company=i?originalCompany:s.affiliation||originalCompany
   const task=c.task
   const proposed=!i&&!task
   const owner=task?.owner||c.agendaOwner||(proposed?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
@@ -2476,7 +2479,8 @@ function daily(){
  const online=addresses.filter(a=>!inactiveAccount(a)).length
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
  const last=s.broken?' · ostatni sukces '+esc(s.lastCheck?.[email]||'10:42'):''
- const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
+ const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">wtorek, 21 stycznia 2025</time>':''
+ const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth'),btn('menu','Wszystkie widoki'))
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
  const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
@@ -2489,12 +2493,12 @@ function daily(){
   row(icon('archive'),'Wartość szans',spacer,stack(...totals)),
   row(icon('user'),'Sprawy',spacer,tag(entries.length)),
   '<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),'<hr>',upcomingMeetings())
- const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
+ const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania ('+agendaMeetings().length+')'),link(1,'Wiadomości ('+mailbox('Do odpowiedzi').length+')'),link(29,'Szanse ('+deals.length+')'))
  let detail='Brak spraw w tym widoku'
  if(current){
   const {i,name,company,subject,when,owner,task}=current,c=conversation(i)
   const thread='<a href="'+mailURL(i)+'">Otwórz wątek ↗</a>'
-  const person=i?recordLink(2,i,name):link(2,marta)
+  const person=i?recordLink(2,i,name):link(2,esc(name))
   const companyLink=i?recordLink(7,i,company):currentEmployer()
   const phone=task?.number||(!i?s.phone:'')
   const contact='<dl class="agendaContact"><div><dt>Kontakt</dt><dd>'+person+'</dd></div><div><dt>Firma</dt><dd>'+companyLink+'</dd></div><div><dt>E-mail</dt><dd>'+esc(contactMail(i))+'</dd></div><div><dt>Telefon</dt><dd>'+esc(phone||'—')+'</dd></div></dl>'

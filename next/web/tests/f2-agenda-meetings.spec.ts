@@ -10,6 +10,7 @@ test('52 · team summary follows rescheduled meetings and excludes cancellations
  await hit('save')
  await page.goto(agenda)
  const item=page.locator('.nextMeetings button')
+ await expect(page.locator('.nightDesk a[href="#/kalendarz"]').filter({hasText:'Spotkania'})).toContainText('Spotkania (1)')
  await expect(item).toContainText('28.01.2025 · 13:30')
  await item.click()
  await page.locator('[name=time]').fill('09:00')
