@@ -1374,3 +1374,16 @@ main.dark .agendaHealth.offline{color:#ffafa2}
  .mergeDesk .mergeReview tr td{padding-block:.76em}
  .mergeDesk .mergeReview td button{padding:.35em .5em}
 }
+
+.offerSheet{background:#fff;color:#152239;border:1px solid #d5dce1;border-radius:.28em;padding:1.55em;box-shadow:0 .2em .8em #18263b12;line-height:1.6}
+.offerSheet h2{margin-top:1.65em;font-size:1.4em}
+.offerSheet>.between{border-bottom:.25em solid #05845c;padding-bottom:.7em}
+.offerSheet .tag{background:#dbf6ed;color:#08573b}
+.offerSheet li{margin-bottom:.55em}
+.offerSheet small{display:block;color:#546374;border-top:1px solid #e1e6eb;padding-top:.85em}
+.fileRows .current{font-weight:bold;background:none}
+.fileRows tr:has(.current){background:var(--sel)}
+main[data-screen="15"] .triple>section:nth-child(2)>.row{align-items:flex-end}
+main[data-screen="15"] .triple>section:nth-child(2) label{flex:1}
+main[data-screen="15"] .triple>section:last-child{background:var(--soft);overflow-wrap:anywhere}
+main[data-screen="15"] .triple [hidden]{display:none}

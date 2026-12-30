@@ -811,3 +811,7 @@ W a6cbe3a [295/295 prób prototypu](https://github.com/Lipskus/MailLido/actions/
 W 30264b0 przeszło [296/296 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
 
 W widoku kopii dodano osobną symulację zapisu, odczytu i usunięcia próbki. Wynik dotyczy konkretnego miejsca i katalogu. Zmiana celu nie przenosi potwierdzenia. Częściowy transfer nie zastępuje ostatniego pełnego. Nie zapisano żadnych plików na zdalnym magazynie. Do weryfikacji w CI.
+
+### F2 · 15 i 53 · biblioteka materiałów
+
+Dodano podgląd przykładowej oferty z odróżnieniem wersji 1 i 2, zachowanie wyszukiwania po powrocie i stan pustego wyniku. Kwarantanna nie pokazuje powiązań oferty ani przycisku załączania. Wycofana wersja traci podgląd. Test prototypu nie weryfikuje praw do pobrania pliku z rzeczywistego magazynu. Oczekuje na CI.

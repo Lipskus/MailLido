@@ -696,6 +696,7 @@ function render(){
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if(id===30&&!denied)dealSelectionSummary()
  if(id===55&&!denied)backupProbeStatus()
+ if(id===15&&!denied)filterMaterials()
  if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
@@ -951,7 +952,8 @@ function action(a,k){
  case 'restoreLetter':conversation(+k).removedLetter=false;break
  case 'archPick':s.archivedKey=k;break
  case 'archFilter':s.archiveFolder=+k;break
- case 'fileRow':case 'file':s.fileIndex=+k;break
+ case 'resetMaterials':s.materialQuery='';field('local').value='';filterMaterials();persist();field('local').focus();return
+ case 'fileRow':case 'file':if(a==='file')s.materialQuery='';s.fileIndex=+k;break
  case 'archive':case 'trash':case 'delay':
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
@@ -1667,13 +1669,34 @@ function archiveView(){
  const action=selected?stack(heading('Odzyskiwanie'),btn((selected.single?'restoreLetter:':'restore:')+selected.i,'Przywróć','primary'),mint('Oryginał u dostawcy bez zmian · symulacja'),heading('Powiązania CRM'),recordLink(2,selected.i,customer(selected.i)),recordLink(7,selected.i,people[selected.i][1]),link(32,'Zadania')):stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
  return title('Kosz i archiwum',spacer,link(1,'Skrzynka odbiorcza'),btn('menu','Wszystkie widoki'))+'<div class="archiveGrid module">'+[nav,rows,message,action].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'
 }
+function filterMaterials(){
+ const rows=[...root.querySelectorAll('.fileRows tbody tr')]
+ const term=val('local').toLocaleLowerCase('pl')
+ for(const tr of rows)tr.hidden=!tr.textContent.toLocaleLowerCase('pl').includes(term)
+ const count=rows.filter(tr=>!tr.hidden).length
+ const state=$('#fileCount')
+ if(!state)return
+ state.textContent=count?'Widoczne: '+count+' z '+rows.length:'Brak materiałów dla tego wyszukiwania.'
+ const hidden=!rows.some(tr=>!tr.hidden&&tr.querySelector('.current'))
+ root.querySelector('.fileDetails').hidden=hidden
+ root.querySelector('.fileVersions').hidden=hidden
+ root.querySelector('.pickFile').hidden=!hidden
+}
 function filesPage(){
  const materials=[['Oferta_Port_v2.pdf','2 · PL','Zespół','1,4 MB'],['Oferta_Port_v1.pdf','1 · PL',s.retired?'Wycofana':'Zespół','1,2 MB'],['Plan.pdf','1 · DE','Kwarantanna','2 MB']]
  const i=s.fileIndex||0
  const file=materials[i]
  const left=stack(heading('Biblioteka materiałów'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
- const middle=stack(heading('Oferty i plany'),input('local','Szukaj w materiałach'),table('Nazwa|Wersja|Dostęp|Rozmiar',materials.map(([name,version,rights,size],n)=>[btn('fileRow:'+n,name,n===i?'current':'flat'),version,rights,size])),extraPanel(15),panels(15).main)
- const right=stack(heading(file[0]),tag(file[2]),file[2]==='Zespół'?box(heading(i?'Oferta archiwalna':'Wdrożenie Marina Keeper'),link(7,'Port'),file[1],file[3],i?btn('useOld','Dołącz wersję 1'):btn('attach','Dołącz wersję 2','primary')):mint('Podgląd i dołączenie niedostępne'),heading('Powiązania'),link(31,offer),link(2,marta),heading('Wysłane kopie'),...(s.letters||[]).flatMap((l,n)=>l.attachment&&Number(!!l.oldFile)===i?[btn('letter:'+n,esc(l.subject))]:[]))
+ const middle=stack(heading('Oferty i plany'),row(input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),'<small id="fileCount" aria-live="polite"></small>','<div class="fileRows">'+table('Nazwa|Wersja|Dostęp|Rozmiar',materials.map(([name,version,rights,size],n)=>[btn('fileRow:'+n,name,n===i?'current':'flat'),version,rights,size]))+'</div>','<div class="fileVersions">'+(i===2?'':stack(extraPanel(15),panels(15).main))+'</div>')
+ const available=file[2]==='Zespół'
+ const preview=available?'<article class="offerSheet">'+between('<strong>Port</strong>',tag(file[1]))+
+  heading('Wdrożenie Marina Keeper')+'<p>Oferta dla firmy Port · '+(i?'17':'20')+' stycznia</p><hr>'+
+  '<b>Zakres wdrożenia</b><ul><li>Konfiguracja miejsc i jednostek</li><li>Import danych armatorów</li>'+
+  (i?'':'<li>Szkolenie zespołu mariny</li>')+'</ul><small>Podgląd przykładowy · '+file[0]+'</small></article>':''
+ const detail=stack(between(heading(file[0]),tag(file[2])),preview,
+  available?row(file[3],spacer,i?btn('useOld','Dołącz wersję 1'):btn('attach','Dołącz wersję 2','primary')):'<p class="warning">Podgląd i dołączenie niedostępne</p>',
+  i===2?'':stack(heading('Powiązania'),link(31,offer),link(2,marta),heading('Wysłane kopie'),...(s.letters||[]).flatMap((l,n)=>l.attachment&&Number(!!l.oldFile)===i?[btn('letter:'+n,esc(l.subject))]:[])))
+ const right='<div class="fileDetails">'+detail+'</div><p class="pickFile" hidden>Wybierz materiał z listy.</p>'
  return title('Materiały',spacer,link(14,'Nowa wiadomość'),btn('menu','Wszystkie widoki'))+triple(left,middle,right)
 }
 function campaignDirectory(){
@@ -3702,6 +3725,7 @@ document.addEventListener('input',e=>{
   s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked}
   filterDirectory();persist()
  }else if(id===58&&name==='local'&&!s.workspace){s.searchText=value;filterResults();persist()}
+ else if(id===15&&name==='local'&&!s.workspace){s.materialQuery=value;filterMaterials();persist()}
  else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if((id===4||id===67)&&name==='agendaNote'){
   const chosen=root.querySelector('tr.chosen [data-action^="agendaItem:"]')
