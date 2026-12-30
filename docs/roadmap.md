@@ -1,8 +1,10 @@
 # MailLido — aktualna roadmapa produktu
 
-29.12.2026 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 w toku.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
+30.12.2026 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 w toku. F3 rozpoczęte.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
+
+[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52729939272) — 176 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
 
 ## Kolejność i warunki przejścia
 
@@ -204,3 +206,6 @@ W szczegółach agendy sprawa przed wykonawcą, liczniki z danych i osobna wersj
 
 ### F2 · 14, 15, 34
 Zmiana listy DW lub UDW po wyborze pliku wymaga ponownego wyboru materiału. Kolejność adresów w obrębie pola nie zmienia decyzji. Próba 53 obejmuje blokadę po odświeżeniu i poprawny powrót do wysyłki w symulacji. Akcje edytora spotkania przy dolnej krawędzi na pulpicie.
+
+### Testy tras uzupełniających
+[Przejścia i odmowy](../next/web/tests/f2-other-routes.spec.ts): reguły zwykłego tekstu, zmiana etapu, pauza i ponowne przetworzenie zdarzenia, diagnostyka, historia ról, odzyskanie hasła, błędne zaproszenie i powrót do szkicu na telefonie. Odwołania do tras w plikach nie potwierdzają wszystkich wariantów biznesowych.
