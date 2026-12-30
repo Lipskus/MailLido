@@ -630,3 +630,37 @@ def test_plain_correspondence_during_public_outage_still_checks_local_access(
     assert not letter["List-Unsubscribe"] and not letter["List-Unsubscribe-Post"]
     assert letter.get_content_type() == "text/plain"
     assert letter.get_content().splitlines() == [text, "", "Adam Kowalski"]
+
+
+def test_public_event_on_another_handle_waits_for_sync_and_only_blocks_its_address():
+    edge, link = setup_link()
+    other = create_link(link.recipient_key)
+    unrelated = create_link(uuid.uuid4())
+    for item in (other, unrelated):
+        provision(edge, item)
+    edge.events = [{"sequence": 1, "handle": str(link.handle)}]
+    assert not marketing_allowed(edge, other)
+    assert not marketing_allowed(edge, unrelated)
+    assert not Suppression.objects.exists()
+    assert not SyncState.objects.get().paused
+    reconcile(edge)
+    assert not marketing_allowed(edge, other)
+    assert marketing_allowed(edge, unrelated)
+    assert Suppression.objects.get().recipient_key == link.recipient_key
+
+
+@pytest.mark.parametrize("sequence", [False, -1, "0"])
+def test_invalid_public_sequence_at_dispatch_pauses_marketing(monkeypatch, sequence):
+    edge, link = setup_link()
+    original = edge.call
+
+    def inconsistent(operation, data):
+        response = original(operation, data)
+        if operation == "status":
+            response["sequence"] = sequence
+        return response
+
+    monkeypatch.setattr(edge, "call", inconsistent)
+    assert not marketing_allowed(edge, link)
+    assert SyncState.objects.get().paused
+    assert not Suppression.objects.exists()

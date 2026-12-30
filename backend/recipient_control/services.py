@@ -189,13 +189,24 @@ def marketing_allowed(client, link):
         # The public check may have overlapped a local pause or revocation.
         active = SyncState.objects.filter(pk=1, paused=False, generation=state.generation)
         blocked = Suppression.objects.filter(recipient_key=link.recipient_key)
-        return RecipientLink.objects.filter(
+        eligible = RecipientLink.objects.filter(
             Exists(active),
             ~Exists(blocked),
             pk=link.pk,
             recipient_key=link.recipient_key,
             provisioned=True,
-            expires_at__gt=timezone.now(),
+        )
+        if not eligible.filter(expires_at__gt=timezone.now()).exists():
+            return False
+        # A different handle for this address may already have registered a refusal.
+        # Leave pending work queued until the normal sync has consumed the journal.
+        latest = client.call("status", {})
+        validate(latest, {"sequence"}, state.generation)
+        sequence = latest["sequence"]
+        if type(sequence) is not int or sequence < state.cursor:
+            raise PublicUnavailable("Invalid public sequence before delivery")
+        return eligible.filter(
+            Exists(active.filter(cursor=sequence)), expires_at__gt=timezone.now()
         ).exists()
     except Exception:
         pause()

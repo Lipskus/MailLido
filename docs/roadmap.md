@@ -1153,3 +1153,9 @@ W panelu osoby obok wątku nazwa ma więcej miejsca. Przyczyna zatrzymania kroku
 [Próba integracyjna](../tests/recipient_e2e.py) używa dwóch skrzynek i jednego adresu. Przed synchronizacją sprawdza blokadę zlecenia powiązanego z użytym linkiem. Po synchronizacji sprawdza oba zlecenia, brak prób SMTP i brak adresów w publicznej bazie. Transport pocztowy zastępuje funkcja zgłaszająca błąd. Drugi link przed synchronizacją pozostaje do sprawdzenia.
 
 [F2 bc6617c](https://github.com/Lipskus/MailLido/actions/runs/52829028254) · 355/355 prób. Powrót do przycisku zadania po zapisie i Escape przeszedł na obu szerokościach 360 i 992 px.
+
+### F3 · 25 i 59 · dwa linki przed synchronizacją
+
+Weryfikacja pojedynczego linku mogła pominąć sprzeciw z innej wiadomości na ten sam adres. Po dodatnim wyniku sprawdzenia linku kolejka porównuje pozycję CRM z końcem publicznego dziennika. Do uzgodnienia wstrzymuje próby marketingowe także dla innych adresów, bez wpisywania im sprzeciwu. Po synchronizacji niezwiązany adres może przejść ponowną kontrolę. Koszt to dodatkowe żądanie statusu przed nadaniem. Uszkodzona odpowiedź lub cofnięcie numeru włącza pauzę. Test integracyjny zaczyna od drugiej skrzynki. Kontrola właściwego linku od razu zapisuje sprzeciw, dlatego kolejne wywołanie dla niego nie może ponownie przejąć zlecenia.
+
+[F2 38466b4](https://github.com/Lipskus/MailLido/actions/runs/52829327723) · 356/356 prób z obsługą braku telefonu.

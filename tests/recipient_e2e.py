@@ -106,11 +106,15 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
             assert response.status==200
         assert not Suppression.objects.filter(recipient_key=link.recipient_key).exists()
         with override_settings(CORE_SENDING_ENABLED=True):
+            # Start with the other handle while the CRM has not consumed the event.
+            assert deliver(other.pk, client, transport=forbid_transport) == "marketing_blocked"
+            other.refresh_from_db()
+            assert other.state == "queued" and not SyncState.objects.get().paused
             assert deliver(first.pk, client, transport=forbid_transport) == "marketing_blocked"
-            assert not SyncState.objects.get().paused
+            assert Suppression.objects.filter(recipient_key=link.recipient_key).exists()
             reconcile(client)
+            assert deliver(other.pk, client, transport=forbid_transport) == "marketing_blocked"
             for message in (first, other):
-                assert deliver(message.pk, client, transport=forbid_transport) == "marketing_blocked"
                 message.refresh_from_db()
                 assert message.state == "suppressed"
                 assert deliver(message.pk, client, transport=forbid_transport) == "not_claimed"
