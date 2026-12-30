@@ -2038,3 +2038,7 @@ main[data-screen="55"] .backupDesk section .probeRow button{width:auto;flex:none
  main[data-screen="13"] .mergeDesk .module>aside .row>*+*{margin-top:0}
 }
 .backupDesk label[hidden]{display:none}
+
+button.boardSum.flat{padding:.12em .2em;color:inherit;text-align:right;font-size:inherit}
+button.boardSum.flat:is(:focus-visible,:hover){text-decoration:underline;color:var(--accent)}
+.dealSelection .between,.dealSelection .row{flex-wrap:wrap}

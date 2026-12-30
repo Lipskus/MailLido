@@ -2817,11 +2817,11 @@ function changeStage(key,next,reason=''){
 }
 function dealPage(){
  const phases=['Kontakt','Rozmowa','Oferta','Negocjacje','Zamknięcie']
- if(location.hash.endsWith('?offer=pln'))return title('Sprzedaż / Druga oferta · Port',tag('8 000 PLN'),spacer,link(29,'Lejek sprzedaży'))+grid(stack(heading('Historia szansy'),...(s.dealHistory||[]).map(esc),link(31,offer)),stack(heading('Druga oferta · Port'),tag(s.otherLost?'Przegrane':'Oferta'),link(7,'Port'),input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną')))
+ if(location.hash.endsWith('?offer=pln'))return title('Sprzedaż / Druga oferta · Port',tag('8 000 PLN'),spacer,link(29,'Lejek sprzedaży'))+grid(stack(heading('Historia szansy'),...(s.dealHistory||[]).map(esc),link(31,offer)),stack(heading('Druga oferta · Port'),between('Opiekun',esc(s.assignedDeals?.second||ewa)),tag(s.otherLost?'Przegrane':'Oferta'),link(7,'Port'),input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną')))
  const head=title('Sprzedaż / '+offer,tag('12 000 EUR'),spacer,salesStages.slice(4).includes(s.stage)?btn('reopenPrimary','Otwórz ponownie szansę w EUR'):btn('won','Oznacz jako wygraną')+btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
  const step=['Wygrane','Przegrane'].includes(s.stage)?4:phases.indexOf(s.stage)
  const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
- const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],['Kontakt',link(2,marta)],['E-mail',esc(s.mail)],['Telefon',esc(s.phone)],['Produkt',offer],['Wartość','12 000 EUR'],['Opiekun',adam],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),row(ava(ewa),ewa))
+ const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],['Kontakt',link(2,esc(directoryName()))],['E-mail',esc(s.mail)],['Telefon',esc(s.phone)],['Produkt',offer],['Wartość','12 000 EUR'],['Opiekun',esc(s.assignedDeals?.primary||adam)],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),row(ava(ewa),ewa))
  const middle=stack(heading('Aktywności sprzedażowe'),row(link(1,'E-mail'),link(32,'Zadania'),link(33,'Spotkania')),panels(31).main,stageHistory('primary'),heading('Materiały'),link(15,'Oferta_Port_v2.pdf'),btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Powiąż również Mariny DE',s.supported),select('mainSource','Źródło główne',['Porty','Mariny DE'],s.mainSource),btn('support','Zapisz źródła'))
  const right=stack(heading('Najbliższa aktywność'),taskLine(),link(32,'Zadania'),link(34,'Zaplanuj spotkanie'),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
  return head+progress+triple(left,middle,right)
@@ -3085,7 +3085,7 @@ function pipelineData(){
   const deal=conversation(i).quick?.[0]
   if(deal)deals.push({key:'mail'+i,name:deal,stage:'Kontakt',owner:adam,value:0,unit:'EUR',i})
  }
- return deals.map(r=>({...r,stage:s.dealSteps?.[r.key]||r.stage}))
+ return deals.map(r=>({...r,owner:s.assignedDeals?.[r.key]||r.owner,stage:s.dealSteps?.[r.key]||r.stage}))
 }
 function dealLabel(r){
  if(r.key==='primary')return link(31,r.name)
@@ -3114,23 +3114,26 @@ function dealSelectionSummary(){
   return group.length?[money(group.reduce((sum,r)=>sum+r.value,0),unit)]:[]
  })
  const rows=selected.map(r=>row(esc(r.name),spacer,money(r.value,r.unit),btn('dropDeal:'+r.key,'Usuń z porównania')))
- panel.innerHTML=between(row('<b>Wybrano: '+selected.length+'</b>',...totals,outside?'Poza widokiem: '+outside:''),btn('clearCompared','Wyczyść wybór'))+
+ panel.innerHTML=between(row('<b>Wybrano: '+selected.length+'</b>',...totals,outside?'Poza widokiem: '+outside:''),row(btn('assignDeals','Przypisz opiekuna'),btn('clearCompared','Wyczyść wybór')))+
   '<details><summary>Wybrane szanse</summary>'+stack(...rows)+'</details>'
+}
+function boardScope(data){
+ return data.filter(d=>(!s.boardOwner||s.boardOwner===d.owner)&&(!s.boardUnit||s.boardUnit===d.unit))
 }
 function salesDesk(n){
  const data=pipelineData()
  const sum=(rows,c)=>money(rows.filter(r=>r.unit===c).reduce((a,r)=>a+r.value,0),c)
  const line=r=>[btn('pickDeal:'+r.key,esc(r.name),r.key===(s.dealKey||'primary')?'current':'flat'),tag(r.stage),row(ava(customer(r.i)),customer(r.i)),money(r.value,r.unit),r.owner]
  if(n===29){
-  const shown=data.filter(d=>(!s.boardOwner||s.boardOwner===d.owner)&&(!s.boardUnit||s.boardUnit===d.unit))
-  const totals=items=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>'<b>'+sum(items,unit)+'</b>')
+  const shown=boardScope(data)
+  const totals=(items,index='all')=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>btn('boardSum:'+unit+'-'+index,'<b>'+sum(items,unit)+'</b>','flat boardSum'))
   const controls=between(row(heading('Portfel'),...totals(shown)),row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
    btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy')))
   const columns=salesStages.map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
-   return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards))),...cards.map(r=>{
+   return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
     return box(row(icon('building'),dealLabel(r)),esc(people[r.i][1]),'<b>'+money(r.value,r.unit)+'</b>',
      row(icon('user'),esc(customer(r.i))),f.close?row(icon('date'),shortDate(f.close)):'',
@@ -4462,6 +4465,36 @@ function extra(a,k){
   s.dealInfo??={};s.dealInfo[k]={chance,close:val('close')};s.dealKey=k
   msg='Zapisano prognozę';break
  }
+ case 'boardSum':{
+  if(id!==29)return
+  const [unit,index]=k.split('-')
+  const rows=boardScope(pipelineData()).filter(d=>d.unit===unit&&(index==='all'||d.stage===salesStages[+index]))
+  return show(stack(heading((index==='all'?'Portfel':salesStages[+index])+' · '+money(rows.reduce((sum,d)=>sum+d.value,0),unit)),
+   table('Szansa|Etap|Opiekun|Wartość',rows.map(d=>[btn('editDeal:'+d.key,esc(d.name),'flat'),d.stage,esc(d.owner),money(d.value,d.unit)]))))
+ }
+ case 'assignDeals':{
+  if(id!==30||limited()||delegate||s.withdrawn)return notice('Sprawdź uprawnienia do sprzedaży.')
+  const rows=pipelineData().filter(r=>s.comparedDeals?.includes(r.key))
+  if(!rows.length)return
+  return show(stack(heading('Przypisz opiekuna · '+rows.length),'Wszystkie wybrane szanse, także spoza widocznej strony. Etapy i zadania pozostaną bez zmian.',
+   table('Szansa|Etap|Obecny opiekun|Wartość',rows.map(r=>[esc(r.name),r.stage,esc(r.owner),money(r.value,r.unit)])),
+   select('newDealOwner','Nowy opiekun',['Wybierz',adam,ewa]),'<p role="alert"></p>',btn('applyDealOwner','Potwierdź przypisanie','primary')))
+ }
+ case 'applyDealOwner':{
+  if(id!==30||!dialog.open||!field('newDealOwner')||limited()||delegate||s.withdrawn)return
+  const name=val('newDealOwner')
+  if(![adam,ewa].includes(name)){dialog.querySelector('[role=alert]').textContent='Wybierz opiekuna.';return}
+  const rows=pipelineData().filter(r=>s.comparedDeals?.includes(r.key)&&r.owner!==name)
+  s.assignedDeals??={}
+  for(const r of rows){
+   s.assignedDeals[r.key]=name
+   recordChange('Zmiana opiekuna szansy',r.name,r.owner,name)
+  }
+  dialog.close()
+  msg='Zmieniono opiekuna · '+rows.length
+  s.comparedDeals=[]
+  break
+ }
  case 'clearCompared':
  case 'dropDeal':{
   const open=$('.dealSelection details')?.open
@@ -4487,7 +4520,7 @@ function extra(a,k){
   s.boardUnit=val('boardUnit')==='Wszystkie'?'':val('boardUnit')
   break
  case 'resetBoard':s.boardOwner=s.boardUnit='';break
- case 'editDeal':s.dealAnchor=k;s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'editDeal':if(dialog.open)dialog.close();s.dealAnchor=k;s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
   if(!changeStage(k,val('stage')))return

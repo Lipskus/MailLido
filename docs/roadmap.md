@@ -1435,3 +1435,7 @@ Firma ma osobny wybór opiekuna przy telefonie. Usunięto język EN z kodów kra
 ### F3 · oddzielne środowiska testów powrotu do szkicu
 
 [Foundation 2848057](https://github.com/Lipskus/MailLido/actions/runs/52848778951) pokazało limit logowań przed wejściem do wariantu 2FA. Uruchomienia CRM i obu wariantów pliku zz-recovery mają oddzielne procesy Django oraz bazy na runnerach CI, z rozłącznymi raportami. Bez zmiany limitów aplikacji.
+
+### F2 · 19 i S1 · suma kolumny oraz zmiana opiekuna
+
+Kwota na tablicy otwiera odpowiadające jej sprawy z uwzględnieniem etapu, waluty i filtra opiekuna. Można wejść do wybranej szansy na liście. Przed przypisaniem wielu spraw widoczna jest pełna lista, także zaznaczenia z innych stron. Zmiana zapisuje opiekuna w dzienniku i nie zmienia etapu ani przypisania telefonu. Próba kontroluje pięć składników 43 000 EUR i osobno jedną sprawę w PLN.
