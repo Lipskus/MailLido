@@ -143,3 +143,6 @@ Jasny układ dwukolumnowy i ciemny z dodatkową agendą zespołu. Zaznaczenie, f
 
 ### Regresja 55/56
 [CI](https://github.com/Lipskus/MailLido/actions/runs/52715449572) wykryło przejęcie akcji wyboru strefy przez filtr dnia. Oddzielny identyfikator queueDay dla tabeli, slot zostaje w kontroli pojedynczego terminu. [CRM 5/5](https://github.com/Lipskus/MailLido/actions/runs/52715785175/job/163148927404) z przejściem między kartami i powrotem do firmy.
+
+### F2 · 47 — szybkie działania P2
+Poczta → 12 / str. → 4 / str. → strona 3 → Działania. Sześć potwierdzanych decyzji: zainteresowanie, telefon, materiały, odmowa, sprzeciw marketingowy i polecenie. [Próby](../next/web/tests/f2-quick.spec.ts) dotyczą jednej sesji i jednego wykonania decyzji na wątek, z osobną wysyłką. Plik jest metadanymi przykładowej wersji. Brak trwałego zestawu i wznowienia na drugim urządzeniu.

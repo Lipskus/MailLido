@@ -74,7 +74,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |44|Automat i odpowiedź|czas od przyjęcia|
 |45|Personalizacja|renderowanie surowych listów|
 |46|Rezerwa ręczna|rzeczywista kolejka|
-|47|Zachowanie szkicu|sześć akcji i strona 3|
+|47|[Sześć decyzji na stronie 3](../../next/web/tests/f2-quick.spec.ts), powrót i szkic bez wysyłki|równoległa zmiana praw, rzeczywiste pliki i wiele zakresów sprzeciwu|
 |48|Telefon centrali|osobna pusta firma|
 |49|Źródło sprzedaży|ponowna wysyłka oferty|
 |50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|

@@ -291,6 +291,57 @@ function workQueue(){
 }
 const taskForm=(i=0)=>{const c=conversation(i);return stack(between('<h3>'+icon('date')+' '+(c.task?(i?'Telefon · '+customer(i):'Telefon do Marty'):'Nowe zadanie')+'</h3>',btn('closeTask','×','mobile')),input('number',(i?'Telefon · '+customer(i):'Telefon do Marty'),c.task?.number||(i?'':s.phone),'tel'),select('owner','Przypisane do',[ewa,adam],c.task?.owner),input('when','Termin',c.task?.when||'Piątek, 24.01.2025 12:30'),area('note','Notatka',c.task?.note||'Omówić ofertę.'),'<p class="warn small" id="access">⚠ Ewa nie ma dostępu do wątku</p>',btn('saveTask',c.task?'Zapisz zmiany':'Zapisz zadanie','primary full'),c.task&&!c.task.result?btn('cancelTask','Anuluj zadanie'):'')}
 
+const quickKinds=['Zainteresowanie','Telefon','Materiały','Odmowa','Sprzeciw','Polecenie']
+function quickDialog(i,n,c){
+ const done=c.quick?.[n]
+ const consequences=['Nowa szansa z terminem. Bez wysyłki.','Jedno zadanie telefoniczne.','Oferta_Port_v2.pdf · wersja 2. Dopisanie do szkicu, bez wysyłki.','Zakończ udział w Porty. Inne szanse bez zmian.','Zablokuj marketing dla jednego adresu. Źródło: odpowiedź w wątku.','Nowy kontakt bez udziału w kampanii.']
+ const fields=[
+ ()=>input('dealName','Nazwa szansy')+input('quickWhen','Termin','','date'),
+ ()=>input('quickPhone','Numer','','tel')+input('quickWhen','Termin','','datetime-local')+select('quickOwner','Wykonawca',[adam,ewa]),
+ ()=>area('quickBody','Dopisz do szkicu','Przesyłam materiały zgodnie z ustaleniami.'),
+ ()=>input('quickReason','Powód odmowy'),
+ ()=>input('quickReason','Treść sprzeciwu'),
+ ()=>input('quickName','Imię i nazwisko')+input('quickEmail','E-mail','','email')]
+ return show(stack(heading(quickKinds[n]),esc(customer(i)+' · '+contactMail(i)),consequences[n],c.task?'Istniejące zadanie: '+esc(c.task.when):'Brak zadania',done?tag('Zapisano · '+esc(done)):n===1&&c.task?'Otwórz istniejące zadanie.':stack(fields[n](),btn('quickSave:'+n,'Potwierdź','primary'))))
+}
+function commitQuick(i,n,c){
+ if(s.withdrawn||limited()||s.changed&&!i||c.quick?.[n])return notice('Sprawdź dostęp i aktualność wątku.')
+ const when=val('quickWhen'),reason=val('quickReason'),address=val('quickEmail').toLowerCase()
+ let summary
+ switch(n){
+ case 0:
+  if(!val('dealName')||!when)return notice('Podaj nazwę i termin.')
+  summary=val('dealName')+' · '+when
+  break
+ case 1:
+  if(c.task||!when||!val('quickPhone'))return notice('Sprawdź numer, termin i istniejące zadanie.')
+  c.task={key:crypto.randomUUID(),number:val('quickPhone'),when,owner:val('quickOwner'),note:'Telefon po odpowiedzi'}
+  summary=c.task.owner+' · '+when
+  publishTasks();break
+ case 2:
+  if(s.retired||!val('quickBody'))return notice('Sprawdź dostępność materiału i treść.')
+  c.draft=[c.draft,val('quickBody')].filter(Boolean).join('\n\n')
+  c.pendingMaterial='Oferta_Port_v2.pdf'
+  summary='Wersja 2 · szkic';break
+ case 3:case 4:
+  if(!reason)return notice('Podaj uzasadnienie.')
+  summary=reason
+  if(n===4){
+   s.blockedPeople=[...new Set([...(s.blockedPeople||[]),i])]
+   if(!i)s.stop=true
+  }
+  break
+ case 5:
+  if(!address||!field('quickEmail').validity.valid||!val('quickName'))return notice('Sprawdź nazwisko i adres.')
+  if(mailIds.some(k=>contactMail(k).toLowerCase()===address)||[...s.contacts,...(s.importRows||[])].some(r=>r[3]?.toLowerCase()===address))return notice('Kontakt już istnieje.')
+  s.contacts.push([val('quickName'),people[i][1],'',address])
+  summary=address;break
+ default:return
+ }
+ c.quick??={};c.quick[n]=summary
+ c.notes.unshift(quickKinds[n]+' · '+summary)
+ dialog.close();render();notice('Zapisano · bez wysyłki')
+}
 function inbox(){
  const folders=folderNames
  const folder=s.view||s.folder
@@ -300,13 +351,14 @@ function inbox(){
  s.thread=i??0
  const c=conversation(s.thread)
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
- const list='<div class="pad">'+between(tag('Porty'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+visible.map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
- const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('task','Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
+ const size=s.mailSize||12,page=Math.max(0,Math.floor(visible.indexOf(i)/size))
+ const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
+ const thread=person?'<article class="thread stack"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task','Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter','Usuń tylko tę wiadomość')+'</details><hr>')+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint(link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
- '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
+ '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(person[0]),'<div><b>'+person[0]+'</b><p>'+person[1]+'</p></div>',spacer,i?'':link(2,'Otwórz kartę ↗','small')):''
  return title('Poczta',btn('folders','Wszystkie skrzynki　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
  '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
@@ -335,6 +387,7 @@ function cohort(){
   const automatic=phase==='complete'&&[12,25,56].includes(i)
   let status=!started?'Zaplanowano':replies?'Odpowiedź':automatic?'Automat':person.status==='Zaplanowano'?'Wysłano':person.status
   if(s.paused?.includes(i))status='Pauza'
+  if((i?s.threads?.[i]:s)?.quick?.[3])status='Odmowa'
   if(s.blockedPeople?.includes(i)||i===0&&(s.stop||s.unsub))status='Sprzeciw'
   return {...person,sent,replies,automatic,status}
  })
@@ -491,6 +544,11 @@ function action(a,k){
  case 'folder':s.afterSend=null;s.view=['Do odpowiedzi','Nieprzypisane','Moje','Czekam na klienta','Czekam na zespół','Odłożone','Odebrane','Wysłane','Szkice','Zaplanowane','Archiwum','Kosz'][+k];s.thread=0;listMode=true;break
  case 'inbox':s.view='Odebrane';s.thread=0;break
  case 'list':listMode=true;taskMode=false;break
+ case 'mailSize':s.mailSize=s.mailSize===4?12:4;break
+ case 'mailPage':location.hash=mailURL(mailbox(s.view||s.folder)[+k*(s.mailSize||12)]);break
+ case 'quickMenu':return show(stack(heading('Szybkie działania'),...quickKinds.map((label,n)=>btn('quickPick:'+n,label+(c.quick?.[n]?' · zapisano':'')))))
+ case 'quickPick':return quickDialog(i,+k,c)
+ case 'quickSave':return commitQuick(i,+k,c)
  case 'next':{
    const pending=s.afterSend
    s.afterSend=null
@@ -546,6 +604,8 @@ function action(a,k){
    if(!i&&s.unknown){location.hash=url(27);break}
    if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
    if(!c.draft.trim()){field('draft').focus();return notice('Wpisz treść odpowiedzi.')}
+   if(c.pendingMaterial&&(s.retired||s.withdrawn))return notice('Materiał niedostępny. Sprawdź uprawnienia.')
+   if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial}
    deliver(c,c.draft);shareState();break
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
@@ -1149,6 +1209,10 @@ function screen(n){
  const cards=(i===2?[10,9,7,5]:[8,6,5,3]).map((value,k)=>({
   value,title:people[(i*3+k+(i===2?2:1))%15][1]
  }))
+ if(!i)for(const k of mailIds){
+  const deal=conversation(k).quick?.[0]
+  if(deal)cards.unshift({value:0,title:'<a href="'+mailURL(k)+'">'+esc(deal)+'</a>'})
+ }
  if(stage===s.stage)cards.unshift({value:12,title:link(31,offer)})
  const total=cards.reduce((sum,c)=>sum+c.value,0)
  return '<div class="stack">'+heading(stage)+'<b>'+total+' 000 EUR</b>'+cards.map(c=>'<article class="box stack">'+c.title+'<p><b>'+c.value+' 000 EUR</b></p>'+adam+'<p>Kontakt · piątek</p></article>').join('')+'</div>'
