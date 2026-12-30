@@ -51,9 +51,10 @@ def enrolled(owner):
     result = post(client, "/api/v1/auth/mfa/enroll/")
     assert result.status_code == 200
     secret = result.json()["secret"]
-    result = post(client, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(secret).now()})
+    token = pyotp.TOTP(secret).now()
+    result = post(client, "/api/v1/auth/mfa/verify/", {"token": token})
     assert result.status_code == 200
-    return client, secret, result.json()["recovery_codes"]
+    return client, token, result.json()["recovery_codes"]
 
 
 def test_optional_mfa_enrollment_encrypts_secret_and_preserves_workspace_access(owner):
@@ -76,14 +77,12 @@ def test_optional_mfa_enrollment_encrypts_secret_and_preserves_workspace_access(
 
 
 def test_code_cannot_be_replayed_and_recovery_is_single_use(owner):
-    client, secret, codes = enrolled(owner)
+    client, used_token, codes = enrolled(owner)
     assert len(codes) == 8
     second = Client(enforce_csrf_checks=True)
     password_login(second)
-    assert (
-        post(second, "/api/v1/auth/mfa/verify/", {"token": pyotp.TOTP(secret).now()}).status_code
-        == 403
-    )
+    # Reuse the accepted value even if the second login crosses a TOTP interval.
+    assert post(second, "/api/v1/auth/mfa/verify/", {"token": used_token}).status_code == 403
     MFADevice.objects.filter(user=owner).update(locked_until=None)
     assert (
         post(second, "/api/v1/auth/mfa/verify/", {"token": codes[0], "recovery": True}).status_code

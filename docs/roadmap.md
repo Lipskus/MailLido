@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób prototypu, **0/67 identycznych PNG**. [Foundation 1b6a83d](https://github.com/Lipskus/MailLido/actions/runs/52836573552) · 8/8 zadań, 317 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób prototypu, **0/67 identycznych PNG**. [Foundation 1277c20](https://github.com/Lipskus/MailLido/actions/runs/52838031526) · 8/8 zadań, 324 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 317/317 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 324/324 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1227,3 +1227,9 @@ Dodano do weryfikacji siedem wariantów po rezerwacji bez wyjątku dla szansy sp
 ### F2 · poczta 01 i kontrola 59 powrotów
 
 Dodano wybór skrzynki, niezależne szkice i przejście do następnego wątku w wybranej skrzynce. Dwanaście przykładowych rozmów rozdzielono po sześć pomiędzy dwa konta testowe. Okno odpowiedzi pokazuje nadawcę i adresata. W 8be89d4 i 1277c20 kompilacja kontroli powrotów zgłosiła TS2339. Dodano sprawdzenie elementu HTML przed odczytem tekstu. Powtórzenie w CI.
+
+### F2 · 01 i F3 · 04 · powtórzenie prób
+
+[Foundation 1277c20](https://github.com/Lipskus/MailLido/actions/runs/52838031526) zakończyło 8/8 zadań, w tym 324 testy backendu i 10 CRM. Kolejny przebieg f4f41b1 wykazał, że test ponownego użycia MFA generował drugi kod według bieżącej godziny. Test używa teraz dokładnie zaakceptowanego kodu. Kod logowania bez zmian.
+
+W [47e0348](https://github.com/Lipskus/MailLido/actions/runs/52837187887) po przeładowaniu zabrakło kontroli wysłanego cennika. Wykryto ścieżkę kasującą stan profilu również przy przerwanym pobieraniu. Dodano próbę przerwy 503, zachowania szkicu właściciela, powrotu po przeładowaniu i zakończenia sesji obu profili. Przy braku potwierdzenia profil delegowany nadal traci dostęp. Powiązanie awarii z nieudanym przebiegiem wymaga dalszej kontroli.

@@ -1,8 +1,10 @@
 // The Vite demo exchanges only the existing delegated views and explicitly authorized replies and call outcomes.
 // The owner tab still makes all workflow decisions.
 const storageKey='ml-f2-profiles'
+class Unavailable extends Error{}
 async function call(op,code,value,revision){
- const r=await fetch('/__f2/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,code,value,revision})})
+ const r=await fetch('/__f2/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,code,value,revision})}).catch(()=>{throw new Unavailable()})
+ if(r.status>=500)throw new Unavailable()
  if(!r.ok)throw Error('Sesja lokalna niedostępna')
  return r.json()
 }
@@ -48,9 +50,18 @@ export function localTeam(room,delegate,fail){
    }
    if(!delegate)await pending
    revision=response.revision
-  }catch{fail();end();return}
+  }catch(error){
+   if(stopped)return
+   fail()
+   // Only the owner holds local drafts. Never expose a stale delegated view.
+   if(delegate||!(error instanceof Unavailable)){end();return}
+   revision=-1
+  }
   if(!stopped)setTimeout(poll,500)
  }
+ // A cancelled poll from the outgoing document must not erase the next one's state.
+ window.addEventListener('pagehide',()=>{stopped=true},{once:true})
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
  setTimeout(poll,100)
  return team
 }

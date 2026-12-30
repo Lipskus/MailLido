@@ -229,3 +229,26 @@ test('43 · rejected handoff preserves the result draft and never shows false co
   await expect(page.locator('main')).toContainText('Ustalono rozmowę na piątek')
  }finally{await other.close()}
 })
+
+test('01 · owner keeps the draft after interrupted polling and reload, a closed session still ends',async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await field(page,'draft').fill('Uzgodnienia dla Marty przed telefonem')
+  let polls=0
+  await page.route('**/__f2/session',async route=>{
+   if(route.request().postDataJSON().op==='poll'&&++polls===1){
+    await route.fulfill({status:503,body:'{}'})
+   }else await route.continue()
+  })
+  await expect.poll(()=>polls).toBeGreaterThan(1)
+  await page.reload()
+  await expect(page).toHaveURL(/profiles=.*#\/poczta/)
+  await expect(field(page,'draft')).toHaveValue('Uzgodnienia dla Marty przed telefonem')
+  await hit(page,'menu')
+  await hit(page,'profiles')
+  await hit(page,'closeProfiles')
+  await expect(page).not.toHaveURL(/profiles=/)
+  await expect(other).not.toHaveURL(/profiles=/)
+ }finally{await other.close()}
+})
