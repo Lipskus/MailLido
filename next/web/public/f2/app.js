@@ -1386,6 +1386,41 @@ function monthPicker(day){
  return '<div class="monthPicker">'+between(arrow(-1,'Poprzedni miesiąc'),'<b aria-live="polite">'+title+'</b>',arrow(1,'Następny miesiąc'))+
   '<div class="monthCells">'+names.map(n=>'<small>'+n+'</small>').join('')+cells.join('')+'</div></div>'
 }
+function calendarFile(m,cancelled=false){
+ const escapeIcs=x=>String(x||'').replace(/[\\,;]/g,'\\$&').replace(/\r\n?|\n/g,'\\n')
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MailLido//F2//PL','BEGIN:VEVENT',
+  'UID:'+m.key+'@zespol.example','SEQUENCE:'+(m.revision-1),
+  'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+  'DTSTART;TZID=Europe/Warsaw:'+m.date.replaceAll('-','')+'T'+m.time.replace(':','')+'00',
+  'DURATION:PT'+Number(m.len)+'M','SUMMARY:'+escapeIcs(m.subject)]
+ if(cancelled)lines.push('STATUS:CANCELLED')
+ else{
+  lines.push('LOCATION:'+escapeIcs(m.where),'DESCRIPTION:'+escapeIcs(m.description))
+  if(m.joinUrl)lines.push('URL:'+m.joinUrl)
+ }
+ lines.push('END:VEVENT','END:VCALENDAR','')
+ const encoder=new TextEncoder()
+ const folded=lines.map(line=>{
+  let bytes=0,text=''
+  for(const char of line){
+   const size=encoder.encode(char).length
+   if(bytes+size>75){text+='\r\n ';bytes=1}
+   text+=char;bytes+=size
+  }
+  return text
+ })
+ const el=document.createElement('a')
+ el.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(folded.join('\r\n'))
+ el.download=cancelled?'odwolanie.ics':'spotkanie.ics'
+ el.click()
+}
+function cancelledCalendarItems(){
+ const removed=s.cancelledMeetings||[]
+ if(!removed.length)return ''
+ return stack(heading('Odwołane terminy'),...removed.map(m=>box(shortDate(m.date)+' · '+esc(m.time)+' · v'+m.revision,
+  btn('cancelledFile:'+m.key,'Pobierz odwołanie ICS'),
+  m.late?tag('Pominięto spóźnioną zgodę · termin odwołany'):btn('lateCancelled:'+m.key,'Symuluj zgodę na v'+m.previousInvite))))
+}
 function calendar(){
  const start=s.week||'2025-01-20'
  const days=Array.from({length:7},(_,i)=>shiftDate(start,i))
@@ -1422,7 +1457,7 @@ function calendar(){
  return '<div class="planner"><aside class="stack">'+monthPicker(selected)+heading('Mój tydzień')+btn('meet:'+selected,'＋ Spotkanie','primary')+
   tag('Spotkania: '+items.length)+tag('Telefony: '+taskEvents.length)+'<hr>'+heading('Terminy')+
   items.map(m=>m.key==='team'?box(heading(m.subject),shortDate(m.date)+' · '+m.time,'Spotkanie zespołu'):box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):'')).join('')+
-  (items.length?'':'Kliknij datę w tabeli, aby dodać termin.')+'<hr>'+link(32,'Przejdź do zadań')+'</aside><section class="stack">'+header+
+  (items.length?'':'Kliknij datę w tabeli, aby dodać termin.')+'<hr>'+link(32,'Przejdź do zadań')+cancelledCalendarItems()+'</aside><section class="stack">'+header+
   (mode==='week'?'<div class="scroll"><table><thead><tr><th>Godzina</th>'+cols+'</tr></thead><tbody>'+body+'</tbody></table></div>':flat)+'</section></div>'
 }
 
@@ -3776,8 +3811,22 @@ function extra(a,k){
   if(m&&!m.snoozed)m.snoozed=new Date(Date.now()+600000).toISOString()
   break
  }
- case 'cancelEvent':
+ case 'cancelledFile':case 'lateCancelled':{
+  const cancelled=s.cancelledMeetings?.find(m=>m.key===k)
+  if(id!==33||!cancelled)return
+  if(a==='cancelledFile')return calendarFile(cancelled,true)
+  cancelled.late=true;break
+ }
+ case 'cancelEvent':{
+  const m=s.meetings?.find(m=>m.key===s.editMeeting)
+  if(!m)return
+  if(m.invited||m.previousInvite){
+   const {key,date,time,subject,len,revision}=m
+   s.cancelledMeetings??=[]
+   s.cancelledMeetings.unshift({key,date,time,subject,len,revision:revision+1,previousInvite:m.invited?revision:m.previousInvite})
+  }
   s.meetings=s.meetings.filter(m=>m.key!==s.editMeeting);delete s.editMeeting;delete s.fields[34];delete s.log[34];location.hash=url(33);break
+ }
  case 'staleInvite':case 'accept':case 'decline':{
   if(!cleanMeeting())return notice('Zapisz zmiany terminu.')
   const m=s.meetings.find(x=>x.key===s.editMeeting)
@@ -4110,10 +4159,9 @@ function extra(a,k){
  case 'won':case 'lost':if(!changeStage('primary',a==='won'?'Wygrane':'Przegrane'))return;break
  case 'ics':{
   if(!cleanMeeting()||!s.editMeeting)return notice('Najpierw zapisz termin.')
-  const {date,time}=s.fields[34],el=document.createElement('a')
-  const escapeIcs=x=>String(x||'').replace(/[\\,;]/g,'\\$&').replace(/\r\n?|\n/g,'\\n')
-  el.href='data:text/calendar,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+s.editMeeting+'@zespol.example','SEQUENCE:'+((s.meetings.find(m=>m.key===s.editMeeting).revision||1)-1),'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Warsaw:'+date.replaceAll('-','')+'T'+time.replace(':','')+'00','DURATION:PT'+Number(s.fields[34].len)+'M','SUMMARY:'+escapeIcs(val('subject')),'LOCATION:'+escapeIcs(val('where')),'DESCRIPTION:'+escapeIcs(val('description')),...(val('joinUrl')?['URL:'+val('joinUrl')]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n'))
-  el.download='spotkanie.ics';el.click();return
+  const meeting=s.meetings.find(m=>m.key===s.editMeeting)
+  if(meeting)return calendarFile(meeting)
+  return notice('Termin już nie istnieje.')
  }
  case 'revokeTeam':
   if(!s.pendingTeam?.[+k])return

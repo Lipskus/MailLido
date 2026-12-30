@@ -1031,3 +1031,7 @@ Na zrzucie 6929396 stara reguła dwóch kolumn przenosiła edytor TLS pod tabel�
 ### F2 · 11 · usterka jednej skrzynki
 
 Dwie karty próbują odpowiedzieć z nieaktywnej skrzynki. Próbne odpowiedzi, przekazanie i nowa wiadomość wymagają aktywnego nadawcy. Zmiana na inną działającą skrzynkę pozwala kontynuować pracę. Wariant obejmuje zachowanie szkicu i kontrolę widoku Wysłane. e25834b przeszedł 332/332 testy.
+
+### F2 · 33 i 34 · odwołanie po zmianie godziny
+
+Plik odwołania zachowuje identyfikator i kolejną wersję. Nie zawiera notatek ani linku do rozmowy. Spóźniona zgoda po odwołaniu nie odtwarza spotkania. Test 52 sprawdza też długi polski tytuł i zawijanie wierszy ICS według liczby bajtów. Symulacja nie wysyła zaproszeń.
