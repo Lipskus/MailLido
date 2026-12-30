@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób prototypu, **0/67 identycznych PNG**. [Foundation 3113f84](https://github.com/Lipskus/MailLido/actions/runs/52841312638) · 8/8 zadań, 328 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0da5d43](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób prototypu, **0/67 identycznych PNG**. [Foundation 3113f84](https://github.com/Lipskus/MailLido/actions/runs/52841312638) · 8/8 zadań, 328 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1285,3 +1285,7 @@ Filtr konta obejmuje telefony i kolejkę odpowiedzi. Każdy odnośnik prowadzi d
 ### F2 · 40–41 · cofnięcie prawa między próbami
 
 Domyślnie webhook zawiera wyłącznie próbne dane szansy. Po włączeniu kontaktu testowego i błędzie 502 cofnięcie odczytu klucza CRM zamyka podgląd i blokuje ponowienie. Test lokalnej symulacji w CI.
+
+### F2 · weryfikacja 0da5d43
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W 59/59 przypadków są zgodne tekst, widoczne pola, akcje i otwarcie paneli. W 39/59 parach pozostają różnice pikseli po odświeżeniu.
