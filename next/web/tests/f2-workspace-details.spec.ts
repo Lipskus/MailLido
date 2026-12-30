@@ -90,3 +90,26 @@ test('17 · a priority change moves one identified recipient without exceeding d
  await expect(detail).toContainText('TerminWt 21 sty')
  await expect(detail).toContainText('Po zmianiePon 20 sty')
 })
+
+for(const screen of ['dzisiaj','tryb-ciemny']){
+ test('Agenda · log a call without replacing a draft or leaking to another contact · '+screen,async({page})=>{
+  await page.goto('/f2/#/'+screen)
+  const detail=page.locator('aside')
+  const note=page.locator('[name=agendaNote]')
+  await hit(page,'agendaItem:0')
+  await note.fill('Robocza uwaga')
+  await hit(page,'agendaCall:0')
+  await expect(page.locator('dialog')).toContainText('Marta Nowak')
+  await page.locator('[name=callSummary]').fill('Oferta omówiona')
+  await hit(page,'agendaResult:0')
+  await expect(detail).toContainText('Telefon · Oferta omówiona')
+  await expect(note).toHaveValue('Robocza uwaga')
+  await hit(page,'agendaItem:1')
+  await expect(detail).not.toContainText('Oferta omówiona')
+  await expect(detail.getByRole('link',{name:'Odpowiedz',exact:true})).toHaveAttribute('href','#/poczta/marta?list=1')
+  await page.reload()
+  await hit(page,'agendaItem:0')
+  await expect(detail).toContainText('Telefon · Oferta omówiona')
+  await expect(note).toHaveValue('Robocza uwaga')
+ })
+}

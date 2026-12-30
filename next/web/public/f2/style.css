@@ -960,3 +960,16 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .dispatchRows .row label:has([name=queueTerm]){display:flex;align-items:center;gap:.45em;max-width:38%}
  .dispatchRows .row input[name=queueTerm]{min-width:0}
 }
+
+.agendaContact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.6em 1em;margin:0;padding:1em 0;border-block:1px solid var(--line)}
+.agendaContact>div{display:grid;grid-template-columns:5em 1fr;gap:.45em}
+.agendaContact dt{font-weight:600}
+.agendaContact dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media(min-width:1050px){
+ .todayDesk>section table{font-size:1.04em}
+ .todayDesk>section td{padding:.49em .65em}
+ .todayDesk>section td:first-child{width:44%}
+ .todayDesk>section td .avatar{margin-right:.1em}
+ .todayDesk>aside>.stack>.row:first-child .avatar{font-size:1.2em;background:#8151b3;color:white}
+ .todayDesk>aside>.stack>.row:has([data-action^="agendaCall:"]){border-block:1px solid var(--line);padding-block:.75em}
+}

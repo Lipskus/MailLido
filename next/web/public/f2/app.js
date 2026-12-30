@@ -1664,12 +1664,18 @@ function daily(){
  if(current){
   const {i,name,company,subject,when,owner,task}=current,c=conversation(i)
   const thread='<a href="'+mailURL(i)+'">Otwórz wątek ↗</a>'
-  detail=stack(heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')),row(ava(owner||name),esc(owner||'Nieprzypisane'),spacer,link(33,'Kalendarz')),
-  heading('Opis'),task?esc(task.note||''):i?esc(people[i][2]):quote,
-  list(['Kontakt',i?recordLink(2,i,name):link(2,marta)],['Firma',i?recordLink(7,i,company):link(7,'Port')],['E-mail',esc(contactMail(i))],['Telefon',esc(task?.number||(!i?s.phone:'—'))]),
-  row(thread,link(32,'Plan działania'),link(34,'Zaplanuj spotkanie')),event(esc(name),esc(people[i][2]),people[i][3],true),threadHistory(c),
+  const person=i?recordLink(2,i,name):link(2,marta)
+  const companyLink=i?recordLink(7,i,company):link(7,'Port')
+  const phone=task?.number||(!i?s.phone:'')
+  const contact='<dl class="agendaContact"><div><dt>Kontakt</dt><dd>'+person+'</dd></div><div><dt>Firma</dt><dd>'+companyLink+'</dd></div><div><dt>E-mail</dt><dd>'+esc(contactMail(i))+'</dd></div><div><dt>Telefon</dt><dd>'+esc(phone||'—')+'</dd></div></dl>'
+  const actions=row(phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'')
+  detail=stack(row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,'Kalendarz')),
+  heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')),
+  task?esc(task.note||''):i?esc(people[i][2]):quote,contact,
+  row(thread,link(32,'Plan działania'),i?'':link(31,offer)),event(esc(name),i?esc(people[i][2]):quote,people[i][3],true),threadHistory(c),
+  actions,
   heading('Notatki ('+c.notes.length+')'),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),
-  row(input('agendaNote','Notatka wewnętrzna',s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,'Dodaj notatkę')),task?.result?mint(esc(task.result)):'',task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'',i?'':row(link(1,'Odpowiedz','primary'),link(31,offer)))
+  row(input('agendaNote','Notatka wewnętrzna',s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,'Dodaj notatkę')),task?.result?mint(esc(task.result)):'')
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
@@ -2795,6 +2801,18 @@ function extra(a,k){
    meeting.invited=true
   }
   if(!s.fields[id])return notice('Najpierw zapisz dane.');msg='Zaproszenie wysłane · symulacja';break
+ case 'agendaCall':{
+  const number=conversation(+k).task?.number||(+k?'':s.phone)
+  if(!number)return notice('Brak numeru telefonu.')
+  return show(stack(heading(esc(customer(+k))),esc(number),'Symulacja · bez połączenia',area('callSummary','Wynik rozmowy',''),btn('agendaResult:'+k,'Zapisz notatkę','primary')))
+ }
+ case 'agendaResult':{
+  const summary=val('callSummary').trim()
+  if(!summary)return notice('Uzupełnij wynik rozmowy.')
+  conversation(+k).notes.push('Telefon · '+summary)
+  dialog.close()
+  break
+ }
  case 'agendaItem':s.agendaId=+k;break
  case 'agendaJob':s.activeJob=+k;location.hash=url(32);break
  case 'daily':s.daily=k;delete s.dailyGroup;break
