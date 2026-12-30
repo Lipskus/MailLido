@@ -2325,3 +2325,26 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .releaseDesk>.stack:first-child .box:first-child button{color:var(--accent);border:1px solid currentColor}
  .releaseDesk>.stack:nth-child(2)>.box:last-child .between{border-bottom:1px solid var(--line);padding:.6em 0}
 }
+@media(min-width:1301px){
+ main[data-screen="13"] .mergeDesk .mergePair>a{font-size:.89em;padding:.6em .2em;min-height:4.22em}
+ main[data-screen="13"] .mergeDesk .mergePair a>small{font-size:.89em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.38em}
+ main[data-screen="13"] .mergeDesk .mergeReview th:first-child{width:28%}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.69em .41em}
+ main[data-screen="13"] .mergeDesk .module>aside .stack>*+*{margin-top:.31em}
+ main[data-screen="13"] .mergeDesk .module>aside .row>*+*{margin-top:0}
+ main[data-screen="13"] .mergeDesk .module>aside details{padding:.32em 0}
+ main[data-screen="13"] .mergeRelations{font-size:.94em}
+ main[data-screen="13"] .mergeDesk .module>aside .warning{font-size:.92em;padding:.6em}
+ main[data-screen="32"] .caseFinder>.row label{display:flex;align-items:center;gap:.45em;font-size:.86em}
+ main[data-screen="32"] .caseFinder>.row :is(select,input){margin:0;min-width:0;flex:1}
+ main[data-screen="32"] .caseGroups{margin-top:.35em}
+ main[data-screen="32"] .caseGroups .line{font-size:.97em;padding:.25em .6em;margin-top:.25em}
+ main[data-screen="32"] .caseGroups :is(th,td){padding-block:.27em}
+ main[data-screen="32"] .caseGroups .casePerson{margin-top:.06em}
+ main[data-screen="32"] .caseFinder{font-size:.94em}
+ main[data-screen="32"] .phoneCount{display:inline-block;margin:.45em 0 0}
+ main[data-screen="30"] .dealList section td:first-child a{font-weight:650}
+}
+.dispatchRows .queuedAddress{display:block;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.dispatchRows [data-action^="queuePerson:"]{text-align:left}

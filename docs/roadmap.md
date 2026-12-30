@@ -1707,3 +1707,7 @@ W pilotażu weryfikacja promocji i newslettera przed nadaniem sprawdza także in
 ### F3 · U4 · potwierdzenie 5dc46eb
 
 [9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52862137006) i 12/12 prób CRM. [Dwa konteksty Chromium](../frontend/tests/f3/policy-window.spec.js) potwierdziły odrzucenie pierwszej propozycji, przyjęcie następnej, utratę obu sesji i nową rolę po zalogowaniu. Test używa Django z tymczasową bazą SQLite na pętli lokalnej. Osiem wariantów aliasów podlega osobnemu sprawdzeniu po poprawce formatu Ruff.
+
+### F2 · 13, 26, 30 i 32 · widoczność i powrót do adresata
+
+W Chromium przy szerokościach 1440, 1586 i 1920 px ósma para oraz wiersz ograniczeń są nad potwierdzeniem scalenia. W planie nad listą mieści się dodatkowa grupa terminów. W kolejce wyszukanie adresu prowadzi do tego samego adresu na karcie, a powrót zachowuje jeden wynik. [Backend 02d1f3d](https://github.com/Lipskus/MailLido/actions/runs/52862816782) przeszedł 393 testy, w tym 8 nowych wariantów po zatwierdzeniu wiadomości.

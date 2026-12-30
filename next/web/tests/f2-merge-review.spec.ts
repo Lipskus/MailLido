@@ -170,3 +170,21 @@ test('09 · the merged person keeps manual group membership and the other pair n
  await groups.click()
  await expect(page.locator('[data-action="manualGroup:0"]')).toHaveText('Obsługa portu (1)')
 })
+
+test('09 · eight pairs and restriction row clear the sticky confirmation bar',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ const pairs=page.locator('.mergePair a')
+ await expect(pairs).toHaveCount(8)
+ const restriction=page.locator('.mergeReview tbody tr').last()
+ await expect(restriction).toContainText('Blokada marketingowa')
+ for(const [width,height] of [[1440,900],[1586,992],[1920,1080]]){
+  await page.setViewportSize({width,height})
+  const bar=page.locator('.mergeActions')
+  await expect(bar).toBeInViewport({ratio:1})
+  for(const item of [pairs.last(),restriction]){
+   await expect(item).toBeInViewport({ratio:1})
+   const bottom=await item.evaluate(el=>el.getBoundingClientRect().bottom)
+   expect(bottom).toBeLessThanOrEqual(await bar.evaluate(el=>el.getBoundingClientRect().top))
+  }
+ }
+})

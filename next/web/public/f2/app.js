@@ -1393,7 +1393,7 @@ function action(a,k){
  case 'queueInfo':s.queueInfo=+k;break
  case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
- case 'queueSearch':s.queueSender=val('queueSender');s.batchScope=val('batchScope');s.batchKey=null;s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
+ case 'queueSearch':s.queueSender=val('queueSender');s.batchScope=val('batchScope');s.batchKey=null;s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').trim().toLowerCase();s.queuePage=0;break
  case 'peekDay':delete s.queueSender;s.batchScope='Wszystkie';s.openBatch=null;s.queueTerm='';s.queueWeekday=+k;s.queuePage=0;persist();location.hash=url(26);return
  case 'qualificationRow':{
   const area=$('.qualificationReview')
@@ -2064,7 +2064,7 @@ function directoryCard(k){
  stack(heading('Powiązania'),recordLink(2,k,r.name),recordLink(7,k,r.company),tag(r.status),heading('Notatki wewnętrzne'),...conversation(k).notes.map(esc),link(3,'Wróć do odbiorców')))
 
  return title(link(3,'← Odbiorcy')+' / '+(person?r.name:r.company),spacer,tag('Symulacja'))+
- grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
+ grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],...(person?[['Adres e-mail',esc(contactMail(k))]]:[]),['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
   k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':r.sent?recordLink(1,k,'Otwórz wątek'):'Brak powiązanej rozmowy'),
   stack(heading('Notatka wewnętrzna'),area('recordMemo','Treść',''),btn('recordNote:'+k,'Zapisz notatkę','primary'),link(3,'Wróć do odbiorców')))
 }
@@ -2542,12 +2542,12 @@ function queueView(){
  const sender=accounts().includes(s.queueSender)?s.queueSender:'Wszystkie skrzynki'
  const assigned=sender==='Wszystkie skrzynki'||sender===email
  const fits=d=>assigned&&(batchScope==='Wszystkie'||(batchScope==='W planie'?d>=0:d<0))
- const filtered=waiting.filter(r=>fits(schedule.get(r.i)??-1)&&(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.queueWeekday==null||schedule.get(r.i)===s.queueWeekday)&&(!s.queueTerm||('Porty '+r.name+' '+r.company+' '+r.lang+' '+email).toLowerCase().includes(s.queueTerm)))
+ const filtered=waiting.filter(r=>fits(schedule.get(r.i)??-1)&&(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.queueWeekday==null||schedule.get(r.i)===s.queueWeekday)&&(!s.queueTerm||('Porty '+r.name+' '+r.company+' '+r.lang+' '+email+' '+contactMail(r.i)).toLowerCase().includes(s.queueTerm)))
  s.queuePage=Math.min(s.queuePage||0,Math.max(0,Math.ceil(filtered.length/12)-1))
  const offset=s.queuePage*12
  const shown=filtered.slice(offset,offset+12)
  const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, '+hours.get(r.i):'Oczekuje'
- const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name),'flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
+ const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name)+'<small class="queuedAddress">'+esc(contactMail(r.i))+'</small>','flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
  const current=shown.find(r=>r.i===s.queueInfo)||shown[0]
  const batches=[]
  for(const d of [0,1,2,3,4,-1])for(const region of ['PL','DE']){
@@ -2574,7 +2574,7 @@ function queueView(){
  return '<div class="queueTitle">'+title('Kolejka wysyłek',spacer,btn('pause',s.campaign?'Wstrzymaj':'Wznów'),btn('menu','Wszystkie widoki'))+'<div class="queuePath">'+link(18,'Kampanie')+' / Kolejka</div></div>'+
  tabs([[26,'Plan'],[3,'Odbiorcy'],[24,'Nadawcy i czas'],[27,'Problemy']])+
  grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
- grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','Stan partii',['Wszystkie','W planie','Wstrzymane'],batchScope),input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
+ grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','Stan partii',['Wszystkie','W planie','Wstrzymane'],batchScope),input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){
  if(s.withdrawn)return

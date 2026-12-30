@@ -107,3 +107,21 @@ test('38 · sorting batches keeps the active region and puts unscheduled work la
  await expect(rows.first()).toContainText('Pon 20 sty')
  await expect(active).toHaveAttribute('data-action',saved!)
 })
+
+test('38 · address search opens the same recipient card and survives return',async({page})=>{
+ await page.goto('/f2/#/kolejka-wysylek')
+ const address='kontakt82@port.example'
+ const rows=page.locator('.dispatchRows section tbody tr')
+ await page.locator('[name=queueTerm]').fill('  '+address.toUpperCase()+'  ')
+ await page.locator('[data-action=queueSearch]').click()
+ await expect(rows).toHaveCount(1)
+ await expect(rows).toContainText(address)
+ const detail=page.locator('.dispatchRows aside')
+ await expect(detail).toContainText(address)
+ await detail.getByRole('link',{name:'Karta klienta'}).click()
+ await expect(page.locator('main')).toContainText(address)
+ await page.goBack()
+ await page.reload()
+ await expect(rows).toHaveCount(1)
+ await expect(rows).toContainText(address)
+})
