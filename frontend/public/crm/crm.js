@@ -284,7 +284,7 @@ function detail(r={},history){
  }
  if(hash)side.insertAdjacentHTML('afterbegin','<a href="'+hash+'" target="_blank" rel="noopener">Otwórz w nowej karcie ↗</a>')
  for(const form of side.querySelectorAll('form')){
-  if(canWrite())form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
+  if(canWrite()&&!form.querySelector('[type=reset]'))form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
  }
  side.scrollIntoView({block:'nearest'})
 }

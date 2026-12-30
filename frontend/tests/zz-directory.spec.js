@@ -108,6 +108,8 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  await expect(page.locator('.taskList')).not.toContainText('Poufne zadanie ze skrzynki')
  await expect(title).toHaveValue('Rozmowa o porcie')
  await page.locator('#planTask button[type=reset]').click()
+ await expect(title).toHaveValue('Telefon')
+ await expect(page.locator('#planTask button[type=reset]')).toBeHidden()
  await expect(language).toHaveValue('de')
  await email.press('Escape')
  await expect(selected).toBeFocused()

@@ -543,3 +543,7 @@ W biegu 52780609921 przeszły 253 z 254 prób. Linia z nazwą dokumentu była do
 ### F2 · 27 · wejście klawiaturą
 
 Przycisk „Przejdź do treści” omija menu. Próba 67 tras w oknie 720 × 450 px sprawdza widoczność fokusu poza nagłówkiem oraz szerokość dokumentu. Wynik do sprawdzenia w CI w `evidence/f2/keyboard-720.json`.
+
+### F3 · formularz telefonu
+
+[Próba 05](https://github.com/Lipskus/MailLido/actions/runs/52781917246/job/163372707822) wykryła dwa przyciski resetowania w formularzu. Karta pomija teraz formularze z własnym przyciskiem. Test nadal wybiera jeden przycisk i dodatkowo sprawdza jego ukrycie oraz przywrócenie tytułu „Telefon”. Backend przeszedł 219 testów.
