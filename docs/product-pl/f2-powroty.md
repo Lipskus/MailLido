@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -10,7 +10,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |---|---|---|---|---|
 |[01](../../next/web/tests/f2-scenarios.spec.ts#L101)|Import, wyjątek i próbka|37|„6,25%”|0%|
 |[02](../../next/web/tests/f2-scenarios.spec.ts#L138)|Firma i kontakt ogólny|01|„Wysłane”|1.522%|
-|[03](../../next/web/tests/f2-scenarios.spec.ts#L169)|Hasło i pominięcie skrzynki|65|„Pierwsze kroki”|0.213%|
+|[03](../../next/web/tests/f2-scenarios.spec.ts#L169)|Hasło i pominięcie skrzynki|65|„Pierwsze kroki”|0%|
 |[04](../../next/web/tests/f2-scenarios.spec.ts#L192)|Kod zapasowy|62|Ponowne użycie kodu odrzucone|0%|
 |[05](../../next/web/tests/f2-scenarios.spec.ts#L221)|Filtr DE i powrót|03|„Strona 3” · Filtr DE|0%|
 |[06](../../next/web/tests/f2-scenarios.spec.ts#L258)|Dwie Anny|14|Adresat anna@port.example|0.106%|
@@ -25,33 +25,33 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L472)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L493)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L520)|Pierwszeństwo kampanii|03|„Pauza”|0.967%|
-|[18](../../next/web/tests/f2-scenarios.spec.ts#L544)|Nieznany wynik|27|„Rozliczono #P-1042”|1.024%|
+|[18](../../next/web/tests/f2-scenarios.spec.ts#L544)|Nieznany wynik|27|„Rozliczono #P-1042”|1.570%|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L570)|Dwie waluty|31|„Ponownie otwarta”|0.479%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L591)|Spotkanie nocne|33|„Kontynuacja”|2.897%|
-|[21](../../next/web/tests/f2-scenarios.spec.ts#L613)|Pauza reguły|32|„Telefon po odpowiedzi”|0.655%|
+|[21](../../next/web/tests/f2-scenarios.spec.ts#L613)|Pauza reguły|32|„Telefon po odpowiedzi”|0.656%|
 |[22](../../next/web/tests/f2-scenarios.spec.ts#L639)|Odwołanie klucza|41|„Unieważniony”|0%|
 |[23](../../next/web/tests/f2-scenarios.spec.ts#L658)|Ponowny test IMAP|43|„Połączona”|0.326%|
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L685)|Nieudane odnowienie|52|„zachowano certyfikat”|0%|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L707)|Oczekująca decyzja|12|„STOP”|0%|
-|[26](../../next/web/tests/f2-scenarios.spec.ts#L735)|Blokada odtworzenia|57|„Wersje niezgodne”|0.523%|
+|[26](../../next/web/tests/f2-scenarios.spec.ts#L735)|Blokada odtworzenia|57|„Wersje niezgodne”|0.503%|
 |[27](../../next/web/tests/f2-scenarios.spec.ts#L757)|Wąski ekran i motyw|01|Motyw ciemny|0.770%|
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L784)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L806)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L826)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L848)|Scalenie i stary link|12|„Udział wstrzymany”|7.803%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L874)|Awaria odbioru|43|„Połączona”|1.398%|
-|[33](../../next/web/tests/f2-scenarios.spec.ts#L906)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
+|[33](../../next/web/tests/f2-scenarios.spec.ts#L906)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0.853%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L933)|Zatwierdzenie partii|26|„20 odbiorców”|0.110%|
 |[35](../../next/web/tests/f2-scenarios.spec.ts#L961)|Cofnięcie delegacji|25|Blokada startu partii|0%|
-|[36](../../next/web/tests/f2-scenarios.spec.ts#L989)|Zadanie przed regułą|32|„Omówić ofertę”|0.655%|
-|[37](../../next/web/tests/f2-scenarios.spec.ts#L1014)|Przypomnienie i telefon|32|„Omówić ofertę”|0.945%|
+|[36](../../next/web/tests/f2-scenarios.spec.ts#L989)|Zadanie przed regułą|32|„Omówić ofertę”|0.656%|
+|[37](../../next/web/tests/f2-scenarios.spec.ts#L1014)|Przypomnienie i telefon|32|„Omówić ofertę”|0.946%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1043)|Obciążenie konta|24|„Europe/Warsaw”|0%|
-|[39](../../next/web/tests/f2-scenarios.spec.ts#L1064)|Pobranie historii|32|„Brak przydzielonych”|1.947%|
+|[39](../../next/web/tests/f2-scenarios.spec.ts#L1064)|Pobranie historii|32|„Brak przydzielonych”|2.686%|
 |[40](../../next/web/tests/f2-scenarios.spec.ts#L1086)|Zakres odpowiedzi|37|„1 / 20”|0%|
 |[41](../../next/web/tests/f2-scenarios.spec.ts#L1106)|Otwarta szansa|21|„Pomiń”|0.967%|
 |[42](../../next/web/tests/f2-scenarios.spec.ts#L1131)|Rezerwacja kontaktu|26|„Sprzeciw”|0.714%|
-|[43](../../next/web/tests/f2-scenarios.spec.ts#L1155)|Przekazanie telefonu|32|„Ustalono”|0.676%|
-|[44](../../next/web/tests/f2-scenarios.spec.ts#L1180)|Automat i odpowiedź|32|Brak otwartego przypomnienia|1.127%|
+|[43](../../next/web/tests/f2-scenarios.spec.ts#L1155)|Przekazanie telefonu|32|„Ustalono”|0.680%|
+|[44](../../next/web/tests/f2-scenarios.spec.ts#L1180)|Automat i odpowiedź|32|Brak otwartego przypomnienia|1.179%|
 |[45](../../next/web/tests/f2-scenarios.spec.ts#L1211)|Personalizacja|22|„Brak pola”|0.154%|
 |[46](../../next/web/tests/f2-scenarios.spec.ts#L1231)|Rezerwa ręczna|24|„38”|0.253%|
 |[47](../../next/web/tests/f2-scenarios.spec.ts#L1258)|Zachowanie szkicu|01|„Klaus Weber”|1.613%|

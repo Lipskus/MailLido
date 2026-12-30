@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) · 9/9 zadań, 395 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation 34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) · 9/9 zadań, 395 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1747,3 +1747,7 @@ Z „Moje” można przejść do spraw bez terminu mimo ustawionych filtrów. Op
 ### F3 · 05 · zakres firmy i długie adresy
 
 [34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) przeszedł 9/9 zadań. Rozszerzenie POST obejmuje teraz frazy do 254 znaków i listę kontaktów otwartą z firmy. Identyfikatora takiego filtra nie można użyć bez firmy ani z inną firmą. Nowy test czeka na CI.
+
+### F2 · pomiary 31ada9c
+
+[440/440 prób](https://github.com/Lipskus/MailLido/actions/runs/52864652423). Po poprawce pasek scalenia jest w pełni widoczny. Ponownie przeliczono 67 obrazów, 134 szerokości i 59 par powrotów. Tekst, akcje, panele i pola pozostały zgodne w 59/59 parach, obraz zmienił się w 39. Średnio 13,86% pikseli przekracza próg dużej różnicy względem F1. Brak identycznych PNG. Próby obsługi terminów w 9f36253 mają osobny przebieg.
