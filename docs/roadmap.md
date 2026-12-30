@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation e3b4b3f](https://github.com/Lipskus/MailLido/actions/runs/52820288042) · 8/8 zadań, 297 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -808,7 +808,7 @@ W a6cbe3a [295/295 prób prototypu](https://github.com/Lipskus/MailLido/actions/
 
 ### F2 · 26 · ekran 55
 
-W 30264b0 przeszło [296/296 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
+W 30264b0 przeszło [297/297 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
 
 W widoku kopii dodano osobną symulację zapisu, odczytu i usunięcia próbki. Wynik dotyczy konkretnego miejsca i katalogu. Zmiana celu nie przenosi potwierdzenia. Częściowy transfer nie zastępuje ostatniego pełnego. Nie zapisano żadnych plików na zdalnym magazynie. Do weryfikacji w CI.
 
@@ -991,3 +991,7 @@ Podsumowanie korzysta z godzin wyznaczonych przez plan, także kiedy pierwsze mi
 ### F2 · weryfikacja 187d391
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Ponowne porównanie wizualne 05 i 41–46. Zmiana w 05 zmniejszyła udział dużych różnic, natomiast dodatkowe kontrolki i treść w 41–46 zwiększyły go. Średnio 13,68% wobec 13,59% w poprzednim zestawie. Po odświeżeniu zmienił się obraz w 38 z 59 prób.
+
+### F2 · 41 i 50 · klucz i audyt
+
+Syntetyczny token demo pojawia się przy utworzeniu. Stan karty przechowuje tylko końcówkę, opis i metadane. Odwołanie klucza po wygaśnięciu zachowuje stan sprzed decyzji. Dodano wyszukiwanie opisu oraz datę ostatniego dozwolonego odczytu. Próba 22 czeka na wynik. 9f8c710 i 5d0866b przeszły odpowiednio 324/324 oraz 325/325 testów. Foundation e3b4b3f potwierdziło wycofanie przypisań w katalogu.

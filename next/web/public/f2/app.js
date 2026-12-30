@@ -2772,21 +2772,20 @@ function filterKeys(){
  let count=0
  rows.forEach((tr,i)=>{
   const key=keys[i]
-  tr.hidden=(selected!=='Wszystkie'&&selected!==keyState(key))||![key.label,key.owner,key.scope,key.mask].some(v=>v.toLocaleLowerCase('pl').includes(query))
+  tr.hidden=(selected!=='Wszystkie'&&selected!==keyState(key))||![key.label,key.owner,key.scope,key.mask,key.description||''].some(v=>v.toLocaleLowerCase('pl').includes(query))
   if(!tr.hidden)count++
  })
  $('#keyCount').textContent=count?'Widoczne: '+count+' z '+keys.length:'Brak kluczy dla tych filtrów'
 }
 function apiDesk(intro,log){
  const keys=apiKeys()
- const rows=keys.map((key,i)=>[row(icon('file'),esc(key.label)),'••••'+esc(key.mask),esc(key.scope),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
+ const rows=keys.map((key,i)=>[stack(row(icon('file'),esc(key.label)),key.description?'<small>'+esc(key.description)+'</small>':''),'••••'+esc(key.mask),esc(key.scope),esc(s.lastKeyUse?.[i]||'—'),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
   stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),btn('checkKey:'+i,'Sprawdź')])
- const filters=row(input('keyQuery','Szukaj klucza, właściciela lub zakresu',s.keyQuery||'','search'),select('keyState','Stan',['Wszystkie','Aktywny','Wygasł','Unieważniony'],s.keyState),btn('resetKeys','Wyczyść'))
+ const filters=row('<input type="search" name="keyQuery" aria-label="Szukaj klucza, właściciela lub zakresu" placeholder="Szukaj klucza, właściciela lub zakresu" value="'+esc(s.keyQuery||'')+'">','<small id="keyCount" aria-live="polite"></small>',select('keyState','Stan',['Wszystkie','Aktywny','Wygasł','Unieważniony'],s.keyState),btn('resetKeys','Wyczyść'))
  const clock=row('Data symulacji · '+shortDate(s.keyDate||'2025-01-21'),btn('keyDay','Następny dzień'))
- return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(heading('Klucze API · '+keys.filter(k=>keyState(k)==='Aktywny').length+' aktywnych'),
-  filters,'<small id="keyCount" aria-live="polite"></small>',table('Nazwa|Klucz|Zakres|Właściciel|Wygasa|Stan|Próba odczytu',rows),log,clock),
-  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
-   '<div class="warning">Symulacja zapisuje wyłącznie opis i oznaczenie klucza. Dostęp wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+ return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(filters,table('Nazwa|Klucz|Zakres|Ostatnie użycie|Właściciel|Wygasa|Stan|Odczyt',rows),log,'<div id="tokenOnce" hidden></div>',clock),
+  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza *','','text','maxlength="80"'),input('description','Opis','','text','maxlength="120"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
+   '<div class="warning">Token testowy zobaczysz tylko raz. Wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
 }
 const senderDomains=['zespol.example','port.example','marina.example']
 function domainDesk(intro){
@@ -3157,7 +3156,7 @@ function authView(name,...parts){
 }
 function extra(a,k){
  const checked=k=>field(k)?.checked
- let msg=''
+ let msg='',oneTimeToken
  const previousHash=location.hash
  switch(a){
  case 'machine':s.incoming='Automat · kontrola pozostaje';break
@@ -3813,7 +3812,8 @@ function extra(a,k){
    delete s.keyQuery;delete s.keyState
    const scope=[checked('read')?'Odczyt kontaktów':'',checked('write')?'Edycja kontaktów':''].filter(Boolean).join(', ')
    s.localKeys??=[]
-   s.localKeys.push({label:val('name'),scope,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:crypto.randomUUID().slice(-4)})
+   oneTimeToken='demo_'+crypto.randomUUID()
+   s.localKeys.push({label:val('name'),description:val('description'),scope,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:oneTimeToken.slice(-4)})
    recordChange('Utworzenie klucza',val('name'),'Brak klucza',scope)
    delete s.fields[41];msg='Utworzono klucz testowy';break
   }
@@ -4134,6 +4134,7 @@ function extra(a,k){
  case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break
  case 'auditClear':delete s.auditFilters;s.auditQuery='';s.auditIndex=null;break
  case 'auditItem':s.auditIndex=+k;break
+ case 'hideToken':$('#tokenOnce').replaceChildren();$('#tokenOnce').hidden=true;field('keyQuery').focus();return
  case 'resetKeys':delete s.keyQuery;delete s.keyState;break
  case 'keyDay':
   if(id!==41||limited()||delegate)return
@@ -4144,6 +4145,7 @@ function extra(a,k){
   if(!key)return
   const allowed=key.read&&keyState(key)==='Aktywny'&&!s.withdrawn
   msg=allowed?'Próba odczytu · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':keyState(key)==='Wygasł'?'klucz wygasł':s.withdrawn?'dostęp cofnięty':'brak zakresu odczytu')
+  if(allowed){s.lastKeyUse??={};s.lastKeyUse[k]=shortDate(s.keyDate||'2025-01-21')}
   recordChange('Próba odczytu',key.label,'Bez zmian','Bez zmian',allowed?'Dozwolono':'Odmowa')
   break
  }
@@ -4156,9 +4158,10 @@ function extra(a,k){
   dialog.close()
   const key=k?s.localKeys?.[+k-1]:null
   if(k&&(!key||key.revoked)||!k&&s.revoked)return
+  const before=keyState(key||apiKeys()[0])
   if(key)key.revoked=true
   else s.revoked=true
-  recordChange('Unieważnienie klucza',key?.label||'CRM','Aktywny','Unieważniony')
+  recordChange('Unieważnienie klucza',key?.label||'CRM',before,'Unieważniony')
   msg='Dalsze próby dostępu tym kluczem będą odrzucane.';break
  }
  case 'scopeSearch':s.searchScope=+k;break
@@ -4280,6 +4283,12 @@ function extra(a,k){
  // Let hashchange mount the new form once, so the first edit survives.
  if(previousHash!==location.hash)return persist()
  render()
+ if(oneTimeToken){
+  const panel=$('#tokenOnce')
+  panel.hidden=false
+  panel.innerHTML=stack(heading('Jednorazowy podgląd · symulacja'),'<code>'+esc(oneTimeToken)+'</code>',btn('hideToken','Ukryj token'))
+  panel.querySelector('button').focus()
+ }
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
