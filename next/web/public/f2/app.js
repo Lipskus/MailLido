@@ -598,7 +598,7 @@ function action(a,k){
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
- case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.unknown=true;shareState();location.hash=url(27);break
+ case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&s.unknown){location.hash=url(27);break}
@@ -892,7 +892,6 @@ function extraPanel(n){
  }
  case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop?'Sprzeciw':s.reserved?stack('Porty · Mariny DE czeka 14 dni',table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
- case 27:return s.resolution?box(heading('Rozliczono #P-1042'),esc(s.resolution)):''
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
  case 37:{
   const stats=reportData(s.narrow)
@@ -1262,6 +1261,29 @@ function salesDesk(n){
  grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',money(won?12000:0)],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?'12 000 EUR':'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
 }
 
+function attemptReview(){
+ const picked=s.attemptIndex||0
+ const tries=people.slice(0,12).map(([name,firm,subject,time],i)=>({
+  name,firm,subject,time:i?time:'10:43',address:i?contactMail(i):(s.attemptTo||s.mail),
+  ref:'#P-'+(1042-i),done:i?s.reviewed?.[i]:s.resolution
+ }))
+ const t=tries[picked]
+ const pending=tries.filter(x=>!x.done).length
+ const entries=tries.map((x,i)=>[
+  row(ava(x.name),btn('attempt:'+i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
+  esc(x.firm),esc(x.subject),'Dzisiaj, '+x.time,x.done?tag('Rozliczono'):'<span class="uncertain">⚠ Nieznany</span>'
+ ])
+ const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
+ const detail=stack(heading('Wynik wysyłki: Nieznany'),
+  t.done?mint('Rozliczono '+t.ref+' · bez ponowienia<br>'+esc(t.done)):'<div class="warning">Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
+  '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
+  heading('Oś czasu (SMTP)'),event('Połączono z serwerem',email,t.time),event('Przekazano treść','Oczekiwanie na wynik',t.time),event('Zerwanie połączenia','Przyjęcie wiadomości niepotwierdzone',t.time),
+  heading('Dowód techniczny'),'<code>Message-ID: &lt;'+t.ref.slice(1)+'@zespol.example&gt;<br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>',
+  t.done?'':area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
+  row('<button disabled>Ponów wysyłkę</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
+  picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
+ return '<div class="tabs">'+link(1,'Poczta')+link(26,'Kolejka wysyłek')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
+}
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -1309,7 +1331,7 @@ function screen(n){
  case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),Math.max(0,Number(s.fields[45]?.limit||50)-Math.max(s.manual||0,Number(s.fields[45]?.reserve||10)))],['biuro@zespol.example',50,10,40]]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
  case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy','20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum','60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
  case 26:return queueView()
- case 27:return layout(stack(heading('Próba SMTP · #P-1042'),event('Połączono',email,'10:42'),event('Przekazano treść','Oczekiwanie na końcowy wynik','10:42'),event('Zerwanie połączenia','Brak końcowej odpowiedzi serwera. Nie wiadomo, czy przyjęto wiadomość.','10:43')),stack(heading('Nie ponawiaj automatycznie'),area('evidence','Ustalenia operatora',''),btn('resolve','Zakończ bez ponawiania'),' <button disabled>Ponów</button>',link(1,'Wróć do wątku')))
+ case 27:return intro+attemptReview()
  case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
  case 29:case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
@@ -1763,7 +1785,15 @@ function extra(a,k){
  case 'sample':if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
- case 'resolve':if(s.resolution)return notice('Próba już rozliczona.');if(!val('evidence'))return notice('Opisz ustalenia.');s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;s.draft='';shareState();msg='Zakończono bez ponawiania';break
+ case 'attempt':s.attemptIndex=+k;break
+ case 'resolve':{
+  const idx=s.attemptIndex||0
+  if(idx?s.reviewed?.[idx]:s.resolution)return notice('Próba już rozliczona.')
+  if(!val('evidence'))return notice('Opisz ustalenia.')
+  if(idx){s.reviewed??={};s.reviewed[idx]=val('evidence')}
+  else{s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;shareState()}
+  msg='Zakończono bez ponawiania';break
+ }
  case 'won':case 'lost':s.stage=a==='won'?'Wygrane':'Przegrane';break
  case 'ics':{
   if(!cleanMeeting()||!s.editMeeting)return notice('Najpierw zapisz termin.')
@@ -1826,6 +1856,7 @@ document.addEventListener('input',e=>{
  if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
+ if(id===27&&name==='evidence'){s.reviewNotes??={};s.reviewNotes[s.attemptIndex||0]=value;persist()}
  if(!s.workspace&&id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;if(name==='to'&&$('#recipientPanel'))$('#recipientPanel').innerHTML=recipientPanel();persist()}
 })
 
@@ -1843,8 +1874,6 @@ function panels(n){
   ['Wysłane','Tylko odczyt · 0 nowych','10:41'],
   ['Import historii','48 732 wiadomości · zakończono','09:00']])
  const responses=table('Odbiorca|Firma|Odpowiedź|Sekwencja',audience.filter(x=>x.status==='Odpowiedź').map((x,i)=>[i?x.name:link(1,x.name),x.company,i?'20 sty':'10:38',tag('Zatrzymana')]))
- const attempts=table('Czas|Operacja|Wynik',[
- ['10:42:01','Połączenie','OK'],['10:42:02','Nadawca','250'],['10:42:03','Odbiorca','250'],['10:42:04','Początek danych','354'],['10:42:05','Koniec danych','Bez odpowiedzi'],['10:43:05','Zamknięcie','Przekroczony czas']])
  if(n>=43&&n<=57&&n!==53)side=menu('Ustawienia',[59,48,49,43,44,45,46,47,40,50,51,52,54,55,56,57])
  if(n>=35&&n<=42)side=menu('Narzędzia',[35,36,37,38,39,40,41,42])
  if(n===4||n===67)side=menu('Agenda zespołu',[32,1,33,29])+history('Zespół',[[adam,'Poczta i sprzedaż'],[ewa,'Zadania']])
@@ -1872,7 +1901,6 @@ function panels(n){
    ['4. Uruchomienie',s.started?link(26,'W kolejce'):'Nie rozpoczęto']
   ])
   detail+='<hr>'+link(24,'Sprawdź nadawców');break
- case 27:main=attempts;break
  case 28:main=history('Wersje szablonu',[['Wersja 2','Zmieniono treść PL','21 sty'],['Wersja 1','Utworzył Adam','17 sty']]);detail=box(heading('Podgląd · zwykły tekst'),'<p style="white-space:pre-wrap">'+esc(s.fields[28]?.body||plain)+'</p>');break
  case 31:main=history('Historia szansy',[['Kontakt',quote,'10:38'],['Przesłano ofertę',link(1,'Wątek Marty'),'10:15'],['Dokumenty',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break

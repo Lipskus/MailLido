@@ -281,3 +281,19 @@ main[data-screen="64"]>.auth label{text-align:left}
  main[data-screen="53"]>.auth img{position:static;margin:0 auto 2em}
  main>.auth input{font-size:16px}
 }
+
+.attempts{grid-template-columns:59% 41%;font-size:.87em;min-height:calc(100dvh - 11em)}
+.attempts>section{padding:.45em}
+.attempts td{padding:.33em .5em}
+.attempts td:nth-last-child(-n+2){white-space:nowrap}
+.attempts tr:has([aria-pressed=true]){background:var(--sel)}
+.attempts td button{text-align:left;padding:.18em}
+.attempts small{display:block;font-weight:400}
+.uncertain{background:var(--amber);color:var(--warn);padding:.27em .58em;border-radius:1em}
+.attempts aside>*+*{margin-top:.65em}
+.attempts dl{display:grid;grid-template-columns:31% 1fr;gap:.24em;margin-bottom:0}
+.attempts dd{margin:0;font-weight:600}
+.attempts .event{padding:.14em 0 .14em 1.4em}
+.attempts code{display:block;border:1px solid var(--line);border-radius:6px;padding:.7em}
+.attempts textarea{min-height:3em;height:3.6em}
+@media(max-width:900px){.attempts{display:flex;flex-direction:column;font-size:1em}.attempts>section .scroll{max-height:32dvh}.attempts table{min-width:49em}.attempts>aside{padding:.8em}}

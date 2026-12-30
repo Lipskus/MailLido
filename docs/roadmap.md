@@ -177,3 +177,6 @@ Układ konta i publicznej decyzji, klawisz Enter, maskowanie kodu, walidacja e-m
 ### F2 · adresat i pliki
 Historia w edytorze zależy od adresu. Zmiana odbiorcy lub firmy wymaga zdjęcia nieaktualnego załącznika. [Próby 06/30/53](../next/web/tests/f2-recipient-context.spec.ts) obejmują powrót do szkicu po odświeżeniu.
 F3: [Foundation CI dla zadań](https://github.com/Lipskus/MailLido/actions/runs/52726660010) — 8 zadań zakończonych powodzeniem.
+
+### F2 · 27, nieznany wynik
+Lista 12 prób z historią SMTP, identyfikatorem i osobnymi ustaleniami po przeładowaniu. Rozliczenie nie oznacza doręczenia i nie kasuje szkicu odpowiedzi. [Próba 18](../next/web/tests/f2-attempts.spec.ts) dotyczy stanu przeglądarki; nie symuluje restartu procesu Celery.

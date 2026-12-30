@@ -45,7 +45,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |15|Treść indywidualna|porównanie oryginału i nowej wersji|
 |16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
 |17|Pierwszeństwo kampanii|kolejność w czasie|
-|18|Nieznany wynik|restart pracownika|
+|18|[Rozliczanie osobnych prób i zachowanie szkicu](../../next/web/tests/f2-attempts.spec.ts)|restart pracownika na serwerze|
 |19|Dwie waluty|zestawienie po walutach|
 |20|Spotkanie nocne|odroczenie alertu|
 |21|Pauza reguły|zdarzenie z kolejki|
