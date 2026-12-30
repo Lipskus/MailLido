@@ -38,8 +38,8 @@ dialog textarea[name=draft]{min-height:40vh}
  button,.item,.tabs a,tr{transition:background-color 120ms,color 120ms,box-shadow 120ms}
  button:active{transform:translateY(1px)}
  details[open]>p{animation:appear 130ms ease-out}
- @keyframes appear{from{opacity:.68;transform:translateY(4px)}to{opacity:1;transform:none}}
- @keyframes sheet{from{opacity:.75;transform:translateY(22px)}to{opacity:1;transform:none}}
+ @keyframes appear{from{opacity:.68}to{opacity:1;transform:none}}
+ @keyframes sheet{from{opacity:.75}to{opacity:1;transform:none}}
 }
 
 main[data-screen="60"] .auth{max-width:60em}

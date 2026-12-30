@@ -1523,3 +1523,7 @@ Ciemna agenda ma przyciski wczoraj, dzisiaj i jutro prowadzące do właściwego 
 ### F3 · potwierdzenie b466e6e
 
 [Foundation b466e6e](https://github.com/Lipskus/MailLido/actions/runs/52853250591) · 9/9 zadań, 344 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono ponowienie zaproszenia, cofnięcie podczas rejestracji, wycofanie zmian po awarii dziennika oraz kwalifikację w testowym katalogu. Z dwóch równoczesnych kandydatów dla jednej osoby tylko jeden został dopuszczony do kolejki. Drugi czekał, a po przyjęciu pierwszego wymagał decyzji. Odrębna próba zatrzymała zaakceptowany wyjątek po sprzeciwie na innym adresie.
+
+### F2 · 66 · stabilny panel przy otwarciu
+
+[Próba 27 na cc7f646](https://github.com/Lipskus/MailLido/actions/runs/52852360182) wykazała dolną krawędź na 1084 px przy wysokości 1080 px podczas wejścia na ekran. Usunięto przesunięcia o 4 i 22 px z animacji wejściowych. Pozostawiono zmianę przezroczystości. Warunek widoczności i próba rzeczywistych kliknięć pozostały bez zmian.
