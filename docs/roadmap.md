@@ -1353,3 +1353,7 @@ Poprawiono nagłówek pierwszego kontaktu i podpis pola telefonu. Tytuł zadania
 ### F2 · weryfikacja d121213
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Wszystkie 59 prób zachowało sprawdzane właściwości interfejsu. W 38 z 59 par zmieniły się piksele. Test raportu operacyjnego potwierdził cztery liczby i ich udziały na podstawie dziennych rekordów CSV.
+
+### F2 · nawigacja 39, 55, 65 i archiwum kopii
+
+Porównanie nagłówków 67 wzorców wskazało trzy z ikonami działów. Piktogramy pozostawiają nazwę dostępną dla czytnika. Próba sprawdza widoczność linku, liczbę ikon i szerokość paska przy 1301 px. Na 55 powiększono wiersze kopii i podsumowanie, rozdzielono ustawienia. Poprawny plik nadal nie oznacza udanej próby odtworzenia. Wynik wizualny do ponownego pomiaru.

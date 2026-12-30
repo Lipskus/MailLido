@@ -1912,3 +1912,17 @@ main[data-screen="66"] #phonePanel1 .box{overflow-wrap:anywhere;white-space:pre-
  main[data-screen="66"] .taskMode>.task{padding:.75em 1.4em}
  main[data-screen="66"] .phoneConversation .phoneTabs{gap:1.75em}
 }
+
+main>header>a>svg{display:none}
+@media(min-width:1301px){
+ main>header>a:has(>svg){gap:.38em;padding-inline:.15em;font-size:.925em;white-space:nowrap}
+ main>header>a>svg{display:block;width:1.13em;height:1.13em;flex:none;margin:0}
+ main:is([data-screen="39"],[data-screen="55"],[data-screen="65"])>header>a:first-child{border-right:1px solid var(--line);width:93%;height:62%;justify-content:start}
+ main[data-screen="55"] .backupDesk .pairArchive h2{display:flex;align-items:center;gap:.45em;font-size:1.65em}
+ main[data-screen="55"] .pairArchive h2 svg{width:1.35em;height:1.35em;margin:0;color:var(--accent)}
+ main[data-screen="55"] .backupDesk .pairArchive table{font-size:1.09em}
+ main[data-screen="55"] .backupDesk .pairArchive td{padding-block:.19em}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive{padding-top:.95em;margin-top:1.15em}
+ main[data-screen="55"] .backupDesk .pairSummary>div{font-size:.96em}
+ main[data-screen="55"] .backupDesk>section h2:not(:first-child){border-top:1px solid var(--line);padding-top:.85em}
+}
