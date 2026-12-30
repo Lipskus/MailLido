@@ -1,0 +1,93 @@
+import time
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import Client
+from rest_framework.exceptions import PermissionDenied
+
+from accounts.models import AuditEvent, LoginSession, Membership, Organization
+from directory.models import OwnershipOffer
+from directory.ownership import propose, resolve
+from directory.views import Conflict
+from mailboxes.models import MailboxGrant
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def members():
+    cache.clear()
+    org = Organization.objects.create(name="Port")
+    result = []
+    for name, role in [("adam", "owner"), ("ewa", "member"), ("jan", "member")]:
+        user = get_user_model().objects.create_user(username=name, password="test-password-only")
+        member = Membership.objects.create(user=user, organization=org, role=role)
+        client = Client()
+        response = client.post(
+            "/api/v1/auth/login/",
+            {"username": name, "password": "test-password-only"},
+            content_type="application/json",
+        )
+        assert response.status_code == 200
+        result.append((member, client))
+    return result
+
+
+def current(client):
+    response = client.get("/api/v1/workspace/")
+    assert response.status_code == 200
+    return response.wsgi_request
+
+
+def test_transfer_requires_acceptance_and_ends_both_sessions_without_grants(members):
+    (owner, first), (target, second), (_, third) = members
+    offer = propose(current(first), target.pk)
+    with pytest.raises(Conflict):
+        propose(current(first), target.pk)
+    with pytest.raises(PermissionDenied):
+        resolve(current(third), offer, "accept")
+    with pytest.raises(PermissionDenied):
+        resolve(current(first), offer, "accept")
+    assert Membership.objects.get(role="owner") == owner
+    assert target.role == "member"
+    resolve(current(second), offer, "accept")
+    assert Membership.objects.get(role="owner") == target
+    assert Membership.objects.get(role="admin") == owner
+    assert not MailboxGrant.objects.exists()
+    assert LoginSession.objects.filter(revoked=True).count() == 2
+    for client in (first, second):
+        assert client.get("/api/v1/workspace/").status_code == 403
+    current(third)
+    assert AuditEvent.objects.filter(action="ownership.accepted").count() == 1
+
+
+@pytest.mark.parametrize("action", ["cancel", "decline"])
+def test_withdrawal_keeps_owner_and_rejects_replay(members, action):
+    (owner, first), (target, second), _ = members
+    offer = propose(current(first), target.pk)
+    resolve(current(first if action == "cancel" else second), offer, action)
+    with pytest.raises(Conflict):
+        resolve(current(second), offer, "accept")
+    assert Membership.objects.get(role="owner") == owner
+    assert propose(current(first), target.pk) != offer
+
+
+def test_stale_identity_revocation_and_disabled_successor(members):
+    (owner, first), (target, second), _ = members
+    request = current(first)
+    request.session["authenticated_at"] = time.time() - 301
+    with pytest.raises(PermissionDenied):
+        propose(request, target.pk)
+    assert not OwnershipOffer.objects.exists()
+    offer = propose(current(first), target.pk)
+    pending = current(second)
+    LoginSession.objects.filter(user=target.user).update(revoked=True)
+    with pytest.raises(PermissionDenied):
+        resolve(pending, offer, "accept")
+    target.active = False
+    target.save(update_fields=["active"])
+    with pytest.raises(PermissionDenied):
+        resolve(pending, offer, "accept")
+    resolve(current(first), offer, "cancel")
+    assert Membership.objects.get(role="owner") == owner

@@ -795,3 +795,9 @@ Pola wyboru przy nazwach pozwalają zestawić oferty z kilku stron. Salda EUR i 
 ### F2 · 09 i 31 · ekran 13
 
 Podgląd scalenia pokazuje firmę, właściwy wątek, telefon po utworzeniu zadania, otwarte szanse i notatki danej osoby. Wartości źródłowe obu stanowisk pozostają dostępne. Zmniejszono odstępy na liście par, by ograniczyć zawijanie. Nowa próba sprawdza powrót z wątku, oddzielne kwoty i brak notatki Marty po wybraniu innej pary. Do sprawdzenia w CI.
+
+### F2 · 27 i 54 · weryfikacja oraz F3 · U4
+
+W b141cc1 przeszło [294/294 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52806656669) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52806656706). Chromium przy powiększeniu 2× zmienił szerokość z 1440 do 720 CSS px, wysokość wyniosła 406, dokument miał 720 px szerokości. Działają powrót z diagnostyki i wybór jednego odsyłacza do wątku.
+
+U4 wymaga przyjęcia przekazania własności. Dodano usługę w wydzielonym katalogu i testy na sesjach Django. Dotychczasowy mechanizm produkcyjny v1 pozostaje jednostronny. Zmiana nie włącza produkcyjnego API ani nie przekazuje własności instalacji.

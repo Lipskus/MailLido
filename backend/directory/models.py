@@ -117,3 +117,13 @@ class MailboxReadKey(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     revoked_at = models.DateTimeField(null=True)
     last_used_at = models.DateTimeField(null=True)
+
+
+class OwnershipOffer(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey("accounts.Membership", on_delete=models.PROTECT, related_name="+")
+    successor = models.ForeignKey("accounts.Membership", on_delete=models.PROTECT, related_name="+")
+    owner_version = models.PositiveIntegerField()
+    successor_version = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    state = models.CharField(max_length=16, default="pending")
