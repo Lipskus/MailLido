@@ -1663,3 +1663,7 @@ Przed przekazaniem i przy końcowym zapisie kontrolujemy adres. Nowy list i kopi
 ### F2 · 32 · karta telefonu i priorytet
 
 Powiązania z osobą, firmą i wątkiem są w karcie telefonu. Po zmianie pracodawcy nie kierujemy do dawnej firmy. Priorytet trafia do wspólnego planu po zapisie zadania. Lista pokazuje rozmówcę pod tematem. W widoku zespołu bez telefonów filtry są bezpośrednio pod zakładkami. Test obejmuje zapis, powrót i zmianę roli.
+
+### F2 · 27 · wynik nieznany
+
+Oś SMTP rozróżnia przyjęcie nadawcy i odbiorcy, przekazanie treści i brak końcowego potwierdzenia. Ostatni krok ma znak ostrzeżenia. Decyzja operatora oraz niedostępne ponowienie pozostają obok siebie. W powiązaniach zadania na ekranie 32 poprawiono ikonę firmy.

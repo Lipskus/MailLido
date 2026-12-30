@@ -461,7 +461,7 @@ function taskForm(i=0){
  return stack(
   between('<h3>'+icon(id===66||id===32?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
   id===66?'<div class="callIdentity">'+icon('user')+esc(i?people[i][0]:directoryName())+'<span>'+esc(i?people[i][1]:s.affiliation||'Port')+'</span></div>':'',
-  id===32?'<div class="jobLinks">'+heading('Powiązania')+row(icon('user'),recordLink(2,i,i?customer(i):directoryName()))+row(icon('company'),!i&&s.employerChanged?esc(s.affiliation):recordLink(7,i,i?people[i][1]:s.affiliation||'Port'))+row(icon('mail'),'<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>')+'</div>':'',
+  id===32?'<div class="jobLinks">'+heading('Powiązania')+row(icon('user'),recordLink(2,i,i?customer(i):directoryName()))+row(icon('building'),!i&&s.employerChanged?esc(s.affiliation):recordLink(7,i,i?people[i][1]:s.affiliation||'Port'))+row(icon('mail'),'<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>')+'</div>':'',
   id===32?select('jobPriority','Priorytet',agendaLevels,agendaPriority(i)):'',
   input('number',id===32?'Numer telefonu':id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
@@ -3392,7 +3392,7 @@ function attemptReview(){
   row('<button disabled>Ponów</button>',btn('resolve','Sprawdź decyzję'))):stack(
    area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
    select('verdict','Decyzja',['Zakończ bez ponawiania','Nadal nie wiem','Potwierdzono wysłanie','Potwierdzono brak wysyłki'],s.verdictDrafts?.[picked]),
-   row('<button disabled>Ponów</button>',btn('resolve','Zapisz decyzję')))
+   row('<button disabled>Ponów</button>',btn('resolve','Zapisz decyzję','primary')))
 
  const entries=visible.map(x=>[
   row(ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
@@ -3400,9 +3400,9 @@ function attemptReview(){
  ])
  const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
  const detail=stack(heading(t.done?'Próba rozliczona':'Wynik wysyłki: Nieznany'),
-  t.done?mint('Rozliczono '+t.ref+'<br>'+esc(t.done)):'<div class="warning">Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
+  t.done?mint('Rozliczono '+t.ref+'<br>'+esc(t.done)):'<div class="warning">⚠ Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
   '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+icon(['mail','file','clock','user','user','building'][i])+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
-  heading('Oś czasu (SMTP)'),event('Połączono z serwerem',email,t.time),event('Przekazano treść','Oczekiwanie na wynik',t.time),event('Zerwanie połączenia','Przyjęcie wiadomości niepotwierdzone',t.time),
+  heading('Oś czasu (SMTP)'),'<ol class="smtpTrace">'+['Połączono z serwerem','Nadawca i odbiorca zaakceptowani · 250','Przekazano treść · po 354','Zerwanie połączenia · brak potwierdzenia przyjęcia'].map((step,i)=>'<li><span aria-hidden="true">'+(i===3?'!':'✓')+'</span><time>'+esc(t.time)+'</time>'+step+'</li>').join('')+'</ol>',
   heading('Dowód techniczny'),'<code>Message-ID: &lt;'+t.ref.slice(1)+'@zespol.example&gt;<br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>',
   options,isolated?'':picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div>'+controls+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')

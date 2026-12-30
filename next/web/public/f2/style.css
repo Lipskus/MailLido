@@ -2279,3 +2279,15 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .caseGroups td{padding-block:.42em}
  .caseGroups th{background:var(--soft)}
 }
+.smtpTrace{list-style:none;padding:0}
+.smtpTrace li{display:grid;grid-template-columns:1.3em 3.5em 1fr;gap:.45em;align-items:baseline;padding:.24em 0}
+.smtpTrace li span{background:var(--accent);color:white;border-radius:50%;text-align:center;line-height:1.3em}
+.smtpTrace li:last-child span{background:#ffde91;color:#6b3800;font-weight:700}
+.smtpTrace time{font-variant-numeric:tabular-nums}
+.attempts aside .row:has([data-action=resolve]) button{flex:1;padding:.7em}
+.attempts aside .warning{padding:.75em}
+@media(min-width:1051px){
+ .attempts>section td:first-child .row{flex-wrap:nowrap}
+ .attempts>section td:first-child button{min-width:0;overflow-wrap:anywhere}
+ .attempts>section td:first-child .avatar{flex-shrink:0}
+}
