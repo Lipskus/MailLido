@@ -1587,3 +1587,7 @@ Podgląd administratora z bieżącym potwierdzeniem tożsamości podaje liczby o
 ### F2 · 09 · porównanie duplikatów na ekranie 13
 
 Nagłówki rozróżniają źródła, a powiązania pokazują grupy ręczne konkretnej osoby. Nowa próba przechodzi od zaznaczenia w 05 przez scalenie, przeładowanie i inną parę do ponownego otwarcia grupy w 08. Dane z pionową kreską w nazwie nie tworzą kolejnej kolumny.
+
+### F2 · 29, 30 i 39 · kolejność etapów sprzedaży
+
+Zmianę kolejności otwartych etapów można anulować lub zapisać. Wygrane i przegrane zachowują znaczenie i położenie. Test sprawdza ofertę po zmianie kolejności, kwoty PLN i EUR oraz przejście do właściwego zestawienia raportu.

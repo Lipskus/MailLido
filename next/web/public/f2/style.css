@@ -2201,3 +2201,18 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="13"] .mergeDesk .module>aside .event>div{padding-block:.24em}
  main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{padding-block:.52em}
 }
+
+.stageSettings{display:grid;gap:.22em}
+.stageSetting{display:flex;align-items:center;gap:.6em;border:1px solid var(--line);border-radius:.32em;background:var(--bg);padding:.5em .65em;flex-wrap:wrap}
+.stageSetting>b{margin-left:auto}
+.dealList aside [data-action=orderStages]{color:var(--accent);font-weight:600}
+@media(min-width:1301px){
+ main[data-screen="30"] .grid.salesDesk{grid-template-columns:72.4% 27.6%}
+ main[data-screen="30"] .dealList section{padding:.75em}
+ main[data-screen="30"] .dealList section td{padding-block:.65em}
+ main[data-screen="30"] .dealList section td .avatar{width:2.35em;height:2.35em}
+ main[data-screen="30"] .dealList section td:nth-child(3){width:23%}
+ main[data-screen="30"] .dealList section td:nth-child(3) small{display:block;font-size:.92em}
+ main[data-screen="30"] .dealList aside{background:var(--bg);padding:1em}
+ main[data-screen="30"] .stageSetting{padding-block:.42em}
+}

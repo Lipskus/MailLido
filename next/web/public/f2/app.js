@@ -575,7 +575,7 @@ function currentEmployer(port='Port'){
 }
 function card(){
  const offerFile=libraryFiles()[0]
- const stageNumber=Math.min(5,salesStages.indexOf(s.stage)+1)
+ const stageNumber=Math.min(5,stageOrder().indexOf(s.stage)+1)
  const stageMeter='<div class="contactStages" role="progressbar" aria-label="Etap szansy" aria-valuetext="'+esc(s.stage)+'" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+stageNumber+'">'+
   Array.from({length:5},(_,i)=>'<span class="'+(i<stageNumber?(s.stage==='Przegrane'?'closedLost':'reached'):'')+'"></span>').join('')+'</div>'
  const moved=s.affiliation&&s.affiliation!=='Port'
@@ -3128,6 +3128,26 @@ function restoreDesk(){
 
 }
 const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
+function stageOrder(){
+ const order=s.pipelineOrder
+ return Array.isArray(order)&&order.length===4&&salesStages.slice(0,4).every(name=>order.includes(name))?[...order,...salesStages.slice(4)]:salesStages
+}
+function stageSettings(data){
+ const rows=stageOrder().map(stage=>{
+  const i=salesStages.indexOf(stage)
+  return '<div class="stageSetting" data-stage="'+i+'"><span class="stageLabel stage'+i+'">'+stage+'</span>'+
+   (i>=4?tag(i===4?'Zamykający · 100%':'Zamykający · 0%'):'')+
+   '<b>'+data.filter(d=>d.stage===stage).length+'</b></div>'
+ })
+ return '<div class="stageSettings">'+rows.join('')+'</div>'+(limited()||delegate||s.withdrawn?'':btn('orderStages','Zmień kolejność etapów','flat'))
+}
+function orderStages(order){
+ const items=order.map((stage,i)=>between('<span class="stageLabel stage'+salesStages.indexOf(stage)+'" data-order-stage="'+salesStages.indexOf(stage)+'">'+stage+'</span>',
+  row(...[-1,1].map(delta=>order[i+delta]?btn('shiftStage:'+i+'_'+delta,delta<0?'↑':'↓').replace('<button','<button aria-label="'+stage+' · przesuń '+(delta<0?'wyżej':'niżej')+'"'):''))))
+ const content=stack(heading('Kolejność etapów otwartych'),...items,'Wygrane i przegrane pozostają na końcu. Zmiana kolejności nie przenosi szans.',
+  row(btn('cancelOrder','Anuluj'),btn('saveOrder','Zapisz kolejność','primary')))
+ show(content)
+}
 const money=(n,c='EUR')=>n==null?'Nieznana · '+c:(Number.isInteger(n)?String(n):n.toFixed(2).replace('.',',')).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' '+c
 function dealSum(rows,unit){
  const amounts=rows.filter(r=>r.unit===unit)
@@ -3207,7 +3227,7 @@ function salesDesk(n){
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
    btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy','current')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
-  const columns=salesStages.filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
+  const columns=stageOrder().filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
@@ -3239,8 +3259,8 @@ function salesDesk(n){
   const offset=Math.max(0,Math.min(s.salesOffset||0,Math.floor((rows.length-1)/size)*size))
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
-  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
-  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map((stage,i)=>between('<span class="stageLabel stage'+i+'">'+stage+'</span>',i>=4?tag(i===4?'Zamykający · 100%':'Zamykający · 0%'):'',String(data.filter(d=>d.stage===stage).length))),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
+  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),stageSettings(data),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
   const entries=visible.map(r=>{
    const info=forecastFor(r)
    const chance=info.chance
@@ -3272,7 +3292,7 @@ function salesDesk(n){
   breakdown='<section class="salesAmount stack" aria-live="polite">'+between(heading(groups[index]+' · '+sum(rows,unit)),btn('clearAmount','Zamknij zestawienie'))+
    (rows.length?table('Szansa|Etap|Opiekun|Wartość',rows.map(r=>[dealLabel(r),tag(r.stage),esc(r.owner),money(r.value,unit)])):'Brak szans w tej walucie i grupie.')+'</section>'
  }
- return '<div class="pipeline salesMetrics">'+salesStages.map((stage,i)=>'<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+data.filter(r=>r.stage===stage).length+'<br>'+amount(i,'EUR')+'<br>'+amount(i,'PLN')+'</span>').join('')+'</div>'+breakdown+
+ return '<div class="pipeline salesMetrics">'+stageOrder().map(stage=>'<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+data.filter(r=>r.stage===stage).length+'<br>'+amount(salesStages.indexOf(stage),'EUR')+'<br>'+amount(salesStages.indexOf(stage),'PLN')+'</span>').join('')+'</div>'+breakdown+
  grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',won?primaryValue():'0 EUR'],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?primaryValue():'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
 }
 
@@ -4644,6 +4664,24 @@ function extra(a,k){
   break
  case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
  case 'clearDeals':s.salesOffset=0;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
+ case 'cancelOrder':dialog.close();return
+ case 'orderStages':case 'shiftStage':case 'saveOrder':{
+  if(id!==30||limited()||delegate||s.withdrawn)return notice('Brak prawa zmiany ustawień lejka.')
+  if(a==='orderStages')return orderStages(stageOrder().slice(0,4))
+  const order=[...dialog.querySelectorAll('[data-order-stage]')].map(el=>salesStages[+el.dataset.orderStage])
+  if(!dialog.open||order.length!==4||!salesStages.slice(0,4).every(name=>order.includes(name)))return
+  if(a==='shiftStage'){
+   const [from,delta]=k.split('_').map(Number),to=from+delta
+   if(!order[from]||!order[to]||Math.abs(delta)!==1)return
+   const item=order.splice(from,1)[0]
+   order.splice(to,0,item)
+   orderStages(order)
+   dialog.querySelector('[data-action^="shiftStage:'+to+'_"]')?.focus()
+   return
+  }
+  s.pipelineOrder=order
+  dialog.close();msg='Zapisano kolejność etapów';break
+ }
  case 'findDeals':s.salesOffset=0;s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
  case 'filterBoard':
   s.boardOwner=val('boardOwner')==='Wszyscy'?'':val('boardOwner')
