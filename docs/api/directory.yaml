@@ -99,6 +99,45 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/contact-window/:
+    get:
+      operationId: contact_window_retrieve
+      tags:
+      - contact-window
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Window'
+          description: ''
+    put:
+      operationId: contact_window_update
+      tags:
+      - contact-window
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Window'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Window'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Window'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Window'
+          description: ''
   /api/v2/fields/:
     get:
       operationId: fields_list
@@ -1148,6 +1187,19 @@ components:
       - name
       - revision
       - rules
+    Window:
+      type: object
+      properties:
+        days:
+          type: integer
+          maximum: 32767
+          minimum: 1
+        revision:
+          type: integer
+          minimum: 1
+      required:
+      - days
+      - revision
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -710,3 +710,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Każda z ośmiu par ma własny adres widoku i historię. Potwierdzenie nie przenosi się na kolejną osobę. Wybór stanowiska i blokada dotyczą wybranej pary. Nieznany wiersz nie otwiera operacji na pierwszej osobie.
 - Formularz okresu kontaktu w lokalnej organizacji zasila reguły i kolejkę F2. W oddzielnej konfiguracji testowej v2 dodano odczyt i zapis okresu z rewizją, kontrolą administratora, walidacją i audytem. Brak podłączenia do produkcyjnego API. Nowe próby wymagają potwierdzenia w Actions.
+
+### F2 · 26 i F3 · 04, 25, 42
+
+[Prototyp 6155746](https://github.com/Lipskus/MailLido/actions/runs/52799048918) przeszedł 278/278 testów. [Foundation 65dff53](https://github.com/Lipskus/MailLido/actions/runs/52799959020) potwierdziło 239/239 testów backendu i wykryło nieaktualny kontrakt katalogu. Zaktualizowano YAML i typy TypeScript zgodnie z generatorem CI. Dodano próbę w pełnym edytorze wiadomości z odwołaniem sesji, powrotem do szkicu i kontrolą braku żądania wysyłki. Wynik wymaga kolejnego przebiegu.
