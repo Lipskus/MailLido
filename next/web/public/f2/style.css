@@ -1600,9 +1600,9 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 }
 .results aside .event{margin-left:1em;padding-left:1.55em}
 .results aside .event:before{width:1.58em;line-height:1.58em;left:-.82em;top:.35em}
-.results aside .event:nth-of-type(-n+2):before{color:var(--bg);background:var(--accent)}
-.results aside .event:nth-of-type(3):before{content:'↩'}
-.results aside .event:nth-of-type(4):before{content:'Ⅱ';color:var(--ink)}
+.participantTrail>.event:nth-of-type(-n+2):before{color:var(--bg);background:var(--accent)}
+.participantTrail>.event:nth-of-type(3):before{content:'↩'}
+.participantTrail>.event:nth-of-type(4):before{content:'Ⅱ';color:var(--ink)}
 .results aside .event p{font-size:.92em;line-height:1.35}
 .results .tools>input[type=search]{border:1px solid var(--line);border-radius:.45em;padding:.5em .7em;background:var(--bg);color:var(--ink)}
 .detailBack{display:none}
@@ -1670,3 +1670,10 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  .restoreDesk>section>.stack{display:flex;flex-direction:column;height:100%}
  .restoreDesk>section>.stack>.row:last-child{margin-top:auto;padding-top:.85em}
 }
+.contactStages{display:grid;grid-template-columns:repeat(5,1fr);gap:.32em}
+.contactStages span{height:.82em;border-radius:.28em;background:var(--line)}
+.contactStages .reached{background:var(--accent)}
+.contactStages .closedLost{background:var(--warn)}
+.results aside .row .stack>small{margin-top:0}
+.results aside .avatar.big,.results tr.selected .avatar{background:var(--sel);color:var(--accent)}
+.results .participantTrail>.event:nth-child(-n+2){border-color:var(--accent)}
