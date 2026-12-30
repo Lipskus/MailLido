@@ -1595,3 +1595,7 @@ Zmianę kolejności otwartych etapów można anulować lub zapisać. Wygrane i p
 ### F3 · potwierdzenie 1c05f91
 
 [Foundation 1c05f91](https://github.com/Lipskus/MailLido/actions/runs/52856915741) · 9/9 zadań, 374 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono podgląd zależności konta bez treści spraw oraz cofnięcie całej dezaktywacji przy błędzie dziennika. Klucze są odwoływane, a zakolejkowane i gotowe eksporty czyszczone w chwili dezaktywacji w pilotażu.
+
+### F3 · 59 · potwierdzenie zapisu
+
+W katalogu testowym zdarzenie potwierdzenia jest przypisane do listy i adresu. Powtórzenie nie tworzy drugiego zapisu ani nie przywraca wycofanego. Sam import, członkostwo w grupie i stary wpis bez potwierdzenia nie wystarczą. Zaufany identyfikator pochodzi z danych próbnych. Nie otwarto publicznego przyjmowania zgód.

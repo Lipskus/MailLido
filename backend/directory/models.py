@@ -156,6 +156,7 @@ class AffiliationChange(models.Model):
 
 
 class ListSubscription(models.Model):
+    confirmation = models.UUIDField(null=True, unique=True, editable=False)
     audience = models.ForeignKey(Audience, on_delete=models.PROTECT)
     identity = models.ForeignKey(RecipientIdentity, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)

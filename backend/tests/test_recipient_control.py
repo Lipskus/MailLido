@@ -24,7 +24,7 @@ from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
-from directory.contact_review import review, revoke_review, withdraw
+from directory.contact_review import confirm_subscription, review, revoke_review, withdraw
 from directory.models import Audience, ContactReview, ListSubscription, Person, PersonAddress
 from directory.reply_stop import confirm_reply_stop
 from directory.views import Conflict
@@ -851,7 +851,7 @@ def test_newsletter_review_binds_list_and_address(prepared_review, local_receive
     intent = draft("newsletter")
     with pytest.raises(Conflict):
         review(user, intent.pk, "CRM-1", audience=a.pk)
-    sub = ListSubscription.objects.create(audience=a, identity=contact.identity)
+    sub = confirm_subscription(user, a.pk, contact.pk, uuid.uuid4())
     with pytest.raises(Conflict):
         review(user, intent.pk, "CRM-1", audience=b.pk)
     review(user, intent.pk, "CRM-1", audience=a.pk)
@@ -859,7 +859,7 @@ def test_newsletter_review_binds_list_and_address(prepared_review, local_receive
         assert withdraw(user, sub.pk)
         assert not withdraw(user, sub.pk)
         if change == "resubscribe":
-            ListSubscription.objects.create(audience=a, identity=contact.identity)
+            confirm_subscription(user, a.pk, contact.pk, uuid.uuid4())
         if change == "other_address":
             other = RecipientIdentity.objects.create(email="other@port.example")
             ListSubscription.objects.create(audience=a, identity=other)
@@ -892,7 +892,7 @@ def test_review_does_not_replace_the_public_service(prepared_review, local_recei
     audience = None
     if kind == "newsletter":
         audience = Audience.objects.create(owner=user, name="A")
-        ListSubscription.objects.create(audience=audience, identity=contact.identity)
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
     review(user, intent.pk, "CRM-3", audience=audience.pk if audience else None)
     edge.available = False
     assert start_reviewed(intent, edge) == "marketing_blocked"
@@ -907,7 +907,7 @@ def test_address_block_overrides_approved_review(prepared_review, local_receiver
     audience = None
     if kind == "newsletter":
         audience = Audience.objects.create(owner=user, name="A")
-        ListSubscription.objects.create(audience=audience, identity=contact.identity)
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
     review(user, intent.pk, "CRM-4", audience=audience.pk if audience else None)
     if kind == "cold":
         Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
@@ -1002,3 +1002,57 @@ def test_review_file_bytes(prepared_review, local_receiver, settings, tmp_path, 
     else:
         assert start_reviewed(intent, edge) == "contact_blocked"
         assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+def test_confirmation_replay_never_restores_a_withdrawn_subscription(prepared_review):
+    user, contact, _, _ = prepared_review
+    a = Audience.objects.create(owner=user, name="A")
+    b = Audience.objects.create(owner=user, name="B")
+    event = uuid.uuid4()
+    sub = confirm_subscription(user, a.pk, contact.pk, event)
+    assert confirm_subscription(user, a.pk, contact.pk, event) == sub
+    assert AuditEvent.objects.filter(action="directory.list_confirmed").count() == 1
+    with pytest.raises(Conflict):
+        confirm_subscription(user, b.pk, contact.pk, event)
+    with pytest.raises(Conflict):
+        confirm_subscription(user, a.pk, contact.pk, uuid.uuid4())
+    assert withdraw(user, sub.pk)
+    with pytest.raises(Conflict):
+        confirm_subscription(user, a.pk, contact.pk, event)
+    assert not ListSubscription.objects.filter(withdrawn_at=None).exists()
+    assert confirm_subscription(user, a.pk, contact.pk, uuid.uuid4()) != sub
+
+
+def test_import_and_unverified_legacy_rows_are_not_confirmations(prepared_review, local_receiver):
+    user, contact, edge, draft = prepared_review
+    audience = Audience.objects.create(owner=user, name="A")
+    audience.members.add(Person.objects.get(owner=user))
+    intent = draft("newsletter")
+    with pytest.raises(ValidationError):
+        confirm_subscription(user, audience.pk, contact.pk, None)
+    with pytest.raises(Conflict):
+        review(user, intent.pk, "CRM-11", audience=audience.pk)
+    ListSubscription.objects.create(audience=audience, identity=contact.identity)
+    with pytest.raises(Conflict):
+        review(user, intent.pk, "CRM-11", audience=audience.pk)
+    assert start_reviewed(intent, edge) == "contact_blocked"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+def test_confirmation_rechecks_scope_and_rolls_back_on_audit_failure(prepared_review, monkeypatch):
+    user, contact, _, _ = prepared_review
+    foreign = get_user_model().objects.create_user(username="other-list-owner")
+    audience = Audience.objects.create(owner=user, name="A")
+    other = Audience.objects.create(owner=foreign, name="B")
+    with pytest.raises(PermissionDenied):
+        confirm_subscription(user, other.pk, contact.pk, uuid.uuid4())
+    with pytest.raises(PermissionDenied):
+        confirm_subscription(user, audience.pk, uuid.uuid4(), uuid.uuid4())
+
+    def fail(*args):
+        raise RuntimeError("unavailable audit")
+
+    monkeypatch.setattr("directory.contact_review.audit", fail)
+    with pytest.raises(RuntimeError, match="unavailable audit"):
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    assert not ListSubscription.objects.exists()

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import uuid
 
 from django.db import transaction
 from django.utils import timezone
@@ -15,7 +16,7 @@ from conversations.files import delivery_files
 from mailboxes.access import require_mailbox
 from mailboxes.models import MailboxGrant
 
-from .models import ContactReview, ListSubscription
+from .models import Audience, ContactReview, ListSubscription
 from .views import Conflict, scope, writer
 
 KINDS = {"cold", "promotion", "newsletter"}
@@ -28,6 +29,35 @@ def lock_member(user):
     if member.organization_id != org:
         raise PermissionDenied()
     return member
+
+
+@transaction.atomic
+def confirm_subscription(user, audience_id, identity_id, confirmation):
+    """Record an explicit, upstream-confirmed event, never infer it from CRM membership."""
+    lock_member(user)
+    if not isinstance(confirmation, uuid.UUID) or not confirmation.int:
+        raise ValidationError("A confirmation event is required")
+    audience = Audience.objects.select_for_update().filter(pk=audience_id, owner=user).first()
+    if not audience or not scope(user).filter(addresses__identity_id=identity_id).exists():
+        raise PermissionDenied()
+    previous = (
+        ListSubscription.objects.select_for_update().filter(confirmation=confirmation).first()
+    )
+    if previous:
+        if previous.audience_id != audience.pk or previous.identity_id != identity_id:
+            raise Conflict()
+        if previous.withdrawn_at:
+            raise Conflict()
+        return previous
+    if ListSubscription.objects.filter(
+        audience=audience, identity_id=identity_id, withdrawn_at=None
+    ).exists():
+        raise Conflict()
+    sub = ListSubscription.objects.create(
+        audience=audience, identity_id=identity_id, confirmation=confirmation
+    )
+    audit(user, "directory.list_confirmed", sub.pk)
+    return sub
 
 
 @transaction.atomic
@@ -98,6 +128,7 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         raise Conflict()
     if subscription and (
         subscription.withdrawn_at
+        or not subscription.confirmation
         or subscription.identity_id != intent.contact_id
         or subscription.audience.owner_id != user.pk
     ):
@@ -139,6 +170,7 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         basis,
         str(subscription.pk) if subscription else None,
         str(subscription.audience_id) if subscription else None,
+        str(subscription.confirmation) if subscription else None,
     ]
     return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
 
