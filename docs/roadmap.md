@@ -935,3 +935,7 @@ Zastąpiono stałą tabelę wyników historią wykonanych prób. Widok pokazuje 
 ### F2 · 22 i ekran 41 · stan kluczy
 
 Wyszukiwanie po właścicielu, nazwie, oznaczeniu i zakresie oraz filtr aktywnych, wygasłych i unieważnionych kluczy. Zmiana daty jest lokalna dla tej symulacji. Próba odczytu rozróżnia odmowę z powodu wygaśnięcia, odwołania i braku zakresu. Test obejmuje trzy klucze, zmianę dnia i odświeżenie. Bez generowania rzeczywistych tokenów.
+
+### F2 · 43, 45 i 46 · skrzynki
+
+Historia dziesięciu ostatnich kontroli osobno dla skrzynek. Nieudana próba nie aktualizuje ostatniego sukcesu. W czasie przerwy w odbiorze próba pobrania historii nie przesuwa licznika. Limity pod folderami, użytkownicy i diagnostyka z prawej. Podgląd zwykłego tekstu pokazuje nadawcę, Reply-To, język i tożsamość. Dodano próbę 23/32. Wynik CI oczekuje. 47a331c przeszedł 315/315.

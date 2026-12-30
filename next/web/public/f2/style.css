@@ -1548,3 +1548,7 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .apiDesk aside .warning{background:var(--amber);color:var(--warn);padding:1em;border-radius:.42em}
 .apiDesk table td svg{width:1.2em;height:1.2em;color:var(--accent)}
 .apiDesk table th{background:var(--soft)}
+.signatureSheet{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border:1px solid var(--line);border-radius:.5em;min-height:12em;padding:1.3em}
+.boxChecks summary{cursor:pointer;font-weight:600}
+.limitsDesk section>div.stack>label{display:grid;grid-template-columns:45% 1fr;align-items:center}
+.limitsDesk aside h2,.accountDesk .inspector aside h2{padding-bottom:.65em;border-bottom:1px solid var(--line)}

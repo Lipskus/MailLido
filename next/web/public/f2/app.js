@@ -745,7 +745,7 @@ function render(){
  if(id===8&&!denied)filterSegment()
  if(id===58&&!denied)filterResults()
  if(id===14&&!denied)signaturePreview()
- if(id===46&&!denied)$('#signature').textContent=val('signature')
+ if(id===46&&!denied)previewSender()
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.dataset.screen=String(id)
  if(id===63)resetCountdown()
@@ -1657,6 +1657,13 @@ function accounts(){
 function identity(address,language){
  return s.identities?.[address+'|'+language]||{sender:address,locale:language,signature:'Adam Kowalski · Zespół',reply:address,name:'Zespół',identity:'Zespół'}
 }
+function previewSender(){
+ for(const key of ['sender','name','reply','locale','identity']){
+  const node=document.getElementById('sample-'+key)
+  if(node)node.textContent=val(key)||'—'
+ }
+ $('#signature').textContent=field('signature').value
+}
 function signaturePreview(){
  const panel=$('#selectedIdentity')
  if(!panel)return
@@ -1689,18 +1696,25 @@ function mailboxSettings(n){
   row(link(43,'Anuluj'),spacer,btn('inactive','Zapisz jako nieaktywną'))))
  const lastTest=s.mailTests?.[selected]
  const state=bad?'Nieaktywna':down?'Błąd Reply-To':'Połączona'
+ const count=s.mailHistory?.[selected]||0
+ const attempts=s.boxAttempts?.[selected]||[]
+ const details=(...items)=>stack(...items.map(([a,b])=>between(a,b)))
+ const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(s.lastCheck?.[selected]||(!bad&&selected===email?'10:42':!bad&&selected==='biuro@zespol.example'?'10:39':'—'))],['Pobrane wiadomości',count+' / 1200'],['Stan',tag(state)]),
+  attempts.length?'<details class="boxChecks"><summary>Historia kontroli ('+attempts.length+')</summary>'+attempts.map(t=>between(esc(t.at),esc(t.result))).join('')+'</details>':'')
  const check=btn('test',n===43?'Ponów test':'Sprawdź odbiór')
  if(n===45)return caption+grid(stack(
   row(ava(selected),heading(esc(selected)),tag(state),spacer,check),
   list(['Historia','Od 01.01.2024'],['Tryb aktywny','Od 01.03.2024'],['Wysłane','Tylko odczyt'],['Reply-To',down?'Nieaktualny':'Monitorowany']),
-  '<progress max="1200" value="'+(s.mailHistory?.[selected]||0)+'"></progress>',
-  extraPanel(45)),stack(heading('Limity wysyłki'),input('limit','Dzienny limit',limits.limit,'number'),input('reserve','Rezerwa',limits.reserve,'number'),input('hour','Na godzinę',limits.hour,'number'),save('Zapisz limity'),log,
-  heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'Bez dostępu'),link(49,'Zmień uprawnienia'),link(43,'Wróć do skrzynek')),'module limitsDesk')
+  between('Status synchronizacji',down?'Pobieranie wstrzymane':Math.floor(count/12)+'%'),
+  '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
+  table('Folder|Stan|Uwagi',[['Wysłane',bad?'Nieaktywna':'Tylko odczyt','Historia bez wysyłki'],['Reply-To',down?'Nieaktualny':'Monitorowany',down?'Sprawdź połączenie':'Odbiór odpowiedzi']]),
+  extraPanel(45),heading('Limity wysyłki'),input('limit','Dzienny limit',limits.limit,'number'),input('reserve','Rezerwa',limits.reserve,'number'),input('hour','Na godzinę',limits.hour,'number'),save('Zapisz limity'),log),stack(
+  heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'Bez dostępu'),link(49,'Zmień uprawnienia'),checks,link(43,'Wróć do skrzynek')),'module limitsDesk')
  const rows=mailboxes().map((address,i)=>{
   const off=inactiveAccount(address),failed=off||s.replyDown&&address===s.routeReply
   const l=accountLimits(address)
   return [row(ava(s.boxNames?.[address]||address),btn('inspectBox:'+i,esc(s.boxNames?.[address]||address)+(s.boxNames?.[address]?'<small>'+esc(address)+'</small>':''),address===selected?'current':'flat')),
-  off?'Nieaktywna':tag('OK'),failed?'Błąd':tag('OK'),esc(last(address)),
+  off?'Nieaktywna':tag('OK')+'<small>SMTP · wysyłka</small>',failed?'Błąd':tag('OK')+'<small>IMAP · odbiór</small>',esc(last(address)),
   '<progress value="'+Number(l.reserve)+'" max="'+Number(l.limit)+'"></progress><small>'+esc(l.reserve)+' / '+esc(l.limit)+'</small>',
   off?'Tak':'Nie',btn('boxLimits:'+i,'Limity','flat')]
  })
@@ -1709,7 +1723,7 @@ function mailboxSettings(n){
   grid(stack(between(heading('Diagnostyka · '+esc(selected)),check),
    ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,tag(result))),
    row(link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę'))),
-   stack(mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
+   stack(checks,mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
 }
 function mailHealth(){
  const address=s.routeReply||selectedMailbox()
@@ -2895,7 +2909,7 @@ function screen(n){
  case 41:return apiDesk(intro,log)
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
- case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),'<p id="signature">Adam Kowalski · Zespół</p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
+ case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),'<p class="signatureSheet" id="signature"></p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
@@ -3434,6 +3448,7 @@ function extra(a,k){
  case 'fetchHistory':{
   const address=selectedMailbox()
   if(inactiveAccount(address))return notice('Najpierw aktywuj skrzynkę.')
+  if(s.replyDown&&address===s.routeReply)return notice('Przywróć synchronizację przed pobraniem historii.')
   s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);break
  }
  case 'edge':
@@ -4000,6 +4015,11 @@ function extra(a,k){
    const address=selectedMailbox()
    const failed=inactiveAccount(address)||s.replyDown&&address===s.routeReply
    s.mailTests??={};s.mailTests[address]=new Date().toLocaleString('pl-PL')
+   s.boxAttempts??={}
+   const history=s.boxAttempts[address]??=[]
+   history.unshift({at:s.mailTests[address],result:failed?'Błąd odbioru':'Odbiór działa'})
+   history.length=Math.min(10,history.length)
+   if(!failed){s.lastCheck??={};s.lastCheck[address]=s.mailTests[address]}
    msg=failed?'Błąd odbioru · sprawdź ustawienia skrzynki.':'Połączona · symulacja'
    break
   }
@@ -4129,7 +4149,7 @@ document.addEventListener('input',e=>{
   $('#noTemplate').hidden=rows.some(tr=>!tr.hidden)
  }
  if(id===22&&name==='text')$('#liveText').textContent=value
- if(name==='signature')$('#signature').textContent=value
+ if(id===46&&['name','reply','signature','identity'].includes(name))previewSender()
  if(id===34&&['date','time','len'].includes(name))previewMeeting()
  if(id===34&&name==='extraGuest'){
   root.querySelectorAll('.guest')[2].hidden=!e.target.checked
