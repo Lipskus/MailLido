@@ -507,6 +507,9 @@ function filterSegment(){
 }
 document.addEventListener('change',e=>{
  if(id===8&&['country','language'].includes(e.target.name))filterSegment()
+ if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
+  s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
+ }
 })
 function reveal(selector){
  const el=$(selector)
@@ -1405,6 +1408,32 @@ function attemptReview(){
   picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div><div class="tabs">'+link(26,'Kolejka · wszystkie')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
+function operationsReport(){
+ const names=accounts()
+ const address=names.includes(s.opsBox)?s.opsBox:names[0]
+ const duration=s.opsDays===7?7:30
+ const mailbox=names.indexOf(address)
+ const rows=Array.from({length:duration},(_,i)=>{
+  const day=30-duration+i+1
+  const received=mailbox>1?0:8+(day*11+mailbox*3)%23
+  const sent=mailbox>1?0:5+(day*7+mailbox*9)%21
+  return [day+' sty',received,sent,mailbox>1?0:day%3,mailbox>1?0:Number(day%5===0)]
+ })
+ const columns=['Dzień','Przychodzące','Przyjęte','Odrzucone','Nieznane']
+ const totals=columns.map((_,k)=>k?rows.reduce((sum,r)=>sum+r[k],0):'Razem')
+ const csv=[columns,...rows,totals].map(r=>r.join(';')).join('\r\n')
+ const download='<a download="wolumen-'+duration+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv)+'">Eksportuj CSV</a>'
+ const chart='<div class="volumes" aria-hidden="true">'+rows.map(([day,received,sent])=>'<div title="'+day+' · '+received+' / '+sent+'"><b style="height:'+received*3+'%"></b><i style="height:'+sent*3+'%"></i></div>').join('')+'</div>'
+ const side=stack(heading('Raporty'),link(38,'Skrzynki','current'),link(37,'Kampanie'),link(39,'Sprzedaż'),link(43,'Diagnostyka skrzynek'))
+ const filters=between(select('opsDays','Okres',['30 dni','7 dni'],duration+' dni'),select('sender','Skrzynka',names,address),download)
+ const plot=stack(between(heading('Wolumen wiadomości'),tag('Przychodzące / przyjęte')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba',columns.slice(1).map((label,i)=>[label,totals[i+1]])))
+ const load=stack(heading('Obciążenie zespołu'),table('Osoba|Telefony|Otwarte', [adam,ewa].map(name=>{
+  const jobs=jobList().map(i=>conversation(i).task).filter(job=>job.owner===name)
+  return [row(ava(name),name),jobs.length,jobs.filter(j=>!j.result).length]
+ })),link(32,'Przejdź do zadań'))
+ const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
+ return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
+}
 function searchDesk(log){
  const jobs=jobList().map(i=>{
   const task=conversation(i).task
@@ -1510,7 +1539,7 @@ function screen(n){
   const stats=reportData(s.narrow)
   return intro+grid(report()+extraPanel(37),stack(heading('Szczegóły kampanii'),link(20,'Porty · Wdrożenie Marina Keeper'),list(['Rodzaj','Cold mailing'],['Format','Zwykły tekst'],['Grupa',stats.total],['Odpowiedzi',stats.rate],['Śledzenie','Wyłączone']),link(3,'Przejdź do odbiorców'),heading('Pozostałe raporty'),link(38,'Skrzynki'),link(39,'Sprzedaż'),link(35,'Automatyzacje'),link(40,'Integracje')),'module performance')
  }
- case 38:return layout(stack(sender,table('Dzień|Przyjęte|Odrzucone|Nieznane',['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>[d,24+i,1,i%2]))),stack(heading('Obciążenie zespołu'),list([adam,'12 rozmów'],[ewa,'1 zadanie']),link(43,'Diagnostyka skrzynek')))
+ case 38:return intro+operationsReport()
  case 39:return intro+nav+salesDesk(n)
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
  case 41:return layout(table('Klucz|Właściciel|Ostatnie użycie|Wygasa|Akcja',[['CRM · ••••abcd',adam,'21.01.2025','31.03.2025',s.revoked?'Unieważniony':btn('revoke','Unieważnij')]]),stack(heading('Nowy token'),input('name','Nazwa'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),'Token wyświetlany tylko raz.',save('Utwórz token testowy')))
@@ -2170,7 +2199,6 @@ function panels(n){
  case 28:main=history('Wersje szablonu',[['Wersja 2','Zmieniono treść PL','21 sty'],['Wersja 1','Utworzył Adam','17 sty']]);detail=box(heading('Podgląd · zwykły tekst'),'<p style="white-space:pre-wrap">'+esc(s.fields[28]?.body||plain)+'</p>');break
  case 31:main=history('Historia szansy',[['Kontakt',quote,'10:38'],['Przesłano ofertę',link(1,'Wątek Marty'),'10:15'],['Dokumenty',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break
- case 38:main='<hr>'+heading('Wolumen · wiadomości przyjęte')+['Pon','Wt','Śr','Czw','Pt'].map((d,i)=>row(d,'<progress class="grow" max="40" value="'+(24+i)+'"></progress>',24+i)).join('');break
  case 39:main='<hr>'+heading('Oferta · jedna waluta')+table('Szansa|Etap|Kwota',[...[12,10,9,7,5].map((v,i)=>[i?people[i+7][1]:link(31,offer),i?'Oferta':s.stage,v+' 000 EUR'])]);break
  case 40:case 41:case 42:detail=history('Ostatnia kontrola',[['Uprawnienia','Sprawdzono zakres','10:42'],['Połączenie','Dostępne','10:41']]);break
  case 43:case 45:main=accountHistory;detail=history('Zespół',[[adam,'Zarządzanie'],[ewa,'Bez dostępu']]);break

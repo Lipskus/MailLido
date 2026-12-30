@@ -250,3 +250,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - Firmy, kontakty, rozmowy, szanse, zadania i wysłane listy w grupach z licznikami. Wszystkie wpisane słowa muszą pasować do wiersza. Zachowanie filtra po powrocie, pusty wynik, wyczyszczenie i ponowienie eksportu w symulacji.
 - [540891e](https://github.com/Lipskus/MailLido/actions/runs/52734865796): 191 zaliczonych testów, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52734865856): 8/8.
+
+### Raporty operacyjne 38
+
+- Wybór skrzynki i okresu zmienia wspólną serię dla wykresu, tabeli, sum i CSV. Symulowane dane styczniowe wyraźnie oddzielone od listów z edytora. Obciążenie wynika z zadań prototypu. Brak danych nowej skrzynki nie podstawia wyników innego konta.
+- [0e2e424](https://github.com/Lipskus/MailLido/actions/runs/52735177707): 193 testy, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52735177692): 8/8.

@@ -448,3 +448,15 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  .searchDesk [data-results] .scroll{max-height:12.5em;overflow:auto}
  .searchDesk [data-results] th{position:sticky;top:0;background:var(--soft)}
 }
+
+.ops{padding:1em;min-width:0}
+.ops .between{flex-wrap:wrap}
+.ops .between label{max-width:100%;flex:1}
+.ops .opsChart{min-height:0;grid-template-columns:70% 30%;border-block:1px solid var(--line)}
+.opsChart>section{min-width:0}
+.volumes{display:flex;align-items:end;gap:1%;height:10em;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+.volumes>div{height:100%;display:flex;align-items:end;flex:1;justify-content:center;gap:1px}
+.volumes :is(b,i){background:var(--ink);width:38%;max-width:1.75em}
+.volumes i{background:var(--accent)}
+@media(min-width:1051px){main[data-screen="38"] .workspace{grid-template-columns:14.4% 85.6%}}
+@media(max-width:850px){.ops .opsChart{display:block}.ops>.between label{flex-basis:100%}}
