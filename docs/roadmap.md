@@ -382,3 +382,7 @@ Na [03c267e](https://github.com/Lipskus/MailLido/actions/runs/52767354309) 232 t
 Wersja bbf6d59 przeszła [237/237 prób](https://github.com/Lipskus/MailLido/actions/runs/52768350636) i [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52768350669). Dwa osobne konteksty przeglądarki wykonały próbę konfliktu szkiców.
 
 Na ekranie 34 ostrzeżenie w czasie edycji i blokada zapisu używają tej samej reguły. Styk dwóch przedziałów jest dozwolony. Do CI dodano [stany 06, 16, 34, 60–64](../next/web/tests/f2-reference-states.spec.ts) i [klawiaturę na 720 × 450 przy DPR 2](../next/web/tests/f2-task-locale.spec.ts). Osobne obrazy w evidence/f2/states nie zastępują podstawowego pomiaru. DPR 2 nie potwierdza natywnego powiększenia interfejsu przeglądarki.
+
+### F2 · 01, 38, 40, 54 · kwalifikacja i zakresy
+
+W próbie 01 zapis decyzji K5, indywidualna kontynuacja i kwalifikacja całej grupy poprzedzają zatwierdzenie. Cztery kopie EML w symulacji PL/DE × dwie skrzynki. Zmiana tekstu, cofnięcie decyzji lub blokada unieważnia gotowość. Lokalnie potwierdzono 200 → 199 po blokadzie. Wspólny przebieg obejmuje też obsługę cennika. Do CI dodano drugi profil dla limitu, stanu odbioru i ograniczenia raportu. [Instrukcja uruchomienia i ograniczenia](product-pl/f2.md).
