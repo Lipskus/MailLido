@@ -1,5 +1,7 @@
 """Private directory pilot. Reserving first contact never dispatches mail."""
 
+import hashlib
+import json
 from datetime import timedelta
 
 from django.db import transaction
@@ -43,8 +45,36 @@ def update_contact_window(user, *, days, revision):
     return policy
 
 
+def decision_context(person, intent, deal, identities, user):
+    """Bind the decision to one owner, one opportunity, one message and address set."""
+    if deal.owner_id != user.pk or person.owner_id != user.pk:
+        return None
+    if deal.source_thread_id:
+        require_mailbox(user, deal.source_thread.mailbox_id)
+    values = [
+        user.pk,
+        str(person.pk),
+        person.revision,
+        sorted(map(str, identities)),
+        str(deal.pk),
+        deal.revision,
+        deal.stage,
+        str(deal.contact_id),
+        str(deal.source_thread_id),
+        str(intent.pk),
+        str(intent.campaign_id),
+        str(intent.campaign.mailbox_id),
+        str(intent.contact_id),
+        intent.recipient,
+        intent.subject,
+        intent.text,
+        intent.html,
+    ]
+    return hashlib.sha256(json.dumps(values).encode()).hexdigest()
+
+
 @transaction.atomic
-def reserve_first_contact(user, person_id, intent_id):
+def reserve_first_contact(user, person_id, intent_id, *, decision=None):
     """Only for acquisition. A reservation is not approval to send."""
     org = membership_for(user).organization_id
     Organization.objects.select_for_update().get(pk=org)
@@ -92,11 +122,39 @@ def reserve_first_contact(user, person_id, intent_id):
         .exists()
     ):
         return "review"
-    opportunities = Opportunity.objects.filter(contact_id__in=identities)
-    if opportunities.filter(stage="won").exists():
+    deals = list(
+        Opportunity.objects.select_for_update()
+        .filter(contact_id__in=identities)
+        .exclude(stage="lost")
+        .order_by("pk")
+    )
+    if any(deal.stage == "won" for deal in deals):
         return "customer"
-    if opportunities.exclude(stage="lost").exists():
-        return "review"
+    existing = FirstContact.objects.filter(intent=intent).first()
+    approved = existing.decision if existing else {}
+    if decision is not None:
+        if not isinstance(decision, dict) or type(decision.get("revision")) is not int:
+            raise ValidationError("Expected the reviewed opportunity revision")
+        if existing or len(deals) != 1:
+            return "review"
+        reason = decision.get("reason")
+        if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 500:
+            raise ValidationError("Give a reason for this recipient")
+        deal = deals[0]
+        if decision.get("opportunity") != deal.pk or decision.get("revision") != deal.revision:
+            return "review"
+        approved = {
+            "reason": reason.strip(),
+            "context": decision_context(person, intent, deal, identities, user),
+            "opportunity": str(deal.pk),
+            "revision": deal.revision,
+            "actor": str(user.pk),
+        }
+    if deals or approved:
+        if len(deals) != 1 or not approved.get("context"):
+            return "review"
+        if approved["context"] != decision_context(person, intent, deals[0], identities, user):
+            return "review"
 
     if SendAttempt.objects.filter(intent=intent).exists():
         return "waiting"
@@ -133,9 +191,13 @@ def reserve_first_contact(user, person_id, intent_id):
     if accepted.filter(finished_at__gt=since).exists() or replies.exists():
         return "review"
 
-    hold, created = FirstContact.objects.get_or_create(intent=intent, defaults={"person": person})
+    hold, created = FirstContact.objects.get_or_create(
+        intent=intent, defaults={"person": person, "decision": approved}
+    )
     if not created:
         return "existing" if hold.person_id == person.pk else "review"
+    if approved:
+        audit(user, "directory.opportunity_exception", intent.pk)
     audit(user, "directory.first_contact_reserved", intent.pk)
     return "reserved"
 

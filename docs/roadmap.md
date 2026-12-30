@@ -759,3 +759,7 @@ Lista uwzględnia prowadzącego, wybraną pozycję po filtrowaniu oraz pierwszy 
 ### F3 · przypisanie adresów v1 do osób w katalogu testowym
 
 Dodano podgląd z wycofaniem transakcji oraz zapis według jawnie wskazanych grup i rewizji adresów. Dane v1 pozostają na miejscu, w tym historia, sprzeciw i blokada wewnętrzna. Dwie osoby o tym samym imieniu pozostają odrębne. Testy obejmują zmianę rewizji, nazwy, języka, archiwizację, powtórzenie adresu i utratę roli. Oczekuje na CI. Bez uruchamiania migracji i wysyłki.
+
+### F3 · 41 · decyzja opiekuna przed pierwszym kontaktem
+
+Katalog testowy wiąże powód z konkretną osobą, adresami, szansą i wersją wiadomości. W tej próbie opiekun musi prowadzić osobę i szansę, mieć prawo do skrzynki oraz być autorem kampanii. Decyzja nie omija blokad. Dodano osiem wariantów ponownej kontroli w kolejce. W 3ff5fcb Ruff zatrzymał testy na zawijaniu dekoratora. Poprawiono formatowanie. Do sprawdzenia w CI. Bez wystawienia trasy produkcyjnej.

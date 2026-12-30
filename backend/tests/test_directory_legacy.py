@@ -59,7 +59,9 @@ def test_preview_rolls_back_then_explicit_groups_preserve_history_and_restrictio
     assert Person.objects.count() == 2
 
 
-@pytest.mark.parametrize("change", ["name", "revision", "archived", "duplicate", "role", "language"])
+@pytest.mark.parametrize(
+    "change", ["name", "revision", "archived", "duplicate", "role", "language"]
+)
 def test_mapping_rechecks_every_row_and_admin_before_commit(sample, change):
     user, plan = sample
     plan.reverse()

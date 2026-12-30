@@ -326,3 +326,71 @@ def test_directory_contact_window_is_not_a_production_route(pair, client):
     Membership.objects.filter(user=user).update(role="admin")
     client.force_login(user)
     assert client.get("/api/v2/contact-window/").status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "change", ["revision", "body", "owner", "reply", "stop", "second", "won", "meeting"]
+)
+def test_one_opportunity_decision_never_overrides_new_events(pair, settings, change):
+    settings.CORE_SENDING_ENABLED = True
+    user, person, (other, target) = pair
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        contact=other.contact,
+        title="Port",
+        stage="proposal",
+    )
+
+    def decide(**changes):
+        decision = {"opportunity": deal.pk, "revision": 1, "reason": "Follow up on the offer"}
+        return reserve_first_contact(user, person.pk, target.pk, decision=decision | changes)
+
+    assert reserve_first_contact(user, person.pk, target.pk) == "review"
+    with pytest.raises(ValidationError):
+        decide(reason="  ")
+    assert decide(revision=2) == "review"
+    assert decide(opportunity=uuid.uuid4()) == "review"
+    assert not FirstContact.objects.exists()
+    assert decide() == "reserved"
+    assert reserve_first_contact(user, person.pk, target.pk) == "existing"
+    assert decide(reason="Replacement") == "review"
+    assert FirstContact.objects.get().decision["reason"] == "Follow up on the offer"
+    event = AuditEvent.objects.get(action="directory.opportunity_exception")
+    assert event.target_id == str(target.pk)
+    if change == "revision":
+        Opportunity.objects.update(revision=2)
+    elif change == "body":
+        SendIntent.objects.filter(pk=target.pk).update(text="Another message")
+    elif change == "owner":
+        Opportunity.objects.update(owner=get_user_model().objects.create_user(username="next"))
+    elif change == "reply":
+        box = other.campaign.mailbox
+        thread = Thread.objects.create(mailbox=box, contact=other.contact)
+        Message.objects.create(
+            thread=thread, mailbox=box, direction="inbound", text="Yes", received_at=timezone.now()
+        )
+    elif change == "stop":
+        Suppression.objects.create(recipient_key=other.contact_id)
+    elif change == "won":
+        Opportunity.objects.update(stage="won")
+    elif change == "meeting":
+        Task.objects.create(
+            request_key=uuid.uuid4(),
+            created_by=user,
+            owner=user,
+            contact=other.contact,
+            due_at=timezone.now() + timedelta(days=1),
+            duration_minutes=30,
+            title="Appointment",
+        )
+    else:
+        Opportunity.objects.create(
+            request_key=uuid.uuid4(), created_by=user, owner=user, contact=target.contact
+        )
+
+    assert deliver(target.pk) == "acquisition_blocked"
+    assert deliver(target.pk) == "not_claimed"
+    assert not SendAttempt.objects.exists()

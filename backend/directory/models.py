@@ -78,6 +78,7 @@ class Audience(models.Model):
 
 
 class FirstContact(models.Model):
+    decision = models.JSONField(default=dict, editable=False)
     intent = models.OneToOneField(
         "campaigns.SendIntent", primary_key=True, on_delete=models.PROTECT
     )
