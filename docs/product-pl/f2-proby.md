@@ -77,13 +77,13 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |47|Zachowanie szkicu|sześć akcji i strona 3|
 |48|Telefon centrali|osobna pusta firma|
 |49|Źródło sprzedaży|ponowna wysyłka oferty|
-|50|Cofnięcie importu|cofanie pojedynczych rekordów|
+|50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|
 |51|Schemat importu|mapowanie i start z partii|
 |52|Dwa zaproszenia|zmiana i spóźniona zgoda|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
 |54|Stan odbioru|dwa konta operatorów|
 |55|Brak strefy|czas podwójny i UTC|
-|56|Kalendarz regionu|harmonogram uczestników|
+|56|Kalendarz regionu i terminy uczestników DE/PL|rok poza kalendarzem, rzeczywisty planista|
 |57|Zestaw po utracie praw|edytor własnych zestawów|
 |58|Synchronizacja kalendarza|zewnętrzni dostawcy|
 |59|Cztery rodzaje|wszystkie warianty z odbiornikiem SMTP|

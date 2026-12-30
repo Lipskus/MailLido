@@ -40,3 +40,6 @@ article{border-left:3px solid var(--green);padding:10px 14px;background:#f4f8f6;
 [role=status]{color:var(--green)}
 :focus-visible{outline:3px solid #1672b9;outline-offset:2px}
 @media(max-width:850px){.layout{display:block;min-height:auto}aside{border-left:0;border-top:1px solid var(--line)}.bar,header{padding:12px;gap:6px}header strong,header span{overflow-wrap:anywhere}#search{gap:6px}#search label{flex:1}th,td{padding:10px}table{min-width:620px}.auth{margin:3vh auto}}
+
+tr.picked{background:#e5f7ef;box-shadow:inset 3px 0 var(--green)}
+aside>a[target]{font-size:14px;justify-self:start}

@@ -134,3 +134,6 @@ Widok tygodnia, skrzynki i ich plan, filtr dnia, szczegóły i wyszukiwanie poza
 
 ### F2 · 10 — import w trzech kolumnach
 Historia bieżącej sesji i filtrowanie operacji, korekty, 19 stron podglądu, duplikaty oraz eksport czterech zakresów. [07/50](../next/web/tests/f2-import-ledger.spec.ts): zachowanie telefonu, opisu rozmowy i znacznika STOP po cofnięciu. To demonstracja na wierszach partii, nie blokada w bazie Django.
+
+### F3.4 · 05 — adres karty i powrót
+W /crm/ link „Otwórz w nowej karcie” odczytuje firmę lub kontakt z API po sprawdzeniu sesji. Bez adresu e-mail i zapytania w URL. Edycja zachowuje filtr i stronę. Z kontaktów firmy można wrócić do tej samej firmy. [Test CRM](../frontend/tests/f3/crm.spec.js) sprawdza adres, notatkę w drugiej karcie i przejście firma → kontakt → firma.

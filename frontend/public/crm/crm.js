@@ -9,6 +9,7 @@ const list=(title,rows)=>'<h3>'+title+' · '+rows.length+'</h3>'+rows.join('')
 const submit=t=>'<button class="primary">'+t+'</button>'
 const error='<p role="alert"></p>'
 const logo='<img src="./logo.svg" alt="MailLido">'
+let parentList=null
 let user,csrf,revision,selected,epoch=0,busy=false,dirty=false,section='contacts',filter={},shown=[]
 const admin=()=>['owner','admin'].includes(user.role)
 const canWrite=()=>user.role!=='viewer'
@@ -29,6 +30,7 @@ async function api(path,method='GET',data){
  return body?JSON.parse(body):null
 }
 function reset(){
+ parentList=null
  ++epoch;user=csrf=selected=revision=null;filter={};shown=[];dirty=false;section='contacts'
  root.innerHTML=''
 }
@@ -47,7 +49,13 @@ async function session(){
  if(result.mfa_required)return auth(true)
  if(!result.username)throw Error('session')
  user=result
+ const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
+ if(route)section=route[1].toLowerCase()
  await directory()
+ if(route){
+  try{await openRecord(route[2])}
+  catch(e){if(e.code!==404)throw e;tell('Rekord niedostępny.')}
+ }
 }
 function shell(content){
  const nav=[['contacts','Kontakty'],['companies','Firmy'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
@@ -71,6 +79,7 @@ function restrictions(r){
  return '<details><summary>Blokada wysyłki · '+(r.outbound_blocked?'aktywna':'nieaktywna')+'</summary><form id="block"><p>Zmiana dotyczy całej wysyłki na adres '+esc(r.email)+'. Nie zmienia sprzeciwu marketingowego ani nie wznawia kolejki.</p><label>Uzasadnienie<textarea name="note" required minlength="10" maxlength="1000"></textarea></label>'+submit(r.outbound_blocked?'Zdejmij blokadę':'Zablokuj wysyłkę')+'</form></details>'
 }
 async function directory(message=''){
+ history.replaceState(null,'',location.pathname)
  const token=++epoch
  const companies=section==='companies',audit=section==='audit',sessions=section==='sessions'
  const offset=filter.offset||0
@@ -95,7 +104,7 @@ async function directory(message=''){
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
  shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
- (filter.company?'<p>Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
+ (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
  status(message)
 }
 function detail(r={},history){
@@ -104,6 +113,12 @@ function detail(r={},history){
  const fields=company?input('website','Strona WWW',r.website,'type="url"')+input('industry','Branża',r.industry,'maxlength="160"')+'<label>Notatki<textarea name="notes" maxlength="10000">'+esc(r.notes)+'</textarea></label>':
  input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+input('company','Firma',r.company,'maxlength="160"')+language(r.language||'pl')
  const side=root.querySelector('aside')
+ const hash=r.id?'#'+section+'/'+encodeURIComponent(r.id):''
+ window.history.replaceState(null,'',location.pathname+hash)
+ for(const b of root.querySelectorAll('button.record')){
+  const row=shown[Number(b.dataset.do.split(':')[1])]
+  b.closest('tr').classList.toggle('picked',!!r.id&&row.id===r.id)
+ }
  side.innerHTML='<h2>'+(r.id?esc(r.name||r.email):company?'Nowa firma':'Nowy kontakt')+'</h2><form id="edit"><fieldset '+(canWrite()?'':'disabled')+'>'+input('name',company?'Nazwa firmy':'Imię i nazwisko',r.name,'maxlength="160" required')+fields+(canWrite()?submit('Zapisz'):'')+'</fieldset></form>'+btn('cancel','Zamknij')
  if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+list('Zadania',r.tasks.map(d=>'<p>'+esc(d.title)+'</p>')))
  if(history){
@@ -112,6 +127,7 @@ function detail(r={},history){
   events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
   side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
  }
+ if(hash)side.insertAdjacentHTML('afterbegin','<a href="'+hash+'" target="_blank" rel="noopener">Otwórz w nowej karcie ↗</a>')
  for(const form of side.querySelectorAll('form')){
   if(canWrite())form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
  }
@@ -122,6 +138,7 @@ async function openRecord(id){
  const item=await api(url()+id+'/')
  const index=shown.findIndex(row=>row.id===id)
  if(token===epoch&&index>=0)shown[index]=item
+ if(token===epoch&&index<0)shown.push(item)
  if(token!==epoch)return
  const history=section==='contacts'?await api('contacts/'+id+'/history/'):null
  if(token===epoch)detail(item,history)
@@ -141,7 +158,7 @@ async function perform(action,form){
   await api('auth/mfa/verify/','POST',{token:values.token,recovery:!!values.recovery})
   return session()
  }
- if(key==='logout'){await api('auth/logout/','POST');auth();return}
+ if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');auth();return}
  if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
  if(key==='permission'){
   if(!confirm('Zapisać rolę i zakończyć sesje tej osoby?'))return
@@ -161,9 +178,9 @@ async function perform(action,form){
   if(selected)values.revision=revision
   const saved=await api(url()+(selected?selected+'/':''),selected?'PATCH':'POST',values)
   dirty=false
-  filter={q:section==='contacts'?saved.email:saved.name}
+  if(!selected)filter={q:section==='contacts'?saved.email:saved.name}
   await directory('Zapisano dane.')
-  if(shown.some(r=>r.id===saved.id))await openRecord(saved.id)
+  await openRecord(saved.id)
   return
  }
  if(key==='note'){
@@ -181,7 +198,14 @@ async function perform(action,form){
  if(key==='new')return detail()
  if(key==='open')return openRecord(shown[index].id)
  if(key==='reload')return openRecord(selected)
+ if(key==='backCompany'&&parentList){
+  const origin=parentList
+  section='companies';filter=origin.filter;parentList=null
+  await directory()
+  return openRecord(origin.id)
+ }
  if(key==='members'){
+  parentList={filter:{...filter},id:selected}
   filter={company:selected,label:shown.find(r=>r.id===selected).name}
   section='contacts'
  }else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
