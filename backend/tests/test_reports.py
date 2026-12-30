@@ -81,7 +81,7 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
     assert client.get("/api/v1/reports/?start=2026-12-24&end=2026-01-01").status_code == 400
 
 
-@pytest.mark.parametrize("change", ["revoked", "regranted", "export", "version"])
+@pytest.mark.parametrize("change", ["revoked", "regranted", "export", "version", "disabled"])
 def test_report_rechecks_access_in_both_sessions(client, monkeypatch, change):
     user = get_user_model().objects.create_user(username="analyst")
     org = Organization.objects.create(name="Port")
@@ -100,6 +100,8 @@ def test_report_rechecks_access_in_both_sessions(client, monkeypatch, change):
         data = original(*args)
         if change == "export":
             Membership.objects.filter(pk=member.pk).update(can_export=False)
+        elif change == "disabled":
+            get_user_model().objects.filter(pk=user.pk).update(is_active=False)
         elif change == "version":
             Membership.objects.filter(pk=member.pk).update(security_version=2)
         else:
@@ -118,6 +120,8 @@ def test_report_rechecks_access_in_both_sessions(client, monkeypatch, change):
     if change == "export":
         assert second.get(url, query).status_code == 200
         assert second.get(endpoint, query).status_code == 403
+    if change == "disabled":
+        assert second.get(url, query).status_code in (401, 403)
     if change == "revoked":
         assert second.get(url, query).status_code == 403
         assert second.get(url).json()["mailboxes"] == []

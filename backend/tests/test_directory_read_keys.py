@@ -79,3 +79,30 @@ def test_open_integration_rechecks_every_read(owner, change):
     with pytest.raises(PermissionDenied):
         read_subject(secret, thread.pk)
     assert AuditEvent.objects.filter(action="directory.read_key_used").count() == 1
+
+
+def test_key_management_rejects_stale_active_user(owner):
+    member, thread = owner
+    user = member.user
+    expiry = timezone.now() + timedelta(days=1)
+    identifier, _ = issue(user, thread.mailbox_id, "Current", expiry)
+    get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+    assert user.is_active
+    with pytest.raises(PermissionDenied):
+        issue(user, thread.mailbox_id, "New", expiry)
+    with pytest.raises(PermissionDenied):
+        revoke(user, identifier)
+    assert MailboxReadKey.objects.get().revoked_at is None
+
+
+def test_expiration_during_read_prevents_use_and_disclosure(owner, monkeypatch):
+    member, thread = owner
+    start = timezone.now()
+    expiry = start + timedelta(minutes=1)
+    identifier, secret = issue(member.user, thread.mailbox_id, "Short", expiry)
+    instants = iter([start, expiry])
+    monkeypatch.setattr(timezone, "now", lambda: next(instants, expiry))
+    with pytest.raises(PermissionDenied):
+        read_subject(secret, thread.pk)
+    assert MailboxReadKey.objects.get(pk=identifier).last_used_at is None
+    assert not AuditEvent.objects.filter(action="directory.read_key_used").exists()

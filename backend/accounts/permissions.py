@@ -8,7 +8,9 @@ def membership_for(user):
     if not user.is_authenticated or not user.is_active:
         raise PermissionDenied("Workspace access denied")
     membership = (
-        Membership.objects.select_related("organization").filter(user=user, active=True).first()
+        Membership.objects.select_related("organization")
+        .filter(user=user, active=True, user__is_active=True)
+        .first()
     )
     if membership is None:
         raise PermissionDenied("Workspace access denied")

@@ -19,10 +19,15 @@ from .models import MailboxReadKey
 def administrator(user):
     org = membership_for(user).organization_id
     Organization.objects.select_for_update().get(pk=org)
-    member = Membership.objects.select_for_update().get(user=user, organization_id=org)
-    require_workspace_admin(member)
-    if not member.active:
+    member = (
+        Membership.objects.select_for_update()
+        .select_related("user")
+        .filter(user=user, organization_id=org, active=True, user__is_active=True)
+        .first()
+    )
+    if not member:
         raise PermissionDenied()
+    require_workspace_admin(member)
     return member
 
 
@@ -38,6 +43,8 @@ def issue(user, mailbox_id, label, expires_at):
     )
     if not grant:
         raise PermissionDenied()
+    if expires_at <= timezone.now():
+        raise ValidationError("Key expired before creation")
     secret = secrets.token_urlsafe(32)
     key = MailboxReadKey.objects.create(
         membership=member,
@@ -117,6 +124,8 @@ def read_subject(secret, thread_id):
     if not thread:
         raise PermissionDenied()
     key.last_used_at = timezone.now()
+    if key.last_used_at >= key.expires_at:
+        raise PermissionDenied()
     key.save(update_fields=["last_used_at"])
     audit(member.user, "directory.read_key_used", key.pk)
     return thread.subject

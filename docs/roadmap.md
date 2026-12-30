@@ -1301,3 +1301,7 @@ Z listy kont i limitów można wrócić do ustawień nieaktywnej skrzynki. Przyw
 ### F2 · 14, 20, 25 i 46 · podpis przed stopką
 
 Dla dziewięciu języków można wybrać podpis przypisany do skrzynki. Próbki obu partii podstawiają aktualny podpis przed rezygnacją i Reply-To z profilu. Dodano sprawdzenie dekodowanych EML przed zmianą i po niej, języków oraz izolacji skrzynek. Trwa weryfikacja.
+
+### F3 · 22 · aktualny stan konta i termin ważności
+
+Dodano trzy próby odcięcia dostępu przy wyłączeniu konta i w chwili wygaśnięcia klucza. Oczekiwanie na wynik Foundation. Zakres v2 pozostaje testowy.
