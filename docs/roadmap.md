@@ -601,3 +601,7 @@ W katalogu testowym v2 administrator jawnie wiąże skrzynkę z firmą. Operacja
 Przejście między widokami agendy zachowuje rodzaj spraw i kolejność firm. Test porównuje także faktyczną kolejność wierszy i sprawdza odzyskanie notatki po powrocie do telefonów. W scalaniu akcje przeniesione pod porównanie, historia rozwijana osobno. Na 55 zmniejszone odstępy tabel, aby szczegóły pary były widoczne wyżej.
 
 [Prototyp c6c97c2](https://github.com/Lipskus/MailLido/actions/runs/52785761320) przeszedł 261/261 prób, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52785761328) 8/8.
+
+### F2 · 59 · tekst i HTML
+
+Dwa dodatkowe przebiegi dla marketingu i newslettera. Osobna kontrola podstawy w obu formatach, ponowne zatwierdzenie po zmianie oraz test jednego listu multipart/alternative przy ponowieniu. Wygenerowane części PL/DE sprawdzono na lokalnym SMTP. Cold mailing pozostaje tekstowy. [Rozpiska wariantów](product-pl/f2-proby.md).

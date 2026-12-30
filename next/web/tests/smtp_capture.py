@@ -60,8 +60,10 @@ def capture(originals):
             letter = parse(raw)
             assert not letter.defects and not letter["Cc"] and not letter["Bcc"]
             assert recipients == [str(letter["To"])]
+            html = letter.get_body(preferencelist=("html",))
             result.append({
                 "to": recipients[0],
+                **({"html": html.get_content()} if html is not None else {}),
                 "body": letter.get_body(preferencelist=("plain",)).get_content(),
                 "files": [
                     [item.get_filename(), item.get_content()] for item in letter.iter_attachments()

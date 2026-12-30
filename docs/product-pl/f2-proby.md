@@ -102,3 +102,16 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |[58](../../next/web/tests/f2-scenarios.spec.ts#L1524)|[Dwa kalendarze, zajętość, konflikt, powtórzenie i odłączenie](../../next/web/tests/f2-provider-sync.spec.ts)|rzeczywiste integracje i zaproszenia|
 |[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje, [EML PL/DE, STOP i zmiana skrzynki](../../next/web/tests/f2-eml.spec.ts) · [Odbiornik SMTP na pętli lokalnej](../../next/web/tests/smtp_capture.py) · [CSV po sprzeciwie](../../backend/tests/test_contacts.py)|pełen ciąg od importu przez kolejkę CRM po SMTP i potwierdzony STOP przed krokiem 2|
+
+## 59 · odrębne warunki przed próbą nadania
+
+Każdy wiersz odsyła do osobnego testu z nowym stanem przeglądarki. Tylko pliki pobrane przez test trafiają do lokalnego odbiornika SMTP. Sprawdzenie ponownego importu w CRM działa na oddzielnym stanie Django.
+
+|Warunek|Sprawdzenie|
+|---|---|
+|Brak usługi publicznej|[Dwa osobne dokumenty](../../next/web/tests/f2-eml.spec.ts#L109), brak ujawnienia adresów, rezygnacji i śledzenia, zatrzymanie trzech pozostałych rodzajów.|
+|Cold mailing PL/DE|[Tekst, podpis, bezpośredni adres rezygnacji i STOP](../../next/web/tests/f2-eml.spec.ts#L11), ponowienie z innej skrzynki. [Import CSV po sprzeciwie](../../backend/tests/test_contacts.py).|
+|Brak podstawy|[Marketing i newsletter, tekst i HTML](../../next/web/tests/f2-eml.spec.ts#L217). Zmiana formatu unieważnia zatwierdzenie. Po zatwierdzeniu obie wersje treści trafiają do jednego listu.|
+|Całkowita blokada|[Cztery rodzaje i zachowanie szkicu](../../next/web/tests/f2-eml.spec.ts#L65).|
+|Zapis na listę|[Wycofanie A przed startem i niezależna lista B](../../next/web/tests/f2-eml.spec.ts#L145).|
+|Odpowiedź bez wypisu|[Pauza po odpowiedzi, brak automatycznego zapisu na newsletter](../../next/web/tests/f2-eml.spec.ts#L171).|

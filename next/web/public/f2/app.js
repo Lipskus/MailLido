@@ -921,8 +921,9 @@ document.addEventListener('input',e=>{
  }
  if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
  if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
- if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language'].includes(name)){
+ if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language','richSample'].includes(name)){
   delete s.previewSignature
+  if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
   s.membership??={}
   s.membership[s.rules.list]=s.rules.subscription
@@ -1087,12 +1088,19 @@ function ruleInputs(){
 function original(kind,lang){
  if(kind==='Korespondencja')return lang==='DE'?'Anbei das vereinbarte Dokument.':'Przesyłam uzgodniony dokument.'
  if(kind==='Cold mailing')return lang==='DE'?'Guten Tag,\nsprechen wir über den Hafen?\nAdam Kowalski\nAntworten Sie mit STOP oder besuchen Sie https://link.zespol.example/r/demo':s.text||plain
- return 'Informacje zespołu · Zrezygnuj: https://link.zespol.example/r/demo'
+ return (lang==='DE'?'Informationen des Teams\nAdam Kowalski · Zespół\nAbmelden':'Informacje zespołu\nAdam Kowalski · Zespół\nZrezygnuj')+': https://link.zespol.example/r/demo'
+}
+function richKind(kind){return kind==='Marketing'||kind==='Newsletter'}
+function formattedSample(lang){
+ const de=lang==='DE'
+ return '<html><body><p>'+ (de?'Informationen des Teams':'Informacje zespołu')+'</p>'+
+  '<p>Adam Kowalski · Zespół<br><a href="https://link.zespol.example/r/demo">'+(de?'Abmelden':'Zrezygnuj')+'</a></p></body></html>'
 }
 function previewBatch(){
  const input=ruleInputs()
  const document=s.kind==='Korespondencja'&&input.second?'Plan spotkania\n1. Zakres wdrożenia\n2. Harmonogram prac':undefined
- return {kind:s.kind,policy:input,document,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
+ const html=richKind(s.kind)&&field('richSample')?.checked?formattedSample(val('language')):undefined
+ return {kind:s.kind,policy:input,document,html,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
 }
 // Local fixture only. Each EML represents exactly one accepted envelope.
 function proofFile(proof,index){
@@ -1104,7 +1112,9 @@ function proofFile(proof,index){
  }
  const part=['Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',encode(proof.body)]
  const boundary='MailLido-document-'+(index+1)
- const content=proof.document?['Content-Type: multipart/mixed; boundary="'+boundary+'"','',
+ const content=proof.html?['Content-Type: multipart/alternative; boundary="'+boundary+'"','',
+  '--'+boundary,...part,'--'+boundary,'Content-Type: text/html; charset=UTF-8',
+  'Content-Transfer-Encoding: base64','',encode(proof.html),'--'+boundary+'--']:proof.document?['Content-Type: multipart/mixed; boundary="'+boundary+'"','',
   '--'+boundary,...part,'--'+boundary,'Content-Type: text/plain; charset=UTF-8',
   'Content-Disposition: attachment; filename="Ustalenia.txt"','Content-Transfer-Encoding: base64','',
   encode(proof.document),'--'+boundary+'--']:part
@@ -1140,14 +1150,16 @@ function controls(){
  const kind=s.kind
  const reason=outreachReason(kind,d)
  const body=original(kind,s.fields[19]?.language)
+ const rich=richKind(kind)&&s.richSample
  return stack(heading('Kontrola kontaktu · '+marta),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
   select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription),
   check('offline','Brak usługi publicznej',d.offline),
   check('all','Zakaz całej wysyłki',d.all),kind==='Korespondencja'?check('second','Dwie firmy · drugi adres biuro@marina.example · załącz Ustalenia.txt',d.second):''),
-  btn('rules','Sprawdź odbiorcę'),
+  richKind(kind)?check('richSample','Dodaj wersję HTML obok tekstu',rich):'',btn('rules','Sprawdź odbiorcę'),
   reason?'<p class="warning">'+reason+'</p>':mint('Dopuszczony do dalszej kontroli'),
   heading('Oryginał próbny · '+kind),'<pre class="source">'+(kind==='Korespondencja'&&d.second?'multipart/mixed · Ustalenia.txt\n':'')+'Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
+  rich?stack(heading('Wersja HTML · kod'),'<pre class="source">'+esc(formattedSample(s.fields[19]?.language))+'</pre>'):'',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
   ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))
@@ -2403,6 +2415,7 @@ function extra(a,k){
   break
  case 'replyWaiting':if(s.replyDown)s.replyWaiting=true;break
  case 'signBatch':case 'runBatch':case 'rules':
+  if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
   s.membership??={}
   s.membership[s.rules.list]=s.rules.subscription
@@ -2562,7 +2575,7 @@ function extra(a,k){
  case 'kind':
   delete s.previewSignature
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
-  s.kind=types[k];break
+  s.richSample=false;s.kind=types[k];break
  case 'save':{
   const values=Object.fromEntries([...root.querySelectorAll('input,textarea,select')].filter(el=>el.name&&el.type!=='password').map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))
   if(id===14){
@@ -2604,7 +2617,7 @@ function extra(a,k){
    if(!val('name'))return notice('Podaj nazwę kampanii.')
    s.campaignDrafts??=[]
    if(s.campaignDrafts.some((d,i)=>i!==s.editCampaign&&d.name.toLowerCase()===val('name').toLowerCase())||val('name').toLowerCase()==='porty')return notice('Ta nazwa kampanii jest już używana.')
-   for(const key of ['listChoice','subscription','basis','offline','all'])delete values[key]
+   for(const key of ['listChoice','subscription','basis','offline','all','richSample','second','testSender'])delete values[key]
    s.editCampaign??=s.campaignDrafts.length
    s.campaignDrafts[s.editCampaign]={batch:s.campaignDrafts[s.editCampaign]?.batch,...values,name:val('name'),kind:s.kind}
   }

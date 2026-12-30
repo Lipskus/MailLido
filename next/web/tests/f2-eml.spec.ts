@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process'
 import {test,expect,type Page} from '@playwright/test'
 
 const hit=(page:Page,key:string)=>page.locator('[data-action="'+key+'"]').first().click()
-type Captured={to:string,body:string,files:[string,string][]}
+type Captured={to:string,body:string,html?:string,files:[string,string][]}
 const capture=(messages:string[]):Captured[]=>JSON.parse(execFileSync('python3',['tests/smtp_capture.py'],{
  input:JSON.stringify(messages),encoding:'utf8',timeout:12000
 }))
@@ -212,4 +212,45 @@ test('45 · decode the PL sample subject and both greetings from EML and block D
  await page.reload()
  await expect(files).toHaveCount(0)
  await expect(page.locator('main')).toContainText('Brak pola w DE')
+})
+
+for(const kind of [2,3])test('59 · switching to HTML cannot bypass contact basis or approval · '+kind,async({page})=>{
+ await page.goto(campaign)
+ const files=page.locator('a[download$=".eml"]')
+ const format=page.locator('[name=richSample]')
+ const status=page.getByRole('status')
+ await hit(page,'kind:'+kind)
+ if(kind===3)await page.locator('[name=subscription]').check()
+ for(const rich of [false,true]){
+  await format.setChecked(rich)
+  for(const action of ['signBatch','runBatch']){
+   await hit(page,action)
+   await expect(status).toContainText('Niepotwierdzona dopuszczalność')
+   await expect(files).toHaveCount(0)
+  }
+ }
+ await format.uncheck()
+ await page.locator('[name=basis]').check()
+ await hit(page,'signBatch')
+ await format.check()
+ await hit(page,'runBatch')
+ await expect(status).toContainText('zatwierdź ponownie')
+ await expect(files).toHaveCount(0)
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ await page.reload()
+ await hit(page,'runBatch')
+ await expect(files).toHaveCount(1)
+ const raw=decodeURIComponent((await files.first().getAttribute('href'))!.split(',')[1])
+ expect(raw).toContain('multipart/alternative')
+ const [copy]=capture([raw])
+ for(const part of [copy.body,copy.html]){
+  expect(part).toContain('Adam Kowalski')
+  expect(part).toContain('https://link.zespol.example/r/demo')
+  expect(part).not.toMatch(/<img|utm_|<script/i)
+ }
+ expect(copy.html).toContain('<a href=')
+ expect(copy.body).not.toContain('<a')
+ await hit(page,'kind:1')
+ await expect(format).toHaveCount(0)
 })
