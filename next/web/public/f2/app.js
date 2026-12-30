@@ -322,7 +322,12 @@ const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'
 const spacer='<span class="grow"></span>'
 const tabs=items=>'<div class="tabs">'+items.map(x=>link(x[0],x[1]||names[x[0]-1],id===x[0]?'active':'')).join('')+'</div>'
 const event=(t,body,time='',on=false)=>'<div class="event"><div class="'+(on?'activeBg':'')+'"><time>'+time+'</time><strong>'+t+'</strong><p>'+body+'</p></div></div>'
-const taskLine=()=>s.task?'<strong>Telefon do Marty</strong><p>'+esc(s.task.when)+' · '+esc(s.task.owner)+'</p><p>'+esc(s.task.result||(s.folder==='Czekam na zespół'?'Czekam na zespół':'Do wykonania'))+'</p>':'Brak zaplanowanego telefonu'
+function callTitle(i=0,de=false){
+ const name=i?customer(i):directoryName()
+ if(!i&&name===marta)return de?'Marta anrufen':'Telefon do Marty'
+ return (de?'Anruf':'Telefon')+' · '+name
+}
+const taskLine=()=>s.task?'<strong>'+esc(callTitle())+'</strong><p>'+esc(s.task.when)+' · '+esc(s.task.owner)+'</p><p>'+esc(s.task.result||(s.folder==='Czekam na zespół'?'Czekam na zespół':'Do wykonania'))+'</p>':'Brak zaplanowanego telefonu'
 const folderNames=['Do odpowiedzi','Nieprzypisane','Moje','Czekam na klienta','Czekam na zespół','Odłożone','Odebrane','Wysłane','Szkice','Zaplanowane','Archiwum','Kosz']
 const sentLetters=()=>s.letters||[]
 function reminders(){
@@ -427,17 +432,17 @@ function workQueue(){
 }
 function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
- const call=i?(de?'Anruf':'Telefon')+' · '+esc(customer(i)):de?'Marta anrufen':'Telefon do Marty'
+ const call=esc(callTitle(i,de))
  const label=c.task||id===66?call:de?'Neue Aufgabe':'Nowe zadanie'
  const close=de?'Aufgabe schließen':'Zamknij zadanie'
  const save=c.task?(de?'Änderungen speichern':'Zapisz zmiany'):(de?'Aufgabe speichern':'Zapisz zadanie')
  return stack(
-  between('<h3>'+icon('date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
-  input('number',call,c.task?.number||(i?'':s.phone),'tel'),
+  between('<h3>'+icon(id===66?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
+  input('number',id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
   input('when','Termin',c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')),
   area('note',de?'Notiz':'Notatka',c.task?.note??(de?'Angebot besprechen.':'Omówić ofertę.')),
-  '<p class="warn small" id="access"'+(c.task&&c.task.owner!==ewa?' hidden':'')+'>⚠ '+(de?'Ewa hat keinen Zugriff auf die Unterhaltung':'Ewa nie ma dostępu do wątku')+'</p>',
+  '<p class="warn small" id="access"'+(c.task&&c.task.owner!==ewa?' hidden':'')+'>⚠ '+(!i&&s.shareMail&&!s.lockPeer?(de?'Ewa hat bereits Zugriff auf die Unterhaltung':'Ewa ma już dostęp do wątku'):(de?'Ewa hat keinen Zugriff auf die Unterhaltung':'Ewa nie ma dostępu do wątku'))+'</p>',
   id===66?'<div class="phoneSave">'+btn('discardPhone',de?'Abbrechen':'Anuluj')+btn('saveTask',save,'primary')+'</div>':btn('saveTask',save,'primary full'),c.task&&!c.task.result?btn('cancelTask',de?'Aufgabe abbrechen':'Anuluj zadanie'):'')
 }
 
@@ -506,7 +511,8 @@ function mobileConversation(i,c,person,thread){
   '<div class="phoneIdentity">'+ava(name)+stack(row('<b>'+profile+'</b>','/',firm),row(icon('mail'),esc(contactMail(i)),i?'':row(icon('phone'),esc(s.phone))))+'</div>',
   '<div class="phoneRelations">'+row(i?'':link(3,icon('archive')+' Porty'),i?'':link(31,stack(offer,'12 000 EUR')),row(icon('user'),adam),c.task&&c.task.owner!==adam?row(icon('phone'),esc(c.task.owner)):'')+'</div>',
   '<div class="phoneTabs">'+tabs+'</div>')
- const detail=stack(heading(labels[1]),esc(person[2]),esc(contactMail(i)),tag(c.folder),c.task?esc(c.task.when):'')
+ const detail=stack(heading(labels[1]),esc(person[2]),esc(contactMail(i)),tag(c.folder),
+  c.task?box(heading(esc(callTitle(i,de))),row(ava(c.task.owner),esc(c.task.owner)),esc(c.task.when),esc(c.task.note||''),esc(c.task.result||'')):'')
  const related=stack(heading(labels[2]),profile,firm,i?'':link(31,offer),c.task?link(32,de?'Aufgaben':'Zadania','jobLink'):'')
  return '<article class="thread phoneConversation stack" data-thread="'+i+'">'+lead+
   '<div id="phonePanel0" class="stack">'+thread+
@@ -2661,7 +2667,7 @@ function agendaEntries(){
   const owner=task?.owner||c.agendaOwner||(proposed?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
   const group=task?.result?'Wykonane':task||proposed?'Dzisiaj':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
   const priority=agendaPriority(i)
-  return {i,name,company,priority,subject:task||proposed?'Telefon '+(i?'· '+name:'do Marty'):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
+  return {i,name,company,priority,subject:task||proposed?callTitle(i):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
 }
 function daily(){
@@ -2809,7 +2815,7 @@ function decisionDesk(intro){
   extraPanel(36),row(btn('simulate','Symuluj regułę'),link(35,'Reguły automatyzacji')),s.log[36]?mint(esc(s.log[36])):'')
  const proposal=stack(heading('Propozycja dla Ewy'),row(ava(name),link(2,esc(name)),currentEmployer(),tag('Porty')),
   table('Pole|Wartość obecna|Wartość proponowana',[
-   ['Telefon',esc(s.phone),'Bez zmian'],['Zadanie',s.task?'Telefon do Marty':'Brak',s.task?'Powiąż istniejące':'Zleć telefon'],
+   ['Telefon',esc(s.phone),'Bez zmian'],['Zadanie',s.task?esc(callTitle()):'Brak',s.task?'Powiąż istniejące':'Zleć telefon'],
    ['Opiekun zadania',esc(s.task?.owner||'—'),esc(s.task?.owner||ewa)]]),
   pending&&ruleBlock()?'<div class="warning">'+esc(ruleBlock())+'</div>':'',taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
    row(btn('reject','Odrzuć propozycję'),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),s.rulePaused?'<button disabled>Zatwierdź i wykonaj</button>':btn('approveRule','Zatwierdź i wykonaj','primary')))
@@ -3753,8 +3759,8 @@ function firstSteps(w){
   return n?link(n,line):btn('focusContact',line,'current full')
  })
  return grid(stack(progress,w?esc(w.team):'',...links,link(4,'Pomiń na teraz')),
-  stack(row(icon('user'),heading('Dodaj pierwszy kontakt')),'Wprowadź podstawowe dane kontaktu.',
-   input('name','Nazwa','','text','required'),input('phone','Telefon'),input('email','Adres e-mail','','email'),
+  stack(row(icon('user'),stack(heading('Dodaj pierwszy kontakt'),'<small>Wprowadź podstawowe dane kontaktu, aby rozpocząć pracę z CRM.</small>')),
+   input('name','Nazwa *','','text','required'),input('phone','Telefon','','tel'),input('email','Adres e-mail','','email'),
    'Wystarczy telefon lub e-mail.',btn('save','Dodaj kontakt','primary'),
    row(icon('world'),'Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
 }

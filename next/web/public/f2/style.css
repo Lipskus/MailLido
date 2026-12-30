@@ -1899,3 +1899,16 @@ main[data-screen="60"] .setup h2+span{display:block;font-size:.92em;margin-top:.
  main[data-screen="64"]>.auth{width:min(100%,37.4em)}
  main[data-screen="64"]>.auth>.stack,main[data-screen="64"]>.auth>.primary{width:min(100%,31.8em)}
 }
+.steps>aside .row:first-child svg{width:3.55em;height:3.55em;padding:.84em;border-radius:.9em;color:var(--accent)}
+.steps>aside .row:first-child{gap:1em}
+.steps>aside .row:first-child small{margin-top:.18em}
+.steps>aside .row:last-child svg{color:var(--accent)}
+main[data-screen="66"] .taskMode .box .between h3 svg{vertical-align:middle}
+main[data-screen="66"] .phoneConversation .phoneTabs button{border-radius:0}
+main[data-screen="66"] #phonePanel1 .box{overflow-wrap:anywhere;white-space:pre-line}
+@media(min-width:761px){
+ main[data-screen="66"] .task .box label{grid-template-columns:26% 74%;font-weight:550}
+ main[data-screen="66"] .task .box label>*{font-weight:400}
+ main[data-screen="66"] .taskMode>.task{padding:.75em 1.4em}
+ main[data-screen="66"] .phoneConversation .phoneTabs{gap:1.75em}
+}

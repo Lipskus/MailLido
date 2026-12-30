@@ -1345,3 +1345,7 @@ W powiadomieniach rozdzielono wszystkie i niezakończone prace. Cofnięcie deleg
 ### F2 · 60–64 · formularze instalacji i dostępu
 
 Poprawiono odstępy, nagłówki i opcje instalacji, wygląd pól kodu i dane zaproszenia. Błędne pole na ekranach 61 i 63 ma teraz własny komunikat i fokus. Test obejmuje niemieckie logowanie i neutralną odpowiedź resetu. Weryfikacja w CI.
+
+### F2 · 65–67 · dane kontaktu i przydział
+
+Poprawiono nagłówek pierwszego kontaktu i podpis pola telefonu. Tytuł zadania uwzględnia zmianę imienia. Formularz rozpoznaje wcześniej udostępniony wątek, a szczegóły pokazują wykonawcę, termin i notatkę. Dodano porównanie obu agend po zapisie na telefonie. Test w CI. Po poprawce raportu d121213 przeszło 390/390 prób.
