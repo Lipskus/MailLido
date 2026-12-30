@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 5dc46eb](https://github.com/Lipskus/MailLido/actions/runs/52862137006) · 9/9 zadań, 385 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 02d1f3d](https://github.com/Lipskus/MailLido/actions/runs/52862816782) · 9/9 zadań, 393 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1711,3 +1711,11 @@ W pilotażu weryfikacja promocji i newslettera przed nadaniem sprawdza także in
 ### F2 · 13, 26, 30 i 32 · widoczność i powrót do adresata
 
 W Chromium przy szerokościach 1440, 1586 i 1920 px ósma para oraz wiersz ograniczeń są nad potwierdzeniem scalenia. W planie nad listą mieści się dodatkowa grupa terminów. W kolejce wyszukanie adresu prowadzi do tego samego adresu na karcie, a powrót zachowuje jeden wynik. [Backend 02d1f3d](https://github.com/Lipskus/MailLido/actions/runs/52862816782) przeszedł 393 testy, w tym 8 nowych wariantów po zatwierdzeniu wiadomości.
+
+### F3 · potwierdzenie 02d1f3d
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52862816782), 393 testy backendu, 12 CRM i 2 odzyskiwania szkicu. Obie wysyłki do innej osoby z tej samej domeny trafiły do lokalnego odbiornika testowego. Sześć przypadków blokady, sprzeciwu i konfliktu przypisania nie utworzyło próby SMTP.
+
+### F2 · 04 i 67 · powrót do powiązań
+
+Po zmianie pracodawcy widok sprawy opisuje ofertę Portu jako historyczną. Odświeżenie przywraca kartę powiązań, wybór innej sprawy otwiera jej wątek. Lokalnie potwierdzono powrót i rozróżnienie firm w obu motywach. Poprawiono odstępy w ciemnym planie. [432/432 testów na 4409c43](https://github.com/Lipskus/MailLido/actions/runs/52862285012) potwierdziły usunięcie regresji pustej listy telefonów. To wcześniejszy przebieg niż zmiany agendy.

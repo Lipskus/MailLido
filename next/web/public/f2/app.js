@@ -543,7 +543,7 @@ function mobileConversation(i,c,person,thread){
   '<div class="phoneTabs">'+tabs+'</div>')
  const detail=stack(heading(labels[1]),esc(person[2]),esc(contactMail(i)),tag(de?['Zu beantworten','Nicht zugewiesen','Meine','Warten auf Kunden','Warten auf Team','Zurückgestellt','Posteingang','Gesendet','Entwürfe','Geplant','Archiv','Papierkorb'][folderNames.indexOf(c.folder)]||c.folder:c.folder),
   c.task?box(heading(esc(callTitle(i,de))),row(ava(c.task.owner),esc(c.task.owner)),esc(c.task.when),esc(c.task.note||''),esc(c.task.result||'')):'')
- const related=stack(heading(labels[2]),profile,firm,i?'':link(31,offer),c.task?link(32,de?'Aufgaben':'Zadania','jobLink'):'')
+ const related=stack(heading(labels[2]),profile,firm,i?'':relatedOffer(),c.task?link(32,de?'Aufgaben':'Zadania','jobLink'):'')
  return '<article class="thread phoneConversation stack" data-thread="'+i+'">'+lead+
   '<div id="phonePanel0" class="stack">'+thread+
   '</div><div id="phonePanel1" class="stack" hidden>'+detail+'</div><div id="phonePanel2" class="stack" hidden>'+related+'</div></article>'
@@ -576,6 +576,9 @@ function inbox(){
 }
 function directoryName(){
  return [s.fields[5]?.firstName,s.fields[5]?.lastName].filter(Boolean).join(' ')||marta
+}
+function relatedOffer(){
+ return link(31,offer+(s.affiliation&&s.affiliation!=='Port'?' · Port (poprzednia firma)':''))
 }
 function currentEmployer(port='Port'){
  // Free text does not identify a company record.
@@ -2615,7 +2618,7 @@ function previewMatch(){
   el.classList.toggle('current',selected);el.classList.toggle('flat',!selected)
   el.setAttribute('aria-pressed',String(selected))
  })
- summary.innerHTML=primary?stack(heading('Kontekst i kampanie'),row('Firma',currentEmployer()),row('Szansa',link(31,offer)),row('Kampania',link(20,'Porty')),'<hr>',heading('Wstrzymano kroki zależne'),row('Krok 3 · Przypomnienie',tag('Pauza po odpowiedzi'))):
+ summary.innerHTML=primary?stack(heading('Kontekst i kampanie'),row('Firma',currentEmployer()),row('Szansa',relatedOffer()),row('Kampania',link(20,'Porty')),'<hr>',heading('Wstrzymano kroki zależne'),row('Krok 3 · Przypomnienie',tag('Pauza po odpowiedzi'))):
   '<div class="warning">Inna firma. Historia Portu i szansa Marty pozostają osobno.</div>'
 }
 const mergePeople=[0,1,2,3,4,5,6,8]
@@ -2868,7 +2871,7 @@ function daily(){
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
   if(dark){
    facts.push(['date','Termin',esc(when)])
-   if(!i)facts.push(['archive','Powiązane',link(31,offer)])
+   if(!i)facts.push(['archive','Powiązane',relatedOffer()])
    facts.push(['archive','Kategoria',task||!i?'Telefon':'Wiadomość'],['date','Status',status])
   }
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
@@ -2876,12 +2879,13 @@ function daily(){
   const actions=row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'')
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
-  const related=row(person,companyLink,i?'':link(31,offer))
+  const related=row(person,companyLink,i?'':relatedOffer())
   const planBox=stack(list(['Przypisane',esc(owner||'Nieprzypisane')],['Termin',esc(when)],['Stan',status]),link(32,'Zadania'),link(33,'Kalendarz'))
   const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
   const sections=[['thread','Wątek ('+(1+responses.length)+')',history],['plan','Plan działania',planBox],['details','Szczegóły',list(['Rodzaj',task||!i?'Telefon':'Wiadomość'],['Priorytet',current.priority],['Grupa',current.group])],['links','Powiązania',related],['notes','Notatki','']]
-  const buttons=sections.map(([key,label],index)=>btn('agendaPanel:'+key,label,index?'flat':'current').replace('<button','<button aria-pressed="'+(!index)+'"'))
-  const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body],index)=>'<div data-agenda-panel="'+key+'" '+(index?'hidden':'')+'>'+body+'</div>').join('')+'</div>'
+  const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
+  const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
+  const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
   const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,'Kalendarz'))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
   const timeLine=row(tag(esc(when)),tag(status),rank)
@@ -5344,11 +5348,16 @@ function extra(a,k){
    el.setAttribute('aria-pressed',String(selected))
    el.classList.toggle('current',selected)
   })
+  const item=root.querySelector('tr.chosen [data-agenda]')
+  if(item&&area.querySelector('[data-agenda-panel="'+k+'"]')){
+   s.agendaView={person:Number(item.dataset.agenda),key:k}
+   persist()
+  }
   if(k==='notes')field('agendaNote').focus()
   return
  }
  case 'focusDailyNote':field('agendaNote')?.focus();return
- case 'agendaItem':s.agendaId=+k;break
+ case 'agendaItem':if(s.agendaView?.person!==+k)delete s.agendaView;s.agendaId=+k;break
  case 'agendaJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'agendaPerson':{
   if(!clearAgendaSelection())return

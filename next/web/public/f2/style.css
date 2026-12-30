@@ -2348,3 +2348,14 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
 }
 .dispatchRows .queuedAddress{display:block;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .dispatchRows [data-action^="queuePerson:"]{text-align:left}
+@media(min-width:1301px){
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.32em .45em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject button{line-height:1.19}
+ .nightDesk .agendaName{font-weight:550;line-height:1.24}
+ .nightDesk .agendaCompany{color:#c3d1db;font-size:.92em}
+ .nightDesk .agendaContact dd{line-height:1.25}
+ .nightDesk>aside>.stack>.stack:has(>h2){border-block:1px solid var(--line);padding-block:1em}
+ .nightDesk>aside>.stack>.stack>h2{font-size:1.14em}
+ .todayDesk .agendaPanels [data-agenda-panel]{padding-block:.75em}
+ .todayDesk .agendaPanels [data-agenda-panel] .row:first-child{margin-bottom:.55em}
+}
