@@ -2748,6 +2748,11 @@ function agendaEntries(){
  })
 }
 const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
+function agendaAssignment(x,dark){
+ const owner='<td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td>'
+ const when='<td title="'+esc(x.group)+'">'+esc(x.when)+'</td>'
+ return dark?owner+when:when+owner
+}
 function daily(){
  const dark=id===67
  const filter=s.daily||'Zespół'
@@ -2768,7 +2773,8 @@ function daily(){
  const groupRows=group=>visible.filter(x=>x.group===group)
  const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Nadchodzące','Do ustalenia','Bez terminu','Wykonane'].map(group=>{
   const batch=groupRows(group)
-  return batch.length?'<tr class="group"><th colspan="'+(dark?5:4)+'">'+group+' · '+batch.length+'</th></tr>'+batch.map(x=>'<tr data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="Zaznacz sprawę · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(x.subject),'flat')+'</div></td><td>'+esc(x.company)+'</td><td>'+esc(x.when)+'</td><td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td>'+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+x.priority+'</span></td>':'')+'</tr>').join(''):''
+  const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+group+' · '+batch.length+'</th></tr>'
+  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="Zaznacz sprawę · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+x.priority+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  const free=entries.filter(x=>!x.owner).length
@@ -2784,7 +2790,7 @@ function daily(){
  const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),...(dark?[dates]:health),btn('menu','Wszystkie widoki'))
  const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
- const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th>'+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const left=controls+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>'+(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>Właściciel</th><th>Termin</th>':'<th>Termin</th><th>Przypisane</th>')+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
  const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
  const totals=['EUR','PLN'].map(unit=>money(deals.filter(d=>d.unit===unit).reduce((sum,d)=>sum+d.value,0),unit))
  const summary=stack(heading('Agenda zespołu'),
@@ -2807,7 +2813,11 @@ function daily(){
   const phone=task?.number||(!i?s.phone:'')
   const status=task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
-  if(dark)facts.push(['date','Termin',esc(when)],['archive','Status',status])
+  if(dark){
+   facts.push(['date','Termin',esc(when)])
+   if(!i)facts.push(['archive','Powiązane',link(31,offer)])
+   facts.push(['archive','Kategoria',task||!i?'Telefon':'Wiadomość'],['date','Status',status])
+  }
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
   const actions=row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'')
@@ -2823,7 +2833,7 @@ function daily(){
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
   const timeLine=row(tag(esc(when)),tag(status),rank)
   detail=stack(dark?subjectLine:identity,dark?timeLine:subjectLine,dark?identity:timeLine,
-  dark?contact:description,dark?row(thread,link(32,'Plan działania'),i?'':link(31,offer)):contact,
+  dark?contact:description,dark?row(thread,link(32,'Plan działania')):contact,
   dark?stack(heading('Opis'),description,threadHistory(c)):tabs,
   actions,
   (dark?between(heading('Notatki ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="Nowa notatka w sprawie"')):heading('Notatki ('+c.notes.length+')')),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),

@@ -108,3 +108,22 @@ test('27 · daily calendar accepts ISO calls and returns to the selected dark ag
  await hit('agendaDate:0')
  await expect(page.locator('.planner section')).toContainText('21.01.2025')
 })
+
+test('27 · switching themes preserves every case, deadline, owner and position',async({page})=>{
+ const cases=()=>page.locator('tbody tr[data-agenda-group]').evaluateAll(rows=>rows.map(tr=>{
+  const cells=tr.querySelectorAll('td')
+  const night=!!tr.closest('.nightDesk')
+  return [tr.querySelector('input')?.getAttribute('data-agenda'),tr.getAttribute('data-agenda-group'),
+   tr.querySelector('.agendaCompany')?.textContent,cells[night?3:2].textContent,cells[night?2:3].textContent]
+ }))
+ await page.goto('/f2/#/dzisiaj')
+ const light=await cases()
+ expect(light.length).toBeGreaterThan(2)
+ await page.goto('/f2/#/tryb-ciemny')
+ await expect(page.locator('.agendaName')).toHaveCount(light.length)
+ await expect(page.locator('tr.chosen .agendaName')).toHaveText('Marta Nowak')
+ await expect(page.locator('tr.chosen .agendaCompany')).toHaveText('Port')
+ expect(await cases()).toEqual(light)
+ await page.reload()
+ expect(await cases()).toEqual(light)
+})

@@ -126,7 +126,7 @@ test('67 · filter by work type and sort companies without losing the selected n
  await page.reload()
  await expect(filter).toHaveValue('Wiadomości')
  await expect(page.locator('[name=agendaSort]')).toHaveValue('Firma')
- const companies=()=>page.locator('tr:has([data-action^="agendaItem:"]) td:nth-child(2)').allTextContents()
+ const companies=()=>page.locator('tr:has([data-action^="agendaItem:"]) td:nth-child(2) .agendaCompany').allTextContents()
  const order=await companies()
  expect(order.length).toBeGreaterThan(2)
  for(const route of ['dzisiaj','tryb-ciemny']){

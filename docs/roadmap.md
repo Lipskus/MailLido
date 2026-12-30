@@ -1567,3 +1567,7 @@ W pilotażu właściciel może wycofać decyzję przed wysyłką. Zmiana podpisu
 ### F2 · weryfikacja 5ed885c
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52854384765) · 416/416 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. W czterech szerokościach 360, 390, 1440 i 1920 px kontrola geometrii nie wykazała podziału słów, przycięć ani przykrycia środka widocznych kontrolek w 268 widokach. Osobna próba przewijania sprawdziła dostęp do rozmowy przy otwartym zadaniu. Po odświeżeniu wszystkie 59 prób zachowało widoczne teksty, pola, akcje i stan paneli.
+
+### F2 · 04 i 67 · ta sama kolejność spraw
+
+W ciemnym widoku imię i nazwisko są nad firmą, właściciel przed terminem, a aktywna sprawa ma obrys. Dodano kategorię i powiązanie w szczegółach. Test sprawdza pozycję, grupę, firmę, termin i właściciela każdego wiersza w obu motywach i po odświeżeniu.
