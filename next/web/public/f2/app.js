@@ -781,6 +781,7 @@ function render(){
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
  if(id===30&&!denied)dealSelectionSummary()
+ if(id===32&&!denied)filterCases()
  if(id===55&&!denied){
   backupProbeStatus()
   root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
@@ -1108,6 +1109,13 @@ function action(a,k){
  case 'recordNote':
   if(!val('recordMemo'))return notice('Wpisz treść notatki.')
   conversation(+k).notes.unshift(val('recordMemo'));break
+ case 'clearCases':
+  for(const name of ['caseSearch','caseOwner','casePriority']){
+   delete s[name]
+   if(name==='caseSearch')field(name).value=''
+   else field(name).selectedIndex=0
+  }
+  filterCases();persist();field('caseSearch').focus();return
  case 'job':s.activeJob=+k;break
  case 'threadNote':
    if(!val('threadNote'))return notice('Wpisz notatkę.')
@@ -2419,10 +2427,8 @@ function upcomingMeetings(){
  const links=upcoming.slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
  return '<div class="nextMeetings">'+stack(heading('Najbliższe spotkania'),...(links.length?links:['Brak zaplanowanych spotkań.']),link(33,'Otwórz kalendarz'))+'</div>'
 }
-function daily(){
- const dark=id===67
- const filter=s.daily||'Zespół'
- const entries=mailIds.map(i=>{
+function agendaEntries(){
+ return mailIds.map(i=>{
   const [name,company,subject,time]=people[i],c=conversation(i)
   const task=c.task
   const proposed=!i&&!task
@@ -2431,6 +2437,11 @@ function daily(){
   const priority=agendaPriority(i)
   return {i,name,company,priority,subject:task||proposed?'Telefon '+(i?'· '+name:'do Marty'):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
+}
+function daily(){
+ const dark=id===67
+ const filter=s.daily||'Zespół'
+ const entries=agendaEntries()
  const scoped=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
  const work=s.agendaType
  const levels=agendaLevels
@@ -4610,6 +4621,9 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
+ if(id===32&&!limited()&&['caseSearch','caseOwner','casePriority'].includes(name)){
+  s[name]=value;filterCases();persist();return
+ }
  if(id===41&&['keyQuery','keyState'].includes(name)&&$('#keyCount')){
   s[name]=value;filterKeys();persist();return
  }
@@ -4683,8 +4697,26 @@ document.addEventListener('input',e=>{
 })
 
 function agendaTable(){
- const group=(title,offset,count)=>'<h3 class="line">'+title+'</h3>'+table('Zadanie|Firma|Wykonawca|Termin',people.slice(offset,offset+count).map(([,company,subject,time],i)=>[subject,company,i%2?ewa:adam,title==='Bez terminu'?'—':time]))
- return group('Zaległe',1,2)+group('Dzisiaj · 21 stycznia',3,6)+group('Bez terminu',9,4)
+ const controls=row(input('caseSearch','Szukaj wątków',s.caseSearch||'','search','maxlength="160"'),
+  select('caseOwner','Wykonawca',['Wszyscy',adam,ewa,'Nieprzypisane'],s.caseOwner),
+  select('casePriority','Priorytet',['Wszystkie',...agendaLevels],s.casePriority),btn('clearCases','Wyczyść'))
+ return '<div class="caseFinder">'+controls+'<div class="caseGroups"></div></div>'
+}
+function filterCases(){
+ const results=$('.caseGroups')
+ if(!results||limited())return
+ const q=val('caseSearch').toLocaleLowerCase('pl')
+ const entries=agendaEntries().filter(x=>x.i&&!x.task&&
+  (val('caseOwner')==='Wszyscy'||val('caseOwner')===(x.owner||'Nieprzypisane'))&&
+  (val('casePriority')==='Wszystkie'||val('casePriority')===x.priority)&&
+  [x.name,x.company,x.subject].some(value=>value.toLocaleLowerCase('pl').includes(q)))
+ results.innerHTML='<small aria-live="polite">Wątki: '+entries.length+'</small>'+['Zaległe','Do odpowiedzi','Bez terminu'].map(group=>{
+  const rows=entries.filter(x=>x.group===group)
+  if(!rows.length)return ''
+  return '<h3 class="line">'+group+' ('+rows.length+')</h3>'+table('Wątek|Firma|Termin|Priorytet|Wykonawca',rows.map(x=>[
+   '<a href="'+mailURL(x.i)+'">'+icon('mail')+esc(x.subject)+'</a>',recordLink(7,x.i,x.company),esc(x.when),
+   '<span class="rank rank'+agendaLevels.indexOf(x.priority)+'">'+x.priority+'</span>',x.owner?row(ava(x.owner),esc(x.owner)):'Nieprzypisane']))
+ }).join('')
 }
 
 function templateVersions(){

@@ -1099,3 +1099,7 @@ Lista najbliższych spotkań w ciemnej agendzie korzysta z kalendarza od 21 styc
 ### F2 · 66 / próba 27 i F3 · 35
 
 W mobilnej rozmowie zakładki pokazują wątek, szczegóły i powiązania. Zmiana zakładki nie odtwarza edytora. Esc wraca do przycisku zadania. Test 360 px obejmuje szkic i fokus. [Foundation ec0ac09](https://github.com/Lipskus/MailLido/actions/runs/52826870875) · 8/8, backend 306/306 i CRM 10/10. Przeszły kontrole zgodności kontraktu i próby CSV.
+
+### F2 · 32 / próba 43
+
+Wątki w planie i agendzie korzystają ze wspólnej listy. Wyszukiwanie po temacie, osobie lub firmie można połączyć z wykonawcą i priorytetem. Telefon zlecony na podstawie wątku występuje jako zadanie bez powielenia w tabeli. Dodatkowa próba sprawdza powrót z poczty i ukrycie panelu w roli wykonawcy.
