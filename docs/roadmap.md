@@ -805,3 +805,9 @@ U4 wymaga przyjęcia przekazania własności. Dodano usługę w wydzielonym kata
 ### F2 · 48 i 59 · propozycja zmiany właściciela
 
 W a6cbe3a [295/295 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807099088), w tym zaznaczanie szans w EUR i PLN. W 253e4f7 backend przeszedł 271 testów, w tym cztery próby przekazania własności. W prototypie dodano symulację z osobnym przyjęciem po zmianie profilu, anulowaniem, odmową i zapisem w historii. Potwierdzenie w F2 jest demonstracyjne. Właściwe sesje i kontrola dostępu należą do serwera. Bez zmiany API v1.
+
+### F2 · 26 · ekran 55
+
+W 30264b0 przeszło [296/296 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
+
+W widoku kopii dodano osobną symulację zapisu, odczytu i usunięcia próbki. Wynik dotyczy konkretnego miejsca i katalogu. Zmiana celu nie przenosi potwierdzenia. Częściowy transfer nie zastępuje ostatniego pełnego. Nie zapisano żadnych plików na zdalnym magazynie. Do weryfikacji w CI.
