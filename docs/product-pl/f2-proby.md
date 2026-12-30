@@ -6,7 +6,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 ### Powrót do każdego wyniku
 
-Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adres, numer widoku, jego widoczność i błędy JS. W artefakcie porównaj np. `06.png` oraz `06-reload.png`. Scenariusze 06, 09, 16, 18–20, 22, 25, 30, 33, 50, 52 i 58 sprawdzają też wybrane skutki po odświeżeniu. Nie oczekujemy powrotu krótkich powiadomień. To ta sama karta przeglądarki, nie nowa sesja.
+[Zestawienie po odświeżeniu 01–59](f2-powroty.md) łączy każdą próbę z końcowym ekranem i asercją. Test dodatkowo sprawdza adres, numer widoku, jego widoczność i błędy JS. W artefakcie porównaj np. `06.png` oraz `06-reload.png`. Nie oczekujemy powrotu krótkich powiadomień. To ta sama karta przeglądarki.
 
 ### Dodatkowe przebiegi poza podstawową tabelą
 

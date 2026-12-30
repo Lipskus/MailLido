@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · Kod cc2e342 — [231/231 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52763551335), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52763551448). **0/67 identycznych PNG.** Liczba testów dotyczy całego przebiegu prototypu. F2 pozostaje otwarte.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 5e2e6a4 — [246/246 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52771993263), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52771993383). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -402,3 +402,28 @@ F3 w e244881 — [5/5 prób frontendowych](https://github.com/Lipskus/MailLido/a
 ### F2 · regresje 20 i 21
 
 [8e7a744](https://github.com/Lipskus/MailLido/actions/runs/52770188174) przeszedł 243/243 prób. W [e244881](https://github.com/Lipskus/MailLido/actions/runs/52770684124) przeszły 242 z 244. Licznik kampanii utracił oznaczenie grupy metryk. Inicjały zmieniły dostępną nazwę komórki Marty, a tabela utraciła informację o osobnym kliencie chronionym. Przywrócono oznaczenie metryk, ukryto dekoracyjne inicjały przed czytnikami w tabeli i przywrócono Baltic Marina w czterech wykluczeniach. Filtry korzystają z rodzaju wykluczenia. Asercje pozostają bez zmian. [Zakres prób](product-pl/f2-proby.md).
+
+### F2 i F3 · kontrola po zmianach z 30 grudnia
+
+|Kod|Prototyp · zaliczone|Foundation|
+|---|---|---|
+|[34273fd](https://github.com/Lipskus/MailLido/commit/34273fd51786755d235c1ac6dbb5653d839f6952)|[232](https://github.com/Lipskus/MailLido/actions/runs/52767005219)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52767005198)|
+|[03c267e](https://github.com/Lipskus/MailLido/commit/03c267ee6e7ae1f64d5892270968741645560bc6)|[232](https://github.com/Lipskus/MailLido/actions/runs/52767354309)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52767354671)|
+|[d194cf3](https://github.com/Lipskus/MailLido/commit/d194cf3af1efdbe7d0c8b46676898a20c75aaa75)|[236](https://github.com/Lipskus/MailLido/actions/runs/52767815573)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52767815778)|
+|[bbf6d59](https://github.com/Lipskus/MailLido/commit/bbf6d59be900ec5fcee85e9f8ddda5d07d3043f7)|[237](https://github.com/Lipskus/MailLido/actions/runs/52768350636)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52768350669)|
+|[801f263](https://github.com/Lipskus/MailLido/commit/801f263aebe44a920a1ece2cb12898f9f1615679)|[238](https://github.com/Lipskus/MailLido/actions/runs/52768965970)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52768965966)|
+|[c9deea7](https://github.com/Lipskus/MailLido/commit/c9deea73996e99bc83aa6b8d0e20a4553c47e298)|[242](https://github.com/Lipskus/MailLido/actions/runs/52769616017)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52769616148)|
+|[8e7a744](https://github.com/Lipskus/MailLido/commit/8e7a7443c75dae709796ee91efec30b8a1b4bd6b)|[243](https://github.com/Lipskus/MailLido/actions/runs/52770188174)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52770188019)|
+|[e244881](https://github.com/Lipskus/MailLido/commit/e244881e891bcabed8a84f10456a9743521a34f2)|[242/244](https://github.com/Lipskus/MailLido/actions/runs/52770684124)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52770684196)|
+|[037aa3e](https://github.com/Lipskus/MailLido/commit/037aa3ec1a6e0cdb9944faba9b89877539acf0d4)|[244/246](https://github.com/Lipskus/MailLido/actions/runs/52771226010)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52771225846)|
+|[5e2e6a4](https://github.com/Lipskus/MailLido/commit/5e2e6a465e53c0d57a25ef1d1ed61898ca2e9b84)|[246](https://github.com/Lipskus/MailLido/actions/runs/52771993263)|[8/8](https://github.com/Lipskus/MailLido/actions/runs/52771993383)|
+
+Wyniki porównano z [cc2e342](https://github.com/Lipskus/MailLido/actions/runs/52763551335). Liczba dużych różnic spadła na 63 ekranach. Wzrosła na 01, 13, 17 i 61. Średni udział dużych różnic zmienił się z 14.07% do 13.57%. Udział dowolnych różnic spadł na 67 ekranach. Na tę miarę silnie wpływa kolor tła. Każdy ekran ma w średniej tę samą wagę.
+
+W e244881 i 037aa3e nie przeszły te same dwie kontrole widoków 20 i 21. Poprawkę sprawdzono w 5e2e6a4. Oddzielnie od CI odczytano cztery pliki EML z demonstracji. Potwierdzono pojedynczą część text/plain, nadawcę, adres testowy, PL/DE, STOP i odnośnik. To nie jest wynik dostarczenia przez SMTP.
+
+[Pomiary](product-pl/f2-pomiary.md) obejmują 67 ekranów, osiem stanów po interakcji i dodatkowy zrzut dla klawiatury. [Próby 01–59](product-pl/f2-proby.md) mają wynik po powrocie do tego samego adresu. Warianty dwóch profili Vite sprawdzają wybrane skutki dla 01, 12, 38, 40 i 54. Nie potwierdzono każdego wariantu dla dwóch użytkowników.
+
+F2 nadal wymaga dopracowania list i paneli m.in. 01, 06, 13, 16, 17 i 22, pełnego przejścia wariantów ze zmianą użytkownika, kontroli przy rzeczywistym powiększeniu 200% oraz porównania z Sekaro. Zgodnie z [F1](product-pl/f1/przeglad.md) przyjęty znak, puste DW i ograniczenia tekstu zwykłego mają pierwszeństwo przed elementami sprzecznymi z projektem.
+
+[Frontend F3](https://github.com/Lipskus/MailLido/actions/runs/52771993383/job/163338848269) przeszedł 5/5 prób, w tym dwie bezpośrednio dla F3. Po odświeżeniu lista i powrót z kontaktu korzystają z aktualnego API. Pozostaje odbiór całego zakresu F3, w tym ponawiania zdarzeń między usługami. Symulacje Vite nie są częścią uwierzytelnionego CRM. Bez wdrożenia i uruchamiania wysyłki.
