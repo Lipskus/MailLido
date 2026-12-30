@@ -83,3 +83,8 @@ class FirstContact(models.Model):
     )
     person = models.ForeignKey(Person, on_delete=models.PROTECT)
     reserved_at = models.DateTimeField(auto_now_add=True)
+
+
+class CompanyInbox(models.Model):
+    identity = models.OneToOneField(RecipientIdentity, primary_key=True, on_delete=models.PROTECT)
+    company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name="inboxes")

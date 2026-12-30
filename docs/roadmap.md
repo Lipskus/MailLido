@@ -587,3 +587,7 @@ Po porównaniu 9041730 dodano filtrowanie telefonów i wiadomości oraz sortowan
 Pomiar obejmuje stan przed korektą a1d3b08. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52784219341) przeszedł 260 prób. W tym 59 podstawowych, wariant dwóch profili 11, oryginały 45 i 59 oraz klawiatura na 67 trasach. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52784219269) przeszło 8/8 zadań. Backend 221, CRM 7. Rezerwacja pierwszego kontaktu pozostaje próbą katalogu v2 bez nadawania.
 
 W porównaniu z 5e2e6a4 mniej dużych różnic ma 42 ekrany, więcej 19, sześć bez zmiany. Średnia 13,57% → 13,60%. W 37/59 parach zmienił się obraz po odświeżeniu. Największą różnicę w 11 widać w położeniu rozmowy i powiadomieniu po wysłaniu. Pozostają rozbieżności układu oraz wynikające z zatwierdzonych korekt F1. Nie ma odbioru 1:1 ani wdrożenia na produkcję.
+
+### F3 · 06, 31 · ogólny adres firmy
+
+W katalogu testowym v2 administrator jawnie wiąże skrzynkę z firmą. Operacja jest powtarzalna dla tej samej pary i nie tworzy osoby. Adres osobisty i używana tożsamość z CRM v1 wymagają wyjaśnienia przed podpięciem. Import osoby z adresem firmowej skrzynki wycofuje cały wadliwy wiersz. Testy obejmują konflikt, ponowienie poprawionego wiersza oraz sprzeciw na ogólnym adresie przy osobnej rezerwacji pracownika. To warstwa wewnętrzna, bez nowego endpointu produkcyjnego i bez nadawania.

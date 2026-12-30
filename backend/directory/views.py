@@ -18,7 +18,7 @@ from contacts.serializers import LANGUAGES, ContactInput, CustomFieldInput
 from contacts.views import field_collection
 from recipient_control.models import Suppression
 
-from .models import Affiliation, Person, PersonAddress, Receipt
+from .models import Affiliation, CompanyInbox, Person, PersonAddress, Receipt
 
 
 class Conflict(APIException):
@@ -243,6 +243,7 @@ def create(request):
     return once(request.user, "create", data, lambda: insert(request.user, data))
 
 
+@transaction.atomic
 def insert(user, data):
     person = Person.objects.create(
         name=data["name"],
@@ -255,6 +256,9 @@ def insert(user, data):
     )
     for address in sorted(data["addresses"]):
         identity, _ = RecipientIdentity.objects.get_or_create(email=address)
+        RecipientIdentity.objects.select_for_update().get(pk=identity.pk)
+        if CompanyInbox.objects.filter(pk=identity.pk).exists():
+            raise Conflict("Address unavailable for a personal record")
         PersonAddress.objects.create(
             person=person, identity=identity, primary=address == data["addresses"][0]
         )

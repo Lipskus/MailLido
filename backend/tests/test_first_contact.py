@@ -11,10 +11,12 @@ from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, Membership, Organization
 from campaigns.models import Campaign, SendAttempt, SendIntent
-from contacts.models import Contact, RecipientIdentity
+from contacts.models import Company, Contact, RecipientIdentity
 from conversations.models import Message, Thread
 from directory.acquisition import reserve_first_contact
-from directory.models import FirstContact, Person, PersonAddress
+from directory.inboxes import register_inbox
+from directory.models import Affiliation, CompanyInbox, FirstContact, Person, PersonAddress
+from directory.views import Conflict
 from mailboxes.models import Mailbox, MailboxGrant
 from recipient_control.models import Suppression
 from sales.models import Opportunity
@@ -157,3 +159,28 @@ def test_unresolved_delivery_cannot_open_another_slot(pair):
     attempt.save(update_fields=["finished_at"])
     assert check() == "review"
     assert not FirstContact.objects.exists()
+
+
+@pytest.mark.django_db
+def test_old_office_link_does_not_suppress_an_employee(pair):
+    user, person, (first, second) = pair
+    company = Company.objects.create(name="Port", name_key="port")
+    Affiliation.objects.create(company=company, person=person)
+    address = "biuro@port.example"
+    with pytest.raises(PermissionDenied):
+        register_inbox(user, company.pk, address)
+    Membership.objects.filter(user=user).update(role="admin")
+    inbox = register_inbox(user, company.pk, address)
+    assert register_inbox(user, company.pk, address.upper()).pk == inbox.pk
+    with pytest.raises(Conflict):
+        register_inbox(user, company.pk, first.recipient)
+    another = Company.objects.create(name="Marina", name_key="marina")
+    with pytest.raises(Conflict):
+        register_inbox(user, another.pk, address)
+    assert CompanyInbox.objects.count() == 1
+    assert AuditEvent.objects.filter(action="directory.company_inbox_created").count() == 1
+    assert not PersonAddress.objects.filter(identity_id=inbox.pk).exists()
+    Suppression.objects.create(recipient_key=inbox.pk)
+    assert reserve_first_contact(user, person.pk, second.pk) == "reserved"
+    assert Suppression.objects.filter(recipient_key=inbox.pk).exists()
+    assert not SendAttempt.objects.exists()

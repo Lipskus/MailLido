@@ -5,7 +5,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 
 from accounts.models import AuditEvent, Membership, Organization
-from contacts.models import OutboundBlock, RecipientIdentity
+from contacts.models import Company, OutboundBlock, RecipientIdentity
+from directory.inboxes import register_inbox
 from directory.models import Audience, Person
 from recipient_control.models import Suppression
 
@@ -193,3 +194,27 @@ def test_phone_only_merge_requires_agreement_and_never_creates_a_recipient():
     assert result.status_code == 200
     assert result.json()["address_count"] == 0
     assert not RecipientIdentity.objects.exists()
+
+
+def test_office_identity_rejects_personal_import_without_partial_rows():
+    org = Organization.objects.create(name="Port")
+    user, client = operator(org, "adam")
+    company = Company.objects.create(name="Port", name_key="port")
+    Membership.objects.filter(user=user).update(role="admin")
+    inbox = register_inbox(user, company.pk, "biuro@port.example")
+    Membership.objects.filter(user=user).update(role="member")
+    row = {
+        "name": "Anna",
+        "key": str(uuid.uuid4()),
+        "addresses": ["anna@port.example", "BIURO@port.example"],
+    }
+    res = client.post(base + "create/", row, content_type="application/json")
+    assert res.status_code == 409
+    res = client.post(base + "import/", {"rows": [row]}, content_type="application/json")
+    assert res.json()[0]["status"] == "conflict"
+    assert not Person.objects.exists()
+    assert RecipientIdentity.objects.get().pk == inbox.pk
+    row["addresses"].pop()
+    res = client.post(base + "import/", {"rows": [row]}, content_type="application/json")
+    assert res.json()[0]["status"] == "saved"
+    assert Person.objects.get().addresses.count() == 1
