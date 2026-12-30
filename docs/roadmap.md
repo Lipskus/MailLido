@@ -673,3 +673,9 @@ W 2f316ac udział dużych różnic względem PNG wyniósł dla 02, 05 i 06 odpow
 [Próba przejścia między katalogami](../backend/tests/test_directory_boundary.py) importuje do v1 dwa adresy z dwiema firmami, zakłada odrębne ograniczenia i wpisuje notatkę tylko przy pierwszym adresie. W jednej transakcji testowej łączy wskazane adresy z osobą w v2, sprawdza widoczność dla dwóch operatorów i historię CRM, po czym wycofuje operację. Następnie porównuje pierwotne identyfikatory, wersje, notatki, ograniczenia i dziennik. Brak automatycznego łączenia po imieniu i nazwisku. Wynik oczekuje na CI.
 
 [Prototyp 73d121b](https://github.com/Lipskus/MailLido/actions/runs/52793080037) 270/270, w tym 05 z powrotem z edytora. [Foundation e29e56a](https://github.com/Lipskus/MailLido/actions/runs/52793476364) 8/8.
+
+### F2 · A0, A3 i 22 · widok wykonawcy
+
+W lokalnej symulacji przejście między Adamem i Ewą rozdziela dane formularza osobistego, język zadania, motyw, ustawienia kodów i zestawy działań. Wykonawca nie widzi skrótów do niedostępnych obszarów. Nowy test sprawdza bezpośrednio 60 niedostępnych tras, a osobno przejście z konta na zadania i powrót. Wyłączone z tej listy są 32, 53, 59 oraz 61–64. Zakres dotyczy widoczności interfejsu. Uprawnienia serwera ocenia F3.
+
+[Próba przypisania i wycofania 06/31](https://github.com/Lipskus/MailLido/actions/runs/52794559221/job/163416209606) przeszła wśród 233/233 testów backendu.

@@ -1149,3 +1149,5 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  main[data-screen="5"] .crmList>section>.stack>.row:not(.selectionTools){align-items:end}
  main[data-screen="5"] .crmList .selectionTools{padding-block:.35em}
 }
+main:not([data-screen="66"])>header.restrictedNav{display:flex;justify-content:flex-end;gap:1em}
+main>header.restrictedNav>a:first-child{margin-right:auto}

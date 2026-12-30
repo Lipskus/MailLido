@@ -260,7 +260,23 @@ function focusContent(){
  target.focus()
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
+function switchPreviewRole(){
+ const keys=['dark','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ s.personal??={}
+ s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
+ s.role=limited()?adam:ewa
+ const own=s.personal[s.role]
+ for(const k of keys)delete s[k]
+ delete s.fields[59];delete s.log[59]
+ if(own){
+  Object.assign(s,own.values)
+  if(own.fields)s.fields[59]=own.fields
+  if(own.log)s.log[59]=own.log
+ }
+}
 function header(){
+ if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
+  link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
   const label=i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1]
   return active(id)===i?'<a class="active" aria-current="'+(i===id?'page':'location')+'" href="'+url(i)+'">'+label+'</a>':link(i,label)
@@ -352,7 +368,7 @@ function companySteps(){
 }
 function workQueue(){
  const i=selectedJob(),c=conversation(i),t=jobList().includes(i)?c.task:null
- return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),link(33,'Kalendarz'))+tabs([[32,limited()?'Moje':'Zespół'],[4,'Dzisiaj']])+grid(
+ return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+tabs(limited()?[[32,'Moje']]:[[32,'Zespół'],[4,'Dzisiaj']])+grid(
   (limited()?'':reminders())+companySteps()+heading('Telefony · '+jobList().length)+jobList().map(k=>{
    const job=conversation(k).task
    return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),
@@ -801,7 +817,8 @@ function action(a,k){
   return beginProfiles(code).catch(()=>notice('Sprawdź kod i dostępność lokalnego serwera Vite.'))
  }
  case 'closeProfiles':return team?.remote&&team.close()
- case 'menu':if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ case 'menu':if(limited()&&!delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),btn('role','Wróć do widoku Adama')))
+ if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -813,7 +830,7 @@ function action(a,k){
   return
  }
  case 'reset':if(delegate)return;paired?.reset();for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));shareState();publishTasks();location.hash=url(1);break
- case 'role':if(team||delegate)return notice('Role są przypisane do osobnych kart.');s.role=limited()?adam:ewa;taskMode=false;location.hash=url(32);break
+ case 'role':if(team||delegate)return notice('Role są przypisane do osobnych kart.');switchPreviewRole();taskMode=false;location.hash=url(32);break
  case 'new':return show(stack(link(14,'Wiadomość'),link(5,'Kontakt'),link(19,'Kampania'),link(34,'Spotkanie')))
  case 'search':case 'notify':location.hash=url(58);break
  case 'folders':return show($('.side').innerHTML)
@@ -2125,7 +2142,7 @@ function calendarAccounts(intro,log){
 }
 
 function screen(n){
- const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
+ const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu',limited()?'Menu':'Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
  const log=s.log[n]?mint(esc(s.log[n])):''
  const layout=(left,right,footer='')=>{
