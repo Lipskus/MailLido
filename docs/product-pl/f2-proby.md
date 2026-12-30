@@ -45,7 +45,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |11|Konflikt przy odpowiedzi|równoległy zapis drugiej osoby|
 |12|Szkic przekazania|drugie urządzenie|
 |13|Archiwum i nowa odpowiedź|usunięcie listu i historia dostawcy|
-|14|Brak tłumaczenia IT|wersja zastępcza|
+|14|[Brak wersji IT, wykluczenie i wersja PL w trzech krokach](../../next/web/tests/f2-language-account.spec.ts)|weryfikacja rzeczywistych kopii wysyłkowych|
 |15|Treść indywidualna|porównanie oryginału i nowej wersji|
 |16|Potwierdzenie rezygnacji|surowy MIME oraz śledzenie|
 |17|Pierwszeństwo kampanii|kolejność w czasie|

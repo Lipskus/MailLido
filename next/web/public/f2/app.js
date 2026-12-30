@@ -698,6 +698,11 @@ document.addEventListener('input',e=>{
   render();return
  }
  if(id===44){
+  if(name==='provider'){
+   const hosts={'SMTP / IMAP':['smtp.zespol.example','imap.zespol.example',587,'STARTTLS'],Google:['smtp.gmail.com','imap.gmail.com',465,'SSL/TLS'],Microsoft:['smtp.office365.com','outlook.office365.com',587,'STARTTLS']}[value]
+   if(hosts)for(const [i,key] of ['SMTP','IMAP','SMTPport','SMTPtls'].entries())field(key).value=hosts[i]
+   field('IMAPport').value=993;field('IMAPtls').value='SSL/TLS'
+  }
   delete s.checkedMailAt
   delete s.mailCheck
   persist()
@@ -1001,12 +1006,12 @@ function accountLimits(address){
 function mailboxSettings(n){
  const selected=selectedMailbox(),bad=inactiveAccount(selected),limits=accountLimits(selected)
  const down=bad||s.replyDown&&selected===s.routeReply
- const last=address=>s.lastCheck?.[address]||((s.inactiveAddresses||[]).includes(address)?'Brak testu':address===email?'10:42':'10:39')
+ const last=address=>s.mailTests?.[address]||s.lastCheck?.[address]||((s.inactiveAddresses||[]).includes(address)?'Brak testu':address===email?'10:42':'10:39')
  const caption=title(names[n-1],link(43,'Ustawienia / Skrzynki'),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const page=body=>caption+'<div class="workspace"><nav class="side stack">'+panels(n).side+'</nav><section class="accountDesk stack">'+body+'</section></div>'
  const log=s.log[n]?mint(esc(s.log[n])):''
  if(n===44)return page(stack(
-  select('provider','Metoda',['SMTP / IMAP','Google','Microsoft']),
+  '<div class="providerRow">'+select('provider','Metoda',['SMTP / IMAP','Google','Microsoft'])+'<small>Symulacja połączenia · bez danych logowania</small></div>',
   heading('Podstawowe informacje'),'<div class="protocols">'+input('mailboxName','Nazwa skrzynki','Zespół')+input('address','Adres e-mail',email,'email')+'</div>',
   protocols(),row(btn('test',s.mailCheck?'Ponów test':'Testuj połączenie'),extraPanel(44)),
   row(link(43,'Anuluj'),spacer,btn('inactive','Zapisz jako nieaktywną'))))
@@ -1451,7 +1456,7 @@ function screen(n){
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return layout(stack(heading('Cold mailing · zasady kontaktu'),list(['Po odpowiedzi człowieka','Zatrzymaj kolejne kroki'],['Sprzeciw','Blokada marketingowa'],['Trwały zwrot','Zablokuj adres'],['Odpowiedź automatyczna','Wstrzymaj do oceny'],['Rezygnacja','STOP i bezpośredni adres'],['Subskrypcja','Nie dotyczy'],['Śledzenie','Wyłączone']),'Odstęp kontaktu: 14 dni',link(24,'Nadawcy i czas')),preview)
  case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),Math.max(0,Number(s.fields[45]?.limit||50)-Math.max(s.manual||0,Number(s.fields[45]?.reserve||10)))],...accounts().slice(1).map(address=>{const l=accountLimits(address);return [esc(address),esc(l.limit),esc(l.reserve),Number(l.limit)-Number(l.reserve)]})]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
- case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy','20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum','60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
+ case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy',s.translationOmitted?'19':'20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum',s.translationOmitted?'57 listów':'60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia',s.translationOmitted?'0/19 · maks. 57 wiadomości':'0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
  case 26:return queueView()
  case 27:return intro+attemptReview()
  case 28:return layout(stack(heading('Szablony zespołu'),list(['Wprowadzenie','PL · v2'],['Przypomnienie','DE · v1'])),stack(input('name','Nazwa','Wprowadzenie'),area('body','Treść',plain),save('Zapisz nową wersję')))
@@ -1656,12 +1661,12 @@ function extra(a,k){
   if(s.fields[22])s.fields[22].text=s.text
   invalidateContent();break
  case 'fallback':case 'omit':
-  s.translationHold=false
+  s.translationHold=false;s.translationOmitted=a==='omit'
   s.translationChoice=s.version+(a==='fallback'?' → PL · wszystkie 3 kroki':' · odbiorca pominięty')
   s.versionResult='';invalidateContent();break
  case 'variantCheck':
   s.version=val('version')
-  s.translationHold=s.version!=='PL';s.translationChoice=''
+  s.translationHold=s.version!=='PL';s.translationOmitted=false;s.translationChoice=''
   if(s.fields[22])s.fields[22].version=s.version
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':revokeDelegation();break
@@ -1682,6 +1687,8 @@ function extra(a,k){
   s.boxNames??={};s.boxNames[address]=val('mailboxName')
   if(address===email)s.broken=false
   s.lastCheck??={};s.lastCheck[address]=s.checkedMailAt
+  if(s.mailTests)delete s.mailTests[address]
+  delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44]
   location.hash=url(43);break
  }
  case 'replyFailure':
@@ -1955,7 +1962,7 @@ function extra(a,k){
  case 'attach':approveAttachment(false);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
- case 'sample':if(id===43&&inactiveAccount(selectedMailbox()))return notice('Skrzynka jest nieaktywna.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
+ case 'sample':if(id===43&&inactiveAccount(selectedMailbox()))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;msg='Partia uruchomiona w symulacji';break
  case 'attempt':s.attemptIndex=+k;break
@@ -2018,7 +2025,7 @@ function extra(a,k){
   }
   if(id===47){if(val('selector')&&!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(val('selector')))return notice('Podaj pojedynczy selektor DNS bez domeny.');s.fields[47]={selector:val('selector')};msg=val('selector')?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli';break}if(id===52){s.tlsMode=val('mode');s.dnsFailure=false;msg='Symulacja · aktywny certyfikat bez zmian';break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
   const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
-  const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993
+  const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
   s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}if(id===40)s.webhook=true;msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
  case 'inactive':{

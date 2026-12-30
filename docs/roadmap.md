@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52729939272) — 176 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
+[Pomiary 67 ekranów i indeks testów](product-pl/f2-pomiary.md) · [Powrót po odświeżeniu 59 prób](https://github.com/Lipskus/MailLido/actions/runs/52734290319) — 189 testów prototypu zaliczonych, 0/67 identycznych PNG. [Django i CRM](https://github.com/Lipskus/MailLido/actions/runs/52729939222) — 8 zadań CI zaliczonych. Nowsze zmiany wymagają własnego wyniku CI.
 
 ## Kolejność i warunki przejścia
 
@@ -240,3 +240,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 - Wklejanie tabeli: wybór kolumn adresu i firmy, pamięć nazw mimo zmiany ich kolejności, ponowna kontrola przed utworzeniem szkicu.
 - Wspólny edytor etykiety, zakres liczbowy i podgląd definicji. Wynik DNS uwzględnia wpisany selektor.
 - [F3 518c362](https://github.com/Lipskus/MailLido/actions/runs/52734546078): wszystkie osiem zadań zakończonych sukcesem, w tym test listy zadań w dwóch sesjach.
+
+### Korekta po porównaniu 1ffd154
+
+- Względem 4a05ccb spadek liczby pikseli z różnicą >32 w 08, 14, 19, 23, 34, 45, 51. Wzrost w 43, 44, 58. Szczegóły w tabeli pomiarów. Brak odbioru 1:1.
+- Dalsze zmiany: zagęszczony formularz 44 i edytor 14, ustawienia dostawcy, test TLS, data ostatniej kontroli w tabeli. Brak tłumaczenia blokuje próbkę. Pominięcie osoby zmniejsza plan nowej partii o trzy listy, zastępcza PL przywraca pełny plan.
