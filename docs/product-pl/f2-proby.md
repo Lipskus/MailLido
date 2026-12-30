@@ -2,13 +2,17 @@
 
 [Scenariusze](scenariusze.md) · [Testy](../../next/web/tests/f2-scenarios.spec.ts) · [Roadmapa](../roadmap.md)
 
-Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Oprócz poniższych luk dla wszystkich prób pozostają dwie niezależne sesje serwerowe, reguły dostępu i porównanie wizualne. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
+Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Dwa profile Vite wymieniają dane próbne przez proces lokalny. Dwie karty jednego profilu używają kanału przeglądarki. W obu przypadkach pozostaje osobna kontrola uprawnień serwera F3 i zgodności wizualnej. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
 ### Powrót do każdego wyniku
 
 Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adres, numer widoku, jego widoczność i błędy JS. W artefakcie porównaj np. `06.png` oraz `06-reload.png`. Scenariusze 06, 09, 16, 18–20, 22, 25, 30, 33, 50, 52 i 58 sprawdzają też wybrane skutki po odświeżeniu. Nie oczekujemy powrotu krótkich powiadomień. To ta sama karta przeglądarki, nie nowa sesja.
 
 ### Dodatkowe przebiegi poza podstawową tabelą
+
+- [Dwa profile](../../next/web/tests/f2-independent.spec.ts) przechodzą import, kwalifikację, wyjątek, podgląd wersji i liczby od 0/200 do 5/200. W drugim teście sprawdzają 40 → 38 → 40 miejsc, stan po odłączeniu odbioru oraz zmianę zakresu raportu z pięciu wierszy na jeden i odebranie dostępu.
+- [Stany po interakcji](../../next/web/tests/f2-reference-states.spec.ts) pokazują ostrzeżenie o podobnej firmie, przywracanie rozmowy, konflikt terminu i formularze dostępu. [Widoki robocze](../../next/web/tests/f2-workspace-details.spec.ts) sprawdzają szkice, mapowanie, zgodność partii z kolejką i filtry kwalifikacji.
+- [Szkice na drugim profilu](../../next/web/tests/f2-draft-devices.spec.ts) obejmują kwarantannę, dwa rodzaje szkicu, konkurencyjny zapis i wybór wersji. [Instrukcja Vite](f2.md).
 
 - [02a/b, 03, 48](../../next/web/tests/f2-workspace.spec.ts): rozpocznij na 60; po rejestracji pomiń skrzynkę. Firma bez osoby, telefon i zadanie, dopisanie adresu. W A odpowiedź wygasza wyłącznie kontrolę. W B zaproszenie wymaga osobnego kroku. Po przełączeniu na właściciela sprawdź wynik bez poczty.
 - [01, 34, 40](../../next/web/tests/f2-ledger.spec.ts): 0 → 80 → 200 udziałów, 350 listów, osobny szkic oraz przejście od liczb do decyzji o poleceniu.
@@ -39,7 +43,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
-|[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|Import, wyjątek, [pięć decyzji](../../next/web/tests/f2-five-replies.spec.ts), 350 listów w osobnej próbie|[dwa profile](../../next/web/tests/f2-independent.spec.ts) obejmują część scenariusza, pozostaje komplet na kontach serwerowych|
+|[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|[Import i kwalifikacja, 4 próbki PL/DE, 5 decyzji, cennik, telefon Ewy i 350 listów](../../next/web/tests/f2-independent.spec.ts) · [ponowienie próbki](../../next/web/tests/f2-ledger.spec.ts)|pełny ciąg na kontach serwerowych i powtórny import po sprzeciwie|
 |[02](../../next/web/tests/f2-scenarios.spec.ts#L134)|[Firma bez osoby i oba warianty bez Portu](../../next/web/tests/f2-workspace.spec.ts)|oddzielne prawa serwerowe|
 |[03](../../next/web/tests/f2-scenarios.spec.ts#L165)|Hasło, pusta baza i pominięcie skrzynki · [wariant](../../next/web/tests/f2-access-flow.spec.ts)|trwała instalacja|
 |[04](../../next/web/tests/f2-scenarios.spec.ts#L188)|Kod zapasowy i odwołanie dostępu karty · [wariant](../../next/web/tests/f2-auth-edge.spec.ts), [kolejny test](../../next/web/tests/f2-concurrent.spec.ts)|drugie urządzenie|
@@ -65,7 +69,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L681)|Nieudane odnowienie i kontrola rekordu TXT · [wariant](../../next/web/tests/f2-alerts.spec.ts)|dziennik dostawcy DNS|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L703)|Wstrzymanie, ponowienie i jedna potwierdzona decyzja · [wariant](../../next/web/tests/f2-auth-edge.spec.ts)|rozdzielone bazy|
 |[26](../../next/web/tests/f2-scenarios.spec.ts#L731)|Wybór pary, blokada i plan naprawy · [wariant](../../next/web/tests/f2-desk-details.spec.ts), [kolejny test](../../next/web/tests/f2-reconciliation.spec.ts)|realne odtworzenie pary baz|
-|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts)|pełne tłumaczenie i zoom 200%|
+|[27](../../next/web/tests/f2-scenarios.spec.ts#L753)|Wąski ekran, motyw i [formularz zadania DE](../../next/web/tests/f2-task-locale.spec.ts), klawiatura 720 × 450 CSS przy DPR 2|pełne tłumaczenie i natywne powiększenie przeglądarki 200%|
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L780)|[Niezależne wznowienie kolejek](../../next/web/tests/f2-content.spec.ts)|rzeczywisty Microsoft Graph|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L802)|List zewnętrzny i potwierdzenie przez Ewę · [wariant](../../next/web/tests/f2-concurrent.spec.ts)|rzeczywisty IMAP|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L822)|Zmiana pracodawcy, podgląd Ewy i ochrona załącznika · [wariant](../../next/web/tests/f2-shared-scope.spec.ts), [kolejny test](../../next/web/tests/f2-recipient-context.spec.ts)|weryfikacja dokumentów w API|
@@ -76,9 +80,9 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|[Propozycja powiązania telefonu przy późnej klasyfikacji](../../next/web/tests/f2-late-rule.spec.ts)|dwa niezależne konta i trwałość zdarzenia|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon · [wariant](../../next/web/tests/f2-followup.spec.ts), [poniedziałek, wtorek i piątek](../../next/web/tests/f2-weekly-control.spec.ts) w dwóch kartach|planista serwerowy|
-|[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta i zmiana doby w Warszawie · [wariant](../../next/web/tests/f2-series.spec.ts), [kolejny test](../../next/web/tests/f2-shared-scope.spec.ts)|wspólny licznik w dwóch sesjach|
+|[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta i zmiana doby w Warszawie · [wariant](../../next/web/tests/f2-series.spec.ts), [kolejny test](../../next/web/tests/f2-shared-scope.spec.ts), [dwa profile](../../next/web/tests/f2-independent.spec.ts)|atomowa rezerwacja przy dwóch zapisach w API|
 |[39](../../next/web/tests/f2-scenarios.spec.ts#L1060)|[Odczyt starego wątku bez zadań](../../next/web/tests/f2-followup.spec.ts)|historia serwerowa|
-|[40](../../next/web/tests/f2-scenarios.spec.ts#L1082)|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach · [wariant](../../next/web/tests/f2-shared-scope.spec.ts)|egzekwowanie praw w API|
+|[40](../../next/web/tests/f2-scenarios.spec.ts#L1082)|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach · [wariant](../../next/web/tests/f2-shared-scope.spec.ts), [dwa profile](../../next/web/tests/f2-independent.spec.ts)|egzekwowanie praw w API|
 |[41](../../next/web/tests/f2-scenarios.spec.ts#L1102)|Otwarta szansa i osobny klient chroniony, odmowa wyjątku po STOP · [wariant](../../next/web/tests/f2-series.spec.ts)|kwalifikacja serwerowa|
 |[42](../../next/web/tests/f2-scenarios.spec.ts#L1127)|[Rezerwacja drugiego adresu](../../next/web/tests/f2-followup.spec.ts)|równoległa rezerwacja w API|
 |[43](../../next/web/tests/f2-scenarios.spec.ts#L1151)|[Przekazanie w dwóch kartach](../../next/web/tests/f2-pair.spec.ts) i [anulowanie](../../next/web/tests/f2-followup.spec.ts)|dwie sesje serwerowe|
@@ -92,7 +96,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[51](../../next/web/tests/f2-scenarios.spec.ts#L1360)|[Wybór nagłówków, zmiana kolejności, szkic z partii](../../next/web/tests/f2-columns.spec.ts)|trwały import i przypisanie odbiorców w API|
 |[52](../../next/web/tests/f2-scenarios.spec.ts#L1381)|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |[53](../../next/web/tests/f2-scenarios.spec.ts#L1407)|[Wycofanie i zachowanie wysłanej kopii](../../next/web/tests/f2-archive.spec.ts)|uprawnienia dostawcy|
-|[54](../../next/web/tests/f2-scenarios.spec.ts#L1436)|Stan odbioru i ograniczony widok jednej skrzynki · [wariant](../../next/web/tests/f2-shared-scope.spec.ts)|dwie sesje serwerowe|
+|[54](../../next/web/tests/f2-scenarios.spec.ts#L1436)|Stan odbioru i ograniczony widok jednej skrzynki · [wariant](../../next/web/tests/f2-shared-scope.spec.ts), [dwa profile](../../next/web/tests/f2-independent.spec.ts)|niezależne konta i pomiar rzeczywistej awarii|
 |[55](../../next/web/tests/f2-scenarios.spec.ts#L1459)|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|trwały planista|
 |[56](../../next/web/tests/f2-scenarios.spec.ts#L1478)|Kalendarz regionu i terminy uczestników DE/PL · [wariant](../../next/web/tests/f2-series.spec.ts), [kolejny test](../../next/web/tests/f2-queue.spec.ts)|rzeczywisty planista|
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|

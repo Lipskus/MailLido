@@ -513,7 +513,7 @@ function baseFlow(){
  const issues=cohort().records.filter(r=>['Pauza','Zwrot','Sprzeciw','Automat'].includes(r.status))
  const phase=({draft:'Przygotowanie',approved:'Zatwierdzona',running:'Uruchomiona',active:'W toku',complete:'Zakończona'})[data.phase]
  return stack(between(heading('Porty · wersja 2'),tag(phase),adam),
-  '<div class="campaignProgress">'+stack('<b>'+data.started+' / 200</b> rozpoczętych','<progress aria-label="Rozpoczęte udziały" value="'+data.started+'" max="200"></progress>')+stack(link(37,data.rate),'<small>Odpowiedzi ludzi</small>')+'</div>',
+  '<div class="campaignProgress metrics">'+stack('<b>'+data.started+' / 200</b> rozpoczętych','<progress aria-label="Rozpoczęte udziały" value="'+data.started+'" max="200"></progress>')+stack(link(37,data.rate),'<small>Odpowiedzi ludzi</small>')+'</div>',
   row(...['Przyjęte listy · '+data.letters,'Automaty · '+data.automatic,'Pozostało · '+(200-data.started)].map(t=>'<span>'+t+'</span>')),
   between(heading('Najbliższe wysyłki'),link(26,'Zobacz kolejkę')),
   batches.length?table('Termin|Kampania|Odbiorcy|Wersja',batches.slice(0,3)):'Brak zaplanowanych wysyłek',
@@ -816,7 +816,7 @@ function action(a,k){
  case 'qualificationTab':{
   const area=$('.qualificationReview')
   area.querySelectorAll('button[data-action^="qualificationTab:"]').forEach((b,i)=>{b.classList.toggle('current',i===+k);b.setAttribute('aria-pressed',String(i===+k))})
-  area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.cells[2].textContent!==(k==='1'?'Wykluczono':'Blokada'))
+  area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.querySelector('[data-exclusion]')?.dataset.exclusion!==k)
   return
  }
  case 'queueDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0;break
@@ -1847,9 +1847,16 @@ function screen(n){
  case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
-  const decision=s.stop||s.unsub||s.archived?'Kontakt zablokowany':s.exception?'Wyjątek':s.personPaused?'Pomiń · pauza':'Czeka na decyzję'
+  const decision=s.stop||s.unsub||s.archived?'Blokada':s.exception?'Wyjątek':s.personPaused?'Pomiń · pauza':'Czeka na decyzję'
   const source=stack(heading('Źródła odbiorców'),link(10,'Import · 220 wierszy'),link(8,'Grupy i segmenty'),'<hr>',heading('Podsumowanie importu'),list(['Duplikaty',8],['Błędy',3],['Kandydaci',209]),link(12,'Blokady'))
-  const rows=[[row(ava(marta),recordLink(2,0,marta)),'Port',tag(decision),'Otwarta szansa'],...excluded.map(([address,reason,result])=>[row(ava(address),esc(address)),address.split('@')[1],tag(result),reason])]
+  const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
+  const rows=[[person(marta,recordLink(2,0,marta)),'Port',tag(decision),'Otwarta szansa'],
+   ...excluded.map(([address,reason,result],i)=>{
+    const customer=i===5
+    const flag=result==='Blokada'?'2':'1'
+    return [customer?person('Baltic Marina','Baltic Marina'):person(address,esc(address)),customer?'Baltic Marina':address.split('@')[1],
+     '<span data-exclusion="'+flag+'">'+tag(customer?'Pomiń w pozyskaniu':result)+'</span>',customer?'Aktywny klient':reason]
+   })]
   const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Domena lub firma|Decyzja|Powód',rows))+'</div>'
   const detail=stack(row(ava(marta),heading(marta)),link(2,'Port · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))
   return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',8],['Błędy',3],['Kandydaci',209],['Wykluczenia',4],['Blokady',5]])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'

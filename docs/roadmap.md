@@ -398,3 +398,7 @@ W próbie 01 zapis decyzji K5, indywidualna kontynuacja i kwalifikacja całej gr
 [c9deea7](https://github.com/Lipskus/MailLido/actions/runs/52769616017) przeszedł 242/242 prób oraz [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52769616148). Odczytano dodatkowe obrazy 06, 16, 27, 34 i 60–64. W 60 i 64 walidacja wskazuje konkretne pole. W 61 wybór języka dotyczy formularza logowania (PL, DE, EN). W 63 symulacja pokazuje pozostały czas do ponowienia po odświeżeniu. To nie jest serwerowy limit żądań. W 62 błędny kod nadal jest czyszczony.
 
 F3 w e244881 — [5/5 prób frontendowych](https://github.com/Lipskus/MailLido/actions/runs/52770684196/job/163334368572), w tym odświeżenie listy i odrzucenie filtrów obcej organizacji.
+
+### F2 · regresje 20 i 21
+
+[8e7a744](https://github.com/Lipskus/MailLido/actions/runs/52770188174) przeszedł 243/243 prób. W [e244881](https://github.com/Lipskus/MailLido/actions/runs/52770684124) przeszły 242 z 244. Licznik kampanii utracił oznaczenie grupy metryk. Inicjały zmieniły dostępną nazwę komórki Marty, a tabela utraciła informację o osobnym kliencie chronionym. Przywrócono oznaczenie metryk, ukryto dekoracyjne inicjały przed czytnikami w tabeli i przywrócono Baltic Marina w czterech wykluczeniach. Filtry korzystają z rodzaju wykluczenia. Asercje pozostają bez zmian. [Zakres prób](product-pl/f2-proby.md).
