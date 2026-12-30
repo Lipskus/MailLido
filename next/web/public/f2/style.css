@@ -468,3 +468,25 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
 .systemDesk .between .row button{font-size:.92em}
 .systemDesk [download]{padding:.5em .8em;border:1px solid var(--accent);border-radius:5px}
 @media(min-width:1051px){.systemDesk table{font-size:.86em}.systemDesk td{padding:.71em .42em}.systemDesk aside>.stack>.stack{padding-block:1em}}
+
+/* F1 12, 21, 24 */
+main:is([data-screen="21"],[data-screen="24"])>.row{padding:.52em 1.1em;background:var(--soft);border-bottom:1px solid var(--line)}
+.qualification>nav,.qualification>aside,.restrictions>aside,.scheduleDesk>aside{background:var(--soft)}
+.qualification>section tr:first-child,.scheduleDesk>section tr:first-child{background:var(--sel)}
+.qualification>aside button.primary{width:100%}
+.qualification td,.restrictions td,.scheduleDesk td{padding-block:.65em}
+.scheduleDesk>section>.stack+.stack,.restrictions>section>.stack{border-top:1px solid var(--line);padding-top:1em}
+@media(min-width:961px){
+ .grid.qualification{grid-template-columns:20% 51% 29%;min-height:calc(100dvh - 15em)}
+ main[data-screen="21"]>.metrics{grid-template-columns:repeat(6,1fr)}
+ .grid.restrictions,.grid.scheduleDesk{grid-template-columns:67% 33%}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr{display:flex;flex-direction:column;padding:.45em;border-bottom:1px solid var(--line)}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table td{border:0;padding:.16em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr:last-child{grid-column:span 3}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table thead{display:none}
+}
+@media(max-width:960px){
+ .grid.qualification,.grid.restrictions,.grid.scheduleDesk{display:block}
+ main[data-screen="21"]>.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

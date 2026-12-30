@@ -30,6 +30,8 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 
 - [20 i 24](../../next/web/tests/f2-alerts.spec.ts): odłożenie alertu i zachowany termin, brak selektora oraz osobne wartości TXT.
 
+- [10, 38, 41, 56](../../next/web/tests/f2-series.spec.ts) — rozdzielenie pauz, doba, ochrona klienta i nieznany rok. Stan po odświeżeniu dotyczy tej samej karty.
+
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
 |01|Import, wyjątek i próbka|pięć różnych odpowiedzi, rozszerzenie do 350 listów|
@@ -41,7 +43,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |07|Wznowienie i korekta [07/50](../../next/web/tests/f2-import-ledger.spec.ts)|trwałość po stronie serwera|
 |08|[Filtry, próbka i zamrożenie składu](../../next/web/tests/f2-context.spec.ts)|faktyczne członkostwo po kwalifikacji|
 |09|Scalanie z blokadą|równoległa edycja pola i role|
-|10|Archiwizacja i sprzeciw|odrębne wznowienie jednej aktywnej serii|
+|10|Archiwizacja, przywrócenie, wznowienie jednej z dwóch serii, odmowa po STOP|trwała kolejka|
 |11|Konflikt przy odpowiedzi|równoległy zapis drugiej osoby|
 |12|Szkic przekazania|drugie urządzenie|
 |13|Archiwum i nowa odpowiedź|usunięcie listu i historia dostawcy|
@@ -69,10 +71,10 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |35|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |36|Zadanie przed regułą|późna klasyfikacja|
 |37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
-|38|Obciążenie konta|przeliczenie po zmianie doby|
+|38|Obciążenie konta i zmiana doby w Warszawie|wspólny licznik w dwóch sesjach|
 |39|Pobranie historii|konkretna stara wiadomość|
 |40|Zakres odpowiedzi|odrębne uprawnienia|
-|41|Otwarta szansa|osobny wpis klienta chronionego|
+|41|Otwarta szansa i osobny klient chroniony, odmowa wyjątku po STOP|kwalifikacja serwerowa|
 |42|Rezerwacja kontaktu|okno drugiego adresu|
 |43|Przekazanie telefonu|osobna próba dwóch kart; anulowanie|
 |44|Automat i odpowiedź|czas od przyjęcia|
@@ -86,8 +88,8 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
 |54|Stan odbioru|dwa konta operatorów|
-|55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|potwierdzenie w CI i trwały planista|
-|56|Kalendarz regionu i terminy uczestników DE/PL|rok poza kalendarzem, rzeczywisty planista|
+|55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|trwały planista|
+|56|Kalendarz regionu i terminy uczestników DE/PL|rzeczywisty planista|
 |57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |58|Synchronizacja kalendarza|zewnętrzni dostawcy|
 |59|Cztery rodzaje|wszystkie warianty z odbiornikiem SMTP|

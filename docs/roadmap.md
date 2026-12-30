@@ -282,3 +282,7 @@ Z listy zadań otwórz kontakt, a następnie „← Wróć do zadań”. CRM pon
 ### F3 · Kontakty w kontekście firmy
 
 Na b5afc82 [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52751627678) i [prototyp](https://github.com/Lipskus/MailLido/actions/runs/52751627738) zakończone sukcesem. W kolejnej zmianie „Wyczyść” usuwa zapytanie, język i numer strony, zachowuje firmę i powrót. Nowy kontakt podpowiada firmę. Test sprawdza zapytanie API po pustym wyniku, formularz i powrót. Lokalnie sprawdzono składnię i nawigację. Test integracyjny w CI w toku.
+
+### F2 · 10, 21, 38, 41, 56
+
+Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/runs/52751627738) dało 0/67 identycznych widoków. Na 12 rozdzielono pauzy Porty i Mariny DE, na 21 źródła, konflikty i decyzję, na 24 konta i planowanie. Dodatkowe próby sprawdzają też odmowę po STOP, przejście 20 → 21 stycznia i brak kalendarza. Powtórzenie reguły nie publikuje drugi raz zadania. Lokalnie przeszła składnia i próba 55. Wynik [nowych prób](../next/web/tests/f2-series.spec.ts) i ponowny pomiar wymagają CI. F3 7d8a5d3 ma zaliczone zadania frontend i product-ui.
