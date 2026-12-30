@@ -818,4 +818,10 @@ Dodano podgląd przykładowej oferty z odróżnieniem wersji 1 i 2, zachowanie w
 
 ### F3 · U4 · odebranie uprawnienia w trakcie eksportu katalogu
 
-W katalogu testowym odczyt strony eksportu blokuje wpis członkostwa do zakończenia pobrania danych. Nieudana walidacja nie tworzy zdarzenia udanego eksportu. Lista osób i eksport mają nagłówek private, no-store. Próba w dwóch sesjach sprawdza odebranie praw między pierwszą stroną z 50 osobami i kolejną z jednym wpisem. Nie obejmuje pobierania wcześniej wygenerowanego pliku. 
+W katalogu testowym odczyt strony eksportu blokuje wpis członkostwa do zakończenia pobrania danych. Nieudana walidacja nie tworzy zdarzenia udanego eksportu. W widokach próbowano ustawić private, no-store. Obowiązujący nagłówek po przejściu przez middleware opisano poniżej. Próba w dwóch sesjach sprawdza odebranie praw między pierwszą stroną z 50 osobami i kolejną z jednym wpisem. Nie obejmuje pobierania wcześniej wygenerowanego pliku. 
+
+### F3 · 35 · wycofanie dostępu przed pobraniem
+
+W 23c133c test nagłówka wykrył, że middleware całej aplikacji ustawia no-store. Usunięto zbędny zapis w widoku, test sprawdza końcową wartość. W katalogu testowym dodano jednorazowy eksport wybranych osób. Po przygotowaniu w bazie pozostają identyfikatory, rewizje i skrót danych, bez zapisu nazw lub telefonów w pliku. Zmiana praw, rewizji, właściciela, treści lub upływ ważności blokują odczyt. Przyjęty na potrzeby próby termin ważności to godzina. Nie uruchomiono produkcyjnego planisty. Stan testów weryfikuje kolejne CI.
+
+[Prototyp c755c91](https://github.com/Lipskus/MailLido/actions/runs/52808686777) przeszedł 297/297 prób łącznie z przekazaniem własności i jej odrzuceniem. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52808686713) 8/8.

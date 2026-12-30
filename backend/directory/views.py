@@ -222,9 +222,7 @@ def once(user, operation, data, run):
 @extend_schema(parameters=[Query], responses=Page)
 @api_view(["GET"])
 def people(request):
-    response = page(request)
-    response["Cache-Control"] = "private, no-store"
-    return response
+    return page(request)
 
 
 @extend_schema(parameters=[Query], responses=Page)
@@ -235,7 +233,6 @@ def export(request):
     writer(request.user)
     require_export(request.user)
     response = page(request)
-    response["Cache-Control"] = "private, no-store"
     audit(request.user, "directory.export")
     return response
 

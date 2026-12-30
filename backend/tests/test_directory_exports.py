@@ -1,0 +1,81 @@
+from datetime import timedelta
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from rest_framework.exceptions import PermissionDenied
+
+from accounts.models import AuditEvent, Membership, Organization
+from directory.exports import advance, schedule
+from directory.models import DirectoryExport, Person
+from directory.views import Conflict
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def people():
+    org = Organization.objects.create(name="Port")
+    user = get_user_model().objects.create_user(username="adam")
+    other = get_user_model().objects.create_user(username="ewa")
+    Membership.objects.create(user=user, organization=org, role="member", can_export=True)
+    Membership.objects.create(user=other, organization=org, role="admin")
+    own = Person.objects.create(owner=user, name="Anna", phone="123456")
+    foreign = Person.objects.create(owner=other, name="Private")
+    return user, other, own, foreign
+
+
+def test_prepared_directory_export_only_delivers_once_to_its_requester(people):
+    user, other, own, foreign = people
+    with pytest.raises(PermissionDenied):
+        schedule(user, [own.pk, foreign.pk])
+    identifier = schedule(user, [own.pk])
+    assert advance(user, identifier) == "ready"
+    job = DirectoryExport.objects.get()
+    assert job.selection == {str(own.pk): 1}
+    with pytest.raises(PermissionDenied):
+        advance(other, identifier, download=True)
+    assert advance(user, identifier, download=True) == [
+        {"name": "Anna", "phone": "123456", "language": "", "country": ""}
+    ]
+    with pytest.raises(Conflict):
+        advance(user, identifier, download=True)
+    job.refresh_from_db()
+    assert job.selection == {} and not job.fingerprint
+    assert AuditEvent.objects.filter(action="directory.export_downloaded").count() == 1
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+@pytest.mark.parametrize("change", ["grant", "version", "owner", "expired", "revision"])
+def test_export_rechecks_authorization_and_clears_the_selection(people, prepared, change):
+    user, other, own, _ = people
+    identifier = schedule(user, [own.pk])
+    if prepared:
+        assert advance(user, identifier) == "ready"
+    member = Membership.objects.filter(user=user)
+    if change == "grant":
+        member.update(can_export=False)
+    elif change == "version":
+        member.update(security_version=2)
+    elif change == "owner":
+        Person.objects.filter(pk=own.pk).update(owner=other)
+    elif change == "expired":
+        DirectoryExport.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
+    else:
+        Person.objects.filter(pk=own.pk).update(revision=2)
+    assert advance(user, identifier, download=prepared) is None
+    job = DirectoryExport.objects.get()
+    assert job.state == "blocked" and not job.selection and not job.fingerprint
+    assert AuditEvent.objects.filter(action="directory.export_blocked").count() == 1
+    member.update(can_export=True)
+    with pytest.raises(Conflict):
+        advance(user, identifier, download=prepared)
+
+
+def test_same_revision_does_not_authorize_an_unreviewed_replacement(people):
+    user, _, own, _ = people
+    identifier = schedule(user, [own.pk])
+    assert advance(user, identifier) == "ready"
+    Person.objects.filter(pk=own.pk).update(phone="654321")
+    assert advance(user, identifier, download=True) is None
+    assert DirectoryExport.objects.get().state == "blocked"

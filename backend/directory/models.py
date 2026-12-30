@@ -127,3 +127,13 @@ class OwnershipOffer(models.Model):
     successor_version = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     state = models.CharField(max_length=16, default="pending")
+
+
+class DirectoryExport(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    membership = models.ForeignKey("accounts.Membership", on_delete=models.CASCADE)
+    security_version = models.PositiveIntegerField()
+    selection = models.JSONField()
+    fingerprint = models.CharField(max_length=64, blank=True)
+    state = models.CharField(max_length=16, default="scheduled")
+    expires_at = models.DateTimeField()

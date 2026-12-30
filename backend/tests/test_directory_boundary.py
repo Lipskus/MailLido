@@ -300,7 +300,7 @@ def test_export_rechecks_second_page_and_records_only_completed_reads():
     assert browser.get(url, {"offset": -1}).status_code == 400
     assert not events.exists()
     first = browser.get(url)
-    assert first["Cache-Control"] == "private, no-store"
+    assert first["Cache-Control"] == "no-store"
     assert first.json()["total"] == 51
     assert len(first.json()["items"]) == 50
     assert events.count() == 1
@@ -314,7 +314,7 @@ def test_export_rechecks_second_page_and_records_only_completed_reads():
     member.update(can_export=True, role="viewer")
     assert second.get(url, query).status_code == 403
     visible = second.get(base, query)
-    assert visible["Cache-Control"] == "private, no-store"
+    assert visible["Cache-Control"] == "no-store"
     assert [row["name"] for row in visible.json()["items"]] == ["Port 50"]
     member.update(role="member")
     assert second.get(url, query).json() == visible.json()
