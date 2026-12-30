@@ -1,0 +1,51 @@
+"""Loopback-only Playwright fixture, independent from the v1 development database."""
+import os
+import sys
+import tempfile
+from pathlib import Path
+from wsgiref.simple_server import make_server
+
+if os.environ.get("CI") != "true" or os.environ.get("TEST_POSTGRES"):
+    raise RuntimeError("Only for isolated CI with temporary SQLite")
+
+root = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(root / "backend"))
+os.environ["DJANGO_SETTINGS_MODULE"] = "directory.settings"
+import django
+from django.conf import settings
+
+with tempfile.TemporaryDirectory() as folder:
+    settings.DATABASES["default"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": folder + "/pilot.sqlite3"}
+    settings.ROOT_URLCONF = __name__
+    django.setup()
+    from django.contrib.auth import get_user_model
+    from django.core.management import call_command
+    from django.core.wsgi import get_wsgi_application
+    from django.http import HttpResponse
+    from django.urls import path
+    from django.views.static import serve
+    from accounts import views
+    from accounts.models import Membership, Organization
+    from directory.policy import contact_window
+
+    public = root / "next/web/public/f2"
+    def index(request):
+        html = (public / "index.html").read_text()
+        return HttpResponse(html.replace("</head>", '<meta name="directory-pilot"></head>'))
+
+    urlpatterns = [
+        path("f2/", index),
+        path("f2/<str:path>", serve, {"document_root": public}),
+        path("api/v1/auth/csrf/", views.csrf),
+        path("api/v1/auth/login/", views.sign_in),
+        path("api/v1/auth/logout/", views.sign_out),
+        path("api/v2/contact-window/", contact_window),
+    ]
+    call_command("migrate", verbosity=0, interactive=False)
+    org = Organization.objects.create(name="Port")
+    for role in ["owner", "viewer"]:
+        user = get_user_model().objects.create_user(username=role, password=os.environ["PILOT_PASSWORD"])
+        Membership.objects.create(user=user, organization=org, role=role)
+    with make_server("127.0.0.1", 0, get_wsgi_application()) as server:
+        print("PILOT_URL=http://127.0.0.1:" + str(server.server_port), flush=True)
+        server.serve_forever()

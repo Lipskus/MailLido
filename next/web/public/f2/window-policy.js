@@ -1,0 +1,63 @@
+// The isolated Django fixture supplies this marker. Standalone F2 stays local.
+export const policyPilot=location.hostname==='127.0.0.1'&&!!document.querySelector('meta[name=directory-pilot]')
+const endpoint='/api/v2/contact-window/'
+async function read(response){
+ if(!response.ok)throw new Error(String(response.status))
+ const data=await response.json()
+ if(!Number.isInteger(data.days)||!Number.isInteger(data.revision))throw new Error('invalid')
+ return data
+}
+export async function connectPeriod(form,apply){
+ if(!policyPilot)return
+ const days=form.querySelector('[name=contactDays]')
+ const button=form.querySelector('[data-action=savePeriod]')
+ const error=form.querySelector('[role=alert]')
+ const current=()=>form.open&&form.contains(button)
+ let revision
+ const busy=value=>{days.disabled=value;button.disabled=value}
+ const load=async()=>{
+  busy(true)
+  try{
+   const data=await read(await fetch(endpoint,{cache:'no-store'}))
+   if(!current())return
+   revision=data.revision
+   apply(data.days,false)
+   days.value=String(data.days)
+   busy(false)
+   days.dispatchEvent(new Event('input',{bubbles:true}))
+   days.focus()
+  }catch{
+   if(current())error.textContent='Nie odczytano ustawień. Sprawdź dostęp i otwórz formularz ponownie.'
+  }
+ }
+ button.savePolicy=async value=>{
+  if(!revision||button.disabled||!current())return
+  busy(true)
+  const retry=()=>{
+   const reload=document.createElement('button')
+   reload.type='button'
+   reload.textContent='Pobierz bieżące ustawienia'
+   reload.onclick=()=>{error.replaceChildren();load()}
+   error.append(' ',reload)
+  }
+  try{
+   const csrf=await readToken()
+   if(!current())return
+   const response=await fetch(endpoint,{method:'PUT',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify({days:value,revision})})
+   const data=await read(response)
+   if(current())apply(data.days,true)
+  }catch(e){
+   if(!current())return
+   error.textContent=e.message==='409'?'Ustawienia zmieniono w innej karcie. Sprawdź nową wartość.':e.message==='403'?'Brak prawa do zapisu. Sprawdź dostęp.':'Nie potwierdzono zapisu. Sprawdź bieżącą wartość.'
+   retry()
+  }
+ }
+ await load()
+}
+async function readToken(){
+ const response=await fetch('/api/v1/auth/csrf/',{cache:'no-store'})
+ if(!response.ok)throw new Error(String(response.status))
+ const {csrfToken}=await response.json()
+ if(!csrfToken)throw new Error('csrf')
+ return csrfToken
+}

@@ -1,3 +1,4 @@
+import {connectPeriod,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -673,6 +674,18 @@ function campaignDecision(){
  if(s.personPaused||s.paused?.includes(0))return 'Pomiń · pauza'
  if(!s.exception)return 'Czeka na decyzję'
  return 'Wyjątek'
+}
+function applyPeriod(days,saved){
+  if(days!==(s.contactDays||14)){
+   const before=contactPeriod()
+   s.contactDays=days
+   if(saved)recordChange('Odstęp kontaktu','Organizacja',before,contactPeriod())
+   delete s.fields[21];delete s.previewSignature
+   persist()
+  }
+  if(saved)dialog.close()
+  root.querySelector('[data-action=contactPeriod]').textContent='Odstęp kontaktu: '+contactPeriod()
+  if(saved)return notice('Zapisano odstęp kontaktu.')
 }
 function contactPeriod(){
  const days=s.contactDays||14
@@ -4448,6 +4461,7 @@ function extra(a,k){
   show(stack(heading('Odstęp między pierwszymi kontaktami'),input('contactDays','Liczba dni',s.contactDays||14,'number','min="1" max="32767" step="1" required'),
    'Obejmuje wszystkie osobiste adresy jednej osoby, we wszystkich skrzynkach. Zmiana nie usuwa sprzeciwu ani nie wznawia kolejki.',
    '<div id="periodImpact" aria-live="polite">'+periodImpact(s.contactDays||14)+'</div><p role="alert"></p>',btn('savePeriod','Zapisz odstęp','primary')))
+  if(policyPilot)return connectPeriod(dialog,applyPeriod)
   field('contactDays').focus()
   return
  case 'savePeriod':{
@@ -4458,16 +4472,8 @@ function extra(a,k){
    dialog.querySelector('[role=alert]').textContent='Podaj od 1 do 32767 pełnych dni.'
    field('contactDays').focus();return
   }
-  if(days!==(s.contactDays||14)){
-   const before=contactPeriod()
-   s.contactDays=days
-   recordChange('Odstęp kontaktu','Organizacja',before,contactPeriod())
-   delete s.fields[21];delete s.previewSignature
-   persist()
-  }
-  dialog.close()
-  root.querySelector('[data-action=contactPeriod]').textContent='Odstęp kontaktu: '+contactPeriod()
-  return notice('Zapisano odstęp kontaktu.')
+  if(policyPilot)return dialog.querySelector('[data-action=savePeriod]').savePolicy?.(days)
+  return applyPeriod(days,true)
  }
  case 'reserveContact':s.reserved=true;break
  case 'acceptFirst':if(s.reserved&&!s.stop&&!s.unsub&&!s.archived&&!s.personPaused)s.firstAccepted=true;break

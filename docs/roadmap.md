@@ -1607,3 +1607,7 @@ W katalogu testowym zdarzenie potwierdzenia jest przypisane do listy i adresu. P
 ### F2 · 07 i 26 · widoczność plików i porządek kolejki
 
 Skorygowano odstępy tabel, aktywności i materiałów firmy. Próba w rozmiarze makiety wymaga pełnej widoczności ostatniego pliku bez przewijania. W kolejce sortowanie obejmuje dzień i godzinę, pozycje bez terminu zostają na końcu. Wybrana partia pozostaje ta sama.
+
+### F3 · 42 · formularz okresu kontaktu i Django
+
+W osobnej bazie SQLite uruchamianej przez test przeglądarkowy formularz 48 odczytuje i zapisuje okres przez API v2. Próba wykorzystuje dwie karty, odrzuconą starszą wersję, ponowny odczyt i zmianę konta przed zapisem. Kod połączenia wymaga znacznika lokalnego serwera testowego. Zwykłe F2 pozostaje symulacją.
