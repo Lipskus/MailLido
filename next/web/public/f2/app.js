@@ -304,7 +304,7 @@ function focusContent(){
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function switchPreviewRole(){
- const keys=['lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -912,6 +912,7 @@ function render(){
  }
  if(id===32&&!denied)filterCases()
  if(id===55&&!denied){
+  for(const name of scheduleFields)if(s.backupDraft?.[name]!=null)root.querySelector('[name="'+name+'"]').value=s.backupDraft[name]
   backupProbeStatus()
   backupWeekday()
   root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
@@ -1537,6 +1538,12 @@ document.addEventListener('input',e=>{
  }
  if(id===52&&name==='mode')tlsOptions()
  if(id===47&&name==='selector')previewDkim()
+ if(id===55&&!dialog.open&&scheduleFields.includes(name)){
+  s.backupDraft??={}
+  s.backupDraft[name]=value
+  $('#pendingBackup').hidden=false
+  persist()
+ }
  if(id===55&&name==='frequency')backupWeekday()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
  if([60,61,63,64].includes(id)&&e.target.hasAttribute('aria-invalid')){
@@ -3219,6 +3226,7 @@ function trialDetails(key){
    '<p class="warning">Brak decyzji: '+esc(missing.join(', '))+'. Sprawdź nowszy dziennik i uzgodnij identyfikatory przed wznowieniem.</p>',
   controls,checks,'Porównanie decyzji obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
 }
+const scheduleFields=['frequency','backupDay','time','retention','storage','backupPath']
 function backupWeekday(){
  const day=field('backupDay')
  if(!day)return
@@ -3253,7 +3261,7 @@ function backupDesk(){
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
     const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
-    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),verification,trialResult(k),details]
+    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat').replace('<button','<button aria-pressed="'+(k===key)+'"'),size,esc(sent),verification,trialResult(k),details]
    }))+'</section>'
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
@@ -3262,8 +3270,9 @@ function backupDesk(){
   const {created,sent,verification}=pairTransfer(key,prefix==='CRM')
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
- const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('archive')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>Niezapisane ustawienia'+btn('discardSchedule','Cofnij zmiany','flat')+'</div>'
+ const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228',trial=reconcileDecisions(key)
@@ -4515,6 +4524,10 @@ function extra(a,k){
  case 'domainRow':if(senderDomains[+k]){s.domainIndex=+k;delete s.log[47]}break
  case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
  case 'failDns':validateTls(true);break
+ case 'discardSchedule':
+  if(id!==55||limited()||delegate||s.withdrawn)return
+  delete s.backupDraft
+  break
  case 'testStorage':{
   if(id!==55||limited()||delegate||s.withdrawn)return
   if(!val('backupPath').trim())return notice('Podaj katalog dla symulacji kopii.')
@@ -5183,6 +5196,7 @@ function extra(a,k){
    s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5);break
   }
   if(id===5&&s.directoryDrafts)delete s.directoryDrafts[directoryKey()]
+  if(id===55){delete s.backupDraft;values.backupPath=val('backupPath')}
   s.fields[id]=values
   if(id===5||id===11||id===45)shareState()
   msg=({14:'Ustawiono przypomnienie. Nie wysłano wiadomości.',17:'Powiązano z '+val('match')+'. Wysyłka zatrzymana.',19:'Zapisano szkic: '+val('name'),34:'Zapisano termin bez wysyłki zaproszeń.',48:'Utworzono · nie wysłano'})[id]||'Zapisano zmiany'

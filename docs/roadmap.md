@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation 34201f0](https://github.com/Lipskus/MailLido/actions/runs/52865273749) · 9/9 zadań, 395 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation 4aec7b7](https://github.com/Lipskus/MailLido/actions/runs/52865874940) · 9/9 zadań, 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1738,7 +1738,7 @@ W CRM v1 dla listy kontaktów bez ograniczenia do firmy fraza z formularza trafi
 
 ### F3 · 05 · kontrakt powrotu do wyników
 
-Backend aa17cc8 przeszedł 395/395 testów. Trzy zadania frontendu zatrzymała ta sama różnica w generowanych plikach. Zsynchronizowano OpenAPI i typy TypeScript dla POST /api/v1/contacts/search/ z wynikiem generatora CI. Powrót w przeglądarce czeka na ponowny przebieg.
+Backend aa17cc8 przeszedł 396/396 testów. Trzy zadania frontendu zatrzymała ta sama różnica w generowanych plikach. Zsynchronizowano OpenAPI i typy TypeScript dla POST /api/v1/contacts/search/ z wynikiem generatora CI. Powrót w przeglądarce czeka na ponowny przebieg.
 
 ### F2 · 04 i 67 · warianty scenariusza 27
 
@@ -1755,3 +1755,7 @@ Z „Moje” można przejść do spraw bez terminu mimo ustawionych filtrów. Op
 ### F2 · 30 · historia firmy, scenariusz 19
 
 Wyszukiwanie szans obejmuje adres kontaktu. Po zmianie pracodawcy ani oferta EUR, ani PLN poprzedniej firmy nie pokazuje nowego adresu ani telefonu i nie daje się znaleźć przez nowy adres. Dodano reguły zamknięcia pod etapami i poprawiono gęstość tabeli. Lokalny test Chromium potwierdził 2 oferty przed zmianą i 0 po wyszukaniu nowego adresu. CI w toku.
+
+### F2 · 55 · wariant 26 oraz F3 · 05
+
+Przegląd szczegółów i sortowanie archiwów zachowują niezapisany harmonogram w sesji. Można cofnąć zmiany bez utraty wybranej pary. Osobne stany weryfikacji pliku i odtworzenia pozostają widoczne. Próba lokalna przeszła, trwa CI. [Foundation 4aec7b7](https://github.com/Lipskus/MailLido/actions/runs/52865874940) potwierdziło 9/9 zadań, w tym 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.

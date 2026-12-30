@@ -2387,3 +2387,16 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="30"] .dealList aside>.stack>.stack>.row{flex-wrap:nowrap;align-items:flex-start}
  main[data-screen="30"] .dealList aside>.stack>.stack>.row>svg{flex:none;color:var(--accent)}
 }
+
+main[data-screen="55"] .backupDesk aside .box h2 svg{color:var(--accent);vertical-align:middle;width:1.32em;height:1.32em;margin-right:.35em}
+main[data-screen="55"] .backupDesk #pendingBackup button{width:auto;margin-left:.4em}
+main[data-screen="55"] .pairArchive>.scroll{border:1px solid var(--line);border-radius:.5em}
+main[data-screen="55"] .pairArchive td .tag{background:var(--sel);border-radius:1em;font-weight:650}
+main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
+@media(min-width:1301px){
+ main[data-screen="55"] .backupDesk aside .pairArchive>small{font-size:.96em;margin-left:3em;line-height:1.1}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{max-width:37em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td{padding-block:.12em}
+ main[data-screen="55"] .backupDesk .pairSummary>div{padding-inline:.25em}
+ main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding:1em 1.4em;font-weight:650}
+}
