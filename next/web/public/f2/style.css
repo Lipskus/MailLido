@@ -215,3 +215,14 @@ main[data-screen="60"] .auth{max-width:60em}
 .dispatchRows .row label{max-width:100%}
 .dispatchRows tbody tr:has(.current){background:var(--sel)}
 @media(max-width:900px){.dispatch,.dispatchRows,.importDesk{display:block;font-size:1em}.dispatch>.stack,.dispatchRows>.stack{padding:.7em}}
+
+.importDesk{grid-template-columns:26% 47% 27%}
+.importDesk .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.importDesk .row{flex-wrap:wrap}
+.importDesk .row>.stack{flex:1 1 11em}
+.importDesk td,.importDesk th{padding:.52em .4em;white-space:normal}
+.importDesk section:first-child tbody tr:first-child{background:var(--sel)}
+.importDesk aside{background:var(--soft)}
+.importDesk aside button.primary{width:100%}
+.importDesk input,.importDesk select{max-width:100%}
+@media(max-width:600px){.importDesk .metrics{grid-template-columns:repeat(2,1fr)}}

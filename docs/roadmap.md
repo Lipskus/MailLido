@@ -131,3 +131,6 @@ Zapis formularza nie może po cichu zgubić szkicu w sąsiednim formularzu. Po o
 
 ### F2 · 26/56 — kolejka
 Widok tygodnia, skrzynki i ich plan, filtr dnia, szczegóły i wyszukiwanie poza pierwszą stroną. [Próba 56](../next/web/tests/f2-queue.spec.ts) — rozdzielenie DE i PL przy święcie. Tylko w danych przykładowych język odpowiada regionowi. Nieznany rok nie nadpisuje dostępnego kalendarza. Brak trwałego planisty.
+
+### F2 · 10 — import w trzech kolumnach
+Historia bieżącej sesji i filtrowanie operacji, korekty, 19 stron podglądu, duplikaty oraz eksport czterech zakresów. [07/50](../next/web/tests/f2-import-ledger.spec.ts): zachowanie telefonu, opisu rozmowy i znacznika STOP po cofnięciu. To demonstracja na wierszach partii, nie blokada w bazie Django.

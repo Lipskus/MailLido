@@ -1018,7 +1018,7 @@ function importLedger(){
   const email=corrected??({12:'port@',38:'kontakt38@port.example',89:''})[line]??('test'+line+'@port.example')
   return {line,email,problem,duplicate:duplicates.includes(line)}
  })
- return {errors:rows.filter(r=>r.problem),valid:rows.filter(r=>!r.problem&&!r.duplicate),duplicates}
+ return {rows,errors:rows.filter(r=>r.problem),valid:rows.filter(r=>!r.problem&&!r.duplicate),duplicates}
 }
 function importReview(){
  const {errors,valid,duplicates}=importLedger()
@@ -1026,13 +1026,23 @@ function importReview(){
  const count=valid.length
  const counts=metrics([['Wiersze',220],['Duplikaty',duplicates.length],['Błędy',errors.length],['Kandydaci',count]])
  const issues=table('Wiersz|Wartość|Problem|Zalecenie',errors.map(r=>[r.line,esc(r.email||'—'),r.line===38?'Język DE?':'Adres',s.imported||s.undone?'Pominięto':btn('correct:'+r.line,'Popraw')]))
- const sample=table('Wiersz|Adres|Wynik',valid.slice(0,12).map(r=>[r.line,esc(r.email),s.corrections?.[r.line]?'Poprawiono':'Poprawny']))
  const actions=s.undone?stack(tag('Partia cofnięta'),esc(s.log[10]),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':''):
  stack(heading(s.imported?'Podgląd cofnięcia':'Zastosuj import'),s.imported?'Zapisano '+count+' wpisów':'Brak zapisów',s.imported?list(['Do cofnięcia',count-changed.length],['Z późniejszą zmianą',changed.length]):'Pominięte zostaną błędy i duplikaty.',
- ...changed.map(r=>esc(r[0]+' · '+r[2])),check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij bezpieczne zmiany':'Zastosuj '+count+' wpisów','primary'))
+ ...changed.map(r=>esc([r[0],r[2],r[6],r[7]?'STOP':''].filter(Boolean).join(' · '))),check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij bezpieczne zmiany':'Zastosuj '+count+' wpisów','primary'))
+ const log=s.importEvents||[]
+ const history=stack(heading('Historia importów i eksportów'),select('opFilter','Operacje',['Wszystkie','Import','Eksport'],s.opFilter),btn('filterLog','Pokaż'),table('Plik|Typ|Wynik',[...log,['mariny.xlsx','Import','Rozpoczęto']].filter(r=>!s.opFilter||s.opFilter==='Wszystkie'||r[1]===s.opFilter)),link(9,'Mapowanie kolumn'))
+ const tabs=row(...['Problemy i korekty','Podgląd danych','Duplikaty'].map((name,i)=>btn('importTab:'+i,name,i===(s.importTab||0)?'current':'flat')))
+ const ledger=importLedger()
+ const page=s.dataPage||0
+ const preview=table('Wiersz|Adres|Wynik',ledger.rows.slice(page*12,page*12+12).map(r=>[r.line,esc(r.email||'—'),r.problem?'Błąd':r.duplicate?'Duplikat':s.corrections?.[r.line]?'Poprawiono':'Poprawny']))
+ const center=stack(between(heading('mariny.xlsx'),tag(s.undone?'Cofnięto':s.imported?'Zastosowano':'Weryfikacja')),counts,tabs,
+ s.importTab===1?stack(preview,row(page?btn('dataPrev','Wstecz'):'','Strona '+(page+1)+' z 19',page<18?btn('dataNext','Dalej'):'')):
+ s.importTab===2?stack(table('Wiersz|Adres',ledger.rows.filter(r=>r.duplicate).map(r=>[r.line,r.email])),link(13,'Porównaj duplikaty')):stack(heading('Wiersze z problemami ('+errors.length+')'),errors.length?issues:tag('Brak błędów')),
+ '<hr>',row(stack(heading('Eksport problemów'),'Popraw plik i porównaj wiersze.',btn('exportErrors','Eksportuj problemy')),stack(heading('Zakres eksportu (CSV)'),select('scope','Zakres',['Błędy','Kandydaci','Wszystkie wiersze','Duplikaty']),btn('downloadRows','Pobierz CSV','primary'))),
+ heading('Informacje o pliku'),list(['Zakres','Kontakty'],['Źródło','Porty'],['Przetworzono',(s.processed||0)+' / 220']),!s.imported&&!s.undone&&s.processed!==220?btn('process','Przetwórz 50 wierszy'):'')
+ const side=stack(actions,s.imported?stack(heading('Chroń późniejsze zmiany'),select('importPerson','Wiersz',s.importRows.map(r=>r[0])),input('importPhone','Nowy telefon'),input('importNote','Rozmowa'),check('importBlock','Sprzeciw'),btn('changeImported','Zapisz zmianę kontaktu')):'',link(21,'Sprawdź kwalifikację'))
  return title('Kontrola importu i eksport',link(9,'Mapowanie'),spacer,btn('menu','Wszystkie widoki'))+
- grid(stack(heading('mariny.xlsx'),counts,heading('Wiersze do wyjaśnienia'),issues,link(13,'Porównaj duplikaty'),heading('Podgląd · pierwsze 12 rekordów'),sample),
- stack(actions,s.imported?stack(heading('Korekta po imporcie'),select('importPerson','Wiersz',s.importRows.map(r=>r[0])),input('importPhone','Nowy telefon'),btn('changeImported','Zapisz zmianę telefonu')):'',heading('Przetwarzanie wierszy'),tag('Przetworzono: '+(s.processed||0)+' / 220'),!s.imported&&!s.undone&&s.processed!==220?btn('process','Przetwórz 50 wierszy'):'',heading('Eksport'),select('scope','Zakres',['Błędy','Kandydaci']),btn('downloadRows','Pobierz CSV'),link(21,'Sprawdź kwalifikację')),'module')
+ '<div class="grid importDesk"><section>'+history+'</section><section>'+center+'</section><aside>'+side+'</aside></div>'
 }
 function daily(){
  const filter=s.daily||'Zespół'
@@ -1076,10 +1086,10 @@ function screen(n){
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
  return intro+(sections.side?'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+content+'</div>':nav+content)
 }
- const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang],i)=>{
+ const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked],i)=>{
   const country=i>=people.length?'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?importLang||'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
-  return [row(ava(name),i?(i<people.length?recordLink(2,i,name):esc(name)+'<small>'+esc(phoneValue||mailValue)+'</small>'):link(2,name)),i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
+  return [row(ava(name),i?(i<people.length?recordLink(2,i,name):esc(name)+'<small>'+esc([phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,name)),i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
  const sender=select('sender','Skrzynka',accounts())
  const detail=stack(heading(marta),link(7,'Port'),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek'))
@@ -1245,18 +1255,27 @@ function extra(a,k){
   s.correctedLang??={};s.correctedLang[k]=val('fixedLang')
   dialog.close();break
  }
+ case 'filterLog':s.opFilter=val('opFilter');break
+ case 'importTab':s.importTab=+k;break
+ case 'dataNext':s.dataPage=Math.min(18,(s.dataPage||0)+1);break
+ case 'dataPrev':s.dataPage=Math.max(0,s.dataPage-1);break
  case 'changeImported':{
   const rec=s.importRows[field('importPerson').selectedIndex]
-  if(!val('importPhone'))return notice('Podaj telefon.')
-  rec[2]=val('importPhone');rec[4]=true;break
+  if(!val('importPhone')&&!val('importNote')&&!checked('importBlock'))return notice('Podaj zmianę.')
+  if(val('importPhone'))rec[2]=val('importPhone')
+  if(val('importNote'))rec[6]=[rec[6],val('importNote')].filter(Boolean).join(' · ')
+  if(checked('importBlock'))rec[7]=true
+  rec[4]=true;break
  }
  case 'process':s.processed=Math.min(220,(s.processed||0)+50);break
- case 'downloadRows':{
+ case 'exportErrors':case 'downloadRows':{
   if(s.withdrawn)return notice('Eksport zablokowany po cofnięciu uprawnień.')
-  const ledger=importLedger(),exportRows=val('scope')==='Błędy'?ledger.errors:ledger.valid
+  const ledger=importLedger(),scope=a==='exportErrors'?'Błędy':val('scope')
+  const exportRows=scope==='Błędy'?ledger.errors:scope==='Duplikaty'?ledger.rows.filter(r=>r.duplicate):scope==='Wszystkie wiersze'?ledger.rows:ledger.valid
+  s.importEvents??=[];s.importEvents.unshift(['mariny.csv','Eksport',scope+' · '+exportRows.length])
   const el=document.createElement('a')
   el.href='data:text/csv;charset=utf-8,'+encodeURIComponent('ID;E-mail\n'+exportRows.map(r=>r.line+';'+r.email).join('\n'))
-  el.download='mariny.csv';el.click();return
+  el.download='mariny.csv';el.click();break
  }
  case 'useOld':case 'oldFile':if(s.retired)return notice('Wersja wycofana.');s.attached=true;s.oldFile=true;location.hash=url(14);break
  case 'retire':s.retired=true;break
@@ -1498,6 +1517,7 @@ function extra(a,k){
    s.importRows=importLedger().valid.map(r=>['Kontakt '+r.line,'Marina '+r.line,'',r.email,false,s.correctedLang?.[r.line]||'PL']);s.processed=220
    s.imported=true;msg='Zastosowano '+s.importRows.length+' wpisów'
   }else return notice('Partia już cofnięta.')
+  s.importEvents??=[];s.importEvents.unshift(['mariny.xlsx','Import',msg])
   break
  }
  case 'merge':if(!checked('confirm'))return notice('Potwierdź zgodność osoby.');s.stop=true;s.approved=false;s.exception=false;msg='Scalono · blokady zachowane';break
