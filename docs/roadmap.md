@@ -1067,3 +1067,7 @@ Dwie próby PostgreSQL sprawdzają propozycje przekazania różnym osobom oraz r
 ### F2 · 13 / próba 09
 
 Bieżące imię, nazwisko i firma trafiają do listy duplikatów. Porównanie i podgląd pokazują również dodatkowy adres e-mail i adres pocztowy. Po scaleniu historia zawiera dane z chwili decyzji. Próba wybiera stanowisko z importu i weryfikuje zachowanie trzech adresów e-mail po odświeżeniu.
+
+### F2 · 56 / próba 26 i F3 · U4
+
+Wstrzymana kolejka ma czytelny status. Oczekujące kroki odtworzenia nie mają znaków ukończenia. Filtr pokazuje osobno 36 brakujących usunięć, 28 rezygnacji i 7 prób bez ustalonego wyniku. Dodano powrót do pełnego dziennika po odświeżeniu. [PostgreSQL eae7d39](https://github.com/Lipskus/MailLido/actions/runs/52825094140/job/163520320077) · 303/303 testy, w tym równoczesne decyzje U4. CRM 10/10.

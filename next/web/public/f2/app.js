@@ -2613,7 +2613,7 @@ function restoreDesk(){
  const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
  const source=stack(heading('Wybrana para do odtworzenia'),mint(between('CRM-'+key+' ↔ EDGE-'+key,link(55,'Zmień parę'))),
   '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
-  '<div class="restoreSteps">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>'))
+  '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>'))
  const warn=t=>'<span class="restoreWarning">'+t+'</span>'
  const checks=table('Obszar|Oczekiwano|Odczytano|Wynik',[
   ['Dziennik usunięć',2314,2278,warn('Brakuje 36 usunięć')],
@@ -2622,15 +2622,18 @@ function restoreDesk(){
   ['Liczba mapowań ID w CRM',2842,2842,tag('✓ Zgodna liczba')],
   ['Integralność obu plików','OK','OK',tag('✓ Zgodność')]
  ])
- const log=table('Czas|Poziom|Zdarzenie',[
+ const entries=[
   ['09:12:03','Info','Rozpoczęto odtwarzanie CRM-'+key+' ↔ EDGE-'+key],
   ['09:14:08','Info','Uruchomiono prywatny CRM w izolacji.'],
   ['09:17:21','Info','Włączono usługę rezygnacji bez adresów.'],
   ['09:21:36',warn('Błąd'),'36 brakujących usunięć. Kolejka zablokowana.'],
   ['09:21:37',warn('Uwaga'),'28 rezygnacji do uzgodnienia mimo równej liczby wpisów.'],
   ['09:21:38',warn('Uwaga'),'7 prób bez potwierdzenia wyniku.']
- ])
- const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,heading('Dziennik odtwarzania · izolacja'),log):trialDetails(key)
+ ]
+ const filtered=s.restoreIssuesOnly?entries.filter(entry=>entry[1]!=='Info'):entries
+ const log=table('Czas|Poziom|Zdarzenie',filtered)
+ const logTitle=between(heading('Dziennik odtwarzania · izolacja'),btn('restoreIssues',s.restoreIssuesOnly?'Pokaż wszystkie ('+entries.length+')':'Tylko rozbieżności ('+entries.filter(entry=>entry[1]!=='Info').length+')','flat'))
+ const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)
  return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
 
 }
@@ -3652,6 +3655,7 @@ function extra(a,k){
  case 'sortPairs':s.oldestPairFirst=!s.oldestPairFirst;break
  case 'inspectPair':dialog.close();s.backupKey=k;s.repairGuide=false;break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
+ case 'restoreIssues':s.restoreIssuesOnly=!s.restoreIssuesOnly;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'retryRelease':case 'badRelease':
   if(id!==57)return
