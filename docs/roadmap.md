@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) · 299/299 prób prototypu, **0/67 identycznych PNG**. [Foundation 1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270253) · 8/8 zadań, 287 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270331) · 304/304 prób prototypu, **0/67 identycznych PNG**. [Foundation 1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270253) · 8/8 zadań, 287 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -881,3 +881,7 @@ Dodano kontrolę wszystkich 67 adresów przy 360 × 800 i 1920 × 1080 niezależ
 ### F3 · U4, 22, 35 · dostęp po przekazaniu własności
 
 Trzy dodatkowe próby sprawdzają wcześniej wydany klucz odczytu i przygotowane eksporty obu osób. Po akceptacji poprzednie uprawnienia do tych operacji mają wygasnąć. Odmowa i anulowanie mają pozostawić działające dostępy. Każda próba sprawdza usunięcie listy rekordów z rozliczonego eksportu i odmowę powtórzenia. Czeka na wynik GitHub Actions.
+
+### F2 · pomiar 1ffe707
+
+[Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52813270331) przeszedł 304/304 testy, w tym 08 po zawężeniu selektora. Klawiatura i przejście 360 → 1920 px po odświeżeniu przeszły we wszystkich 59 próbach. Ponownie przeliczono 67 porównań RGBA i 59 par powrotów z artefaktu. Zgodność całych obrazów wynosi 0/67. W 38 z 59 prób po powrocie widać różnice pikseli. Oględziny 03, 08, 15, 59 wykazały m.in. sklejone liczniki folderów i zbyt ciasną tabelę biblioteki. Wyniki nie obejmują późniejszych zmian prognoz i kontroli odbiorców.
