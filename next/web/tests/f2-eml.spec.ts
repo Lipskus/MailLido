@@ -118,6 +118,7 @@ test('59 · independent offline correspondence envelopes and replay after reload
  const files=page.locator('a[download$=".eml"]')
  await expect(files).toHaveCount(2)
  const addresses=['marta@port.example','biuro@marina.example']
+ await expect(page.locator('.proofAttachment summary')).toHaveText(['Załącznik: Ustalenia.txt','Załącznik: Ustalenia.txt'])
  const originals=await Promise.all([0,1].map(async i=>decodeURIComponent((await files.nth(i).getAttribute('href'))!.split(',')[1])))
  const delivered=capture(originals)
  expect(delivered).toHaveLength(2)

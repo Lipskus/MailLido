@@ -535,3 +535,7 @@ Dodano próby lokalnego bootstrap_owner po krótkim haśle i po przerwaniu konfi
 Przycisk w historii otwiera formularz telefonu bez kopiowania tematu ani treści. Po powrocie do karty weryfikowane są także zadania ze skrzynki. Dodano sprawdzenie usunięcia niedostępnego zadania przy zachowaniu niezapisanego formularza kontaktu oraz dwie sesje API z odrębnymi prawami i ponowieniem zakończenia telefonu.
 
 [Backend 1d7c09f](https://github.com/Lipskus/MailLido/actions/runs/52781452154/job/163371119955) przeszedł 218/218 testów. W tym próby 03 i 04, anulowanie pierwszej konfiguracji i odrzucenie ponownie użytego kodu po odwołaniu sesji.
+
+### F2 · 59, podgląd części tekstowej
+
+W biegu 52780609921 przeszły 253 z 254 prób. Linia z nazwą dokumentu była dołączona do podglądu tekstu. Teraz obie części mają osobne podglądy. Zachowano dokładne porównanie treści adresowanej do każdej firmy i kontrolę bajtów w odbiorniku SMTP. Dodano oddzielną asercję dwóch nazw załączników. Wynik powtórki do weryfikacji.

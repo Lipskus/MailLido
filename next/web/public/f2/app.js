@@ -1130,7 +1130,7 @@ function controls(){
   heading('Oryginał próbny · '+kind),'<pre class="source">'+(kind==='Korespondencja'&&d.second?'multipart/mixed · Ustalenia.txt\n':'')+'Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
-  ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+(p.document?'\nZałącznik: Ustalenia.txt':'')+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+proofFile(p,i)+'</details>'))
+  ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))
 }
 function invalidateContent(){
  s.tested=s.approved=s.baseTest=false
