@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [d121213](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób prototypu, **0/67 identycznych PNG**. [Foundation 24d97c1](https://github.com/Lipskus/MailLido/actions/runs/52845486598) · 8/8 zadań, 332 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation 24d97c1](https://github.com/Lipskus/MailLido/actions/runs/52845486598) · 8/8 zadań, 332 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1369,3 +1369,7 @@ Nowa próba wymusza błąd dziennika po zmianie propozycji przekazania. Sprawdza
 ### F2 · 04/27 · walidacja odzyskiwania hasła
 
 [Przebieg 07661d8](https://github.com/Lipskus/MailLido/actions/runs/52845134570) zakończył się wynikiem 395/396. Starsza próba szukała komunikatu w globalnym statusie. Sprawdza teraz pełną treść alertu obok adresu, fokus i przypisanie opisu do pola. Kolejne kroki nadal sprawdzają odpowiedź bez ujawniania istnienia konta oraz odrzucenie różnych haseł.
+
+### F2 · weryfikacja 4b3b064
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. We wszystkich 59 próbach zachowano sprawdzane właściwości interfejsu. W 37 parach zmieniły się piksele. Pomiary dotyczą stanu sprzed poprawek 60–67, nagłówków i scalania.
