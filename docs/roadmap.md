@@ -1159,3 +1159,7 @@ W panelu osoby obok wątku nazwa ma więcej miejsca. Przyczyna zatrzymania kroku
 Weryfikacja pojedynczego linku mogła pominąć sprzeciw z innej wiadomości na ten sam adres. Po dodatnim wyniku sprawdzenia linku kolejka porównuje pozycję CRM z końcem publicznego dziennika. Do uzgodnienia wstrzymuje próby marketingowe także dla innych adresów, bez wpisywania im sprzeciwu. Po synchronizacji niezwiązany adres może przejść ponowną kontrolę. Koszt to dodatkowe żądanie statusu przed nadaniem. Uszkodzona odpowiedź lub cofnięcie numeru włącza pauzę. Test integracyjny zaczyna od drugiej skrzynki. Kontrola właściwego linku od razu zapisuje sprzeciw, dlatego kolejne wywołanie dla niego nie może ponownie przejąć zlecenia.
 
 [F2 38466b4](https://github.com/Lipskus/MailLido/actions/runs/52829327723) · 356/356 prób z obsługą braku telefonu.
+
+### F2 · 58 / próba 05
+
+Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane bez spacji. Osoba po zmianie pracodawcy pozostaje wyszukiwalna w kontaktach, ale jej numer i adres nie są przypisywane dawnej firmie. Próba otwiera nową firmę z wyników i wraca do zapytania. [50f4ee0](https://github.com/Lipskus/MailLido/actions/runs/52829571566) · 357/357 prób z dwoma motywami agendy.

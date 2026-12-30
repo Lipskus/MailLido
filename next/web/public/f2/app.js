@@ -2938,9 +2938,24 @@ function searchDesk(log){
   const task=conversation(i).task
   return [btn('agendaJob:'+i,esc(customer(i)),'flat'),esc(task.note),esc(task.when),esc(task.owner),tag(task.result?'Zakończone':'Otwarte')]
  })
+ const companies=people.map(([name,company],i)=>{
+  const previous=!i&&(s.affiliation||company)!==company
+  return [i?recordLink(7,i,company):link(7,company),esc(i?'marina'+i+'.example':'port.example'),
+   previous?'—':esc(i?name:directoryName()),previous?'—':esc(contactMail(i)),i||previous?'—':esc(s.phone)]
+ })
+ s.companies.forEach((name,index)=>{
+  const detail=s.firmDetails?.['company:'+name]||{}
+  companies.push([btn('foundFirm:'+index,esc(name),'flat'),esc(detail.domain), '—',esc(detail.general),esc(detail.phone)])
+ })
+ const contacts=people.map(([name,company],i)=>[
+  i?recordLink(2,i,name):link(2,esc(directoryName())),esc(i?company:s.affiliation||company),
+  esc(i?contactMail(i):[s.mail,s.fields[5]?.alternate].filter(Boolean).join(' · ')),
+  i?'—':esc(s.phone),i?'—':esc(s.position||'Kierowniczka zakupów')
+ ])
+ for(const [name,company,phone,address] of [...s.contacts,...(s.importRows||[])])contacts.push([link(5,esc(name)),esc(company),esc(address),esc(phone),'—'])
  const groups=[
-  ['Firmy','Nazwa|Kontakt|E-mail',people.map(([name,company],i)=>[i?recordLink(7,i,company):link(7,company),esc(name),esc(contactMail(i))])],
-  ['Kontakty','Osoba|Firma|Adres',people.map(([name,company],i)=>[i?recordLink(2,i,name):link(2,esc(directoryName())),esc(i?company:s.affiliation||company),esc(i?contactMail(i):[s.mail,s.fields[5]?.alternate].filter(Boolean).join(' · '))]).concat([...s.contacts,...(s.importRows||[])].map(([name,company,phone,address])=>[link(5,esc(name)),esc(company),esc(address||phone)]))],
+  ['Firmy','Nazwa|Domena|Kontakt|E-mail|Telefon',companies],
+  ['Kontakty','Osoba|Firma|Adres|Telefon|Stanowisko',contacts],
   ['Rozmowy','Temat|Osoba|Firma|Godzina',mailIds.map(i=>['<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>',esc(customer(i)),esc(people[i][1]),esc(people[i][3])])],
   ['Szanse','Nazwa|Etap|Kwota|Opiekun',pipelineData().map(d=>[dealLabel(d),esc(d.stage),esc(money(d.value,d.unit)),esc(d.owner)])],
   ['Zadania','Osoba|Treść|Termin|Opiekun|Stan',jobs],
@@ -2959,7 +2974,9 @@ function filterResults(){
   let count=0
   for(const tr of block.querySelectorAll('tbody tr')){
    const content=[...tr.cells].map(td=>td.textContent).join(' ').toLocaleLowerCase('pl')
-   tr.hidden=!tokens.every(term=>content.includes(term))
+   const phone=tr.cells[block.dataset.results==='1'?4:3]?.textContent||''
+   const digits=['1','2'].includes(block.dataset.results)?phone.replace(/\D/g,''):''
+   tr.hidden=!tokens.every(term=>content.includes(term)||(/^\+?\d{3,}$/.test(term)&&digits.includes(term.replace(/^\+/,''))))
    if(!tr.hidden)count++
   }
   const i=+block.dataset.results
@@ -4553,6 +4570,9 @@ function extra(a,k){
   recordChange('Unieważnienie klucza',key?.label||'CRM',before,'Unieważniony')
   msg='Dalsze próby dostępu tym kluczem będą odrzucane.';break
  }
+ case 'foundFirm':
+  if(!s.companies[+k])return
+  s.firmIndex=people.length+(+k);delete s.fields[6];persist();location.hash=url(6);return
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
