@@ -885,3 +885,9 @@ Trzy dodatkowe próby sprawdzają wcześniej wydany klucz odczytu i przygotowane
 ### F2 · pomiar 1ffe707
 
 [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52813270331) przeszedł 304/304 testy, w tym 08 po zawężeniu selektora. Klawiatura i przejście 360 → 1920 px po odświeżeniu przeszły we wszystkich 59 próbach. Ponownie przeliczono 67 porównań RGBA i 59 par powrotów z artefaktu. Zgodność całych obrazów wynosi 0/67. W 38 z 59 prób po powrocie widać różnice pikseli. Oględziny 03, 08, 15, 59 wykazały m.in. sklejone liczniki folderów i zbyt ciasną tabelę biblioteki. Wyniki nie obejmują późniejszych zmian prognoz i kontroli odbiorców.
+
+### F2 · 15, 55 i 59 · widoki po przeglądzie
+
+Liczby dokumentów i ich parametry mają własne kolumny. Profil pozwala wybrać wygodniejszą wysokość wierszy w poczcie i głównych tabelach, osobno dla Adama i Ewy. Lista sesji rozróżnia przeglądarkę oraz system urządzenia próbnego. Menu przy każdym pliku CRM i EDGE pokazuje jego transfer bez zmiany wybranej pary. Testy obejmują zmianę profilu, powrót i awarię transferu EDGE.
+
+[Foundation 4da55ff](https://github.com/Lipskus/MailLido/actions/runs/52814381141) przeszło 8/8 zadań, w tym 290 testów backendu i 10 CRM. Po akceptacji przekazania własności stary klucz nie odczytał tematu, a oba przygotowane eksporty zostały zablokowane. Odmowa lub anulowanie zachowały dostęp.

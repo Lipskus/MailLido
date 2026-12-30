@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+
+test('26 · inspect one artifact without changing the selected pair or retrying transfer',async({page})=>{
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]').first().click({timeout:6000})
+ await page.goto('/f2/#/kopie-zapasowe')
+ await hit('save')
+ await hit('makePair')
+ await hit('partialTransfer')
+ await hit('makePair')
+ const modal=page.locator('dialog')
+ await hit('pairInfo:EDGE-DEMO-001')
+ await expect(modal).toContainText('Błąd transferu')
+ await page.keyboard.press('Escape')
+ await expect(page.locator('.pairSummary')).toContainText('CRM-DEMO-002')
+ await hit('pairInfo:CRM-DEMO-001')
+ await expect(modal).toContainText('CRM-DEMO-001')
+ await expect(modal).not.toContainText('Błąd transferu')
+ await hit('inspectPair:DEMO-001')
+ await page.reload()
+ await expect(page.locator('.pairSummary')).toContainText('CRM-DEMO-001')
+ await expect(page.locator('.pairArchive tr:has(.current) td:nth-child(3)')).toHaveText([/\d+:\d+/,'Błąd transferu'])
+})

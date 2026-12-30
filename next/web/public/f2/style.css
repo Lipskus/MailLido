@@ -1433,3 +1433,36 @@ main[data-screen="15"] .triple>section:first-child button{text-align:left}
 main[data-screen="15"] .triple>section:first-child .between{width:100%;align-items:center}
 main[data-screen="15"] .offerSheet h2{margin-top:.7em}
 main[data-screen="15"] .offerSheet li{margin-bottom:.15em}
+.pairArchive table button.pairInfo{color:var(--ink);font-weight:bold;font-size:1.15em;padding:0 .45em;min-width:1.6em}
+.pairArchive table td:last-child{padding:0;text-align:center}
+.pairArchive td .restoreWarning{display:inline-block;line-height:1.2}
+@media(min-width:1200px){
+ main[data-screen="55"] .backupDesk .pairArchive table{font-size:1.01em}
+ main[data-screen="55"] .backupDesk .pairArchive td{padding-block:.31em}
+ main[data-screen="55"] .backupDesk .pairArchive th{background:var(--soft);font-weight:700}
+ main[data-screen="55"] .backupDesk .pairArchive tr:has(.current) td:first-child b{font-weight:bold}
+ main[data-screen="55"] .backupDesk .pairArchive button.current{color:var(--ink)}
+}
+main[data-screen="15"] button[data-action^="folderFiles:"]{width:100%;padding-inline:.5em}
+main[data-screen="15"] button[data-action^="folderFiles:"] .between{flex-wrap:nowrap}
+main[data-screen="15"] button[data-action^="folderFiles:"] span:first-child{min-width:0;overflow-wrap:anywhere}
+main[data-screen="15"] button[data-action^="folderFiles:"] span:last-child{font-size:.92em;font-weight:400}
+main[data-screen="15"] button.current[data-action^="folderFiles:"]{background:var(--sel);color:var(--ink)}
+.materialMeta .between{gap:.65em}
+.materialMeta b{font-weight:500;overflow-wrap:anywhere}
+.accountSettings td small{display:block;font-size:.86em}
+.accountSettings>section label:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:1em}
+.accountSettings>section input[type=checkbox]{appearance:none;flex:none;width:2.5em;height:1.35em;border-radius:1em;background:var(--line);border:1px solid var(--line);padding:.1em;cursor:pointer}
+.accountSettings>section input[type=checkbox]::before{content:'';display:block;width:1em;height:1em;border-radius:50%;background:white}
+.accountSettings>section input[type=checkbox]:checked{background:var(--accent)}
+.accountSettings>section input[type=checkbox]:checked::before{margin-left:auto}
+.accountSettings>section input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(forced-colors:active){.accountSettings>section input[type=checkbox]{appearance:auto}.accountSettings>section input[type=checkbox]::before{display:none}}
+@media(min-width:1200px){
+ main[data-screen="15"] .fileRows table td{padding:.51em .38em}
+ main[data-screen="15"] .fileRows table td:first-child button{font-size:1.03em}
+ main[data-screen="15"] .fileRows table th{background:var(--soft)}
+ main[data-screen="59"] .accountSettings aside td{padding:.52em .7em}
+}
+main.roomy:is([data-screen="3"],[data-screen="5"],[data-screen="6"],[data-screen="8"],[data-screen="15"],[data-screen="30"]) table tbody tr td{padding-block:.95em}
+main.roomy .inbox .list .item{padding-block:1.2em}

@@ -702,6 +702,7 @@ function render(){
  const denied=delegate&&id!==32&&id!==59||limited()&&![32,59,61,62,63,64,53].includes(id)
  delete root.dataset.screen
  root.className=id===67||s.dark?'dark':''
+ root.classList.toggle('roomy',s.fields[59]?.density==='Wygodna')
  const auth=id===53||id>=60&&id<=64
  if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
@@ -1783,11 +1784,11 @@ function filesPage(){
  const group=s.materialFolder||0
  const entries=n=>order.filter(k=>n===0?k!==2:materials[k][5]===folders[n])
  const listed=i===2?[2]:entries(group)
- const left=stack(heading('Biblioteka materiałów'),...folders.map((name,n)=>btn('folderFiles:'+n,between(icon('archive')+' '+name,entries(n).length),i!==2&&group===n?'current':'flat')),
+ const left=stack(heading('Biblioteka materiałów'),...folders.map((name,n)=>btn('folderFiles:'+n,between('<span>'+icon('archive')+' '+name+'</span>','<span>'+entries(n).length+'</span>'),i!==2&&group===n?'current':'flat')),
   '<hr>',heading('Szybki dostęp'),btn('file:0','Aktualna oferta'),btn('file:1','Wersja archiwalna'),btn('file:2','Kwarantanna'),link(14,'Wróć do szkicu'),link(1,'Poczta'))
  const available=file[2]==='Zespół'
  const related=i<2||i===3
- const meta=stack(heading('Szczegóły pliku'),between('Nazwa',file[0]),between('Wersja i język',file[1]),between('Rozmiar',file[3]),between('Zaktualizowano',file[4]))
+ const meta=stack(heading('Szczegóły pliku'),...['Nazwa','Wersja i język','Rozmiar','Zaktualizowano'].map((label,index)=>between('<span>'+label+'</span>','<b>'+file[[0,1,3,4][index]]+'</b>')))
  const crm=related?stack(heading('Powiązania CRM'),between('Firma',link(7,'Port')),between('Kontakt',link(2,marta)),between('Szansa',link(31,offer))):''
  const middle=stack(row(heading(i===2?'Kwarantanna':folders[group]),input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),
   '<small id="fileCount" aria-live="polite"></small>','<div class="fileRows">'+table('Nazwa|Wersja|Rozmiar|Dostęp|Aktualizacja',listed.map(n=>{
@@ -2202,6 +2203,13 @@ function backupProbeStatus(){
  target.textContent=!match?'Cel niesprawdzony':result.ok?'Symulacja · zapis, odczyt i usunięcie próbki poprawne':'Symulacja · zapis i odczyt poprawne. Nie usunięto próbki.'
  target.className=match&&result.ok?'mint':match?'warning':''
 }
+function pairTransfer(key,core){
+ const demo=key.startsWith('DEMO-')
+ const stamp=demo?s.pairDates?.[key]||'Próba lokalna':key.slice(6)+'.'+key.slice(4,6)+'.'+key.slice(0,4)
+ const created=demo?stamp:stamp+' 02:00'
+ const sent=demo?(core?s.crmSent?.[key]:null)||s.pairSent?.[key]||(s.crmSent?.[key]?'Błąd transferu':'Oczekuje'):stamp+(core?' 02:06':' 02:04')
+ return {created,sent}
+}
 function backupDesk(){
  const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
  const key=s.backupKey||pairs[0]
@@ -2209,13 +2217,10 @@ function backupDesk(){
   const core=prefix==='CRM'
   const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
   return '<section class="pairArchive">'+heading(icon(core?'archive':'mail')+description)+'<small>'+note+'</small>'+
-   table('Utworzono|Rozmiar|Przesłano|Weryfikacja pliku|Próba odtworzenia',pairs.map(k=>{
-    const stamp=k.startsWith('DEMO-')?s.pairDates?.[k]||'Próba lokalna':k.slice(6)+'.'+k.slice(4,6)+'.'+k.slice(0,4)
-    const result=trialResult(k)
-    const demo=k.startsWith('DEMO-')
-    const created=demo?stamp:stamp+' 02:00'
-    const sent=demo?(core?s.crmSent?.[k]:null)||s.pairSent?.[k]||(s.crmSent?.[k]?'Błąd transferu':'Oczekuje'):stamp+(core?' 02:06':' 02:04')
-    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),tag('✓ Poprawna'),result]
+   table('Utworzono|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
+    const {created,sent}=pairTransfer(k,core)
+    const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
+    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),tag('✓ Poprawna'),trialResult(k),details]
    }))+'</section>'
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
@@ -2479,14 +2484,15 @@ function accountSettings(intro,log){
   input('name','Imię i nazwisko',s.role),
   input('profileEmail','Adres e-mail',limited()?'ewa@zespol.example':'adam@zespol.example','email','readonly'),
   select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),
-  input('zone','Strefa czasowa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),
+  input('zone','Strefa czasowa','Europe/Warsaw'),select('density','Gęstość widoku',['Kompaktowa','Wygodna'],s.fields[59]?.density),
+  check('dark','Ciemny motyw',s.dark),
   check('shortcuts','Skróty klawiaturowe · / wyszukuje, N otwiera menu nowych wpisów',s.shortcuts!==false),
   save('Zapisz zmiany'),log)
  const factor=box(heading('Weryfikacja dwuetapowa · opcjonalna'),'<small>Dodatkowy krok przy logowaniu na konto.</small>',
   between(tag(s.factor?'Włączona':'Wyłączona'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA','primary')),
   s.factor?'<details><summary>Kod zapasowy · symulacja</summary>'+(s.usedBackup?'Kod już wykorzystany.':'Jednorazowy kod testowy: 123456')+'</details>':'')
- const devices=[['Ten komputer','Bieżąca sesja','—'],...['Telefon','Laptop'].flatMap((device,i)=>
-  s.revokedDevices?.includes(i)?[]:[[device,i?'Wczoraj, 18:35':'Dzisiaj, 10:24',btn('endDevice:'+i,'Zakończ')]])]
+ const devices=[['<b>Ten komputer</b><small>Bieżąca sesja</small>','Dzisiaj, 14:26','—'],...['Telefon','Laptop'].flatMap((device,i)=>
+  s.revokedDevices?.includes(i)?[]:[['<b>'+device+'</b><small>'+(i?'Safari · macOS':'Chrome · Android')+'</small>',i?'Wczoraj, 18:35':'Dzisiaj, 10:24',btn('endDevice:'+i,'Zakończ')]])]
  const sessions=box(heading('Aktywne sesje'),'<small>Urządzenia przykładowe · symulacja</small>',
   table('Urządzenie|Ostatnia aktywność|Zakończ',devices),
   team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'')
@@ -3076,6 +3082,16 @@ function extra(a,k){
   s.restoreTrials[key]=decisionTrial(key,k==='loss')
   break
  }
+ case 'pairInfo':{
+  const prefix=k.split('-')[0],key=k.slice(prefix.length+1)
+  if(id!==55||limited()||delegate||s.withdrawn||!['CRM','EDGE'].includes(prefix))return
+  if(!['20261228','20261227','20261226','20261225',...(s.createdPairs||[])].includes(key))return
+  const {created,sent}=pairTransfer(key,prefix==='CRM')
+  return show(stack(heading(prefix+'-'+key),tag('Symulacja'),list(['Utworzono',esc(created)],['Transfer',esc(sent)],
+   ['Magazyn',esc(s.pairDest?.[key]||'Magazyn NAS')],['Weryfikacja pliku','Poprawna'],['Próba odtworzenia',trialResult(key)]),
+   'Weryfikacja pliku nie potwierdza zgodności danych obu usług.',btn('inspectPair:'+key,'Pokaż obie kopie','primary')))
+ }
+ case 'inspectPair':dialog.close();s.backupKey=k;s.repairGuide=false;break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'badRelease':s.badRelease=true;break
