@@ -519,10 +519,10 @@ function contactRules(preview){
   ]),link(24,'Nadawcy i czas'))
  const card=stack(between(heading('Podgląd kontaktu'),tag(decision)),row(ava(marta,'big'),stack(link(2,marta),esc(s.affiliation||'Port'))),
   esc(s.mail||'Brak adresu'),esc(s.phone||'—'),'<hr>',
-  between('Szansa',link(31,offer)),between('Prowadzący',adam),between('Kampania',link(20,'Porty')),
+  between('Szansa',link(31,offer)),between('Prowadzący','<span>'+adam+'</span>'),between('Kampania',link(20,'Porty')),
   '<hr>',heading('Wynik zasad kontaktu'),'<div id="policyDecision" class="warning">'+esc(status)+'</div>',
-  between('Dopuszczalność',basis?'Sprawdzono':'Do sprawdzenia'),
-  between('Treść indywidualna',s.custom?'Przygotowana':'Brak'),
+  between('Dopuszczalność',tag(basis?'Sprawdzono':'Do sprawdzenia')),
+  between('Treść indywidualna',tag(s.custom?'Przygotowana':'Brak')),
   link(21,'Sprawdź kwalifikację'),'<hr>',preview)
  const side=stack(between(heading('Porty'),tag('Cold mailing')),link(20,'Przegląd kampanii'),
   between('Segment',link(8,'Porty')),between('Odbiorcy',link(3,'200 osób')),between('Kroki','3'),row(ava(adam),adam),
@@ -1562,7 +1562,7 @@ function mergePreview(){
   '<div class="mergeReview stack" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+marta)+'<small>Wybierz stanowisko. Oba adresy i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
   stack(heading(s.merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(marta,'big'),stack('<h2>'+marta+'</h2>',esc(s.affiliation||'Port')),spacer,tag(s.merged?'Scalono':'Podgląd')),
-   row('Telefon',esc(s.phone||'—')),row('Stanowisko',esc(chosen.role)),
+   between('Telefon','<span>'+esc(s.phone||'—')+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(esc(r.address||'—'),tag(r.source))),
    row(tag(a.group),tag(b.group)),heading('Zachowane wartości'),...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths),
    '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>',confirmation)
@@ -1669,9 +1669,18 @@ function automation(){
 function backupDesk(){
  const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
  const key=s.backupKey||pairs[0]
- const archive=(prefix,description,size)=>stack(heading(description),table('Utworzono|Rozmiar|Powiązana|Weryfikacja|Próba odtworzenia',pairs.map(k=>[btn('pickPair:'+k,prefix+'-'+k,k===key?'current':'flat'),size,(prefix==='CRM'?'EDGE':'CRM')+'-'+k,tag('Poprawna'),k==='20261228'?'36 brakujących usunięć':'Nie sprawdzono'])))
+ const archive=(prefix,description,size)=>{
+  const core=prefix==='CRM'
+  const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
+  return '<section class="pairArchive">'+heading(description)+'<small>'+note+'</small>'+
+   table('Utworzono|Rozmiar|Powiązana|Weryfikacja pliku|Próba odtworzenia',pairs.map(k=>{
+    const stamp=k.startsWith('DEMO-')?s.pairDates?.[k]||'Próba lokalna':k.slice(6)+'.'+k.slice(4,6)+'.'+k.slice(0,4)
+    const result=k==='20261228'?'<span class="restoreWarning">36 brakujących usunięć</span>':'Nie sprawdzono'
+    return [btn('pickPair:'+k,'<b>'+prefix+'-'+k+'</b><small>'+esc(stamp)+'</small>',k===key?'current':'flat'),size,(core?'EDGE':'CRM')+'-'+k,tag('✓ Poprawna'),result]
+   }))+'</section>'
+ }
  const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB')+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB')+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228'
@@ -1712,10 +1721,27 @@ function salesDesk(n){
  }).join('')+'</div>'
  if(n===30){
   const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
-  const target=rows.find(r=>r.key===s.dealKey)||rows[0]
+  const offset=Math.max(0,Math.min(s.salesOffset||0,Math.floor((rows.length-1)/10)*10))
+  const visible=rows.slice(offset,offset+10)
+  const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
   const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map(stage=>between(tag(stage),String(data.filter(d=>d.stage===stage).length))),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
-  return grid(stack(controls,table('Szansa|Firma|Kontakt|Wartość|Etap|Opiekun',rows.map(r=>[btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat'),esc(people[r.i][1]),row(ava(customer(r.i)),esc(customer(r.i))),money(r.value,r.unit),tag(r.stage),row(ava(r.owner),r.owner)])),row('Liczba: '+rows.length,sum(rows,'EUR'),sum(rows,'PLN'))),sidebar,'salesDesk')
+  const entries=visible.map(r=>{
+   const info=s.dealInfo?.[r.key]
+   const chance=r.stage==='Wygrane'?100:r.stage==='Przegrane'?0:info?.chance
+   const owner=row(ava(r.owner),r.owner)
+   const email=contactMail(r.i)
+   return [btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat'),
+    row(ava(people[r.i][1]),esc(people[r.i][1])),
+    row(ava(customer(r.i)),stack(esc(customer(r.i)),'<small>'+esc(email||'Brak adresu')+'</small>')),
+    money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
+    chance==null||chance===''?'—':esc(chance)+'%',info?.close?esc(shortDate(info.close)):'—',owner]
+  })
+  const pager=between(row('<span>Liczba: '+rows.length+'</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>'),
+   row(offset?btn('dealPage:'+(offset-10),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+10<rows.length?btn('dealPage:'+(offset+10),'Dalej'):''))
+  const details=target?s.dealInfo?.[target.key]:null
+  const forecast=target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
+  return grid(stack(controls,table('Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
  const totals=['EUR','PLN'].map(unit=>[unit,...[r=>!salesStages.slice(4).includes(r.stage),r=>r.stage==='Wygrane',r=>r.stage==='Przegrane'].map(fn=>sum(data.filter(fn),unit))])
@@ -2290,6 +2316,7 @@ function extra(a,k){
   if(!saved||['time','retention','storage','frequency','backupPath'].some(name=>saved[name]!==val(name)))return notice('Zapisz ustawienia przed wykonaniem kopii próbnej.')
   const key='DEMO-'+String((s.createdPairs?.length||0)+1).padStart(3,'0')
   s.createdPairs??=[];s.createdPairs.unshift(key)
+  s.pairDates??={};s.pairDates[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
   s.pairDest??={};s.pairDest[key]=saved.storage+' · '+saved.backupPath
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
   break
@@ -2438,9 +2465,16 @@ function extra(a,k){
   s.otherLost=s.otherLost?'':val('loss')
   s.dealHistory??=[];s.dealHistory.unshift(s.otherLost?'Utrata · '+s.otherLost:'Ponownie otwarta');break
  case 'resendOffer':if(s.stop||s.unsub)return notice('Sprawdź sprzeciw.');s.copies=(s.copies||1)+1;break
- case 'clearDeals':s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
- case 'findDeals':s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
- case 'editDeal':s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'forecast':{
+  const chance=val('chance')
+  if(field('chance').validity.badInput||!field('chance').validity.valid||!field('close').validity.valid)return notice('Sprawdź datę i prawdopodobieństwo od 0 do 100%.')
+  s.dealInfo??={};s.dealInfo[k]={chance,close:val('close')};s.dealKey=k
+  msg='Zapisano prognozę';break
+ }
+ case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
+ case 'clearDeals':s.salesOffset=0;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
+ case 'findDeals':s.salesOffset=0;s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
+ case 'editDeal':s.salesOffset=Math.max(0,Math.floor(pipelineData().findIndex(r=>r.key===k)/10)*10);s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
   if(k==='primary')s.stage=val('stage')

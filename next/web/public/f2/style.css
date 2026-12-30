@@ -918,3 +918,29 @@ main[data-screen="13"] .side .row{flex-wrap:nowrap}
  .newCampaignDesk>aside label>*{margin:0}
  .newCampaignDesk .kindChoice{min-height:5.7em;padding-left:1.55em}
 }
+.pairArchive>small,.pairArchive td small,.dealList td small{display:block}
+.pairArchive>small{margin-bottom:.75em}
+.pairArchive+.pairArchive{padding-top:1.2em;border-top:1px solid var(--line);margin-top:1.2em}
+.pairArchive td button.current{background:transparent}
+.pairArchive td button b{font-size:.96em}
+.pairArchive td .tag{padding:.25em .78em}
+.restoreWarning{color:var(--warn);font-weight:600}
+.dealList aside .row>label{flex:1 1 7em;min-width:0}
+.dealList .avatar{flex:none}
+.dealList td .stack>small{margin-top:.1em;overflow-wrap:anywhere}
+.dealList td button.current{background:transparent}
+.dealList .dealStage{display:inline-block;padding:.35em .5em;background:var(--soft);border-radius:.5em}
+.dealList .stage2,.dealList .stage4{background:var(--sel);color:var(--accent)}
+.dealList .stage3,.dealList .stage5{background:var(--amber);color:var(--warn)}
+@media(min-width:1301px){
+ .dealList td,.dealList th{font-size:.94em;padding:.6em .38em}
+ .dealList td .row{gap:.4em}
+ .dealList td .avatar{width:1.94em;height:1.94em}
+ .dealList td:first-child{width:16%}
+ .dealList td:nth-child(3){width:21%}
+ .dealList td:last-child{width:13%}
+ .dealList aside,.backupDesk>section{background:var(--bg)}
+ .pairArchive td{padding:.32em .6em}
+ .pairArchive td small{display:inline;margin-left:.68em}
+ .pairArchive h2{font-size:1.38em}
+}

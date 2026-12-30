@@ -495,3 +495,9 @@ Po migracji [212/212 testów backendu](https://github.com/Lipskus/MailLido/actio
 ### F3 · podstawy 41 i 42 w katalogu testowym
 
 [Rezerwacja](../backend/directory/acquisition.py) sprawdza prawo do skrzynki i osoby, aktywność adresu, ograniczenia osobistych adresów, szanse, odpowiedzi i wcześniejsze przyjęcia. Nie udostępnia treści ukrytej rozmowy. [Test](../backend/tests/test_first_contact.py) uruchamia dwie transakcje PostgreSQL dla różnych adresów i skrzynek. Ponowna ocena po przyjęciu i po 14 dniach. To wewnętrzna funkcja bez endpointu i bez połączenia z wysyłką. Nadal potrzebne m.in. ustawienia U4, decyzje opiekuna i powiązanie z procesem K7. W 80bc4a0 [213/213 prób backendu](https://github.com/Lipskus/MailLido/actions/runs/52778861529/job/163362293246), w tym import CSV po sprzeciwie.
+
+### F2 · 30 i 55, próby 19 i 26
+
+Lista 30 ma strony po 10 spraw, prognozę i termin dla wskazanej sprawy. Sumy w EUR i PLN liczone są po filtrze dla wszystkich stron. Na 55 rozdzielono zawartość obu kopii, daty, weryfikację pliku i wyniki odtworzenia. Nowa para w symulacji nie dziedziczy wyniku poprzedniej. Dodatkowo rozdzielono przylegające wartości w panelach 13 i 23.
+
+F3 · [215/215 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52779322549/job/163363877585), w tym dwie transakcje, dwa adresy, jedna rezerwacja, blokada po nowej odpowiedzi i ponowne sprawdzenie uprawnień. Dalsza integracja z wysyłką pozostaje poza tym testem.
