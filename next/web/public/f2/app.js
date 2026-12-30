@@ -1479,6 +1479,21 @@ function contentVersions(){
   source('Marta · następna wersja',personalCopy()),
   s.template?stack(source('Szablon · v'+s.template.version,s.template.body),btn('adopt','Zastosuj do wspólnego kroku')):link(28,'Edytuj szablon zespołu'))
 }
+function integrationDesk(intro){
+ const event={id:'demo-1',event:'opportunity.created',opportunity:{id:'demo-sale',title:offer,amount:12000,currency:'EUR',stage:'Oferta'}}
+ const attempts=s.webhookAttempts||[]
+ const state=s.webhook?'Dostarczono':attempts.length?'Błąd 502':'Brak prób'
+ const action=s.webhook?'Sprawdź powtórzenie':attempts.length?'Ponów zdarzenie':'Wyślij syntetyczne zdarzenie'
+ const side=stack(heading('Integracje'),link(41,'Klucze API'),'<strong class="selected">'+icon('send')+' Webhooki</strong>',between('n8n',tag('Wyłączone')),between('MCP',tag('Wyłączone')),between('Klasyfikacja','Ręczna'),between('Weryfikacja adresów','Wyłączona'),link(42,'Google Calendar i Microsoft 365'),link(50,'Dziennik zmian'))
+ const meta=table('Zdarzenie|Kierunek|Metoda|Format|Stan',[[event.event,'Wychodzący','POST','application/json',tag(s.webhookPaused?'Pauza':'Aktywny')]])
+ const keys=table('Pole|Opis',[['id','Stały identyfikator zdarzenia'],['event','Rodzaj zdarzenia'],['opportunity.id','Identyfikator szansy'],['title','Nazwa szansy'],['amount','Wartość'],['currency','Waluta'],['stage','Etap początkowy']])
+ const payload=stack(heading('Treść testowa'),'<pre class="hookBody">'+esc(JSON.stringify(event,null,2))+'</pre>',btn('test',action,'primary'),'Symulacja lokalna. Żądanie nie opuszcza przeglądarki.')
+ const history=table('Próba|ID|Kod|Wynik',attempts.map((item,i)=>[i+1,event.id,item.code,item.result]))
+ const body=stack(between(heading('Webhook · nowa szansa'),btn('pauseHook',s.webhookPaused?'Wznów webhook':'Wstrzymaj webhook')),meta,
+  grid(stack(heading('Przekazywane pola'),keys),payload,'hookData'),
+  between(heading('Historia prób dostarczenia'),tag(state)),attempts.length?history:'Brak zarejestrowanych prób.',serviceQueue())
+ return intro+'<div class="workspace integrationDesk"><nav class="side stack">'+side+'</nav><section class="stack">'+body+'</section></div>'
+}
 function serviceQueue(){
  const rows=['Google','Microsoft Graph','AI'].map((name,k)=>{
   const down=s['service'+k],pending=s['pendingService'+k]
@@ -2854,7 +2869,7 @@ function screen(n){
  }
  case 38:return intro+operationsReport()
  case 39:return intro+nav+salesDesk(n)
- case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
+ case 40:return integrationDesk(intro)
  case 41:return apiDesk(intro,log)
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
@@ -3932,7 +3947,21 @@ function extra(a,k){
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
  case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
+ case 'pauseHook':
+  if(id!==40||s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
+  s.webhookPaused=!s.webhookPaused;break
  case 'test':
+  if(id===40){
+   if(s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
+   if(s.webhookPaused)return notice('Webhook wstrzymany. Nie podjęto próby.')
+   s.webhookAttempts??=[]
+   const failed=!s.webhookAttempts.length&&!s.webhook
+   const result=failed?'Błąd bramy · ponów':s.webhook?'Pominięto duplikat':'Dostarczono'
+   s.webhookAttempts.push({code:failed?502:200,result})
+   if(!failed)s.webhook=true
+   msg=result+' · symulacja'
+   break
+  }
   if(id===58){s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
   if(id===54){
    const index=s.serviceIndex??2
@@ -3950,7 +3979,7 @@ function extra(a,k){
   const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
   const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
-  s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}if(id===40)s.webhook=true;msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
+  s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]));break}msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
  case 'inactive':{
   const address=val('address')
   if(!address||!field('address').validity.valid)return notice('Sprawdź adres konta.')

@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) · 311/311 prób prototypu, **0/67 identycznych PNG**. [Foundation 4da55ff](https://github.com/Lipskus/MailLido/actions/runs/52814381141) · 8/8 zadań, 290 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) · 311/311 prób prototypu, **0/67 identycznych PNG**. [Foundation 2b9ddf1](https://github.com/Lipskus/MailLido/actions/runs/52816707531) · 8/8 zadań, 291 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -925,3 +925,9 @@ Dodano wybór PL, DE i EN niezależny od języka panelu. Zmiana języka i anulow
 Kalendarz zawiera miniaturę miesiąca, oznaczenie dni spotkań, przełączniki dnia, tygodnia i listy. Przejście przez północ 31 stycznia ma otworzyć to samo spotkanie z obu dni. Weryfikacja nowego wariantu w CI.
 
 Dla 51f1d08 przeliczono 67 porównań z makietami i 59 powrotów. Względem 1ffe707 udział dużych różnic spadł na ekranie 59 o 1,92 p.p., na 55 o 0,08 p.p., wzrósł na 15 o 0,02 p.p. i na 30 o 0,44 p.p. [Wersja 84d0a3c](https://github.com/Lipskus/MailLido/actions/runs/52815379968) przeszła 312/312 testów, w tym zachowanie terminów drugiego regionu. W 2b9ddf1 przeszło 291 testów Django z wyszukiwaniem v2 i 10 prób CRM.
+
+### F2 · 28 i ekran 40 · ponowienie webhooka
+
+Zastąpiono stałą tabelę wyników historią wykonanych prób. Widok pokazuje strukturę przykładu, identyfikator zdarzenia, błąd bramy 502, pauzę, ponowienie 200 i odrzucony duplikat. Symulacja działa w przeglądarce bez transmisji sieciowej.
+
+[Prototyp b733f94](https://github.com/Lipskus/MailLido/actions/runs/52815998427) zaliczył 314/314 testów, łącznie z filtrami blokad i archiwum. [Foundation 2b9ddf1](https://github.com/Lipskus/MailLido/actions/runs/52816707531) zakończyło 8/8 zadań z nowym wyszukiwaniem.
