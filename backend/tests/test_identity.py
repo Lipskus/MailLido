@@ -1,10 +1,14 @@
 import time
 from datetime import timedelta
+from io import StringIO
+from unittest.mock import patch
 
 import pyotp
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import Client
 from django.utils import timezone
 
@@ -297,3 +301,43 @@ def test_expired_reauthentication_has_distinct_error_and_preserves_session(owner
         == 200
     )
     assert client.get("/api/v1/team/invitations/").status_code == 200
+
+
+def test_empty_install_correct_password_once_then_skip_mfa_and_mailbox():
+    cache.clear()
+    out, err = StringIO(), StringIO()
+    options = {"username": "owner", "workspace": "Port", "stdout": out, "stderr": err}
+    password = "test-password-only"
+    prompts = ["Ab1!", "Ab1!", password, password]
+    with patch("getpass.getpass", side_effect=prompts) as prompt:
+        call_command("bootstrap_owner", **options)
+        assert prompt.call_count == 4
+        with pytest.raises(CommandError, match="already initialized"):
+            call_command("bootstrap_owner", **options)
+        assert prompt.call_count == 4
+    assert "Try again" in err.getvalue()
+    for secret in ("Ab1!", password, "Traceback"):
+        assert secret not in out.getvalue() + err.getvalue()
+    assert get_user_model().objects.count() == 1
+    assert Membership.objects.get().role == "owner"
+    client = Client(enforce_csrf_checks=True)
+    assert password_login(client).status_code == 200
+    session = client.get("/api/v1/session/").json()
+    assert session["workspace"] == "Port" and not session["mfa_enrolled"]
+    for _ in range(2):
+        checklist = client.get("/api/v1/system/setup/").json()
+        assert checklist["visible_mailboxes"] == checklist["verified_mailboxes"] == 0
+        assert not checklist["mfa_confirmed"]
+        assert not checklist["has_contacts"] and not checklist["has_campaigns"]
+        assert not checklist["recipient_initialized"] and checklist["recipient_paused"]
+        assert client.get("/api/v1/contacts/").json()["count"] == 0
+
+
+def test_cancel_initial_setup_after_invalid_password_leaves_no_workspace():
+    prompts = ["Ab1!", "Ab1!", EOFError()]
+    with patch("getpass.getpass", side_effect=prompts):
+        with pytest.raises(CommandError, match="cancelled"):
+            call_command("bootstrap_owner", username="owner", stdout=StringIO(), stderr=StringIO())
+    assert not get_user_model().objects.exists()
+    assert not Membership.objects.exists()
+    assert not Organization.objects.exists()

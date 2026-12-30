@@ -525,3 +525,7 @@ F3 · [8/8 zadań](https://github.com/Lipskus/MailLido/actions/runs/52780257283)
 Kod w CRM v1 jest maskowany i usuwany z pola przy próbie potwierdzenia. [Test](../backend/tests/test_drafts.py) przechodzi przez rejestrację 2FA, zapis szkicu, logowanie z drugiej sesji kodem zapasowym, odebranie pierwszej sesji i odmowę ponownego użycia kodu. Kontrola odczytu szkicu wymaga nadal jednej wersji, bez zlecenia ani próby wysyłki. Dwa klienty API w CI, bez testu fizycznych urządzeń.
 
 W 73e4338 przeszły [252 testy prototypu](https://github.com/Lipskus/MailLido/actions/runs/52779958847), w tym dwie korekty CSV z odświeżeniem i prognoza na stronie drugiej.
+
+### F3 · 03, pierwsza organizacja
+
+Dodano próby lokalnego bootstrap_owner po krótkim haśle i po przerwaniu konfiguracji. Sprawdzają jednego właściciela, brak danych pokazowych i skrzynek, pominięcie 2FA, odrzucenie ponownej inicjalizacji oraz wycofanie nieukończonej operacji. To test komendy i API w CI, bez instalowania serwera. [Macierz 59 scenariuszy](product-pl/f2-proby.md) zawiera też nowe odnośniki do testów Django, PostgreSQL, mTLS i SMTP. Obecność odnośnika nie oznacza odbioru całego scenariusza.
