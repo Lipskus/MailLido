@@ -689,7 +689,7 @@ function action(a,k){
    s.afterSend=null
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
- case 'unknown':if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.unknown=true;shareState();location.hash=url(27);break
+ case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
@@ -1428,11 +1428,11 @@ function automation(){
  return head+triple(left,middle,right)
 }
 function backupDesk(){
- const pairs=['20261228','20261227','20261226','20261225']
+ const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
  const key=s.backupKey||pairs[0]
- const archive=(prefix,description,size)=>stack(heading(description),table('Utworzono|Rozmiar|Powiązana|Weryfikacja|Próba odtworzenia',pairs.map(k=>[btn('pickPair:'+k,prefix+'-'+k,k===key?'current':'flat'),size,(prefix==='CRM'?'EDGE':'CRM')+'-'+k,tag('Poprawna'),k===pairs[0]?'36 brakujących usunięć':'Nie sprawdzono'])))
- const settings=stack(heading('Harmonogram kopii zapasowych'),input('time','Codziennie','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),'Magazyn NAS',mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),row('CRM-'+key,'EDGE-'+key,spacer,link(56,'Sprawdź parę kopii','primary')))),'backupDesk')
+ const archive=(prefix,description,size)=>stack(heading(description),table('Utworzono|Rozmiar|Powiązana|Weryfikacja|Próba odtworzenia',pairs.map(k=>[btn('pickPair:'+k,prefix+'-'+k,k===key?'current':'flat'),size,(prefix==='CRM'?'EDGE':'CRM')+'-'+k,tag('Poprawna'),k==='20261228'?'36 brakujących usunięć':'Nie sprawdzono'])))
+ const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),mint('Szyfrowanie kopii · symulacja'),save('Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(heading('Szczegóły wybranej pary'),'<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB')+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB')+stack(heading('Próba odtworzenia'),key==='20261228'?'36 brakujących usunięć':'Nie sprawdzono',esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228'
@@ -1472,11 +1472,11 @@ function salesDesk(n){
   return stack(heading(stage+' · '+cards.length),sum(cards,'EUR'),sum(cards,'PLN'),...cards.map(r=>box(dealLabel(r),money(r.value,r.unit),row(ava(r.owner),r.owner),btn('editDeal:'+r.key,'Zmień etap'))))
  }).join('')+'</div>'
  if(n===30){
-  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesText||(r.name+' '+customer(r.i)).toLowerCase().includes(s.salesText)))
+  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
   const target=rows.find(r=>r.key===s.dealKey)||rows[0]
-  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'))
-  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map(stage=>between(tag(stage),String(data.filter(d=>d.stage===stage).length))),target.key==='second'?link(31,'Podaj powód utraty na karcie'):stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
-  return grid(stack(controls,table('Szansa|Etap|Kontakt|Wartość|Opiekun',rows.map(line)),row('Liczba: '+rows.length,sum(rows,'EUR'),sum(rows,'PLN'))),sidebar,'salesDesk')
+  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
+  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map(stage=>between(tag(stage),String(data.filter(d=>d.stage===stage).length))),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+  return grid(stack(controls,table('Szansa|Firma|Kontakt|Wartość|Etap|Opiekun',rows.map(r=>[btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat'),esc(people[r.i][1]),row(ava(customer(r.i)),esc(customer(r.i))),money(r.value,r.unit),tag(r.stage),row(ava(r.owner),r.owner)])),row('Liczba: '+rows.length,sum(rows,'EUR'),sum(rows,'PLN'))),sidebar,'salesDesk')
  }
  const won=s.stage==='Wygrane'
  const totals=['EUR','PLN'].map(unit=>[unit,...[r=>!salesStages.slice(4).includes(r.stage),r=>r.stage==='Wygrane',r=>r.stage==='Przegrane'].map(fn=>sum(data.filter(fn),unit))])
@@ -1486,19 +1486,23 @@ function salesDesk(n){
 }
 
 function attemptReview(){
- const picked=s.attemptIndex||0
+ let picked=s.attemptIndex||0
  const tries=people.slice(0,12).map(([name,firm,subject,time],i)=>({
   name,firm,subject,time:i?time:'10:43',address:i?contactMail(i):(s.attemptTo||s.mail),
   ref:'#P-'+(1042-i),done:i?s.reviewed?.[i]:s.resolution
  }))
- const t=tries[picked]
- const pending=tries.filter(x=>!x.done).length
- const entries=tries.map((x,i)=>[
-  row(ava(x.name),btn('attempt:'+i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
+ const filter=s.attemptFilter||'all'
+ const visible=tries.map((t,i)=>({...t,i})).filter(t=>filter==='all'||(filter==='done')===!!t.done)
+ const t=visible.find(t=>t.i===picked)||visible[0]
+ const controls='<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
+ if(!t)return controls+'<p class="pad">Brak prób w tym widoku.</p>'
+ picked=s.attemptIndex=t.i
+ const entries=visible.map(x=>[
+  row(ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
   esc(x.firm),esc(x.subject),'Dzisiaj, '+x.time,x.done?tag('Rozliczono'):'<span class="uncertain">⚠ Nieznany</span>'
  ])
  const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
- const detail=stack(heading('Wynik wysyłki: Nieznany'),
+ const detail=stack(heading(t.done?'Próba zakończona bez ponowienia':'Wynik wysyłki: Nieznany'),
   t.done?mint('Rozliczono '+t.ref+' · bez ponowienia<br>'+esc(t.done)):'<div class="warning">Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
   '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
   heading('Oś czasu (SMTP)'),event('Połączono z serwerem',email,t.time),event('Przekazano treść','Oczekiwanie na wynik',t.time),event('Zerwanie połączenia','Przyjęcie wiadomości niepotwierdzone',t.time),
@@ -1506,7 +1510,7 @@ function attemptReview(){
   t.done?'':area('evidence','Ustalenia operatora',s.reviewNotes?.[picked]||''),
   row('<button disabled>Ponów</button>',btn('resolve',t.done?'Sprawdź decyzję':'Zakończ bez ponawiania')),
   picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
- return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div><div class="tabs">'+link(26,'Kolejka · wszystkie')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
+ return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div>'+controls+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
 function operationsReport(){
  const names=accounts()
@@ -1909,6 +1913,15 @@ function extra(a,k){
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':revokeDelegation();break
  case 'failDns':s.dnsFailure=true;s.tlsMode='Let’s Encrypt · DNS-01';delete s.log[52];break
+ case 'makePair':{
+  const saved=s.fields[55]
+  if(!saved||['time','retention','storage','frequency','backupPath'].some(name=>saved[name]!==val(name)))return notice('Zapisz ustawienia przed wykonaniem kopii próbnej.')
+  const key='DEMO-'+String((s.createdPairs?.length||0)+1).padStart(3,'0')
+  s.createdPairs??=[];s.createdPairs.unshift(key)
+  s.pairDest??={};s.pairDest[key]=saved.storage+' · '+saved.backupPath
+  s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
+  break
+ }
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'badRelease':s.badRelease=true;break
@@ -2035,8 +2048,9 @@ function extra(a,k){
   s.otherLost=s.otherLost?'':val('loss')
   s.dealHistory??=[];s.dealHistory.unshift(s.otherLost?'Utrata · '+s.otherLost:'Ponownie otwarta');break
  case 'resendOffer':if(s.stop||s.unsub)return notice('Sprawdź sprzeciw.');s.copies=(s.copies||1)+1;break
- case 'findDeals':s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
- case 'editDeal':s.dealKey=k;s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'clearDeals':s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
+ case 'findDeals':s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
+ case 'editDeal':s.dealKey=k;s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
   if(k==='primary')s.stage=val('stage')
@@ -2146,6 +2160,7 @@ function extra(a,k){
    s.editMeeting=key
    s.week=monday(values.date)
   }
+  if(id===55&&!val('backupPath'))return notice('Podaj katalog dla symulacji kopii.')
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===30)s.stage=val('stage')
   if(id===41){
@@ -2238,6 +2253,7 @@ function extra(a,k){
  case 'sample':if(id===43&&inactiveAccount(selectedMailbox()))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
+ case 'attemptFilter':s.attemptFilter=k;break
  case 'attempt':s.attemptIndex=+k;break
  case 'resolve':{
   const idx=s.attemptIndex||0
@@ -2245,7 +2261,7 @@ function extra(a,k){
   if(!val('evidence'))return notice('Opisz ustalenia.')
   if(idx){s.reviewed??={};s.reviewed[idx]=val('evidence')}
   else{s.resolution=val('evidence');s.unknown=false;s.sequence=(s.sequence||0)+1;shareState()}
-  msg='Zakończono bez ponawiania';break
+  s.attemptFilter='all';msg='Zakończono bez ponawiania';break
  }
  case 'won':case 'lost':s.stage=a==='won'?'Wygrane':'Przegrane';break
  case 'ics':{

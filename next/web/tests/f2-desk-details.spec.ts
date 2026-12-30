@@ -1,0 +1,48 @@
+import {test, expect, type Page} from '@playwright/test'
+
+const hit=(p:Page,k:string)=>p.locator('[data-action="'+k+'"]').first().click()
+
+test('18 · filtering resolved attempts preserves the right evidence',async({page})=>{
+ await page.goto('/f2/#/nieznany-wynik-wysylki')
+ await hit(page,'attempt:2')
+ await page.locator('[name=evidence]').fill('Potwierdzono trzecią próbę')
+ await hit(page,'resolve')
+ await hit(page,'attemptFilter:done')
+ await page.reload()
+ await expect(page.locator('.attempts tbody tr')).toHaveCount(1)
+ await expect(page.locator('.attempts aside')).toContainText('Rozliczono #P-1040')
+ await expect(page.locator('.attempts aside')).not.toContainText('Wynik wysyłki: Nieznany')
+ await hit(page,'attemptFilter:open')
+ await expect(page.locator('.attempts tbody tr')).toHaveCount(11)
+ await expect(page.locator('[name=evidence]')).toHaveValue('')
+ await expect(page.getByRole('button',{name:'Ponów',exact:true})).toBeDisabled()
+})
+
+test('19 · currency filter and loss action keep the correct deal',async({page})=>{
+ await page.goto('/f2/#/szanse-lista-i-etapy')
+ await page.locator('[name=salesUnit]').selectOption('PLN')
+ await hit(page,'findDeals')
+ await page.reload()
+ await expect(page.locator('.salesDesk section tbody tr')).toHaveCount(1)
+ await page.getByText('Podaj powód utraty na karcie').click()
+ await expect(page).toHaveURL(/offer=pln$/)
+ await expect(page.locator('main')).toContainText('8 000 PLN')
+ await page.goBack()
+ await expect(page.locator('[name=salesUnit]')).toHaveValue('PLN')
+ await hit(page,'clearDeals')
+ await expect(page.locator('.salesDesk section tbody')).toContainText('12 000 EUR')
+})
+
+test('26 · a new simulated pair cannot inherit the previous restore result',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ await hit(page,'makePair')
+ await expect(page.getByRole('status')).toContainText('Zapisz ustawienia')
+ await hit(page,'save')
+ await hit(page,'makePair')
+ await page.reload()
+ await expect(page.locator('.pairSummary')).toContainText('CRM-DEMO-001')
+ await expect(page.locator('.pairSummary')).toContainText('EDGE-DEMO-001')
+ await page.getByText('Sprawdź parę kopii').click()
+ await expect(page.locator('main')).toContainText('Brak wyniku próby')
+ await expect(page.getByText('Wznów kolejkę')).toBeDisabled()
+})

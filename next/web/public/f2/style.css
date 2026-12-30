@@ -604,3 +604,34 @@ main>.auth input,main>.auth select{border-color:color-mix(in srgb,var(--ink) 24%
 .inbox .thread .row>div,.inbox .task label,.inbox .reply label{overflow-wrap:anywhere}
 .inbox .task label>input,.inbox .task label>select,.inbox .task label>textarea{max-width:100%}
 .inbox .task button{white-space:normal;overflow-wrap:anywhere}
+
+.pairSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.8em;align-items:center}
+.pairSummary>a{padding:.75em;border-radius:6px;text-decoration:none;text-align:center}
+.pairSummary>div{border-right:1px solid var(--line);padding-right:.45em}
+main[data-screen="55"] .backupDesk section button{width:100%}
+main[data-screen="55"] .backupDesk section .mint{font-size:.92em}
+main[data-screen="55"] .backupDesk aside>div+div{margin-top:1.55em}
+main[data-screen="55"] .backupDesk aside h2{margin-bottom:.55em}
+main[data-screen="30"] .salesDesk>section>.stack>.row:first-child{align-items:flex-end;gap:.45em}
+main[data-screen="30"] .salesDesk>section>.stack>.row:first-child label:first-child{flex:1 1 11em}
+main[data-screen="30"] .salesDesk tr td:first-child button{font-weight:650}
+main[data-screen="30"] .salesDesk td:nth-child(4){white-space:nowrap}
+main[data-screen="30"] .salesDesk aside .between{border-bottom:1px solid var(--line);padding-bottom:.55em}
+@media(min-width:1051px){
+ .grid.attempts{font-size:.84em}
+ .attempts aside>*+*{margin-top:.45em}
+ .attempts .event>div{padding-block:.24em}
+ .attempts dl{gap:.15em;margin-top:.5em}
+ .attempts section td{padding:.27em .45em}
+ .attempts aside [data-action=resolve]{color:var(--accent);border-color:var(--accent)}
+ .dispatch td button{min-height:4.5em}
+ .dispatchRows .scroll tr td{padding:.54em .55em}
+ .dispatchRows .scroll tr td:first-child{white-space:nowrap}
+ .dispatchRows>aside>.stack:first-child{border:1px solid var(--line);padding:.9em;border-radius:.5em}
+ .dispatchRows>aside>.stack:first-child .row{padding-top:.6em;border-top:1px solid var(--line)}
+}
+@media(max-width:1050px){
+ .pairSummary{grid-template-columns:1fr 1fr}
+ .pairSummary>div{border:0}
+}
+@media(max-width:520px){.pairSummary{grid-template-columns:1fr}}

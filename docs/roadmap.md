@@ -308,3 +308,7 @@ Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/r
 [213/213](https://github.com/Lipskus/MailLido/actions/runs/52759292248), w tym poprawiona asercja STOP. W artefakcie są widoki 1440 i 390 oraz zestawienie 67 PNG. W porównaniu z b5afc82 udział dużych różnic spadł na 12 i 66, wzrósł na 21, 24, 49, 60–65, reszta bez zmiany. Na 66 usunięto trzy kolumny. Na 60 przycisk znalazł się poniżej pierwszego widoku, więc skorygowano skalę i odstępy. [5488001](https://github.com/Lipskus/MailLido/actions/runs/52759775075) — 217 zaliczonych, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52759775168) 8/8.
 
 Dodano próbę pięciu decyzji w jednej kampanii, obsługę prośby o cennik i deduplikację polecenia. Wariant niemiecki obejmuje formularz zadania, 360, 720, 1440 i 1920 px. Zmiana szerokości nie sprawdza powiększenia przeglądarki. Nowe próby oczekują na CI.
+
+### F2 · 18, 19, 26 · próby, waluty i kopie
+
+[e1a3a42 prototyp](https://github.com/Lipskus/MailLido/actions/runs/52760284999) — 219 testów zaliczonych. Lokalnie zweryfikowano niezależnie wyniki 67 porównań z 26c42dc, czytelność 134 PNG dla szerokości 390/1440 i 118 PNG scenariuszy. W 27 filtr rozliczeń zachowuje identyfikator oraz dowód próby. W 30 filtr obejmuje właściciela, firmę i walutę, a odnośnik do straty PLN otwiera drugą ofertę. W 55 nowa symulowana para nie dziedziczy wyniku odtwarzania z 28.12. To symulacja bez plików kopii i bez zmian serwera. [Testy zmian](../next/web/tests/f2-desk-details.spec.ts) oczekują na wynik.
