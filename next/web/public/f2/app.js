@@ -1501,8 +1501,18 @@ document.addEventListener('input',e=>{
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
  if(id===46&&name==='sampleKind'){s.sampleKind=value;persist()}
  if(id===46&&['sender','locale'].includes(name)){
-  s.fields[46]=identity(val('sender'),val('locale'))
-  render();return
+  const key=val('sender')+'|'+val('locale')
+  s.fields[46]=s.signatureDrafts?.[key]||identity(val('sender'),val('locale'))
+  delete s.log[46]
+  persist();render();field(name)?.focus({preventScroll:true});return
+ }
+ if(id===46&&['name','reply','signature','identity'].includes(name)){
+  const key=val('sender')+'|'+val('locale')
+  const draft=Object.fromEntries(['sender','locale','name','reply','signature','identity'].map(k=>[k,field(k).value]))
+  s.signatureDrafts??={}
+  s.signatureDrafts[key]=draft
+  s.fields[46]=draft
+  persist()
  }
  if(id===44){
   if(name==='provider'){
@@ -2127,6 +2137,8 @@ function requiredFooter(kind,lang){
  return (kind==='Cold mailing'?stop:cancel+':')+' '+address
 }
 function previewSender(){
+ const indicator=$('#identityDraft')
+ if(indicator)indicator.hidden=!s.signatureDrafts?.[val('sender')+'|'+val('locale')]
  for(const key of ['sender','name','reply','locale','identity']){
   const node=document.getElementById('sample-'+key)
   if(node)node.textContent=val(key)||'—'
@@ -2200,7 +2212,7 @@ function mailboxSettings(n){
   table('Konto|SMTP|IMAP|Ostatnia próba|Rezerwa / limit|Wstrzymana|Akcje',rows),
   grid(stack(between(heading('Diagnostyka · '+esc(selected)),check),
    ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,statusBadge(result,['Nieaktywna','Błąd Reply-To','Błąd'].includes(result)))),
-   row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę'))),
+   row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę','primary full'))),
    stack(checks,mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
 }
 function mailHealth(){
@@ -3920,7 +3932,7 @@ function screen(n){
  case 41:return apiDesk(intro,log)
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
- case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',Object.keys(sampleLanguages)),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
+ case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',Object.keys(sampleLanguages)),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(between(heading('Podgląd tekstowy'),'<small id="identityDraft" hidden>Szkic · niezapisane zmiany</small>'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę','primary full')))
  case 47:return domainDesk(intro)
  case 48:{
   const joined=s.joinedTeam||[]
@@ -4987,6 +4999,7 @@ function extra(a,k){
   }
   if(id===46){
    if(!accounts().includes(val('reply'))||!val('signature')||!val('name'))return notice('Sprawdź podpis, nazwę i połączony adres Reply-To.')
+   delete s.signatureDrafts?.[values.sender+'|'+values.locale]
    delete values.sampleKind
    s.identities??={};s.identities[values.sender+'|'+values.locale]={...values};s.routeReply=values.reply;invalidateContent()
   }

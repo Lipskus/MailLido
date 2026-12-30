@@ -1679,3 +1679,7 @@ Rozszerzono próby obu rozstrzygnięć telefonu. Błędna rewizja, obca sesja i 
 ### F2 · pomiary 1ac82b3
 
 [429/429 prób](https://github.com/Lipskus/MailLido/actions/runs/52860093625). Ponownie przeliczono 67 porównań RGBA i 59 powrotów. W 39 parach zmieniły się piksele, w 59 parach pozostały te same teksty, pola, panele i akcje. Sprawdzono dziewięć stanów po interakcji, powiększenie 200% oraz kontrolki przy czterech szerokościach. Zgodność 1:1 pozostaje otwarta.
+
+### F2 · 35, 46, 65 · podpisy i układ
+
+Każda para skrzynka–język zachowuje własny szkic w sesji. Zapis jednej wersji nie udostępnia innych w nowej wiadomości. W ustawieniach podpisu etykiety są obok pól, w automatyzacjach wyróżniono kroki i dopasowano kolumny. Poprawiono odstępy w pierwszych krokach.

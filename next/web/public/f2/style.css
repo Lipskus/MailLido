@@ -2291,3 +2291,20 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .attempts>section td:first-child button{min-width:0;overflow-wrap:anywhere}
  .attempts>section td:first-child .avatar{flex-shrink:0}
 }
+.identities .side .row{flex-wrap:nowrap}
+.identities .side .row .avatar{flex-shrink:0}
+.identities .side .row .stack{min-width:0}
+#identityDraft{color:var(--accent);font-weight:600}
+@media(min-width:1101px){
+ .identities section>.stack>label:not(:has(textarea)){display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;gap:.65em}
+ .identities section>.stack>label :is(input,select){margin-top:0}
+ .identities .signatureSheet{padding:.9em;min-height:8.5em}
+ .identities .side button{padding:.76em .7em}
+ .identities .side .stack>.stack{gap:.45em}
+ main[data-screen="35"] .triple{grid-template-columns:38% 38% 24%}
+ main[data-screen="35"] .triple>section:nth-child(2) .box{padding:.95em 1.15em;margin-left:1.55em;border-radius:.65em}
+ main[data-screen="35"] .triple>section:nth-child(2) .box:after{content:'';position:absolute;top:1em;left:-1.85em;width:1em;height:1em;background:var(--sel);border:2px solid var(--accent);border-radius:.25em}
+ main[data-screen="65"] .steps{padding:1.55em;grid-template-columns:34% 1fr}
+ main[data-screen="65"] .steps>aside{padding:1.65em 1.95em}
+ main[data-screen="65"] .steps>aside label{font-weight:600}
+}
