@@ -245,3 +245,8 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - Względem 4a05ccb spadek liczby pikseli z różnicą >32 w 08, 14, 19, 23, 34, 45, 51. Wzrost w 43, 44, 58. Szczegóły w tabeli pomiarów. Brak odbioru 1:1.
 - Dalsze zmiany: zagęszczony formularz 44 i edytor 14, ustawienia dostawcy, test TLS, data ostatniej kontroli w tabeli. Brak tłumaczenia blokuje próbkę. Pominięcie osoby zmniejsza plan nowej partii o trzy listy, zastępcza PL przywraca pełny plan.
+
+### Wyszukiwanie 58
+
+- Firmy, kontakty, rozmowy, szanse, zadania i wysłane listy w grupach z licznikami. Wszystkie wpisane słowa muszą pasować do wiersza. Zachowanie filtra po powrocie, pusty wynik, wyczyszczenie i ponowienie eksportu w symulacji.
+- [540891e](https://github.com/Lipskus/MailLido/actions/runs/52734865796): 191 zaliczonych testów, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52734865856): 8/8.

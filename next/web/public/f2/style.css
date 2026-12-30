@@ -435,3 +435,16 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  main[data-screen="43"] .accountDesk td{padding:1.04em .62em}
  main[data-screen="43"] .accountDesk .inspector{margin-top:1.55em}
 }
+
+.searchDesk [data-results] h2{margin-block:.65em;font-size:1.04em}
+.searchDesk [data-results] table{font-size:.92em}
+.searchDesk [data-results] :is(th,td){padding:.43em .65em}
+.searchDesk [data-results] tbody tr:hover{background:var(--sel)}
+.searchDesk .row{flex-wrap:wrap}
+.searchDesk .row label{flex:1}
+.searchDesk .row:first-child{align-items:flex-end}
+.searchDesk .row button{font-size:.91em}
+@media(min-width:1051px){
+ .searchDesk [data-results] .scroll{max-height:12.5em;overflow:auto}
+ .searchDesk [data-results] th{position:sticky;top:0;background:var(--soft)}
+}

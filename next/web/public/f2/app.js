@@ -477,6 +477,7 @@ function render(){
   filterDirectory()
  }
  if(id===8&&!denied)filterSegment()
+ if(id===58&&!denied)filterResults()
  if(id===14&&!denied)signaturePreview()
  if(id===46&&!denied)$('#signature').textContent=val('signature')
  if($('#access'))$('#access').hidden=field('owner')?.value!==ewa
@@ -1404,6 +1405,44 @@ function attemptReview(){
   picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div><div class="tabs">'+link(26,'Kolejka · wszystkie')+'<strong class="active">Problemy ('+pending+')</strong>Rozliczone ('+(tries.length-pending)+')</div>'+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
+function searchDesk(log){
+ const jobs=jobList().map(i=>{
+  const task=conversation(i).task
+  return [btn('agendaJob:'+i,esc(customer(i)),'flat'),esc(task.note),esc(task.when),esc(task.owner),tag(task.result?'Zakończone':'Otwarte')]
+ })
+ const groups=[
+  ['Firmy','Nazwa|Kontakt|E-mail',people.map(([name,company],i)=>[i?recordLink(7,i,company):link(7,company),esc(name),esc(contactMail(i))])],
+  ['Kontakty','Osoba|Firma|Adres',people.map(([name,company],i)=>[i?recordLink(2,i,name):link(2,name),esc(company),esc(contactMail(i))]).concat([...s.contacts,...(s.importRows||[])].map(([name,company,phone,address])=>[link(5,esc(name)),esc(company),esc(address||phone)]))],
+  ['Rozmowy','Temat|Osoba|Firma|Godzina',mailIds.map(i=>['<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>',esc(customer(i)),esc(people[i][1]),esc(people[i][3])])],
+  ['Szanse','Nazwa|Etap|Kwota|Opiekun',pipelineData().map(d=>[dealLabel(d),esc(d.stage),esc(money(d.value,d.unit)),esc(d.owner)])],
+  ['Zadania','Osoba|Treść|Termin|Opiekun|Stan',jobs],
+  ['Wysłane','Temat|Odbiorca|Nadawca',sentLetters().map((l,k)=>[btn('letter:'+k,esc(l.subject),'flat'),esc(l.to),esc(l.sender)])]
+ ]
+ const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
+ const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(name+' <span></span>')+table(columns,rows)+'</section>')
+ return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<p id="noHits" hidden>Brak wyników w tym zakresie.</p>',...blocks),
+ stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport',s.exportRetry?'Ponowiono · zakończono':'Błąd połączenia'],['Import firm','72%']),s.exportRetry?'':btn('test','Ponów eksport'),log),'module searchDesk')
+}
+function filterResults(){
+ const tokens=val('local').toLocaleLowerCase('pl').split(/\s+/)
+ const active=s.searchScope||0
+ let total=0,visible=0
+ root.querySelectorAll('[data-results]').forEach(block=>{
+  let count=0
+  for(const tr of block.querySelectorAll('tbody tr')){
+   const content=[...tr.cells].map(td=>td.textContent).join(' ').toLocaleLowerCase('pl')
+   tr.hidden=!tokens.every(term=>content.includes(term))
+   if(!tr.hidden)count++
+  }
+  const i=+block.dataset.results
+  block.hidden=!count||!!active&&i!==active
+  if(!block.hidden)visible+=count
+  total+=count
+  block.querySelector('h2 span').textContent=root.querySelector('[data-total="'+i+'"]').textContent='('+count+')'
+ })
+ root.querySelector('[data-total="0"]').textContent='('+total+')'
+ $('#noHits').hidden=!!visible
+}
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -1505,7 +1544,7 @@ function screen(n){
  case 56:return intro+restoreDesk()
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
- case 58:return layout(stack(input('local','Szukaj',''),table('Rodzaj|Wynik',[['Firma',link(7,'Port')],['Kontakt',link(2,marta)],...mailIds.map(k=>['Wątek','<a href="'+mailURL(k)+'">'+customer(k)+' · '+people[k][2]+'</a>']),...sentLetters().map((l,k)=>['Wysłane',btn('letter:'+k,esc(l.to+' · '+l.subject),'flat')]),['Szansa',link(31,offer)],['Zadanie',link(32,'Telefon do Marty')]])),stack(heading('Powiadomienia'),reminders(),link(1,'Odpowiedź Marty'),heading('Prace w tle · 3'),list(['Import','Zakończono'],['Eksport','Błąd połączenia'],['Import firm','72%']),btn('test','Ponów eksport')))
+ case 58:return intro+searchDesk(log)
  case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),passwordInput('Hasło testowe'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
@@ -2009,8 +2048,11 @@ function extra(a,k){
  case 'revenue':s.revenue=!s.revenue;break
  case 'revoke':return show('Unieważnić klucz CRM? '+btn('confirmRevoke','Potwierdź unieważnienie'))
  case 'confirmRevoke':dialog.close();s.revoked=true;break
+ case 'scopeSearch':s.searchScope=+k;break
+ case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
  case 'test':
+  if(id===58){s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
   if(id===54){
    const index=s.serviceIndex??2
    s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL')
@@ -2072,7 +2114,8 @@ document.addEventListener('input',e=>{
   s.directoryFilters??={}
   s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked}
   filterDirectory();persist()
- }else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
+ }else if(id===58&&name==='local'&&!s.workspace){s.searchText=value;filterResults();persist()}
+ else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(name==='signature')$('#signature').textContent=value
  if(id===34&&name==='extraGuest'){
