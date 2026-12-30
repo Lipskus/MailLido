@@ -1111,3 +1111,7 @@ Zapis newslettera zależy od pary adres i lista. Zwykła odpowiedź nie usuwa za
 ### F2 · 05 · wybór adresu głównego
 
 Gwiazdka przy dodatkowym adresie zamienia oba pola w szkicu. Anulowanie przywraca poprzedni wybór. Zapis korzysta z kontroli duplikatów i zmiany adresu z próby 59. Próba klawiaturą obejmuje też odświeżenie i wyszukanie poprzedniego adresu.
+
+### F3 · 35 · spójność eksportu
+
+Od zlecenia przez przygotowanie po pobranie serwer porównuje zawartość czterech kolumn, również po zmianie bez podniesienia wersji osoby. Próba PostgreSQL sprawdza dwa równoczesne pobrania z osobnych sesji, jedną odpowiedź CSV i jeden wpis pobrania w dzienniku.

@@ -27,6 +27,17 @@ def selection(user, identifiers):
     return {str(row["id"]): row["revision"] for row in people}
 
 
+def snapshot(user, identifiers):
+    rows = list(
+        scope(user)
+        .filter(pk__in=identifiers)
+        .order_by("pk")
+        .values("name", "phone", "language", "country")
+    )
+    fingerprint = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    return rows, fingerprint
+
+
 @transaction.atomic
 def schedule(user, person_ids):
     member = writer(user)
@@ -37,7 +48,9 @@ def schedule(user, person_ids):
     selected = selection(user, person_ids)
     if len(selected) != len(person_ids):
         raise PermissionDenied()
+    _, fingerprint = snapshot(user, selected)
     job = DirectoryExport.objects.create(
+        fingerprint=fingerprint,
         membership=member,
         security_version=member.security_version,
         selection=selected,
@@ -80,20 +93,12 @@ def advance(user, identifier, *, download=False):
         finish(job, user, "blocked")
         return None
 
-    # Rebuild from the locked records, never from persisted names or phone numbers.
-    rows = list(
-        scope(member.user)
-        .filter(pk__in=job.selection)
-        .order_by("pk")
-        .values("name", "phone", "language", "country")
-    )
-    fingerprint = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    rows, fingerprint = snapshot(member.user, job.selection)
+    if fingerprint != job.fingerprint:
+        finish(job, user, "blocked")
+        return None
     if download:
-        if fingerprint != job.fingerprint:
-            finish(job, user, "blocked")
-            return None
         finish(job, user, "downloaded")
         return rows
-    job.fingerprint = fingerprint
     finish(job, user, "ready")
     return "ready"

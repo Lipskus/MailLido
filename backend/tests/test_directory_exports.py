@@ -1,7 +1,10 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Barrier
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection, connections
 from django.test import Client, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
@@ -73,12 +76,14 @@ def test_export_rechecks_authorization_and_clears_the_selection(people, prepared
         advance(user, identifier, download=prepared)
 
 
-def test_same_revision_does_not_authorize_an_unreviewed_replacement(people):
+@pytest.mark.parametrize("prepared", [False, True])
+def test_same_revision_does_not_authorize_an_unreviewed_replacement(people, prepared):
     user, _, own, _ = people
     identifier = schedule(user, [own.pk])
-    assert advance(user, identifier) == "ready"
+    if prepared:
+        assert advance(user, identifier) == "ready"
     Person.objects.filter(pk=own.pk).update(phone="654321")
-    assert advance(user, identifier, download=True) is None
+    assert advance(user, identifier, download=prepared) is None
     assert DirectoryExport.objects.get().state == "blocked"
 
 
@@ -140,3 +145,36 @@ def test_export_api_cannot_recover_a_blocked_file_after_regrant(people, client, 
     assert job.state == "blocked" and not job.selection and not job.fingerprint
     assert AuditEvent.objects.filter(action="directory.export_blocked").count() == 1
     assert not AuditEvent.objects.filter(action="directory.export_downloaded").exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_downloads_deliver_only_one_copy(people):
+    if connection.vendor != "postgresql":
+        pytest.skip("Concurrent row locks require PostgreSQL")
+    user, _, own, _ = people
+    identifier = schedule(user, [own.pk])
+    assert advance(user, identifier) == "ready"
+    clients = [Client(), Client()]
+    for client in clients:
+        client.force_login(user)
+    ready = Barrier(2, timeout=10)
+
+    def send(client):
+        try:
+            ready.wait()
+            return client.post(
+                "/api/v2/exports/download/",
+                {"id": str(identifier)},
+                content_type="application/json",
+            )
+        finally:
+            connections.close_all()
+
+    with override_settings(ROOT_URLCONF="directory.urls"), ThreadPoolExecutor(2) as pool:
+        responses = sorted(pool.map(send, clients), key=lambda response: response.status_code)
+    assert [r.status_code for r in responses] == [200, 409]
+    assert b"Anna,123456" in responses[0].content
+    assert b"Anna" not in responses[1].content
+    job = DirectoryExport.objects.get()
+    assert job.state == "downloaded" and not job.selection and not job.fingerprint
+    assert AuditEvent.objects.filter(action="directory.export_downloaded").count() == 1
