@@ -1112,3 +1112,6 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .crmList>aside .row:has([data-action=save]){margin-top:1.55em}
  .crmList>aside .row [data-action=save]{flex:1}
 }
+.audienceReplyDesk textarea{min-height:16em}
+.audienceReplyDesk [readonly]{background:var(--soft)}
+.audienceReplyDesk [role=alert]{color:var(--warn)}

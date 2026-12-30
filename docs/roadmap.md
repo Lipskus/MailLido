@@ -649,3 +649,7 @@ Na karcie Marty etykiety, ikony, firma i tagi tworzą lewą kolumnę, a wpisy na
 Kontakty i firmy mają sortowanie po nazwie w obu kierunkach z powrotem do początkowej kolejności. Filtr adresu po zmianie kolejności nadal sprawdza właściwą osobę. Odrębne szkice nowej firmy i edytowanego wpisu zachowują dane po przejściu z ostrzeżenia o podobnej domenie. Anulowanie dotyczy otwartego formularza. Zmiany w tabeli i formularzu wymagają pomiaru. Próby w [f2-desk-details](../next/web/tests/f2-desk-details.spec.ts).
 
 [Backend 1ddbec3](https://github.com/Lipskus/MailLido/actions/runs/52792284185/job/163408342180) przeszedł 230/230 testów. Sprawdzono odmowę po zmianie okoliczności rezerwacji i nadanie na pętli lokalnej przy zgodnej rezerwacji.
+
+### F2 · 05 · z trzeciej strony do odpowiedzi
+
+Dla odbiorców spoza pierwszych 12 rozmów wątek z wysłanym krokiem prowadzi do edytora odpowiedzi z ustalonym adresem i językiem podpisu. Szkic przypisano do konkretnego odbiorcy. Escape przywraca fokus w wątku, a powrót do odbiorców wskazuje zaznaczony wiersz. Próba 05 sprawdza filtr DE, przeładowanie, jedną odpowiedź w symulacji i zachowanie oddzielnego szkicu Marty. Oczekuje na CI. [Foundation 1ddbec3](https://github.com/Lipskus/MailLido/actions/runs/52792284185) 8/8.

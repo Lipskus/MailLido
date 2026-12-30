@@ -644,9 +644,9 @@ function render(){
  root.className=id===67||s.dark?'dark':''
  const auth=id===53||id>=60&&id<=64
  if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
- root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
+ root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
- if(!denied&&id!==45&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
+ if(!denied&&!replyPerson()&&id!==45&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
  const el=root.querySelector('[name="'+key+'"]')
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
@@ -717,7 +717,10 @@ function reveal(selector){
  void el.offsetWidth
  el.classList.add('arrive')
 }
-function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
+function navigate(){const previous=id;dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
+ if(previous===14&&id===1)root.querySelector('a[href^="'+url(14)+'?person="]')?.focus()
+ if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
+}
 window.onhashchange=navigate
 let paired
 function action(a,k){
@@ -989,6 +992,7 @@ document.addEventListener('keydown',e=>{
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
  }
+ if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&replyPerson()){e.preventDefault();location.hash=url(1)+'?person='+replyPerson();return}
  if(e.key==='Escape'&&!dialog.open&&taskMode){taskMode=false;render();root.querySelector('[data-action=task]')?.focus()}})
 
 const types=['Korespondencja','Cold mailing','Marketing','Newsletter']
@@ -1281,12 +1285,37 @@ function extraPanel(n){
 function recordLink(n,k,label){
  return '<a href="'+url(n)+'?person='+k+'">'+esc(label)+'</a>'
 }
+function replyPerson(){
+ if(id!==14)return 0
+ const key=Number(new URLSearchParams(location.hash.split('?')[1]).get('person'))
+ return key>=12&&audience[key]?key:0
+}
+function audienceReply(k){
+ const r=cohort().records[k],draft=conversation(k).answer||{}
+ const back=recordLink(1,k,'← Wróć do wątku')
+ const reason=replyRestriction(r,draft.sender||email)
+ return title(back,spacer,tag('Symulacja'))+grid(stack(
+  heading('Odpowiedź · '+esc(r.name)),row(select('sender','Skrzynka',accounts(),draft.sender),select('locale','Język podpisu',['PL','DE','EN'],draft.locale||r.lang)),
+  '<p id="selectedIdentity"></p>',input('to','Do',contactMail(k),'email','readonly'),
+  input('subject','Temat',draft.subject??('Re: '+r.company)),area('body','Zwykły tekst',draft.body||''),
+  between(tag('Korespondencja · bez śledzenia'),btn('answerRecord:'+k,'Wyślij','primary')),
+  '<p id="replyRestriction" role="alert">'+esc(reason)+'</p>'),
+  stack(heading('Adresat'),recordLink(2,k,r.name),recordLink(7,k,r.company),esc(contactMail(k)),tag(r.status),
+  heading('Historia tego adresu'),...sentLetters().filter(l=>l.person===k).map(l=>event(esc(l.subject),esc(l.body))),link(3,'Wróć do odbiorców')),'audienceReplyDesk')
+}
+function replyRestriction(r,sender){
+ if(!r.sent||['Sprzeciw','Odmowa','Zwrot'].includes(r.status))return 'Wstrzymano odpowiedź. Sprawdź stan odbiorcy.'
+ if(inactiveAccount(sender)||!accounts().includes(sender))return 'Skrzynka jest nieaktywna.'
+ return ''
+}
 function directoryCard(k){
  const r=cohort().records[k]
  const person=id===2
  if(id===1)return title(link(3,'← Odbiorcy')+' / Porty',spacer,tag('Symulacja'))+
  grid(stack(heading('Korespondencja · '+r.name),r.sent?Array.from({length:r.sent},(_,i)=>event('Wysłane · krok '+(i+1),r.lang==='DE'?(i?'Darf ich noch einmal nachfragen?':'Guten Tag, wer ist bei '+esc(r.company)+' für den Hafenbetrieb zuständig?'):i?'Wracam do pytania o obsługę mariny. Czy możemy porozmawiać?':'Dzień dobry, kto w firmie '+esc(r.company)+' odpowiada za obsługę mariny?')).join(''):'Brak wysłanych wiadomości',
- r.replies?tag('Odpowiedzi: '+r.replies):'',r.automatic?tag('Odpowiedź automatyczna'):''),
+ r.replies?tag('Odpowiedzi: '+r.replies):'',r.automatic?tag('Odpowiedź automatyczna'):'',
+ ...sentLetters().filter(l=>l.person===k).map(l=>event(esc(l.subject),esc(l.body))),
+ k>=12&&r.sent?recordLink(14,k,conversation(k).answer?'Wróć do szkicu':'Pełny edytor'):''),
  stack(heading('Powiązania'),recordLink(2,k,r.name),recordLink(7,k,r.company),tag(r.status),heading('Notatki wewnętrzne'),...conversation(k).notes.map(esc),link(3,'Wróć do odbiorców')))
 
  return title(link(3,'← Odbiorcy')+' / '+(person?r.name:r.company),spacer,tag('Symulacja'))+
@@ -2881,6 +2910,20 @@ function extra(a,k){
   break
  }
  case 'cancelReminder':delete s.remind;msg='Przypomnienie usunięte';break
+ case 'answerRecord':{
+  const key=replyPerson()
+  if(!key||key!==+k||val('to')!==contactMail(key))return
+  const reason=replyRestriction(cohort().records[key],val('sender'))
+  if(reason)return notice(reason)
+  if(!val('body')||!val('subject'))return notice('Uzupełnij temat i treść.')
+  const sender=val('sender'),profile=identity(sender,val('locale'))
+  s.letters??=[]
+  s.letters.unshift({person:key,reply:profile.reply,signature:profile.signature,acceptedAt:Date.now(),dueAt:null,to:contactMail(key),sender,cc:'',bcc:'',subject:val('subject'),body:val('body'),attachment:false})
+  delete conversation(key).answer
+  location.hash=url(1)+'?person='+key
+  notice('Wiadomość zapisana w Wysłanych · symulacja')
+  break
+ }
  case 'compose':{
   const recipients=['to','cc','bcc'].flatMap(k=>val(k).split(/[,;]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
   if((s.rules?.all||s.archived)&&recipients.includes(s.mail.toLowerCase()))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
@@ -3110,6 +3153,12 @@ document.addEventListener('input',e=>{
   $('#guestTotal').textContent=e.target.checked?'(3)':'(2)'
  }
  if(id===27&&name==='evidence'){s.reviewNotes??={};s.reviewNotes[s.attemptIndex||0]=value;persist()}
+ if(!s.workspace&&replyPerson()&&name&&e.target.closest('.audienceReplyDesk')){
+  const key=replyPerson()
+  conversation(key).answer=Object.fromEntries(['sender','locale','subject','body'].map(k=>[k,field(k).value]))
+  $('#replyRestriction').textContent=replyRestriction(cohort().records[key],val('sender'))
+  persist();return
+ }
  if(!s.workspace&&id===14&&name){s.fields[14]??={};s.fields[14][name]=value;if(name==='body')s.compose=value;if(name==='to'&&$('#recipientPanel'))$('#recipientPanel').innerHTML=recipientPanel();persist()}
 })
 
