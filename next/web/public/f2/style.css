@@ -1833,3 +1833,10 @@ main[data-screen="1"] [name=inboxAccount]{margin:0;text-overflow:ellipsis}
 @media(max-width:600px){
  main[data-screen="1"]>.bar label:has([name=inboxAccount]){order:5;width:100%}
 }
+.batchChecks td,.batchChecks th{padding:.52em .72em}
+.batchChecks th{background:var(--soft)}
+.batchChecks td:last-child,.batchChecks th:last-child{text-align:right}
+.batchCheck{display:inline-block;font-weight:600}
+.batchCheck.good{color:var(--accent)}
+.batchCheck.pending{color:var(--warn)}
+.batchLetter{padding:.55em;border-bottom:1px solid var(--line);overflow-wrap:anywhere}

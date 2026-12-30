@@ -55,3 +55,47 @@ test('01/34/40: wersja 2 i oddzielny szkic +20, ludzie, listy i automaty',async(
  await expect(main).toContainText('Jan z polecenia')
 })
 
+
+test('34 · four samples for the additional batch, changed signature and repeat approval',async({page})=>{
+ const url='/f2/#/kontrola-i-start'
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click({timeout:6000})
+ const proofs=page.locator('.batchLetter')
+ const status=page.getByRole('status')
+ await page.goto(url)
+ await hit('sample')
+ await expect(proofs).toHaveCount(4)
+ for(const sender of ['hello@zespol.example','biuro@zespol.example']){
+  for(const lang of ['PL','DE']){
+   const proof=proofs.filter({hasText:lang+' · '+sender})
+   const href=await proof.locator('a[download]').getAttribute('href')
+   const raw=decodeURIComponent(href!.split(',')[1])
+   expect(raw).toContain('From: '+sender)
+   expect(raw).toContain('Reply-To: '+sender)
+   const body=Buffer.from(raw.split('\r\n\r\n')[1],'base64').toString('utf8')
+   expect(body).toContain(lang==='PL'?'Dzień dobry':'Guten Tag')
+   expect(body).toContain('STOP')
+  }
+ }
+ await hit('approve')
+ await page.goto('/f2/#/nadawca-i-podpis')
+ await page.locator('[name=locale]').selectOption('DE')
+ await page.locator('[name=signature]').fill('Hafen Team')
+ await hit('save')
+ await page.goto(url)
+ await page.reload()
+ await expect(proofs).toHaveCount(0)
+ await expect(page.locator('.batchChecks')).toContainText('Powtórz próbę')
+ await hit('start')
+ await expect(status).toContainText('Brak zatwierdzenia')
+ await hit('sample')
+ await expect(proofs.filter({hasText:'Hafen Team'})).toHaveCount(1)
+ await hit('approve')
+ await hit('sample')
+ await hit('start')
+ await expect(status).toContainText('Brak zatwierdzenia')
+ await hit('approve')
+ await hit('start')
+ await expect(page.locator('main')).toContainText('Partia uruchomiona')
+ await hit('start')
+ await expect(status).toContainText('już uruchomiona')
+})

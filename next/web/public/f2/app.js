@@ -678,6 +678,38 @@ function qualifiedBase(){
  if(reason||s.translationHold)return 0
  return audience.filter(({i})=>!s.blockedPeople?.includes(i)&&!s.paused?.includes(i)&&(i||s.exception&&s.custom&&!s.personPaused)).length
 }
+function additionalBatch(){
+ const count=s.translationOmitted?19:20
+ const letters=accounts().slice(0,2).flatMap(sender=>['PL','DE'].map(lang=>{
+  const profile=identity(sender,lang)
+  const text=original('Cold mailing',lang)
+  return {sender,lang,address:email,reply:profile.reply,subject:s.fields[22]?.subject||offer,body:text+'\n'+profile.signature}
+ }))
+ const samples={count,letters,choice:s.translationChoice||'',revision:s.copyRevision||1}
+ const current=!!s.tested&&JSON.stringify(samples)===JSON.stringify(s.batchSamples)
+ const receiving=!s.replyDown&&letters.every(p=>!inactiveAccount(p.sender)&&!inactiveAccount(p.reply))
+ const ready=current&&receiving&&!s.translationHold&&!s.withdrawn&&!s.edgeOff&&!s.started
+ return {count,samples,current,receiving,ready}
+}
+function additionalReview(){
+ const {count,current,receiving}=additionalBatch()
+ const state=s.started?'Partia uruchomiona':s.approved&&current?'Zatwierdzona':'Szkic'
+ const status=(ok,yes,no)=>'<span class="batchCheck '+(ok?'good':'pending')+'">'+(ok?'✓ ':'! ')+(ok?yes:no)+'</span>'
+ const checks=[
+  ['Odbiór odpowiedzi',status(receiving,'OK','Błąd IMAP lub Reply-To')],
+  ['Kontrola publiczna',status(!s.edgeOff,'Połączono','Brak połączenia')],
+  ['Uprawnienia',status(!s.withdrawn,'Aktywne','Delegacja cofnięta')],
+  ['PL / DE · 3 kroki',status(!s.translationHold,'Gotowe','Brak tłumaczenia')],
+  ['Wiadomość testowa',status(current,'Przyjęta · 4/4',s.batchSamples?'Powtórz próbę':'Nie sprawdzono')]
+ ]
+ return stack(between(heading('Kontrola partii · Porty'),tag(state)),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),
+  metrics([['Odbiorcy',count],['Języki','PL, DE'],['Kroki','3'],['Maksimum',count*3+' listów']]),
+  list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/'+count+' · maks. '+count*3+' wiadomości']),
+  heading('Lista gotowości do startu'),'<div class="batchChecks">'+table('Kontrola|Stan',checks)+'</div>',
+  between(heading('Wysyłka testowa'),btn('sample','Wyślij próbkę')),esc(email)+' · dwa konta, dwa języki',
+  current?s.batchSamples.letters.map((letter,i)=>'<details class="batchLetter"><summary>'+esc(letter.lang+' · '+letter.sender)+'</summary>'+stack(esc(letter.subject),'<pre class="source">'+esc(letter.body)+'</pre>',proofFile(letter,i))+'</details>').join(''):'',
+  row(btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),link(26,'Kolejka')))
+}
 function sampleReady(){
  return !!s.baseTest&&!!s.custom&&s.exception&&!s.translationHold&&!s.personPaused&&
   qualifiedBase()===audience.length&&
@@ -1671,6 +1703,7 @@ function proofFile(proof,index){
  // Fold at Unicode code point boundaries and keep each encoded word below 75 bytes.
  const subject=proof.subject?Array.from(proof.subject.matchAll(/.{1,10}/gu),m=> '=?UTF-8?B?'+encode(m[0])+'?=').join('\r\n '):'MailLido '+proof.lang
  const raw=['From: '+(proof.sender||email),'To: '+proof.address,
+  ...(proof.reply&&!/[\r\n]/.test(proof.reply)?['Reply-To: '+proof.reply]:[]),
   'Date: '+(proof.date||'Tue, 21 Jan 2025 10:42:00 +0100'),
   'Message-ID: <proof-'+(index+1)+'@zespol.example>','Subject: '+subject,
   'MIME-Version: 1.0',...content,''].join('\r\n')
@@ -3471,7 +3504,7 @@ function screen(n){
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return intro+contactRules(preview)
  case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),campaignRoom(email,s.manual||0)],...accounts().slice(1).map(address=>{const l=accountLimits(address);return [esc(address),esc(l.limit),esc(l.reserve),campaignRoom(address)]})]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
- case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy',s.translationOmitted?'19':'20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum',s.translationOmitted?'57 listów':'60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia',s.translationOmitted?'0/19 · maks. 57 wiadomości':'0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
+ case 25:return layout(additionalReview(),preview)
  case 26:return queueView()
  case 27:return intro+attemptReview()
  case 28:{
@@ -4520,9 +4553,13 @@ function extra(a,k){
  case 'attach':approveAttachment(false);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':recordRestriction('Sprzeciw · STOP');delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
- case 'sample':if(id===43&&inactiveAccount(selectedMailbox())||id===46&&inactiveAccount(val('sender'))||id===25&&inactiveAccount(email))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
- case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
- case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
+ case 'sample':if(id===43&&inactiveAccount(selectedMailbox())||id===46&&inactiveAccount(val('sender'))||id===25&&inactiveAccount(email))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25){
+   if(s.started||s.withdrawn)return notice('Próba niedostępna dla tej partii.')
+   s.batchSamples=additionalBatch().samples;s.tested=true;s.approved=false
+  }
+  msg='Próbka przyjęta · symulacja';break
+ case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!additionalBatch().ready)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
+ case 'start':if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break
  case 'attemptFilter':s.attemptFilter=k;break
  case 'attempt':if(restoreAttempts())s.restoreAttempt=+k;else s.attemptIndex=+k;break
@@ -4973,8 +5010,8 @@ function panels(n){
  case 24:case 26:main='<hr>'+heading('Przykładowe obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa',esc(s.fields[45]?.reserve||10)+' wiadomości · '+email],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
  case 25:
   main=history('Przebieg kontroli',[
-   ['1. Próbka',s.tested?'Przyjęta w symulacji':'Wyślij próbkę wersji roboczej'],
-   ['2. Kontrola odpowiedzi',s.broken?link(43,'Odbiór niedostępny · sprawdź IMAP'):'Odbiór działa'],
+   ['1. Próbka',additionalBatch().current?'Przyjęta w symulacji':'Wyślij próbkę wersji roboczej'],
+   ['2. Kontrola odpowiedzi',!additionalBatch().receiving?link(43,'Odbiór niedostępny · sprawdź IMAP'):'Odbiór działa'],
    ['3. Zatwierdzenie',s.approved?'Zatwierdzono':'Oczekuje na decyzję'],
    ['4. Uruchomienie',s.started?link(26,'W kolejce'):'Nie rozpoczęto']
   ])
