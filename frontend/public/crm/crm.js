@@ -112,6 +112,9 @@ function detail(r={},history){
   events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
   side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
  }
+ for(const form of side.querySelectorAll('form')){
+  if(canWrite())form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
+ }
  side.scrollIntoView({block:'nearest'})
 }
 async function openRecord(id){
@@ -139,7 +142,7 @@ async function perform(action,form){
   return session()
  }
  if(key==='logout'){await api('auth/logout/','POST');auth();return}
- if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Dokończ edycję w drugim formularzu lub zamknij panel.')
+ if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
  if(key==='permission'){
   if(!confirm('Zapisać rolę i zakończyć sesje tej osoby?'))return
   await api('team/'+selected+'/','PATCH',{role:values.role,can_export:false})
@@ -210,9 +213,18 @@ async function run(action,form){
   }
  }finally{busy=false;root.inert=false}
 }
+root.addEventListener('reset',e=>{
+ const form=e.target
+ if(!form.dataset.dirty)return
+ delete form.dataset.dirty
+ const reset=form.querySelector('[type=reset]')
+ if(reset)reset.hidden=true
+ dirty=!!root.querySelector('form[data-dirty]')
+ tell('')
+})
 root.addEventListener('input',e=>{
  const form=e.target.form
- if(['edit','note','block','permission'].includes(form?.id)){dirty=true;form.dataset.dirty='1'}
+ if(['edit','note','block','permission'].includes(form?.id)){dirty=true;form.dataset.dirty='1';const reset=form.querySelector('[type=reset]');if(reset)reset.hidden=false}
 })
 root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
 root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})

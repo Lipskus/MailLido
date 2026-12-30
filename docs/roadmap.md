@@ -122,3 +122,6 @@ Odbiór wizualny pozostaje otwarty: [pomiar](https://github.com/Lipskus/MailLido
 
 ### F2 · 05 — ciągłość kontekstu
 [Próba 05](../next/web/tests/f2-scenarios.spec.ts) — nowa karta osoby po adresie, firma, korespondencja z krokami wg rejestru wysyłek i powrót do zaznaczenia na trzeciej stronie DE. Usunięto drugi znacznik stanu. Treść przykładowa, bez wysyłki.
+
+### F3.3 · edycja i notatka w tej samej karcie
+Zapis formularza nie może po cichu zgubić szkicu w sąsiednim formularzu. Po ostrzeżeniu wycofaj zmiany tylko w jednym z nich. [Test CRM](../frontend/tests/f3/crm.spec.js) sprawdza odzyskanie nazwy, zachowanie notatki oraz odczyt po zalogowaniu.
