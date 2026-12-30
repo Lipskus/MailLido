@@ -2321,6 +2321,33 @@ function recordChange(action,object,before,after,result='Zapisano'){
  s.changes.unshift({time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
  s.auditIndex=0
 }
+function ownershipPanel(){
+ if(team||delegate)return ''
+ const owner=s.workspaceOwner||adam
+ const other=owner===adam?ewa:adam
+ const pending=s.ownershipPending
+ return '<div class="ownership" aria-live="polite">'+stack(heading('Własność organizacji'),
+  'Właściciel: '+owner,pending?tag('Oczekuje na przyjęcie · '+other):'',
+  s.ownershipResult?esc(s.ownershipResult):'',
+  s.role===owner?pending?btn('ownership:cancel','Anuluj przekazanie'):btn('ownership:propose','Przekaż własność · '+other):
+   pending?row(btn('ownership:accept','Przyjmij własność','primary'),btn('ownership:decline','Odrzuć propozycję')):'')+'</div>'
+}
+function canTransfer(operation){
+ if(team||delegate||s.withdrawn||![48,59].includes(id))return false
+ const owner=s.workspaceOwner||adam
+ if(operation==='propose')return owner===s.role&&!s.ownershipPending
+ if(!s.ownershipPending)return false
+ return operation==='cancel'?owner===s.role:['accept','decline'].includes(operation)&&owner!==s.role
+}
+function ownershipDialog(operation){
+ if(!canTransfer(operation))return notice('Sprawdź rolę i stan przekazania.')
+ const labels={propose:'Zaproponuj przekazanie',accept:'Przyjmij własność',decline:'Odrzuć propozycję',cancel:'Anuluj przekazanie'}
+ const owner=s.workspaceOwner||adam
+ show(stack(heading(labels[operation]),owner+' → '+(owner===adam?ewa:adam),
+ 'Do przyjęcia propozycji właściciel pozostaje bez zmian. Po przyjęciu poprzedni właściciel zostaje administratorem. Dostęp do poczty pozostaje oddzielny.',
+ check('recentOwner','Symulacja ponownego potwierdzenia tożsamości · '+s.role),
+ '<p role="alert"></p>',btn('confirmOwnership:'+operation,labels[operation],'primary')))
+}
 function permissionsDesk(intro,log){
  const rows=permissionAreas.map((name,i)=>[name,...permissionActions.map((right,j)=>
   '<input type="checkbox" aria-label="'+name+' · '+right+'" name="p'+i+j+'" '+(i<3&&j===0?'checked':'')+'>')])
@@ -2524,8 +2551,8 @@ function screen(n){
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
-  const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'),heading('Pozyskiwanie klientów'),btn('contactPeriod','Odstęp kontaktu: '+contactPeriod()))
-  const team=stack(between(heading('Zespół'),tag('2 użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example','Administrator',email],[row(ava(ewa),ewa),'ewa@zespol.example','Sprzedaż','Brak']]),
+  const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'),heading('Pozyskiwanie klientów'),btn('contactPeriod','Odstęp kontaktu: '+contactPeriod()),ownershipPanel())
+  const team=stack(between(heading('Zespół'),tag('2 użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example',s.workspaceOwner===ewa?'Administrator':'Administrator · Właściciel',email],[row(ava(ewa),ewa),'ewa@zespol.example',s.workspaceOwner===ewa?'Właściciel':s.workspaceOwner===adam?'Administrator':'Sprzedaż','Brak']]),
    heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),save('Utwórz zaproszenie')),
    s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
    log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Akcja',pending):'Brak zaproszeń',panels(48).main)
@@ -2563,7 +2590,7 @@ function screen(n){
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
  case 58:return intro+searchDesk(log)
- case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
+ case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje'),ownershipPanel()))
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
@@ -2894,6 +2921,25 @@ function extra(a,k){
   if(a!=='rules')controlBatch(a)
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   break
+ case 'ownership':return ownershipDialog(k)
+ case 'confirmOwnership':{
+  if(!dialog.open||!dialog.querySelector('[name=recentOwner]')||!canTransfer(k))return
+  if(!checked('recentOwner')){
+   dialog.querySelector('[role=alert]').textContent='Potwierdź tożsamość w symulacji.'
+   return
+  }
+  const owner=s.workspaceOwner||adam,other=owner===adam?ewa:adam
+  const before=s.ownershipPending?'Oczekuje na przyjęcie · '+other:owner
+  s.ownershipPending=k==='propose'
+  if(k==='accept')s.workspaceOwner=other
+  const status={propose:'Złożono propozycję',accept:'Przyjęto własność',decline:'Odrzucono propozycję',cancel:'Anulowano przekazanie'}[k]
+  s.ownershipResult=status+' · '+s.role
+  recordChange('Własność organizacji',other,before,s.ownershipPending?'Oczekuje na przyjęcie · '+other:s.workspaceOwner||adam,status)
+  persist();dialog.close()
+  root.querySelector('.ownership').outerHTML=ownershipPanel()
+  root.querySelector('.ownership button')?.focus()
+  return notice(status)
+ }
  case 'contactPeriod':
   if(id!==48||limited()||delegate||s.withdrawn)return notice('Brak prawa zmiany ustawień organizacji.')
   show(stack(heading('Odstęp między pierwszymi kontaktami'),input('contactDays','Liczba dni',s.contactDays||14,'number','min="1" max="32767" step="1" required'),
