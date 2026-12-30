@@ -120,3 +120,45 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  await button('Wyczyść').click()
  await expect(language).toHaveValue('')
 })
+
+test('F3 22: revoke mailbox access while the CRM agenda is open',async({page})=>{
+ test.setTimeout(60000)
+ const operator=account('member')
+ const email=randomUUID()+'@port.example'
+ await page.goto('/crm/')
+ await page.getByLabel('Nazwa użytkownika').fill(operator.name)
+ await page.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+ await page.getByRole('button',{name:'Zaloguj się',exact:true}).click()
+ const agenda=page.getByRole('button',{name:'Zadania',exact:true})
+ await expect(agenda).toBeVisible()
+ const csrf=(await (await page.request.get('/api/v1/auth/csrf/')).json()).csrfToken
+ const created=await page.request.post('/api/v1/contacts/',{
+  headers:{'X-CSRFToken':csrf},data:{email,language:'de'}
+ })
+ expect(created.ok()).toBeTruthy()
+ mailboxFixture(operator.name,email)
+ await agenda.click()
+ const row=page.locator('tbody tr').filter({hasText:'Poufne zadanie ze skrzynki'})
+ await expect(row).toHaveCount(1)
+ const date=page.locator('#agenda [name=day]')
+ await date.fill('2028-07-14')
+ const focus=async()=>{
+  const wait=page.waitForResponse(r=>r.url().includes('/api/v1/tasks/?'))
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+  const response=await wait
+  expect(response.ok()).toBeTruthy()
+  expect(response.url()).not.toContain('after=')
+  await expect(page.locator('main')).toBeVisible()
+ }
+ await row.getByRole('button').focus()
+ await focus()
+ await expect(row.getByRole('button')).toBeFocused()
+ await expect(date).toHaveValue('2028-07-14')
+ mailboxFixture(operator.name,email,true)
+ await focus()
+ await expect(row).toHaveCount(0)
+ await expect(page.locator('main')).not.toContainText('Poufne zadanie ze skrzynki')
+ await expect(date).toHaveValue('2028-07-14')
+ await expect(date).toBeFocused()
+ await expect(page.locator('[role=status]')).toContainText('Zadanie nie jest już dostępne')
+})

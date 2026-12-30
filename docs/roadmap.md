@@ -617,3 +617,7 @@ Przy szerokości do 1050 px reguła nawigacji ukrywała również zagnieżdżone
 Zweryfikowano ponownie różnice RGBA dla wszystkich ekranów i 59 par po odświeżeniu. Wynik względem 5e2e6a4 to 42 ekrany z mniejszym udziałem dużych różnic, 19 z większym, 6 bez zmian. Średnia 13,57% → 13,58%. Identyczne pikselowo 0/67. Najwięcej rozbieżności pozostaje na 67, 55 i 13. W 38 z 59 prób zmienił się obraz po odświeżeniu. Wszystkie asercje powrotu przeszły. Nie każdy element obrazu jest objęty asercją.
 
 [Otwarte warianty](product-pl/f2-proby.md) i [granice prób F3](product-pl/f3.md) pozostają częścią planu. Szczególnie istotne są powrót z pełnego edytora, uprawnienia integracji, tożsamość wieloadresowa w CRM i kontrola przed drugim krokiem przez rzeczywistą kolejkę. Bez wdrożenia produkcyjnego.
+
+### F3 · 22 · ponowna kontrola listy zadań
+
+Po powrocie do agendy zawierającej zadania ze skrzynki CRM pobiera aktualny zakres przed pokazaniem danych. Zaznaczenie wraca po identyfikatorze zadania. Po utracie dostępu do wiersza fokus wraca do filtra dnia. Niezastosowana zmiana filtra pozostaje w formularzu. Dodano próbę w Chromium z odebraniem dostępu w Django.

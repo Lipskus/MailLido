@@ -328,6 +328,29 @@ async function readThread(id,offset=0){
   btn('closeThread','Wróć do historii')+(canWrite()?btn('contactCall','Zaplanuj telefon bez udostępniania wątku'):'')+controls+list('Wiadomości',rows)+'</section>')
  return '[data-do=closeThread]'
 }
+async function refreshAgenda(focused){
+ const form=root.querySelector('#agenda')
+ if(!form||!shown.some(task=>task.thread_id))return
+ const draft=new FormData(form)
+ const taskIndex=focused?.dataset.do?.match(/^taskContact:(\d+)$/)?.[1]
+ const taskId=shown[taskIndex]?.id
+ const token=++epoch
+ await agenda(token)
+ if(epoch!==token)return
+ const current=root.querySelector('#agenda')
+ for(const name of ['day','owner','completed']){
+  const control=current.elements.namedItem(name)
+  const value=draft.get(name)
+  if(control.type==='date'||[...control.options].some(o=>o.value===value))control.value=value
+ }
+ if(taskId){
+  const next=shown.findIndex(task=>task.id===taskId&&task.contact_id)
+  if(next>=0)return '[data-do="taskContact:'+next+'"]'
+  status('Zadanie nie jest już dostępne na tej stronie.')
+  return '#agenda [name=day]'
+ }
+ if(['day','owner','completed'].includes(focused?.name))return '#agenda [name='+focused.name+']'
+}
 async function refreshMail(){
  const panel=root.querySelector('#contactEvents')
  if(!panel||!selected||section!=='contacts')return
@@ -593,7 +616,7 @@ if(tabs)tabs.onmessage=e=>{if(e.data==='logout')endLocalSession()}
 async function verifySession(){
  if(!user||verifying||document.hidden)return
  if(busy){setTimeout(verifySession,120);return}
- const active=user
+ const active=user,focused=document.activeElement
  let focusTarget
  verifying=true
  root.inert=true
@@ -601,7 +624,7 @@ async function verifySession(){
  try{
   const fresh=await api('session/')
   if(active===user&&(fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role))endLocalSession()
-  else if(active===user)focusTarget=await refreshMail()
+  else if(active===user)focusTarget=section==='tasks'?await refreshAgenda(focused):await refreshMail()
  }catch{
   if(active===user)endLocalSession()
  }finally{
