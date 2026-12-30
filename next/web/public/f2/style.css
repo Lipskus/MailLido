@@ -790,7 +790,6 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
 .mappingDesk tr:has([name=map2]){background:var(--sel)}
 .mappingDesk aside [data-action=map]{width:100%}
 .matchDesk .side,.matchDesk aside{background:var(--bg)}
-.matchDesk .side .row{padding:.75em;background:var(--sel);border-left:3px solid var(--accent)}
 .matchDesk aside [data-action=save]{width:100%}
 main[data-screen="13"] .side button .stack{overflow-wrap:anywhere}
 main[data-screen="13"] .side button{border-bottom:1px solid var(--line);border-radius:0}
@@ -884,7 +883,7 @@ main[data-screen="13"] .side .row{flex-wrap:nowrap}
 .mergeReview td .current:before,.matchDesk aside [aria-pressed=true]:before{background:var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
 .matchDesk .matchItem{border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:.95em .6em}
 .matchDesk .matchItem+.matchItem{margin-top:0}
-.matchItem .row{flex-wrap:nowrap}
+.matchItem .row{flex-wrap:nowrap;font-size:1.07em}
 .matchItem .grow{min-width:0}
 .matchItem time{float:right;font-size:.92em}
 .matchItem small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -901,4 +900,21 @@ main[data-screen="13"] .side .row{flex-wrap:nowrap}
  .matchDesk .mailtext{padding:1.6em 0 .45em;line-height:1.47}
  .mergeReview td{padding:.85em .6em}
  main[data-screen="13"] .side button{padding:.85em .45em}
+}
+.policyDesk td .stack>*+*{margin-top:.18em}
+.policyDesk td small{display:block}
+.policyDesk .module>aside .between{align-items:flex-start;text-align:right}
+.policyDesk .module>aside .between>:first-child{text-align:left}
+.policyDesk .module>aside .stack>*+*{margin-top:.7em}
+.policyDesk nav .between{align-items:center}
+.newCampaignDesk .kindChoice+.kindChoice{margin-top:0}
+.newCampaignDesk .kindChoice small{font-weight:400}
+@media(min-width:1051px){
+ .policyDesk .module>aside,.newCampaignDesk>aside{background:var(--bg)}
+ .policyDesk td{padding:.75em .6em;vertical-align:middle}
+ .policyDesk td:first-child{width:57%}
+ .policyDesk .module>section>.stack>div.scroll{margin-inline:-.35em}
+ .newCampaignDesk>aside>.stack>.stack>label{display:grid;grid-template-columns:30% 70%;align-items:center}
+ .newCampaignDesk>aside label>*{margin:0}
+ .newCampaignDesk .kindChoice{min-height:5.7em;padding-left:1.55em}
 }

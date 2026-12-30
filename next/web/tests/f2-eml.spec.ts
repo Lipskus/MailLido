@@ -72,3 +72,59 @@ test('59 · global hold blocks every kind and a direct reply without losing the 
  await expect(page.getByRole('status')).toContainText('Wysyłka zablokowana')
  await expect(draft).toHaveValue('Proszę o kontakt')
 })
+
+test('41 · policy and qualification agree after a conversation supersedes an exception',async({page})=>{
+ const policy='/f2/#/zasady-kontaktu'
+ const qualification='/f2/#/kwalifikacja-odbiorcow'
+ const result=page.locator('#policyDecision')
+ await page.goto(policy)
+ await expect(result).toHaveText('Czeka na decyzję')
+ await page.goto(qualification)
+ await page.locator('[name=exception]').check()
+ await page.locator('[name=reason]').fill('Kontynuacja rozmowy')
+ await page.locator('[name=reviewBase]').check()
+ await hit(page,'save')
+ await page.goto(policy)
+ await expect(result).toHaveText('Brak indywidualnej treści')
+ await page.goto('/f2/#/poczta/marta')
+ await hit(page,'human')
+ await page.goto(policy)
+ await page.reload()
+ await expect(result).toHaveText('Pomiń · pauza')
+ await page.goto(qualification)
+ await page.locator('[name=exception]').check()
+ await page.locator('[name=reason]').fill('Powtórne zatwierdzenie')
+ await hit(page,'save')
+ await expect(page.getByRole('status')).toContainText('Blokady nie można ominąć')
+ await page.goto(policy)
+ await expect(result).toHaveText('Pomiń · pauza')
+})
+
+test('59 · independent offline correspondence envelopes and replay after reload',async({page})=>{
+ await page.goto(campaign)
+ await hit(page,'kind:0')
+ for(const field of ['offline','second'])await page.locator('[name='+field+']').check()
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ await page.reload()
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ const files=page.locator('a[download$=".eml"]')
+ await expect(files).toHaveCount(2)
+ const addresses=['marta@port.example','biuro@marina.example']
+ for(const [i,address] of addresses.entries()){
+  const raw=decodeURIComponent((await files.nth(i).getAttribute('href'))!.split(',')[1])
+  const [header,data]=raw.split('\r\n\r\n')
+  const body=Buffer.from(data,'base64').toString('utf8')
+  expect(header).toContain('To: '+address)
+  expect(header+body).not.toContain(addresses[1-i])
+  expect(header+body).not.toMatch(/unsubscribe|STOP|https?:|<img|rezygn/i)
+  expect(body).toContain('uzgodniony dokument')
+ }
+ for(const i of [1,2,3]){
+  await hit(page,'kind:'+i)
+  await hit(page,'signBatch')
+  await expect(page.getByRole('status')).toContainText('Kontrola publiczna niedostępna')
+ }
+ await expect(files).toHaveCount(2)
+})

@@ -485,3 +485,9 @@ Dodane próby na API v1. Dwie sesje autora odczytują tę samą wersję szkicu, 
 ### F3 · migracja telefonu
 
 W biegu 52777872684 brak kolumny telefonu zatrzymał 13 prób katalogu na PostgreSQL. Dodano migrację 0004 po 0003_audience_and_attributes. [Integracja po awarii](https://github.com/Lipskus/MailLido/actions/runs/52778103938/job/163359698649) przeszła przy dwukrotnym potwierdzeniu i ponowieniu synchronizacji. Odbiór katalogu zależy od powtórki backendu.
+
+### F2 · 17, 19, 21, 23 i warianty 41, 59
+
+Tylko aktualny list ma wyróżnienie. Na 19 pozostaje wymagany formularz nazwy i prowadzącego bez paska klienta. Na 23 widać wynik dla Marty, kontekst szansy, reguły i odsyłacze. 21 i 23 dzielą decyzję. Nowa odpowiedź unieważnia wyjątek i blokuje kolejną zgodę podczas pauzy. Próby sprawdzają też rozdzielenie dwóch plików EML bez usługi publicznej, wznowienie i powtórny import CSV w CRM v1 po sprzeciwie.
+
+Po migracji [212/212 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52778283771/job/163360317297), w tym telefon w v2, dostęp do załącznika i konflikt szkicu w v1. W c4524e6 [249 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52777250455). Bieżące poprawki czekają na osobny pomiar.

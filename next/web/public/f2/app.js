@@ -491,6 +491,44 @@ function baseSamples(){
   return {sender,lang,address:email,body:copy+'\n'+profile.signature}
  }))
 }
+function campaignDecision(){
+ if(!s.mail)return 'Brak adresu'
+ if(s.stop||s.unsub||s.archived||s.blockedPeople?.includes(0))return 'Blokada'
+ if(s.personPaused||s.paused?.includes(0))return 'Pomiń · pauza'
+ if(!s.exception)return 'Czeka na decyzję'
+ return 'Wyjątek'
+}
+function contactRules(preview){
+ const decision=campaignDecision()
+ const basis=s.fields[21]?.reviewBase
+ const reason=outreachReason('Cold mailing',{basis,all:s.rules?.all})
+ const status=decision!=='Wyjątek'?decision:reason||(!s.custom?'Brak indywidualnej treści':s.translationHold?'Brak tłumaczenia':'Do kontroli partii')
+ const rule=(name,detail,value)=>[stack('<b>'+name+'</b>','<small>'+detail+'</small>'),value]
+ const policy=stack(between(heading('Cold mailing · zasady kontaktu'),link(22,'Edytuj krok')),
+  'Zasady obowiązują przed każdą próbą wysyłki.',
+  table('Reguła|Działanie',[
+   rule('Kwalifikacja kontaktu','Aktywny klient pomijany w pozyskaniu',link(21,'Otwarta szansa → decyzja')),
+   rule('Odstęp kontaktu: 14 dni','Łącznie dla osobistych adresów',link(3,'Sprawdź rezerwacje')),
+   rule('Po odpowiedzi człowieka','Monitorowanie odpowiedzi',tag('Zatrzymaj kolejne kroki')),
+   rule('Sprzeciw','Nie zezwalaj na wyjątek',link(12,'Blokada marketingowa')),
+   rule('Trwały zwrot','Nie ponawiaj próby','Zablokuj adres'),
+   rule('Odpowiedź automatyczna','Urlop lub nieobecność','Wstrzymaj do oceny'),
+   rule('Rezygnacja','Wymagana w każdym kroku','STOP i bezpośredni adres'),
+   rule('Subskrypcja','Bez zapisu na newsletter','Nie dotyczy'),
+   rule('Śledzenie','Zwykły tekst bez piksela','Wyłączone')
+  ]),link(24,'Nadawcy i czas'))
+ const card=stack(between(heading('Podgląd kontaktu'),tag(decision)),row(ava(marta,'big'),stack(link(2,marta),esc(s.affiliation||'Port'))),
+  esc(s.mail||'Brak adresu'),esc(s.phone||'—'),'<hr>',
+  between('Szansa',link(31,offer)),between('Prowadzący',adam),between('Kampania',link(20,'Porty')),
+  '<hr>',heading('Wynik zasad kontaktu'),'<div id="policyDecision" class="warning">'+esc(status)+'</div>',
+  between('Dopuszczalność',basis?'Sprawdzono':'Do sprawdzenia'),
+  between('Treść indywidualna',s.custom?'Przygotowana':'Brak'),
+  link(21,'Sprawdź kwalifikację'),'<hr>',preview)
+ const side=stack(between(heading('Porty'),tag('Cold mailing')),link(20,'Przegląd kampanii'),
+  between('Segment',link(8,'Porty')),between('Odbiorcy',link(3,'200 osób')),between('Kroki','3'),row(ava(adam),adam),
+  '<hr>',...[22,23,24,25,26,27,28,37].map(n=>link(n,names[n-1],n===23?'current':'')))
+ return '<div class="workspace policyDesk"><nav class="side stack">'+side+'</nav>'+grid(policy,card,'module')+'</div>'
+}
 function qualifiedBase(){
  const reason=outreachReason('Cold mailing',{basis:s.fields[21]?.reviewBase,all:s.rules?.all})
  if(reason||s.translationHold)return 0
@@ -1884,6 +1922,7 @@ function screen(n){
  if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
  if(n===8)sections.side=stack(heading('Grupy ręczne'),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
  if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
+ if(n===19)return intro+grid(stack(left,extraPanel(n)),stack(log,right),'module newCampaignDesk')
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
  if([25,37].includes(n))sections.side=''
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
@@ -1931,7 +1970,7 @@ function screen(n){
  case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
-  const decision=s.stop||s.unsub||s.archived?'Blokada':s.exception?'Wyjątek':s.personPaused?'Pomiń · pauza':'Czeka na decyzję'
+  const decision=campaignDecision()
   const source=stack(heading('Źródła odbiorców'),link(10,'Import · 220 wierszy'),link(8,'Grupy i segmenty'),'<hr>',heading('Podsumowanie importu'),list(['Duplikaty',8],['Błędy',3],['Kandydaci',209]),link(12,'Blokady'))
   const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
   const rows=[[person(marta,recordLink(2,0,marta)),'Port',tag(decision),'Otwarta szansa'],
@@ -1946,7 +1985,7 @@ function screen(n){
   return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',8],['Błędy',3],['Kandydaci',209],['Wykluczenia',4],['Blokady',5]])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
- case 23:return layout(stack(heading('Cold mailing · zasady kontaktu'),list(['Po odpowiedzi człowieka','Zatrzymaj kolejne kroki'],['Sprzeciw','Blokada marketingowa'],['Trwały zwrot','Zablokuj adres'],['Odpowiedź automatyczna','Wstrzymaj do oceny'],['Rezygnacja','STOP i bezpośredni adres'],['Subskrypcja','Nie dotyczy'],['Śledzenie','Wyłączone']),'Odstęp kontaktu: 14 dni',link(24,'Nadawcy i czas')),preview)
+ case 23:return intro+contactRules(preview)
  case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),Math.max(0,Number(s.fields[45]?.limit||50)-Math.max(s.manual||0,Number(s.fields[45]?.reserve||10)))],...accounts().slice(1).map(address=>{const l=accountLimits(address);return [esc(address),esc(l.limit),esc(l.reserve),Number(l.limit)-Number(l.reserve)]})]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
  case 25:return layout(stack(heading('Kontrola partii · Porty'),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),metrics([['Odbiorcy',s.translationOmitted?'19':'20'],['Języki','PL, DE'],['Kroki','3'],['Maksimum',s.translationOmitted?'57 listów':'60 listów']]),heading('Lista gotowości do startu'),list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia',s.translationOmitted?'0/19 · maks. 57 wiadomości':'0/20 · maks. 60 wiadomości'],['PL / DE','3 kroki'],['Odbiór odpowiedzi',s.broken||s.replyDown?'Błąd IMAP':'OK'],['Wiadomość testowa',s.tested?'Przyjęta':'Nie sprawdzono']),btn('sample','Wyślij próbkę'),btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),s.started?'Partia uruchomiona':s.approved?'Zatwierdzona':'Szkic',link(26,'Kolejka')),preview)
  case 26:return queueView()
@@ -2483,7 +2522,7 @@ function extra(a,k){
   }
   if(id===24){delete values.manual;delete values.year;delete values.region}
   if(id===21){
-   if(checked('exception')&&(!val('reason').trim()||s.stop||s.unsub||s.archived))return notice('Wymagany powód. Blokady nie można ominąć.')
+   if(checked('exception')&&(!val('reason').trim()||['Blokada','Pomiń · pauza','Brak adresu'].includes(campaignDecision())))return notice('Wymagany powód. Blokady nie można ominąć.')
    s.baseTest=false
    s.exception=checked('exception')
   }
@@ -2881,7 +2920,7 @@ function panels(n){
  case 15:main=history('Historia wersji',[['Oferta_Port_v2.pdf','Dostęp: zespół · 1,4 MB','20 sty'],['Oferta_Port_v1.pdf','Archiwum · 1,2 MB','17 sty']]);break
  case 18:detail=history('Porty · ostatnie zdarzenia',[[marta,'Odpowiedź','10:38'],['Krok 2','Przyjęto','10:15']]);break
 
- case 22:case 23:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break
+ case 22:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break
  case 24:case 26:main='<hr>'+heading('Przykładowe obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa',esc(s.fields[45]?.reserve||10)+' wiadomości · '+email],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
  case 25:
   main=history('Przebieg kontroli',[

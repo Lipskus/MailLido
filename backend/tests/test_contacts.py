@@ -540,3 +540,27 @@ def test_exclusions_show_both_sources_without_admin_notes(member_client):
     block.save()
     assert member_client.get(url + "all").json()["count"] == 0
     assert member_client.get(url + "marketing").json()["count"] == 1
+
+
+def test_csv_reimport_after_stop_keeps_one_identity_and_decision(member_client):
+    client = member_client
+    apply = "/api/v1/contacts/import/apply/"
+    data = {
+        "csv": "email,name,language\nmarta@port.example,Marta,pl\n",
+        "request_key": str(uuid.uuid4()),
+    }
+    assert post(client, apply, data).json()["created"] == 1
+    original = Contact.objects.get()
+    Suppression.objects.create(recipient_key=original.pk)
+    data.update(
+        request_key=str(uuid.uuid4()),
+        duplicate_policy="update",
+        csv="email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,de\n",
+    )
+    for _ in range(2):
+        assert post(client, apply, data).json()["updated"] == 1
+    assert RecipientIdentity.objects.get().pk == original.pk
+    assert Contact.objects.get().language == "de"
+    detail = client.get(f"/api/v1/contacts/{original.pk}/").json()
+    assert detail["suppressed"] is True
+    assert Suppression.objects.get().recipient_key == original.pk
