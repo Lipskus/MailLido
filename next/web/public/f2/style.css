@@ -2077,3 +2077,23 @@ button.boardSum.flat:is(:focus-visible,:hover){text-decoration:underline;color:v
  .salesBoard.fiveStages>.stack>.between{min-height:3em;flex-wrap:wrap}
  .salesBoard.fiveStages>.stack>.box{margin-top:.45em;padding:.6em .7em}
 }
+
+/* Keep controls reachable without a second vertical scroll area for short navigation lists. */
+@media(max-width:1050px){
+ main:is([data-screen="8"],[data-screen="22"],[data-screen="28"]) .workspace>.side:has(>.stack){max-height:none;overflow:visible}
+ .importDesk [data-action^="correct:"]{padding-inline:.45em;white-space:nowrap;min-width:max-content}
+ main[data-screen="15"] .row:has([data-action=resetMaterials]){flex-wrap:wrap}
+ main[data-screen="15"] .row:has([data-action=resetMaterials]) h2{flex-basis:100%}
+ main[data-screen="15"] label:has([name=local]){flex:1 1 11em}
+}
+.apiDesk table{min-width:55em}
+.apiDesk table button{white-space:nowrap;min-width:max-content}
+.tlsDesk td:first-child button{overflow-wrap:normal;word-break:normal;white-space:normal;padding-inline:.18em}
+.tlsDesk td:first-child{min-width:7.6em}
+.tlsDesk table{min-width:24em}
+
+main[data-screen="66"]:has(.inbox.taskMode){display:flex;flex-direction:column;height:100dvh}
+main[data-screen="66"]:has(.inbox.taskMode)>:is(header,.bar){flex:none}
+main[data-screen="66"] .inbox.taskMode{display:flex;flex-direction:column;flex:1;min-height:0;height:auto}
+main[data-screen="66"] .inbox.taskMode>.phoneConversation{flex:1;min-height:0;overflow-y:auto;padding-bottom:1em;scroll-padding-block:1em}
+main[data-screen="66"] .inbox.taskMode>.task{position:relative;flex:none;width:100%;max-height:min(58dvh,75%)}

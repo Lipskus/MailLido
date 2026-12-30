@@ -1487,3 +1487,7 @@ Połączono nagłówek i filtry. Karta pokazuje firmę nad nazwą szansy, warto�
 ### F3 · potwierdzenie 0f8d6f5
 
 [Foundation 0f8d6f5](https://github.com/Lipskus/MailLido/actions/runs/52851474195) · 9/9 zadań, 338 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Po wyłączeniu i przywróceniu użytkownika dodatkowe prawo eksportu pozostaje wyłączone. W izolowanym v2 ponowne przyznanie skrzynki nie przywraca klucza. Pobranie wcześniej gotowego pliku i przyjęcie starej propozycji własności pozostają zablokowane. Przypisanie osoby w katalogu nie zmieniło się.
+
+### F2 · 08, 10, 15, 22, 28, 41, 52 i 66 · czytelność i dostęp do akcji
+
+W 268 próbach geometrii z 98056c4 wykryto 19 przypadków podziału słowa i 15 trafień w inny element. Część dotyczyła elementów poza widoczną częścią przewijanego panelu. Rozdzielono je w wynikach jako scrollClipped. Skrócono nawigację wymagającą osobnego przewijania, zabezpieczono szerokość akcji i łamanie domen na kropkach. Panel zadania i treść wiadomości mają odrębne miejsca. Dodano rzeczywiste kliknięcia trzech kart przy otwartym zadaniu w pięciu rozmiarach. Wynik poprawek wymaga kolejnego przebiegu.

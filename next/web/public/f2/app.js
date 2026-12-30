@@ -3533,7 +3533,7 @@ function tlsDesk(intro){
  const last=attempts[0]
  const mode=last?.mode||tlsMethods[['DNS-01','HTTP-01','Własny'].indexOf(method)]
  const state=i=>i===3?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
- const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,d,i===k?'current':'flat'),m,end,state(i)])
+ const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,esc(d).replaceAll('.','.<wbr>'),i===k?'current':'flat'),m,end,state(i)])
  const records=attempts.map(item=>{
   const label=' · próba #'+item.n
   const dns=item.mode===tlsMethods[0]

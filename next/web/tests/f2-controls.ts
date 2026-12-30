@@ -1,6 +1,7 @@
 // Run in the browser. Evidence contains geometry and control positions only.
 export function inspectControls(main:HTMLElement|SVGElement){
  const flags:number[][]=[]
+ const scrollClipped:number[]=[]
  let visible=0
  const selector='button,a[href],label,summary,h1,h2,h3'
  const nodes=main.querySelectorAll<HTMLElement>(selector)
@@ -27,7 +28,21 @@ export function inspectControls(main:HTMLElement|SVGElement){
   }
   if(node.matches('button:enabled,a[href],summary')&&box.top>=0&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight){
    const hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)
-   if(hit&&!node.contains(hit)&&!hit.contains(node)&&hit.closest('button,a[href],summary,input,select,textarea'))covered=1
+   if(hit&&!node.contains(hit)&&!hit.contains(node)&&hit.closest('button,a[href],summary,input,select,textarea')){
+    const x=box.x+box.width/2,y=box.y+box.height/2
+    let scrolled=false
+    for(let parent=node.parentElement;parent;parent=parent.parentElement){
+     const style=getComputedStyle(parent)
+     const clip=parent.getBoundingClientRect()
+     if((['auto','scroll'].includes(style.overflowY)&&(y<clip.top||y>clip.bottom))||
+      (['auto','scroll'].includes(style.overflowX)&&(x<clip.left||x>clip.right))){
+      scrolled=true
+      break
+     }
+    }
+    if(scrolled)scrollClipped.push(index)
+    else covered=1
+   }
   }
   if(clipped||split||covered)flags.push([index,clipped,split,covered])
  })
@@ -36,5 +51,5 @@ export function inspectControls(main:HTMLElement|SVGElement){
   const {x,y,width,height}=node.getBoundingClientRect()
   return [node.tagName,Math.round(x),Math.round(y),Math.round(width),Math.round(height)]
  })
- return {visible,flags,positions}
+ return {visible,flags,positions,scrollClipped}
 }

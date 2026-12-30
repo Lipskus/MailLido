@@ -127,3 +127,24 @@ test('27 · the mobile sheet shows the contact and keeps its time label on one l
   expect(bounds.right).toBeLessThanOrEqual(width+1)
  }
 })
+
+test('27 · the open task never obscures the scrollable conversation or its tabs',async({page})=>{
+ for(const [width,height] of [[360,800],[390,844],[720,450],[1440,900],[1920,1080]]){
+  await page.setViewportSize({width,height})
+  await page.goto('/f2/#/widok-mobilny')
+  await page.reload()
+  const task=page.locator('.inbox.taskMode>.task')
+  await expect(task).toBeVisible()
+  const thread=page.locator('.phoneConversation')
+  const top=await thread.boundingBox(),bottom=await task.boundingBox()
+  expect(top!.height).toBeGreaterThan(35)
+  expect(top!.y+top!.height).toBeLessThanOrEqual(bottom!.y+1)
+  expect(bottom!.y+bottom!.height).toBeLessThanOrEqual(height+1)
+  for(const n of [1,2,0]){
+   const tab=page.locator('[data-action="phoneTab:'+n+'"]')
+   await tab.click({timeout:5000})
+   await expect(tab).toHaveAttribute('aria-pressed','true')
+   await expect(task).toBeVisible()
+  }
+ }
+})
