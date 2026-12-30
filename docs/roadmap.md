@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 5e2e6a4 — [246/246 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52771993263), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52771993383). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod b085441 — [248/248 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52775524651), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52775524788). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -459,3 +459,9 @@ Po poprawieniu importów [backend w e83d278](https://github.com/Lipskus/MailLido
 - [6faf83a](https://github.com/Lipskus/MailLido/actions/runs/52774913505) zaliczył osiem zadań Foundation, w tym 7/7 testów frontendu. Import 201 kontaktów w Django, widok firmy w nowej karcie i powrót na stronę 3 DE przeszły w CRM.
 - Katalog `directory` jest włączony tylko w konfiguracji testowej. [Próby 06, 09 i 31](../backend/tests/test_directory_boundary.py) dotyczą API v2 w tej konfiguracji. Obejmują osoby o tym samym nazwisku, trzy adresy, dwie firmy, utratę praw, zmianę roli w innej sesji, wpisy grupy i ograniczenie dopisane do starego adresu po scaleniu.
 - CRM v1 nadal wymaga adresu. Powiązanie katalogu z rzeczywistym CRM, kontakt telefoniczny bez adresu i egzekwowanie sprzeciwu na wszystkich osobistych adresach pozostają otwarte. Nie przełączono instalacji na testowe API.
+
+### F2 i F3 · ponowna kontrola 30.12
+
+W 6c310c5 po zawężeniu selektora w próbie 09 przeszło [248 testów](https://github.com/Lipskus/MailLido/actions/runs/52775163252) i [8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52775163163). Względem 5e2e6a4 mniej dużych różnic na 01 i 61, więcej na 13 i 17, bez zmiany na 63 ekranach. Średnia wzrosła z 13,57% do 13,62%. Na 37 z 59 par zmienił się obraz po odświeżeniu mimo spełnienia asercji. Pozostaje kontrola stanu każdego wariantu.
+
+W b085441 ponownie 248/248 i 8/8, w tym 208 testów backendu i 7 przeglądarkowych frontendu. Powrót do katalogu i ponowienie synchronizacji działają w CRM v1. Próby tożsamości i scalania w osobnym katalogu v2 dotyczą konfiguracji testowej. W v1 nadal potrzebna obsługa osoby bez e-maila.
