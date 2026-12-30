@@ -513,3 +513,9 @@ W historii osoby można otworzyć wątek z prywatnego API i przejść po stronac
 ### F2 · 59, dokument i oryginały w odbiorniku SMTP
 
 Dwie osobne koperty dla firm zawierają próbny dokument Ustalenia.txt. W kontrolowanym teście Python odbiera EML z prototypu przez SMTP na 127.0.0.1 bez przekazywania dalej. Porównuje bajty, adresatów, MIME i treść. Dla cold mailingu PL/DE sprawdza sam tekst, bez załączników. Dodano cofnięcie zapisu A po zatwierdzeniu przy braku zapisu B, próbę bez podstawy oraz odrębną odpowiedź bez rezygnacji. Lokalny test odbiornika przeszedł dla zwykłego listu i dla dwóch dokumentów. Wysyłka CRM do dostawców pozostaje wyłączona w tej próbie.
+
+### F2 · wspólna nawigacja
+
+Na podstawie 54 obrazów z porównywalną belką skorygowano pozycje zakładek, odstępy po prawej, wielkość ikon i linię tekstu. Aktywna sekcja odróżnia własną stronę od powiązanej karty w czytniku ekranu. Pozostawiono zatwierdzony znak produktu. Efekt wymaga porównania na komplecie 67 obrazów.
+
+F3 · [8/8 zadań](https://github.com/Lipskus/MailLido/actions/runs/52780257283). Test z kartą osoby, firmą, rozmową i zmianą uprawnień przeszedł na rzeczywistym Django w odizolowanym środowisku testowym.
