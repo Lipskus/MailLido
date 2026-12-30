@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation 2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870333) · 8/8 zadań, 335 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation e6dcb74](https://github.com/Lipskus/MailLido/actions/runs/52847619844) · 8/8 zadań, 337 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 335/335 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 337/337 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1405,3 +1405,9 @@ Nagłówki ustawień i trzy kolumny aktualizacji odpowiadają podziałowi wzorc�
 ### F2 · 66 · data i godzina telefonu
 
 Przy rozpoznanym terminie formularz mobilny udostępnia dwa osobne pola daty i czasu. Nietypowy zapis zachowuje pole tekstowe. Próba 27 obejmuje niemieckie etykiety, pustą godzinę, korektę, powrót fokusu i odczyt nowego terminu po przeładowaniu na 360 px.
+
+### F3 · 04 · drugie urządzenie, kod odzyskiwania i szkic
+
+Dodano wariant próby Chromium z włączeniem 2FA przez API, kodami odzyskiwania w formularzu i odwołaniem sesji. Trzeci kontekst sprawdza ponowne użycie zużytego kodu. W tym wariancie wyłączono utrwalanie śladów i zrzutów formularzy. Oczekuje na CI. Poprzedni przebieg e6dcb74 potwierdził 337 prób backendu, w tym wygaśnięcie eksportu podczas przygotowania.
+
+Poprawiona próba walidacji odzyskania hasła w F2 przeszła wraz z całym zestawem [399/399](https://github.com/Lipskus/MailLido/actions/runs/52846588234) na d0ba4bc.

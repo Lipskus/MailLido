@@ -4,6 +4,17 @@ import {test,expect} from '@playwright/test'
 import {account} from './f3/account.js'
 
 test('F3 04 · revoked browser must log in before reopening a private draft',async({browser,page})=>{
+ await recover(browser,page,false)
+})
+
+test.describe('F3 04 · optional second factor',()=>{
+ test.use({trace:'off',screenshot:'off',video:'off'})
+ test('recovery codes protect a draft after revocation and cannot be reused',async({browser,page})=>{
+  await recover(browser,page,true)
+ })
+})
+
+async function recover(browser,page,mfa){
  test.setTimeout(90000)
  const operator=account('member')
  const box= randomUUID()
@@ -22,10 +33,25 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
  const text='Pierwszy akapit\n\nDrugi akapit <b>bez HTML</b>'
  const draftURL='/api/v1/drafts/'+randomUUID()+'/'
  const csrf=async p=>({'X-CSRFToken':(await (await p.request.get('/api/v1/auth/csrf/')).json()).csrfToken})
- const login=async p=>{
+ const login=async (p,code,replay=false)=>{
   await p.locator('input[name=username]').fill(operator.name)
   await p.locator('input[name=password]').fill(operator.secret)
   await p.locator('form button[type=submit], form button.primary').first().click()
+  if(code){
+   const form=p.locator('.mfa-card')
+   await expect(form).toBeVisible()
+   await expect(p.locator('.composer-fields')).toHaveCount(0)
+   await expect(p.locator('body')).not.toContainText(subject)
+   expect([401,403]).toContain((await p.request.get(draftURL)).status())
+   await form.locator('input[type=checkbox]').check()
+   await form.locator('input[autocomplete=one-time-code]').fill(code)
+   await form.getByRole('button',{name:'Potwierdź kod'}).click()
+   if(replay){
+    await expect(form.getByRole('alert')).toContainText('wykorzystany',{timeout:15000})
+    expect((await p.request.get(draftURL)).status()).toBe(403)
+    return
+   }
+  }
   await expect(p.locator('summary').filter({hasText:'Moje szkice wiadomości'})).toBeVisible()
  }
  const open=async()=>{
@@ -40,6 +66,19 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
  })
  await page.goto('/#conversations')
  await login(page)
+ let codes=[]
+ if(mfa){
+  const post=async(path,data)=>page.request.post('/api/v1/auth/mfa/'+path+'/',{headers:await csrf(page),data})
+  const enrollment=await post('enroll',{})
+  expect(enrollment.status()).toBe(200)
+  const token=execFileSync('../backend/.venv/bin/python',['-c','import sys,pyotp; print(pyotp.TOTP(sys.stdin.read()).now())'],{
+   input:(await enrollment.json()).secret,encoding:'utf8'
+  }).trim()
+  const verification=await post('verify',{token})
+  expect(verification.status()).toBe(200)
+  codes=(await verification.json()).recovery_codes
+  expect(codes.length).toBe(8)
+ }
  const saved=await page.request.put(draftURL,{headers:await csrf(page),data:{
   revision:0,mailbox_id:box,recipient:'port@port.example',purpose:'correspondence',language:'pl',subject,text
  }})
@@ -49,7 +88,7 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
  const peer=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
  try{
   await peer.goto('/#conversations')
-  await login(peer)
+  await login(peer,codes[0])
   const sessions='/api/v1/security/sessions/'
   const others=(await (await peer.request.get(sessions)).json()).filter(s=>!s.current)
   expect(others).toHaveLength(1)
@@ -60,9 +99,17 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
   await expect(page.locator('.composer-fields')).toHaveCount(0)
   await expect(page.locator('body')).not.toContainText(subject)
   expect([401,403]).toContain((await page.request.get(draftURL)).status())
-  await login(page)
+  await login(page,codes[1])
   await open()
   expect(await (await page.request.get(draftURL)).json()).toMatchObject({revision:1,subject,text})
+  if(mfa){
+   const replay=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
+   try{
+    await replay.goto('/#conversations')
+    await login(replay,codes[1],true)
+    await expect(replay.locator('body')).not.toContainText(subject)
+   }finally{await replay.close()}
+  }
   expect(sends).toEqual([])
  }finally{await peer.close()}
-})
+}
