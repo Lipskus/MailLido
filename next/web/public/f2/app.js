@@ -3665,9 +3665,12 @@ function screen(n){
   const health=services.map((service,i)=>({service,state:i===2?'delayed':i===6&&syncDown?'error':'ok',checked:s.controls?.[i]||'10:24'}))
   const report=JSON.stringify({simulation:true,health,days,usagePercent:samples},null,2)
   const download='<a download="diagnostyka.json" href="data:application/json;charset=utf-8,'+encodeURIComponent(report)+'">Pobierz raport</a>'
-  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(state(i)),s.controls?.[i]||'10:24',notes[i]])
+  const indicator=i=>state(i)==='OK'?tag('OK'):'<span class="tag mailProblem">'+state(i)+'</span>'
+  const restart=index===2?stack(heading('Restart procesu zadań'),s.unknown?'Wynik nieznany · bez automatycznego ponowienia':'Restart nie ponawia wysyłek.',
+   s.workerRestarts?'Restarty w symulacji: '+s.workerRestarts:'',btn('restartWorker','Symuluj restart procesu')):''
+  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),indicator(i),s.controls?.[i]||'10:24',notes[i]])
   return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
-   stack(between(heading(services[index]),tag(state(index))),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
+   stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return intro+backupDesk()
  case 56:return intro+restoreDesk()
@@ -4886,6 +4889,15 @@ function extra(a,k){
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
+ case 'restartWorker':
+  if(id!==54||limited()||delegate||(s.serviceIndex??2)!==2)return
+  return show(stack(heading('Symulować restart procesu zadań?'),'Próby o nieznanym wyniku nadal wymagają decyzji operatora.',btn('confirmRestart','Potwierdź restart')))
+ case 'confirmRestart':
+  if(id!==54||limited()||delegate||(s.serviceIndex??2)!==2||!dialog.open||!dialog.querySelector('[data-action=confirmRestart]'))return
+  dialog.close()
+  s.workerRestarts=(s.workerRestarts||0)+1
+  recordChange('Restart procesu','Zadania w tle','Symulacja','Bez ponowienia wysyłki')
+  msg='Symulacja restartu zakończona · bez ponowienia wysyłki';break
  case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
  case 'hookContact':
   if(id!==40||s.webhookAttempts?.length||(!s.hookContact&&!canIncludeHookContact()))return

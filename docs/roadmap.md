@@ -1325,3 +1325,7 @@ Dziennik zapisuje wykonawcę i dokładny stan eksportu sprzed cofnięcia. Odnoś
 ### F2 · 51 i 53 · dwie niezależne decyzje
 
 Rezygnacja adresu firmy w czasie przerwy wchodzi do licznika razem z decyzją osoby. Przywrócenie połączenia potwierdza każdą dokładnie raz w symulacji. Kampania czeka na osobne wznowienie. Test odświeża stronę i dwukrotnie łączy synchronizację. Wynik w CI.
+
+### F2 · 54 → 27 · restart procesu zadań
+
+Diagnostyka odróżnia opóźnienie i błąd odbioru od poprawnego stanu. Dodano anulowanie i potwierdzanie symulowanego restartu. Próba wraca do tej samej nierozliczonej wiadomości i sprawdza dowód oraz brak kolejnego nadania. Czeka na CI.
