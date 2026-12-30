@@ -1945,10 +1945,21 @@ function daily(){
   const contact='<dl class="agendaContact"><div><dt>Kontakt</dt><dd>'+person+'</dd></div><div><dt>Firma</dt><dd>'+companyLink+'</dd></div><div><dt>E-mail</dt><dd>'+esc(contactMail(i))+'</dd></div><div><dt>Telefon</dt><dd>'+esc(phone||'—')+'</dd></div></dl>'
   const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
   const actions=row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'')
-  detail=stack(row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,'Kalendarz')),
-  heading(esc(subject)),row(tag(esc(when)),tag(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'),rank),
-  task?esc(task.note||''):i?esc(people[i][2]):quote,contact,
-  row(thread,link(32,'Plan działania'),i?'':link(31,offer)),event(esc(name),i?esc(people[i][2]):quote,people[i][3],true),threadHistory(c),
+  const status=task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'
+  const description=task?esc(task.note||''):i?esc(people[i][2]):quote
+  const responses=c.messages||[c.sent].filter(Boolean)
+  const related=row(person,companyLink,i?'':link(31,offer),thread)
+  const planBox=stack(list(['Przypisane',esc(owner||'Nieprzypisane')],['Termin',esc(when)],['Stan',status]),link(32,'Zadania'),link(33,'Kalendarz'))
+  const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
+  const sections=[['thread','Wątek ('+(1+responses.length)+')',history],['plan','Plan działania',planBox],['details','Szczegóły',list(['Rodzaj',task||!i?'Telefon':'Wiadomość'],['Priorytet',current.priority],['Grupa',current.group])],['links','Powiązania',related],['notes','Notatki','']]
+  const buttons=sections.map(([key,label],index)=>btn('agendaPanel:'+key,label,index?'flat':'current').replace('<button','<button aria-pressed="'+(!index)+'"'))
+  const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body],index)=>'<div data-agenda-panel="'+key+'" '+(index?'hidden':'')+'>'+body+'</div>').join('')+'</div>'
+  const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,'Kalendarz'))
+  const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
+  const timeLine=row(tag(esc(when)),tag(status),rank)
+  detail=stack(dark?subjectLine:identity,dark?timeLine:subjectLine,dark?identity:timeLine,
+  dark?contact:description,dark?row(thread,link(32,'Plan działania'),i?'':link(31,offer)):contact,
+  dark?stack(heading('Opis'),description,threadHistory(c)):tabs,
   actions,
   heading('Notatki ('+c.notes.length+')'),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),
   row(input('agendaNote','Notatka wewnętrzna',s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,'Dodaj notatkę')),task?.result?mint(esc(task.result)):'')
@@ -3409,6 +3420,18 @@ function extra(a,k){
   delete s.agendaSelection
   notice('Zapisano priorytet dla '+ids.length+' spraw.')
   break
+ }
+ case 'agendaPanel':{
+  const area=$('.todayDesk aside')
+  if(!area)return
+  area.querySelectorAll('[data-agenda-panel]').forEach(el=>el.hidden=el.dataset.agendaPanel!==k)
+  area.querySelectorAll('[data-action^="agendaPanel:"]').forEach(el=>{
+   const selected=el.dataset.action==='agendaPanel:'+k
+   el.setAttribute('aria-pressed',String(selected))
+   el.classList.toggle('current',selected)
+  })
+  if(k==='notes')field('agendaNote').focus()
+  return
  }
  case 'agendaItem':s.agendaId=+k;break
  case 'agendaJob':s.activeJob=+k;location.hash=url(32);break

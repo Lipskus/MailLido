@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 33a3b99 — [276/276 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52796768938), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52796769048). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Kod 9b8051a — [288/288 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52803444939), [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52803444697). **0/67 identycznych PNG.** F2 pozostaje otwarte. Liczba testów dotyczy całego prototypu.
 
 ## Kolejność i warunki przejścia
 
@@ -763,3 +763,15 @@ Dodano podgląd z wycofaniem transakcji oraz zapis według jawnie wskazanych gru
 ### F3 · 41 · decyzja opiekuna przed pierwszym kontaktem
 
 Katalog testowy wiąże powód z konkretną osobą, adresami, szansą i wersją wiadomości. W tej próbie opiekun musi prowadzić osobę i szansę, mieć prawo do skrzynki oraz być autorem kampanii. Decyzja nie omija blokad. Dodano osiem wariantów ponownej kontroli w kolejce. W 3ff5fcb Ruff zatrzymał testy na zawijaniu dekoratora. Poprawiono formatowanie. Do sprawdzenia w CI. Bez wystawienia trasy produkcyjnej.
+
+### F2 i F3 · wyniki 9b8051a
+
+Zweryfikowano 67 par w rozmiarze wzorca, 134 widoki przy 390 i 1440 px, 9 dodatkowych stanów oraz 59 adresów i par przed odświeżeniem i po nim. Różnice RGB po odświeżeniu wystąpiły w 38 parach. Sprawdzono wejście klawiaturą na 67 tras, odmowę dla roli wykonawcy na 60 oraz po 15 pełnych wierszy na trzech listach przy 1440 × 900. Żaden wynik nie zastępuje odbioru wizualnego.
+
+Udział dużych różnic w ostatnio poprawianych widokach względem PNG wynosił odpowiednio 4 – 16,38%, 13 – 19,76%, 26 – 19,57%, 27 – 17,01%, 30 – 19,39%, 48 – 15,56%, 55 – 20,94%, 56 – 17,45%, 67 – 20,55%. Dla 02 po utworzeniu telefonu, odpowiedzi i przejściu do oczekujących na zespół wynik wyniósł 16,58%.
+
+W F3 przeszło 250 testów backendu i 10 prób interfejsu CRM. Nadal wymagają pracy m.in. wyjątek dla otwartej szansy w API, powiązanie katalogu z CRM, pełne API integracji i rzeczywista kwalifikacja czterech rodzajów kampanii. Bez wdrożenia produkcyjnego.
+
+### F2 · 04 i 67 · szczegóły sprawy
+
+Jasny widok udostępnia wątek, plan, szczegóły, powiązania i przejście do pola notatki. W ciemnym widoku temat i termin poprzedzają opiekuna oraz dane kontaktu. Nowy test sprawdza powrót do szkicu i zmianę osoby. Pomiar powyżej dotyczy poprzedniej wersji.

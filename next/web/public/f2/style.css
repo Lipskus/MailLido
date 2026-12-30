@@ -1328,3 +1328,17 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
  .campaignDirectory section label{min-width:0}
  .campaignDirectory section label :is(input,select){min-width:0;width:100%}
 }
+.agendaHeadline{display:flex;align-items:center;gap:.45em;font-size:1.55em}
+.agendaHeadline svg{width:1em;height:1em;flex:none;color:var(--accent)}
+.agendaPanels>.row{gap:.4em;border-bottom:1px solid var(--line);margin-bottom:1em}
+.agendaPanels>.row button{padding:.75em .4em;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:inherit}
+.agendaPanels>.row button.current{border-color:var(--accent);color:var(--accent)}
+.agendaPanels [hidden]{display:none}
+@media(min-width:1200px){
+ .todayDesk>aside>.stack{gap:1.15em}
+ .todayDesk>aside .agendaContact{padding-block:1.3em;gap:.9em 1em}
+ .todayDesk>aside .agendaHeadline{margin:0}
+ .todayDesk>aside .agendaPanels>.row{gap:1.1em}
+ .nightDesk>aside .agendaHeadline{padding-top:.4em}
+ .nightDesk>aside>.stack{gap:1.1em}
+}

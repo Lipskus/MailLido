@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 33a3b99](https://github.com/Lipskus/MailLido/actions/runs/52796768938) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 9b8051a](https://github.com/Lipskus/MailLido/actions/runs/52803444939) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -25,7 +25,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L468)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L489)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L516)|Pierwszeństwo kampanii|03|„Pauza”|0.905%|
-|[18](../../next/web/tests/f2-scenarios.spec.ts#L540)|Nieznany wynik|27|„Rozliczono #P-1042”|0.989%|
+|[18](../../next/web/tests/f2-scenarios.spec.ts#L540)|Nieznany wynik|27|„Rozliczono #P-1042”|1.024%|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L566)|Dwie waluty|31|„Ponownie otwarta”|0.442%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L587)|Spotkanie nocne|33|„Kontynuacja”|3.243%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L609)|Pauza reguły|32|„Telefon po odpowiedzi”|0.677%|
@@ -41,8 +41,8 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L844)|Scalenie i stary link|12|„Udział wstrzymany”|6.692%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L870)|Awaria odbioru|43|„Połączona”|1.510%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L902)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
-|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
-|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|2.678%|
+|[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|Zatwierdzenie partii|26|„20 odbiorców”|1.688%|
+|[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|Cofnięcie delegacji|25|Blokada startu partii|0%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|Zadanie przed regułą|32|„Omówić ofertę”|0.677%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon|32|„Omówić ofertę”|0.976%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta|24|„Europe/Warsaw”|0%|
@@ -67,3 +67,5 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|Zestaw po utracie praw|32|„Omówić ofertę”|0.639%|
 |[58](../../next/web/tests/f2-scenarios.spec.ts#L1524)|Synchronizacja kalendarza|33|„Prezentacja”|0%|
 |[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje|19|„Zakaz całej”|0.326%|
+
+W próbie 11 po odświeżeniu u góry wiadomości widać pasek czynności, znika też powiadomienie o wysłaniu. Odpowiedź i pola zadania są widoczne na obu zrzutach.
