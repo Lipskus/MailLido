@@ -3,12 +3,14 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client
 from django.utils import timezone
 
 from accounts.models import Membership, Organization
 from campaigns.models import Campaign, RecipientEvent, SendAttempt, SendIntent
 from contacts.models import Contact, RecipientIdentity
 from mailboxes.models import Mailbox, MailboxGrant
+from sales import reports
 
 pytestmark = pytest.mark.django_db
 
@@ -77,3 +79,47 @@ def test_reports_scope_duplicate_events_window_and_unknown_delivery(client):
     assert empty["campaigns"] == []
     assert empty["attempts"] == 0 and empty["reply_rate"] is None
     assert client.get("/api/v1/reports/?start=2026-12-24&end=2026-01-01").status_code == 400
+
+
+@pytest.mark.parametrize("change", ["revoked", "regranted", "export", "version"])
+def test_report_rechecks_access_in_both_sessions(client, monkeypatch, change):
+    user = get_user_model().objects.create_user(username="analyst")
+    org = Organization.objects.create(name="Port")
+    member = Membership.objects.create(user=user, organization=org, role="member", can_export=True)
+    mailbox = Mailbox.objects.create(organization=org, name="Team")
+    grant = MailboxGrant.objects.create(user=user, mailbox=mailbox)
+    second = Client()
+    client.force_login(user)
+    second.force_login(user)
+    url = "/api/v1/reports/"
+    query = {"mailbox": str(mailbox.pk)}
+    assert second.get(url, query)["Cache-Control"] == "no-store"
+    original = reports.collect_report
+
+    def change_after_read(*args):
+        data = original(*args)
+        if change == "export":
+            Membership.objects.filter(pk=member.pk).update(can_export=False)
+        elif change == "version":
+            Membership.objects.filter(pk=member.pk).update(security_version=2)
+        else:
+            grant.delete()
+            if change == "regranted":
+                MailboxGrant.objects.create(user=user, mailbox=mailbox)
+        return data
+
+    monkeypatch.setattr(reports, "collect_report", change_after_read)
+    endpoint = url + "export/" if change in ("export", "regranted") else url
+    denied = client.get(endpoint, query)
+    assert denied.status_code == 403
+    assert b"recent_events" not in denied.content
+    assert "Content-Disposition" not in denied
+    monkeypatch.setattr(reports, "collect_report", original)
+    if change == "export":
+        assert second.get(url, query).status_code == 200
+        assert second.get(endpoint, query).status_code == 403
+    if change == "revoked":
+        assert second.get(url, query).status_code == 403
+        assert second.get(url).json()["mailboxes"] == []
+    if change == "regranted":
+        assert second.get(endpoint, query).status_code == 200

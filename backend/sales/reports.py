@@ -10,12 +10,13 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from accounts.permissions import require_export
+from accounts.permissions import membership_for, require_export
 from campaigns.models import RecipientEvent, SendAttempt, TrackingLink
-from mailboxes.access import require_mailbox, visible_mailboxes
+from mailboxes.access import require_mailbox
+from mailboxes.models import MailboxGrant
 from recipient_control.models import Suppression
 
 from .models import Opportunity
@@ -29,6 +30,20 @@ class Filters(serializers.Serializer):
     campaign = serializers.UUIDField(required=False)
 
 
+def report_access(user, mailbox):
+    membership = membership_for(user)
+    grants = MailboxGrant.objects.filter(user=user, mailbox__organization=membership.organization)
+    if mailbox:
+        require_mailbox(user, mailbox)
+        grants = grants.filter(mailbox_id=mailbox)
+    return (
+        membership.pk,
+        membership.security_version,
+        membership.role,
+        dict(grants.values_list("mailbox_id", "pk")),
+    )
+
+
 def report(request):
     params = Filters(data=request.query_params)
     params.is_valid(raise_exception=True)
@@ -38,10 +53,16 @@ def report(request):
         raise ValidationError("Report window must be between 1 and 366 days")
     lower = datetime.combine(start, time.min, tz.utc)
     upper = datetime.combine(end + timedelta(days=1), time.min, tz.utc)
-    mailboxes = visible_mailboxes(request.user)
-    if identifier := params.validated_data.get("mailbox"):
-        require_mailbox(request.user, identifier)
-        mailboxes = mailboxes.filter(pk=identifier)
+    identifier = params.validated_data.get("mailbox")
+    access = report_access(request.user, identifier)
+    data = collect_report(params, start, end, lower, upper, list(access[-1]))
+    # Never return a report assembled across a grant change, even after regrant.
+    if report_access(request.user, identifier) != access:
+        raise PermissionDenied("Report access changed")
+    return data
+
+
+def collect_report(params, start, end, lower, upper, mailboxes):
     attempts = SendAttempt.objects.filter(
         intent__campaign__mailbox__in=mailboxes, started_at__gte=lower, started_at__lt=upper
     )
@@ -174,7 +195,9 @@ def report(request):
 @extend_schema(parameters=[Filters], responses=ReportOutput)
 @api_view(["GET"])
 def overview(request):
-    return Response(report(request))
+    response = Response(report(request))
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @extend_schema(parameters=[Filters], responses={(200, "text/csv"): str})
@@ -182,6 +205,7 @@ def overview(request):
 def export(request):
     require_export(request.user)
     data = report(request)
+    require_export(request.user)
     out = io.StringIO(newline="")
     writer = csv.writer(out)
     writer.writerow(["metric", "value", "start_utc", "end_utc", "scope"])

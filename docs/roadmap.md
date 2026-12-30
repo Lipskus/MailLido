@@ -1269,3 +1269,7 @@ W f4f41b1 tekst zmienił się po odświeżeniu tylko w próbie 04. Po powrocie z
 ### F2 · 37 i 40 · raport według konta nadawczego
 
 Zakres raportu i skrzynka są stosowane przed obliczeniem wykresu, mianownika i listy rozmów. W próbce 12 wątków korzysta z dwóch kont, pozostałe pozycje Portów są przypisane do hello. Brak wiadomości nie oznacza zerowej skuteczności. Wariant obejmuje zawężenie do 20 udziałów i powrót do 5/80. [b9cd5f4](https://github.com/Lipskus/MailLido/actions/runs/52839017393) zakończył 377/377 prób, w tym 18 oryginałów w dziewięciu językach.
+
+### F3 · dostęp do raportu i pobrania CSV
+
+Dodano ponowną kontrolę uprawnień po zebraniu danych i cztery próby dwóch sesji dla raportu v1. JSON i CSV mają zakaz buforowania. Wynik Foundation do sprawdzenia. Definicje wskaźników pozostają bez zmian.
