@@ -743,3 +743,5 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 ### F3 · 59 · potwierdzenie sprzeciwu po odpowiedzi
 
 Dodano próby PL i DE z surową odpowiedzią po nadaniu na lokalny odbiornik testowy. Odpowiedź zatrzymuje drugi krok, a uprawniony operator w wydzielonej usłudze może potwierdzić jednoznaczne STOP. Sprawdzamy zgodność nadawcy, skrzynki, zdarzenia i przyjętego listu, utratę prawa, dwukrotne pobranie odpowiedzi, powtórzenie decyzji i ponowny import ze zmianą skrzynki. Zwykła odpowiedź ze słowem „stop” w pytaniu nie tworzy sprzeciwu. Oczekujemy na wynik CI. Zakres to marketing v1 w bazie testowej i usługa v2 bez nowej trasy produkcyjnej.
+
+[Kontrola 7fb48fd](https://github.com/Lipskus/MailLido/actions/runs/52802819281/job/163444447860) zakończyła się przed pytest na formatowaniu warunku potwierdzającego pierwotne przyjęcie listu. Zastosowano układ warunku z Ruff. Próba odpowiedzi STOP nie jest jeszcze zaliczona.

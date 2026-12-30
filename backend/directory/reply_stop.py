@@ -33,15 +33,18 @@ def confirm_reply_stop(user, message_id):
         .filter(pk=reply.thread.contact_id, identity__email=reply.sender)
         .first()
     )
-    if not contact or not RecipientEvent.objects.filter(
-        kind="replied",
-        source_id=reply.pk,
-        intent__recipient=reply.sender,
-        intent__contact=contact,
-        intent__campaign__purpose="marketing",
-        intent__campaign__mailbox_id=reply.mailbox_id,
-        intent__state="accepted",
-    ).exists():
+    if (
+        not contact
+        or not RecipientEvent.objects.filter(
+            kind="replied",
+            source_id=reply.pk,
+            intent__recipient=reply.sender,
+            intent__contact=contact,
+            intent__campaign__purpose="marketing",
+            intent__campaign__mailbox_id=reply.mailbox_id,
+            intent__state="accepted",
+        ).exists()
+    ):
         raise ValidationError("No matching accepted marketing message")
     _, created = Suppression.objects.get_or_create(
         recipient_key=contact.pk, defaults={"source": "confirmed_reply"}
