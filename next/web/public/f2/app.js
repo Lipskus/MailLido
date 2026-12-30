@@ -427,13 +427,13 @@ function workQueue(){
  const i=selectedJob(ids),c=conversation(i),t=ids.includes(i)?c.task:null
  const scopes='<div class="callScopes">'+[['mine','Moje'],['assigned','Zlecone przeze mnie'],['','Zespół']].map(([key,label])=>
   btn('callScope:'+(key||'team'),label+' ('+scopedCalls(key).length+')',key===scope?'current':'flat').replace('<button','<button aria-pressed="'+(key===scope)+'"')).join('')+link(4,'Dzisiaj')+'</div>'
- return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+(limited()?tabs([[32,'Moje']]):scopes)+grid(
-  (scope?'':(limited()?'':reminders())+companySteps())+heading('Telefony · '+ids.length)+ids.map(k=>{
+ return title('<small class="planPath">Plan / Zadania</small>Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+(limited()?tabs([[32,'Moje']]):scopes)+grid(
+  (scope?'':(limited()?'':reminders())+companySteps())+(ids.length||limited()||scope?heading('Telefony · '+ids.length):'')+ids.map(k=>{
    const job=conversation(k).task
    return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),
     job.rule==='linked'?tag('Powiązano z zainteresowaniem'):job.rule==='pending'&&!job.result?stack(tag('Zainteresowanie · propozycja powiązania'),delegate?btn('linkTask:'+k,'Powiąż telefon'):''):'',
     job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
-  }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()||scope?'':agendaTable()),
+  }).join('')+(t||!limited()&&!scope?'':'Brak przydzielonych zadań')+(limited()||scope?'':agendaTable()),
   limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):scope&&!t?stack(heading('Brak telefonów w tym widoku'),btn('callScope:team','Pokaż zespół')):taskForm(i))
 }
 function phoneDeadline(when,de){
@@ -455,13 +455,15 @@ function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
  const call=esc(callTitle(i,de))
  const deadline=c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')
- const label=c.task||id===66?call:de?'Neue Aufgabe':'Nowe zadanie'
+ const label=c.task||id===66||id===32?call:de?'Neue Aufgabe':'Nowe zadanie'
  const close=de?'Aufgabe schließen':'Zamknij zadanie'
  const save=c.task?(de?'Änderungen speichern':'Zapisz zmiany'):(de?'Aufgabe speichern':'Zapisz zadanie')
  return stack(
-  between('<h3>'+icon(id===66?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
+  between('<h3>'+icon(id===66||id===32?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
   id===66?'<div class="callIdentity">'+icon('user')+esc(i?people[i][0]:directoryName())+'<span>'+esc(i?people[i][1]:s.affiliation||'Port')+'</span></div>':'',
-  input('number',id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
+  id===32?'<div class="jobLinks">'+heading('Powiązania')+row(icon('user'),recordLink(2,i,i?customer(i):directoryName()))+row(icon('company'),!i&&s.employerChanged?esc(s.affiliation):recordLink(7,i,i?people[i][1]:s.affiliation||'Port'))+row(icon('mail'),'<a href="'+mailURL(i)+'">'+esc(people[i][2])+'</a>')+'</div>':'',
+  id===32?select('jobPriority','Priorytet',agendaLevels,agendaPriority(i)):'',
+  input('number',id===32?'Numer telefonu':id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
   id===66?phoneDeadline(deadline,de):input('when','Termin',deadline),
   area('note',de?'Notiz':'Notatka',c.task?.note??(de?'Angebot besprechen.':'Omówić ofertę.')),
@@ -1296,6 +1298,11 @@ function action(a,k){
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
    if(!callDeadline()||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
+   if(id===32&&agendaLevels.includes(val('jobPriority'))&&val('jobPriority')!==agendaPriority(i)){
+    recordChange('Priorytet sprawy',customer(i),agendaPriority(i),val('jobPriority'))
+    s.agendaPriorities??={}
+    s.agendaPriorities[i]=val('jobPriority')
+   }
    s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:callDeadline(),owner:val('owner'),note:val('note'),result:c.task?.result}
    if(id===32&&s.callScope&&!scopedCalls(s.callScope).includes(i))delete s.callScope
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
@@ -5634,7 +5641,7 @@ function filterCases(){
   const rows=entries.filter(x=>x.group===group)
   if(!rows.length)return ''
   return '<h3 class="line">'+group+' ('+rows.length+')</h3>'+table('Wątek|Firma|Termin|Priorytet|Wykonawca',rows.map(x=>[
-   '<a href="'+mailURL(x.i)+'">'+icon('mail')+esc(x.subject)+'</a>',recordLink(7,x.i,x.company),esc(x.when),
+   '<a href="'+mailURL(x.i)+'">'+icon('mail')+esc(x.subject)+'</a><small class="casePerson">'+esc(x.name)+'</small>',recordLink(7,x.i,x.company),esc(x.when),
    '<span class="rank rank'+agendaLevels.indexOf(x.priority)+'">'+x.priority+'</span>',x.owner?row(ava(x.owner),esc(x.owner)):'Nieprzypisane']))
  }).join('')
 }

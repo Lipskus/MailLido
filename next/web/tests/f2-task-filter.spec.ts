@@ -52,3 +52,18 @@ test('43 · assigned and own calls are separate and reassignment returns to the 
  await expect(page.locator('.callScopes')).toHaveCount(0)
  await expect(jobs).toHaveCount(0)
 })
+
+test('43 · phone priority follows the case and private links stay with the coordinator',async({page})=>{
+ await page.goto('/f2/#/zadania')
+ const links=page.locator('.jobLinks')
+ const rank=page.locator('[name=jobPriority]')
+ await expect(links.locator('a')).toHaveCount(3)
+ await expect(links).toContainText('Marta')
+ await rank.selectOption('Wysoki')
+ await page.locator('[data-action=saveTask]').first().click()
+ await page.reload()
+ await expect(rank).toHaveValue('Wysoki')
+ await page.locator('main [data-action=role]').first().click()
+ await expect(links).toHaveCount(0)
+ await expect(rank).toHaveCount(0)
+})

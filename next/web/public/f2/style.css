@@ -2265,3 +2265,17 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="55"] .backupDesk .pairSummary{align-items:center}
 }
 @media(max-width:760px){.dealValue{margin:0;min-width:0}.dealValue b{font-size:1.12em}}
+
+.planPath{display:block;font-size:.57em;font-weight:500;margin-bottom:.3em}
+.jobLinks{border:1px solid var(--line);border-radius:.5em}
+.jobLinks :is(h3,.row){padding:.55em .75em;margin:0}
+.jobLinks .row{border-top:1px solid var(--line)}
+.jobLinks a{color:inherit;text-decoration:none}
+.jobLinks a:hover{text-decoration:underline}
+.casePerson{display:block;padding-left:1.75em;margin-top:.18em}
+@media(min-width:1101px){
+ main[data-screen="32"]>.grid>aside>.stack:has(.jobLinks){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ main[data-screen="32"]>.grid>aside>.stack:has(.jobLinks)>:not(label),main[data-screen="32"] label:has(textarea){grid-column:1/-1}
+ .caseGroups td{padding-block:.42em}
+ .caseGroups th{background:var(--soft)}
+}

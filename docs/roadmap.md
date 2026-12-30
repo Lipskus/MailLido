@@ -1659,3 +1659,7 @@ Pierwszy list wymaga rezerwacji. Kolejny krok odwołuje się do przyjętego pocz
 ### F2 · 12 i 59 · przekazanie a pełna blokada
 
 Przed przekazaniem i przy końcowym zapisie kontrolujemy adres. Nowy list i kopie uwzględniają również poprzednie adresy z historii blokady Marty. Próba sprawdza wielkość liter, zachowanie szkicu po odświeżeniu i możliwość przekazania do innego odbiorcy.
+
+### F2 · 32 · karta telefonu i priorytet
+
+Powiązania z osobą, firmą i wątkiem są w karcie telefonu. Po zmianie pracodawcy nie kierujemy do dawnej firmy. Priorytet trafia do wspólnego planu po zapisie zadania. Lista pokazuje rozmówcę pod tematem. W widoku zespołu bez telefonów filtry są bezpośrednio pod zakładkami. Test obejmuje zapis, powrót i zmianę roli.
