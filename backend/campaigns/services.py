@@ -226,11 +226,12 @@ def deliver(intent_id, edge=None, transport=submit):
         control = DeliveryControl.objects.select_for_update().get(pk=control.pk)
         if control.paused:
             return "paused"
+        reviewed_payload = {}
         # The directory pilot takes the workspace lock before campaign locks.
         if apps.is_installed("directory"):
             from directory.acquisition import recheck_reservation
 
-            refusal = recheck_reservation(intent_id)
+            refusal = recheck_reservation(intent_id, reviewed_payload)
             if refusal:
                 return refusal
         # Shared claim lock order: delivery control -> campaign -> mailbox -> contact -> intent.
@@ -307,7 +308,9 @@ def deliver(intent_id, edge=None, transport=submit):
     from conversations.files import delivery_files
 
     try:
-        files = delivery_files(intent)
+        files = reviewed_payload.get("files")
+        if files is None:
+            files = delivery_files(intent)
     except Exception:
         result = {"state": "failed", "code": "attachment_unavailable"}
     else:

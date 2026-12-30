@@ -274,7 +274,7 @@ def qualify_candidates(user, campaign_id, identifiers):
     return results
 
 
-def recheck_reservation(intent_id):
+def recheck_reservation(intent_id, payload=None):
     """Called under the delivery transaction, before locking the campaign."""
     intent = SendIntent.objects.select_related("campaign__created_by", "campaign__mailbox").get(
         pk=intent_id
@@ -284,19 +284,21 @@ def recheck_reservation(intent_id):
     # Serialize with reserve_first_contact, including the first insertion of a hold.
     org = intent.campaign.mailbox.organization_id
     Organization.objects.select_for_update().get(pk=org)
-    if not verify_review(intent_id):
+    if not verify_review(intent_id, payload):
         updated = SendIntent.objects.filter(pk=intent_id, state="queued").update(state="blocked")
         if not updated:
             return "not_claimed"
         audit(intent.campaign.created_by, "directory.contact_blocked", intent.pk)
         return "contact_blocked"
     hold = FirstContact.objects.filter(intent_id=intent_id).first()
-    if hold is None:
+    if hold is None and intent.campaign.kind != "cold":
         return None
-    try:
-        result = reserve_first_contact(intent.campaign.created_by, hold.person_id, intent_id)
-    except PermissionDenied:
-        result = "permission_denied"
+    result = "missing_reservation"
+    if hold is not None:
+        try:
+            result = reserve_first_contact(intent.campaign.created_by, hold.person_id, intent_id)
+        except PermissionDenied:
+            result = "permission_denied"
     if result == "existing":
         return None
     # A worker retry must not silently release a stopped acquisition.

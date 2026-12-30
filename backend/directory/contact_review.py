@@ -11,6 +11,7 @@ from accounts.models import Organization
 from accounts.permissions import membership_for
 from accounts.security import audit
 from campaigns.models import SendIntent
+from conversations.files import delivery_files
 from mailboxes.access import require_mailbox
 from mailboxes.models import MailboxGrant
 
@@ -47,7 +48,27 @@ def withdraw(user, subscription_id):
     return True
 
 
-def fingerprint(user, member, intent, subscription, basis):
+@transaction.atomic
+def revoke_review(user, intent_id):
+    lock_member(user)
+    record = (
+        ContactReview.objects.select_for_update()
+        .filter(intent_id=intent_id, intent__campaign__created_by=user)
+        .first()
+    )
+    if not record:
+        raise PermissionDenied()
+    if record.withdrawn_at:
+        return False
+    if record.intent.state != "queued":
+        raise Conflict()
+    record.withdrawn_at = timezone.now()
+    record.save(update_fields=["withdrawn_at"])
+    audit(user, "directory.review_revoked", intent_id)
+    return True
+
+
+def fingerprint(user, member, intent, subscription, basis, payload=None):
     campaign = intent.campaign
     box = require_mailbox(user, campaign.mailbox_id, write=True)
     grant = MailboxGrant.objects.select_for_update().filter(user=user, mailbox=box).first()
@@ -81,7 +102,23 @@ def fingerprint(user, member, intent, subscription, basis):
         or subscription.audience.owner_id != user.pk
     ):
         raise Conflict()
+    try:
+        files = delivery_files(intent)
+    except (OSError, ValueError) as error:
+        raise Conflict() from error
+    if payload is not None:
+        payload["files"] = files
     fields = [
+        [(item["name"], hashlib.sha256(item["data"]).hexdigest()) for item in files],
+        member.role,
+        intent.sender_name,
+        intent.message_id,
+        intent.language,
+        intent.in_reply_to,
+        intent.unsubscribe_url,
+        intent.step,
+        str(intent.predecessor_id),
+        str(intent.conversation_thread_id),
         str(member.pk),
         member.security_version,
         str(grant.pk),
@@ -140,7 +177,7 @@ def review(user, intent_id, basis, *, audience=None):
     audit(user, "directory.contact_reviewed", intent.pk)
 
 
-def verify_review(intent_id):
+def verify_review(intent_id, payload=None):
     """Called under the worker's transaction with the organization locked."""
     record = ContactReview.objects.select_for_update().filter(intent_id=intent_id).first()
     if not record:
@@ -157,7 +194,7 @@ def verify_review(intent_id):
     if record.subscription_id:
         sub = ListSubscription.objects.select_for_update().get(pk=record.subscription_id)
     try:
-        actual = fingerprint(user, writer(user), intent, sub, record.basis)
+        actual = fingerprint(user, writer(user), intent, sub, record.basis, payload)
     except (Conflict, PermissionDenied):
         return False
     return record.snapshot == actual

@@ -1559,3 +1559,7 @@ Jedna oś aktywności firmy i trzy powiązane pliki z biblioteki. Karta otwiera 
 ### F3 · potwierdzenie bafd4ff
 
 [Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu, 10 CRM i 2 odzyskiwania szkicu. W pilotażu wycofanie zapisu, ponowny zapis, inny adres, blokada lub niedostępność publicznej kontroli zatrzymują daną próbę. Wiadomości próbne trafiły wyłącznie do lokalnego odbiornika.
+
+### F3 · ponowna kontrola wiadomości i pliku
+
+W pilotażu właściciel może wycofać decyzję przed wysyłką. Zmiana podpisu nadawcy, języka, treści, nazwy pliku lub jego bajtów unieważnia decyzję. Odbiornik dostaje te same bajty, które porównano przed zgłoszeniem próby. Pierwszy kontakt wymaga też rezerwacji i ponownej kwalifikacji. Nowe próby obejmują podmianę pliku na inny o tym samym rozmiarze i brak pliku.

@@ -24,7 +24,7 @@ from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
-from directory.contact_review import review, withdraw
+from directory.contact_review import review, revoke_review, withdraw
 from directory.models import Audience, ContactReview, ListSubscription, Person, PersonAddress
 from directory.reply_stop import confirm_reply_stop
 from directory.views import Conflict
@@ -836,6 +836,10 @@ def prepared_review(client, settings, local_receiver):
 
 def start_reviewed(intent, edge):
     Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+    if intent.campaign.kind == "cold" and ContactReview.objects.filter(intent=intent).exists():
+        owner = intent.campaign.created_by
+        person = Person.objects.get(owner=owner)
+        reserve_first_contact(owner, person.pk, intent.pk)
     return deliver(intent.pk, edge)
 
 
@@ -905,8 +909,13 @@ def test_address_block_overrides_approved_review(prepared_review, local_receiver
         audience = Audience.objects.create(owner=user, name="A")
         ListSubscription.objects.create(audience=audience, identity=contact.identity)
     review(user, intent.pk, "CRM-4", audience=audience.pk if audience else None)
+    if kind == "cold":
+        Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+        person = Person.objects.get(owner=user)
+        assert reserve_first_contact(user, person.pk, intent.pk) == "reserved"
     OutboundBlock.objects.create(identity=contact.identity, updated_by=user, note="All mail")
-    assert start_reviewed(intent, edge) == "recipient_blocked"
+    expected = "acquisition_blocked" if kind == "cold" else "recipient_blocked"
+    assert start_reviewed(intent, edge) == expected
     assert deliver(intent.pk, edge) == "not_claimed"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
 
@@ -927,3 +936,69 @@ def test_marketing_does_not_create_list_membership(prepared_review, local_receiv
     assert "Odpowiedz STOP" in letter.get_content()
     assert intent.unsubscribe_url in letter.get_content()
     assert "utm_" not in letter.get_content()
+
+
+@pytest.mark.parametrize("field", ["sender_name", "language", "text", "subject", "message_id"])
+def test_review_changes_require_a_new_decision(prepared_review, local_receiver, field):
+    user, _, edge, draft = prepared_review
+    intent = draft("promotion")
+    review(user, intent.pk, "CRM-6")
+    SendIntent.objects.filter(pk=intent.pk).update(**{field: "changed"})
+    assert start_reviewed(intent, edge) == "contact_blocked"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+def test_only_owner_can_withdraw_contact_decision(prepared_review, local_receiver):
+    user, _, edge, draft = prepared_review
+    intent = draft("promotion")
+    review(user, intent.pk, "CRM-7")
+    outsider = get_user_model().objects.create_user(username="other-reviewer")
+    with pytest.raises(PermissionDenied):
+        revoke_review(outsider, intent.pk)
+    assert revoke_review(user, intent.pk)
+    assert not revoke_review(user, intent.pk)
+    with pytest.raises(Conflict):
+        review(user, intent.pk, "CRM-8")
+    assert start_reviewed(intent, edge) == "contact_blocked"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+def test_cold_review_cannot_skip_first_contact(prepared_review, local_receiver):
+    user, _, edge, draft = prepared_review
+    intent = draft("cold")
+    review(user, intent.pk, "CRM-9")
+    Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+    assert deliver(intent.pk, edge) == "acquisition_blocked"
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.parametrize("change", ["name", "bytes", "missing", "unchanged"])
+def test_review_file_bytes(prepared_review, local_receiver, settings, tmp_path, change):
+    settings.MEDIA_ROOT = tmp_path
+    user, _, edge, draft = prepared_review
+    intent = draft("promotion")
+    item = Attachment.objects.create(
+        intent=intent,
+        name="port.txt",
+        file=ContentFile(b"one", name="port.txt"),
+        content_type="text/plain",
+        size=3,
+    )
+    review(user, intent.pk, "CRM-10")
+    if change == "name":
+        Attachment.objects.filter(pk=item.pk).update(name="other.txt")
+    if change == "bytes":
+        with item.file.open("wb") as stream:
+            stream.write(b"two")
+    if change == "missing":
+        item.file.storage.delete(item.file.name)
+    if change == "unchanged":
+        assert start_reviewed(intent, edge) == "accepted"
+        [(_, raw)] = local_receiver.messages
+        [part] = BytesParser(policy=policy.default).parsebytes(raw).iter_attachments()
+        assert part.get_payload(decode=True) == b"one"
+        assert part.get_filename() == "port.txt"
+    else:
+        assert start_reviewed(intent, edge) == "contact_blocked"
+        assert not local_receiver.messages and not SendAttempt.objects.exists()
