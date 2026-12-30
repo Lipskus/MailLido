@@ -1107,3 +1107,7 @@ Wątki w planie i agendzie korzystają ze wspólnej listy. Wyszukiwanie po temac
 ### F2 · 19 i 05 / próba 59
 
 Zapis newslettera zależy od pary adres i lista. Zwykła odpowiedź nie usuwa zapisu. Zmiana głównego adresu wycofuje potwierdzenie podstawy i zatwierdzenie próbki. Wcześniejszy stan demonstracji, który znał wyłącznie listę, nie stanowi dowodu zapisu na konkretny adres. Dodano sprawdzenie A i B dla dwóch adresów, powrót z inną wielkością liter i zero listów po nieaktualnym zatwierdzeniu. [3b86884](https://github.com/Lipskus/MailLido/actions/runs/52826164530) · 349/349 wraz z przejściem z drugiego wątku do profilu.
+
+### F2 · 05 · wybór adresu głównego
+
+Gwiazdka przy dodatkowym adresie zamienia oba pola w szkicu. Anulowanie przywraca poprzedni wybór. Zapis korzysta z kontroli duplikatów i zmiany adresu z próby 59. Próba klawiaturą obejmuje też odświeżenie i wyszukanie poprzedniego adresu.

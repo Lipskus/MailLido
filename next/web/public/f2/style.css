@@ -1736,3 +1736,10 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .caseGroups td a:hover{text-decoration:underline}
 .caseGroups td svg{margin-right:.45em;color:var(--accent)}
 @media(max-width:1100px){.caseGroups table{min-width:49em}}
+.crmList .directoryEmails{display:grid;grid-template-columns:minmax(0,1fr) 2.7em;align-items:end;row-gap:.8em}
+.directoryEmails label{grid-column:1/-1}
+.directoryEmails label:first-child,.directoryEmails span{grid-row:1}
+.directoryEmails label:nth-child(3),.directoryEmails button{grid-row:2}
+.crmList .directoryEmails input{padding-right:3em}
+.crmList .directoryEmails :is(span,button){position:relative;grid-column:2;display:grid;place-items:center;min-height:0;height:2em;padding:0;font-size:1.28em;color:var(--accent)}
+.directoryEmails span{pointer-events:none}

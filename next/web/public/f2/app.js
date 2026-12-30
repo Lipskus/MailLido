@@ -2079,7 +2079,9 @@ function directory(crm){
   row(input('firstName','Imię','Marta'),input('lastName','Nazwisko','Nowak')),
   input('affiliation','Pracodawca',s.affiliation||'Port'),
   row(input('position','Stanowisko',s.position||'Kierowniczka zakupów'),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),
-  input('phone','Telefon',s.phone),input('mail','E-mail',s.mail,'email'),input('alternate','Dodatkowy e-mail','','email'),
+  input('phone','Telefon',s.phone),
+  '<div class="directoryEmails">'+input('mail','E-mail',s.mail,'email')+'<span aria-label="Adres główny" role="img" title="Adres główny">★</span>'+
+  input('alternate','Dodatkowy e-mail','','email')+'<button type="button" class="flat" data-action="primaryAddress" title="Ustaw jako główny" aria-label="Ustaw dodatkowy adres jako główny">☆</button></div>',
   input('street','Adres (główny)'),heading('Powiązania'),row('Firma',currentEmployer()),row('Szansa',link(31,offer+' · 12 000 EUR')),
   ...((s.employmentLog||[]).map(esc)),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')))
  return directoryLayout(title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(8,'Filtruj grupę'),link(10,'Eksport')),selection,crm,extraPanel(5)),right)
@@ -3531,6 +3533,19 @@ function extra(a,k){
   const order=s.directoryOrder[id]||0
   s.directoryOrder[id]=order===1?-1:order===-1?0:1
   sortDirectory();persist();return
+ }
+ case 'primaryAddress':{
+  const main=field('mail'),other=field('alternate')
+  if(!val('alternate')||!other.validity.valid){other.focus();return notice('Podaj poprawny dodatkowy adres e-mail.')}
+  if(val('alternate').toLowerCase()===val('mail').toLowerCase())return notice('Podaj dwa różne adresy.')
+  const previous=main.value
+  main.value=other.value
+  other.value=previous
+  s.directoryDrafts??={}
+  s.directoryDrafts[directoryKey()]={...s.directoryDrafts[directoryKey()],mail:main.value,alternate:other.value}
+  persist()
+  main.focus()
+  return notice('Zapisz zmiany, aby ustawić nowy adres główny.')
  }
  case 'resetDirectory':
   if(s.directoryDrafts)delete s.directoryDrafts[directoryKey()]
