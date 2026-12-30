@@ -1365,3 +1365,7 @@ Przywrócono ścieżkę nad tytułem, oznaczenie wybranego stanowiska w tabeli i
 ### F3 · U4 · przerwanie zapisu do dziennika
 
 Nowa próba wymusza błąd dziennika po zmianie propozycji przekazania. Sprawdza trzy decyzje, stan propozycji, obie role, wersje zabezpieczeń, sesje trzech osób i pojedynczy wpis po ponowieniu. Dotyczy wyłącznie testowego katalogu v2.
+
+### F2 · 04/27 · walidacja odzyskiwania hasła
+
+[Przebieg 07661d8](https://github.com/Lipskus/MailLido/actions/runs/52845134570) zakończył się wynikiem 395/396. Starsza próba szukała komunikatu w globalnym statusie. Sprawdza teraz pełną treść alertu obok adresu, fokus i przypisanie opisu do pola. Kolejne kroki nadal sprawdzają odpowiedź bez ujawniania istnienia konta oraz odrzucenie różnych haseł.
