@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124286) · 8/8 zadań, 314 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [f331aff](https://github.com/Lipskus/MailLido/actions/runs/52833124200) · 366/366 prób prototypu, **0/67 identycznych PNG**. [Foundation 1609f16](https://github.com/Lipskus/MailLido/actions/runs/52835735302) · 8/8 zadań, 316 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1195,3 +1195,7 @@ Historia w transakcji zapisuje poprzedni i bieżący zestaw identyfikatorów fir
 ### F2 · 08 · skład i adres
 
 Tabela pokazuje e-mail i telefon, a podsumowanie porównuje adres tej samej osoby ze stałym składem. Próbka uwzględnia zmianę imienia. Próba obejmuje zmianę filtra, powrót i zmianę wielkości liter. Wynik przeglądarkowy do sprawdzenia.
+
+### F3 · 06 i 22 · odczyt historii w dwóch sesjach
+
+Foundation 1609f16 zakończyło 8/8 zadań, w tym 316 testów backendu i 10 CRM. Dodano do sprawdzenia odczyt historii w izolowanym katalogu, odebranie uprawnienia, wyłączenie konta i zgodność typów z OpenAPI. Bez zmian routingu produkcyjnego.

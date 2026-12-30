@@ -549,6 +549,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Result'
           description: ''
+  /api/v2/people/{person_id}/affiliations/history/:
+    get:
+      operationId: people_affiliations_history
+      parameters:
+      - in: path
+        name: person_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - people
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AffiliationHistory'
+          description: ''
   /api/v2/people/{person_id}/custom/:
     put:
       operationId: people_custom_update
@@ -767,6 +788,53 @@ components:
       - id
       - opted_out
       - primary
+    AffiliationEvent:
+      type: object
+      properties:
+        revision:
+          type: integer
+        operation:
+          type: string
+        before:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffiliationSnapshot'
+        after:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffiliationSnapshot'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - after
+      - before
+      - created_at
+      - operation
+      - revision
+    AffiliationHistory:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffiliationEvent'
+      required:
+      - changes
+    AffiliationSnapshot:
+      type: object
+      properties:
+        company:
+          type: string
+          format: uuid
+        role:
+          type: string
+        primary:
+          type: boolean
+      required:
+      - company
+      - primary
+      - role
     Batch:
       type: object
       properties:

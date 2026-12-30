@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.http import Http404
 from django.test import Client, override_settings
+from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
@@ -409,3 +410,33 @@ def test_primary_company_change_is_idempotent_and_rolls_back_with_the_person():
         transaction.set_rollback(True)
     assert len(affiliation_history(user, identifier)) == 1
     assert Person.objects.get(pk=identifier).affiliations.get(primary=True).role == "Owner"
+
+
+def test_history_rechecks_current_permissions_and_never_returns_actor_or_contact_details():
+    org = Organization.objects.create(name="Port")
+    user, adam = operator(org, "adam")
+    reviewer, ewa = operator(org, "ewa")
+    identifier = person(adam, ["anna@port.example"])
+    url = f"{base}{identifier}/affiliations/history/"
+    assert adam.get(url).json() == {"changes": []}
+    assert link(adam, identifier, [("Port", "Sales")]).status_code == 200
+    assert link(adam, identifier, [("Marina", "Director")], 2).status_code == 200
+    assert ewa.get(url).status_code == 404
+    assert adam.post(url).status_code == 405
+    access = Membership.objects.filter(user=reviewer)
+    access.update(role="admin")
+    result = ewa.get(url)
+    assert result["Cache-Control"] == "no-store"
+    first, second = result.json()["changes"]
+    assert set(first) == {"before", "after", "created_at", "revision", "operation"}
+    assert first["after"] == second["before"]
+    assert second["after"][0]["role"] == "Director"
+    assert set(second["after"][0]) == {"company", "role", "primary"}
+    assert b"anna@" not in result.content and b"adam" not in result.content
+    access.update(role="member")
+    assert ewa.get(url).status_code == 404
+    access.update(active=False)
+    assert ewa.get(url).status_code == 403
+    get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+    with pytest.raises(PermissionDenied):
+        affiliation_history(user, identifier)

@@ -2,7 +2,7 @@ from django.urls import path
 
 from mailboxes import views as legacy
 
-from . import audiences, export_api, mailbox, ownership, policy, views
+from . import audiences, export_api, history, mailbox, ownership, policy, views
 
 urlpatterns = [
     path("api/v2/exports/", export_api.request_export),
@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/v2/people/create/", views.create),
     path("api/v2/people/export/", views.export),
     path("api/v2/people/<uuid:person_id>/affiliations/", views.affiliations),
+    path("api/v2/people/<uuid:person_id>/affiliations/history/", history.changes),
     path("api/v2/people/<uuid:person_id>/decision/", policy.opportunity_decision),
     path("api/v2/people/<uuid:person_id>/merge/", views.merge),
 ]

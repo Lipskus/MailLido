@@ -244,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/people/{person_id}/affiliations/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["people_affiliations_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/people/{person_id}/custom/": {
         parameters: {
             query?: never;
@@ -357,6 +373,23 @@ export interface components {
             primary: boolean;
             blocked: boolean;
             opted_out: boolean;
+        };
+        AffiliationEvent: {
+            revision: number;
+            operation: string;
+            before: components["schemas"]["AffiliationSnapshot"][];
+            after: components["schemas"]["AffiliationSnapshot"][];
+            /** Format: date-time */
+            created_at: string;
+        };
+        AffiliationHistory: {
+            changes: components["schemas"]["AffiliationEvent"][];
+        };
+        AffiliationSnapshot: {
+            /** Format: uuid */
+            company: string;
+            role: string;
+            primary: boolean;
         };
         Batch: {
             rows: components["schemas"]["Create"][];
@@ -1136,6 +1169,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Result"];
+                };
+            };
+        };
+    };
+    people_affiliations_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AffiliationHistory"];
                 };
             };
         };
