@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
-
+import {verifyNarrowReturn} from './narrow-return'
 // The standard screenshot records the result before reload. Keep a second
 // capture to distinguish transient feedback from the restored work surface.
 const durable:Record<string,string>={
@@ -91,7 +91,7 @@ test.afterEach(async({page},info)=>{
  if(nr==='33')await expect(page.getByRole('button',{name:'Ponów',exact:true})).toBeDisabled()
  if(nr==='52')await expect(main).not.toContainText('Prezentacja Marina Keeper')
  await page.screenshot({path:'evidence/scenarios/'+nr+'-reload.png',animations:'disabled',fullPage:true})
- expect(failures).toEqual([])
+ await verifyNarrowReturn(page,nr,previous,address,failures)
 })
 
 test('Próba 01 · Import, wyjątek i próbka',async({page})=>{

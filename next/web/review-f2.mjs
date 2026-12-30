@@ -19,10 +19,14 @@ const screens=metrics.map(({width,height,changed,large},index)=>{
 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
 const returns=[]
+const narrow=[]
 try{
   const page=await browser.newPage()
   for(let n=1;n<=59;n++){
     const path="evidence/scenarios/"+String(n).padStart(2,"0")
+    const mobile=JSON.parse(readFileSync(path+"-360.json","utf8"))
+    if(Number(mobile.nr)!==n||mobile.width>360)throw Error("Mobile return "+n)
+    narrow.push([n,Number(mobile.screen),mobile.width])
     const route=new URL(readFileSync(path+".txt","utf8").trim())
     if(!route.pathname.startsWith("/f2/")||!route.hash.startsWith("#/"))throw Error("Scenario route "+n)
     const images=[".png","-reload.png"].map(ext=>"data:image/png;base64,"+readFileSync(path+ext,"base64"))
@@ -52,6 +56,6 @@ try{
 }finally{await browser.close()}
 
 const rows=sizes.map(s=>[s.route,s.bounds.length,s.bounds[0].top,s.bounds.at(-1).bottom])
-const report={screens,returns,rows,keyboard:keys.length,denied:denied.length}
+const report={screens,returns,narrow,rows,keyboard:keys.length,denied:denied.length}
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))

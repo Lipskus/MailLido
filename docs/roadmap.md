@@ -825,3 +825,7 @@ W katalogu testowym odczyt strony eksportu blokuje wpis członkostwa do zakończ
 W 23c133c test nagłówka wykrył, że middleware całej aplikacji ustawia no-store. Usunięto zbędny zapis w widoku, test sprawdza końcową wartość. W katalogu testowym dodano jednorazowy eksport wybranych osób. Po przygotowaniu w bazie pozostają identyfikatory, rewizje i skrót danych, bez zapisu nazw lub telefonów w pliku. Zmiana praw, rewizji, właściciela, treści lub upływ ważności blokują odczyt. Przyjęty na potrzeby próby termin ważności to godzina. Nie uruchomiono produkcyjnego planisty. Stan testów weryfikuje kolejne CI.
 
 [Prototyp c755c91](https://github.com/Lipskus/MailLido/actions/runs/52808686777) przeszedł 297/297 prób łącznie z przekazaniem własności i jej odrzuceniem. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52808686713) 8/8.
+
+### F2 · 59 powrotów przy 360 i 1920 px
+
+[W 905a97d](https://github.com/Lipskus/MailLido/actions/runs/52809102939) przeszło 298/298 testów prototypu, w tym test magazynu i ponowienia częściowego transferu. Rozszerzono każdą próbę podstawową o powrót na końcowy ekran przy 360 px, wejście klawiaturą, zrzut i kontrolę szerokości, a następnie przejście na 1920 px bez zmiany adresu i numeru ekranu. Nie oznacza to wykonania całej próby na telefonie. Wynik po CI.
