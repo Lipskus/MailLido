@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test'
+
+test('16/31 · public language and cancellation cannot change the recipient scope',async({page})=>{
+ const address='/f2/#/rezygnacja'
+ await page.goto(address+'?scope=office')
+ const language=page.locator('[name=publicLanguage]')
+ const main=page.locator('main')
+ await language.selectOption('Deutsch')
+ await expect(language).toBeFocused()
+ await expect(main.locator('.optOut')).toHaveAttribute('lang','de')
+ await page.getByRole('button',{name:'Abbrechen'}).click()
+ await expect(main).toContainText('Keine Änderungen')
+ await language.selectOption('English')
+ await expect(main).toContainText('No changes made')
+ await expect(main.locator('button')).toHaveCount(0)
+ await page.reload()
+ await page.getByRole('button',{name:'Confirm unsubscribe'}).click()
+ await language.selectOption('Polski')
+ await expect(main).toContainText('Rezygnacja zapisana')
+ await page.goto(address)
+ await expect(main).toContainText('Czy chcesz')
+ await expect(main).not.toContainText('@')
+ await expect(main.locator('header,a')).toHaveCount(0)
+ await page.goto(address+'?scope=office')
+ await expect(main).toContainText('Rezygnacja zapisana')
+})

@@ -183,18 +183,15 @@ def page(request):
             | Exists(addresses)
             | Exists(companies)
         )
-    people = (
-        people.prefetch_related(
-            Prefetch("addresses", queryset=links),
-            Prefetch(
-                "affiliations",
-                queryset=Affiliation.objects.select_related("company").order_by(
-                    "-primary", "company_id"
-                ),
+    people = people.prefetch_related(
+        Prefetch("addresses", queryset=links),
+        Prefetch(
+            "affiliations",
+            queryset=Affiliation.objects.select_related("company").order_by(
+                "-primary", "company_id"
             ),
-        )
-        .order_by("name", "id")
-    )
+        ),
+    ).order_by("name", "id")
     if "audience" in data:
         from .audiences import filter_people
 

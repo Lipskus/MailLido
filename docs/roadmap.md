@@ -913,3 +913,9 @@ Pełny zapis nie porzuca już zmienionej etykiety. Zakres i nazwa są sprawdzane
 ### F3 · 05 i 06 · odnajdywanie osoby
 
 W katalogu próbnym wyszukiwarka i eksport sprawdzają także dodatkowy e-mail oraz nazwy powiązanych firm. Kilka dopasowań nie powiela osoby na liście. Próba obejmuje dwie Anny, wspólną firmę, zmianę roli w trakcie sesji i usunięcie powiązania. Weryfikacja w CI.
+
+### F2 · 16, 31 i ekran 53 · rezygnacja
+
+Dodano wybór PL, DE i EN niezależny od języka panelu. Zmiana języka i anulowanie nie zapisują rezygnacji. Próba dotyczy oddzielnego stanu adresu ogólnego oraz osoby. Poprawiono położenie znaku i wielkość przycisków zgodnie z pomiarem PNG. Tylko prototyp.
+
+[Prototyp 51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) przeszedł 311/311 testów, w tym dostęp do szczegółów kopii i gęstość profilu. W 323a83f Ruff zatrzymał pracę przed pytest, poprawiono formatowanie zapytania. Weryfikacja nowej wyszukiwarki w toku.

@@ -1505,3 +1505,16 @@ main.roomy .inbox .list .item{padding-block:1.2em}
 .definitionDesk #fieldPreview{flex:1}
 .definitionDesk aside :is(input[type=text],input[type=number]){width:100%}
 .definitionDesk aside .row>label{min-width:0}
+main[data-screen="53"]>.optOut .publicBar{display:flex;align-items:center;justify-content:space-between;gap:.8em}
+main[data-screen="53"]>.optOut .publicBar img{position:static;width:min(45%,15.7vw);margin:0}
+main[data-screen="53"]>.optOut .publicBar select{font-size:clamp(15px,1.42vw,24px);font-weight:400;width:8.5em;margin:0;padding:.52em .9em}
+main[data-screen="53"]>.optOut .row{justify-content:center;gap:1em}
+main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-height:1.2;padding:.64em 1.53em;max-width:100%;white-space:normal}
+@media(min-width:761px) and (min-height:500px){
+ main[data-screen="53"]>.optOut .publicBar{position:absolute;inset:1.2vw 2.2vw auto 2.5vw}
+ main[data-screen="53"]>.optOut{padding-top:1.45vw}
+}
+@media(max-width:760px),(max-height:499px){
+ main[data-screen="53"]>.optOut .publicBar{margin-bottom:2em}
+ main[data-screen="53"]>.optOut .publicBar img{width:min(43%,11em)}
+}

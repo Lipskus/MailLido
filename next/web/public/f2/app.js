@@ -831,6 +831,14 @@ document.addEventListener('change',e=>{
   if(e.target.id==='chooseVisible')for(const el of root.querySelectorAll('tr:not([hidden]) input[data-contact-key]'))el.checked=e.target.checked
   selectionStatus();persist();return
  }
+ if(id===53&&e.target.name==='publicLanguage'){
+  const cancelled=!!root.querySelector('[data-cancelled]')
+  s.publicLanguage=e.target.value
+  persist()
+  root.innerHTML=optOutView(cancelled)
+  field('publicLanguage').focus()
+  return
+ }
  if(id===61&&e.target.name==='loginLanguage'){
   const email=field('email').value,password=field('password').value
   s.loginLanguage=e.target.value;persist();render()
@@ -1289,6 +1297,20 @@ function capacity(snapshot=sharedCapacity()){
  ['Ręczne',manual],['Pozostało ręcznych',Math.max(0,daily-manual-available)],
  ['Doba',day+' sty 2025 · Europe/Warsaw · 00:00–24:00']),
  delegate?'':row(btn('priority','Zmień pierwszeństwo'),input('manual','Ręczne przed startem',manual,'number'),btn('replan','Przelicz plan'),s.nextDay?'':btn('advanceDay','Przejdź do następnej doby')),delegate?'':link(45,'Zmień limit i rezerwę'))
+}
+function optOutView(cancelled=false){
+ const labels={
+  Polski:['pl','Czy chcesz zrezygnować z kolejnych wiadomości?','Potwierdź rezygnację','Anuluj','Rezygnacja zapisana','Nie wprowadzono zmian','Możesz zamknąć stronę.'],
+  Deutsch:['de','Möchten Sie keine weiteren Nachrichten erhalten?','Abmeldung bestätigen','Abbrechen','Abmeldung bestätigt','Keine Änderungen vorgenommen','Sie können diese Seite schließen.'],
+  English:['en','Do you want to stop receiving these messages?','Confirm unsubscribe','Cancel','You have unsubscribed','No changes made','You can close this page.']
+ }
+ const [lang,question,confirm,cancel,success,unchanged,end]=labels[s.publicLanguage]||labels.Polski
+ const done=sharedOptOut()?s.officeStopped:s.unsub
+ const selector=select('publicLanguage','',Object.keys(labels),s.publicLanguage,'Język / Sprache / Language')
+ const actions=row(btn('unsubscribe',confirm,'primary'),btn('cancel',cancel))
+ return '<section class="auth stack optOut" lang="'+lang+'"'+(cancelled?' data-cancelled':'')+'>'+
+  '<div class="publicBar"><img alt="MailLido" src="logo.svg">'+selector+'</div>'+
+  '<h1>'+esc(done?success:cancelled?unchanged:question)+'</h1>'+(done||cancelled?'<p>'+end+'</p>':actions)+'</section>'
 }
 function sharedOptOut(){
  return new URLSearchParams(location.hash.split('?')[1]).get('scope')==='office'
@@ -2812,10 +2834,7 @@ function screen(n){
  case 50:return auditDesk(intro)
  case 51:return layout(stack(heading('Prywatny CRM'),list(['VPN','NetBird'],['Dostęp','Cloudflare Access']),heading('Usługa publiczna'),list(['Host','link.zespol.example'],['Test','200'],['Ostatnie potwierdzenie',s.confirmedDecisions?'10:28':'—'],['Zaległe zdarzenia',Number(!!s.pending)])),stack(heading(s.edgeOff?'Przerwa w dostępności':'Stan połączenia'),s.edgeOff?'Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Połączono · brak zaległych zdarzeń.',test,link(56,'Sprawdź rozbieżności')))
  case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
- case 53:{
-  const done=sharedOptOut()?s.officeStopped:s.unsub
-  return authView(done?'Rezygnacja zapisana':'Czy chcesz zrezygnować z kolejnych wiadomości?',done?'Możesz zamknąć stronę.':row(btn('unsubscribe','Potwierdź rezygnację','primary'),btn('cancel','Anuluj')))
- }
+ case 53:return optOutView()
  case 54:{
   const services=['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja']
   const notes=['Połączenie z bazą CRM','Dostępna kolejka','Dwa opóźnione zadania','Następne uruchomienie 10:25','Wykorzystanie 41%','Kontrola załączników','Odbiór poczty']
@@ -3913,7 +3932,7 @@ function extra(a,k){
   if(s.edgeOff)s.pending=true
   else {s.stop=true;s.confirmedDecisions=1}
   break
- case 'cancel':root.innerHTML=authView('Nie wprowadzono zmian');return
+ case 'cancel':root.innerHTML=optOutView(true);return
  case 'endDevice':
   if(id!==59||delegate||!['0','1'].includes(k)||s.revokedDevices?.includes(+k))return
   return show(stack(heading('Zakończyć sesję?'),(k==='0'?'Telefon':'Laptop')+' · '+s.role,
