@@ -277,4 +277,8 @@ Na podstawie 6c5185e rozdzielono termin UTC na ekranie 24 i dzień kolejki na 26
 
 ### F3 · Powrót z kontaktu do listy zadań
 
-Z listy zadań otwórz kontakt, a następnie „← Wróć do zadań”. CRM ponownie pobiera dane z API z zachowaniem filtrów wykonawcy, dnia, stanu i przesunięcia strony w bieżącej sesji. Zwykła nawigacja do modułu lub wylogowanie usuwa kontekst powrotu. Anulowanie odrzucenia zmian zostawia otwarty formularz. Lokalnie sprawdzono logikę nawigacji z atrapami, w tym powrót do firmy. [Próba z Django](../frontend/tests/f3/crm.spec.js) i testy F2 z 433980d czekają na wynik CI. Nadal wymagane są przegląd wizualny F2 i weryfikacja pozostałych wariantów.
+Z listy zadań otwórz kontakt, a następnie „← Wróć do zadań”. CRM ponownie pobiera dane z API z zachowaniem filtrów wykonawcy, dnia, stanu i przesunięcia strony w bieżącej sesji. Zwykła nawigacja do modułu lub wylogowanie usuwa kontekst powrotu. Anulowanie odrzucenia zmian zostawia otwarty formularz. Lokalnie sprawdzono logikę nawigacji z atrapami, w tym powrót do firmy. [Próba z Django](../frontend/tests/f3/crm.spec.js) i testy F2 z 433980d przeszły na b5afc82. Nadal wymagane są przegląd wizualny F2 i weryfikacja pozostałych wariantów.
+
+### F3 · Kontakty w kontekście firmy
+
+Na b5afc82 [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52751627678) i [prototyp](https://github.com/Lipskus/MailLido/actions/runs/52751627738) zakończone sukcesem. W kolejnej zmianie „Wyczyść” usuwa zapytanie, język i numer strony, zachowuje firmę i powrót. Nowy kontakt podpowiada firmę. Test sprawdza zapytanie API po pustym wyniku, formularz i powrót. Lokalnie sprawdzono składnię i nawigację. Test integracyjny w CI w toku.

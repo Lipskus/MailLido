@@ -313,7 +313,7 @@ async function perform(action,form){
   if(selected)values.revision=revision
   const saved=await api(url()+(selected?selected+'/':''),selected?'PATCH':'POST',values)
   dirty=false
-  if(!selected)filter={q:section==='contacts'?saved.email:saved.name}
+  if(!selected)filter=filter.company?{company:filter.company,label:filter.label,q:saved.email}:{q:section==='contacts'?saved.email:saved.name}
   await directory('Zapisano dane.')
   await openRecord(saved.id)
   return
@@ -336,7 +336,7 @@ async function perform(action,form){
   return openRecord(id)
  }
  if(key==='access')return accessPage(shown[index])
- if(key==='new')return detail()
+ if(key==='new')return detail(filter.company?{company:filter.label}:{})
  if(key==='open')return openRecord(shown[index].id)
  if(key==='reload')return openRecord(selected)
  if(key==='backTasks'&&section==='contacts'&&parentList?.section==='tasks'){
@@ -357,7 +357,7 @@ async function perform(action,form){
  else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
  else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
  else if(['contacts','companies','audit','sessions','team','tasks'].includes(key)){parentList=null;section=key;filter={}}
- else if(key==='clear')filter={}
+ else if(key==='clear')filter=filter.company?{company:filter.company,label:filter.label}:{}
  else if(key!=='cancel')return
  await directory()
 }
