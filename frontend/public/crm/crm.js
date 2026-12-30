@@ -50,20 +50,28 @@ function pendingTask(value){
   return sessionStorage.getItem(taskMarker)
  }catch{return null}
 }
+function taskHistory(hash,filters,taskId){
+ const {day,completed,owner,offset}=filters
+ return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId,filter:{day,completed,owner,offset}}
+}
 function taskOrigin(hash){
  if(!hash||section!=='contacts'||parentList?.section!=='tasks')return null
- const {day,completed,owner,offset}=parentList.filter
- return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId:parentList.taskId,filter:{day,completed,owner,offset}}
+ return taskHistory(hash,parentList.filter,parentList.taskId)
 }
 function recoverTaskOrigin(){
  const entry=history.state
- if(!entry||entry.hash!==location.hash||section!=='contacts'||entry.username!==user.username||entry.workspace!==user.workspace||entry.role!==user.role)return
- if(!/^[a-f0-9-]{1,64}$/i.test(String(entry.taskId)))return
+ if(!entry||entry.hash!==location.hash||entry.username!==user.username||entry.workspace!==user.workspace||entry.role!==user.role)return
+ const agenda=location.hash==='#tasks'
+ if(!agenda&&(section!=='contacts'||!/^[a-f0-9-]{1,64}$/i.test(String(entry.taskId))))return
  const {day,owner,completed,offset}=entry.filter||{}
- if(day&&(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))))return
+ if(day){
+  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day)return
+ }
  if(offset!=null&&(!Number.isSafeInteger(offset)||offset<0||offset%100))return
- if(owner&&!/^[a-f0-9-]{1,64}$/i.test(String(owner)))return
- parentList={section:'tasks',taskId:entry.taskId,filter:{day,owner,completed:completed==='all'?'all':'',offset:offset||0}}
+ if(owner&&(typeof owner!=='string'||!/^[a-f0-9-]{1,64}$/i.test(owner)))return
+ const restored={day,owner,completed:completed==='all'?'all':'',offset:offset||0}
+ if(agenda)filter=restored
+ else parentList={section:'tasks',taskId:entry.taskId,filter:restored}
 }
 function auth(mfa=false,message=''){
  history.replaceState(null,'',location.pathname+location.hash)
@@ -83,7 +91,8 @@ async function session(){
  if(!result.username)throw Error('session')
  user=result
  const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
- if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
+ if(location.hash==='#tasks'){section='tasks';recoverTaskOrigin()}
+ else if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
  await directory()
  if(route){
   try{await openRecord(route[2])}
@@ -133,6 +142,7 @@ async function agenda(token){
   input('day','Dzień (czas urządzenia)',filter.day,'type="date"')+
   '<label>Stan<select name="completed"><option value="open">Otwarte</option><option value="all" '+(filter.completed==='all'?'selected':'')+'>Wszystkie</option></select></label>'+submit('Filtruj')+btn('clear','Wyczyść')+'</form>'
  const rows=shown.map((r,i)=>'<tr><td>'+esc(r.title)+'</td><td>'+date(r.due_at)+'</td><td>'+esc(names.get(r.owner_id)||'Nieaktywny')+'</td><td>'+(r.completed_at?'Wykonano':new Date(r.due_at)<new Date()?'Po terminie':'Otwarte')+'</td><td>'+(r.contact_id?btn('taskContact:'+i,'Pokaż kontakt'):'—')+'</td></tr>')
+ history.replaceState(taskHistory('#tasks',filter),'',location.pathname+'#tasks')
  document.title='Zadania · MailLido'
  shell('<div class="bar"><h1>Zadania · '+data.count+'</h1>'+controls+'</div><section class="scroll"><table><thead><tr><th>Zadanie</th><th>Termin</th><th>Wykonawca</th><th>Stan</th><th>Kontakt</th></tr></thead><tbody>'+
   (rows.join('')||'<tr><td colspan="5">Brak zadań dla wybranych filtrów.</td></tr>')+'</tbody></table></section><footer>'+
@@ -270,7 +280,7 @@ async function perform(action,form){
  }
  if(key==='planTask'){
   const local=new Date(values.due_at)
-  if(!Number.isFinite(local.getTime())||local.getHours()!==Number(values.due_at.slice(11,13)))return tell('Sprawdź godzinę w lokalnej strefie.')
+  if(!Number.isFinite(local.getTime())||deviceMinute(local)!==values.due_at)return tell('Sprawdź godzinę w lokalnej strefie.')
   const payload={title:values.title,contact_id:selected,owner_id:Number(values.owner_id),due_at:local.toISOString()}
   form.dataset.requestKey=pendingTask()||form.dataset.requestKey||crypto.randomUUID()
   const remembered=pendingTask(form.dataset.requestKey)

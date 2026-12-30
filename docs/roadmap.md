@@ -386,3 +386,9 @@ Na ekranie 34 ostrzeżenie w czasie edycji i blokada zapisu używają tej samej 
 ### F2 · 01, 38, 40, 54 · kwalifikacja i zakresy
 
 W próbie 01 zapis decyzji K5, indywidualna kontynuacja i kwalifikacja całej grupy poprzedzają zatwierdzenie. Cztery kopie EML w symulacji PL/DE × dwie skrzynki. Zmiana tekstu, cofnięcie decyzji lub blokada unieważnia gotowość. Lokalnie potwierdzono 200 → 199 po blokadzie. Wspólny przebieg obejmuje też obsługę cennika. Do CI dodano drugi profil dla limitu, stanu odbioru i ograniczenia raportu. [Instrukcja uruchomienia i ograniczenia](product-pl/f2.md).
+
+### F2 · widoki 20–21 i F3 · powrót do planu
+
+- [801f263](https://github.com/Lipskus/MailLido/actions/runs/52768965970) przeszedł 238/238 prób prototypu oraz [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52768965966).
+- Widok 20 korzysta z tego samego planu tygodnia co 26. Kliknięcie partii otwiera odbiorców danego dnia. W 21 można sprawdzić osobno cztery wykluczenia i pięć blokad bez utraty wpisanego uzasadnienia.
+- F3 korzysta z trasy `#tasks`. Po odświeżeniu sprawdza sesję i pobiera dane ponownie. Przywraca filtry i stronę wyłącznie w tym samym zakresie użytkownika, roli i organizacji. Sprawdzono lokalnie zmianę zakresu i nieprawidłowe daty. Test przeglądarkowy dodatkowo sprawdza brak tytułu zadania i adresu kontaktu w historii.

@@ -47,3 +47,21 @@ test('22 · never discard the unsaved subject on step change',async({page})=>{
  await hit(page,'inspectStep:1')
  await expect(subject).toHaveValue('Termin spotkania w porcie')
 })
+
+test('20–21 · planned recipients match queue and qualification filters preserve the draft',async({page})=>{
+ await page.goto('/f2/#/porty-przeglad')
+ const next=page.locator('[data-action="peekDay:0"]')
+ await expect(next.locator('xpath=ancestor::tr').locator('td').nth(2)).toHaveText('25')
+ await next.click({timeout:6000})
+ await expect(page.locator('main')).toHaveAttribute('data-screen','26')
+ await expect(page.locator('.dispatchRows')).toContainText('Odbiorcy · 25')
+ await page.goto('/f2/#/kwalifikacja-odbiorcow')
+ const note=page.locator('[name=reason]')
+ await note.fill('Kontynuacja rozmowy',{timeout:6000})
+ const visible=page.locator('.qualificationReview tbody tr:visible')
+ for(const [key,count] of [[2,5],[1,4],[0,10]]){
+  await page.locator('[data-action="qualificationTab:'+key+'"]').click({timeout:6000})
+  await expect(visible).toHaveCount(count)
+  await expect(note).toHaveValue('Kontynuacja rozmowy')
+ }
+})

@@ -825,3 +825,17 @@ main:is([data-screen="4"],[data-screen="67"]) .bar select{width:auto;margin:0}
   max-height:86dvh;scroll-padding-block:1em 4.5em
  }
 }
+
+.campaignProgress{display:grid;grid-template-columns:55% 1fr;gap:1em;align-items:center}
+.campaignProgress b,.campaignProgress a{font-size:1.52em;font-weight:700}
+.campaignProgress progress{width:100%;accent-color:var(--accent)}
+.overview h2,.qualificationReview h2{margin-block:0}
+.qualificationReview td .row{flex-wrap:nowrap}
+.qualificationReview tbody tr:first-child{background:var(--sel)}
+.qualificationReview .tag{white-space:nowrap}
+.qualificationReview tbody tr:nth-child(n+2):nth-child(-n+6) .tag{background:#ffedef;color:#9e2337}
+.qualificationReview tbody tr:nth-child(n+7) .tag{background:#fff2d6;color:#825200}
+@media(min-width:1051px){
+ .qualificationReview td{padding-block:.84em}
+ .overview .module>section>.stack>.between:has(h2){padding:.55em;background:var(--soft);border-block:1px solid var(--line)}
+}

@@ -508,10 +508,20 @@ function sampleList(){
 function baseFlow(){
  const data=reportData()
  const action={draft:btn('baseApprove','Zatwierdź wersję 2'),approved:btn('baseStart','Uruchom wersję 2','primary'),running:btn('baseFirst','Odbierz wyniki 80 uczestników'),active:btn('baseFinish','Odbierz pozostałe wyniki'),complete:tag('Przetworzono 200 uczestników')}[data.phase]
- return stack(row(heading('Porty · wersja 2'),spacer,adam),metrics([['Rozpoczęto',data.started+' / 200'],['Przyjęte listy',data.letters],['Ludzie',data.replied.length],['Automaty',data.automatic]]),
-  list(['Wskaźnik',link(37,data.rate)],['Pozostało',200-data.started],['Stan',({draft:'Przygotowanie',approved:'Zatwierdzona',running:'Uruchomiona',active:'W toku',complete:'Zakończona'})[data.phase]]),
-  heading('Symulacja przebiegu'),row(action,data.phase==='active'?btn('freshBase','Nowa próba od zera'):''),
-  heading('Odpowiedzi uczestników'),replyRows(data))
+ const {days,schedule,waiting}=weeklyPlan()
+ const batches=days.map((day,d)=>[day+' '+(20+d)+' sty · 09:00','Porty',waiting.filter(r=>schedule.get(r.i)===d).length,btn('peekDay:'+d,'v2 · Pokaż','flat')]).filter(r=>r[2])
+ const issues=cohort().records.filter(r=>['Pauza','Zwrot','Sprzeciw','Automat'].includes(r.status))
+ const phase=({draft:'Przygotowanie',approved:'Zatwierdzona',running:'Uruchomiona',active:'W toku',complete:'Zakończona'})[data.phase]
+ return stack(between(heading('Porty · wersja 2'),tag(phase),adam),
+  '<div class="campaignProgress">'+stack('<b>'+data.started+' / 200</b> rozpoczętych','<progress aria-label="Rozpoczęte udziały" value="'+data.started+'" max="200"></progress>')+stack(link(37,data.rate),'<small>Odpowiedzi ludzi</small>')+'</div>',
+  row(...['Przyjęte listy · '+data.letters,'Automaty · '+data.automatic,'Pozostało · '+(200-data.started)].map(t=>'<span>'+t+'</span>')),
+  between(heading('Najbliższe wysyłki'),link(26,'Zobacz kolejkę')),
+  batches.length?table('Termin|Kampania|Odbiorcy|Wersja',batches.slice(0,3)):'Brak zaplanowanych wysyłek',
+  between(heading('Wyjątki · '+issues.length),link(3,'Zobacz odbiorców')),
+  issues.length?table('Odbiorca|Firma|Przyczyna',issues.slice(0,3).map(r=>[recordLink(2,r.i,r.name),esc(r.company),tag(r.status)])):'Brak wyjątków',
+  heading('Odpowiedzi uczestników'),replyRows(data),
+  heading('Symulacja przebiegu'),row(action,data.phase==='active'?btn('freshBase','Nowa próba od zera'):''))
+
 }
 function replyRows(data){
  return table('Odbiorca|Firma|Liczba wiadomości|Decyzja',data.replied.map(r=>[
@@ -795,6 +805,13 @@ function action(a,k){
  case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
  case 'queueSearch':s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
+ case 'peekDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=+k;s.queuePage=0;persist();location.hash=url(26);return
+ case 'qualificationTab':{
+  const area=$('.qualificationReview')
+  area.querySelectorAll('button[data-action^="qualificationTab:"]').forEach((b,i)=>{b.classList.toggle('current',i===+k);b.setAttribute('aria-pressed',String(i===+k))})
+  area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.cells[2].textContent!==(k==='1'?'Wykluczono':'Blokada'))
+  return
+ }
  case 'queueDay':s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0;break
  case 'queuePerson':
   s.person=+k;s.filter=s.status=s.lang='';s.bulk=[];s.page=Math.floor(+k/15)+1;location.hash=url(3);break
@@ -1378,7 +1395,7 @@ function campaignDirectory(){
  return title('Kampanie',link(26,'Kolejka'),link(28,'Szablony'),spacer,btn('freshCampaign','＋ Nowa kampania','primary'),btn('menu','Wszystkie widoki'))+
  grid(stack(controls,data.length?table('Nazwa kampanii|Typ|Właściciel|Status|Postęp|Odpowiedzi',data):'Brak kampanii dla tych filtrów.'),panel,'module campaignDirectory')
 }
-function queueView(){
+function weeklyPlan(){
  const daily=Number(s.fields[45]?.limit??50),reserve=Number(s.fields[45]?.reserve??10)
  const limit=Math.max(0,daily-Math.max(reserve,s.manual||0))
  const stopped=!s.campaign||s.broken||s.replyDown||s.edgeOff||s.unknown||s.withdrawn
@@ -1397,6 +1414,10 @@ function queueView(){
   batch.forEach(r=>schedule.set(r.i,d))
   return btn('queueDay:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
  })
+ return {daily,reserve,limit,active,waiting,limitPorty,schedule,days,slots}
+}
+function queueView(){
+ const {daily,reserve,limit,active,waiting,limitPorty,schedule,days,slots}=weeklyPlan()
  const filtered=waiting.filter(r=>(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.queueWeekday==null||schedule.get(r.i)===s.queueWeekday)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
  const offset=(s.queuePage||0)*12
  const shown=filtered.slice(offset,offset+12)
@@ -1773,7 +1794,7 @@ function screen(n){
  if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),link(26,'Plan wysyłek'))+grid(stack(left,extraPanel(n)),stack(log,right,sections.main),'module scheduleDesk')
  if(n===47)return intro+grid(left+sections.main,log+right+sections.detail,'domainDesk')
  if(n===8)sections.side=stack(heading('Grupy ręczne'),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
- if(n===20)return intro+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
+ if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
  if([25,37].includes(n))sections.side=''
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
@@ -1812,13 +1833,14 @@ function screen(n){
 
  case 18:return campaignDirectory()
  case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',['PL','EN','DE','TR','RU','LT','LV','IT','FR']),area('description','Cel i grupa odbiorców',''),s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter',tag('Śledzenie wyłączone'),save('Zapisz szkic'),link(18,'Wróć do kampanii')))
- case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),btn('pause',s.campaign?'Wstrzymaj':'Wznów'),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
+ case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
-  const decision=s.stop||s.unsub||s.archived?'Blokada':s.exception?'Wyjątek':s.personPaused?'Pomiń · pauza':'Czeka na decyzję'
+  const decision=s.stop||s.unsub||s.archived?'Kontakt zablokowany':s.exception?'Wyjątek':s.personPaused?'Pomiń · pauza':'Czeka na decyzję'
   const source=stack(heading('Źródła odbiorców'),link(10,'Import · 220 wierszy'),link(8,'Grupy i segmenty'),'<hr>',heading('Podsumowanie importu'),list(['Duplikaty',8],['Błędy',3],['Kandydaci',209]),link(12,'Blokady'))
-  const conflicts=stack(heading('Konflikty i wykluczenia'),table('Kontakt|Powód|Decyzja',[[marta,'Otwarta szansa',decision],['Baltic Marina','Aktywny klient','Pomiń w pozyskaniu']]),heading('Wykluczenia i blokady'),table('Adres|Przyczyna|Decyzja',excluded))
-  const detail=stack(row(ava(marta),heading(marta)),link(2,'Port · Otwórz kartę'),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))
+  const rows=[[row(ava(marta),recordLink(2,0,marta)),'Port',tag(decision),'Otwarta szansa'],...excluded.map(([address,reason,result])=>[row(ava(address),esc(address)),address.split('@')[1],tag(result),reason])]
+  const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Domena lub firma|Decyzja|Powód',rows))+'</div>'
+  const detail=stack(row(ava(marta),heading(marta)),link(2,'Port · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))
   return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',8],['Błędy',3],['Kandydaci',209],['Wykluczenia',4],['Blokady',5]])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
