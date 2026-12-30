@@ -1411,3 +1411,7 @@ Przy rozpoznanym terminie formularz mobilny udostępnia dwa osobne pola daty i c
 Dodano wariant próby Chromium z włączeniem 2FA przez API, kodami odzyskiwania w formularzu i odwołaniem sesji. Trzeci kontekst sprawdza ponowne użycie zużytego kodu. W tym wariancie wyłączono utrwalanie śladów i zrzutów formularzy. Oczekuje na CI. Poprzedni przebieg e6dcb74 potwierdził 337 prób backendu, w tym wygaśnięcie eksportu podczas przygotowania.
 
 Poprawiona próba walidacji odzyskania hasła w F2 przeszła wraz z całym zestawem [399/399](https://github.com/Lipskus/MailLido/actions/runs/52846588234) na d0ba4bc.
+
+### F2 · 13 i 55 · po pomiarze pozycji wierszy
+
+Na 13 zmniejszono odstęp przed porównaniem. Na 55 zgrupowano próbę magazynu z wynikiem i ustawiono obok siebie zapis oraz wykonanie. Dla częstotliwości tygodniowej można ustawić dzień. Próba 26 sprawdza jego powrót po odświeżeniu i odmowę wykonania kopii po niezapisanej zmianie.

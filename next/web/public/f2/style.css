@@ -2014,3 +2014,27 @@ main[data-screen="66"] .phoneDeadline input{width:100%;min-width:0;padding-inlin
  main[data-screen="66"] .task .box .phoneDeadline label{display:flex;align-items:center;gap:.65em}
  main[data-screen="66"] .task .box .phoneDeadline label:first-child{display:grid;grid-template-columns:46% minmax(0,1fr);gap:0}
 }
+
+main[data-screen="55"] .bar h1 svg{color:var(--accent);width:1.04em;height:1.04em;vertical-align:-.1em;margin-right:.45em}
+main[data-screen="55"] .bar h1 a{color:inherit;text-decoration:none}
+main[data-screen="55"] .bar h1 a:hover{text-decoration:underline}
+main[data-screen="55"] .backupDesk section .probeRow{display:flex;align-items:center;gap:.8em}
+main[data-screen="55"] .backupDesk section .probeRow button{width:auto;flex:none}
+.pairCommands{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+.pairCommands button{overflow-wrap:anywhere}
+@media(min-width:1301px){
+ main[data-screen="55"] .backupDesk .pairArchive td{padding-block:.15em}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive{margin-top:1.3em;padding-top:1.05em}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive>small{max-width:29em;display:block}
+ main[data-screen="55"] .backupDesk .pairArchive h2{margin-bottom:.14em}
+ main[data-screen="55"] .backupDesk .pairArchive td .tag{font-size:.95em}
+ main[data-screen="13"]>.bar{padding-block:.2em .6em;min-height:2.86em}
+ main[data-screen="13"] .mergeDesk .module>*{padding-top:.45em}
+ main[data-screen="13"] .mergeDesk .mergeReview>small{display:block;margin-top:.38em}
+ main[data-screen="13"] .mergeReview small+.scroll{margin-top:.6em}
+ main[data-screen="13"] .mergeReview th{padding-block:1.22em}
+ main[data-screen="13"] .mergeReview td{font-size:1.05em;padding-block:.79em}
+ main[data-screen="13"] .mergeDesk .module>aside .stack>*+*{margin-top:.3em}
+ main[data-screen="13"] .mergeDesk .module>aside .row>*+*{margin-top:0}
+}
+.backupDesk label[hidden]{display:none}

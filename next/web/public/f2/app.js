@@ -877,6 +877,7 @@ function render(){
  if(id===32&&!denied)filterCases()
  if(id===55&&!denied){
   backupProbeStatus()
+  backupWeekday()
   root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
  }
  if(id===15&&!denied)filterMaterials()
@@ -1432,6 +1433,7 @@ document.addEventListener('input',e=>{
  }
  if(id===52&&name==='mode')tlsOptions()
  if(id===47&&name==='selector')previewDkim()
+ if(id===55&&name==='frequency')backupWeekday()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
  if([60,61,63,64].includes(id)&&e.target.hasAttribute('aria-invalid')){
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
@@ -2976,6 +2978,12 @@ function trialDetails(key){
    '<p class="warning">Brak decyzji: '+esc(missing.join(', '))+'. Sprawdź nowszy dziennik i uzgodnij identyfikatory przed wznowieniem.</p>',
   controls,checks,'Porównanie decyzji obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
 }
+function backupWeekday(){
+ const day=field('backupDay')
+ if(!day)return
+ day.disabled=field('frequency').value!=='Co tydzień'
+ day.closest('label').hidden=day.disabled
+}
 function backupProbeStatus(){
  const target=$('#backupProbe')
  if(!target)return
@@ -3011,7 +3019,7 @@ function backupDesk(){
   const {created,sent}=pairTransfer(key,prefix==='CRM')
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),tag('Plik poprawny'))
  }
- const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),btn('testStorage','Testuj cel'),'<small id="backupProbe" aria-live="polite"></small>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),btn('save','Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie','primary'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading('Szczegóły wybranej pary · '+esc(key)),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
@@ -3780,7 +3788,7 @@ function screen(n){
   return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
    stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
- case 55:return intro+backupDesk()
+ case 55:return serviceTitle('Kopie zapasowe')+backupDesk()
  case 56:return serviceTitle('Odtwarzanie w izolacji')+restoreDesk()
  case 57:return serviceTitle('Aktualizacje')+releaseDesk()
 
@@ -4133,7 +4141,7 @@ function extra(a,k){
  }
  case 'makePair':{
   const saved=s.fields[55]
-  if(!saved||['time','retention','storage','frequency','backupPath'].some(name=>saved[name]!==val(name)))return notice('Zapisz ustawienia przed wykonaniem kopii próbnej.')
+  if(!saved||(saved.frequency==='Co tydzień'&&saved.backupDay!==val('backupDay'))||['time','retention','storage','frequency','backupPath'].some(name=>saved[name]!==val(name)))return notice('Zapisz ustawienia przed wykonaniem kopii próbnej.')
   const key='DEMO-'+String((s.createdPairs?.length||0)+1).padStart(3,'0')
   s.createdPairs??=[];s.createdPairs.unshift(key)
   s.pairDates??={};s.pairDates[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
