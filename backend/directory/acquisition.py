@@ -16,6 +16,7 @@ from campaigns.models import SendAttempt, SendIntent
 from contacts.models import OutboundBlock
 from conversations.models import Message
 from mailboxes.access import require_mailbox
+from mailboxes.models import MailboxGrant
 from recipient_control.models import Suppression
 from sales.models import Opportunity, Task
 
@@ -78,7 +79,8 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
     """Only for acquisition. A reservation is not approval to send."""
     org = membership_for(user).organization_id
     Organization.objects.select_for_update().get(pk=org)
-    if writer(user).organization_id != org:
+    member = writer(user)
+    if member.organization_id != org:
         raise PermissionDenied()
     person = scope(user).select_for_update().filter(pk=person_id).first()
     if person is None:
@@ -91,7 +93,7 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
     )
     if intent is None:
         raise PermissionDenied()
-    require_mailbox(user, intent.campaign.mailbox_id, write=True)
+    mailbox = require_mailbox(user, intent.campaign.mailbox_id, write=True)
     if (
         intent.campaign.purpose != "marketing"
         or intent.campaign.state != "running"
@@ -191,11 +193,41 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
     if accepted.filter(finished_at__gt=since).exists() or replies.exists():
         return "review"
 
+    grant = (
+        MailboxGrant.objects.select_for_update()
+        .filter(user=user, mailbox=mailbox, can_send=True)
+        .first()
+    )
+    if grant is None:
+        raise PermissionDenied()
+    # A new grant or a different message requires a fresh review even without an opportunity.
+    values = [
+        str(member.pk),
+        member.security_version,
+        str(grant.pk),
+        str(mailbox.pk),
+        mailbox.configuration_version,
+        mailbox.email,
+        str(person.pk),
+        str(person.owner_id),
+        person.revision,
+        sorted(map(str, identities)),
+        str(intent.pk),
+        str(intent.campaign_id),
+        str(intent.contact_id),
+        intent.recipient,
+        intent.subject,
+        intent.text,
+        intent.html,
+    ]
+    snapshot = hashlib.sha256(json.dumps(values).encode()).hexdigest()
     hold, created = FirstContact.objects.get_or_create(
-        intent=intent, defaults={"person": person, "decision": approved}
+        intent=intent, defaults={"person": person, "decision": approved, "snapshot": snapshot}
     )
     if not created:
-        return "existing" if hold.person_id == person.pk else "review"
+        if hold.person_id != person.pk or hold.snapshot != snapshot:
+            return "review"
+        return "existing"
     if approved:
         audit(user, "directory.opportunity_exception", intent.pk)
     audit(user, "directory.first_contact_reserved", intent.pk)

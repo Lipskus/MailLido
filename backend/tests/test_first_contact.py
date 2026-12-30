@@ -492,3 +492,40 @@ def test_repeat_import_preserves_stop_on_secondary_address(pair, client, public)
         assert reserve_first_contact(user, person["id"], intents[0].pk) == "blocked"
     assert not FirstContact.objects.exists()
     assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "change", ["grant", "security", "mailbox", "message", "address", "person", "legacy"]
+)
+def test_first_contact_without_opportunity_is_bound_to_the_reviewed_state(pair, settings, change):
+    settings.CORE_SENDING_ENABLED = True
+    user, person, (other, target) = pair
+    mailbox = target.campaign.mailbox
+    assert reserve_first_contact(user, person.pk, target.pk) == "reserved"
+    assert reserve_first_contact(user, person.pk, target.pk) == "existing"
+    hold = FirstContact.objects.get(intent=target)
+    assert len(hold.snapshot) == 64
+    assert hold.decision == {}
+    if change == "grant":
+        MailboxGrant.objects.filter(user=user, mailbox=mailbox).delete()
+        MailboxGrant.objects.create(user=user, mailbox=mailbox, can_send=True)
+    elif change == "security":
+        Membership.objects.filter(user=user).update(security_version=2)
+    elif change == "mailbox":
+        Mailbox.objects.filter(pk=mailbox.pk).update(configuration_version=2)
+    elif change == "message":
+        SendIntent.objects.filter(pk=target.pk).update(text="A different offer")
+    elif change == "address":
+        PersonAddress.objects.filter(person=person, identity_id=other.contact_id).delete()
+    elif change == "person":
+        Person.objects.filter(pk=person.pk).update(revision=2)
+    else:
+        FirstContact.objects.filter(pk=hold.pk).update(snapshot="")
+    assert reserve_first_contact(user, person.pk, target.pk) == "review"
+    assert deliver(target.pk) == "acquisition_blocked"
+    target.refresh_from_db()
+    assert target.state == "blocked"
+    assert deliver(target.pk) == "not_claimed"
+    assert not SendAttempt.objects.exists()
+    assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1

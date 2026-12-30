@@ -1219,3 +1219,7 @@ Bieżący wpis pokazuje aktualne imię i adres, a zdarzenia zachowują dane z ch
 ### F2 · 13 i powroty 01–59
 
 W koszu podgląd pojedynczego listu nie pokazuje późniejszych odpowiedzi. Osobno sprawdzamy przywrócenie listu i rozmowy. W 1609f16 na zrzutach prób 10 i 31 widać podświetlony wiersz oraz komunikat, w 20 i 52 podświetlenie kalendarza. Aby odróżnić zmianę treści od zmiany obrazu, CI dodatkowo porównuje tekst, widoczne pola, akcje i otwarcie paneli przed przeładowaniem i po nim. W raporcie pozostają nazwy kategorii różnic, bez wartości pól. Wyniki w toku.
+
+### F3 · 41 i 42 · ważność rezerwacji
+
+Dodano do weryfikacji siedem wariantów po rezerwacji bez wyjątku dla szansy sprzedaży. Ponowne przyznanie skrzynki nowym wpisem, zmiana wersji dostępu, konfiguracji skrzynki, wiadomości, adresów lub osoby i brak danych historycznych wymagają ponownej oceny. F2 [36cf556](https://github.com/Lipskus/MailLido/actions/runs/52836324386) · 370/370 prób, w tym 08 po zmianie adresu.
