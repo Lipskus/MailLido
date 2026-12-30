@@ -1447,3 +1447,7 @@ Zamknięcie z listy albo karty wymaga potwierdzenia daty i wartości lub jawnego
 ### F2 · weryfikacja 12be83c
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52848063773) · 404/404 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 59/59 bez zmian tekstu, widocznych pól, paneli i akcji. Różnice pikseli po odświeżeniu wystąpiły w 39 parach. W Foundation 21ae290 przeszło 9/9 zadań po rozdzieleniu środowisk. Potwierdzono trzeci kontekst dla powtórnego użycia kodu i odebranie wątku przy otwartym formularzu.
+
+### F2 · 66 · czytelność terminu
+
+Po porównaniu 992 × 1586 poprawiono łamanie etykiety godziny i dodano identyfikację rozmówcy oraz firmy na arkuszu zadania. Nowa próba mierzy liczbę wierszy podpisu i prawą krawędź przy 360, 640, 720 oraz 992 px.

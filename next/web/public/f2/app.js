@@ -441,7 +441,7 @@ function phoneDeadline(when,de){
  const date=matched?[matched[3],matched[2],matched[1]].join('-'):iso?.[1]
  const time=matched?.[4]||iso?.[2]
  if(!date||!time||agendaDeadline(date)==='Do ustalenia'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return input('when','Termin',when)
- return '<div class="phoneDeadline">'+input('callDate',de?'Datum':'Data',date,'date')+input('callTime',de?'Uhrzeit':'Godzina',time,'time')+'</div>'
+ return '<div class="phoneDeadline">'+input('callDate',de?'Datum':'Data',date,'date')+input('callTime','<span>'+(de?'Uhrzeit':'Godzina')+'</span>',time,'time')+'</div>'
 }
 function callDeadline(){
  if(id!==66||!field('callDate'))return val('when')
@@ -459,6 +459,7 @@ function taskForm(i=0){
  const save=c.task?(de?'Änderungen speichern':'Zapisz zmiany'):(de?'Aufgabe speichern':'Zapisz zadanie')
  return stack(
   between('<h3>'+icon(id===66?'phone':'date')+' '+label+'</h3>',btn('closeTask','<span aria-label="'+close+'">×</span>','mobile')),
+  id===66?'<div class="callIdentity">'+icon('user')+esc(i?people[i][0]:directoryName())+'<span>'+esc(i?people[i][1]:s.affiliation||'Port')+'</span></div>':'',
   input('number',id===66?(de?'Telefonnummer':'Numer telefonu'):call,c.task?.number||(i?'':s.phone),'tel'),
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
   id===66?phoneDeadline(deadline,de):input('when','Termin',deadline),

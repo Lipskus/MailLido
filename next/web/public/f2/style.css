@@ -2042,3 +2042,15 @@ main[data-screen="55"] .backupDesk section .probeRow button{width:auto;flex:none
 button.boardSum.flat{padding:.12em .2em;color:inherit;text-align:right;font-size:inherit}
 button.boardSum.flat:is(:focus-visible,:hover){text-decoration:underline;color:var(--accent)}
 .dealSelection .between,.dealSelection .row{flex-wrap:wrap}
+
+.callIdentity{display:flex;align-items:center;gap:.65em;overflow-wrap:anywhere}
+.callIdentity svg{width:1.15em;height:1.15em;flex:none}
+.callIdentity span{border-left:1px solid var(--line);padding-left:1em}
+.phoneDeadline label span{white-space:nowrap;flex:none}
+@media(min-width:640px){
+ main[data-screen="66"] .task .box .phoneDeadline{grid-template-columns:1.24fr 1fr}
+ main[data-screen="66"] .task .box .phoneDeadline label:first-child{grid-template-columns:47% minmax(0,1fr)}
+ main[data-screen="66"] .task .box .phoneDeadline label:last-child{display:grid;grid-template-columns:max-content minmax(0,1fr)}
+ main[data-screen="66"] .task .box .phoneDeadline input{font-size:.92em}
+ main[data-screen="66"] .task .box .callIdentity{margin-top:.35em}
+}

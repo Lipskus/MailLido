@@ -108,3 +108,22 @@ test('27 · 360 px German day and time fields preserve a scheduled call without 
  await page.locator('[data-action="phoneTab:1"]').click()
  await expect(page.locator('#phonePanel1')).toContainText('22.01.2025 15:45')
 })
+
+test('27 · the mobile sheet shows the contact and keeps its time label on one line',async({page})=>{
+ await page.goto('/f2/#/widok-mobilny')
+ const sheet=page.locator('.inbox>.task')
+ const label=sheet.locator('.phoneDeadline label span')
+ await expect(sheet.locator('.callIdentity')).toContainText('Marta Nowak')
+ await expect(sheet.locator('.callIdentity')).toContainText('Port')
+ for(const width of [360,640,720,992]){
+  await page.setViewportSize({width,height:width===992?1586:800})
+  await expect(label).toHaveText('Godzina')
+  const bounds=await label.evaluate(el=>{
+   const range=document.createRange()
+   range.selectNodeContents(el)
+   return {lines:range.getClientRects().length,right:el.parentElement!.getBoundingClientRect().right}
+  })
+  expect(bounds.lines).toBe(1)
+  expect(bounds.right).toBeLessThanOrEqual(width+1)
+ }
+})
