@@ -127,6 +127,7 @@ function handlePeer(data){
    switch(data.action){
     case 'send':
      if(!s.shareMail||(team?.remote&&!s.allowReply))break
+     if(inactiveAccount(email)){message='Skrzynka jest nieaktywna.';break}
      if(s.rules?.all||s.archived){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
      else if(sameResolvedAttempt(data.body))message='Sprawdź decyzję dla #P-1042'
@@ -1121,6 +1122,7 @@ function action(a,k){
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
+   if(inactiveAccount(email))return notice('Skrzynka jest nieaktywna.')
    if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}
@@ -1507,6 +1509,7 @@ function proofFile(proof,index){
 function controlBatch(action){
  const batch=previewBatch(),reason=outreachReason(s.kind,batch.policy)
  const signature=JSON.stringify(batch)
+ if(!accounts().includes(batch.sender)||inactiveAccount(batch.sender))return notice('Skrzynka jest nieaktywna.')
  if(reason||!batch.address)return notice(reason||'Brak adresu')
  if([batch.address,batch.sender].some(value=>/[\r\n]/.test(value)))return notice('Sprawdź adresy.')
  if(action==='signBatch'){
@@ -3248,6 +3251,7 @@ function extra(a,k){
   s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];break
  case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';paired?.changed();break
  case 'forwardMail':
+  if(inactiveAccount(email))return notice('Skrzynka jest nieaktywna.')
   if(s.blockedFile)return notice('Plik w kwarantannie.')
   if(!val('forwardTo')||!field('forwardTo').validity.valid||!val('forward'))return notice('Podaj adres i treść.')
   s.letters??=[];s.letters.unshift({subject:offer,body:s.forward,to:s.forwardTo,sender:email})
@@ -4043,8 +4047,9 @@ function extra(a,k){
   break
  }
  case 'compose':{
+  if(!accounts().includes(val('sender'))||inactiveAccount(val('sender')))return notice('Skrzynka jest nieaktywna.')
   const recipients=['to','cc','bcc'].flatMap(k=>val(k).split(/[,;]/)).map(v=>v.trim().toLowerCase()).filter(Boolean)
-  if((s.rules?.all||s.archived)&&recipients.includes(s.mail.toLowerCase()))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
+  if((s.rules?.all||s.archived)&&[s.mail,s.fields[5]?.alternate].some(x=>x&&recipients.includes(x.toLowerCase())))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
   if(s.attached&&(s.fileCopies!==copyRecipients(val('cc'),val('bcc'))||s.fileStale||(s.fileFor===s.mail&&s.fileEmployer!==(s.affiliation||'Port'))||s.withdrawn||val('to').trim().toLowerCase()!==(s.fileFor||s.mail).toLowerCase()))return notice('Zmieniono powiązanie lub adres. Usuń załącznik i sprawdź dostęp do dokumentu.')
   if(s.attached&&!materialRecipientsAllowed(materialIndex(s),val('to'),val('cc'),val('bcc')))return notice('Usuń załącznik. Oferta Portu wymaga potwierdzonych adresów tej firmy.')
   if(s.oldFile&&s.retired)return notice('Wersja wycofana. Wybierz inny materiał.')
@@ -4064,7 +4069,7 @@ function extra(a,k){
  case 'attach':approveAttachment(false);break
  case 'restore':conversation(+k).folder='Do odpowiedzi';msg='Przywrócono lokalnie';break
  case 'stop':delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
- case 'sample':if(id===43&&inactiveAccount(selectedMailbox()))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
+ case 'sample':if(id===43&&inactiveAccount(selectedMailbox())||id===46&&inactiveAccount(val('sender'))||id===25&&inactiveAccount(email))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25)s.tested=true;msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!s.tested||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(s.translationHold||!s.approved||s.withdrawn||s.edgeOff||s.broken||s.replyDown||s.started||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break

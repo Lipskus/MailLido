@@ -1027,3 +1027,7 @@ Na zrzucie 6929396 stara reguła dwóch kolumn przenosiła edytor TLS pod tabel�
 ### F2 · weryfikacja 6929396
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. Ponowna ocena obrazów 26, 47, 50, 51 i 52. Na 52 udział dużych różnic spadł mimo złamania układu, dlatego dodano osobną kontrolę pozycji paneli. Liczba zmienionych par po odświeżeniu pozostaje równa 38 z 59.
+
+### F2 · 11 · usterka jednej skrzynki
+
+Dwie karty próbują odpowiedzieć z nieaktywnej skrzynki. Próbne odpowiedzi, przekazanie i nowa wiadomość wymagają aktywnego nadawcy. Zmiana na inną działającą skrzynkę pozwala kontynuować pracę. Wariant obejmuje zachowanie szkicu i kontrolę widoku Wysłane. e25834b przeszedł 332/332 testy.
