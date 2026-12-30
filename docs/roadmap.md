@@ -859,3 +859,7 @@ Dodano odczyt własnych propozycji, złożenie propozycji, odmowę, wycofanie i 
 ### F2 · 15 i 53 · biblioteka i kopie
 
 Dziesięć materiałów demonstracyjnych i oddzielna kwarantanna. Foldery, daty, dostęp, szczegóły i powiązania zależą od rekordu. Szkic i wysłana kopia zachowują numer materiału po zmianie podglądu. Brak plików produkcyjnych. W próbie 08 test rozwija element summary, ponieważ licznik zawiera tę samą frazę.
+
+### F2 · 19 i ekran 30 · prognozy i zamknięcie
+
+Wprowadzono daty i prawdopodobieństwa dla pierwszych dziesięciu przykładowych szans. Po wygranej widoczny jest wynik 100%, po przegranej 0%. Ponowne otwarcie odtwarza poprzednią prognozę, także zapisane zero i usuniętą datę. Test w CI.

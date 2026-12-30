@@ -2248,6 +2248,17 @@ function restoreDesk(){
 }
 const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
 const money=(n,c='EUR')=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' '+c
+const sampleForecasts={
+ primary:[60,'2025-03-15'],second:[60,'2025-03-31'],
+ 'lead0-0':[20,'2025-02-28'],'lead0-1':[20,'2025-03-25'],'lead0-2':[20,'2025-03-21'],'lead0-3':[20,'2025-04-04'],
+ 'lead1-0':[40,'2025-03-20'],'lead1-1':[40,'2025-03-18'],'lead1-2':[40,'2025-03-27'],'lead1-3':[40,'2025-03-10']
+}
+function forecastFor(deal){
+ const [chance='',close='']=sampleForecasts[deal.key]||[]
+ const saved=s.dealInfo?.[deal.key]??{chance,close}
+ const closed=salesStages.slice(4).includes(deal.stage)
+ return {...saved,closed,chance:closed?(deal.stage==='Wygrane'?100:0):saved.chance}
+}
 function pipelineData(){
  const deals=[{key:'primary',name:offer,stage:s.stage,value:12000,unit:'EUR',owner:adam,i:0},{key:'second',name:'Druga oferta · Port',stage:s.otherLost?'Przegrane':'Oferta',value:8000,unit:'PLN',owner:ewa,i:0}]
  salesStages.slice(0,5).forEach((stage,index)=>{
@@ -2299,10 +2310,10 @@ function salesDesk(n){
   const visible=rows.slice(offset,offset+10)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...salesStages],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
-  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map((stage,i)=>between('<span class="stageLabel stage'+i+'">'+stage+'</span>',String(data.filter(d=>d.stage===stage).length))),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),...salesStages.map((stage,i)=>between('<span class="stageLabel stage'+i+'">'+stage+'</span>',i>=4?tag(i===4?'Zamykający · 100%':'Zamykający · 0%'):'',String(data.filter(d=>d.stage===stage).length))),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',salesStages,target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
   const entries=visible.map(r=>{
-   const info=s.dealInfo?.[r.key]
-   const chance=r.stage==='Wygrane'?100:r.stage==='Przegrane'?0:info?.chance
+   const info=forecastFor(r)
+   const chance=info.chance
    const owner=row(ava(r.owner),r.owner)
    const email=contactMail(r.i)
    const check='<input type="checkbox" data-compare-deal="'+r.key+'" aria-label="Porównaj: '+esc(r.name)+'" '+(s.comparedDeals?.includes(r.key)?'checked':'')+'>'
@@ -2314,8 +2325,8 @@ function salesDesk(n){
   })
   const pager=between(row('<span>Liczba: '+rows.length+'</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>'),
    row(offset?btn('dealPage:'+(offset-10),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+10<rows.length?btn('dealPage:'+(offset+10),'Dalej'):''))
-  const details=target?s.dealInfo?.[target.key]:null
-  const forecast=target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
+  const details=target?forecastFor(target):null
+  const forecast=details?.closed?mint(between('Wynik · '+target.stage,details.chance+'%')+'<p>Prognozę można zmienić po ponownym otwarciu szansy.</p>'):target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
   return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('Szansa|Firma|Kontakt|Wartość|Etap|Prawd.|Zamknięcie|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
@@ -3246,6 +3257,8 @@ function extra(a,k){
   s.dealHistory??=[];s.dealHistory.unshift(s.otherLost?'Utrata · '+s.otherLost:'Ponownie otwarta');break
  case 'resendOffer':if(s.stop||s.unsub)return notice('Sprawdź sprzeciw.');s.copies=(s.copies||1)+1;break
  case 'forecast':{
+  const deal=pipelineData().find(r=>r.key===k)
+  if(!deal||forecastFor(deal).closed||!field('chance'))return notice('Sprawdź etap szansy.')
   const chance=val('chance')
   if(field('chance').validity.badInput||!field('chance').validity.valid||!field('close').validity.valid)return notice('Sprawdź datę i prawdopodobieństwo od 0 do 100%.')
   s.dealInfo??={};s.dealInfo[k]={chance,close:val('close')};s.dealKey=k
