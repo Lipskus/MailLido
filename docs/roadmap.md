@@ -1603,3 +1603,7 @@ W katalogu testowym zdarzenie potwierdzenia jest przypisane do listy i adresu. P
 ### F2 · weryfikacja e6f251e
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Po odświeżeniu 59/59 par ma ten sam widoczny tekst, stan pól, akcje i panele. Brak zgłoszeń sondy w 268 widokach. W porównaniu z 5ed885c udział pikseli z różnicą ponad 32 wzrósł o 0,48 p.p. na 07 i 1,02 p.p. na 67. Na 07 ostatnie pliki nadal wypadają poniżej dolnej krawędzi. Na 67 aktywna sprawa jest niżej niż w koncepcji.
+
+### F2 · 07 i 26 · widoczność plików i porządek kolejki
+
+Skorygowano odstępy tabel, aktywności i materiałów firmy. Próba w rozmiarze makiety wymaga pełnej widoczności ostatniego pliku bez przewijania. W kolejce sortowanie obejmuje dzień i godzinę, pozycje bez terminu zostają na końcu. Wybrana partia pozostaje ta sama.

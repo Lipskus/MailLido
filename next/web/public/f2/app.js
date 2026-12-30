@@ -1356,6 +1356,7 @@ function action(a,k){
   s.campaignType=field('campaignType').selectedIndex?val('campaignType'):''
   s.campaignState=field('campaignState').selectedIndex?val('campaignState'):''
   delete s.campaignRow;break
+ case 'queueOrder':s.queueDescending=!s.queueDescending;break
  case 'batch':s.batchKey=k;break
  case 'drill':s.openBatch=k;s.queuePage=0;break
  case 'batches':s.queueTerm='';s.queueWeekday=s.openBatch=null;s.queuePage=0;break
@@ -2508,14 +2509,17 @@ function queueView(){
   if(fits(d)&&members.length)batches.push({key:(d+1)+region,region,members,d})
  }
  const batch=batches.find(b=>b.key===s.batchKey)||batches[0]
+ const start=b=>b.d*24+Number(hours.get(b.members[0].i)?.slice(0,2)||0)
+ batches.sort((a,b)=>a.d<0||b.d<0?Number(a.d<0)-Number(b.d<0):(start(a)-start(b))*(s.queueDescending?-1:1))
+ const order=btn('queueOrder','Termin wysyłki '+(s.queueDescending?'↓':'↑'),'flat')
  const reason=s.withdrawn?'Cofnięto uprawnienia':s.broken?'Brak odbioru IMAP':s.replyDown?'Brak odbioru Reply-To':s.edgeOff?'Usługa rezygnacji niedostępna':s.unknown?'Nieznany wynik wysyłki':!s.campaign?'Pauza kampanii':!active?'Kampania nieaktywna':'Limit tygodnia'
  const counts='<div class="queueLegend">W planie: '+schedule.size+' · Wstrzymane: '+(waiting.length-schedule.size)+'</div>'
  const inspecting=s.queueWeekday!=null||!!s.queueTerm||!!s.openBatch
  const batchRows=batches.map(b=>[when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat'),email,b.members.length,tag(b.d<0?'Wstrzymano':'Zaplanowano'),b.d<0?reason:s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
  const emptySender=stack(heading(esc(sender)),'Brak partii dla tej skrzynki.',link(24,'Zasady nadawców'))
  const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],...(batch.d<0?[['Przyczyna',reason]]:[]),['Planowany termin',when(batch.members[0])],['Ostatni termin',when(batch.members.at(-1))],['Na godzinę',accountLimits(email).hour||10],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak partii w wybranym stanie'
- const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table('Termin wysyłki|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
- const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
+ const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table(order+'|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows).replace('<th>','<th aria-sort="'+(s.queueDescending?'descending':'ascending')+'">'):'Brak oczekujących partii'
+ const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob 25 sty|Niedz 26 sty',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
  const {allocation,available,day}=sharedCapacity()
  const meters=allocation.map((count,i)=>'<div class="dispatchMeter">'+between(esc(i?'Mariny DE':'Porty'),'<strong>'+count+' / '+available+'</strong>')+'<progress aria-label="'+(i?'Mariny DE':'Porty')+'" value="'+count+'" max="'+(available||1)+'"></progress></div>')
  const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,i?0:s.manual||0)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)

@@ -2216,3 +2216,29 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="30"] .dealList aside{background:var(--bg);padding:1em}
  main[data-screen="30"] .stageSetting{padding-block:.42em}
 }
+
+.dispatchRows th [data-action=queueOrder]{font:inherit;color:inherit;padding:0}
+.dispatchRows th [data-action=queueOrder]:hover{text-decoration:underline}
+.dispatchRows tr:has(.current){background:var(--sel)}
+@media(min-width:1301px){
+ main[data-screen="7"] .workspace{grid-template-columns:22.9% 77.1%}
+ main[data-screen="7"] .workspace .module>section{padding:.45em 1em}
+ main[data-screen="7"] .module>section .stack>*+*{margin-top:.54em}
+ main[data-screen="7"] .module>section>.stack>.tabs{padding-inline:.25em}
+ main[data-screen="7"] .module>section .companyEvents .event>div{padding-block:.27em}
+ main[data-screen="7"] .module>section .companyEvents .event{margin-top:.2em}
+ main[data-screen="7"] .module>section .companyEvents .event::before{top:.4em}
+ main[data-screen="7"] .module>section .companyMaterials{margin-top:.75em}
+ main[data-screen="7"] .module>section .companyMaterials td{padding-block:.19em}
+ main[data-screen="7"] .module>section :is(.portStaff,.portDeals) td{padding-block:.45em}
+ main[data-screen="7"] .module>section .companyMaterials td .flat{padding-block:0;min-height:1.55em}
+ main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.64em}
+ main[data-screen="26"] .dispatchRows section th{padding-block:.65em}
+ main[data-screen="26"] .dispatchRows section th:first-child{width:20%}
+ main[data-screen="26"] .dispatchRows section th:nth-child(2){width:21%}
+ main[data-screen="26"] .dispatchRows section th:nth-child(3){width:20%}
+ main[data-screen="26"] .dispatchRows section th:nth-child(4){width:11%}
+ main[data-screen="26"] .dispatchRows section td button.current{background:transparent}
+ main[data-screen="26"] .dispatchRows section td:nth-child(2) button{padding-inline:.2em}
+ main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){text-align:center}
+}

@@ -90,3 +90,12 @@ test('48 · company files open the exact language and version and reflect withdr
  await expect(files.locator('tr').filter({hasText:'Oferta_Port_v1.pdf'})).toContainText('Wycofana')
  await expect(files.locator('tr').filter({hasText:'Oferta_Port_EN_v2.pdf'})).toContainText('Zespół')
 })
+
+test('48 · the three company files fit the original desktop frame',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/#/karta-firmy')
+ await page.evaluate(()=>document.fonts.ready.then(()=>true))
+ const files=page.locator('.companyMaterials tbody tr')
+ await expect(files).toHaveCount(3)
+ await expect(files.last()).toBeInViewport({ratio:1})
+})
