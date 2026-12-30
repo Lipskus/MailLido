@@ -9,8 +9,9 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  const button=(p,n)=>p.getByRole('button',{name:n,exact:true})
  const open=async p=>{
   await p.goto('/crm/')
+  await expect(p.locator('form#login')).toBeVisible()
   await p.getByLabel('Nazwa użytkownika').fill('browser-owner')
-  await p.getByLabel('Hasło').fill('browser-test-password-only')
+  await p.getByLabel('Hasło',{exact:true}).fill('browser-test-password-only')
   await button(p,'Zaloguj się').click()
   await expect(button(p,'Firmy')).toBeVisible()
  }
@@ -44,7 +45,7 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  await button(first,'Dodaj notatkę').click()
  await expect(first.locator('article')).toContainText('Uzgodniono odbiór')
  await button(first,'Wyloguj').click()
- await expect(first.getByLabel('Hasło')).toBeVisible()
+ await expect(first.getByLabel('Hasło',{exact:true})).toBeVisible()
  expect((await first.request.get('/api/v1/contacts/')).status()).toBe(403)
  await open(first)
  await button(first,'Test CRM').first().click()
@@ -63,7 +64,7 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  await expect(first.getByRole('status')).toContainText('Sesja odwołana')
  await other.getByLabel('Branża').fill('Nieuprawniona zmiana')
  await button(other,'Zapisz').click()
- await expect(other.getByLabel('Hasło')).toBeVisible()
+ await expect(other.getByLabel('Hasło',{exact:true})).toBeVisible()
  await expect(other.locator('main')).not.toContainText(name)
  await button(first,'Firmy').click()
  await button(first,name).click()

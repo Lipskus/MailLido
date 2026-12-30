@@ -106,3 +106,6 @@ Dopasowanie 60–65: wybór instalacji albo odtworzenia, dane organizacji i wła
 ### 30.12.2026 · F3.1 · pierwszy przepływ z bazą
 W działającym frontendzie otwórz **Kontakty → CRM** lub `/crm/`. To prywatny klient tego samego Django i sesji /api/v1/. Logowanie, drugi składnik dla już zarejestrowanych urządzeń, firmy, kontakty e-mail, historia i notatki, sesje oraz administracyjny dziennik. Rekordy nie pochodzą z pamięci prototypu. [Test dwóch niezależnych kontekstów](../frontend/tests/f3/crm.spec.js) korzysta z deweloperskiej bazy Django w CI. Nie jest testem produkcyjnego PostgreSQL ani dowodem pełnej izolacji wielu organizacji. Bieżące wdrożenie = jedna organizacja.
 F2 nadal wymaga potwierdzenia wariantów i różnic z PNG. F3 kontynuować od praw, powiązania wielu adresów z osobą, kontaktów tylko z telefonem oraz uzgodnienia zdarzeń prywatnych i publicznych. Nie uruchomiono wysyłki.
+
+### Weryfikacja F3.1
+Pierwsza próba CI trafiła na wcześniejszy ekran logowania (domyślny indeks Vite). W trybie dev kieruj /crm/ na /crm/index.html, jak w Nginx. Test sprawdza właściwy formularz przed wpisaniem danych.
