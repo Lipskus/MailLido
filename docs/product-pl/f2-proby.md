@@ -94,5 +94,5 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |55|Brak strefy, [zmiana czasu, UTC i filtr kolejki](../../next/web/tests/f2-queue-time.spec.ts)|trwały planista|
 |56|Kalendarz regionu i terminy uczestników DE/PL|rzeczywisty planista|
 |57|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
-|58|Synchronizacja kalendarza|zewnętrzni dostawcy|
+|58|[Dwa kalendarze, zajętość, konflikt, powtórzenie i odłączenie](../../next/web/tests/f2-provider-sync.spec.ts)|rzeczywiste integracje i zaproszenia|
 |59|Cztery rodzaje, [EML PL/DE, STOP i zmiana skrzynki](../../next/web/tests/f2-eml.spec.ts)|rzeczywisty odbiornik SMTP i ponowny import|

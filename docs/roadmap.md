@@ -324,3 +324,7 @@ Anulowanie pobrania po HTTP 409 zachowuje lokalną zmianę, komunikat i jedno dz
 ### F2 · 36, klasyfikacja po utworzeniu telefonu
 
 W dwóch kartach Ewa potwierdza propozycję przypisaną do klucza bieżącego telefonu. Przetworzenie tej samej odpowiedzi drugi raz nie dokłada telefonu. [Próba](../next/web/tests/f2-late-rule.spec.ts) sprawdza też zachowanie roboczego wyniku bez udostępniania szkicu poczty. To symulacja w jednym profilu. Ostatni potwierdzony komplet dla 5c25ea8 — [224/224](https://github.com/Lipskus/MailLido/actions/runs/52761509349) i [8/8](https://github.com/Lipskus/MailLido/actions/runs/52761509391).
+
+### F2 · 42, wariant 58
+
+Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z lokalnymi spotkaniami z 24.01.2025 oraz osobne kopie według identyfikatora spotkania. Odłączenie dostawcy usuwa jego zajętość i blokuje kolejne wywołania. Lokalne spotkanie zostaje. [Test](../next/web/tests/f2-provider-sync.spec.ts) — do weryfikacji w CI. Przebieg c77b89c: [226/226](https://github.com/Lipskus/MailLido/actions/runs/52762129794), [8/8](https://github.com/Lipskus/MailLido/actions/runs/52762129752).

@@ -659,3 +659,9 @@ main[data-screen="30"] .salesDesk aside .between{border-bottom:1px solid var(--l
  .workspace.overview{display:flex;flex-direction:column}
  .overviewList{order:2}
 }
+.calendarDesk>section{padding:1em;border-right:1px solid var(--line);overflow-wrap:anywhere}
+.calendarProvider .row{justify-content:space-between;flex-wrap:wrap}
+@media(min-width:1051px){
+ .workspace.calendarDesk{grid-template-columns:26% minmax(0,1fr)}
+ .calendarDesk .grid.module{grid-template-columns:59% 41%}
+}

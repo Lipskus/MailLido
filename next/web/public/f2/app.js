@@ -1058,7 +1058,7 @@ function extraPanel(n){
   return stack(heading('Odpowiedzi · zakres raportu'),btn('scope',s.narrow?'Wszystkie udziały':'Ogranicz do 20 udziałów'),stats.rate,metrics([['Przyjęte listy',stats.letters],['Ludzkie wiadomości',stats.humans],['Uczestnicy',stats.replied.length],['Automaty',stats.automatic]]),replyRows(stats))
  }
  case 40:return serviceQueue()
- case 42:return stack(heading('Udostępnianie terminów'),...['Google','Microsoft'].map((name,k)=>box(heading(name),s['disconnect'+k]?'Dostęp cofnięty':row(btn('sync:'+k,'Eksportuj termin'),btn('disconnect:'+k,'Odłącz')),tag('Wpisy: '+Number(!!s['sync'+k])))))
+
  case 45:return stack(heading('Pierwsze pobranie'),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',s.pending?'Oczekujące decyzje: 1':'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
  case 12:return stack(heading(marta),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
@@ -1643,6 +1643,32 @@ function apiDesk(intro,log){
    'Symulacja zapisuje wyłącznie opis i oznaczenie klucza.',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
 }
 
+function calendarAccounts(intro,log){
+ const providers=['Google Calendar','Microsoft 365']
+ const state=k=>s['disconnect'+k]?'Dostęp cofnięty':'Połączone'
+ const accounts=stack(heading('Połączone konta'),...providers.map((name,k)=>box(heading(name),email,tag(state(k)))),heading('Ustawienia'),link(40,'Integracje'),link(33,'Kalendarz'),link(34,'Spotkanie i zaproszenia'))
+ const controls=providers.map((name,k)=>{
+  const count=Object.keys(s.calendarCopies?.[k]||{}).length
+  return '<section class="calendarProvider" data-provider="'+k+'">'+box(row(heading(name),tag(state(k))),
+   s['disconnect'+k]?'Wymiana zablokowana':stack(row(btn('availability:'+k,'Pobierz zajętość'),btn('disconnect:'+k,'Odłącz')),
+    s['busy'+k]?tag('Zajęty · '+s['busy'+k]):'Bez tytułów prywatnych wydarzeń',
+    row(btn('sync:'+k,'Eksportuj termin'),tag('Bez zaproszeń'))),
+   'Wpisy: '+count)+'</section>'
+ })
+ const meetings=s.meetings||[]
+ const picker=meetings.length?'<label>Termin do eksportu<select name="meetingKey">'+meetings.map(m=>'<option value="'+esc(m.key)+'" '+(m.key===s.exportMeeting?'selected':'')+'>'+esc(m.subject+' · '+m.date+' '+m.time)+'</option>').join('')+'</select></label>':link(34,'Dodaj termin')
+ const editor=stack(heading('Udostępnianie terminów'),tag('Import · tylko status zajętości'),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację'),log,picker,...controls)
+ const conflicts=providers.flatMap((name,k)=>{
+  if(!s['busy'+k]||s['disconnect'+k])return []
+  const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
+  const [start,end]=s['busy'+k].split('–').map(minutes)
+  const overlap=meetings.filter(m=>m.date==='2025-01-24'&&minutes(m.time)<end&&minutes(m.time)+Number(m.len)>start)
+  return [box(name,'24.01.2025 · '+esc(s['busy'+k]),overlap.length?'Kolizja · '+overlap.map(m=>esc(m.subject)).join(', '):'Bez konfliktu')]
+ })
+ const copies=providers.flatMap((name,k)=>Object.values(s.calendarCopies?.[k]||{}).map(m=>event(name,esc(m.subject)+' · v'+m.revision+' · '+esc(m.target),esc(m.time))))
+ return intro+'<div class="workspace calendarDesk"><section class="stack">'+accounts+'</section>'+grid(editor,stack(heading('Zajętość i konflikty'),...conflicts,link(33,'Sprawdź terminy'),heading('Ostatni eksport każdego spotkania'),...copies),'module')+'</div>'
+}
+
 function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
@@ -1732,7 +1758,7 @@ function screen(n){
  case 39:return intro+nav+salesDesk(n)
  case 40:return layout(stack(heading('Integracje'),link(41,'Klucze API'),link(42,'Google Calendar i Microsoft 365'),list(['Webhook','Aktywny'],['n8n','Wyłączone'],['MCP','Wyłączone'],['Klasyfikacja','Ręczna'],['Weryfikacja adresów','Wyłączona'])),stack(heading('Webhook · nowa szansa'),'<code>{"id":"demo-1","waluta":"EUR"}</code>',btn('test','Wyślij syntetyczne zdarzenie'),list(['Próba 1','502'],['Próba 2','200'])))
  case 41:return apiDesk(intro,log)
- case 42:return layout(stack(heading('Kalendarze zewnętrzne'),list(['Google Calendar',email],['Microsoft 365','Niepołączony']),select('policy','Import',['Tylko status zajętości','Pełne wydarzenia']),input('target','Eksport do','Kalendarz zespołu'),save('Zapisz synchronizację')),stack(heading('Konflikt terminów'),'Zewnętrzne: zajęty 12:00–13:00','MailLido: telefon 12:30–13:00',link(33,'Sprawdź terminy')))
+ case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
  case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),'<p id="signature">Adam Kowalski · Zespół</p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
@@ -2063,10 +2089,18 @@ function extra(a,k){
    s['successService'+k]=(s['successService'+k]||0)+1
   }
   break
- case 'sync':
-  if(!s.meetings?.length)return notice('Najpierw zapisz termin w kalendarzu.')
-  s['sync'+k]=s.meetings[0].key;break
- case 'disconnect':s['disconnect'+k]=true;break
+ case 'availability':case 'sync':case 'disconnect':{
+  if(!['0','1'].includes(k)||s['disconnect'+k])return notice('Dostęp cofnięty.')
+  s.exportMeeting=val('meetingKey')
+  if(a==='disconnect'){s['disconnect'+k]=true;delete s['busy'+k];break}
+  if(a==='availability'){s['busy'+k]=k==='0'?'12:00–13:00':'15:00–15:30';break}
+  const m=s.meetings?.find(item=>item.key===s.exportMeeting)
+  if(!m)return notice('Najpierw zapisz termin w kalendarzu.')
+  s.calendarCopies??={}
+  const copies=s.calendarCopies[k]??={}
+  copies[m.key]={subject:m.subject,time:m.time,revision:m.revision,target:s.fields[42]?.target||'Kalendarz zespołu'}
+  break
+ }
  case 'fetchHistory':{
   const address=selectedMailbox()
   if(inactiveAccount(address))return notice('Najpierw aktywuj skrzynkę.')
@@ -2208,6 +2242,7 @@ function extra(a,k){
    s.editMeeting=key
    s.week=monday(values.date)
   }
+  if(id===42){if(!val('target').trim())return notice('Podaj kalendarz docelowy.');s.exportMeeting=values.meetingKey;delete values.meetingKey}
   if(id===55&&!val('backupPath'))return notice('Podaj katalog dla symulacji kopii.')
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===30)s.stage=val('stage')
@@ -2521,7 +2556,7 @@ function panels(n){
  case 31:main=history('Historia szansy',[['Kontakt',quote,'10:38'],['Przesłano ofertę',link(1,'Wątek Marty'),'10:15'],['Dokumenty',link(15,'Oferta_Port_v2.pdf'),'20 sty']]);break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break
  case 39:main='<hr>'+heading('Oferta · jedna waluta')+table('Szansa|Etap|Kwota',[...[12,10,9,7,5].map((v,i)=>[i?people[i+7][1]:link(31,offer),i?'Oferta':s.stage,v+' 000 EUR'])]);break
- case 40:case 41:case 42:detail=history('Ostatnia kontrola',[['Uprawnienia','Sprawdzono zakres','10:42'],['Połączenie','Dostępne','10:41']]);break
+ case 40:case 41:detail=history('Ostatnia kontrola',[['Uprawnienia','Sprawdzono zakres','10:42'],['Połączenie','Dostępne','10:41']]);break
  case 43:case 45:main=accountHistory;detail=history('Zespół',[[adam,'Zarządzanie'],[ewa,'Bez dostępu']]);break
  case 44:if(s.mailCheck)break;detail=history('Test przed aktywacją',[['SMTP','Połączono · 45 ms'],['IMAP','Brak połączenia'],['Aktywacja','Zablokowana do naprawy']]);break
  case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje','PL · DE · EN']]);break

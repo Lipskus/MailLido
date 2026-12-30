@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test'
+
+test('58 · separate busy periods, no duplicate exports and independent revocation',async({page})=>{
+ const hit=(k:string)=>page.locator('[data-action="'+k+'"]').click()
+ await page.goto('/f2/#/spotkanie-i-zaproszenia')
+ await hit('save')
+ await page.goto('/f2/#/kalendarze-zewnetrzne')
+ const side=page.locator('.calendarDesk aside')
+ for(const k of [0,1]){
+  const provider=page.locator('[data-provider="'+k+'"]')
+  await hit('availability:'+k)
+  await expect(provider).toContainText(k?'15:00–15:30':'12:00–13:00')
+  await hit('sync:'+k)
+  await hit('sync:'+k)
+  await expect(provider).toContainText('Wpisy: 1')
+ }
+ await expect(side).toContainText('Kolizja · Prezentacja Marina Keeper')
+ await expect(side).toContainText('Bez konfliktu')
+ await expect(side.locator('.event')).toHaveCount(2)
+ await hit('disconnect:0')
+ await page.reload()
+ await expect(side).not.toContainText('12:00–13:00')
+ await expect(page.locator('[data-provider="0"] button')).toHaveCount(0)
+ await hit('sync:1')
+ await hit('disconnect:1')
+ await page.reload()
+ await expect(page.locator('.calendarProvider button')).toHaveCount(0)
+ await expect(side.locator('.event')).toHaveCount(2)
+ await page.goto('/f2/#/kalendarz')
+ await expect(page.locator('main')).toContainText('Prezentacja Marina Keeper')
+})
