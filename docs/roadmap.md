@@ -1051,3 +1051,7 @@ Wersja demonstracyjna pokazuje pięć kroków, nowa organizacja cztery dostępne
 ### F2 · 51 / wyrównanie kolumn
 
 [Pomiar 5d08a5c](https://github.com/Lipskus/MailLido/actions/runs/52822614328) wykazał przesunięcie 4 px na wejściu przy 1440, 1586 i 1920 px. Animacja obejmuje teraz cały ekran diagnostyki. Pomiar czeka na zakończenie wejścia i załadowanie fontów. Próg poniżej 3 px pozostał bez zmian. Wynik wymaga ponownego przebiegu.
+
+### F2 · 57 / próba 26 i F3 · 01
+
+Trzy kolumny rozdzielają przykładową historię wydań, kontrolę zgodności oraz okno serwisowe. Przywrócenie zgodnej pary wersji zachowuje termin i wynik próby wybranych kopii. Brak pełnego odtworzenia nadal blokuje planowanie. Symulacja nie uruchamia aktualizacji. [Backend 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262/job/163517559484) · 301/301, w tym obie próby ponownego importu.

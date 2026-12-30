@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test'
+
+test('26 · compatible pair does not clear a failed restore or change the service window',async({page})=>{
+ await page.goto('/f2/#/aktualizacje')
+ const panel=page.locator('.releaseDesk')
+ const plan=panel.getByRole('button',{name:'Zaplanuj aktualizację'})
+ await panel.locator('[name=date]').fill('2027-02-01')
+ await panel.locator('[name=time]').fill('03:30')
+ await panel.locator('[data-action=badRelease]').click()
+ await page.reload()
+ await expect(panel.getByRole('alert')).toContainText('Wersje niezgodne')
+ await expect(plan).toBeDisabled()
+ await panel.locator('[data-action=retryRelease]').click()
+ await expect(panel.getByRole('alert')).toHaveCount(0)
+ await expect(panel.locator('[name=date]')).toHaveValue('2027-02-01')
+ await expect(panel.locator('[name=time]')).toHaveValue('03:30')
+ await expect(panel).toContainText('36 brakujących usunięć')
+ await expect(plan).toBeDisabled()
+ await panel.getByRole('link',{name:'Sprawdź kopie'}).click()
+ await expect(page.getByRole('button',{name:'Wznów kolejkę'})).toBeDisabled()
+})

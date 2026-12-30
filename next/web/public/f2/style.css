@@ -1639,3 +1639,12 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .steps>aside .row:last-child{border-top:1px solid var(--line);padding-top:1em;font-size:.86em}
 .steps>section a:last-child{color:var(--accent);border:0}
 .contactError{color:var(--red,#bb3333)}
+.releaseDesk{display:grid;grid-template-columns:33fr 34fr 31fr;gap:1.3em;padding:1.5em;background:var(--soft);min-height:calc(100dvh - 8em);overflow-wrap:anywhere}
+.releaseDesk .box{background:var(--bg);padding:1em}
+.releaseDesk .box.mint{background:var(--sel)}
+.releaseDesk svg{color:var(--accent);width:1.55em;height:1.55em;flex-shrink:0}
+.releaseDesk h2{font-size:1.25em}
+.releaseDesk td,.releaseDesk th{white-space:normal;padding:.85em .42em}
+.releaseDesk label{flex:1 1 8em}
+.releaseDesk [role=alert]{color:var(--warn);background:var(--amber);padding:.8em}
+@media(max-width:1050px){.releaseDesk{grid-template-columns:1fr;padding:.8em}}

@@ -1698,7 +1698,6 @@ function extraPanel(n){
  case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
  case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),team?.remote&&s.shareMail&&!s.lockPeer?btn('grantReply',s.allowReply?'Odbierz prawo odpowiedzi':'Zezwól na odpowiedź w symulacji'):'',heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
- case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
  case 19:{
   const batch=s.campaignDrafts?.[s.editCampaign]?.batch
@@ -2478,6 +2477,28 @@ function automation(){
  const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+function releaseDesk(){
+ const key=s.backupKey||'20261228'
+ const item=(symbol,label,...body)=>box(row(icon(symbol),heading(label)),...body)
+ const versions=[['1.0','Pierwsze stabilne wydanie','2025-01-15'],['0.9','Ulepszenia działania i poprawki','2024-12-10'],['0.8','Nowe opcje w kampaniach','2024-11-05']]
+ const source=stack(item('archive','GitHub Releases','Przykładowe wydania obu usług. Wybierz zgodne wersje przed zaplanowaniem prac.',
+  s.badRelease?btn('retryRelease','Sprawdź zgodną parę'):btn('badRelease','Sprawdź niezgodne wydanie')),
+  box(table('Usługa|Wersja|Dostępna',[['Prywatny CRM','1.0','1.1'],['Usługa rezygnacji','1.0',s.badRelease?'0.9':'1.1']])),
+  item('clock','Historia aktualizacji',...versions.map(([v,label,date])=>row(tag(v),stack(label,'<small>'+date+'</small>')))))
+ const checks=stack(item('chat','Zmiany w wydaniu 1.1',mint(stack('<b>Lepsza synchronizacja</b>','Uzgadnianie danych między usługami.','<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.'))),
+  item('file','Kontrola zgodności',between('Integralność pakietu',tag('OK')),
+   s.badRelease?'<p role="alert">Wersje niezgodne · aktualizacja wstrzymana. Wybierz usługę rezygnacji 1.1 dla CRM 1.1.</p>':between('Zgodność wersji',tag('OK')),
+   heading('Kopie obu usług · '+esc(key)),trialResult(key),link(56,'Sprawdź kopie'),
+   between('Wolne miejsce',link(54,'Sprawdź stan systemu'))))
+ const window=s.releaseWindow||{date:'2025-02-08',time:'02:00'}
+ const service=stack(item('date','Okno serwisowe','Wskaż planowany termin aktualizacji obu usług.',
+  row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time'))),
+  item('clock','Kolejka wysyłek',mint('Planowana pauza na czas aktualizacji. Wybór terminu nie zmienia stanu kolejki.')),
+  item('archive','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
+  '<button class="primary full" disabled aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
+  '<p id="releaseGate">Brak pełnej próby odtworzenia i potwierdzenia wolnego miejsca.</p>')
+ return '<div class="releaseDesk">'+source+checks+service+'</div>'
+}
 function decisionTrial(key,loss){
  // Local fixture: replace the newest event with an older one without changing the count.
  const expected=['E-101','E-102','E-103']
@@ -3231,7 +3252,7 @@ function screen(n){
  }
  case 55:return intro+backupDesk()
  case 56:return intro+restoreDesk()
- case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
+ case 57:return intro+releaseDesk()
 
  case 58:return intro+searchDesk(log)
  case 59:return accountSettings(intro,log)
@@ -3602,7 +3623,10 @@ function extra(a,k){
  case 'inspectPair':dialog.close();s.backupKey=k;s.repairGuide=false;break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
- case 'badRelease':s.badRelease=true;break
+ case 'retryRelease':case 'badRelease':
+  if(id!==57)return
+  s.releaseWindow={date:val('date'),time:val('time')}
+  s.badRelease=a==='badRelease';break
  case 'pickProvider':case 'pickIdentity':{
   const picker=field(a==='pickProvider'?'provider':'sender')
   if(!picker?.options[+k]||picker.selectedIndex===+k)return
@@ -4614,7 +4638,7 @@ function panels(n){
  case 44:if(s.mailCheck)break;detail=history('Test przed aktywacją',[['SMTP','Połączono · 45 ms'],['IMAP','Brak połączenia'],['Aktywacja','Zablokowana do naprawy']]);break
  case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje','PL · DE · EN']]);break
  case 48:case 49:case 50:main=history('Dziennik zespołu',[['Uprawnienia Ewy','Odczyt firm','10:00'],['Dołączenie do zespołu','Ewa Lis','09:45'],['Zaproszenie','Utworzył Adam','09:30']]);break
- case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
+ case 55:case 56:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break
 
  }
