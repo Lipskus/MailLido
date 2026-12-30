@@ -354,3 +354,7 @@ Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z
 - Do przejścia m.in. kompletna ścieżka 01 w dwóch niezależnych sesjach, 12 na drugim urządzeniu, 27 przy 200% powiększenia i z pełnym interfejsem DE oraz 37 z konkretnymi dniami tygodnia. Eksport EML, dane kalendarzy i koordynacja kart pozostają symulacją. Zewnętrzny transport i niezależne sesje serwera mają osobne kryteria odbioru.
 
 **F3.** W CRM sprawdzono zakres firmy po wyczyszczeniu filtrów, powroty do zadania i firmy, klawiaturę, odmowę odrzucenia szkicu po konflikcie i pobranie bieżącego rekordu. [Testy frontendu](https://github.com/Lipskus/MailLido/actions/runs/52763551448/job/163310123796) obejmują też odwołanie sesji i obniżenie roli. Dalej połączyć 03–05, 22 i 25 z testami niezależnych sesji i rozdzielonych usług oraz potwierdzić trwałe blokady i rezerwacje 41–42/59. Bez wdrożenia i bez uruchamiania wysyłki produkcyjnej.
+
+### F2 · 37 oraz F3 · powrót z kontaktu po odświeżeniu
+
+[Próba 37](../next/web/tests/f2-weekly-control.spec.ts) ustawia poniedziałek 20.01, odracza kontrolę do wtorku 10:00 w Warszawie, sprawdza automat, powtórną odpowiedź i utrzymanie piątkowego telefonu w drugiej karcie. W [CRM](../frontend/tests/f3/crm.spec.js) kontekst zadania w historii bieżącej karty zachowuje filtry po przeładowaniu kontaktu. Rekord i dostęp są pobierane ponownie z API. Wyniki CI w toku.

@@ -75,7 +75,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L929)|[Start bazowy i oddzielny szkic +20](../../next/web/tests/f2-ledger.spec.ts)|trwała kolejka|
 |[35](../../next/web/tests/f2-scenarios.spec.ts#L957)|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L985)|[Propozycja powiązania telefonu przy późnej klasyfikacji](../../next/web/tests/f2-late-rule.spec.ts)|dwa niezależne konta i trwałość zdarzenia|
-|[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon · [wariant](../../next/web/tests/f2-followup.spec.ts)|zegar poniedziałek–wtorek|
+|[37](../../next/web/tests/f2-scenarios.spec.ts#L1010)|Przypomnienie i telefon · [wariant](../../next/web/tests/f2-followup.spec.ts)|[poniedziałek, wtorek i piątek](../../next/web/tests/f2-weekly-control.spec.ts) w dwóch kartach, bez zegara serwera|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1039)|Obciążenie konta i zmiana doby w Warszawie · [wariant](../../next/web/tests/f2-series.spec.ts), [kolejny test](../../next/web/tests/f2-shared-scope.spec.ts)|wspólny licznik w dwóch sesjach|
 |[39](../../next/web/tests/f2-scenarios.spec.ts#L1060)|[Odczyt starego wątku bez zadań](../../next/web/tests/f2-followup.spec.ts)|historia serwerowa|
 |[40](../../next/web/tests/f2-scenarios.spec.ts#L1082)|Zakres odpowiedzi, ograniczenie i odwołanie w dwóch kartach · [wariant](../../next/web/tests/f2-shared-scope.spec.ts)|egzekwowanie praw w API|

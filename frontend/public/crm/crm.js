@@ -50,7 +50,23 @@ function pendingTask(value){
   return sessionStorage.getItem(taskMarker)
  }catch{return null}
 }
+function taskOrigin(hash){
+ if(!hash||section!=='contacts'||parentList?.section!=='tasks')return null
+ const {day,completed,owner,offset}=parentList.filter
+ return {hash,workspace:user.workspace,username:user.username,role:user.role,taskId:parentList.taskId,filter:{day,completed,owner,offset}}
+}
+function recoverTaskOrigin(){
+ const entry=history.state
+ if(!entry||entry.hash!==location.hash||section!=='contacts'||entry.username!==user.username||entry.workspace!==user.workspace||entry.role!==user.role)return
+ if(!/^[a-f0-9-]{1,64}$/i.test(String(entry.taskId)))return
+ const {day,owner,completed,offset}=entry.filter||{}
+ if(day&&(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))))return
+ if(offset!=null&&(!Number.isSafeInteger(offset)||offset<0||offset%100))return
+ if(owner&&!/^[a-f0-9-]{1,64}$/i.test(String(owner)))return
+ parentList={section:'tasks',taskId:entry.taskId,filter:{day,owner,completed:completed==='all'?'all':'',offset:offset||0}}
+}
 function auth(mfa=false,message=''){
+ history.replaceState(null,'',location.pathname+location.hash)
  pendingTask(null)
  reset()
  root.innerHTML='<section class="auth">'+logo+'<h1>'+(mfa?'Weryfikacja dwuetapowa':'Logowanie')+'</h1><form id="'+(mfa?'mfa':'login')+'">'+
@@ -67,7 +83,7 @@ async function session(){
  if(!result.username)throw Error('session')
  user=result
  const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
- if(route)section=route[1].toLowerCase()
+ if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
  await directory()
  if(route){
   try{await openRecord(route[2])}
@@ -190,7 +206,7 @@ function detail(r={},history){
  input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+input('company','Firma',r.company,'maxlength="160"')+language(r.language||'pl')
  const side=root.querySelector('aside')
  const hash=r.id?'#'+section+'/'+encodeURIComponent(r.id):''
- window.history.replaceState(null,'',location.pathname+hash)
+ window.history.replaceState(taskOrigin(hash),'',location.pathname+hash)
  for(const b of root.querySelectorAll('button.record')){
   const row=shown[Number(b.dataset.do.split(':')[1])]
   b.closest('tr').classList.toggle('picked',!!r.id&&row.id===r.id)

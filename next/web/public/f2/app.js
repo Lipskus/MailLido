@@ -255,10 +255,12 @@ function reminders(){
  const rows=sentLetters().flatMap((letter,k)=>letter.remind&&!letter.done?[box(
   between(heading(esc(letter.subject)),tag('Przypomnienie')),
   esc(letter.to)+' · '+esc(letter.remind),
-  letter.dueAt?stack('Przyjęcie · '+new Date(letter.acceptedAt).toISOString(),'Termin · '+new Date(letter.dueAt).toISOString(),letter.alertAt?tag('Alert · brak odpowiedzi'):btn('due:'+k,'Symuluj upływ 72 godzin')):'',
-  row(btn('letter:'+k,'Otwórz wysłaną'),btn('dismiss:'+k,'Zamknij przypomnienie'))
+  letter.dueAt?stack('Przyjęcie · '+new Date(letter.acceptedAt).toISOString(),'Termin · '+new Date(letter.dueAt).toISOString(),letter.alertAt?tag('Alert · brak odpowiedzi'):btn('due:'+k,letter.manualDate?'Symuluj nadejście terminu':'Symuluj upływ 72 godzin')):'',
+  row(btn('deferCall:'+k,'Odłóż kontrolę do wtorku'),btn('letter:'+k,'Otwórz wysłaną'),btn('dismiss:'+k,'Zamknij przypomnienie'))
  )]:[])
- return rows.length?heading('Do sprawdzenia · '+rows.length)+rows.join(''):''
+ const closed=sentLetters().filter(l=>l.closedByReply)
+ return (rows.length?heading('Do sprawdzenia · '+rows.length)+rows.join(''):'')+
+  (closed.length?'<details class="closedChecks"><summary>Kontrole zamknięte odpowiedzią · '+closed.length+'</summary>'+closed.map(l=>box(esc(l.subject),esc(l.to),esc(l.remind),'Odpowiedź · '+localClock(l.closedByReply,'Europe/Warsaw'))).join('')+'</details>':'')
 }
 const mailIds=people.slice(0,12).map((_,i)=>i)
 function conversation(i){
@@ -1838,7 +1840,7 @@ function extra(a,k){
  case 'machine':s.incoming='Automat · kontrola pozostaje';break
  case 'human':
   s.incoming='Odpowiedź człowieka · kontrola zamknięta'
-  for(const l of sentLetters())if(l.to===s.mail)l.done=true
+  for(const l of sentLetters())if(l.remind&&!l.done&&l.to.trim().toLowerCase()===s.mail.toLowerCase()){l.done=true;l.closedByReply=Date.now();delete l.alertAt}
   s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];break
  case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';break
  case 'forwardMail':
@@ -2321,6 +2323,19 @@ function extra(a,k){
  case 'merge':if(!checked('confirm'))return notice('Potwierdź zgodność osoby.');s.stop=true;s.approved=false;s.exception=false;msg='Scalono · blokady zachowane';break
  case 'detach':s.oldFile=false;s.attached=false;msg='Załącznik usunięty';break
  case 'afterThree':s.remind='3 dni od przyjęcia';break
+ case 'deferCall':{
+  const letter=sentLetters()[+k]
+  if(!letter?.remind||letter.done||limited())return
+  const today=localClock(Date.now(),'Europe/Warsaw').slice(0,10)
+  const day=new Date(today+'T12:00Z').getUTCDay()
+  const tuesday=shiftDate(today,(9-day)%7||7)
+  const utc=Date.parse(tuesday+'T10:00Z')
+  const offset=Date.parse(localClock(utc,'Europe/Warsaw')+'Z')-utc
+  letter.dueAt=utc-offset;letter.manualDate=true
+  letter.remind='Wtorek, '+shortDate(tuesday)+' · 10:00'
+  delete letter.alertAt
+  break
+ }
  case 'due':{
   const letter=sentLetters()[+k]
   if(letter&&!letter.done&&letter.dueAt)letter.alertAt=letter.dueAt
