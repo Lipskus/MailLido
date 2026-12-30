@@ -146,3 +146,6 @@ Jasny układ dwukolumnowy i ciemny z dodatkową agendą zespołu. Zaznaczenie, f
 
 ### F2 · 47 — szybkie działania P2
 Poczta → 12 / str. → 4 / str. → strona 3 → Działania. Sześć potwierdzanych decyzji: zainteresowanie, telefon, materiały, odmowa, sprzeciw marketingowy i polecenie. [Próby](../next/web/tests/f2-quick.spec.ts) dotyczą jednej sesji i jednego wykonania decyzji na wątek, z osobną wysyłką. Plik jest metadanymi przykładowej wersji. Brak trwałego zestawu i wznowienia na drugim urządzeniu.
+
+### F2 · kolejka partii i rezerwa
+[26/38/46/56](../next/web/tests/f2-queue.spec.ts) — domyślnie partie według terminu i regionu, po wyborze skład partii, bezpośrednio dostępne wyszukiwanie i filtr dnia. Wykorzystanie ręczne dotyczy tylko pierwszej doby planu. Weryfikacja sumy 120 odbiorców i przejścia 4 → 25 miejsc przy 46 wiadomościach ręcznych. Symulacja tygodnia, bez procesów nadawczych.

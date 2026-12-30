@@ -610,7 +610,7 @@ function action(a,k){
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
- case 'pause':if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':s.openBatch=null;s.slot=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
@@ -627,11 +627,14 @@ function action(a,k){
   s.campaignType=field('campaignType').selectedIndex?val('campaignType'):''
   s.campaignState=field('campaignState').selectedIndex?val('campaignState'):''
   delete s.campaignRow;break
+ case 'batch':s.batchKey=k;break
+ case 'drill':s.openBatch=k;s.queuePage=0;break
+ case 'batches':s.queueTerm='';s.slot=s.openBatch=null;s.queuePage=0;break
  case 'queueInfo':s.queueInfo=+k;break
  case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
- case 'queueSearch':s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
- case 'queueDay':s.slot=k==='all'?null:+k;s.queuePage=0;break
+ case 'queueSearch':s.openBatch=null;s.slot=null;s.queueTerm=val('queueTerm').toLowerCase();s.queuePage=0;break
+ case 'queueDay':s.openBatch=null;s.queueTerm='';s.slot=k==='all'?null:+k;s.queuePage=0;break
  case 'queuePerson':
   s.person=+k;s.filter=s.status=s.lang='';s.bulk=[];s.page=Math.floor(+k/15)+1;location.hash=url(3);break
  case 'person':s.person=+k;break
@@ -1052,22 +1055,34 @@ function queueView(){
  const slots=days.map((day,d)=>{
   const candidates=waiting.filter(r=>!schedule.has(r.i)&&(!s.holiday||d>0||r.lang!==s.holiday))
   if(d===1)candidates.sort((a,b)=>Number(b.lang===s.holiday)-Number(a.lang===s.holiday))
-  const batch=active?candidates.slice(0,limitPorty):[]
+  const budget=d?daily-reserve:limit
+  const room=s.priority?Math.max(0,budget-25):Math.min(25,budget)
+  const batch=active?candidates.slice(0,room):[]
   batch.forEach(r=>schedule.set(r.i,d))
-  return btn('queueDay:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(limit||1)+'"></progress>',s.slot===d?'primary':'flat')
+  return btn('queueDay:'+d,'<b>09:00</b><br>Porty · '+batch.length+'<progress value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.slot===d?'primary':'flat')
  })
- const filtered=waiting.filter(r=>(s.slot==null||schedule.get(r.i)===s.slot)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
+ const filtered=waiting.filter(r=>(!s.openBatch||s.openBatch===(1+(schedule.get(r.i)??-1))+r.lang)&&(s.slot==null||schedule.get(r.i)===s.slot)&&(!s.queueTerm||(r.name+' '+r.company+' '+r.lang).toLowerCase().includes(s.queueTerm)))
  const offset=(s.queuePage||0)*12
  const shown=filtered.slice(offset,offset+12)
  const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, 09:00':'Oczekuje'
  const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name),'flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
  const current=shown.find(r=>r.i===s.queueInfo)||shown[0]
+ const batches=[]
+ for(const d of [0,1,2,3,4,-1])for(const region of ['PL','DE']){
+  const members=waiting.filter(r=>(schedule.get(r.i)??-1)===d&&r.lang===region)
+  if(members.length)batches.push({key:(d+1)+region,region,members,d})
+ }
+ const batch=batches.find(b=>b.key===s.batchKey)||batches[0]
+ const inspecting=s.slot!=null||!!s.queueTerm||!!s.openBatch
+ const batchRows=batches.map(b=>[when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat'),email,b.members.length,tag(b.d<0?'Wstrzymano':'Zaplanowano'),b.d<0?(active?'Limit tygodnia':'Pauza'):s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
+ const overview=batch?stack(between(heading('Porty · '+batch.region),tag(batch.d<0?'Wstrzymano':'Zaplanowano')),list(['Skrzynka',email],['Odbiorcy',batch.members.length],['Planowany termin',when(batch.members[0])],['Czas','Europe/Warsaw']),row(btn('drill:'+batch.key,'Pokaż odbiorców','primary'),link(24,'Zmień zasady'))):'Brak oczekujących partii'
+ const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?table('Termin wysyłki|Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
  const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob|Niedz',accounts().map((a,i)=>[esc(a),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
- const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(esc(a),spacer,tag(i?'Bez planu':active?'Aktywna':'Pauza'))),heading('Pojemność · Porty'),schedule.size+' / '+limitPorty*5+' miejsc',link(24,'Zasady nadawców'))
+ const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(esc(a),spacer,tag(i?'Bez planu':active?'Aktywna':'Pauza'))),heading('Pojemność · Porty'),schedule.size+' / '+(limitPorty+4*(s.priority?Math.max(0,daily-reserve-25):Math.min(25,daily-reserve)))+' miejsc',link(24,'Zasady nadawców'))
  return title('Kolejka wysyłek',link(18,'Kampanie'),spacer,btn('pause',s.campaign?'Wstrzymaj':'Wznów'),btn('menu','Wszystkie widoki'))+
  tabs([[26,'Plan'],[3,'Odbiorcy'],[24,'Nadawcy i czas'],[27,'Problemy']])+
  grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),tag('Europe/Warsaw')),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · 20 odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię')),'dispatch')+
- grid(stack(row(heading('Kolejka wysyłek ('+filtered.length+')'),spacer,input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),rows.length?table('Termin wysyłki|Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')),stack(current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
+ grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),stack(!inspecting?overview:current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function importLedger(){
  const errors=[12,38,89],duplicates=[102,112,117,127,148,174,197,208]
