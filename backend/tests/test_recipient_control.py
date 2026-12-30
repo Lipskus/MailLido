@@ -482,3 +482,30 @@ def test_paused_retry_checks_journal_after_ack(change):
         assert SyncState.objects.get().cursor == 2
         assert Suppression.objects.filter(recipient_key=second.recipient_key).exists()
         assert SyncState.objects.get().paused
+
+
+@pytest.mark.parametrize("change", ["pause", "generation", "withdraw", "expire", "stop"])
+def test_local_change_during_public_check_prevents_marketing(monkeypatch, change):
+    edge, link = setup_link()
+    original = edge.call
+    calls = []
+
+    def interrupted(operation, data):
+        response = original(operation, data)
+        calls.append(operation)
+        if change == "pause":
+            SyncState.objects.update(paused=True)
+        elif change == "generation":
+            SyncState.objects.update(generation=uuid.uuid4())
+        elif change == "withdraw":
+            RecipientLink.objects.filter(pk=link.pk).update(provisioned=False)
+        elif change == "expire":
+            RecipientLink.objects.filter(pk=link.pk).update(expires_at=timezone.now())
+        else:
+            Suppression.objects.create(recipient_key=link.recipient_key)
+        return response
+
+    monkeypatch.setattr(edge, "call", interrupted)
+    assert not marketing_allowed(edge, link)
+    assert calls == ["check"]
+    assert SyncState.objects.get().paused == (change == "pause")

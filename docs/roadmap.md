@@ -939,3 +939,7 @@ Wyszukiwanie po właścicielu, nazwie, oznaczeniu i zakresie oraz filtr aktywnyc
 ### F2 · 43, 45 i 46 · skrzynki
 
 Historia dziesięciu ostatnich kontroli osobno dla skrzynek. Nieudana próba nie aktualizuje ostatniego sukcesu. W czasie przerwy w odbiorze próba pobrania historii nie przesuwa licznika. Limity pod folderami, użytkownicy i diagnostyka z prawej. Podgląd zwykłego tekstu pokazuje nadawcę, Reply-To, język i tożsamość. Dodano próbę 23/32. Wynik CI oczekuje. 47a331c przeszedł 315/315.
+
+### F3 · 25 i 59 · zmiana w trakcie kontroli
+
+Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, pauzę, ważność powiązania odbiorcy i lokalny sprzeciw. Pięć prób zmienia stan między przygotowaniem odpowiedzi a jej odczytem. Test dotyczy decyzji o dopuszczeniu. Nie obejmuje czasu po tej decyzji ani nadawania produkcyjnego. Oczekuje na Foundation.

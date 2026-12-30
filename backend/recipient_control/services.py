@@ -4,6 +4,7 @@ import uuid
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Exists
 from django.utils import timezone
 
 from accounts.security import cipher
@@ -183,11 +184,19 @@ def marketing_allowed(client, link):
             "check", {"generation": str(state.generation), "handle": str(link.handle)}
         )
         validate_check(reply, link, state.generation)
-        return (
-            not reply["opted_out"]
-            and not reply["expired"]
-            and not Suppression.objects.filter(recipient_key=link.recipient_key).exists()
-        )
+        if reply["opted_out"] or reply["expired"]:
+            return False
+        # The public check may have overlapped a local pause or revocation.
+        active = SyncState.objects.filter(pk=1, paused=False, generation=state.generation)
+        blocked = Suppression.objects.filter(recipient_key=link.recipient_key)
+        return RecipientLink.objects.filter(
+            Exists(active),
+            ~Exists(blocked),
+            pk=link.pk,
+            recipient_key=link.recipient_key,
+            provisioned=True,
+            expires_at__gt=timezone.now(),
+        ).exists()
     except Exception:
         pause()
         return False
