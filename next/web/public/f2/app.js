@@ -1305,13 +1305,12 @@ document.addEventListener('input',e=>{
   delete s.versionResult
  }
  if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
- if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
+ if(id===19&&name==='listChoice')field('subscription').checked=subscribed(value)
  if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language','richSample'].includes(name)){
   delete s.previewSignature
   if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
-  s.membership??={}
-  s.membership[s.rules.list]=s.rules.subscription
+  rememberSubscription()
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   render();field(name)?.focus({preventScroll:true})
  }
@@ -1553,6 +1552,17 @@ function outreachReason(kind,d){
  if(kind==='Newsletter'&&!d.subscription)return 'Brak zapisu na listę '+(d.list||'A')
  return ''
 }
+function subscriptionKey(list){
+ return JSON.stringify([s.mail.trim().toLowerCase(),list||'A'])
+}
+function subscribed(list){
+ return !!s.mail&&s.mailingLists?.[subscriptionKey(list)]===true
+}
+function rememberSubscription(){
+ if(!s.mail)return
+ s.mailingLists??={}
+ s.mailingLists[subscriptionKey(s.rules.list)]=s.rules.subscription
+}
 function ruleInputs(){
  const list=val('listChoice')||'A'
  return {list,second:!!field('second')?.checked,basis:field('basis').checked,offline:field('offline').checked,all:field('all').checked,subscription:field('subscription').checked}
@@ -1619,14 +1629,14 @@ function controlBatch(action){
 }
 
 function controls(){
- const d=s.rules||{}
+ const d={...s.rules,subscription:subscribed(s.rules?.list)}
  const kind=s.kind
  const reason=outreachReason(kind,d)
  const body=original(kind,s.fields[19]?.language)
  const rich=richKind(kind)&&s.richSample
  return stack(heading('Kontrola kontaktu · '+marta),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
-  select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription),
+  select('listChoice','Lista',['A','B'],d.list),check('subscription','Aktywny zapis na wybraną listę',d.subscription)+(kind==='Newsletter'?'<small class="listAddress">'+esc(s.mail||'Brak adresu')+'</small>':''),
   check('offline','Brak usługi publicznej',d.offline),
   check('all','Zakaz całej wysyłki',d.all),kind==='Korespondencja'?check('second','Dwie firmy · drugi adres biuro@marina.example · załącz Ustalenia.txt',d.second):''),
   richKind(kind)?check('richSample','Dodaj wersję HTML obok tekstu',rich):'',btn('rules','Sprawdź odbiorcę'),
@@ -3764,8 +3774,7 @@ function extra(a,k){
  case 'signBatch':case 'runBatch':case 'rules':
   if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
-  s.membership??={}
-  s.membership[s.rules.list]=s.rules.subscription
+  rememberSubscription()
   if(a!=='rules')controlBatch(a)
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   break
@@ -4062,6 +4071,7 @@ function extra(a,k){
    if(!val('affiliation'))return notice('Podaj nazwę pracodawcy.')
    if((s.affiliation||'Port')!==val('affiliation')){s.employmentLog??=[];s.employmentLog.unshift((s.affiliation||'Port')+' → '+val('affiliation'));if(s.attached&&(s.fileFor||s.mail)===s.mail)s.fileStale=true;s.employerChanged=true;s.personPaused=true;s.approved=false}
    if(primary!==s.mail.toLowerCase()){
+    if(s.rules){s.rules.basis=false;s.rules.subscription=false}
     if(s.attached)s.fileStale=true
     s.personPaused=true;s.approved=false;delete s.previewSignature
    }

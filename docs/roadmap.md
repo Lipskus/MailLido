@@ -1103,3 +1103,7 @@ W mobilnej rozmowie zakładki pokazują wątek, szczegóły i powiązania. Zmian
 ### F2 · 32 / próba 43
 
 Wątki w planie i agendzie korzystają ze wspólnej listy. Wyszukiwanie po temacie, osobie lub firmie można połączyć z wykonawcą i priorytetem. Telefon zlecony na podstawie wątku występuje jako zadanie bez powielenia w tabeli. Dodatkowa próba sprawdza powrót z poczty i ukrycie panelu w roli wykonawcy.
+
+### F2 · 19 i 05 / próba 59
+
+Zapis newslettera zależy od pary adres i lista. Zwykła odpowiedź nie usuwa zapisu. Zmiana głównego adresu wycofuje potwierdzenie podstawy i zatwierdzenie próbki. Wcześniejszy stan demonstracji, który znał wyłącznie listę, nie stanowi dowodu zapisu na konkretny adres. Dodano sprawdzenie A i B dla dwóch adresów, powrót z inną wielkością liter i zero listów po nieaktualnym zatwierdzeniu. [3b86884](https://github.com/Lipskus/MailLido/actions/runs/52826164530) · 349/349 wraz z przejściem z drugiego wątku do profilu.
