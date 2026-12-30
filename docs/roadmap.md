@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation 24d97c1](https://github.com/Lipskus/MailLido/actions/runs/52845486598) · 8/8 zadań, 332 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation 2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870333) · 8/8 zadań, 335 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 332/332 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 335/335 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1393,3 +1393,7 @@ Weryfikacja reguły „Jedna belka jak w 01–03” rozstrzyga rozbieżność z 
 ### F2 · 26 · plan tygodnia i wstrzymane partie
 
 Ścieżka powrotu do kampanii jest pod tytułem, a plan tygodnia ma podsumowanie wszystkich odbiorców niezależne od filtrów tabeli. Dla wstrzymanej partii pokazujemy powód również w szczegółach. Strona odbiorców mieści się w aktualnym zakresie po zmianie liczby wyników. Próba 38 sumuje dni przed pauzą, po odświeżeniu i po wznowieniu. W Foundation 2498497 przeszło 335 testów backendu.
+
+### F3 · 35 · wygaśnięcie podczas przygotowywania pliku
+
+W [Foundation 2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870333) zakończono 8/8 zadań, w tym 335 testów backendu i 10 CRM. Potwierdzono ponowienie decyzji U4 po błędzie zapisu audytu. W następnym kroku dodano ponowne sprawdzenie terminu po zebraniu rekordów oraz po utworzeniu bajtów CSV, przed zapisaniem pobrania. Dwie nowe próby wymuszają wygaśnięcie dokładnie w tych momentach. Dotyczy testowego v2.

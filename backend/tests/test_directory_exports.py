@@ -10,6 +10,7 @@ from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, Membership, Organization
+from directory import exports
 from directory.exports import advance, schedule
 from directory.models import DirectoryExport, Person
 from directory.views import Conflict
@@ -178,3 +179,39 @@ def test_concurrent_downloads_deliver_only_one_copy(people):
     job = DirectoryExport.objects.get()
     assert job.state == "downloaded" and not job.selection and not job.fingerprint
     assert AuditEvent.objects.filter(action="directory.export_downloaded").count() == 1
+
+
+@pytest.mark.urls("directory.urls")
+@pytest.mark.parametrize("prepared", [False, True])
+def test_export_expiry_while_building_the_result(people, client, monkeypatch, prepared):
+    user, _, own, _ = people
+    client.force_login(user)
+    identifier = schedule(user, [own.pk])
+    job = DirectoryExport.objects.get(pk=identifier)
+    step = "csv_payload" if prepared else "snapshot"
+    original = getattr(exports, step)
+
+    def expire(*args):
+        result = original(*args)
+        monkeypatch.setattr(timezone, "now", lambda: job.expires_at)
+        return result
+
+    monkeypatch.setattr(exports, step, expire)
+    if prepared:
+        assert advance(user, identifier) == "ready"
+        response = client.post(
+            "/api/v2/exports/download/",
+            {"id": str(identifier)},
+            content_type="application/json",
+        )
+        assert response.status_code == 403
+        assert b"Anna" not in response.content
+        assert "Content-Disposition" not in response
+    else:
+        assert advance(user, identifier) is None
+    job.refresh_from_db()
+    assert job.state == "blocked" and not job.selection and not job.fingerprint
+    assert AuditEvent.objects.filter(action="directory.export_blocked").count() == 1
+    assert not AuditEvent.objects.filter(action="directory.export_downloaded").exists()
+    with pytest.raises(Conflict):
+        advance(user, identifier, download=prepared)

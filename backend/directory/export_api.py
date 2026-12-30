@@ -1,8 +1,5 @@
 """Session-authenticated export requests in the isolated directory URL configuration."""
 
-import csv
-import io
-
 from django.db import transaction
 from django.http import HttpResponse
 from drf_spectacular.utils import extend_schema
@@ -33,28 +30,16 @@ def request_export(request):
     return Response({"id": str(identifier)}, status=202)
 
 
-def cell(text):
-    if text.lstrip().startswith(("=", "+", "-", "@")) or text.startswith(("\t", "\r", "\n")):
-        return "'" + text
-    return text
-
-
 @extend_schema(request=ExportTicket, responses={(200, "text/csv"): str})
 @api_view(["POST"])
 @transaction.atomic
 def download(request):
     identifier = parse(ExportTicket, request.data)["id"]
-    rows = advance(request.user, identifier, download=True)
-    if rows is None:
+    payload = advance(request.user, identifier, download=True, as_csv=True)
+    if payload is None:
         # Keep the terminal blocked state when the permission check fails.
         return Response(status=403)
-    stream = io.StringIO(newline="")
-    writer = csv.writer(stream)
-    columns = ("name", "phone", "language", "country")
-    writer.writerow(columns)
-    for row in rows:
-        writer.writerow(cell(row[key]) for key in columns)
-    response = HttpResponse(stream.getvalue(), content_type="text/csv; charset=utf-8")
+    response = HttpResponse(payload, content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="people.csv"'
     response["Cache-Control"] = "no-store"
     return response

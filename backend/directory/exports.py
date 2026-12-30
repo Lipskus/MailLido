@@ -1,6 +1,8 @@
 """Private directory pilot: one-use export, with no stored copy of contact data."""
 
+import csv
 import hashlib
+import io
 import json
 from datetime import timedelta
 
@@ -69,8 +71,24 @@ def finish(job, user, state):
     audit(user, "directory.export_" + state, job.pk)
 
 
+def cell(text):
+    if text.lstrip().startswith(("=", "+", "-", "@")) or text.startswith(("\t", "\r", "\n")):
+        return "'" + text
+    return text
+
+
+def csv_payload(rows):
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    columns = ("name", "phone", "language", "country")
+    writer.writerow(columns)
+    for row in rows:
+        writer.writerow(cell(row[key]) for key in columns)
+    return stream.getvalue().encode("utf-8")
+
+
 @transaction.atomic
-def advance(user, identifier, *, download=False):
+def advance(user, identifier, *, download=False, as_csv=False):
     """The worker acts for the requester. A different user cannot consume or cancel it."""
     member = Membership.objects.select_for_update().select_related("user").filter(user=user).first()
     if not member:
@@ -97,8 +115,12 @@ def advance(user, identifier, *, download=False):
     if fingerprint != job.fingerprint:
         finish(job, user, "blocked")
         return None
+    result = csv_payload(rows) if download and as_csv else rows
+    if job.expires_at <= timezone.now():
+        finish(job, user, "blocked")
+        return None
     if download:
         finish(job, user, "downloaded")
-        return rows
+        return result
     finish(job, user, "ready")
     return "ready"
