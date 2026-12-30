@@ -331,7 +331,7 @@ async function perform(action,form){
  if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
  if(key==='taskContact'){
   const id=shown[index].contact_id
-  parentList={section:'tasks',filter:{...filter}};section='contacts';filter={}
+  parentList={section:'tasks',filter:{...filter},taskId:shown[index].id};section='contacts';filter={}
   await directory()
   return openRecord(id)
  }
@@ -340,8 +340,13 @@ async function perform(action,form){
  if(key==='open')return openRecord(shown[index].id)
  if(key==='reload')return openRecord(selected)
  if(key==='backTasks'&&section==='contacts'&&parentList?.section==='tasks'){
-  section='tasks';filter=parentList.filter;parentList=null
-  return directory()
+  const origin=parentList
+  section='tasks';filter=origin.filter;parentList=null
+  await directory()
+  if(section!=='tasks')return
+  const row=shown.findIndex(task=>task.id===origin.taskId)
+  if(row<0)status('Zadania nie ma już na tej stronie. Sprawdź filtry lub stan zadania.')
+  return row<0?'#agenda [name=day]':'[data-do="taskContact:'+row+'"]'
  }
  if(key==='backCompany'&&parentList?.section==='companies'){
   const origin=parentList
@@ -366,7 +371,8 @@ async function run(action,form){
  busy=true
  root.inert=true
  tell('');status('')
- try{await perform(action,form)}
+ let focusTarget
+ try{focusTarget=await perform(action,form)}
  catch(e){
   if(e.message==='stale')return
   if(e.code===401||e.code===403){
@@ -383,6 +389,7 @@ async function run(action,form){
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
  }finally{busy=false;root.inert=verifying}
+ if(action==='backTasks'&&focusTarget)root.querySelector(focusTarget)?.focus()
 }
 root.addEventListener('reset',e=>{
  const form=e.target

@@ -286,3 +286,7 @@ Na b5afc82 [Foundation](https://github.com/Lipskus/MailLido/actions/runs/5275162
 ### F2 · 10, 21, 38, 41, 56
 
 Porównanie z [artefaktem b5afc82](https://github.com/Lipskus/MailLido/actions/runs/52751627738) dało 0/67 identycznych widoków. Na 12 rozdzielono pauzy Porty i Mariny DE, na 21 źródła, konflikty i decyzję, na 24 konta i planowanie. Dodatkowe próby sprawdzają też odmowę po STOP, przejście 20 → 21 stycznia i brak kalendarza. Powtórzenie reguły nie publikuje drugi raz zadania. Lokalnie przeszła składnia i próba 55. Wynik [nowych prób](../next/web/tests/f2-series.spec.ts) i ponowny pomiar wymagają CI. F3 7d8a5d3 ma zaliczone zadania frontend i product-ui.
+
+### F2 · 60–66 i F3 · powrót klawiaturą
+
+[7d8a5d3](https://github.com/Lipskus/MailLido/actions/runs/52757509338) — 200 zaliczonych testów prototypu, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52757509117) 8/8. [65b62e0 Foundation](https://github.com/Lipskus/MailLido/actions/runs/52758097275) 8/8. Na 60–64 zmieniono skalę, układ zaproszenia i obsługę błędu kodu. 65 ma skrót do formularza. 66 pokazuje wiadomość i dolny panel również przy 992 × 1586. [Testy](../next/web/tests/f2-access-flow.spec.ts) obejmują pustą organizację, błędny kod, zmianę adresu przy resecie oraz powrót do szkicu na 360 i 992 px. F3 szuka zadania po identyfikatorze, a przy braku wiersza wraca do filtra. Lokalna próba nawigacji Node zaliczona. Testy CI i nowy pomiar w toku.

@@ -490,3 +490,69 @@ main:is([data-screen="21"],[data-screen="24"])>.row{padding:.52em 1.1em;backgrou
  .grid.qualification,.grid.restrictions,.grid.scheduleDesk{display:block}
  main[data-screen="21"]>.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Access screens scale with the approved 16:10 compositions. */
+main[data-screen="60"]>.auth{width:min(88vw,84em);font-size:clamp(15px,1.35vw,23px)}
+main[data-screen="60"]>.auth img{margin-bottom:.75em}
+main[data-screen="60"]>.auth h1{margin-bottom:.3em}
+main[data-screen="60"] .installChoices .mint{border:1px solid var(--accent)}
+main[data-screen="60"] .installChoices .box{padding:1em}
+main[data-screen="60"] .setup{margin-top:1.45em}
+main:is([data-screen="61"],[data-screen="62"],[data-screen="63"],[data-screen="64"])>.auth{
+ font-size:clamp(17px,1.86vw,32px);width:min(100%,26.2em);line-height:1.3
+}
+main:is([data-screen="61"],[data-screen="62"],[data-screen="63"],[data-screen="64"])>.auth h1{font-size:clamp(30px,4.2vw,72px);letter-spacing:-.032em;margin-bottom:.6em}
+main:is([data-screen="61"],[data-screen="62"],[data-screen="63"],[data-screen="64"])>.auth img{width:13.6em;margin-bottom:1.25em}
+main:is([data-screen="61"],[data-screen="62"],[data-screen="63"],[data-screen="64"])>.auth :is(input,button.primary){padding-block:.54em;border-radius:.34em}
+main>.auth .passwordLine button.flat{margin:0;bottom:.1em}
+main[data-screen="61"]>.auth a{text-align:right}
+main[data-screen="62"]>.auth{width:min(100%,32em);text-align:center}
+main[data-screen="62"]>.auth .primary{max-width:22em}
+main[data-screen="62"]>.auth button.flat{padding:0;text-decoration:underline}
+main[data-screen="63"]>.auth{width:min(100%,30em)}
+main[data-screen="64"]>.auth{width:min(100%,36em)}
+main[data-screen="64"]>.auth>.stack,main[data-screen="64"]>.auth>.primary{width:min(100%,31em);margin-inline:auto}
+main[data-screen="64"]>.auth h1{margin-bottom:.35em}
+.inviteInfo{display:flex;flex-wrap:wrap;justify-content:space-around;gap:.55em;background:var(--sel);padding:.7em;border-radius:.4em;font-size:.94em}
+.codeCells{display:block;position:relative;width:min(100%,26em);margin:1em auto 0}
+.codeCells>span{display:grid;grid-template-columns:repeat(6,1fr);gap:2%;position:absolute;inset:0;pointer-events:none}
+.codeCells i{border:1px solid var(--line);border-radius:.5em}
+main[data-screen="62"]>.auth .codeCells input[name=code]{margin:0;border:0;background:transparent;width:100%;height:100%;padding:0 0 0 2.8%;letter-spacing:1.79em;text-align:left;font:inherit;font-family:monospace;font-size:1.8em;line-height:2.1}
+.codeCells:focus-within i{border-color:var(--accent)}
+.codeCells input[aria-invalid]+span i{border-color:var(--warn)}
+#codeError:empty{display:none}
+@supports(width:1cqw){
+ .codeCells{container-type:inline-size}
+ main[data-screen="62"]>.auth .codeCells input[name=code]{font-size:7cqw;letter-spacing:calc(17cqw - 1ch);padding-left:calc(7.5cqw - .5ch);height:15cqw;display:block}
+}
+@media(max-width:700px){
+ main:is([data-screen="61"],[data-screen="62"],[data-screen="63"],[data-screen="64"])>.auth h1{font-size:clamp(22px,6.6vw,32px)}
+ main[data-screen="60"] .installChoices>.box+.box{margin-top:.65em}
+}
+
+/* 66 is the narrow message view even when reviewed on a wide display. */
+main[data-screen="66"]{max-width:992px;margin-inline:auto;position:relative}
+main[data-screen="66"] header>a:not(:first-child),main[data-screen="66"] .desk,main[data-screen="66"] .inbox>.side,main[data-screen="66"] .inbox>.list,main[data-screen="66"] .inbox>.task,main[data-screen="66"] .inbox.listMode>.thread,main[data-screen="66"] .task :is(hr,.threadExtras){display:none}
+main[data-screen="66"] header{justify-content:flex-end}
+main[data-screen="66"] header>a:first-child{margin-right:auto}
+main[data-screen="66"] .mobile{display:inline-block}
+main[data-screen="66"] .inbox,main[data-screen="66"] .inbox.listMode>.list{display:block}
+main[data-screen="66"] .inbox.taskMode>.task{display:block;position:fixed;inset:auto 0 0;margin-inline:auto;max-width:992px;max-height:58dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 38px #0f172a20;border-radius:1em 1em 0 0;z-index:3}
+main[data-screen="66"] .task:before{content:"";display:block;width:3em;height:4px;border-radius:4px;background:var(--line);margin:0 auto .65em}
+main[data-screen="66"] .task>.box{border:0;padding:0}
+main[data-screen="66"] .task textarea{height:3.2em;min-height:3em}
+main[data-screen="66"] .taskMode .thread{padding-bottom:58dvh}
+@media(min-width:761px){
+ main[data-screen="66"]{font-size:clamp(18px,2.4vw,25px)}
+ main[data-screen="66"] .task .box label{display:grid;grid-template-columns:24% 76%;align-items:center;margin-top:.4em}
+ main[data-screen="66"] .task .box label>*{margin-top:0}
+ main[data-screen="66"] .task [data-action=saveTask]{width:fit-content;display:block;margin-left:auto}
+ main[data-screen="66"] .inbox .task>.row{display:none}
+ main[data-screen="65"] .steps{max-width:none;grid-template-columns:34% 1fr;gap:1em;margin:0;padding:1.2em;background:var(--soft);font-size:clamp(16px,1.52vw,25px)}
+ main[data-screen="65"] .steps>*{border:1px solid var(--line);border-radius:.6em;background:var(--bg);padding:1.5em}
+ main[data-screen="65"] .steps>section a{padding:.85em .55em}
+ main[data-screen="65"] .steps>section [data-action=focusContact]{background:var(--sel);border-radius:.5em;text-align:left;padding:.85em .55em}
+ main[data-screen="65"] .steps>aside h2{font-size:1.65em;margin-bottom:.75em}
+ main[data-screen="65"] .steps>aside input{padding:.65em}
+ main[data-screen="65"] .steps>aside button{padding:.75em 1.4em}
+}

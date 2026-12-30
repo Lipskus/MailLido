@@ -144,6 +144,7 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  first.once('dialog',d=>d.accept())
  await button(first,'← Wróć do zadań').click()
  await expect(day).toHaveValue('2027-01-22')
+ await expect(task.getByText('Pokaż kontakt')).toBeFocused()
  await expect(task).toHaveCount(1)
  await task.getByText('Pokaż kontakt').click()
  await expect(first.locator('#edit [name=email]')).toHaveValue(mail)
