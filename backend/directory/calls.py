@@ -18,20 +18,20 @@ from .models import CallOutcome
 from .views import Conflict, writer
 
 
-class Decision(serializers.Serializer):
+class CallDecision(serializers.Serializer):
     revision = serializers.IntegerField(min_value=1)
     state = serializers.ChoiceField(choices=["completed", "cancelled"])
     note = serializers.CharField(max_length=500)
 
 
-class Result(serializers.Serializer):
+class CallResult(serializers.Serializer):
     revision = serializers.IntegerField()
     state = serializers.CharField()
     note = serializers.CharField()
 
 
-@extend_schema(methods=["GET"], responses=Result)
-@extend_schema(methods=["POST"], request=Decision, responses=Result)
+@extend_schema(methods=["GET"], responses=CallResult)
+@extend_schema(methods=["POST"], request=CallDecision, responses=CallResult)
 @api_view(["GET", "POST"])
 @transaction.atomic
 def outcome(request, task_id):
@@ -57,11 +57,11 @@ def outcome(request, task_id):
     result = CallOutcome.objects.filter(task=task).first()
     if request.method == "POST":
         body = request.data
-        if not isinstance(body, dict) or set(body) != set(Decision().fields):
+        if not isinstance(body, dict) or set(body) != set(CallDecision().fields):
             raise ValidationError("Expected revision, state and note")
         if type(body["revision"]) is not int or not isinstance(body["note"], str):
             raise ValidationError("Invalid call result")
-        serializer = Decision(data=body)
+        serializer = CallDecision(data=body)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         cancel = data["state"] == "cancelled"

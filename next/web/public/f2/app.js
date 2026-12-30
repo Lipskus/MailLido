@@ -1477,7 +1477,10 @@ document.addEventListener('input',e=>{
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   render();field(name)?.focus({preventScroll:true})
  }
- if(['forward','forwardTo'].includes(name))s[name]=value
+ if(['forward','forwardTo'].includes(name)){
+  s[name]=value;s.forwarded=false
+  root.querySelector('[data-forwarded]')?.remove()
+ }
  if(!team&&!limited()&&id===1&&!currentId()&&['forward','forwardTo','draft'].includes(name))paired?.changed()
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
  if(id===46&&name==='sampleKind'){s.sampleKind=value;persist()}
@@ -1961,7 +1964,7 @@ function participation(paused,action){
 }
 function extraPanel(n){
  switch(n){
- case 1:return stack(!team&&paired?row(btn('draftDevices','Szkice na drugim urządzeniu'),'<small data-draft-status></small>'):'',heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
+ case 1:return stack(!team&&paired?row(btn('draftDevices','Szkice na drugim urządzeniu'),'<small data-draft-status></small>'):'',heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'<span data-forwarded>Przekazano w symulacji</span>':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...annaAddresses.map((mail,k)=>row('Anna Nowak · '+(k===0?'Zakupy · Port':k===1?'Biuro · Port':'Biuro · Marina'),btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
  case 8:return stack(heading(esc(s.manualGroups?.[s.manualGroup]?.name||'Zapisana grupa')),s.lastRemovedManual?'Grupa usunięta · '+esc(s.lastRemovedManual):'',tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup&&s.manualGroup==null?'':btn('freeze','Zatwierdź skład'),s.removedGroup&&s.manualGroup==null?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),row(input('companyHeader','Kolumna firmy',s.sourceMap?.company||'Firma'),input('addressHeader','Kolumna adresu',s.sourceMap?.address||'E-mail')),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
@@ -4033,6 +4036,15 @@ function credentials(email='adam@zespol.example'){
 function authView(name,...parts){
  return '<section class="auth stack"><img alt="MailLido" src="logo.svg"><h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
 }
+function commitForward({forward,forwardTo}){
+ if(id!==1||currentId()||limited()||delegate||s.withdrawn||s.blockedFile||inactiveAccount(email)){
+  paired?.changed()
+  return notice('Sprawdź szkic i uprawnienia. Nie przekazano wiadomości.')
+ }
+ s.letters??=[];s.letters.unshift({subject:offer,body:forward,to:forwardTo,sender:email})
+ s.forward='';s.forwardTo='';s.forwarded=true
+ persist();render()
+}
 function extra(a,k){
  const checked=k=>field(k)?.checked
  let msg='',oneTimeToken
@@ -4048,8 +4060,7 @@ function extra(a,k){
   if(inactiveAccount(email))return notice('Skrzynka jest nieaktywna.')
   if(s.blockedFile)return notice('Plik w kwarantannie.')
   if(!val('forwardTo')||!field('forwardTo').validity.valid||!val('forward'))return notice('Podaj adres i treść.')
-  s.letters??=[];s.letters.unshift({subject:offer,body:s.forward,to:s.forwardTo,sender:email})
-  s.forward='';s.forwardTo='';s.forwarded=true;paired?.changed();break
+  return paired?paired.forward(commitForward):commitForward(s)
  case 'keepBundle':
   if(!val('bundleLabel'))return notice('Nazwij zestaw.')
   s.recipe={label:val('bundleLabel'),order:val('bundleOrder')};s.bundlePreview=false

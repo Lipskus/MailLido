@@ -1619,3 +1619,7 @@ W osobnej bazie SQLite uruchamianej przez test przeglądarkowy formularz 48 odcz
 ### F3 · 43 · wynik telefonu i anulowanie
 
 Osobne API pilotażu łączy wynik z identyfikatorem zleconego telefonu. Wykonawca zapisuje wynik, zlecający anuluje. Próby sprawdzają odmowę powtórzenia, dostęp trzeciej osoby, odczyt przez zlecającego i zachowanie nowego pytania w skrzynce. Wynik nie jest dopisywany do ogólnej historii aktywności. Powiadomienia i produkcyjna obsługa pozostają poza tą próbą.
+
+### F2 · 12 i F3 · 43 · konflikt wersji i nazwy schematów
+
+Przed przekazaniem połączony profil musi zapisać wyczyszczony szkic z oczekiwaną wersją. Zmiana kwarantanny lub wcześniejsze przekazanie na drugim urządzeniu otwiera porównanie. Niezależna odpowiedź pozostaje w szkicach. GitHub wykrył kolizję schematów o nazwie Result. Odpowiedź telefonu ma teraz osobną nazwę CallResult. Kontrola ostrzeżeń pozostaje włączona.

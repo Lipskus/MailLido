@@ -51,6 +51,27 @@ export function pairedDrafts({state,render,persist,notice,dialog,show,btn,input,
   clearTimeout(timer)
   timer=setTimeout(()=>enqueue(write),220)
  }
+ function forward(commit){
+  if(conflict)return compare(conflict)
+  if(!current)return commit(data())
+  clearTimeout(timer)
+  const record=current,initial=data()
+  return enqueue(async()=>{
+   if(conflict)return compare(conflict)
+   if(current!==record||!initial.forward||initial.blockedFile||JSON.stringify(initial)!==JSON.stringify(data()))return
+   const cleared={...initial,forward:'',forwardTo:''}
+   const result=await request('write',record.code,cleared,record.revision)
+   if(current!==record)return
+   if(result.conflict)return compare(result)
+   current.revision=result.revision;current.saved=result.saved;keep()
+   if(JSON.stringify(data())!==JSON.stringify(initial)){
+    changed()
+    return notice('Szkic zmieniono podczas sprawdzania. Nie przekazano wiadomości.')
+   }
+   commit(initial)
+   status(local())
+  })
+ }
  function action(a){
   const code=document.querySelector('dialog [name=pairCode]')?.value.trim()
   if(a==='draftDevices')return conflict?compare(conflict):show(panel())
@@ -67,7 +88,7 @@ export function pairedDrafts({state,render,persist,notice,dialog,show,btn,input,
     compare({...remote,code})
    }else if(a==='takeDrafts'&&conflict){
     current={code:conflict.code||current.code,revision:conflict.revision,saved:conflict.saved}
-    Object.assign(state,conflict.value)
+    Object.assign(state,conflict.value,{forwarded:false})
     conflict=null;keep();persist();dialog.close();render();notice(local())
    }else if(a==='keepDrafts'&&conflict){
     current={code:conflict.code||current.code,revision:conflict.revision}
@@ -80,5 +101,5 @@ export function pairedDrafts({state,render,persist,notice,dialog,show,btn,input,
    }
   })
  }
- return {changed,action,reset(){clearTimeout(timer);current=null;conflict=null;keep()}}
+ return {changed,action,forward,reset(){clearTimeout(timer);current=null;conflict=null;keep()}}
 }
