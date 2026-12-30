@@ -2,12 +2,13 @@ import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.test import Client
+from django.db import transaction
+from django.test import Client, override_settings
 
 from accounts.models import AuditEvent, Membership, Organization
-from contacts.models import Company, OutboundBlock, RecipientIdentity
+from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from directory.inboxes import register_inbox
-from directory.models import Audience, Person
+from directory.models import Affiliation, Audience, Person, PersonAddress, Receipt
 from recipient_control.models import Suppression
 
 pytestmark = [pytest.mark.django_db, pytest.mark.urls("directory.urls")]
@@ -218,3 +219,66 @@ def test_office_identity_rejects_personal_import_without_partial_rows():
     res = client.post(base + "import/", {"rows": [row]}, content_type="application/json")
     assert res.json()[0]["status"] == "saved"
     assert Person.objects.get().addresses.count() == 1
+
+
+def test_rehearse_two_legacy_addresses_then_roll_back_with_history_and_blocks():
+    org = Organization.objects.create(name="Port")
+    user, client = operator(org, "adam")
+    _, other = operator(org, "ewa")
+    addresses = ["anna@port.example", "anna@marina.example"]
+    csv = (
+        "email,name,company,language\n"
+        "anna@port.example,Anna Nowak,Port,pl\n"
+        "anna@marina.example,Anna Nowak,Marina,pl\n"
+    )
+    with override_settings(ROOT_URLCONF="config.urls"):
+        response = client.post(
+            "/api/v1/contacts/import/apply/",
+            {"csv": csv, "request_key": str(uuid.uuid4())},
+            content_type="application/json",
+        )
+        assert response.json()["created"] == 2
+        keys = [RecipientIdentity.objects.get(email=address).pk for address in addresses]
+        Suppression.objects.create(recipient_key=keys[0])
+        OutboundBlock.objects.create(identity_id=keys[1], updated_by=user, note="Internal")
+        paths = [f"/api/v1/contacts/{key}/history/" for key in keys]
+        note = {"text": "Spotkanie w porcie"}
+        assert client.post(paths[0], note, content_type="application/json").status_code == 201
+        before = [client.get(path).json() for path in paths]
+        assert "Spotkanie w porcie" in str(before[0])
+        assert "Spotkanie w porcie" not in str(before[1])
+        assert "Internal" not in str(before)
+    assert Company.objects.count() == 2
+    legacy = set(Contact.objects.values_list("pk", "company_record_id", "revision"))
+    audit = AuditEvent.objects.count()
+    with transaction.atomic():
+        # An explicit mapping, never a match inferred from the same name.
+        identifier = person(client, addresses)
+        roles = [("Port", "Sales"), ("Marina", "Manager")]
+        assert link(client, identifier, roles).status_code == 200
+        assert Person.objects.count() == 1
+        assert set(Affiliation.objects.values_list("company_id", flat=True)) == {
+            company for _, company, _ in legacy
+        }
+        assert PersonAddress.objects.count() == Affiliation.objects.count() == 2
+        assert Company.objects.count() == RecipientIdentity.objects.count() == 2
+        result = client.get(base).json()["items"][0]
+        assert [a["id"] for a in result["addresses"]] == list(map(str, keys))
+        assert [a["opted_out"] for a in result["addresses"]] == [True, False]
+        assert [a["blocked"] for a in result["addresses"]] == [False, True]
+        assert other.get(base).json()["total"] == 0
+        with override_settings(ROOT_URLCONF="config.urls"):
+            assert [client.get(path).json() for path in paths] == before
+        transaction.set_rollback(True)
+
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not Affiliation.objects.exists()
+    assert not Receipt.objects.exists()
+    assert AuditEvent.objects.count() == audit
+    assert set(Contact.objects.values_list("pk", "company_record_id", "revision")) == legacy
+    assert Company.objects.count() == RecipientIdentity.objects.count() == 2
+    assert Suppression.objects.get().recipient_key == keys[0]
+    assert OutboundBlock.objects.get().identity_id == keys[1]
+    with override_settings(ROOT_URLCONF="config.urls"):
+        assert [client.get(path).json() for path in paths] == before
