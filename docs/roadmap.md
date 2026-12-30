@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e6f251e](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób prototypu, **0/67 identycznych PNG**. [Foundation 4fcb49f](https://github.com/Lipskus/MailLido/actions/runs/52857748838) · 9/9 zadań, 377 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e6f251e](https://github.com/Lipskus/MailLido/actions/runs/52856333207) · 419/419 prób prototypu, **0/67 identycznych PNG**. [Foundation e956831](https://github.com/Lipskus/MailLido/actions/runs/52858331102) · 9/9 zadań, 377 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -719,7 +719,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
 - Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
-- [10/10 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
+- [11/11 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
 
 ### F2 · 42 i F3 · 22
 
@@ -1623,3 +1623,7 @@ Osobne API pilotażu łączy wynik z identyfikatorem zleconego telefonu. Wykonaw
 ### F2 · 12 i F3 · 43 · konflikt wersji i nazwy schematów
 
 Przed przekazaniem połączony profil musi zapisać wyczyszczony szkic z oczekiwaną wersją. Zmiana kwarantanny lub wcześniejsze przekazanie na drugim urządzeniu otwiera porównanie. Niezależna odpowiedź pozostaje w szkicach. GitHub wykrył kolizję schematów o nazwie Result. Odpowiedź telefonu ma teraz osobną nazwę CallResult. Kontrola ostrzeżeń pozostaje włączona.
+
+### F3 · 42 · pomiar e956831
+
+[Foundation e956831](https://github.com/Lipskus/MailLido/actions/runs/52858331102) · 9/9 zadań, 377 testów backendu, 11 CRM i 2 odzyskania szkicu. W dwóch kartach Chromium zapisano 21 dni, odrzucono starszą wersję i po odczycie zapisano 28 dni. Zapis 35 dni z konta bez uprawnień odrzucono. W bazie pozostała wersja 3 i 28 dni. Próba korzysta z osobnej bazy i Django uruchomionego na pętli lokalnej.
