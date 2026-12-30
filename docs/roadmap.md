@@ -1455,3 +1455,7 @@ Po porównaniu 992 × 1586 poprawiono łamanie etykiety godziny i dodano identyf
 ### F2 · pomiar przycięć i łamania tekstu
 
 Do 67 ekranów przy 360, 390, 1440 i 1920 px dodano pomiary widocznych nagłówków, etykiet, odnośników, podsumowań i przycisków. Pliki controls-standard.json i controls-extremes.json wskazują pozycję, szerokość nadmiaru, podzielone wyrazy oraz trafienie w inną kontrolkę. Rejestrujemy geometrię bez treści pól. To lista do oględzin, nie automatyczna akceptacja wizualna.
+
+### F3 · 22 · chwilowy brak odpowiedzi historii
+
+Przy błędzie sieci, 429 lub 5xx podczas kontroli podglądu CRM ukrywa dane i zachowuje szkic telefonu w pamięci karty. Powrót wymaga sprawdzenia sesji, historii i dostępu do zadań. Próba w Chromium obejmuje dwie odpowiedzi 503, odzyskanie pola i późniejsze odebranie skrzynki. Wynik weryfikacji pozostaje otwarty.

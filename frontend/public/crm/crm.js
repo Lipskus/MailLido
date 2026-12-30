@@ -35,7 +35,30 @@ async function api(path,method='GET',data){
  if(requestEpoch!==sessionVersion)throw new Error('stale')
  return body?JSON.parse(body):null
 }
+let suspended=null
+function suspendPreview(){
+ if(suspended)return
+ const notice=document.createElement('section')
+ notice.className='auth'
+ notice.innerHTML='<p role="alert">Nie udało się potwierdzić dostępu. Dane ukryto. Szkic pozostaje w tej karcie.</p>'+btn('retry','Sprawdź dostęp ponownie')+btn('leave','Porzuć szkic i zamknij widok')
+ suspended={notice,focused:document.activeElement}
+ root.style.display='none'
+ root.before(notice)
+ const retry=notice.querySelector('[data-do=retry]')
+ retry.onclick=verifySession
+ notice.querySelector('[data-do=leave]').onclick=endLocalSession
+ retry.focus()
+}
+function resumePreview(){
+ if(!suspended)return
+ const {notice,focused}=suspended
+ suspended=null
+ notice.remove()
+ root.style.display=''
+ return focused
+}
 function reset(){
+ resumePreview()
  sessionVersion++
  parentList=null
  taskRows=[];taskOffset=0
@@ -335,7 +358,7 @@ async function readThread(id,offset=0){
 let checkingPreview=false
 async function checkPreview(){
  const preview=root.querySelector('#mailPreview')
- if(!preview||checkingPreview||busy||verifying||document.hidden||!user||!selected)return
+ if(suspended||!preview||checkingPreview||busy||verifying||document.hidden||!user||!selected)return
  const contact=selected,version=sessionVersion
  const current=()=>version===sessionVersion&&contact===selected&&preview.isConnected
  checkingPreview=true
@@ -362,8 +385,11 @@ async function checkPreview(){
    status('Podgląd zamknięty. Wątek nie jest już dostępny w historii kontaktu.')
   }
   if(restoreFocus)root.querySelector('[data-do=cancel]')?.focus({preventScroll:true})
- }catch{
-  if(current())endLocalSession()
+ }catch(e){
+  if(current()){
+   if(e instanceof TypeError||e.code===429||e.code>=500)suspendPreview()
+   else endLocalSession()
+  }
  }finally{checkingPreview=false}
 }
 setInterval(checkPreview,15000)
@@ -612,7 +638,7 @@ async function perform(action,form){
  await directory()
 }
 async function run(action,form){
- if(busy||verifying)return
+ if(suspended||busy||verifying)return
  busy=true
  root.inert=true
  if(!root.querySelector('[data-do=reload]'))tell('')
@@ -638,7 +664,7 @@ async function run(action,form){
  if(['backTasks','backCompany','cancel','readThread','closeThread','contactCall'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
 }
 root.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return
+ if(suspended||e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return
  if(root.querySelector('#mailPreview')){e.preventDefault();run('closeThread');return}
  if(!root.querySelector('aside #edit')||e.target.matches('select')||e.target.closest('details[open]'))return
  e.preventDefault()
@@ -667,7 +693,7 @@ if(tabs)tabs.onmessage=e=>{if(e.data==='logout')endLocalSession()}
 async function verifySession(){
  if(!user||verifying||document.hidden)return
  if(busy){setTimeout(verifySession,120);return}
- const active=user,focused=document.activeElement
+ const active=user,focused=suspended?.focused||document.activeElement
  let focusTarget
  verifying=true
  root.inert=true
@@ -676,13 +702,23 @@ async function verifySession(){
   const fresh=await api('session/')
   if(active===user&&(fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role))endLocalSession()
   else if(active===user)focusTarget=section==='tasks'?await refreshAgenda(focused):await refreshMail()
- }catch{
-  if(active===user)endLocalSession()
+  if(active===user&&suspended){
+   resumePreview()
+   if(!focused?.isConnected)focusTarget='[data-do=cancel]'
+  }
+ }catch(e){
+  if(active===user){
+   if((suspended||root.querySelector('#mailPreview'))&&(e instanceof TypeError||e.code===429||e.code>=500))suspendPreview()
+   else endLocalSession()
+  }
  }finally{
   verifying=false
   root.inert=busy
   root.style.visibility=document.hidden&&user?'hidden':''
-  if(focusTarget&&!document.hidden)root.querySelector(focusTarget)?.focus({preventScroll:true})
+  if(!document.hidden&&!suspended&&active===user){
+   if(focusTarget)root.querySelector(focusTarget)?.focus({preventScroll:true})
+   else if(focused?.isConnected)focused.focus({preventScroll:true})
+  }
  }
 }
 document.addEventListener('visibilitychange',()=>{
