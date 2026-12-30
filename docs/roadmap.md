@@ -234,3 +234,9 @@ Tabela z wyborem konta, diagnostyka, dwa protokoły w formularzu i niezależne l
 
 - Organizacja i zespół: rozdzielenie zapisania danych i wysłania, kontrola zmian roli i dostępu, odrzucenie duplikatów, lista oczekujących z wycofaniem. Stan systemu: wybór usługi i ponowne sprawdzenie bez kasowania innych alarmów. Symulacja; testy `f2-admin-desk.spec.ts`.
 - [19447c1](https://github.com/Lipskus/MailLido/actions/runs/52733779184): 187 testów zaliczonych, 0/67 identycznych PNG. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52733779150): 8/8.
+
+### Import, pola i domeny · 09, 11, 47
+
+- Wklejanie tabeli: wybór kolumn adresu i firmy, pamięć nazw mimo zmiany ich kolejności, ponowna kontrola przed utworzeniem szkicu.
+- Wspólny edytor etykiety, zakres liczbowy i podgląd definicji. Wynik DNS uwzględnia wpisany selektor.
+- [F3 518c362](https://github.com/Lipskus/MailLido/actions/runs/52734546078): wszystkie osiem zadań zakończonych sukcesem, w tym test listy zadań w dwóch sesjach.

@@ -405,3 +405,12 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  .teamDesk>aside>.stack>.row{align-items:end;padding-block:1em}
  .teamDesk>aside>.stack>.row>label{flex:1}
 }
+
+.definitionDesk .row,.domainDesk .row{flex-wrap:wrap}
+.definitionDesk td button{text-align:left}
+.definitionDesk td,.domainDesk td{padding:.68em .55em}
+@media(min-width:1051px){
+ .grid.definitionDesk{grid-template-columns:56% 44%}
+ .grid.domainDesk{grid-template-columns:67.5% 32.5%}
+ .definitionDesk label{flex:1}
+}

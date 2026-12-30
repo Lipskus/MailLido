@@ -82,7 +82,7 @@ Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adr
 |48|Telefon centrali|osobna pusta firma|
 |49|Kopie oferty i korekta źródła|rzeczywisty transport i historia zdarzeń|
 |50|Cofnięcie z zachowaniem telefonu, rozmowy i STOP|trwałe rekordy Django|
-|51|Schemat importu|mapowanie i start z partii|
+|51|[Wybór nagłówków, zmiana kolejności, szkic z partii](../../next/web/tests/f2-columns.spec.ts)|trwały import i przypisanie odbiorców w API|
 |52|[Dodatkowy uczestnik, wersje ICS, odmowa i spóźniona zgoda](../../next/web/tests/f2-meeting-update.spec.ts)|rzeczywisty transport iCalendar|
 |53|Wycofanie materiału|archiwalna kopia i uprawnienia|
 |54|Stan odbioru|dwa konta operatorów|
