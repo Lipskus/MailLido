@@ -439,3 +439,7 @@ F2 nadal wymaga dopracowania list i paneli m.in. 01, 06, 13, 16, 17 i 22, pełne
 Administrator z niedawnym uwierzytelnieniem może wykonać `POST /api/v1/recipient-service/retry-paused/` w prywatnym API. Operacja dotyczy tylko zainicjalizowanej, zatrzymanej synchronizacji. Odbiera do 100 zdarzeń i ponawia potwierdzenie ostatniego zapisanego numeru. Nie usuwa sprzeciwów i nie wznawia marketingu. Stan `more_events_paused` wymaga pobrania kolejnej strony, `caught_up_paused` oznacza dotarcie do numeru zaobserwowanego na początku próby. Oba pozostawiają `ready=false`.
 
 [Próby Django](../backend/tests/test_recipient_control.py) obejmują awarię potwierdzenia, nowy sprzeciw, duplikaty, pustą stronę przy zaległości, 101 zdarzeń, nieznaną generację, cofnięty licznik, nieznany identyfikator, uprawnienia i audyt. Wynik do potwierdzenia w CI. Nie dodano automatycznego wznowienia ani przejmowania stanu obcej kopii.
+
+### F3 · dostęp do ponowienia z dziennika
+
+W prywatnym CRM administrator może sprawdzić stan synchronizacji sprzeciwów. Tylko przy kompletnej konfiguracji i aktywnej pauzie pojawia się przycisk ponowienia. Każda strona wymaga jawnego potwierdzenia. Błąd pobrania nie pokazuje sukcesu. Test interfejsu korzysta z rzeczywistej sesji CRM i kontrolowanych odpowiedzi dla awarii i kolejnych stron. W [ecdddd6](https://github.com/Lipskus/MailLido/actions/runs/52774388675) Ruff przerwał zadanie backendu na grupowaniu importów. Poprawiono grupowanie i ponowiono CI.

@@ -5,7 +5,6 @@ import pytest
 from django.contrib.auth import get_user_model
 
 from accounts.models import AuditEvent, Membership, Organization
-
 from recipient_control.client import PublicUnavailable
 from recipient_control.models import RecipientLink, Suppression, SyncState
 from recipient_control.services import (

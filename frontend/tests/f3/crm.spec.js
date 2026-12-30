@@ -230,3 +230,43 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  await first.close()
  await other.close()
 })
+
+test('F3: audit panel requires an explicit retry and never enables marketing',async({browser})=>{
+ const page=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
+ const admin=account('admin')
+ const button=name=>page.getByRole('button',{name,exact:true})
+ let posts=0
+ try{
+  await page.goto('/crm/')
+  await page.getByLabel('Nazwa użytkownika').fill(admin.name)
+  await page.getByLabel('Hasło',{exact:true}).fill(admin.secret)
+  await button('Zaloguj się').click()
+  await button('Dziennik').click()
+  await button('Sprawdź synchronizację sprzeciwów').click()
+  await expect(page.locator('#recipientState')).not.toBeEmpty()
+  await page.route('**/api/v1/recipient-service/',r=>r.fulfill({json:{configured:true,initialized:true,paused:true}}))
+  await page.route('**/api/v1/recipient-service/retry-paused/',r=>{
+   expect(r.request().method()).toBe('POST')
+   posts++
+   return posts===1?r.fulfill({status:503,json:{ready:false,status:'reconciliation_required'}}):
+    r.fulfill({json:{ready:false,status:posts===2?'more_events_paused':'caught_up_paused'}})
+  })
+  await button('Sprawdź synchronizację sprzeciwów').click()
+  const retry=button('Ponów uzgodnienie')
+  await expect(retry).toBeVisible()
+  page.once('dialog',d=>d.dismiss())
+  await retry.click()
+  expect(posts).toBe(0)
+  for(const expected of ['Nie potwierdzono uzgodnienia','Pozostały kolejne','Potwierdzono zdarzenia']){
+   page.once('dialog',d=>d.accept())
+   await retry.click()
+   await expect(page.getByRole('status')).toContainText(expected)
+   await expect(page.locator('#recipientState')).toContainText('Marketing wstrzymany')
+  }
+  expect(posts).toBe(3)
+  await page.route('**/api/v1/recipient-service/',r=>r.fulfill({json:{configured:true}}))
+  await button('Sprawdź synchronizację sprzeciwów').click()
+  await expect(page.locator('#recipientState')).toContainText('Nie potwierdzono stanu')
+  await expect(retry).toHaveCount(0)
+ }finally{await page.close()}
+})

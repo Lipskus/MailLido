@@ -104,6 +104,38 @@ function shell(content){
  root.innerHTML='<header><a href="/">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
  '<span class="space"></span><strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
 }
+async function recipientPanel(retry){
+ const panel=root.querySelector('#recipientState')
+ if(!panel||!admin()||section!=='audit')return
+ let note=''
+ if(retry){
+  if(!confirm('Pobrać do 100 zdarzeń i ponowić potwierdzenie? Marketing pozostanie wstrzymany.'))return
+  try{
+   const result=await api('recipient-service/retry-paused/','POST',{})
+   const outcomes={
+    more_events_paused:'Zapisano stronę. Pozostały kolejne zdarzenia.',
+    caught_up_paused:'Potwierdzono zdarzenia do numeru z początku kontroli.'
+   }
+   if(result?.ready!==false||!Object.hasOwn(outcomes,result.status))throw Error('response')
+   note=outcomes[result.status]
+  }catch(e){
+   if(e.message==='stale'||[401,403].includes(e.code))throw e
+   note=e.code===409?'Stan synchronizacji uległ zmianie.':'Nie potwierdzono uzgodnienia. Sprawdź dziennik i stan obu usług.'
+  }
+ }
+ try{
+  const result=await api('recipient-service/')
+  if(['configured','initialized','paused'].some(key=>typeof result?.[key]!=='boolean'))throw Error('response')
+  const {configured,initialized,paused}=result
+  const label=!configured?'Brak konfiguracji':!initialized?'Nie zainicjalizowano':paused?'Marketing wstrzymany':'Synchronizacja bez pauzy'
+  panel.innerHTML='<strong>'+label+'</strong> '+(configured&&initialized&&paused?btn('retryRecipient','Ponów uzgodnienie'):'')
+  status(note)
+ }catch(e){
+  if(e.message==='stale'||[401,403].includes(e.code))throw e
+  panel.textContent='Nie potwierdzono stanu synchronizacji.'
+  status(note)
+ }
+}
 function teamPage(){
  const rows=shown.map((r,i)=>{
   const allowed=r.username!==user.username&&r.role!=='owner'&&(r.role!=='admin'||user.role==='owner')
@@ -175,6 +207,7 @@ async function directory(message=''){
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
  shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ (audit&&admin()?'<div class="bar">'+btn('readRecipient','Sprawdź synchronizację sprzeciwów')+'<span id="recipientState" aria-live="polite"></span></div>':'')+
  (section==='contacts'&&parentList?.section==='tasks'?'<p>'+btn('backTasks','← Wróć do zadań')+'</p>':'')+
  (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
  status(message)
@@ -256,6 +289,7 @@ async function perform(action,form){
  const [key,index]=action.split(':')
  const values=form?Object.fromEntries(new FormData(form)):{}
  if(key==='init')return session()
+ if(key==='readRecipient'||key==='retryRecipient')return recipientPanel(key==='retryRecipient')
  if(key==='login'){
   csrf=null
   const result=await api('auth/login/','POST',values)
