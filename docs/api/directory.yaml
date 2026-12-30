@@ -368,6 +368,69 @@ paths:
               schema:
                 $ref: '#/components/schemas/ConnectionResult'
           description: ''
+  /api/v2/ownership/:
+    get:
+      operationId: ownership_list
+      tags:
+      - ownership
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnershipPending'
+          description: ''
+    post:
+      operationId: ownership_create
+      tags:
+      - ownership
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipProposal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnershipProposal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnershipProposal'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnershipPending'
+          description: ''
+  /api/v2/ownership/resolve/:
+    post:
+      operationId: ownership_resolve_create
+      tags:
+      - ownership
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnershipDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnershipDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnershipDecision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v2/people/:
     get:
       operationId: people_retrieve
@@ -1049,6 +1112,40 @@ components:
       required:
       - key
       - status
+    OwnershipDecision:
+      type: object
+      properties:
+        offer:
+          type: string
+          format: uuid
+        action:
+          type: string
+          maxLength: 8
+      required:
+      - action
+      - offer
+    OwnershipPending:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id:
+          type: integer
+        successor_id:
+          type: integer
+      required:
+      - id
+      - owner_id
+      - successor_id
+    OwnershipProposal:
+      type: object
+      properties:
+        successor:
+          type: integer
+          minimum: 1
+      required:
+      - successor
     Page:
       type: object
       properties:

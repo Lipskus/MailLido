@@ -851,3 +851,7 @@ Rozszerzony test w 64667ef dał 298/299. W 58 próbach podstawowych sprawdzono z
 ### F2 · 30 · zmiana pracodawcy
 
 Karta, lista, edytor, podgląd wiadomości, porównanie i agenda korzystają z bieżącej firmy. Nazwa wpisana ręcznie nie prowadzi do karty Portu. Dotychczasowa szansa pozostaje przy Porcie. Test obejmuje ponowny zapis, znaki specjalne, odświeżenie i przejście z listy na kartę. Weryfikacja w CI.
+
+### F3 · U4 · przekazanie własności przez testowe API
+
+Dodano odczyt własnych propozycji, złożenie propozycji, odmowę, wycofanie i przyjęcie. Weryfikacja obejmuje trzy sesje, odrzucenie ponownej decyzji, brak nowych uprawnień skrzynki i niedostępność ścieżek w v1. Oczekuje na CI i porównanie schematu.

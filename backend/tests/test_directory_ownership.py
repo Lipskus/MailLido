@@ -3,7 +3,7 @@ import time
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import Client
+from django.test import Client, override_settings
 from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import AuditEvent, LoginSession, Membership, Organization
@@ -90,4 +90,57 @@ def test_stale_identity_revocation_and_disabled_successor(members):
     with pytest.raises(PermissionDenied):
         resolve(pending, offer, "accept")
     resolve(current(first), offer, "cancel")
+    assert Membership.objects.get(role="owner") == owner
+
+
+def test_ownership_api_visibility_and_acceptance(members):
+    (owner, first), (target, second), (_, third) = members
+    path = "/api/v2/ownership/"
+    url = path + "resolve/"
+    payload = {"successor": target.pk}
+    assert first.post(path, payload, content_type="application/json").status_code == 404
+    assert second.get(url).status_code == 404
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        for bad in [{"successor": True}, payload | {"role": "owner"}, {"successor": 2**64}]:
+            assert first.post(path, bad, content_type="application/json").status_code == 400
+        assert third.post(path, payload, content_type="application/json").status_code == 403
+        created = first.post(path, payload, content_type="application/json")
+        assert created.status_code == 201
+        offer = created.json()
+        assert offer == {
+            "id": str(OwnershipOffer.objects.get().pk),
+            "owner_id": owner.pk,
+            "successor_id": target.pk,
+        }
+        for client in (first, second):
+            result = client.get(path)
+            assert result.json() == [offer]
+            assert result["Cache-Control"] == "no-store"
+        assert third.get(path).json() == []
+        answer = {"offer": offer["id"], "action": "accept"}
+        assert third.post(url, answer, content_type="application/json").status_code == 403
+        assert first.post(url, answer, content_type="application/json").status_code == 403
+        assert Membership.objects.get(role="owner") == owner
+        assert second.post(url, answer, content_type="application/json").status_code == 204
+    assert Membership.objects.get(role="owner") == target
+    assert not MailboxGrant.objects.exists()
+    for client in (first, second):
+        assert client.get("/api/v1/workspace/").status_code == 403
+    current(third)
+
+
+@pytest.mark.parametrize("action", ["cancel", "decline"])
+def test_ownership_api_closed_offer_cannot_be_accepted(members, action):
+    (owner, first), (target, second), _ = members
+    identifier = propose(current(first), target.pk)
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        url = "/api/v2/ownership/resolve/"
+        data = {"offer": str(identifier), "action": action}
+        actor = first if action == "cancel" else second
+        invalid = actor.post(url, data | {"extra": 1}, content_type="application/json")
+        assert invalid.status_code == 400
+        assert actor.post(url, data, content_type="application/json").status_code == 204
+        assert second.get("/api/v2/ownership/").json() == []
+        data["action"] = "accept"
+        assert second.post(url, data, content_type="application/json").status_code == 409
     assert Membership.objects.get(role="owner") == owner

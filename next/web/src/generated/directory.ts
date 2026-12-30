@@ -148,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/ownership/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ownership_list"];
+        put?: never;
+        post: operations["ownership_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/ownership/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ownership_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/people/": {
         parameters: {
             query?: never;
@@ -451,6 +483,20 @@ export interface components {
             status: "saved" | "invalid" | "conflict";
             result?: components["schemas"]["Result"];
             fields?: string[];
+        };
+        OwnershipDecision: {
+            /** Format: uuid */
+            offer: string;
+            action: string;
+        };
+        OwnershipPending: {
+            /** Format: uuid */
+            id: string;
+            owner_id: number;
+            successor_id: number;
+        };
+        OwnershipProposal: {
+            successor: number;
         };
         Page: {
             total: number;
@@ -884,6 +930,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ConnectionResult"];
                 };
+            };
+        };
+    };
+    ownership_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnershipPending"][];
+                };
+            };
+        };
+    };
+    ownership_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnershipProposal"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnershipProposal"];
+                "multipart/form-data": components["schemas"]["OwnershipProposal"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnershipPending"];
+                };
+            };
+        };
+    };
+    ownership_resolve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnershipDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnershipDecision"];
+                "multipart/form-data": components["schemas"]["OwnershipDecision"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

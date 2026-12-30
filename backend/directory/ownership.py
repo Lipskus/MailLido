@@ -1,7 +1,12 @@
 """Bilateral ownership transfer for the isolated v2 directory only."""
 
 from django.db import transaction
-from rest_framework.exceptions import PermissionDenied
+from django.db.models import Q
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
+from rest_framework.decorators import api_view
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
 
 from accounts.models import LoginSession, Membership, Organization
 from accounts.permissions import membership_for
@@ -103,3 +108,66 @@ def resolve(request, identifier, action):
         raise PermissionDenied()
     offer.save(update_fields=["state"])
     audit(request.user, "ownership." + offer.state, offer.pk)
+
+
+class OwnershipProposal(serializers.Serializer):
+    successor = serializers.IntegerField(min_value=1)
+
+
+class OwnershipPending(serializers.Serializer):
+    id = serializers.UUIDField()
+    owner_id = serializers.IntegerField()
+    successor_id = serializers.IntegerField()
+
+
+class OwnershipDecision(serializers.Serializer):
+    offer = serializers.UUIDField()
+    action = serializers.CharField(max_length=8)
+
+
+def validated(request, schema):
+    body = request.data
+    if not isinstance(body, dict) or set(body) != set(schema().fields):
+        raise ValidationError("Unexpected ownership fields")
+    if schema is OwnershipProposal:
+        if type(body["successor"]) is not int or body["successor"] > 2**63 - 1:
+            raise ValidationError("Invalid membership")
+    elif not isinstance(body["offer"], str) or body["action"] not in (
+        "accept",
+        "decline",
+        "cancel",
+    ):
+        raise ValidationError("Invalid decision")
+    serializer = schema(data=body)
+    serializer.is_valid(raise_exception=True)
+    return serializer.validated_data
+
+
+@extend_schema(
+    methods=["GET"], operation_id="ownership_list", responses=OwnershipPending(many=True)
+)
+@extend_schema(methods=["POST"], request=OwnershipProposal, responses={201: OwnershipPending})
+@api_view(["GET", "POST"])
+@transaction.atomic
+def offers(request):
+    if request.method == "POST":
+        data = validated(request, OwnershipProposal)
+        identifier = propose(request, data["successor"])
+        offer = OwnershipOffer.objects.get(pk=identifier)
+        return Response(OwnershipPending(offer).data, status=201)
+    actor = authenticated_member(request)
+    pending = OwnershipOffer.objects.filter(
+        Q(owner=actor) | Q(successor=actor),
+        state="pending",
+        owner__organization_id=actor.organization_id,
+        successor__organization_id=actor.organization_id,
+    ).order_by("created_at")
+    return Response(OwnershipPending(pending, many=True).data)
+
+
+@extend_schema(request=OwnershipDecision, responses={204: None})
+@api_view(["POST"])
+def decision(request):
+    data = validated(request, OwnershipDecision)
+    resolve(request, data["offer"], data["action"])
+    return Response(status=204)
