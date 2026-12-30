@@ -477,3 +477,7 @@ Dodanie, import z ponowieniem i wyszukanie osoby po telefonie działają w zakre
 ### F3 · 11 i 22, dostęp podczas pracy
 
 Dodane próby na API v1. Dwie sesje autora odczytują tę samą wersję szkicu, zapis starszej otrzymuje 409. Odwołanie uprawnień ma odciąć obie sesje. W oddzielnej próbie administrator odbiera skrzynkę przez API, a dotychczasowe adresy wątku i załącznika oraz historia osoby i wyszukiwarka są ponownie sprawdzane bez ponownego logowania. Nie obejmuje to osobnego klucza integracji. Poprawiono formatowanie pola adresów zgłoszone przez Ruff w af50eac. Oczekuje na CI.
+
+### F3 · 16 i 25, awaria usługi sterującej
+
+[Próba integracyjna](../tests/recipient_e2e.py) używa drugiego adresata z nowym linkiem podczas awarii. Poprzednio powtórzenie dotyczyło osoby z już zapisaną rezygnacją. Po dwóch potwierdzeniach i restarcie procesu sterującego sprawdzamy kursor, jeden wpis, drugie ponowienie, brak kluczy CRM i jawnego tokenu w bazie publicznej, a także pauzę dla trzeciej osoby bez sprzeciwu. Odrębne procesy na jednym runnerze. Oczekuje na CI.
