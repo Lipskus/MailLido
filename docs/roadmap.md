@@ -1615,3 +1615,7 @@ W osobnej bazie SQLite uruchamianej przez test przeglądarkowy formularz 48 odcz
 ### F3 · potwierdzenie 4fcb49f
 
 [Foundation 4fcb49f](https://github.com/Lipskus/MailLido/actions/runs/52857748838) · 9/9 zadań, 377 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Zweryfikowano listy A i B, ponowienie zdarzenia po wypisie oraz brak przeniesienia zapisu z importu. Próby potwierdzają zachowanie prywatnego katalogu. Zdarzenie pochodzi z danych testowych.
+
+### F3 · 43 · wynik telefonu i anulowanie
+
+Osobne API pilotażu łączy wynik z identyfikatorem zleconego telefonu. Wykonawca zapisuje wynik, zlecający anuluje. Próby sprawdzają odmowę powtórzenia, dostęp trzeciej osoby, odczyt przez zlecającego i zachowanie nowego pytania w skrzynce. Wynik nie jest dopisywany do ogólnej historii aktywności. Powiadomienia i produkcyjna obsługa pozostają poza tą próbą.

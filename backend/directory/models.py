@@ -181,3 +181,10 @@ class ContactReview(models.Model):
     snapshot = models.CharField(max_length=64, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     withdrawn_at = models.DateTimeField(null=True)
+
+
+class CallOutcome(models.Model):
+    task = models.OneToOneField("sales.Task", primary_key=True, on_delete=models.PROTECT)
+    state = models.CharField(max_length=12)
+    note = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)

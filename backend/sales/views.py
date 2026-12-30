@@ -3,6 +3,7 @@ import json
 from datetime import timedelta
 from decimal import Decimal
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Q, Subquery
@@ -399,6 +400,16 @@ def task(request, task_id):
         item = get_object_or_404(
             task_scope(request.user).select_for_update(of=("self",)), pk=task_id
         )
+        if apps.is_installed("directory"):
+            from directory.models import CallOutcome
+
+            if item.owner_id != item.created_by_id and item.thread_id is None:
+                if request.user.pk not in (item.owner_id, item.created_by_id):
+                    raise PermissionDenied()
+                if "owner_id" in data and request.user.pk != item.created_by_id:
+                    raise PermissionDenied()
+            if CallOutcome.objects.filter(task=item).exists():
+                return Response({"error": {"code": "call_closed"}}, status=409)
         if item.thread_id:
             require_mailbox(request.user, item.thread.mailbox_id, write=True)
         if data.pop("revision") != item.revision:

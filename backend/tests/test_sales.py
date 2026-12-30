@@ -3,12 +3,13 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.test import Client
+from django.test import Client, override_settings
 from django.utils import timezone
 
-from accounts.models import Membership, Organization
+from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Contact, RecipientIdentity
 from conversations.models import Message, Thread
+from directory.models import CallOutcome
 from mailboxes.models import Mailbox, MailboxGrant
 from sales.models import Activity, Opportunity, Task
 
@@ -406,3 +407,58 @@ def test_contact_call_completion_does_not_close_new_mail_or_grant_read_access(se
     detail = adam.get(path).json()
     assert detail["thread"]["unread"] and detail["thread"]["state"] == "active"
     assert detail["messages"][0]["text"] == "New question"
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mail(setup, cancel):
+    adam, member, contact, mailbox, thread = setup
+    MailboxGrant.objects.create(user=member.user, mailbox=mailbox, can_send=True)
+    clients = []
+    for name in ("caller", "other"):
+        colleague = get_user_model().objects.create_user(username=name)
+        Membership.objects.create(user=colleague, organization=member.organization, role="member")
+        client = Client()
+        client.force_login(colleague)
+        clients.append((colleague, client))
+    (caller, ewa), (_, other) = clients
+    data = {
+        "owner_id": caller.pk,
+        "request_key": str(uuid.uuid4()),
+        "title": "Call",
+        "contact_id": str(contact.pk),
+        "due_at": timezone.now().isoformat(),
+    }
+    call = post(adam, "/api/v1/tasks/", data).json()
+    url = f"/api/v2/calls/{call['id']}/outcome/"
+    actor, peer = (adam, ewa) if cancel else (ewa, adam)
+    state = "cancelled" if cancel else "completed"
+    decision = {"state": state, "revision": call["revision"], "note": "Private result"}
+    Message.objects.create(
+        thread=thread,
+        mailbox=mailbox,
+        direction="inbound",
+        text="New question",
+        received_at=timezone.now(),
+    )
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        assert ewa.get(url).json()["state"] == "pending"
+        assert post(peer, url, decision).status_code == 403
+        assert post(actor, url, decision | {"note": " "}).status_code == 400
+        assert post(actor, url, decision).status_code == 200
+        assert post(actor, url, decision).status_code == 409
+        assert other.get(url).status_code == 403
+        result = adam.get(url)
+        assert result.json() == decision | {"revision": call["revision"] + 1}
+        assert "no-store" in result["Cache-Control"]
+        assert b"PRIVATE SUBJECT" not in result.content
+    assert CallOutcome.objects.count() == 1
+    actor_id = member.user_id if cancel else caller.pk
+    events = AuditEvent.objects.filter(action="directory.call_" + state, actor_id=actor_id)
+    assert events.count() == 1
+    assert ewa.get(f"/api/v1/conversations/{thread.pk}/").status_code == 403
+    thread.refresh_from_db()
+    assert thread.unread and thread.state == "active"
+    reopen = {"revision": result.json()["revision"], "completed": False}
+    path = f"/api/v1/tasks/{call['id']}/"
+    assert ewa.patch(path, reopen, content_type="application/json").status_code == 409
+    assert "Private result" not in other.get("/api/v1/tasks/?completed=all").content.decode()
