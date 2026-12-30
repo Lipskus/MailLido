@@ -755,3 +755,7 @@ Dodano próby PL i DE z surową odpowiedzią po nadaniu na lokalny odbiornik tes
 ### F2 · 18 i 21 · plan kampanii i przyczyny wykluczeń
 
 Lista uwzględnia prowadzącego, wybraną pozycję po filtrowaniu oraz pierwszy termin z kolejki po zmianie stanu kampanii. W kwalifikacji można wybrać konkretną blokadę, aktywnego klienta lub inną kampanię. Powrót do Marty zachowuje wpisany powód. Podgląd wykluczenia nie udostępnia decyzji o wyjątku. Dodano dwie próby przeglądarkowe. Do weryfikacji w CI i na zrzutach. W 9b8051a Foundation zakończono 8/8, backend 250/250 i CRM 10/10.
+
+### F3 · przypisanie adresów v1 do osób w katalogu testowym
+
+Dodano podgląd z wycofaniem transakcji oraz zapis według jawnie wskazanych grup i rewizji adresów. Dane v1 pozostają na miejscu, w tym historia, sprzeciw i blokada wewnętrzna. Dwie osoby o tym samym imieniu pozostają odrębne. Testy obejmują zmianę rewizji, nazwy, języka, archiwizację, powtórzenie adresu i utratę roli. Oczekuje na CI. Bez uruchamiania migracji i wysyłki.
