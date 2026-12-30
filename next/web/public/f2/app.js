@@ -1179,6 +1179,7 @@ document.addEventListener('input',e=>{
  if(['forward','forwardTo'].includes(name))s[name]=value
  if(!team&&!limited()&&id===1&&!currentId()&&['forward','forwardTo','draft'].includes(name))paired?.changed()
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
+ if(id===46&&name==='sampleKind'){s.sampleKind=value;persist()}
  if(id===46&&['sender','locale'].includes(name)){
   s.fields[46]=identity(val('sender'),val('locale'))
   render();return
@@ -1381,8 +1382,8 @@ function ruleInputs(){
 }
 function original(kind,lang){
  if(kind==='Korespondencja')return lang==='DE'?'Anbei das vereinbarte Dokument.':'Przesyłam uzgodniony dokument.'
- if(kind==='Cold mailing')return lang==='DE'?'Guten Tag,\nsprechen wir über den Hafen?\nAdam Kowalski\nAntworten Sie mit STOP oder besuchen Sie https://link.zespol.example/r/demo':s.text||plain
- return (lang==='DE'?'Informationen des Teams\nAdam Kowalski · Zespół\nAbmelden':'Informacje zespołu\nAdam Kowalski · Zespół\nZrezygnuj')+': https://link.zespol.example/r/demo'
+ if(kind==='Cold mailing')return lang==='DE'?'Guten Tag,\nsprechen wir über den Hafen?\nAdam Kowalski\n'+requiredFooter(kind,lang):s.text||plain
+ return (lang==='DE'?'Informationen des Teams':'Informacje zespołu')+'\nAdam Kowalski · Zespół\n'+requiredFooter(kind,lang)
 }
 function richKind(kind){return kind==='Marketing'||kind==='Newsletter'}
 function formattedSample(lang){
@@ -1672,12 +1673,23 @@ function syncMailboxChoice(){
   el.setAttribute('aria-pressed',String(i===control.selectedIndex))
  })
 }
+function requiredFooter(kind,lang){
+ if(kind==='Korespondencja')return ''
+ const address='https://link.zespol.example/r/demo'
+ const cold={PL:'Jeśli nie chcesz dalszych wiadomości, odpowiedz STOP lub skorzystaj z:',DE:'Antworten Sie mit STOP oder besuchen Sie',EN:'Reply STOP or visit'}
+ const unsubscribe={PL:'Zrezygnuj:',DE:'Abmelden:',EN:'Unsubscribe:'}
+ const action=kind==='Cold mailing'?cold:unsubscribe
+ return (action[lang]||action.PL)+' '+address
+}
 function previewSender(){
  for(const key of ['sender','name','reply','locale','identity']){
   const node=document.getElementById('sample-'+key)
   if(node)node.textContent=val(key)||'—'
  }
  $('#signature').textContent=field('signature').value
+ const footer=$('#sample-footer')
+ footer.textContent=requiredFooter(val('sampleKind'),val('locale'))
+ footer.hidden=!footer.textContent
 }
 function signaturePreview(){
  const panel=$('#selectedIdentity')
@@ -3016,7 +3028,7 @@ function screen(n){
  case 41:return apiDesk(intro,log)
  case 42:return calendarAccounts(intro,log)
  case 43:case 44:case 45:return mailboxSettings(n)
- case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),'<p class="signatureSheet" id="signature"></p>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
+ case 46:return layout(stack(sender,input('name','Nazwa nadawcy','Zespół'),input('reply','Reply-To',email),select('locale','Język',['PL','DE','EN']),area('signature','Podpis','Adam Kowalski · Zespół'),input('identity','Tożsamość marketingowa','Zespół'),save('Zapisz podpis')),stack(heading('Podgląd tekstowy'),list(...['Od','Nazwa nadawcy','Reply-To','Język','Tożsamość'].map((label,i)=>[label,'<span id="sample-'+['sender','name','reply','locale','identity'][i]+'"></span>'])),select('sampleKind','Rodzaj próbki',types,s.sampleKind),'<div class="signatureSheet"><p id="signature"></p><p id="sample-footer"></p></div>','S/MIME · nie skonfigurowano',btn('sample','Wyślij próbkę')))
  case 47:return layout(stack(table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS',[['zespol.example','OK','Brak','OK','OK','OK']]),heading('Linki publiczne'),'link.zespol.example'),stack(heading('Brak DKIM'),input('selector','Selektor','ml1'),s.fields[47]&&!s.fields[47].selector?'Podaj selektor':'Nazwa: '+esc(s.fields[47]?.selector||'ml1')+'._domainkey.zespol.example','Wartość: pobierz od dostawcy poczty',test))
  case 48:{
   const pending=(s.pendingTeam||[]).map((p,i)=>[esc(p.invite),esc(p.role),p.access?esc(email):'Bez skrzynki',tag('Oczekuje'),btn('revokeTeam:'+i,'Wycofaj zaproszenie')])
@@ -3779,6 +3791,7 @@ function extra(a,k){
   }
   if(id===46){
    if(!accounts().includes(val('reply'))||!val('signature')||!val('name'))return notice('Sprawdź podpis, nazwę i połączony adres Reply-To.')
+   delete values.sampleKind
    s.identities??={};s.identities[values.sender+'|'+values.locale]={...values};s.routeReply=values.reply;invalidateContent()
   }
   if(id===45&&(![val('limit'),val('reserve')].every(x=>x&&Number.isInteger(+x)&&+x>=0)||Number(val('reserve'))>=Number(val('limit'))))return notice('Rezerwa musi być mniejsza od limitu.')
@@ -4283,7 +4296,7 @@ document.addEventListener('input',e=>{
   $('#noTemplate').hidden=rows.some(tr=>!tr.hidden)
  }
  if(id===22&&name==='text')$('#liveText').textContent=value
- if(id===46&&['name','reply','signature','identity'].includes(name))previewSender()
+ if(id===46&&['name','reply','signature','identity','sampleKind'].includes(name))previewSender()
  if(id===34&&['date','time','len'].includes(name))previewMeeting()
  if(id===34&&name==='extraGuest'){
   root.querySelectorAll('.guest')[2].hidden=!e.target.checked

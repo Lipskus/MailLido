@@ -971,3 +971,7 @@ Dziennik przechowuje sześć ostatnich prób dla każdej domeny. DNS-01 ma osobn
 ### F2 · korekty F1 dla 05, 51 i 54
 
 Przerwa zatrzymuje kampanię. Ponowne połączenie ani udany test jej nie wznawiają. Wariant 25 sprawdza ręczne wznowienie z kolejki po uzgodnieniu. W diagnostyce widoczne są liczniki zamiast danych osoby i sprzedaży. W edytorze osoby do identyfikacji wystarczy samo imię lub nazwisko. Wcześniejszy przebieg 37800d8 przeszedł 320/320 prób.
+
+### F2 · 46 i 59 · treść pod podpisem
+
+W podglądzie PL, DE i EN wybór jednego z czterech rodzajów nie zmienia zapisanego podpisu. Dla korespondencji bez automatycznego adresu rezygnacji. Dla cold mailingu pełny adres i odpowiedź STOP, dla marketingu i newslettera adres rezygnacji. Wariant sprawdza zmianę rodzaju i powrót do zapisanego podpisu DE. Wersja 7ce79f2 przeszła 321/321 prób.
