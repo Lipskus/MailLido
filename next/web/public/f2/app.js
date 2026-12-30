@@ -820,7 +820,7 @@ function render(){
  if(s.workspace){root.innerHTML=emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
- if(!denied&&!replyPerson()&&id!==45&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
+ if(!denied&&!replyPerson()&&id!==45&&id!==28&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
  const el=root.querySelector('[name="'+key+'"]')
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
@@ -3507,15 +3507,7 @@ function screen(n){
  case 25:return layout(additionalReview(),preview)
  case 26:return queueView()
  case 27:return intro+attemptReview()
- case 28:{
-  const versions=templateVersions(),current=versions[0]
-  const draft=s.fields[28]||current
-  const side=stack(heading('Szablony zespołu'),link(28,'Wszystkie wersje'),link(22,'Treść kampanii'),link(15,'Materiały'),link(20,'Porty · przegląd'))
-  const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'), 'PL', 'v'+v.version,v===current?'Aktualna':'Historia'])
-  const middle=stack(input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
-  const editor=stack(row(heading('Wprowadzenie'),tag('PL · v'+current.version)),input('name','Nazwa',draft.name),area('body','Treść',draft.body),save('Zapisz nową wersję'),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))
-  return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+grid(middle,editor,'module')+'</div>'
- }
+ case 28:return templateScreen(intro)
  case 29:case 30:return intro+nav+salesDesk(n)
  case 31:return dealPage()
  case 33:return intro+nav+calendar()
@@ -3854,6 +3846,16 @@ function extra(a,k){
   s.custom=val('custom')
   if(s.fields[22])s.fields[22].custom=s.custom
   invalidateContent();break
+ case 'libraryAll':s.libraryGroup='Wszystkie';break
+ case 'libraryGroup':s.libraryGroup=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione'][+k];break
+ case 'libraryPick':s.libraryIndex=+k;delete s.log[28];break
+ case 'resetTemplate':if(s.templateDrafts)delete s.templateDrafts[s.libraryIndex||0];break
+ case 'libraryStar':{
+  const stars=new Set(s.templateStars||[])
+  if(stars.has(+k))stars.delete(+k)
+  else stars.add(+k)
+  s.templateStars=[...stars];break
+ }
  case 'readTemplate':{
   const v=templateVersions().find(t=>t.version===+k)
   if(v)$('#versionRead').innerHTML=stack(heading(esc(v.name)+' · v'+v.version),'<p>'+esc(v.body)+'</p>',btn('copyTemplate:'+v.version,'Skopiuj do edytora'))
@@ -3864,6 +3866,7 @@ function extra(a,k){
   if(v){
    field('name').value=v.name
    field('body').value=v.body
+   rememberTemplate()
    $('#templatePreview').textContent=v.body
    field('body').focus()
   }
@@ -4347,8 +4350,13 @@ function extra(a,k){
    const versions=templateVersions()
    if(!val('body').trim()||!val('name').trim())return notice('Uzupełnij nazwę i treść.')
    s.template={version:versions[0].version+1,name:val('name'),body:val('body')}
-   s.templateVersions=[s.template,...versions]
-   delete values.versionFilter
+   s.libraryRevisions??={}
+   if(s.templateVersions)s.libraryRevisions[0]??=s.templateVersions
+   const index=s.libraryIndex||0
+   s.libraryRevisions[index]=[s.template,...versions]
+   if(s.templateDrafts)delete s.templateDrafts[index]
+   delete s.fields[28];delete s.templateVersions
+   render();notice('Zapisano nową wersję');return
   }
   if(id===22){
    if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
@@ -4927,12 +4935,14 @@ document.addEventListener('input',e=>{
   s.dailyGroup=value==='Wszystkie'?'':value;render();field(name)?.focus();return
  }
  if(id===20&&name==='overviewStatus'){s.overviewStatus=value;s.overviewOffset=0;persist();render();field(name)?.focus();return}
+ if(id===28&&!s.workspace&&['name','body'].includes(name))rememberTemplate()
  if(id===28&&name==='body')$('#templatePreview').textContent=value
  if(id===28&&name==='versionFilter'){
   const versions=templateVersions()
   const rows=[...root.querySelectorAll('.templates tbody tr')]
   rows.forEach((tr,i)=>tr.hidden=!(versions[i].name+' '+versions[i].body).toLowerCase().includes(value.trim().toLowerCase()))
   $('#noTemplate').hidden=rows.some(tr=>!tr.hidden)
+  $('#versionRead').replaceChildren()
  }
  if(id===22&&name==='text')$('#liveText').textContent=value
  if(id===46&&['name','reply','signature','identity','sampleKind'].includes(name))previewSender()
@@ -4975,10 +4985,50 @@ function filterCases(){
  }).join('')
 }
 
-function templateVersions(){
- const initial={version:2,name:'Wprowadzenie',body:plain}
- if(s.templateVersions)return s.templateVersions
- return s.template?[{...initial,...s.template,name:s.fields[28]?.name||initial.name},initial]:[initial]
+function templateLibrary(){
+ const definitions=[
+  ['Wprowadzenie','Oferty',plain],
+  ['Przypomnienie o ofercie','Oferty','Czy udało się już przejrzeć przesłaną ofertę?'],
+  ['Wdrożenie · zakres prac','Oferty','Przesyłam zakres wdrożenia i terminy pierwszego etapu.'],
+  ['Cennik usług','Oferty','Zgodnie z rozmową przesyłam cennik usług dla mariny.'],
+  ['Zaproszenie na prezentację','Spotkania','Zapraszam na krótką prezentację planu portu i obsługi rezerwacji.'],
+  ['Potwierdzenie terminu','Spotkania','Potwierdzam ustalony termin spotkania.'],
+  ['Podsumowanie rozmowy','Spotkania','Dziękuję za rozmowę. W kolejnym kroku ustalimy termin szkolenia.'],
+  ['Pytanie o liczbę miejsc','Obsługa','Ile stanowisk powinniśmy uwzględnić w planie portu?'],
+  ['Import danych','Obsługa','Proszę o przesłanie przykładowego układu kolumn bez danych osób.'],
+  ['Szkolenie zespołu','Obsługa','Proponuję zacząć szkolenie od rezerwacji i rozliczenia postoju.']
+ ]
+ return definitions.map(([name,group,text],index)=>{
+  const body=index?'Dzień dobry,\n\n'+text+'\n\nAdam Kowalski · Zespół':text
+  const base={name,version:index?1:2,body}
+  const legacy=!index&&(s.templateVersions||(s.template&&!s.libraryRevisions?[{...base,...s.template},base]:null))
+  const versions=s.libraryRevisions?.[index]||legacy||[base]
+  return {index,group,versions,current:versions[0]}
+ })
+}
+function templateVersions(){return templateLibrary()[s.libraryIndex||0].versions}
+function templateScreen(intro){
+ const library=templateLibrary()
+ const group=s.libraryGroup||'Wszystkie'
+ const groups=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione']
+ const starred=s.templateStars||[]
+ const items=library.filter(t=>group==='Wszystkie'||group===t.group||group==='Ulubione'&&starred.includes(t.index))
+ const side=stack(heading('Moje kolekcje'),...groups.map((label,k)=>btn('libraryGroup:'+k,label+' · '+(k===0?library.length:k===4?starred.length:library.filter(t=>t.group===label).length),group===label?'current':'flat')),'<hr>',heading('Powiązania'),link(22,'Treść kampanii'),link(15,'Materiały'),link(20,'Porty · przegląd'))
+ if(!items.length)return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+stack(heading('Ulubione'), 'Brak ulubionych szablonów.',btn('libraryAll','Wszystkie szablony'))+'</div>'
+ const {index,versions,current}=items.find(t=>t.index===(s.libraryIndex||0))||items[0]
+ s.libraryIndex=index
+ const draft=s.templateDrafts?.[index]||current
+ const cards=items.map(t=>'<div class="templateEntry">'+btn('libraryPick:'+t.index,stack('<b>'+esc(t.current.name)+'</b>','<small>'+esc(t.current.body.replace(/^Dzień dobry[^\n]*\n+/,'').slice(0,55))+'</small>'),t.index===index?'current':'flat')+
+  tag('PL · v'+t.current.version)+btn('libraryStar:'+t.index,starred.includes(t.index)?'★':'☆','flat').replace('<button','<button aria-label="Ulubione · '+esc(t.current.name)+'" aria-pressed="'+starred.includes(t.index)+'"')+'</div>')
+ const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'),'PL','v'+v.version,v===current?'Aktualna':'Historia'])
+ const middle=stack(heading('Szablony zespołu'),cards.join(''),heading('Wszystkie wersje · '+esc(current.name)),input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
+ const editor=stack(between(heading(esc(current.name)),tag('PL · v'+current.version)),input('name','Nazwa',draft.name),area('body','Treść',draft.body),row(save('Zapisz nową wersję'),btn('resetTemplate','Odrzuć szkic')),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))
+ return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+grid(middle,editor,'module')+'</div>'
+}
+function rememberTemplate(){
+ s.templateDrafts??={}
+ s.templateDrafts[s.libraryIndex||0]={name:field('name').value,body:field('body').value}
+ persist()
 }
 function panels(n){
  let main='',detail='',side=''

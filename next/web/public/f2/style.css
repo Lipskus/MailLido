@@ -1840,3 +1840,10 @@ main[data-screen="1"] [name=inboxAccount]{margin:0;text-overflow:ellipsis}
 .batchCheck.good{color:var(--accent)}
 .batchCheck.pending{color:var(--warn)}
 .batchLetter{padding:.55em;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.templates .side button{text-align:left}
+.templates .templateEntry{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:.45em;align-items:center;border-bottom:1px solid var(--line);margin:0}
+.templateEntry button:first-child{text-align:left;padding:.6em;overflow-wrap:anywhere}
+.templateEntry button:first-child small{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.templateEntry:has(.current),.templateEntry button.current{background:var(--sel);color:var(--ink);border-color:transparent}
+.templateEntry button[aria-pressed=true]{color:var(--warn)}
+.templates aside{overflow-wrap:anywhere}

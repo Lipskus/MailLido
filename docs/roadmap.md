@@ -1249,3 +1249,7 @@ Lista gotowości pokazuje odbiór, połączenie publiczne, uprawnienia, tłumacz
 ### F3 · 04 · wynik powtórzenia
 
 [3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799899) · 8/8 zadań, 324/324 backendu i 10/10 CRM. Próba ponownego użycia dokładnie tego samego kodu MFA przeszła.
+
+### F2 · 15 i ekran 28 · kolekcje szablonów
+
+Dziesięć przykładowych szablonów w trzech kolekcjach. Osobne szkice, ulubione, przywracanie zapisanej treści i wersje. Zmiana filtra czyści poprzednie porównanie. Pusta lista ulubionych nie wyświetla treści odfiltrowanego szablonu. Testuje to nowa próba przeglądarkowa.
