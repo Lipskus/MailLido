@@ -3,12 +3,13 @@ import {randomUUID} from 'node:crypto'
 import {test,expect} from '@playwright/test'
 import {account} from './f3/account.js'
 
+test.use({trace:'off',screenshot:'off',video:'off'})
+
 test('F3 04 · revoked browser must log in before reopening a private draft',async({browser,page})=>{
  await recover(browser,page,false)
 })
 
 test.describe('F3 04 · optional second factor',()=>{
- test.use({trace:'off',screenshot:'off',video:'off'})
  test('recovery codes protect a draft after revocation and cannot be reused',async({browser,page})=>{
   await recover(browser,page,true)
  })

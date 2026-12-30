@@ -1419,3 +1419,7 @@ Na 13 zmniejszono odstęp przed porównaniem. Na 55 zgrupowano próbę magazynu 
 ### F2 · weryfikacja 2498497
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52846870400) · 400/400 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 59/59 bez zmian tekstu, widocznych pól, paneli i akcji. Różnice pikseli po odświeżeniu wystąpiły w 38 parach. Zestaw obejmuje sortowanie 30 i walidację 63, poprzedza ujednolicenie belki oraz ponowne dopracowanie 13 i 55.
+
+### F3 · 04 · konfiguracja Playwright
+
+[Próba d0db4c3](https://github.com/Lipskus/MailLido/actions/runs/52848425919) zatrzymała się przed uruchomieniem testów CRM. Ustawienia prywatności dotyczą procesu przeglądarki, dlatego przeniesiono je na poziom pliku obejmującego oba warianty powrotu do szkicu.
