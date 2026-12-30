@@ -2,7 +2,7 @@ import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
 function emptyOrg(){
- return workspace({w:s.workspace,id,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
+ return workspace({w:s.workspace,id,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
  persist()
  if(next===id)render()
  else location.hash=url(next)
@@ -3240,7 +3240,8 @@ function screen(n){
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji '+esc(s.team||'Zespół')+'.','<div class="inviteInfo"><b>Zaproszenie dla: ewa@zespol.example</b><span>Ważne do 04.01.2027</span></div>',credentials('ewa@zespol.example'),btn('register','Przyjmij zaproszenie','primary full'),link(61,'Mam konto — zaloguj się'))
- case 65:return title('Pierwsze kroki',spacer,btn('menu','Wszystkie widoki'))+grid(stack(heading('Konfiguracja zespołu'),btn('focusContact','Dodaj kontakt','current full'),link(5,'Kontakty'),link(9,'Importuj kontakty'),link(44,'Połącz skrzynkę'),link(43,'Sprawdź wysyłkę i odbiór'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),stack(heading('Dodaj pierwszy kontakt'),input('name','Nazwa'),input('phone','Telefon'),input('email','Adres e-mail','','email'),'Wystarczy telefon lub e-mail.',save('Dodaj kontakt'),mint('Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
+ case 65:return title('Pierwsze kroki',spacer,btn('menu','Wszystkie widoki'))+firstSteps()
+
  }
 }
 function loginLabels(){
@@ -3257,6 +3258,44 @@ function loginForm(){
   input('email',lang==='de'?'E-Mail':'E-mail','adam@zespol.example','email','autocomplete="username"')+
   '<div class="passwordLine">'+input('password',password,'','password','autocomplete="current-password"')+btn('showPassword',showLabel,'flat small')+'</div>'+
   link(63,forgot)+btn('login',submit,'primary full')+'<small>'+hint+'</small></section>'
+}
+function firstSteps(w){
+ const connected=(s.activatedBoxes||[]).filter(address=>!inactiveAccount(address))
+ const items=w?[
+  ['user','Dodaj kontakt',0,w.people.length],['building','Dodaj firmę',6,w.orgs.length],
+  ['mail','Połącz skrzynkę',44,w.agent?w.agentMail:w.ownerMail],['user','Zaproś zespół',48,w.member]
+ ]:[
+  ['user','Dodaj kontakt',0,s.contacts.length],['file','Importuj kontakty',9,s.imported],
+  ['mail','Połącz skrzynkę',44,connected.length],['send','Sprawdź wysyłkę i odbiór',43,connected.some(address=>s.boxVerified?.[address])],
+  ['user','Zaproś zespół',48,s.pendingTeam?.length]
+ ]
+ const count=items.filter(item=>item[3]).length
+ const progress=between(heading('Pierwsze kroki'),'<b>'+count+'/'+items.length+'</b>')+
+  '<progress aria-label="Ukończone kroki" max="'+items.length+'" value="'+count+'"></progress>'
+ const links=items.map(([symbol,label,n,done])=>{
+  const line=between(row(icon(symbol),label),'<span class="stepDot" aria-label="'+(done?'Gotowe':'Do wykonania')+'">'+(done?'✓':'')+'</span>')
+  return n?link(n,line):btn('focusContact',line,'current full')
+ })
+ return grid(stack(progress,w?esc(w.team):'',...links,link(4,'Pomiń na teraz')),
+  stack(row(icon('user'),heading('Dodaj pierwszy kontakt')),'Wprowadź podstawowe dane kontaktu.',
+   input('name','Nazwa','','text','required'),input('phone','Telefon'),input('email','Adres e-mail','','email'),
+   'Wystarczy telefon lub e-mail.',btn('save','Dodaj kontakt','primary'),
+   row(icon('world'),'Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
+}
+function contactReady(known){
+ root.querySelector('.contactError')?.remove()
+ root.querySelectorAll('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})
+ function reject(key,message){
+  const el=field(key)
+  el.closest('label').insertAdjacentHTML('afterend','<small id="contactError" class="contactError" role="alert">'+message+'</small>')
+  el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby','contactError');el.focus()
+  return false
+ }
+ if(!val('name'))return reject('name','Podaj nazwę kontaktu.')
+ if(!val('phone')&&!val('email'))return reject('phone','Podaj nazwę i telefon lub e-mail.')
+ if(!field('email').validity.valid)return reject('email','Sprawdź adres e-mail.')
+ if(val('email')&&known.some(x=>x?.trim().toLowerCase()===val('email').toLowerCase()))return reject('email','Adres jest już przypisany.')
+ return true
 }
 function invalidCredential(name,message){
  const el=field(name)
@@ -3583,7 +3622,7 @@ function extra(a,k){
   s.inactiveAddresses=(s.inactiveAddresses||[]).filter(x=>x!==address)
   s.boxNames??={};s.boxNames[address]=val('mailboxName')
   if(address===email)s.broken=false
-  s.lastCheck??={};s.lastCheck[address]=s.checkedMailAt
+  s.lastCheck??={};s.lastCheck[address]=s.checkedMailAt;s.activatedBoxes=[...new Set([...(s.activatedBoxes||[]),address])];s.boxVerified??={};s.boxVerified[address]=false
   if(s.mailTests)delete s.mailTests[address]
   delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44]
   shareState();location.hash=url(43);break
@@ -4011,9 +4050,9 @@ function extra(a,k){
   }
   if(id===59){delete values.profileEmail;delete values.bundleLabel;delete values.bundleOrder;s.dark=checked('dark');s.shortcuts=checked('shortcuts');s.taskLanguage=val('taskLanguage')}
   if(id===65){
-   if(val('email')&&[s.mail,s.fields[5]?.alternate].some(x=>x?.toLowerCase()===val('email').toLowerCase()))return notice('Adres jest już przypisany.')
-   if(!val('name')||!val('phone')&&!val('email'))return notice('Podaj nazwę i telefon lub e-mail.')
-   s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5)
+   if(!contactReady([s.fields[5]?.alternate,...annaAddresses,...people.map((_,i)=>contactMail(i)),...s.contacts.map(c=>c[3]),...(s.importRows||[]).map(c=>c[3]),...Object.values(s.firmDetails||{}).map(f=>f.general)]))return
+   delete s.fields[65]
+   s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5);break
   }
   if(id===5&&s.directoryDrafts)delete s.directoryDrafts[directoryKey()]
   s.fields[id]=values
@@ -4353,6 +4392,7 @@ function extra(a,k){
   if(id===43||id===45){
    const address=selectedMailbox()
    const failed=inactiveAccount(address)||s.replyDown&&address===s.routeReply
+   s.boxVerified??={};s.boxVerified[address]=!failed
    s.mailTests??={};s.mailTests[address]=new Date().toLocaleString('pl-PL')
    s.boxAttempts??={}
    const history=s.boxAttempts[address]??=[]

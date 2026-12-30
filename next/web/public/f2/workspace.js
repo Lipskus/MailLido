@@ -1,5 +1,5 @@
 // Empty organizations have a separate data set, including the simulated teammate.
-export function workspace({w,id,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh}){
+export function workspace({w,id,firstSteps,contactReady,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh}){
  const org=w.orgs[w.selected]
  const owner=w.agent?w.agent:w.owner
  const mailbox=w.agent?w.agentMail:w.ownerMail
@@ -13,7 +13,7 @@ export function workspace({w,id,link,title,btn,tag,grid,heading,stack,row,input,
  function view(){
  const nav='<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="logo.svg">')+[[4,'Dzisiaj'],[5,'Kontakty'],[6,'Firmy'],[32,'Zadania'],[29,'Sprzedaż'],[33,'Kalendarz'],[43,'Skrzynki'],[48,'Zespół']].map(([n,t])=>link(n,t,n===id?'active':'')).join('')+tag(esc(owner))+btn('demo','Wróć do demonstracji')+'</header>'
  const page=(name,left,right=summary)=>nav+title(name,tag('Symulacja'))+grid(left,right,'module')
- if(id===65)return page('Pierwsze kroki',stack(heading('Organizacja utworzona'),esc(w.team),link(6,'Dodaj firmę'),link(44,'Połącz skrzynkę'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),newContact)
+ if(id===65)return nav+title('Pierwsze kroki',tag('Symulacja'))+firstSteps(w)
  if([4,67,32].includes(id))return page(id===32?'Zadania':'Dzisiaj',stack(heading('Otwarte zadania · '+tasks.filter(([,j])=>!j.done).length),tasks.length?jobs(tasks):'Nie masz jeszcze zadań.',link(6,'Zaplanuj kontakt z firmą'),link(5,'Dodaj kontakt')))
  if(id===5)return page('Kontakty',stack(table('Nazwa|Telefon|E-mail',w.people.map(p=>p.map(esc))),link(6,'Adres ogólny? Dodaj go bezpośrednio do firmy.')),newContact)
  if(id===48)return page('Zespół',stack(heading('Właściciel · '+esc(w.owner)),w.member?btn('switch',w.agent?'Pracuj jako właściciel':'Pracuj jako '+esc(w.member)):stack(input('member','Osoba w zespole'),act('invite','Dodaj do symulacji'))))
@@ -34,8 +34,9 @@ export function workspace({w,id,link,title,btn,tag,grid,heading,stack,row,input,
  const o=org, email=key=>val(key)&&field(key).validity.valid
  let next=id
  switch(a){
+ case 'focusContact':field('name').focus();return
  case 'save':
-  if(!val('name')||(!val('phone')&&!val('email'))||!field('email').validity.valid)return notice('Podaj nazwę i telefon lub poprawny e-mail.')
+  if(!contactReady([...w.people.map(p=>p[2]),...w.orgs.map(o=>o.email)]))return
   w.people.push([val('name'),val('phone'),val('email')]);next=5;break
  case 'connect':
   if(!email('sender')||val('sender')===(w.agent?w.ownerMail:w.agentMail))return notice('Sprawdź adres i przypisanie skrzynki.')

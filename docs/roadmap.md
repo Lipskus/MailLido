@@ -1039,3 +1039,7 @@ Plik odwołania zachowuje identyfikator i kolejną wersję. Nie zawiera notatek 
 ### F2 · 29 / próba 19
 
 Filtry opiekuna i waluty działają na całej tablicy i na nagłówkach etapów. Karty pokazują firmę, osobę i znany termin zamknięcia. Próba przechodzi z pojedynczej oferty PLN do listy, wraca przez historię i sprawdza pusty wynik oraz sumę 43 000 EUR po wyczyszczeniu. Czeka na CI.
+
+### F2 · 65 / próba 03
+
+Wersja demonstracyjna pokazuje pięć kroków, nowa organizacja cztery dostępne w jej odrębnym zbiorze. Pasek postępu uwzględnia zapisane dane. Błędy nazwy, kanału kontaktu i powtórzonego adresu przenoszą fokus na pole. Dodano dwie próby z powrotem do pustego formularza i ponowieniem zapisu przy innej wielkości liter.
