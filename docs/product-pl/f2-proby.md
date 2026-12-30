@@ -10,6 +10,8 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 ### Dodatkowe przebiegi poza podstawową tabelą
 
+- [Zmiana etykiety, zakresu i podgląd](../../next/web/tests/f2-field-save.spec.ts) · [wybór języka rezygnacji](../../next/web/tests/f2-opt-out-language.spec.ts) · [spotkanie w dwóch miesiącach](../../next/web/tests/f2-calendar-month.spec.ts).
+
 - [67 tras w dwóch szerokościach](../../next/web/tests/f2-viewport-extremes.spec.ts) · [gęstość według profilu](../../next/web/tests/f2-density-profile.spec.ts) · [zakres wyboru i notatka w agendzie](../../next/web/tests/f2-agenda-scope.spec.ts).
 - [Filtr archiwum i sprzeciw](../../next/web/tests/f2-block-filter.spec.ts) · [szczegóły jednej kopii](../../next/web/tests/f2-transfer-info.spec.ts) · [terminy regionu bez święta](../../next/web/tests/f2-region-time.spec.ts).
 

@@ -1518,3 +1518,14 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  main[data-screen="53"]>.optOut .publicBar{margin-bottom:2em}
  main[data-screen="53"]>.optOut .publicBar img{width:min(43%,11em)}
 }
+.monthPicker{border-bottom:1px solid var(--line);padding-bottom:1em}
+.monthPicker>.between{flex-wrap:nowrap;gap:.2em}
+.monthPicker b::first-letter{text-transform:uppercase}
+.monthCells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.15em;text-align:center}
+.monthCells button{position:relative;min-width:0;padding:.45em 0;line-height:1.2;font-size:.95em}
+.monthCells .otherMonth{color:var(--ink);opacity:.7}
+.monthCells .marked::after{content:'';position:absolute;bottom:.11em;left:45%;background:currentColor;width:.28em;height:.28em;border-radius:50%}
+.monthCells [aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:bold}
+.planner th.selectedDate{background:var(--sel);border-bottom:2px solid var(--accent)}
+.planner .monthPicker button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.planner>section>.stack>.row{padding-block:.65em;border-bottom:1px solid var(--line)}
