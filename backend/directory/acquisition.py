@@ -97,7 +97,7 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
     if (
         intent.campaign.purpose != "marketing"
         or intent.campaign.state != "running"
-        or intent.state != "queued"
+        or intent.state not in {"candidate", "queued"}
         or intent.step
         or intent.predecessor_id
         or intent.recipient != intent.contact.identity.email
@@ -225,13 +225,54 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
         intent=intent, defaults={"person": person, "decision": approved, "snapshot": snapshot}
     )
     if not created:
-        if hold.person_id != person.pk or hold.snapshot != snapshot:
+        if intent.state != "queued" or hold.person_id != person.pk or hold.snapshot != snapshot:
             return "review"
         return "existing"
+    if intent.state == "candidate":
+        intent.state = "queued"
+        intent.save(update_fields=["state"])
     if approved:
         audit(user, "directory.opportunity_exception", intent.pk)
     audit(user, "directory.first_contact_reserved", intent.pk)
     return "reserved"
+
+
+@transaction.atomic
+def qualify_candidates(user, campaign_id, identifiers):
+    """Pilot only. Resolve personal addresses before exposing candidates to a worker."""
+    org = membership_for(user).organization_id
+    Organization.objects.select_for_update().get(pk=org)
+    if writer(user).organization_id != org:
+        raise PermissionDenied()
+    if not 1 <= len(identifiers) <= 100 or len(set(identifiers)) != len(identifiers):
+        raise ValidationError("Select between one and 100 distinct candidates")
+    candidates = list(
+        SendIntent.objects.select_for_update()
+        .filter(
+            pk__in=identifiers,
+            campaign_id=campaign_id,
+            campaign__created_by=user,
+            campaign__purpose="marketing",
+            campaign__state="running",
+            state="candidate",
+        )
+        .order_by("created_at", "pk")
+    )
+    if len(candidates) != len(identifiers):
+        raise Conflict()
+    require_mailbox(user, candidates[0].campaign.mailbox_id, write=True)
+    visible = scope(user)
+    results = {}
+    for intent in candidates:
+        people = list(
+            visible.filter(addresses__identity_id=intent.contact_id)
+            .values_list("pk", flat=True)[:2]
+        )
+        if len(people) != 1:
+            results[intent.pk] = "review"
+            continue
+        results[intent.pk] = reserve_first_contact(user, people[0], intent.pk)
+    return results
 
 
 def recheck_reservation(intent_id):

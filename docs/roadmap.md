@@ -1499,3 +1499,7 @@ Dla tego samego wystawcy, adresu i roli kolejny token unieważnia poprzedni w te
 ### F2 · 48 → 64 · ponowienie i przyjęcie zaproszenia
 
 Zaproszenie testowe ma okres 48 godzin. W tej samej karcie można otworzyć podgląd z przypisaną rolą i skrzynką. Ponowienie wymaga potwierdzenia, unieważnia stary odnośnik i zostawia wpis w historii. Po przyjęciu osoba trafia na listę zespołu. Link wycofany lub wykorzystany nie pokazuje formularza. To lokalna symulacja bez tworzenia konta na serwerze i bez wysyłki.
+
+### F3 · 41 i 42 · kwalifikacja przed kolejką
+
+W testowym katalogu pozycja candidate pozostaje poza zasięgiem procesu nadającego. Funkcja kwalifikacji partii jednej kampanii rozpoznaje osobę po adresie i atomowo zmienia stan na queued tylko wraz z rezerwacją. Próby sprawdzają konkurencję dwóch skrzynek, decyzję o szansie, późniejszy sprzeciw oraz niepasujące adresy i identyfikatory. Warstwa usług bez podłączenia produkcyjnej kolejki. Oczekuje na CI.

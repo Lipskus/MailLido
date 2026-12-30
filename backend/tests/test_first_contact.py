@@ -14,7 +14,7 @@ from campaigns.models import Campaign, SendAttempt, SendIntent
 from campaigns.services import deliver
 from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Message, Thread
-from directory.acquisition import reserve_first_contact, update_contact_window
+from directory.acquisition import qualify_candidates, reserve_first_contact, update_contact_window
 from directory.inboxes import register_inbox
 from directory.models import (
     Affiliation,
@@ -529,3 +529,69 @@ def test_first_contact_without_opportunity_is_bound_to_the_reviewed_state(pair, 
     assert deliver(target.pk) == "not_claimed"
     assert not SendAttempt.objects.exists()
     assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_candidate_qualification_across_mailboxes_never_queues_the_waiter(pair, settings):
+    settings.CORE_SENDING_ENABLED = True
+    user, person, intents = pair
+    SendIntent.objects.update(state="candidate")
+    ready = Barrier(2, timeout=10)
+
+    def start(intent):
+        try:
+            ready.wait()
+            return qualify_candidates(user, intent.campaign_id, [intent.pk])[intent.pk]
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(start, intents))
+    assert sorted(results) == ["reserved", "waiting"]
+    winner = intents[results.index("reserved")]
+    waiter = intents[results.index("waiting")]
+    assert FirstContact.objects.get().person == person
+    assert SendIntent.objects.get(state="queued") == winner
+    assert deliver(waiter.pk) == "not_claimed"
+    assert not SendAttempt.objects.exists()
+    SendIntent.objects.filter(pk=winner.pk).update(state="accepted")
+    SendAttempt.objects.create(intent=winner, state="accepted", finished_at=timezone.now())
+    assert qualify_candidates(user, waiter.campaign_id, [waiter.pk]) == {waiter.pk: "review"}
+    assert SendIntent.objects.get(pk=waiter.pk).state == "candidate"
+
+
+@pytest.mark.django_db
+def test_qualification_requires_current_deal_decision_then_rechecks_stop(pair, settings):
+    user, person, (other, target) = pair
+    settings.CORE_SENDING_ENABLED = True
+    SendIntent.objects.update(state="candidate")
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        contact=other.contact,
+        title="Port",
+        stage="proposal",
+    )
+    assert qualify_candidates(user, target.campaign_id, [target.pk]) == {target.pk: "review"}
+    assert deliver(target.pk) == "not_claimed"
+    decision = {"opportunity": deal.pk, "revision": 1, "reason": "Follow up"}
+    assert reserve_first_contact(user, person.pk, target.pk, decision=decision) == "reserved"
+    assert SendIntent.objects.get(pk=target.pk).state == "queued"
+    Suppression.objects.create(recipient_key=other.contact_id)
+    assert deliver(target.pk) == "acquisition_blocked"
+    assert not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db
+def test_candidate_batch_is_scoped_and_never_queues_unmatched_addresses(pair):
+    user, _, (other, target) = pair
+    SendIntent.objects.update(state="candidate")
+    with pytest.raises(Conflict):
+        qualify_candidates(user, target.campaign_id, [target.pk, other.pk])
+    with pytest.raises(ValidationError):
+        qualify_candidates(user, target.campaign_id, [target.pk, target.pk])
+    PersonAddress.objects.filter(identity_id=target.contact_id).delete()
+    assert qualify_candidates(user, target.campaign_id, [target.pk]) == {target.pk: "review"}
+    assert not FirstContact.objects.exists()
+    assert SendIntent.objects.filter(state="candidate").count() == 2
