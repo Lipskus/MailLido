@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6929396](https://github.com/Lipskus/MailLido/actions/runs/52820633563) · 329/329 prób prototypu, **0/67 identycznych PNG**. [Foundation 23951c3](https://github.com/Lipskus/MailLido/actions/runs/52824278262) · 8/8 zadań, 301 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [03424ab](https://github.com/Lipskus/MailLido/actions/runs/52824425820) · 342/342 prób prototypu, **0/67 identycznych PNG**. [Foundation eae7d39](https://github.com/Lipskus/MailLido/actions/runs/52825094140) · 8/8 zadań, 303 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1079,3 +1079,7 @@ Pięć odcinków na karcie kontaktu odzwierciedla etap oferty, także po przegra
 ### F2 · 01 / próby 05 i 11
 
 Panel kontekstu otwiera kartę osoby i firmy także dla kolejnych wątków. Profil Marty pobiera bieżące dane CRM. Przycisk otwierający foldery ma etykietę odpowiadającą jego działaniu. Dłuższy temat może zająć dwie linie. Próba wraca z obu kart do szkicu Klausa i sprawdza jego oddzielenie od szkicu Marty.
+
+### F2 · weryfikacja 03424ab
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52824425820) · 342/342 prób. Niezależnie przeliczono 67 porównań RGBA i 59 par przed odświeżeniem i po nim, sprawdzono 134 szerokości zrzutów. Różnice względem makiet pozostają na 67 ekranach. 37 par różni się po odświeżeniu. Weryfikacja 67 tras przy natywnym powiększeniu 200% zakończona bez błędów. Wyrównanie na ekranie 51 i położenie edytora TLS potwierdzone dla trzech szerokości. Na tablicy 29 karty wymagają zagęszczenia. W 65 widoczny jest podwójny tytuł.
