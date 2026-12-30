@@ -1163,3 +1163,7 @@ Weryfikacja pojedynczego linku mogła pominąć sprzeciw z innej wiadomości na 
 ### F2 · 58 / próba 05
 
 Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane bez spacji. Osoba po zmianie pracodawcy pozostaje wyszukiwalna w kontaktach, ale jej numer i adres nie są przypisywane dawnej firmie. Próba otwiera nową firmę z wyników i wraca do zapytania. [50f4ee0](https://github.com/Lipskus/MailLido/actions/runs/52829571566) · 357/357 prób z dwoma motywami agendy.
+
+### F2 · mapa adresów i powiązań
+
+[Mapa 67 ekranów](product-pl/f2.md#mapa-kontroli) zawiera 297 odnośników do pierwszego wystąpienia danej trasy w pliku testowym. Osobno pozostają 48 numerów ekranów sprawdzanych wprost w podstawowych scenariuszach i 19 tras z próbami dodatkowymi. Indeks uwzględnia scenariusze odmowy dostępu. Wyniki przeglądarki i porównania z makietami rozliczamy oddzielnie.

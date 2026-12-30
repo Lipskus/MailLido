@@ -98,7 +98,7 @@ Weryfikacja A0 dotyczy trzech list z co najmniej 15 wpisami. Pozycje w pikselach
 
 ## 19 tras poza podstawowymi asercjami numeru widoku
 
-Poniższy indeks wskazuje pliki z bezpośrednim odwołaniem do trasy. Wskazanie adresu nie oznacza odbioru całego modułu. Dodatkowe przebiegi dla 23, 30, 36, 38, 50, 54, 63, 64 i 66 są w f2-other-routes.spec.ts.
+Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany. Poniżej wybrane próby spoza głównego zestawu. Wskazanie adresu nie oznacza odbioru całego modułu. Dodatkowe przebiegi dla 23, 30, 36, 38, 50, 54, 63, 64 i 66 są w f2-other-routes.spec.ts.
 
 |Ekran|Testy z adresem ekranu|
 |---|---|
@@ -116,7 +116,7 @@ Poniższy indeks wskazuje pliki z bezpośrednim odwołaniem do trasy. Wskazanie 
 |[50](f1/50-dziennik-audytu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-audit-scope.spec.ts](../../next/web/tests/f2-audit-scope.spec.ts)|
 |[54](f1/54-stan-systemu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-shared-scope.spec.ts](../../next/web/tests/f2-shared-scope.spec.ts)|
 |[55](f1/55-kopie-zapasowe.png)|[f2-reconciliation.spec.ts](../../next/web/tests/f2-reconciliation.spec.ts), [f2-desk-details.spec.ts](../../next/web/tests/f2-desk-details.spec.ts)|
-|[58](f1/58-wyszukiwanie-i-powiadomienia.png)|[f2-concurrent.spec.ts](../../next/web/tests/f2-concurrent.spec.ts)|
+|[58](f1/58-wyszukiwanie-i-powiadomienia.png)|[Odmowa dostępu](../../next/web/tests/f2-concurrent.spec.ts) · [Domena i telefon](../../next/web/tests/f2-search-company.spec.ts)|
 |[61](f1/61-logowanie.png)|[f2-auth-edge.spec.ts](../../next/web/tests/f2-auth-edge.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 |[63](f1/63-odzyskiwanie-hasla.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 |[64](f1/64-zaproszenie-do-zespolu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
