@@ -62,7 +62,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 |32|Awaria odbioru|osobny Reply-To|
 |33|Próba po restarcie|drugi równoległy szkic|
 |34|Zatwierdzenie partii|osobny start wersji bazowej|
-|35|Cofnięcie delegacji|gotowy plik eksportu|
+|35|[Cofnięcie delegacji przed i po przygotowaniu CSV](../../next/web/tests/f2-concurrent.spec.ts)|wygaszenie zasobu po stronie serwera|
 |36|Zadanie przed regułą|późna klasyfikacja|
 |37|Przypomnienie i telefon|zegar poniedziałek–wtorek|
 |38|Obciążenie konta|przeliczenie po zmianie doby|

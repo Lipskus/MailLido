@@ -81,3 +81,27 @@ test('29/35: dopasowanie bez wysyłki i cofnięcie delegacji przed pobraniem',as
  await click(page,'downloadRows')
  await expect(page.getByRole('status')).toContainText('zablokowany')
 })
+
+for(const ready of [false,true]){
+ test('35: odwołanie eksportu w drugim oknie, gotowy='+ready,async({page})=>{
+  const peer=await pair(page)
+  await go(page,'kontrola-importu-i-eksport')
+  await go(peer,'role-i-uprawnienia',true)
+  await page.locator('[name=scope]').selectOption({label:'Kandydaci'})
+  await click(page,'planExport')
+  await expect(peer.locator('main')).toContainText('Eksport: Zaplanowany')
+  if(ready){
+   await click(page,'prepareExport')
+   await expect(page.locator('[data-action=fetchExport]')).toBeVisible()
+   await expect(peer.locator('main')).toContainText('Eksport: Gotowy')
+  }
+  await expect(peer.locator('main')).not.toContainText('test220@port.example')
+  await click(peer,'peerWithdraw')
+  await expect(peer.locator('main')).toContainText('pauza z powodu utraty praw')
+  await expect(page.locator('main')).toContainText('Plik niedostępny')
+  await page.reload()
+  await expect(page.locator('[data-action=fetchExport],[data-action=prepareExport]')).toHaveCount(0)
+  await click(page,'downloadRows')
+  await expect(page.getByRole('status')).toContainText('Eksport zablokowany')
+ })
+}

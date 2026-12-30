@@ -74,7 +74,7 @@ function shareState(){
  team.postMessage({kind:'snapshot',locked:!!s.lockPeer,access,
   mail:access?{version:s.sequence||0,messages:s.messages||[],unknown:s.unknown,mail:s.mail}:null,
   field:s.lockPeer?null:s.sharedField||{name:'Liczba miejsc',revision:0},
-  records:s.lockPeer?[]:s.external||[],blocked:!!s.withdrawn})
+  records:access?s.external||[]:[],exportStatus:s.lockPeer?'':s.exportJob?.state,blocked:!!s.withdrawn})
 }
 function peerCommand(action,payload={}){
  if(!team||!delegate||!peerState||peerState.locked||pendingRequest)return
@@ -117,7 +117,7 @@ function handlePeer(data){
      if(s.external?.[data.index]){s.external[data.index].matched=true;message='Dopasowano do poczty'}
      break
     case 'withdraw':
-     s.withdrawn=true;s.approved=false
+     revokeDelegation()
      message='Delegacja cofnięta';break
    }
   }
@@ -158,7 +158,7 @@ function peerPage(){
  }
  if(id===2&&peerState?.access)return stack(heading('Zarejestrowane listy'),...peerState.records.map((r,i)=>box(esc(r.body),r.matched?'Dopasowano do poczty':btn('peerMatch:'+i,'Potwierdź dopasowanie'))))
  if(id===11&&peerState?.field)return stack(heading('Pola własne'),sharedField(peerState.field))
- if(id===49&&peerState)return stack(heading('Delegacja Adama'),peerState.blocked?'Delegacja cofnięta':btn('peerWithdraw','Odbierz delegację'))
+ if(id===49&&peerState)return stack(heading('Delegacja Adama'),peerState.blocked?'Delegacja cofnięta · pauza z powodu utraty praw':btn('peerWithdraw','Odbierz delegację'),peerState.exportStatus?'Eksport: '+peerState.exportStatus:'')
  return ''
 }
 function sharedField(record){
@@ -1093,6 +1093,14 @@ function queueView(){
  grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),tag('Europe/Warsaw')),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · 20 odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +20 · sprawdź partię')),'dispatch')+
  grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),stack(!inspecting?overview:current?box(heading(current.name),list(['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
+function revokeDelegation(){
+ s.withdrawn=true;s.approved=false
+ if(s.exportJob)s.exportJob={state:'Zablokowany',scope:s.exportJob.scope}
+}
+function exportRowsFor(scope){
+ const ledger=importLedger()
+ return scope==='Błędy'?ledger.errors:scope==='Duplikaty'?ledger.rows.filter(r=>r.duplicate):scope==='Wszystkie wiersze'?ledger.rows:ledger.valid
+}
 function importLedger(){
  const errors=[12,38,89],duplicates=[102,112,117,127,148,174,197,208]
  const rows=Array.from({length:220},(_,i)=>{
@@ -1122,7 +1130,7 @@ function importReview(){
  const center=stack(between(heading('mariny.xlsx'),tag(s.undone?'Cofnięto':s.imported?'Zastosowano':'Weryfikacja')),counts,tabs,
  s.importTab===1?stack(preview,row(page?btn('dataPrev','Wstecz'):'','Strona '+(page+1)+' z 19',page<18?btn('dataNext','Dalej'):'')):
  s.importTab===2?stack(table('Wiersz|Adres',ledger.rows.filter(r=>r.duplicate).map(r=>[r.line,r.email])),link(13,'Porównaj duplikaty')):stack(heading('Wiersze z problemami ('+errors.length+')'),errors.length?issues:tag('Brak błędów')),
- '<hr>',row(stack(heading('Eksport problemów'),'Popraw plik i porównaj wiersze.',btn('exportErrors','Eksportuj problemy')),stack(heading('Zakres eksportu (CSV)'),select('scope','Zakres',['Błędy','Kandydaci','Wszystkie wiersze','Duplikaty']),btn('downloadRows','Pobierz CSV','primary'))),
+ '<hr>',row(stack(heading('Eksport problemów'),'Popraw plik i porównaj wiersze.',btn('exportErrors','Eksportuj problemy')),stack(heading('Zakres eksportu (CSV)'),select('scope','Zakres',['Błędy','Kandydaci','Wszystkie wiersze','Duplikaty']),btn('downloadRows','Pobierz CSV','primary'),btn('planExport','Zaplanuj eksport'),s.exportJob?box(heading(s.exportJob.scope+' · '+s.exportJob.state),s.exportJob.state==='Zaplanowany'?btn('prepareExport','Przygotuj plik'):s.exportJob.state==='Gotowy'?btn('fetchExport','Pobierz gotowy plik'):'Cofnięto delegację. Plik niedostępny.') :'')),
  heading('Informacje o pliku'),list(['Zakres','Kontakty'],['Źródło','Porty'],['Przetworzono',(s.processed||0)+' / 220']),!s.imported&&!s.undone&&s.processed!==220?btn('process','Przetwórz 50 wierszy'):'')
  const side=stack(actions,s.imported?stack(heading('Chroń późniejsze zmiany'),select('importPerson','Wiersz',s.importRows.map(r=>r[0])),input('importPhone','Nowy telefon'),input('importNote','Rozmowa'),check('importBlock','Sprzeciw'),btn('changeImported','Zapisz zmianę kontaktu')):'',link(21,'Sprawdź kwalifikację'))
  return title('Kontrola importu i eksport',link(9,'Mapowanie'),spacer,btn('menu','Wszystkie widoki'))+
@@ -1432,10 +1440,17 @@ function extra(a,k){
   rec[4]=true;break
  }
  case 'process':s.processed=Math.min(220,(s.processed||0)+50);break
- case 'exportErrors':case 'downloadRows':{
+ case 'planExport':
+  if(s.withdrawn)return notice('Eksport zablokowany.')
+  s.exportJob={scope:val('scope'),state:'Zaplanowany'};shareState();break
+ case 'prepareExport':
+  if(s.withdrawn||s.exportJob?.state!=='Zaplanowany')return notice('Eksport zablokowany.')
+  s.exportJob.rows=exportRowsFor(s.exportJob.scope);s.exportJob.state='Gotowy';shareState();break
+ case 'fetchExport':case 'exportErrors':case 'downloadRows':{
   if(s.withdrawn)return notice('Eksport zablokowany po cofnięciu uprawnień.')
-  const ledger=importLedger(),scope=a==='exportErrors'?'Błędy':val('scope')
-  const exportRows=scope==='Błędy'?ledger.errors:scope==='Duplikaty'?ledger.rows.filter(r=>r.duplicate):scope==='Wszystkie wiersze'?ledger.rows:ledger.valid
+  if(a==='fetchExport'&&s.exportJob?.state!=='Gotowy')return notice('Plik niedostępny.')
+  const scope=a==='fetchExport'?s.exportJob.scope:a==='exportErrors'?'Błędy':val('scope')
+  const exportRows=a==='fetchExport'?s.exportJob.rows:exportRowsFor(scope)
   s.importEvents??=[];s.importEvents.unshift(['mariny.csv','Eksport',scope+' · '+exportRows.length])
   const el=document.createElement('a')
   el.href='data:text/csv;charset=utf-8,'+encodeURIComponent('ID;E-mail\n'+exportRows.map(r=>r.line+';'+r.email).join('\n'))
@@ -1461,7 +1476,7 @@ function extra(a,k){
   s.translationHold=s.version!=='PL';s.translationChoice=''
   if(s.fields[22])s.fields[22].version=s.version
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
- case 'withdraw':s.withdrawn=true;s.approved=false;break
+ case 'withdraw':revokeDelegation();break
  case 'failDns':s.dnsFailure=true;s.tlsMode='Let’s Encrypt · DNS-01';delete s.log[52];break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break

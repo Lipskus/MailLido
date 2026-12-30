@@ -158,3 +158,6 @@ Karty /crm/ w tym samym profilu odbierają komunikat wylogowania bez danych uży
 
 ### F2 · 57 — zestaw działań
 Moje konto → nazwa i kolejność → wątek Marty → podgląd → osobne potwierdzenie. [Próby pełna i częściowa](../next/web/tests/f2-bundle.spec.ts) dotyczą jednej konfiguracji w sesji prototypu. Bez danych odbiorcy w definicji. Przy cofnięciu uprawnienia do szansy pozostaje jawne potwierdzenie samego telefonu; istniejące działania nie są dodawane ponownie.
+
+### F2 · 35 — czas życia eksportu
+Przed przygotowaniem pliku i po przygotowaniu, odebranie uprawnienia usuwa wiersze z oczekującego eksportu oraz blokuje pobranie. [Dwa okna](../next/web/tests/f2-concurrent.spec.ts) — do widoku delegacji trafia stan, nie wiersze CSV. Prób nie należy utożsamiać z cofnięciem już pobranej kopii ani kontrolą na serwerze.
