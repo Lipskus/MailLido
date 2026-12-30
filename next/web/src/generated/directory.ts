@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/calls/{task_id}/outcome/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["calls_outcome_retrieve"];
+        put?: never;
+        post: operations["calls_outcome_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/contact-window/": {
         parameters: {
             query?: never;
@@ -394,6 +410,21 @@ export interface components {
         Batch: {
             rows: components["schemas"]["Create"][];
         };
+        CallDecision: {
+            revision: number;
+            /**
+             * @description * `completed` - completed
+             *     * `cancelled` - cancelled
+             * @enum {string}
+             */
+            state: "completed" | "cancelled";
+            note: string;
+        };
+        CallResult: {
+            revision: number;
+            state: string;
+            note: string;
+        };
         CompanyLink: {
             name: string;
             role: string;
@@ -742,6 +773,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    calls_outcome_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallResult"];
+                };
+            };
+        };
+    };
+    calls_outcome_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["CallDecision"];
+                "multipart/form-data": components["schemas"]["CallDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallResult"];
+                };
             };
         };
     };

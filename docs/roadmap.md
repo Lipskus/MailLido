@@ -1627,3 +1627,7 @@ Przed przekazaniem połączony profil musi zapisać wyczyszczony szkic z oczekiw
 ### F3 · 42 · pomiar e956831
 
 [Foundation e956831](https://github.com/Lipskus/MailLido/actions/runs/52858331102) · 9/9 zadań, 377 testów backendu, 11 CRM i 2 odzyskania szkicu. W dwóch kartach Chromium zapisano 21 dni, odrzucono starszą wersję i po odczycie zapisano 28 dni. Zapis 35 dni z konta bez uprawnień odrzucono. W bazie pozostała wersja 3 i 28 dni. Próba korzysta z osobnej bazy i Django uruchomionego na pętli lokalnej.
+
+### F3 · 43 · kontrakt API
+
+Po rozdzieleniu nazw generator przeszedł bez ostrzeżeń. Kontrola zgodności wykazała brak nowych operacji w zapisanych plikach. Zaktualizowano OpenAPI i typy TypeScript zgodnie z wynikiem z GitHub Actions, po sprawdzeniu obu identyfikatorów plików. Ponowny przebieg ma potwierdzić brak różnic.

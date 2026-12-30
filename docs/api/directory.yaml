@@ -99,6 +99,59 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/calls/{task_id}/outcome/:
+    get:
+      operationId: calls_outcome_retrieve
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - calls
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResult'
+          description: ''
+    post:
+      operationId: calls_outcome_create
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - calls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CallDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CallDecision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResult'
+          description: ''
   /api/v2/contact-window/:
     get:
       operationId: contact_window_retrieve
@@ -844,6 +897,41 @@ components:
             $ref: '#/components/schemas/Create'
       required:
       - rows
+    CallDecision:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        state:
+          enum:
+          - completed
+          - cancelled
+          type: string
+          description: |-
+            * `completed` - completed
+            * `cancelled` - cancelled
+          x-spec-enum-id: 9b0b52ff859b4132
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - note
+      - revision
+      - state
+    CallResult:
+      type: object
+      properties:
+        revision:
+          type: integer
+        state:
+          type: string
+        note:
+          type: string
+      required:
+      - note
+      - revision
+      - state
     CompanyLink:
       type: object
       properties:
