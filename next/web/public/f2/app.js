@@ -1,3 +1,4 @@
+import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
 function emptyOrg(){
@@ -50,10 +51,11 @@ Magdalena Król|Port & Logistyka Sp. z o.o.|Test połączenia|07:00`.split('\n')
 const initial={role:adam,task:null,notes:[],draft:'Dzień dobry Pani Marto,\n\nEwa zadzwoni w piątek o 12:30.',sent:'',folder:'Do odpowiedzi',campaign:true,mail:'marta@port.example',phone,language:'Polski',stage:'Oferta',filter:'',page:1,person:0,bulk:[],kind:'Cold mailing',log:{},fields:{},contacts:[],companies:[]}
 // Same-origin demo: publish the selected views, never the full mail store.
 const params=new URLSearchParams(location.search)
-const room=params.get('room')
+const remoteRoom=params.get('profiles')
+const room=remoteRoom||params.get('room')
 const delegate=params.get('view')==='ewa'
 const shared=room&&/^[a-z0-9-]{8,48}$/i.test(room)
-const team=shared?new BroadcastChannel('ml-tasks-'+room):null
+const team=remoteRoom?localTeam(remoteRoom,delegate,()=>notice('Nie potwierdzono operacji w profilu demonstracyjnym.')):shared?new BroadcastChannel('ml-tasks-'+room):null
 const sessionKey='maillido-f2'+(shared?':'+room+':'+(delegate?'ewa':'adam'):'')
 const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null')||structuredClone(initial)
 // Older F2 sessions stored either a weekday or a recipient appointment in slot.
@@ -179,6 +181,7 @@ function handlePeer(data){
  return false
 }
 function peerPage(){
+ if(team?.remote&&!peerState)return heading('Sprawdzanie dostępu…')
  if(peerState?.locked)return authView('Sesja odwołana','Oczekuj na przywrócenie dostępu.')
  if(id===37&&peerState?.report){
   const report=peerState.report
@@ -192,6 +195,10 @@ function peerPage(){
   return title(id===43?'Skrzynki':'Stan systemu',spacer,link(32,'Moje zadania'))+
    grid(stack(heading('Odbiór odpowiedzi'),table('Skrzynka|Stan|Ostatni sukces',[[email,h.broken?'Błąd odbioru':'Połączona',esc(h.last)]])),
     stack(heading('Dostępne skrzynki: 1'),id===43?link(54,'Wróć do stanu systemu'):link(43,'Sprawdź skrzynkę'),link(24,'Obciążenie konta')),'module')
+ }
+ if(id===1&&team?.remote&&peerState?.access){
+  const m=peerState.mail
+  return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),tag('Tylko odczyt'))
  }
  if(id===1&&peerState?.access){
   const m=peerState.mail
@@ -634,7 +641,14 @@ function action(a,k){
  case 'grantMail':s.shareMail=!s.shareMail;shareState();break
  case 'lockPeer':s.lockPeer=!s.lockPeer;shareState();publishTasks();break
  case 'close':return dialog.close()
- case 'menu':if(delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(btn('pair','Otwórz zadania Ewy w drugiej karcie')+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ case 'profiles':return show(stack(heading('Próba w dwóch profilach'), 'Wyłącznie dane przykładowe. Lokalny serwer Vite przechowuje stan przez 30 minut. Kod daje dostęp do widoku Ewy.',team?.remote?stack(input('peerCode','Kod profilu Ewy',team.invite,'text','readonly'),btn('closeProfiles','Zakończ próbę')):stack(btn('beginProfiles','Nowa próba jako Adam'),input('peerCode','Kod profilu Ewy'),btn('joinProfiles','Dołącz jako Ewa'))))
+ case 'beginProfiles':case 'joinProfiles':{
+  const code=a==='joinProfiles'?val('peerCode'):''
+  if(team||delegate||a==='joinProfiles'&&!code)return notice('Sprawdź kod profilu.')
+  return beginProfiles(code).catch(()=>notice('Sprawdź kod i dostępność lokalnego serwera Vite.'))
+ }
+ case 'closeProfiles':return team?.remote&&team.close()
+ case 'menu':if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -706,7 +720,7 @@ function action(a,k){
    if(!val('when')||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
    s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
- case 'result':if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.');if(!val('outcome'))return notice('Opisz wynik rozmowy.');c.task.result=val('outcome');if(delegate)team?.postMessage({kind:'result',key:c.task.key,i,value:c.task.result});c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi');break
+ case 'result':if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.');if(!val('outcome')||val('outcome').length>2000)return notice('Opisz wynik rozmowy. Maksymalnie 2000 znaków.');c.task.result=val('outcome');if(delegate)team?.postMessage({kind:'result',key:c.task.key,i,value:c.task.result});c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi');break
  case 'wait':c.folder=s.view='Czekam na zespół';break
  case 'deleteLetter':c.removedLetter=true;notice('Wiadomość w lokalnym koszu.');break
  case 'restoreLetter':conversation(+k).removedLetter=false;break
@@ -2658,6 +2672,6 @@ function panels(n){
  return {main,detail,side}
 }
  
-if(!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
+if(!remoteRoom&&!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
 navigate()
 connectTeam()

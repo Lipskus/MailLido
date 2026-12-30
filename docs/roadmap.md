@@ -370,3 +370,9 @@ Dodano filtry grup i notatki rozdzielone według osoby, pasek etapów importu i 
 ### F2 · 12 · dwa profile przeglądarki
 
 W Vite na localhost otwórz wątek Marty i w bocznym panelu wybierz „Szkice na drugim urządzeniu”. W pierwszym profilu utwórz kod, w drugim wklej go w tym samym oknie i porównaj szkice. Tylko fikcyjne dane. Posiadacz kodu może odczytać i zmienić oba szkice. Kopia jest w pamięci na 30 minut lub do ręcznego usunięcia albo restartu. Wersje chronią przed nadpisaniem nowszej edycji. [Próba 12](../next/web/tests/f2-draft-devices.spec.ts) dotyczy dwóch kontekstów Chromium, bez produkcyjnego konta i bez SMTP. Lokalny test HTTP potwierdził odrzucenie obcego origin, konflikt i usunięcie kopii. W 34273fd [232/232](https://github.com/Lipskus/MailLido/actions/runs/52767005219) oraz [8/8](https://github.com/Lipskus/MailLido/actions/runs/52767005198).
+
+### F2 · 01 · dwa niezależne profile na lokalnym Vite
+
+W menu inicjałów wybierz „Dwa profile przeglądarki”, rozpocznij nową próbę jako Adam i w tym samym menu odczytaj kod Ewy. W drugim profilu wklej go w oknie „Dwa profile przeglądarki”. Kod daje dostęp do widoku Ewy przez 30 minut. Serwer pośredniczy w wymianie stanu demonstracyjnego i wyników telefonów. Używać wyłącznie danych przykładowych. Operacje właściciela wymagają otwartej karty Adama. [Próba 01](../next/web/tests/f2-independent.spec.ts) łączy import, wyjątek, 0/200, 5/80, zadanie i odebranie praw, pięć decyzji i 5/200. Próba nie zastępuje testu kont Django ani dostawcy poczty.
+
+Na [03c267e](https://github.com/Lipskus/MailLido/actions/runs/52767354309) 232 testy, na [d194cf3](https://github.com/Lipskus/MailLido/actions/runs/52767815573) 236. W 03c267e mniej dużych różnic od cc2e342 na 65 ekranach i więcej na 01, 61. Wprowadzono dalsze korekty tych dwóch ekranów do ponownego pomiaru.

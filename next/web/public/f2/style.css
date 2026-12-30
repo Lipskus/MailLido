@@ -687,7 +687,7 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main>.bar h1{font-size:1.56em;font-weight:700;letter-spacing:-.037em}
  main>.bar>button[data-action=menu]{font-size:.84em;color:var(--ink);border-color:var(--line)}
  main[data-screen="1"] .inbox{grid-template-columns:14.75% 22.9% 37.7% 24.65%;height:calc(100dvh - 7.42em)}
- main[data-screen="1"] .inbox .item{padding-block:.39em}
+ main[data-screen="1"] .inbox .item{padding-block:.46em}
  main[data-screen="2"] .contact{grid-template-columns:24.5% 45.2% 30.3%}
  main[data-screen="2"] .contact .stack>*+*{margin-top:.65em}
  main[data-screen="3"] .grid.results{grid-template-columns:68% 32%}
@@ -767,7 +767,7 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main[data-screen="59"]>.grid.module{grid-template-columns:43% 57%}
  main[data-screen="60"] .setup{gap:0}
  main[data-screen="60"] .setup>div:first-child{padding-right:1.65em}
- main[data-screen="61"]>.auth{width:min(100%,27.2em)}
+ main[data-screen="61"]>.auth{width:min(100%,26.2em)}
  main[data-screen="62"]>.auth .primary{max-width:26em}
  main[data-screen="63"]>.auth{width:min(100%,30.2em)}
  main[data-screen="64"]>.auth>.stack,main[data-screen="64"]>.auth>.primary{width:min(100%,30.6em)}
@@ -813,4 +813,9 @@ main:is([data-screen="4"],[data-screen="67"]) .bar select{width:auto;margin:0}
  .importSteps li{font-size:.87em;white-space:normal}
  .importSteps li:after{display:none}
  .matchDesk .side{display:block}
+}
+@media(min-width:1301px){
+ main[data-screen="1"] .inbox .task .box:has([data-action=saveTask]){padding:.92em}
+ main[data-screen="1"] .thread>.tools{padding-block:.33em}
+ main[data-screen="61"]>.auth button.primary{font-size:1.13em;padding-block:.56em}
 }

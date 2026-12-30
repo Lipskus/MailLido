@@ -39,7 +39,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 
 |Nr|Próba UI|Poza tą próbą m.in.|
 |---|---|---|
-|[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|Import, wyjątek, [pięć decyzji](../../next/web/tests/f2-five-replies.spec.ts), 350 listów w osobnej próbie|całość w dwóch niezależnych sesjach|
+|[01](../../next/web/tests/f2-scenarios.spec.ts#L97)|Import, wyjątek, [pięć decyzji](../../next/web/tests/f2-five-replies.spec.ts), 350 listów w osobnej próbie|[dwa profile](../../next/web/tests/f2-independent.spec.ts) obejmują część scenariusza, pozostaje komplet na kontach serwerowych|
 |[02](../../next/web/tests/f2-scenarios.spec.ts#L134)|[Firma bez osoby i oba warianty bez Portu](../../next/web/tests/f2-workspace.spec.ts)|oddzielne prawa serwerowe|
 |[03](../../next/web/tests/f2-scenarios.spec.ts#L165)|Hasło, pusta baza i pominięcie skrzynki · [wariant](../../next/web/tests/f2-access-flow.spec.ts)|trwała instalacja|
 |[04](../../next/web/tests/f2-scenarios.spec.ts#L188)|Kod zapasowy i odwołanie dostępu karty · [wariant](../../next/web/tests/f2-auth-edge.spec.ts), [kolejny test](../../next/web/tests/f2-concurrent.spec.ts)|drugie urządzenie|
