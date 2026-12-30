@@ -56,6 +56,10 @@ try{
 }finally{await browser.close()}
 
 const rows=sizes.map(s=>[s.route,s.bounds.length,s.bounds[0].top,s.bounds.at(-1).bottom])
-const report={screens,returns,narrow,rows,keyboard:keys.length,denied:denied.length}
+const extremes=read("viewport-extremes")
+if(extremes.length!==134||extremes.some(([id,w,actual,bottom],i)=>
+ id!==i%67+1||w!==(i<67?360:1920)||actual>w||actual<=0||
+ (w===1920&&[3,5,6].includes(id)&&!(bottom>0&&bottom<=1080))))throw Error("Viewport matrix")
+const report={screens,returns,narrow,extremes,rows,keyboard:keys.length,denied:denied.length}
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))

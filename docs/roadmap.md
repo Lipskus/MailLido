@@ -873,3 +873,7 @@ Wersje 1 i 2 oferty Portu oraz angielska kopia wymagają rozpoznanych adresów t
 [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52813270253) zakończyło 8/8 zadań. Przeszło 287 testów backendu i 10 prób CRM. Schemat OpenAPI i typy TypeScript katalogu v2 po ponownym wygenerowaniu nie wykazały zmian. Produkcyjne przekazanie własności v1 nadal jest jednostronne.
 
 [Prototyp 151406f](https://github.com/Lipskus/MailLido/actions/runs/52812476843) zakończył 302 z 303 testów powodzeniem. Próby 03 i 30 przeszły. W 08 dodatkowy licznik powtarzał nazwę rozwijanego elementu. Zawężenie selektora w 1ffe707 czeka na wynik.
+
+### F2 · 27 · szerokości skrajne
+
+Dodano kontrolę wszystkich 67 adresów przy 360 × 800 i 1920 × 1080 niezależnie od ekranów końcowych prób. Na dużym ekranie test mierzy dolną krawędź piętnastego wiersza odbiorców, osób i firm. Dane zapisuje w evidence/f2/viewport-extremes.json. Trwa weryfikacja CI.
