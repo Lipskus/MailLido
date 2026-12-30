@@ -1847,3 +1847,6 @@ main[data-screen="1"] [name=inboxAccount]{margin:0;text-overflow:ellipsis}
 .templateEntry:has(.current),.templateEntry button.current{background:var(--sel);color:var(--ink);border-color:transparent}
 .templateEntry button[aria-pressed=true]{color:var(--warn)}
 .templates aside{overflow-wrap:anywhere}
+.meeting .guestChange{overflow-wrap:anywhere}
+.meeting .guestChange label{display:block;margin-top:.5em}
+.meeting .guest>.avatar{flex-shrink:0}

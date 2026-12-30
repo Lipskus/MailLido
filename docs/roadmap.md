@@ -1253,3 +1253,7 @@ Lista gotowości pokazuje odbiór, połączenie publiczne, uprawnienia, tłumacz
 ### F2 · 15 i ekran 28 · kolekcje szablonów
 
 Dziesięć przykładowych szablonów w trzech kolekcjach. Osobne szkice, ulubione, przywracanie zapisanej treści i wersje. Zmiana filtra czyści poprzednie porównanie. Pusta lista ulubionych nie wyświetla treści odfiltrowanego szablonu. Testuje to nowa próba przeglądarkowa.
+
+### F2 · 52 · adres zaproszenia i wersja odwołania
+
+Po zmianie adresu w kontaktach zaproszenie wymaga sprawdzenia i nowej wersji. Akceptacja dotyczy konkretnego terminu. Jeśli organizator zmieni godzinę lub tytuł bez ponownego zaproszenia, odwołanie ICS dotyczy ostatniego zaproszonego terminu. Test obejmuje również odświeżenie i brak nieudostępnionego tytułu w odwołaniu.

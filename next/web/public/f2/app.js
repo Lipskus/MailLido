@@ -1488,17 +1488,20 @@ function meetingEditor(){
   input('where','Lokalizacja'),input('joinUrl','Link spotkania online','','url'),
   heading('Powiązane z'),row(link(7,'Firma: Port'),link(31,'Szansa: '+offer)),
   area('description','Opis spotkania',''))
- const guests=[[marta,s.mail],[adam,email],[ewa,'ewa@zespol.example']]
+ const guest=m?.guest||{name:directoryName(),address:s.mail}
+ const guests=[[guest.name,guest.address],[adam,email],[ewa,'ewa@zespol.example']]
+ const changed=m&&guest.address.toLowerCase()!==s.mail.toLowerCase()
  const right=stack(between(heading('Uczestnicy <span id="guestTotal">('+(extra?3:2)+')</span>'),check('extraGuest','Dodaj Ewę Lis',extra)),
   ...guests.map(([name,addr],k)=>'<div class="guest" '+(k===2&&!extra?'hidden':'')+'>'+ava(name)+stack('<b>'+esc(name)+'</b>','<small>'+esc(addr)+'</small>')+spacer+
    stack(tag(esc(m?.answers?.[k]||'Brak odpowiedzi')),m?.invited?row(btn('accept:'+k,'Akceptacja','small'),btn('decline:'+k,'Odmowa','small')):'')+'</div>'),
+  changed?'<div class="warning guestChange">Adres kontaktu zmienił się. '+(s.mail?check('replaceGuest','Zapisz nową wersję z adresem '+esc(s.mail)):'Uzupełnij adres kontaktu przed zaproszeniem.')+'</div>':'',
   heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
   m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
   s.log[34]?mint(esc(s.log[34])):'',row(save('Zapisz termin'),btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
  return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie',m&&[0,1].some(k=>s['busy'+k])?link(42,'Sprawdź konflikty'):'')+grid(left,right,'meeting')
 }
 function cleanMeeting(){
- return s.fields[34]&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
+ return s.fields[34]&&!field('replaceGuest')?.checked&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
 }
 function openMeeting(key){
  const item=(s.meetings||[]).find(m=>m.key===key)
@@ -4252,7 +4255,8 @@ function extra(a,k){
   const m=s.meetings?.find(m=>m.key===s.editMeeting)
   if(!m)return
   if(m.invited||m.previousInvite){
-   const {key,date,time,subject,len,revision}=m
+   const {date,time,subject,len}=m.lastInvitation||m
+   const {key,revision}=m
    s.cancelledMeetings??=[]
    s.cancelledMeetings.unshift({key,date,time,subject,len,revision:revision+1,previousInvite:m.invited?revision:m.previousInvite})
   }
@@ -4372,10 +4376,13 @@ function extra(a,k){
    if(clash)return notice('Kolizja: '+clash.time+' · '+clash.subject+'. Zmień godzinę.')
    const key=s.editMeeting||crypto.randomUUID()
    const old=s.meetings.find(m=>m.key===key)
-   if(old&&!!old.extraGuest===values.extraGuest&&meetingFields.every(k=>old[k]===values[k]))return notice('Termin bez zmian.')
+   const replace=!!values.replaceGuest
+   delete values.replaceGuest
+   const guest=old?.guest&&!replace?old.guest:{name:directoryName(),address:s.mail}
+   if(old?.guest&&!replace&&!!old.extraGuest===values.extraGuest&&meetingFields.every(k=>old[k]===values[k]))return notice('Termin bez zmian.')
    const revision=(old?.revision||0)+1
    const previousInvite=old?.invited?old.revision||1:old?.previousInvite
-   s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,revision,previousInvite,invited:false})
+   s.meetings=s.meetings.filter(m=>m.key!==key).concat({...values,key,revision,guest,lastInvitation:old?.lastInvitation,previousInvite,invited:false})
    s.editMeeting=key
    s.week=monday(values.date);s.calendarDate=values.date;delete s.monthPage
   }
@@ -4626,6 +4633,10 @@ function extra(a,k){
    if(!cleanMeeting())return notice('Zapisz zmiany przed wysłaniem zaproszenia.')
    const meeting=s.meetings?.find(m=>m.key===s.editMeeting)
    if(!meeting||meeting.invited)return notice('Brak nowego terminu do wysłania.')
+   if(!meeting.guest?.address||meeting.guest.address.toLowerCase()!==s.mail.toLowerCase())return notice('Sprawdź adres uczestnika i zapisz nową wersję.')
+   if(s.rules?.all||s.archived||inactiveAccount(email))return notice('Sprawdź blokadę kontaktu i skrzynkę.')
+   const {date,time,subject,len}=meeting
+   meeting.lastInvitation={date,time,subject,len}
    meeting.invited=true
   }
   if(!s.fields[id])return notice('Najpierw zapisz dane.');msg='Zaproszenie wysłane · symulacja';break
