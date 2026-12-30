@@ -250,8 +250,17 @@ let id,toast,listMode=false,taskMode=location.hash===url(66)
 const limited=()=>s.role===ewa
 const ids=[4,5,6,1,18,29,32,37]
 const active=n=>n===2?5:n===3?18:n<5? n:n<14?[6,7].includes(n)?6:5:n<18||n===27?1:n<29?18:n<32?29:n<35?32:n>=37&&n<=39?37:n===66?1:n===67?4:0
+function focusContent(){
+ const targets=root.querySelectorAll('h1,h2,input,select,textarea,button:not(:disabled),a[href]')
+ const visible=[...targets].filter(el=>!el.closest('header,.skipNavigation')&&el.getClientRects().length)
+ const target=visible.find(el=>el.matches('h1'))||visible[0]
+ if(!target)return
+ if(target.matches('h1,h2'))target.tabIndex=-1
+ target.focus()
+ target.scrollIntoView({block:'nearest',inline:'nearest'})
+}
 function header(){
- return '<header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
+ return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
   const label=i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1]
   return active(id)===i?'<a class="active" aria-current="'+(i===id?'page':'location')+'" href="'+url(i)+'">'+label+'</a>':link(i,label)
  }).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
@@ -876,6 +885,7 @@ function action(a,k){
  render()
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('.skipNavigation'))return focusContent()
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
  if(anchor){
  if(anchor.matches('.item'))s.afterSend=null

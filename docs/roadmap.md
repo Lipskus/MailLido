@@ -539,3 +539,7 @@ Przycisk w historii otwiera formularz telefonu bez kopiowania tematu ani treści
 ### F2 · 59, podgląd części tekstowej
 
 W biegu 52780609921 przeszły 253 z 254 prób. Linia z nazwą dokumentu była dołączona do podglądu tekstu. Teraz obie części mają osobne podglądy. Zachowano dokładne porównanie treści adresowanej do każdej firmy i kontrolę bajtów w odbiorniku SMTP. Dodano oddzielną asercję dwóch nazw załączników. Wynik powtórki do weryfikacji.
+
+### F2 · 27 · wejście klawiaturą
+
+Przycisk „Przejdź do treści” omija menu. Próba 67 tras w oknie 720 × 450 px sprawdza widoczność fokusu poza nagłówkiem oraz szerokość dokumentu. Wynik do sprawdzenia w CI w `evidence/f2/keyboard-720.json`.

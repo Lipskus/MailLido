@@ -945,3 +945,6 @@ main[data-screen="13"] .side .row{flex-wrap:nowrap}
  .pairArchive td small{display:inline;margin-left:.68em}
  .pairArchive h2{font-size:1.38em}
 }
+.skipNavigation{position:fixed;left:1em;top:1em;z-index:20;transform:translateY(calc(-100% - 2em));background:var(--bg);color:var(--ink)}
+.skipNavigation:focus{transform:none}
+main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
