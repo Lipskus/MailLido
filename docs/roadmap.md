@@ -1115,3 +1115,7 @@ Gwiazdka przy dodatkowym adresie zamienia oba pola w szkicu. Anulowanie przywrac
 ### F3 · 35 · spójność eksportu
 
 Od zlecenia przez przygotowanie po pobranie serwer porównuje zawartość czterech kolumn, również po zmianie bez podniesienia wersji osoby. Próba PostgreSQL sprawdza dwa równoczesne pobrania z osobnych sesji, jedną odpowiedź CSV i jeden wpis pobrania w dzienniku.
+
+### F2 · 66 · poprawka próby powrotu
+
+[da0c57c](https://github.com/Lipskus/MailLido/actions/runs/52827469778) · 350 prób przeszło, dwie szukały przycisku zadania wewnątrz wątku po przeniesieniu go na górny pasek. Dla 360 i 992 px sprawdzamy fokus po zapisie i po Escape, widoczność przycisku oraz ponowne otwarcie klawiaturą.
