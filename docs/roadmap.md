@@ -481,3 +481,7 @@ Dodane próby na API v1. Dwie sesje autora odczytują tę samą wersję szkicu, 
 ### F3 · 16 i 25, awaria usługi sterującej
 
 [Próba integracyjna](../tests/recipient_e2e.py) używa drugiego adresata z nowym linkiem podczas awarii. Poprzednio powtórzenie dotyczyło osoby z już zapisaną rezygnacją. Po dwóch potwierdzeniach i restarcie procesu sterującego sprawdzamy kursor, jeden wpis, drugie ponowienie, brak kluczy CRM i jawnego tokenu w bazie publicznej, a także pauzę dla trzeciej osoby bez sprzeciwu. Odrębne procesy na jednym runnerze. Oczekuje na CI.
+
+### F3 · migracja telefonu
+
+W biegu 52777872684 brak kolumny telefonu zatrzymał 13 prób katalogu na PostgreSQL. Dodano migrację 0004 po 0003_audience_and_attributes. [Integracja po awarii](https://github.com/Lipskus/MailLido/actions/runs/52778103938/job/163359698649) przeszła przy dwukrotnym potwierdzeniu i ponowieniu synchronizacji. Odbiór katalogu zależy od powtórki backendu.
