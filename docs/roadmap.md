@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation b466e6e](https://github.com/Lipskus/MailLido/actions/runs/52853250591) · 9/9 zadań, 344 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [61a6647](https://github.com/Lipskus/MailLido/actions/runs/52851926479) · 411/411 prób prototypu, **0/67 identycznych PNG**. [Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu oraz 10 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1555,3 +1555,7 @@ Wybrana grupa filtruje kontakty również po odświeżeniu. Potwierdzone usunię
 ### F2 · 07 i 15 · pliki firmy
 
 Jedna oś aktywności firmy i trzy powiązane pliki z biblioteki. Karta otwiera konkretną wersję i język oferty oraz pokazuje jej wycofanie. Wpis z rozmowy pozostaje przy firmie. Próba kontroluje też brak pliku z kwarantanny.
+
+### F3 · potwierdzenie bafd4ff
+
+[Foundation bafd4ff](https://github.com/Lipskus/MailLido/actions/runs/52854873429) · 9/9 zadań, 361 testów backendu, 10 CRM i 2 odzyskiwania szkicu. W pilotażu wycofanie zapisu, ponowny zapis, inny adres, blokada lub niedostępność publicznej kontroli zatrzymują daną próbę. Wiadomości próbne trafiły wyłącznie do lokalnego odbiornika.
