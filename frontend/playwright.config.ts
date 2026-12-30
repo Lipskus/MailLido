@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
+  // These suites share one Django dev database; concurrency is driven inside each test.
+  workers: 1,
   testDir: "./tests",
   testIgnore: "**/product.spec.ts",
   reporter: [["list"], ["html", { open: "never" }]],

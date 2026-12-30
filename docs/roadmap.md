@@ -164,3 +164,6 @@ Przed przygotowaniem pliku i po przygotowaniu, odebranie uprawnienia usuwa wiers
 
 ### Korekta 19/49
 Pierwszy przebieg po połączeniu danych ujawnił niezgodne wartości wcześniejszych szans. Zachowano pierwotny test: oferta 43 000 → 31 000 EUR, wygrane 22 000 → 34 000 EUR. Źródło pojedynczej oferty odpowiada za zmianę 12 000 EUR. Druga oferta 8 000 PLN ma własny adres. [F3.5: 5 testów frontendu](https://github.com/Lipskus/MailLido/actions/runs/52718470764/job/163157969811).
+
+### F3 · stabilizacja prób
+[Ślad 5cccdcc](https://github.com/Lipskus/MailLido/actions/runs/52719071315/job/163159976092) pokazuje HTTP 500 przy POST /contacts/ przed wyświetleniem edytora. Nie zawiera wyjątku serwera. Scenariusze E2E zapisujące wspólną bazę SQLite uruchamiamy kolejno; w ramach scenariusza pozostają równoczesne sesje i kontrola konfliktu 409. Nie jest to dowód usunięcia przyczyny 500 w produkcji.
