@@ -1439,3 +1439,7 @@ Firma ma osobny wybór opiekuna przy telefonie. Usunięto język EN z kodów kra
 ### F2 · 19 i S1 · suma kolumny oraz zmiana opiekuna
 
 Kwota na tablicy otwiera odpowiadające jej sprawy z uwzględnieniem etapu, waluty i filtra opiekuna. Można wejść do wybranej szansy na liście. Przed przypisaniem wielu spraw widoczna jest pełna lista, także zaznaczenia z innych stron. Zmiana zapisuje opiekuna w dzienniku i nie zmienia etapu ani przypisania telefonu. Próba kontroluje pięć składników 43 000 EUR i osobno jedną sprawę w PLN.
+
+### F2 · 19 i 49 · wygrana z nieznaną wartością
+
+Zamknięcie z listy albo karty wymaga potwierdzenia daty i wartości lub jawnego oznaczenia braku kwoty. W zestawieniu sumujemy znane wartości w groszach lub centach i liczymy osobno brakujące. Ponowne otwarcie przywraca wycenę oferty. Próba 49 obejmuje pustą kwotę, nieznany wynik finansowy, ponowne otwarcie i przychód z częścią ułamkową.

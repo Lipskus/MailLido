@@ -1313,7 +1313,7 @@ test('Próba 49 · Źródło sprzedaży',async({page})=>{
   await expect(main).toHaveAttribute('data-screen','31')
   await field('supported').click()
   await click('support')
-  await click('won')
+  await click('won');await click('confirmWin:primary')
   await page.goto('/f2/#/raport-sprzedazy')
   await expect(main).toHaveAttribute('data-screen','39')
   await click('revenue')

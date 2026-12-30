@@ -9,6 +9,7 @@ test('49: kopia oferty i korekta źródła nie zwiększają przychodu',async({pa
  await hit('support')
  await hit('resendOffer')
  await hit('won')
+ await page.locator('dialog [data-action="confirmWin:primary"]').click()
  await page.goto('/f2/#/raport-sprzedazy')
  const summary=page.locator('.salesDesk aside')
  await expect(summary.locator('tr').filter({hasText:'Porty'})).toContainText('12 000 EUR')

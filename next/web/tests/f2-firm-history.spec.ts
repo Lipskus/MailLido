@@ -57,6 +57,7 @@ test('19 · company filter follows both currencies and reopening after reload',a
  await expect(rows).toHaveCount(1)
  await page.goto('/f2/#/szansa-sprzedazy')
  await hit('won')
+ await page.locator('dialog [data-action="confirmWin:primary"]').click()
  await page.goto(list)
  await expect(rows).toHaveCount(1)
  await page.goto('/f2/#/szansa-sprzedazy')
