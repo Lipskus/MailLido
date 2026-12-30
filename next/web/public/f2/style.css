@@ -1387,3 +1387,21 @@ main[data-screen="15"] .triple>section:nth-child(2)>.row{align-items:flex-end}
 main[data-screen="15"] .triple>section:nth-child(2) label{flex:1}
 main[data-screen="15"] .triple>section:last-child{background:var(--soft);overflow-wrap:anywhere}
 main[data-screen="15"] .triple [hidden]{display:none}
+
+.accountSettings>section>.stack,.accountSettings aside .box{border:1px solid var(--line);border-radius:.65em;padding:1.2em;background:var(--bg)}
+.accountSettings>section button.primary{width:100%}
+.accountSettings aside .box>.stack>.row{align-items:flex-end;flex-wrap:wrap}
+.accountSettings aside .box>.stack>.row label{min-width:0;flex:1 1 11em}
+.accountSettings aside .box>.stack>.row :is(select,input){width:100%}
+.accountSettings aside tr:first-child{background:var(--sel)}
+.accountSettings td:last-child,.accountSettings th:last-child{text-align:right}
+.accountSettings .box+.box{margin-top:1.25em}
+.accountSettings .ownership{border-top:1px solid var(--line);padding-top:1em}
+@media(min-width:1200px){
+ main[data-screen="59"]>.grid.accountSettings{grid-template-columns:42.5% 57.5%;background:var(--soft)}
+ .accountSettings>section,.accountSettings>aside{padding:1.3em;background:transparent;border:none}
+ .accountSettings>section{padding-right:.4em}
+ .accountSettings aside td{padding:.75em}
+ .accountSettings>section label{font-weight:600}
+ .accountSettings>section label+:is(label,button){margin-top:1em}
+}

@@ -274,7 +274,7 @@ function focusContent(){
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function switchPreviewRole(){
- const keys=['dark','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -1116,6 +1116,12 @@ document.addEventListener('input',e=>{
  persist()
 })
 document.addEventListener('keydown',e=>{
+ if(!e.defaultPrevented&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&
+  !dialog.open&&!s.workspace&&!delegate&&!limited()&&s.shortcuts!==false&&
+  !e.target.closest('input,textarea,select,[contenteditable],[role=textbox]')&&['/','n'].includes(e.key)){
+  const trigger=root.querySelector('header [data-action="'+(e.key==='/'?'search':'new')+'"]')
+  if(trigger){e.preventDefault();trigger.click();return}
+ }
  if(e.key==='Enter'&&!e.isComposing&&!dialog.open&&e.target.matches('.auth input')){
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
@@ -2356,6 +2362,25 @@ function recordChange(action,object,before,after,result='Zapisano'){
  s.changes.unshift({time:new Date().toLocaleTimeString('pl-PL'),actor:s.role,action,object,before,after,result})
  s.auditIndex=0
 }
+function accountSettings(intro,log){
+ const profile=stack(heading('Mój profil'),'<small>Dane podstawowe i ustawienia Twojego konta.</small>',
+  input('name','Imię i nazwisko',s.role),
+  input('profileEmail','Adres e-mail',limited()?'ewa@zespol.example':'adam@zespol.example','email','readonly'),
+  select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),
+  input('zone','Strefa czasowa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),
+  check('shortcuts','Skróty klawiaturowe · / wyszukuje, N otwiera menu nowych wpisów',s.shortcuts!==false),
+  save('Zapisz zmiany'),log)
+ const factor=box(heading('Weryfikacja dwuetapowa · opcjonalna'),'<small>Dodatkowy krok przy logowaniu na konto.</small>',
+  between(tag(s.factor?'Włączona':'Wyłączona'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA','primary')),
+  s.factor?'<details><summary>Kod zapasowy · symulacja</summary>'+(s.usedBackup?'Kod już wykorzystany.':'Jednorazowy kod testowy: 123456')+'</details>':'')
+ const devices=[['Ten komputer','Bieżąca sesja','—'],...['Telefon','Laptop'].flatMap((device,i)=>
+  s.revokedDevices?.includes(i)?[]:[[device,i?'Wczoraj, 18:35':'Dzisiaj, 10:24',btn('endDevice:'+i,'Zakończ')]])]
+ const sessions=box(heading('Aktywne sesje'),'<small>Urządzenia przykładowe · symulacja</small>',
+  table('Urządzenie|Ostatnia aktywność|Zakończ',devices),
+  team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'')
+ const quick=box(heading('Moje szybkie akcje'),row(input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw')),s.recipe?tag(esc(s.recipe.label)+' · '+esc(s.recipe.order)):'')
+ return intro+grid(profile,stack(factor,sessions,quick,row(btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')),ownershipPanel()),'module accountSettings')
+}
 function ownershipPanel(){
  if(team||delegate)return ''
  const owner=s.workspaceOwner||adam
@@ -2625,7 +2650,7 @@ function screen(n){
  case 57:return layout(stack(heading('GitHub Releases'),table('Usługa|Wersja|Dostępna',[['CRM','1.0','1.1'],['Rezygnacje','1.0','1.1']]),heading('Kontrola zgodności'),'Integralność · OK','Kopie obu usług · wymagana próba',link(56,'Sprawdź kopie')),stack(heading('Okno serwisowe'),dates,'Plan wycofania: powrót obu usług do 1.0','Kolejka zostanie wstrzymana przed aktualizacją.','<button disabled>Zaplanuj aktualizację</button>'))
 
  case 58:return intro+searchDesk(log)
- case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje'),ownershipPanel()))
+ case 59:return accountSettings(intro,log)
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
@@ -3318,7 +3343,7 @@ function extra(a,k){
    if([email,'adam@zespol.example','ewa@zespol.example'].includes(values.invite))return notice('Adres jest już w zespole.')
    if(s.pendingTeam?.some(p=>p.invite===values.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')
   }
-  if(id===59){s.dark=checked('dark');s.taskLanguage=val('taskLanguage')}
+  if(id===59){delete values.profileEmail;delete values.bundleLabel;delete values.bundleOrder;s.dark=checked('dark');s.shortcuts=checked('shortcuts');s.taskLanguage=val('taskLanguage')}
   if(id===65){
    if(!val('name')||!val('phone')&&!val('email'))return notice('Podaj nazwę i telefon lub e-mail.')
    s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5)
@@ -3661,6 +3686,15 @@ function extra(a,k){
   else {s.stop=true;s.confirmedDecisions=1}
   break
  case 'cancel':root.innerHTML=authView('Nie wprowadzono zmian');return
+ case 'endDevice':
+  if(id!==59||delegate||!['0','1'].includes(k)||s.revokedDevices?.includes(+k))return
+  return show(stack(heading('Zakończyć sesję?'),(k==='0'?'Telefon':'Laptop')+' · '+s.role,
+   'Symulacja nie kończy bieżącej sesji.',btn('confirmDevice:'+k,'Zakończ sesję','primary')))
+ case 'confirmDevice':
+  if(id!==59||delegate||!dialog.open||!['0','1'].includes(k)||!dialog.querySelector('[data-action="confirmDevice:'+k+'"]'))return
+  s.revokedDevices??=[]
+  if(!s.revokedDevices.includes(+k))s.revokedDevices.push(+k)
+  dialog.close();msg='Zakończono sesję w symulacji.';break
  case 'factor':s.factor=!s.factor;s.recovery=false;break
  case 'showRepeat':case 'showPassword':{
   const target=field(a==='showRepeat'?'repeat':'password')
@@ -3820,7 +3854,7 @@ function panels(n){
  case 51:case 52:main=history('Ostatnie testy',[['Usługa publiczna','HTTP 200','10:42'],['VPN','Połączono','10:37'],['Usługa publiczna','Przekroczony czas','10:28']]);break
  case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break
- case 59:detail=history('Aktywne sesje',[['Laptop','Dzisiaj, 10:24'],['Telefon','Wczoraj, 18:35']]);break
+
  }
  return {main,detail,side}
 }

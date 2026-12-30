@@ -829,3 +829,7 @@ W 23c133c test nagłówka wykrył, że middleware całej aplikacji ustawia no-st
 ### F2 · 59 powrotów przy 360 i 1920 px
 
 [W 905a97d](https://github.com/Lipskus/MailLido/actions/runs/52809102939) przeszło 298/298 testów prototypu, w tym test magazynu i ponowienia częściowego transferu. Rozszerzono każdą próbę podstawową o powrót na końcowy ekran przy 360 px, wejście klawiaturą, zrzut i kontrolę szerokości, a następnie przejście na 1920 px bez zmiany adresu i numeru ekranu. Nie oznacza to wykonania całej próby na telefonie. Wynik po CI.
+
+### F2 · 59 · konto, urządzenia i skróty
+
+[Prototyp 1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) przeszedł 299/299 prób, w tym dostęp do odpowiedniej wersji materiału. Ekran 59 otrzymał panel danych, weryfikację dwuetapową, tabelę urządzeń i zestaw akcji. Pokazanie jednorazowego kodu demonstracyjnego zależy od włączenia 2FA. Skróty N i / można wyłączyć, a w polach edycji pozostają nieaktywne. Nowa próba sprawdza też anulowanie i potwierdzenie zakończenia sesji demonstracyjnej oraz zmianę profilu. Prawdziwe sesje sprawdza osobno Django.
