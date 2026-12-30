@@ -1471,3 +1471,7 @@ Wyłączenie członkostwa usuwa dodatkowe nadanie eksportu. Nieaktywnej osobie n
 ### F3 · potwierdzenie 061a8f9
 
 [Foundation 061a8f9](https://github.com/Lipskus/MailLido/actions/runs/52850897616) · 9/9 zadań, 337 testów backendu, 10 CRM i 2 odzyskiwania szkicu. W próbie 22 dwie odpowiedzi 503 ukryły podgląd i szkic, udana kontrola przywróciła wpisany tytuł i fokus, a późniejsze odebranie skrzynki usunęło prywatne dane bez utraty tytułu. Zastępuje wcześniejsze kończenie sesji przy chwilowym błędzie podglądu.
+
+### F2 · 29 i 31 · weryfikacja sum po wygranej
+
+[Przebieg 6dcb01b](https://github.com/Lipskus/MailLido/actions/runs/52849944179) zakończył 407/408 prób. Starsza próba wracała na tablicę bez potwierdzenia wartości. Dodano sprawdzenie 12 000 EUR i zatwierdzenie. Nadal wymagamy spadku sumy ofert z 43 000 do 31 000 EUR, wzrostu wygranych do 34 000 EUR i pojedynczej karty.
