@@ -366,3 +366,7 @@ Po pomiarze podziałów PNG zmieniono proporcje paneli, położenie wspólnej be
 ### F2 · agenda 04/67, import 09–10, rozpoznanie 13/17 i kroki 22
 
 Dodano filtry grup i notatki rozdzielone według osoby, pasek etapów importu i zapamiętanie mapowania demonstracyjnego po powrocie. Wiersze duplikatów prowadzą do kontroli, powiązanie odpowiedzi Marty zatrzymuje jej udział. Zmiana kroku przy niezapisanej edycji jest blokowana. [Próby przeglądarkowe](../next/web/tests/f2-workspace-details.spec.ts) oczekują na wynik. [Foundation 34273fd](https://github.com/Lipskus/MailLido/actions/runs/52767005198) zakończone sukcesem.
+
+### F2 · 12 · dwa profile przeglądarki
+
+W Vite na localhost otwórz wątek Marty i w bocznym panelu wybierz „Szkice na drugim urządzeniu”. W pierwszym profilu utwórz kod, w drugim wklej go w tym samym oknie i porównaj szkice. Tylko fikcyjne dane. Posiadacz kodu może odczytać i zmienić oba szkice. Kopia jest w pamięci na 30 minut lub do ręcznego usunięcia albo restartu. Wersje chronią przed nadpisaniem nowszej edycji. [Próba 12](../next/web/tests/f2-draft-devices.spec.ts) dotyczy dwóch kontekstów Chromium, bez produkcyjnego konta i bez SMTP. Lokalny test HTTP potwierdził odrzucenie obcego origin, konflikt i usunięcie kopii. W 34273fd [232/232](https://github.com/Lipskus/MailLido/actions/runs/52767005219) oraz [8/8](https://github.com/Lipskus/MailLido/actions/runs/52767005198).

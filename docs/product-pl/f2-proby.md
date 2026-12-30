@@ -50,7 +50,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L328)|Scalanie z blokadą i [konflikt etykiety](../../next/web/tests/f2-concurrent.spec.ts)|współbieżne scalanie w API|
 |[10](../../next/web/tests/f2-scenarios.spec.ts#L351)|Archiwizacja, przywrócenie, wznowienie jednej z dwóch serii, odmowa po STOP · [wariant](../../next/web/tests/f2-series.spec.ts)|trwała kolejka|
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L373)|[Dwa szkice i pierwsza odpowiedź w dwóch kartach](../../next/web/tests/f2-concurrent.spec.ts)|kolizja zapisu w API|
-|[12](../../next/web/tests/f2-scenarios.spec.ts#L394)|Szkic przekazania · [wariant](../../next/web/tests/f2-copy-variants.spec.ts)|drugie urządzenie|
+|[12](../../next/web/tests/f2-scenarios.spec.ts#L394)|Szkic przekazania · [wariant](../../next/web/tests/f2-copy-variants.spec.ts), [dwa profile i konflikt](../../next/web/tests/f2-draft-devices.spec.ts)|fizyczne urządzenia i trwałość po restarcie|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L421)|[Usunięty list, import historii i nowa odpowiedź](../../next/web/tests/f2-archive.spec.ts)|historia dostawcy|
 |[14](../../next/web/tests/f2-scenarios.spec.ts#L447)|[Brak wersji IT, wykluczenie i wersja PL w trzech krokach](../../next/web/tests/f2-language-account.spec.ts)|weryfikacja rzeczywistych kopii wysyłkowych|
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L468)|Treść indywidualna, [porównanie i kopiowanie wersji](../../next/web/tests/f2-template-history.spec.ts)|współbieżny zapis i rzeczywista wysłana kopia|

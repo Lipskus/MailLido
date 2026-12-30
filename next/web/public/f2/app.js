@@ -1,3 +1,4 @@
+import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
 function emptyOrg(){
  return workspace({w:s.workspace,id,link,title,btn,tag,grid,heading,stack,row,input,area,table,esc,notice,val,field,refresh(next){
@@ -274,7 +275,7 @@ function mailbox(folder){
   if(folder===c.folder)return true
   if(folder==='Wysłane')return !!c.sent
   if(['Archiwum','Kosz'].includes(c.folder))return false
-  if(folder==='Szkice')return !!c.draft
+  if(folder==='Szkice')return !!(c.draft||!i&&s.forward)
   if(folder==='Odebrane')return true
   if(folder==='Moje')return !i||!!c.task
   return folder==='Nieprzypisane'&&i&&!c.task
@@ -598,7 +599,12 @@ function reveal(selector){
 }
 function navigate(){dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)}
 window.onhashchange=navigate
+let paired
 function action(a,k){
+ if(['draftDevices','newDrafts','joinDrafts','refreshDrafts','endDrafts','takeDrafts','keepDrafts'].includes(a)){
+  if(delegate||team||limited()||s.workspace||id!==1||currentId()!==0)return
+  return paired?.action(a)
+ }
  if(s.workspace){
   if(a==='demo'){delete s.workspace;persist();location.hash=url(4);render();return}
   return emptyOrg().action(a,k)
@@ -639,7 +645,7 @@ function action(a,k){
   window.open(address+'&view=ewa'+url(32),'_blank','noopener')
   return
  }
- case 'reset':if(delegate)return;for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));shareState();publishTasks();location.hash=url(1);break
+ case 'reset':if(delegate)return;paired?.reset();for(const key of Object.keys(s))delete s[key];Object.assign(s,structuredClone(initial));shareState();publishTasks();location.hash=url(1);break
  case 'role':if(team||delegate)return notice('Role są przypisane do osobnych kart.');s.role=limited()?adam:ewa;taskMode=false;location.hash=url(32);break
  case 'new':return show(stack(link(14,'Wiadomość'),link(5,'Kontakt'),link(19,'Kampania'),link(34,'Spotkanie')))
  case 'search':case 'notify':location.hash=url(58);break
@@ -724,7 +730,7 @@ function action(a,k){
     c.priceSent=c.pendingMaterial
    }
    if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial}
-   deliver(c,c.draft);shareState();break
+   deliver(c,c.draft);if(!i)paired?.changed();shareState();break
  case 'ack':s.changed=false;break
  case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
@@ -797,6 +803,7 @@ document.addEventListener('input',e=>{
   render();field(name)?.focus({preventScroll:true})
  }
  if(['forward','forwardTo'].includes(name))s[name]=value
+ if(!team&&!limited()&&id===1&&!currentId()&&['forward','forwardTo','draft'].includes(name))paired?.changed()
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
  if(id===46&&['sender','locale'].includes(name)){
   s.fields[46]=identity(val('sender'),val('locale'))
@@ -1044,7 +1051,7 @@ function participation(paused,action){
 }
 function extraPanel(n){
  switch(n){
- case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
+ case 1:return stack(!team&&paired?row(btn('draftDevices','Szkice na drugim urządzeniu'),'<small data-draft-status></small>'):'',heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...annaAddresses.map((mail,k)=>row('Anna Nowak · '+(k===0?'Zakupy · Port':k===1?'Biuro · Port':'Biuro · Marina'),btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
  case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup?'':btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),row(input('companyHeader','Kolumna firmy',s.sourceMap?.company||'Firma'),input('addressHeader','Kolumna adresu',s.sourceMap?.address||'E-mail')),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
@@ -1866,12 +1873,12 @@ function extra(a,k){
   s.incoming='Odpowiedź człowieka · kontrola zamknięta'
   for(const l of sentLetters())if(l.remind&&!l.done&&l.to.trim().toLowerCase()===s.mail.toLowerCase()){l.done=true;l.closedByReply=Date.now();delete l.alertAt}
   s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];break
- case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';break
+ case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';paired?.changed();break
  case 'forwardMail':
   if(s.blockedFile)return notice('Plik w kwarantannie.')
   if(!val('forwardTo')||!field('forwardTo').validity.valid||!val('forward'))return notice('Podaj adres i treść.')
   s.letters??=[];s.letters.unshift({subject:offer,body:s.forward,to:s.forwardTo,sender:email})
-  s.forward='';s.forwarded=true;break
+  s.forward='';s.forwardTo='';s.forwarded=true;paired?.changed();break
  case 'keepBundle':
   if(!val('bundleLabel'))return notice('Nazwij zestaw.')
   s.recipe={label:val('bundleLabel'),order:val('bundleOrder')};s.bundlePreview=false
@@ -2650,6 +2657,7 @@ function panels(n){
  }
  return {main,detail,side}
 }
-
+ 
+if(!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
 navigate()
 connectTeam()

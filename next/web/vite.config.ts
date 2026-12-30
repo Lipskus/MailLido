@@ -1,6 +1,8 @@
+import { demoSessions } from "./f2-demo.mjs";
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
 export default defineConfig({
+  plugins: [demoSessions()],
   server: {
     fs: {
       allow: [
