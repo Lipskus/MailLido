@@ -963,3 +963,7 @@ Oddzielne pola imienia i nazwiska, dodatkowy e-mail i adres na karcie. Wyszukiwa
 ### F2 · 51 · kontrola połączenia i zaległych rezygnacji
 
 Trzy kolumny zgodne z podziałem makiety. Po odłączeniu wynik HTTP 200 pozostaje tylko w historii. Ponowny test w czasie przerwy nie potwierdza decyzji. Przywrócenie połączenia zapisuje godzinę potwierdzenia. Wariant 25 powtarza kontrolę po połączeniu i sprawdza licznik po odświeżeniu. Wynik oczekuje.
+
+### F2 · 52 · próby odnowienia dla sześciu domen
+
+Dziennik przechowuje sześć ostatnich prób dla każdej domeny. DNS-01 ma osobny numer testowego TXT. HTTP-01 nie dodaje zdarzeń TXT. Dla własnego certyfikatu bez pliku nie pojawia się potwierdzenie walidacji. Próba 24 obejmuje błąd, zmianę domeny, ponowienie i odświeżenie. To symulacja, bez zmian DNS.

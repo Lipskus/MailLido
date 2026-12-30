@@ -1572,3 +1572,12 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  .networkDesk .grid.module{grid-template-columns:51% 49%}
  .networkDesk section{min-width:0;font-size:.95em}
 }
+.tlsDesk>section,.tlsDesk>aside{padding:.9em;overflow-wrap:anywhere;min-width:0;border-right:1px solid var(--line)}
+.tlsDesk td,.tlsDesk th{white-space:normal;padding:.7em .35em}
+.tlsDesk td button{text-align:left;overflow-wrap:anywhere;padding:.35em}
+.tlsAttempt{border-top:1px solid var(--line);padding:.8em 0}
+@media(min-width:1051px){
+ .workspace.tlsDesk{grid-template-columns:16% 29% 36% 19%}
+ .tlsDesk table{table-layout:fixed;width:100%;font-size:.84em}
+ .tlsDesk th:first-child{width:37%}
+}

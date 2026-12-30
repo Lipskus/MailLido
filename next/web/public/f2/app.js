@@ -733,6 +733,7 @@ function render(){
  if(id===11&&!denied)previewBounds()
  if(id===41&&!denied)filterKeys()
  if(id===34&&!denied)previewMeeting()
+ if(id===52&&!denied)tlsOptions()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
  if((id===5||id===6)&&!denied){
@@ -1151,6 +1152,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const {name,value,checked}=e.target
  if(s.workspace)return
+ if(id===52&&name==='mode')tlsOptions()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
  if((id===60||id===64)&&e.target.hasAttribute('aria-invalid')){
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
@@ -1574,7 +1576,6 @@ function extraPanel(n){
  case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
  case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),team?.remote&&s.shareMail&&!s.lockPeer?btn('grantReply',s.allowReply?'Odbierz prawo odpowiedzi':'Zezwól na odpowiedź w symulacji'):'',heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
- case 52:return stack(btn('failDns','Symuluj nieudane odnowienie'),s.dnsFailure?'Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat':'')
  case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
  case 19:{
@@ -2764,6 +2765,53 @@ function apiDesk(intro,log){
   stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
    '<div class="warning">Symulacja zapisuje wyłącznie opis i oznaczenie klucza. Dostęp wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
 }
+const tlsDomains=[
+ ['link.zespol.example','DNS-01','18.04.2025'],['mail.zespol.example','HTTP-01','03.02.2025'],
+ ['port.example','Własny','15.07.2025'],['marina.example','DNS-01','28.01.2025'],
+ ['keeper.example','HTTP-01','19.05.2025'],['sales.port.example','DNS-01','01.07.2025']
+]
+const tlsMethods=['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat']
+function tlsDesk(intro){
+ const k=s.tlsIndex||0
+ const [domain,method,until]=tlsDomains[k]
+ const attempts=s.tlsHistory?.[k]||[]
+ const last=attempts[0]
+ const mode=last?.mode||tlsMethods[['DNS-01','HTTP-01','Własny'].indexOf(method)]
+ const state=i=>i===3?'Wygasa (7 dni)':'Ważny'
+ const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,d,i===k?'current':'flat'),m,end,tag(state(i))])
+ const records=attempts.map(item=>{
+  const label=' · próba #'+item.n
+  const dns=item.mode===tlsMethods[0]
+  return '<section class="tlsAttempt">'+between(heading(item.mode+label),esc(item.at))+
+   (dns?event('TXT','Dodano TXT'+label):'')+
+   event('Wynik',item.failed?'Błąd walidacji · nie odnowiono':item.mode===tlsMethods[2]?'Brak pliku · nie wykonano walidacji':'Zweryfikowano · symulacja')+
+   (dns?event('TXT','Usunięto własny TXT'+label):'')+'</section>'
+ })
+ const editor=stack(between(heading(domain),tag(state(k))),row('Aktywny certyfikat',method,until),
+  heading('Metoda wystawienia'),select('mode','Metoda',tlsMethods,mode),
+  '<div id="tlsDns">'+select('token','Poświadczenie',['Cloudflare · DNS zespołu'])+heading('Walidacja DNS (TXT)')+esc('_acme-challenge.'+domain)+'</div>',
+  row(btn('test','Testuj walidację'),btn('failDns','Symuluj nieudane odnowienie')),
+  last?.failed?'<p class="warning">Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat</p>':last?'Symulacja · aktywny certyfikat bez zmian':'',
+  heading('Dziennik walidacji'),...(records.length?records:['Brak prób dla tej domeny.']),
+  heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12'))
+ const related=stack(heading('Powiązane'),link(47,'Domeny'),link(51,'Sieć i usługi publiczne'),link(43,'Skrzynki'),heading('Opiekun'),row(ava(adam),adam))
+ return intro+'<div class="workspace tlsDesk"><nav class="side stack">'+panels(52).side+'</nav><section class="stack">'+heading('Certyfikaty TLS')+table('Domena|Metoda|Wygasa|Stan',tableRows)+'</section><section class="stack">'+editor+'</section><aside class="stack">'+related+'</aside></div>'
+}
+function tlsOptions(){
+ const dns=val('mode')===tlsMethods[0]
+ $('#tlsDns').hidden=!dns
+ root.querySelector('[data-action=failDns]').hidden=!dns
+}
+function validateTls(failed){
+ const k=s.tlsIndex||0,mode=val('mode')
+ if(failed&&mode!==tlsMethods[0])return
+ s.tlsHistory??={}
+ const attempts=s.tlsHistory[k]??=[]
+ const n=(s.tlsAttempt||17)+1
+ s.tlsAttempt=n
+ attempts.unshift({mode,failed,n,at:new Date().toLocaleTimeString('pl-PL')})
+ attempts.length=Math.min(attempts.length,6)
+}
 function networkLog(action){
  s.networkEvents??=[]
  const at=new Date().toLocaleTimeString('pl-PL')
@@ -2981,7 +3029,7 @@ function screen(n){
  case 49:return permissionsDesk(intro,log)
  case 50:return auditDesk(intro)
  case 51:return networkView(intro,log)
- case 52:return layout(stack(heading('Certyfikaty TLS'),table('Domena|Metoda|Stan',[['link.zespol.example','DNS-01','Ważny']]),select('mode','Metoda',['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat'],s.tlsMode),select('token','Poświadczenie',['Cloudflare · DNS zespołu']),btn('test','Testuj walidację')),stack(heading('Dziennik walidacji DNS'),event('10:20','Dodano TXT · próba #18'),event('10:21',s.dnsFailure?'Błąd walidacji · nie odnowiono':'Zweryfikowano'),event('10:22','Usunięto własny TXT · próba #18'),heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12')))
+ case 52:return tlsDesk(intro)
  case 53:return optOutView()
  case 54:{
   const services=['PostgreSQL','Redis','Zadania w tle','Harmonogram','Dysk','Antywirus','Synchronizacja']
@@ -3269,7 +3317,8 @@ function extra(a,k){
   if(s.fields[22])s.fields[22].version=s.version
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':revokeDelegation();break
- case 'failDns':s.dnsFailure=true;s.tlsMode='Let’s Encrypt · DNS-01';delete s.log[52];break
+ case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
+ case 'failDns':validateTls(true);break
  case 'testStorage':{
   if(id!==55||limited()||delegate||s.withdrawn)return
   if(!val('backupPath').trim())return notice('Podaj katalog dla symulacji kopii.')
@@ -4105,7 +4154,7 @@ function extra(a,k){
    msg=failed?'Błąd odbioru · sprawdź ustawienia skrzynki.':'Połączona · symulacja'
    break
   }
-  if(id===47){if(val('selector')&&!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(val('selector')))return notice('Podaj pojedynczy selektor DNS bez domeny.');s.fields[47]={selector:val('selector')};msg=val('selector')?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli';break}if(id===52){s.tlsMode=val('mode');s.dnsFailure=false;msg='Symulacja · aktywny certyfikat bez zmian';break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
+  if(id===47){if(val('selector')&&!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(val('selector')))return notice('Podaj pojedynczy selektor DNS bez domeny.');s.fields[47]={selector:val('selector')};msg=val('selector')?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli';break}if(id===52){validateTls(false);break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
   const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
   const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
@@ -4303,7 +4352,6 @@ function panels(n){
  case 46:detail=history('Tożsamość nadawcy',[['Zwykły tekst','Bez logo i formatowania'],['Wersje','PL · DE · EN']]);break
  case 47:main=history('Wyniki kontroli DNS',[['SPF','Poprawny'],['DKIM',s.fields[47]&&!s.fields[47].selector?'Nie wykonano kontroli':'Brak rekordu dla '+esc(s.fields[47]?.selector||'ml1')],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']]);break
  case 48:case 49:case 50:main=history('Dziennik zespołu',[['Uprawnienia Ewy','Odczyt firm','10:00'],['Dołączenie do zespołu','Ewa Lis','09:45'],['Zaproszenie','Utworzył Adam','09:30']]);break
- case 51:case 52:main=history('Ostatnie testy',[['Usługa publiczna','HTTP 200','10:42'],['VPN','Połączono','10:37'],['Usługa publiczna','Przekroczony czas','10:28']]);break
  case 55:case 56:case 57:main=history('Próba odtworzenia · izolacja',[['Kontrola','36 brakujących usunięć','09:21'],['Usługa rezygnacji','Tylko losowe identyfikatory','09:17'],['Prywatny CRM','Odtworzono','09:14'],['Izolacja','Kolejka wyłączona','09:12']]);break
  case 58:break
 
