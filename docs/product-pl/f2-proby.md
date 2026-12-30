@@ -101,7 +101,7 @@ Każdy numer prowadzi do początku próby podstawowej. Linki w środku wiersza p
 |[56](../../next/web/tests/f2-scenarios.spec.ts#L1478)|Kalendarz regionu i terminy uczestników DE/PL · [wariant](../../next/web/tests/f2-series.spec.ts), [kolejny test](../../next/web/tests/f2-queue.spec.ts)|rzeczywisty planista|
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1500)|[Nazwa, kolejność i wykonanie częściowe](../../next/web/tests/f2-bundle.spec.ts)|współbieżne egzekwowanie praw w API|
 |[58](../../next/web/tests/f2-scenarios.spec.ts#L1524)|[Dwa kalendarze, zajętość, konflikt, powtórzenie i odłączenie](../../next/web/tests/f2-provider-sync.spec.ts)|rzeczywiste integracje i zaproszenia|
-|[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje, [EML PL/DE, STOP i zmiana skrzynki](../../next/web/tests/f2-eml.spec.ts) · [Odbiornik SMTP na pętli lokalnej](../../next/web/tests/smtp_capture.py) · [CSV po sprzeciwie](../../backend/tests/test_contacts.py)|pełen ciąg od importu przez kolejkę CRM po SMTP i potwierdzony STOP przed krokiem 2|
+|[59](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Cztery rodzaje, [EML PL/DE, STOP i zmiana skrzynki](../../next/web/tests/f2-eml.spec.ts) · [Odbiornik SMTP na pętli lokalnej](../../next/web/tests/smtp_capture.py) · [CSV po sprzeciwie](../../backend/tests/test_contacts.py) · [Django PL/DE od CSV po lokalny SMTP, sprzeciw i blokada ponowienia](../../backend/tests/test_recipient_control.py)|zdarzenie z publicznego API jest symulowane, obsługa czterech rodzajów po stronie kolejki pozostaje otwarta|
 
 ## 59 · odrębne warunki przed próbą nadania
 

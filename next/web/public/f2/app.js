@@ -28,7 +28,7 @@ const stack=(...x)=>'<div class="stack">'+x.map(v=>typeof v==='string'&&!v.start
 const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
-const paths={search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20q2 3 4 0',mail:'M2 5h20v14H2z M2 6l10 7L22 6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l4 2',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2q0-5 8-5t8 5v2',archive:'M2 4h20v4H2z M4 8v12h16V8 M10 12h4',bin:'M3 6h18 M5 6l1 15h12l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',send:'M2 10l20-8-8 20-3-9z M11 13L22 2',date:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',chat:'M3 4h18v13H9l-5 4v-4H3z'}
+const paths={phone:'M6 3H3c-1 10 8 19 18 18v-5l-5-2-2 2c-3-1-5-3-6-6l2-2-2-5z',world:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',file:'M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h6',building:'M3 22V7h5V2h8v8h5v12z M8 10v1m4-1v1m4 3v1m-4-1v1m-4-1v1m4 3v4',search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20q2 3 4 0',mail:'M2 5h20v14H2z M2 6l10 7L22 6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l4 2',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2q0-5 8-5t8 5v2',archive:'M2 4h20v4H2z M4 8v12h16V8 M10 12h4',bin:'M3 6h18 M5 6l1 15h12l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',send:'M2 10l20-8-8 20-3-9z M11 13L22 2',date:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',chat:'M3 4h18v13H9l-5 4v-4H3z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const iconBtn=(a,k,t)=>'<button class="flat" data-action="'+a+'" aria-label="'+t+'" title="'+t+'">'+icon(k)+'</button>'
 const adam='Adam Kowalski',ewa='Ewa Lis',marta='Marta Nowak',offer='Wdrożenie Marina Keeper',phone='+48 000 000 123'
@@ -451,8 +451,22 @@ function inbox(){
 }
 function card(){
  const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+(s.task?event('Telefon · '+esc(s.task.owner),taskLine(),'10:41'):'')+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
- return title(link(5,'←　Kontakty','clean')+' / Marta Nowak',spacer,link(14,'Napisz','primary'),btn('call','Zapisz rozmowę'),btn('task','＋ Zadanie'))+
- '<div class="grid contact"><aside>'+row(ava(marta,'big'),'<div>'+heading(marta) +esc(s.position||'Kierowniczka zakupów')+' · Port</div>')+'<br>'+[['E-mail',s.mail],['Telefon',s.phone],['Język',s.language],['Lokalizacja','Polska'],['Opiekun',adam],['Źródło','Polecenie']].map(([k,v])=>'<p style="padding:.32em 0"><span class="label">'+k+'</span>'+esc(v)+'</p>').join('')+mergedHistory()+'<hr>'+stack(link(7,'Port ↗'),'Zarządzanie portami i marinami','51–200 pracowników','Usługi portowe',tag('Marina')+'　'+tag('PL')+'　'+tag('B2B'))+'<hr>'+'<div class="stack actions">'+link(5,'Edytuj kontakt')+link(34,'Zaplanuj spotkanie')+link(21,'Dodaj do kampanii')+'</div>'+'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska')+'</aside><section class="stack">'+tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']])+row('<input class="grow" name="memo" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note','Zapisz notatkę'))+'<h3>Dzisiaj, 21 stycznia 2025</h3><div>'+s.notes.map(n=>event(adam,esc(n))).join('')+history+extraPanel(2)+'</div></section><aside class="stack">'+mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+'<hr><b>Szansa sprzedaży</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress>Właściciel　　 '+adam+'<hr>'+link(3,'Kampania · Porty')+'<p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+'</p></aside></div>'
+ const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',adam],['send','Źródło','Polecenie']]
+ const profile=row(ava(marta,'big'),'<div>'+heading(marta)+esc(s.position||'Kierowniczka zakupów')+' · Port</div>')+
+  '<dl>'+details.map(([key,label,value])=>'<dt>'+icon(key)+esc(label)+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+mergedHistory()+
+  '<hr>'+row(icon('building'),'<div>Firma<br><b>'+link(7,'Port ↗')+'</b><br><small>Zarządzanie portami i marinami</small></div>')+
+  '<dl><dt>'+icon('user')+'Wielkość</dt><dd>51–200 pracowników</dd><dt>'+icon('archive')+'Branża</dt><dd>Usługi portowe</dd></dl>'+
+  '<hr>'+row('<b>Tagi</b>',tag('Marina'),tag('PL'),tag('B2B'))+
+  '<hr><b>Akcje</b><div class="stack actions">'+link(5,icon('user')+' Edytuj kontakt')+link(34,icon('date')+' Zaplanuj spotkanie')+link(21,icon('send')+' Dodaj do kampanii')+'</div>'+
+  '<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska')
+ const navigation=tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']]).replace('</div>',btn('contactLog','Historia','flat')+'</div>')
+ const timeline=navigation+row('<input class="grow" name="memo" value="'+esc(s.cardMemo||'')+'" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note',icon('file')+' Zapisz notatkę'))+
+  '<h3>Dzisiaj, 21 stycznia 2025</h3><div class="contactHistory">'+s.notes.map(n=>event(adam,esc(n))).join('')+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
+ const context=mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+
+  '<hr><b>'+icon('archive')+' Szansa sprzedaży</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">12 000 EUR</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p><progress value="3" max="5"></progress><p>'+icon('user')+' Właściciel　　 '+adam+'</p><hr>'+
+  '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b><p>'+link(15,'Oferta_Port_v2.pdf')+' (1,4 MB)</p>'
+ return title(link(5,'←　Kontakty','clean')+' / Marta Nowak',spacer,link(14,icon('mail')+' Napisz','primary'),btn('call',icon('phone')+' Zapisz rozmowę'),btn('task','＋ Zadanie'))+
+  '<div class="grid contact"><aside>'+profile+'</aside><section class="stack">'+timeline+'</section><aside class="stack">'+context+'</aside></div>'
 }
 const campaignTabs=()=>tabs([[20,'Przegląd'],[3,'Odbiorcy'],[22,'Przygotowanie'],[26,'Realizacja'],[37,'Wyniki']])
 const audience=Array.from({length:200},(_,i)=>{
@@ -843,8 +857,9 @@ function action(a,k){
    if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial}
    deliver(c,c.draft);if(!i)paired?.changed();shareState();break
  case 'ack':s.changed=false;break
- case 'call':return show(area('memo','Wynik rozmowy','')+btn('note','Zapisz'))
- case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(val('memo'));break
+ case 'contactLog':root.querySelector('#contactLog').focus();return
+ case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
+ case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(dialog.open?'Rozmowa · '+val('memo'):val('memo'));delete s[dialog.open?'callMemo':'cardMemo'];break
  case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
@@ -913,6 +928,7 @@ document.addEventListener('input',e=>{
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
   $('#credentialError').textContent=''
  }
+ if(id===2&&name==='memo')s[dialog.open?'callMemo':'cardMemo']=value
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
  if(id===22&&['subject','text','custom','version'].includes(name)){

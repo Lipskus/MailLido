@@ -633,3 +633,9 @@ Oprócz historii osoby i agendy ponowna weryfikacja obejmuje teraz otwartą kart
 ### F3 · 22 i 59 · połączenie importu z kolejką
 
 W [próbie 22](https://github.com/Lipskus/MailLido/actions/runs/52790755367) 8/9 testów CRM przeszło. Parametr zapytania otworzył główny panel. Test wraca teraz na adres CRM z identyfikatorem firmy i kontroluje jej nazwę przed odebraniem dostępu. W 59 nadanie wymaga zgodności identyfikatora odbiorcy z kluczem odsyłacza. Nowe próby PL i DE obejmują rzeczywisty MIME na 127.0.0.1, zdarzenie z atrapy API po pierwszym kroku, jego ponowienie, drugi krok, aktualizację CSV i kolejną skrzynkę. Wyniki oczekują na CI. Produkcyjna konfiguracja nadawania bez zmian.
+
+### F2 · karta 02 i weryfikacja 59
+
+Na karcie Marty etykiety, ikony, firma i tagi tworzą lewą kolumnę, a wpisy na osi czasu mają oddzielne daty i odstępy. Historia prowadzi do wpisów spoza systemu. Edycja wyniku rozmowy i notatki ma dwa niezależne szkice w sesji. Zapis jednego zachowuje drugi. Karta pokazuje stan rzeczywistych danych demonstracyjnych, bez dopisywania wykonanego połączenia lub zaplanowanego zadania na podstawie PNG.
+
+[Backend 2aa1fb0](https://github.com/Lipskus/MailLido/actions/runs/52791617742/job/163406047687) 225/225, w tym 59 PL/DE z rzeczywistym połączeniem SMTP na pętli lokalnej i symulowanym zdarzeniem. [Próby 55 i 56](https://github.com/Lipskus/MailLido/actions/runs/52790568477) przeszły w prototypie 1e7fd37. Karta 02 oczekuje na pomiar.

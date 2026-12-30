@@ -1062,3 +1062,31 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  main[data-screen="55"] .pairSummary h2{font-size:1.05em}
  main[data-screen="55"] .backupDesk>section label{font-size:1.09em}
 }
+.contact dl{display:grid;grid-template-columns:36% minmax(0,1fr);gap:.53em .25em;margin:1.15em 0}
+.contact dd{margin:0}
+.contact dt svg,.contact aside p svg{margin-right:.72em}
+.contact dt:nth-child(-n+3)+dd{color:var(--accent)}
+.contact .row .tag{border-radius:1em;padding:.18em .85em;font-size:1em}
+.contact .row .tag~.tag{color:var(--ink);background:var(--soft)}
+.contact aside:first-child>.row:first-child>div{flex:1}
+.contact aside:first-child>.row h2{font-size:1.8em;letter-spacing:-.03em}
+.contact aside:first-child .actions a{display:block;width:100%;margin-top:.45em;border:1px solid var(--line);border-radius:.32em;padding:.25em .6em;color:inherit;text-decoration:none}
+.contact aside:last-child>b{font-size:1.12em}
+.contact aside:last-child progress{width:100%;height:1.3em;accent-color:var(--accent)}
+.contactHistory>.event{padding:.35em 0 .4em 2.1em}
+.contactHistory>.event>div{padding:.68em .53em;border-bottom:1px solid var(--line)}
+.contactHistory>.event strong{font-size:1.1em}
+.contactHistory>.event p{margin-top:.32em}
+.contactHistory>.event .activeBg a{display:inline-block;margin-top:.62em}
+.contactHistory>b{display:flex;align-items:center;gap:.55em;margin:.55em 0}
+.contactHistory>b:after{content:'';flex:1;border-top:1px solid var(--line)}
+.contact [data-action=note]{border-color:var(--accent);color:var(--accent)}
+.contact #contactLog{scroll-margin-block:5em}
+@media(min-width:1051px){
+ .contact aside:first-child .big{font-size:2em;width:2.6em;height:2.6em}
+ .contact aside:first-child hr{margin:.96em 0}
+ .contact .tabs{padding-inline:.25em;gap:1.4em}
+ .contact .tabs button{padding-inline:0;font-weight:400}
+ .contact section>.row{margin-block:1.25em}
+ .contact aside:last-child>.mint{padding:1.2em}
+}
