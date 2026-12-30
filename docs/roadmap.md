@@ -1191,3 +1191,7 @@ Licznik pracowników i karta Portu korzystają ze wspólnej listy. Zmiana pracod
 ### F3 · 06, 30 i 31 · zmiany powiązań w katalogu v2
 
 Historia w transakcji zapisuje poprzedni i bieżący zestaw identyfikatorów firm, stanowisk i oznaczeń firmy głównej. Zapis dotyczy zmian, scalania i próbnego przenoszenia danych. Odczyt w warstwie usług respektuje zakres osoby. Bez rekonstrukcji wcześniejszych zdarzeń i bez publikacji nowych tras w CRM. Testy obejmują zmianę pracodawcy, usunięcie powiązania, zamianę głównej firmy, ponowienie, konflikt wersji, obcego użytkownika i wycofanie transakcji.
+
+### F2 · 08 · skład i adres
+
+Tabela pokazuje e-mail i telefon, a podsumowanie porównuje adres tej samej osoby ze stałym składem. Próbka uwzględnia zmianę imienia. Próba obejmuje zmianę filtra, powrót i zmianę wielkości liter. Wynik przeglądarkowy do sprawdzenia.

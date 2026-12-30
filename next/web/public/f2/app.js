@@ -879,18 +879,26 @@ function filterSegment(){
  const addresses=rows.filter(tr=>segmentAddress(tr.sectionRowIndex)).length
  const selected=new Set(rows.map(tr=>directoryIdentity(tr.sectionRowIndex)))
  const frozen=s.frozenMembers
- const baseline=frozen?.every(r=>r.key)?new Set(frozen.map(r=>r.key)):null
+ const baseline=frozen?.every(r=>r.key)?new Map(frozen.map(r=>[r.key,r])):null
+ const normalized=value=>(value||'').trim().toLowerCase()
+ const changes=baseline?rows.flatMap(tr=>{
+  const i=tr.sectionRowIndex,old=baseline.get(directoryIdentity(i)),address=segmentAddress(i)
+  if(!old||normalized(old.address)===normalized(address))return []
+  const name=tr.cells[0].querySelector('a,.directoryName')?.textContent
+  return ['<p><b>'+esc(name)+'</b><br>'+esc(old.address||'Bez adresu')+' → '+esc(address||'Bez adresu')+'</p>']
+ }):[]
  const counter=(label,value)=>between('<span>'+label+'</span>','<b>'+value+'</b>')
  const differences=baseline?stack(heading('Od zatwierdzenia'),
   counter('Nowe dopasowania',String([...selected].filter(k=>!baseline.has(k)).length)),
-  counter('Poza filtrem',String([...baseline].filter(k=>!selected.has(k)).length)),
+  counter('Poza filtrem',String([...baseline.keys()].filter(k=>!selected.has(k)).length)),
+  changes.length?'<details class="segmentChanges"><summary>Zmiana adresu: '+changes.length+'</summary>'+changes.join('')+'</details>':'',
   tag('Stały skład: '+frozen.length)):''
  $('#segmentBreakdown').innerHTML=stack(counter('Z adresem e-mail',String(addresses)),counter('Bez adresu',String(rows.length-addresses)),differences,
   '<small>Dopasowanie nie zastępuje kontroli blokad.</small>')
  $('#segmentSample').innerHTML=rows.length?rows.slice(0,4).map(tr=>{
   const i=tr.sectionRowIndex
-  const p=i<people.length?people[i]:[...s.contacts,...(s.importRows||[])][i-people.length]
-  return row(ava(p[0]),stack(esc(p[0]),'<small>'+esc((i<people.length?contactMail(i):p[3])||'Bez adresu')+'</small>'))
+  const name=tr.cells[0].querySelector('a,.directoryName')?.textContent
+  return row(ava(name),stack(esc(name),'<small>'+esc(segmentAddress(i)||'Bez adresu')+'</small>'))
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
@@ -3320,10 +3328,12 @@ function screen(n){
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
  return intro+(sections.side?'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+content+'</div>':nav+content)
 }
- const crm=table('Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked],i)=>{
+ const crm=table(n===8?'Kontakt|Firma|Kraj|Język|E-mail|Telefon':'Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked],i)=>{
   const country=i>=people.length?'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?importLang||'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
-  return [row(n===5?groupPicker(i,i?name:directoryName()):'',ava(i?name:directoryName()),i?(i<people.length?recordLink(2,i,name):'<span class="directoryName">'+esc(name)+'</span><small>'+esc([phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,esc(directoryName()))),!i?currentEmployer():i<people.length?recordLink(7,i,co):esc(co),country,lang,row(ava(adam),adam),i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
+  return [row(n===5?groupPicker(i,i?name:directoryName()):'',ava(i?name:directoryName()),i?(i<people.length?recordLink(2,i,name):'<span class="directoryName">'+esc(name)+'</span><small>'+esc([n===8?'':phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,esc(directoryName()))),!i?currentEmployer():i<people.length?recordLink(7,i,co):esc(co),country,lang,
+   n===8?esc(segmentAddress(i)||'—'):row(ava(adam),adam),
+   n===8?esc((!i?s.phone:i>=people.length?phoneValue:'')||'—'):i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
  const sender=select('sender','Skrzynka',accounts())
  const detail=n===14?'<div id="recipientPanel">'+recipientPanel()+'</div>':''

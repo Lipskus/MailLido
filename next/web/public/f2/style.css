@@ -1804,3 +1804,11 @@ main[data-screen="7"] .portDeals td:nth-child(4){text-align:center}
  main[data-screen="7"] .module aside>.stack{gap:.65em}
  main[data-screen="6"] .bar label{display:flex;align-items:center;gap:.35em}
 }
+
+.segmentChanges{overflow-wrap:anywhere;padding-block:.45em}
+main[data-screen="8"] .module th:is(:nth-child(3),:nth-child(4)){white-space:nowrap}
+@media(min-width:1100px){
+ main[data-screen="8"] .module th{padding-inline:.38em}
+ main[data-screen="8"] .module td:nth-child(5){overflow-wrap:anywhere}
+ main[data-screen="8"] .module td:nth-child(6){font-variant-numeric:tabular-nums}
+}
