@@ -1321,3 +1321,7 @@ Zmiana wybranej skrzynki po utworzeniu zaproszenia wymaga ponownego zapisu. Dzie
 ### F2 · 49–50 i próba 35 · cofnięcie delegacji
 
 Dziennik zapisuje wykonawcę i dokładny stan eksportu sprzed cofnięcia. Odnośnik powstaje wyłącznie dla zablokowanego pliku. Dodano powrót z audytu do eksportu w wariancie przed przygotowaniem i po nim. Trwa weryfikacja w przeglądarce.
+
+### F2 · 51 i 53 · dwie niezależne decyzje
+
+Rezygnacja adresu firmy w czasie przerwy wchodzi do licznika razem z decyzją osoby. Przywrócenie połączenia potwierdza każdą dokładnie raz w symulacji. Kampania czeka na osobne wznowienie. Test odświeża stronę i dwukrotnie łączy synchronizację. Wynik w CI.

@@ -1301,7 +1301,7 @@ function action(a,k){
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(dialog.open?'Rozmowa · '+val('memo'):val('memo'));delete s[dialog.open?'callMemo':'cardMemo'];break
- case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||s.pending||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
@@ -1859,7 +1859,7 @@ function restrictionHistory(current){
 }
 function restrictionRecords(){
  const rows=[{key:'office',address:'biuro@port.example',company:'Port',reason:'Sprzeciw',source:'Adres ogólny'}]
- if(s.officeStopped)rows.push({key:'marina',address:'biuro@marina.example',company:'Marina',reason:'Sprzeciw · wcześniejszy list',source:'Adres ogólny'})
+ if(s.officeStopped)rows.push({key:'marina',address:'biuro@marina.example',company:'Marina',reason:s.officePending?'Sprzeciw · oczekuje':'Sprzeciw · wcześniejszy list',source:'Adres ogólny'})
  if(s.stop||s.unsub||s.rules?.all||s.blockedPeople?.includes(0))rows.push({
   key:'person',address:s.mail,name:directoryName(),company:s.affiliation||'Port',reason:s.pending?'STOP · oczekuje':s.stop||s.unsub?'STOP':'Blokada kontaktu',
   scope:s.rules?.all?'Wszystkie':'Marketing',source:s.unsub?'Rezygnacja':s.merged?'Import':'Kontakt',person:0})
@@ -1927,7 +1927,7 @@ function extraPanel(n){
  case 40:return serviceQueue()
 
  case 45:return stack(heading('Pierwsze pobranie'),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
- case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',s.pending?'Oczekujące decyzje: 1':'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
+ case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',pendingDecisions()?'Oczekujące decyzje: '+pendingDecisions():'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
  case 12:return stack(heading(esc(directoryName())),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
  table('Kampania|Stan udziału',[
  ['Porty',participation(s.personPaused,'resumePerson')],
@@ -3417,6 +3417,20 @@ function validateTls(failed){
  attempts.unshift({mode,failed,n,at:new Date().toLocaleTimeString('pl-PL')})
  attempts.length=Math.min(attempts.length,6)
 }
+function pendingDecisions(){
+ return Number(!!s.pending)+Number(!!s.officePending)
+}
+function acknowledgeDecisions(at){
+ const count=pendingDecisions()
+ if(!count||s.edgeOff)return
+ if(s.pending){
+  recordRestriction('Potwierdzono synchronizację')
+  s.pending=false;s.stop=true
+ }
+ s.officePending=false
+ s.confirmedDecisions=(s.confirmedDecisions||0)+count
+ s.lastDecisionAt=at
+}
 function networkLog(action){
  s.networkEvents??=[]
  const at=new Date().toLocaleTimeString('pl-PL')
@@ -3429,14 +3443,14 @@ function networkView(intro,log){
  const status=s.edgeOff?'Brak połączenia':'HTTP 200'
  const left=stack(heading('Dostęp i połączenia'),heading('Prywatny CRM'),between('VPN · NetBird',tag('Połączono')),between('Cloudflare Access',tag('Aktywny')),
   heading('Publiczny punkt końcowy'),between('Usługa publiczna',s.edgeOff?status:tag(status)),between('Adres publiczny','link.zespol.example'),
-  between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',Number(!!s.pending)),extraPanel(51),btn('test','Sprawdź ponownie'),log)
+  between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',pendingDecisions()),extraPanel(51),btn('test','Sprawdź ponownie'),log)
  const center=stack(heading('Ostatnie zdarzenia'),table('Godzina|Zdarzenie|Szczegóły',events),
   heading('Testy połączeń'),table('Test|Wynik|Czas',[
    ['Publiczny punkt końcowy',status,s.edgeOff?'—':'142 ms'],['VPN (NetBird)','OK','48 ms'],['Cloudflare Access','OK','71 ms'],['DNS (link.zespol.example)','OK','18 ms']]),
   '<div class="warning">'+(s.edgeOff?'Przerwa w dostępności. Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Poprzednia przerwa w dostępności · 10:28–10:37. Sprawdź potwierdzenia po przywróceniu połączenia.')+'</div>')
- const paused=s.edgeOff||s.pending||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
- const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),tag(paused?'Wstrzymana':'Aktywna')),link(26,'Sprawdź kolejkę'),
-  heading('Uzgodnienie decyzji'),between('Do potwierdzenia',Number(!!s.pending)),between('Potwierdzono',s.confirmedDecisions||0),
+ const paused=s.edgeOff||pendingDecisions()||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
+ const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),paused?'<span class="tag mailProblem">Wstrzymana</span>':tag('Aktywna')),link(26,'Sprawdź kolejkę'),
+  heading('Uzgodnienie decyzji'),between('Do potwierdzenia',pendingDecisions()),between('Potwierdzono',s.confirmedDecisions||0),
   !s.campaign?'Po uzgodnieniu decyzji osobno wznów kampanię.':'',link(56,'Sprawdź rozbieżności'),link(52,'Certyfikaty TLS'))
  return intro+'<div class="networkDesk"><section class="stack">'+left+'</section>'+grid(center,right,'module')+'</div>'
 }
@@ -4264,7 +4278,7 @@ function extra(a,k){
   s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]
   if(s.edgeOff){s.campaign=false;s.openBatch=null;s.queuePage=0}
   const checkedAt=networkLog(s.edgeOff?'Odłączono synchronizację':'Przywrócono synchronizację')
-  if(!s.edgeOff&&s.pending){recordRestriction('Potwierdzono synchronizację');s.pending=false;s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=checkedAt}
+  acknowledgeDecisions(checkedAt)
   break
  case 'filterBlocks':
   s.restrictionFilters={term:val('blockTerm'),origin:val('blockOrigin'),scope:val('blockScope'),state:val('blockState')}
@@ -4943,7 +4957,10 @@ function extra(a,k){
  }
  case 'unsubscribe':
   if(sharedOptOut()){
+   if(s.officeStopped)return
    s.officeStopped=true
+   if(s.edgeOff)s.officePending=true
+   else {s.confirmedDecisions=(s.confirmedDecisions||0)+1;s.lastDecisionAt=new Date().toLocaleTimeString('pl-PL')}
    if(s.mail.toLowerCase()==='biuro@marina.example'){delete s.previewSignature;s.approved=false}
    break
   }
@@ -4951,7 +4968,7 @@ function extra(a,k){
   recordRestriction(s.edgeOff?'Rezygnacja · oczekuje':'Rezygnacja z wiadomości')
   s.unsub=true;s.approved=false
   if(s.edgeOff)s.pending=true
-  else {s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=new Date().toLocaleTimeString('pl-PL')}
+  else {s.stop=true;s.confirmedDecisions=(s.confirmedDecisions||0)+1;s.lastDecisionAt=new Date().toLocaleTimeString('pl-PL')}
   break
  case 'cancel':root.innerHTML=optOutView(true);return
  case 'endDevice':
