@@ -387,8 +387,6 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  main[data-screen="43"] .workspace{grid-template-columns:16.4% 83.6%}
  main[data-screen="44"] .workspace{grid-template-columns:23% 77%}
  .grid.limitsDesk{grid-template-columns:63% 37%}
- main[data-screen="51"] .workspace{grid-template-columns:28.6% 71.4%}
- main[data-screen="51"] .workspace .module{grid-template-columns:50.8% 49.2%}
  main[data-screen="58"] .grid.module{grid-template-columns:70.5% 29.5%}
 }
 
@@ -754,9 +752,6 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  .grid.teamDesk{grid-template-columns:29.35% 70.65%}
  main .grid.roleDesk{grid-template-columns:20.75% 54.15% 25.1%}
  .grid.module.auditDesk{grid-template-columns:66.1% 33.9%}
- main[data-screen="51"] .workspace{grid-template-columns:28.7% 71.3%}
- main[data-screen="52"] .workspace{grid-template-columns:15.6% 84.4%}
- main[data-screen="52"] .workspace .module{grid-template-columns:56% 44%}
  main[data-screen="53"]>.auth{width:min(100%,36em);font-size:1.37em}
  main[data-screen="53"]>.auth h1{font-size:clamp(32px,3.95vw,68px);margin-bottom:1.15em}
  .grid.systemDesk{grid-template-columns:44.75% 55.25%}
@@ -1577,7 +1572,7 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .tlsDesk td button{text-align:left;overflow-wrap:anywhere;padding:.35em}
 .tlsAttempt{border-top:1px solid var(--line);padding:.8em 0}
 @media(min-width:1051px){
- .workspace.tlsDesk{grid-template-columns:16% 29% 36% 19%}
+ .workspace.tlsDesk{grid-template-columns:15.6% 28.3% 37.2% 18.9%}
  .tlsDesk table{table-layout:fixed;width:100%;font-size:.84em}
  .tlsDesk th:first-child{width:37%}
 }
@@ -1615,3 +1610,12 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  .detailBack{display:block;grid-column:1/-1;scroll-margin-top:1em;min-height:44px;margin-bottom:.75em}
  .detailBack:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 }
+.domainDesk aside>.stack>.between{border-bottom:1px solid var(--line);padding:.43em 0;gap:1em}
+.domainDesk aside>.stack>.between span:first-child{font-weight:600}
+.domainDesk .warning{display:block;color:var(--warn);padding:.8em;background:var(--amber)}
+.domainDesk [data-action=test]{width:100%;margin-top:.95em}
+.tlsDesk .tlsAttempt .event{padding:.35em 0 .35em 1.55em}
+.tlsDesk .tlsAttempt .event:before{content:'•';top:.34em}
+.tlsDesk .tlsAttempt .event>div{padding:.2em}
+.tlsDesk .tlsAttempt .event p{margin:0}
+.tlsDesk .tlsAttempt .event time{display:none}

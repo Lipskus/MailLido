@@ -1019,3 +1019,7 @@ Próba przy 360 i 720 px obejmuje odbiorców, kolejkę, skrzynki, domeny, audyt,
 ### F2 · 27 · powiększenie przeglądarki
 
 Rozszerzono próbę natywnego powiększenia Chromium do 200% o wszystkie 67 wejść klawiaturą w ciemnym motywie po ustawieniu niemieckiego formularza zadania. Raport obejmuje szerokość dokumentu i widoczność fokusu. Na wąskim ekranie połączone teksty etykiety i wartości, m.in. dla integracji i skrzynek, otrzymały oddzielne elementy. Wersja 6929396 przeszła 329/329 prób. Nowe pomiary oczekują.
+
+### F2 · 47, 51 i 52 · geometria diagnostyki
+
+Na zrzucie 6929396 stara reguła dwóch kolumn przenosiła edytor TLS pod tabelę. Usunięto tę regułę. Dodano pomiar krawędzi kolumn przy 1440, 1586 i 1920 px oraz widoczności metody i testu certyfikatu. Wynik oczekuje. f3c5955 przeszedł 330/330 prób prototypu.
