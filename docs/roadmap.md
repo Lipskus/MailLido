@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) · 311/311 prób prototypu, **0/67 identycznych PNG**. [Foundation 2b9ddf1](https://github.com/Lipskus/MailLido/actions/runs/52816707531) · 8/8 zadań, 291 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [51f1d08](https://github.com/Lipskus/MailLido/actions/runs/52815085502) · 311/311 prób prototypu, **0/67 identycznych PNG**. [Foundation 9758ef6](https://github.com/Lipskus/MailLido/actions/runs/52818301110) · 8/8 zadań, 296 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -951,3 +951,7 @@ Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzedni�
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
 Przyciski dostawców zmieniają konfigurację obu protokołów. Zmiana dostawcy czyści oba pola haseł testowych i wynik poprzedniej próby. Panel nadawcy pozwala wybrać konto bezpośrednio z listy skrzynek. Wariant 23 czeka na wynik. d7eb362 przeszedł 317/317 prób.
+
+### F2 · 05 i 02 · dane osoby
+
+Oddzielne pola imienia i nazwiska, dodatkowy e-mail i adres na karcie. Wyszukiwanie po dodatkowym adresie i telefonie. Odrzucenie powtórzonego adresu oraz konfliktu z inną osobą. Zmiana podstawowego adresu wstrzymuje kontakt i wymaga ponownej kontroli materiału. Próba 05/06 w CI. Historyczna korespondencja zachowuje pierwotne dane.
