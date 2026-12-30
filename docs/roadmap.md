@@ -909,3 +909,7 @@ Tabela korzysta z decyzji w bieżącym stanie, w tym zgłoszeń przez stary link
 ### F2 · 09 i 11 · zapis definicji pola
 
 Pełny zapis nie porzuca już zmienionej etykiety. Zakres i nazwa są sprawdzane przed podniesieniem wersji pola. Dodano wyróżnienie wybranego wiersza, ostrzeżenie o użyciach, próbkę liczby oraz anulowanie. Test potwierdza brak częściowej zmiany po błędzie, stały klucz berths i odtworzenie ustawień bez przechowywania próbki. Weryfikacja w CI.
+
+### F3 · 05 i 06 · odnajdywanie osoby
+
+W katalogu próbnym wyszukiwarka i eksport sprawdzają także dodatkowy e-mail oraz nazwy powiązanych firm. Kilka dopasowań nie powiela osoby na liście. Próba obejmuje dwie Anny, wspólną firmę, zmianę roli w trakcie sesji i usunięcie powiązania. Weryfikacja w CI.

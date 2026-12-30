@@ -167,10 +167,24 @@ def page(request):
         )
         .order_by("-primary", "identity_id")
     )
+    people = scope(request.user)
+    term = data["q"]
+    if term:
+        # Keep one row per person even when several addresses and companies match.
+        addresses = PersonAddress.objects.filter(
+            person_id=OuterRef("pk"), identity__email__icontains=term
+        )
+        companies = Affiliation.objects.filter(
+            person_id=OuterRef("pk"), company__name__icontains=term
+        )
+        people = people.filter(
+            Q(name__icontains=term)
+            | Q(phone__icontains=term)
+            | Exists(addresses)
+            | Exists(companies)
+        )
     people = (
-        scope(request.user)
-        .filter(Q(name__icontains=data["q"]) | Q(phone__icontains=data["q"]))
-        .prefetch_related(
+        people.prefetch_related(
             Prefetch("addresses", queryset=links),
             Prefetch(
                 "affiliations",

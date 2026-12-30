@@ -319,3 +319,32 @@ def test_export_rechecks_second_page_and_records_only_completed_reads():
     member.update(role="member")
     assert second.get(url, query).json() == visible.json()
     assert events.count() == 2
+
+
+def test_lookup_by_secondary_address_or_company_keeps_one_row_and_rechecks_scope():
+    org = Organization.objects.create(name="Port")
+    user, adam = operator(org, "adam")
+    _, ewa = operator(org, "ewa")
+    first = person(adam, ["anna@port.example", "zakupy@port.example"])
+    second = person(ewa, ["anna@private.example"])
+    assert link(adam, first, [("Port East", "Sales"), ("Port West", "Buyer")]).status_code == 200
+    assert link(ewa, second, [("Port West", "Manager")]).status_code == 200
+    for term in ("port", "ZAKUPY@", "West", "Anna"):
+        result = adam.get(base, {"q": term})
+        assert result["Cache-Control"] == "no-store"
+        assert result.json()["total"] == 1
+        assert [row["id"] for row in result.json()["items"]] == [first]
+        assert b"private.example" not in result.content
+    assert adam.get(base, {"q": "private.example"}).json()["total"] == 0
+    assert ewa.get(base, {"q": "zakupy@"}).json()["total"] == 0
+    member = Membership.objects.filter(user=user)
+    member.update(role="admin")
+    assert adam.get(base, {"q": "Port West"}).json()["total"] == 2
+    assert adam.get(base + "export/", {"q": "port"}).json()["total"] == 2
+    member.update(role="member", can_export=True)
+    export = adam.get(base + "export/", {"q": "port"})
+    assert export.json()["total"] == 1
+    assert b"private.example" not in export.content
+    assert adam.get(base, {"q": "Port West", "offset": 1}).json()["items"] == []
+    assert link(adam, first, [("Port East", "Sales")], revision=2).status_code == 200
+    assert adam.get(base, {"q": "West"}).json()["total"] == 0
