@@ -1305,3 +1305,7 @@ Dla dziewięciu języków można wybrać podpis przypisany do skrzynki. Próbki 
 ### F3 · 22 · aktualny stan konta i termin ważności
 
 Dodano trzy próby odcięcia dostępu przy wyłączeniu konta i w chwili wygaśnięcia klucza. Oczekiwanie na wynik Foundation. Zakres v2 pozostaje testowy.
+
+### F2 · 47 · powtórzenie kontroli DKIM
+
+Brak rekordu i pominięcie kontroli mają osobne ostrzeżenia. Selektor demo w zespol.example pozwala sprawdzić udaną naprawę, powrót po odświeżeniu i brak rekordu dla tej samej nazwy w drugiej domenie. To lokalny scenariusz, bez zapytań DNS. Czeka na wynik CI.

@@ -3342,21 +3342,24 @@ function domainDesk(intro){
  const k=s.domainIndex||0,domain=senderDomains[k]
  const result=s.domainChecks?.[k]
  const selector=result?.selector??'ml1'
- const label=selector?'Brak DKIM':'Brak selektora'
- const rows=senderDomains.map((name,i)=>[btn('domainRow:'+i,name,i===k?'current':'flat'),'OK',s.domainChecks?.[i]?.selector===''?'Pominięto':'Brak','OK','OK','OK',s.domainChecks?.[i]?.at||'10:24'])
+ const label=result?.found?'Znaleziono rekord DKIM':selector?'Brak DKIM':'Brak selektora'
+ const dkim=entry=>entry?.found?tag('OK'):'<span class="dkimWarning">'+(entry?.selector===''?'Pominięto':'Brak')+'</span>'
+ const rows=senderDomains.map((name,i)=>[btn('domainRow:'+i,name,i===k?'current':'flat'),'OK',dkim(s.domainChecks?.[i]),'OK','OK','OK',s.domainChecks?.[i]?.at||'10:24'])
  const records=stack(heading('Domeny nadawców'),table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS|Ostatni test',rows),
   heading('Domena linku publicznego'),between('link.zespol.example',link(51,'Sprawdź połączenie')),
   heading('Powiązane usługi'),link(43,'Skrzynki'),link(52,'Certyfikaty TLS'))
  const details=stack(heading(domain),heading('Wynik diagnostyki'),
-  ...[['SPF','Poprawny'],['DKIM',selector?'Brak rekordu dla '+esc(selector):'Nie wykonano kontroli'],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']].map(([key,v])=>between(key,v)),
+  ...[['SPF','Poprawny'],['DKIM',result?.found?'Rekord dla '+esc(selector):selector?'Brak rekordu dla '+esc(selector):'Nie wykonano kontroli'],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']].map(([key,v])=>between(key,v)),
   '<hr>',heading(label),input('selector','Selektor',selector),
-  '<div id="dkimPreview" aria-live="polite"></div>',btn('test','Sprawdź ponownie','primary'),s.log[47]?'<p class="warning">'+esc(s.log[47])+'</p>':'')
+  '<small>Symulacja DNS · selektor demo ma rekord tylko w domenie zespol.example.</small>',
+  '<div id="dkimPreview" aria-live="polite"></div>',btn('test','Sprawdź ponownie','primary'),s.log[47]?'<p data-dkim-result class="'+(result?.found?'tag':'warning')+'">'+esc(s.log[47])+'</p>':'')
  return intro+grid(records,details,'domainDesk')
 }
 const validSelector=value=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(value)
 function previewDkim(){
  const selector=val('selector'),k=s.domainIndex||0
  const pending=selector!==(s.domainChecks?.[k]?.selector??'ml1')
+ if($('[data-dkim-result]'))$('[data-dkim-result]').hidden=pending
  $('#dkimPreview').innerHTML=stack(!selector?'Podaj selektor':validSelector(selector)?stack('Nazwa: '+esc(selector)+'._domainkey.'+senderDomains[k],'Wartość: pobierz od dostawcy poczty'):'Podaj pojedynczy selektor DNS bez domeny.',pending?'Zmiana wymaga ponownego testu.':'')
 }
 const tlsDomains=[
@@ -4904,9 +4907,10 @@ function extra(a,k){
    const selector=val('selector')
    if(selector&&!validSelector(selector))return notice('Podaj pojedynczy selektor DNS bez domeny.')
    s.domainChecks??={}
-   s.domainChecks[s.domainIndex||0]={selector,at:new Date().toLocaleTimeString('pl-PL')}
+   const found=!s.domainIndex&&selector.toLowerCase()==='demo'
+   s.domainChecks[s.domainIndex||0]={selector,found,at:new Date().toLocaleTimeString('pl-PL')}
    delete s.fields[47]
-   msg=selector?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli'
+   msg=found?'Znaleziono rekord DKIM · symulacja':selector?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli'
    break
   }
   if(id===52){validateTls(false);break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
