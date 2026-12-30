@@ -1258,7 +1258,7 @@ function meetingEditor(){
   heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
   m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
   s.log[34]?mint(esc(s.log[34])):'',row(save('Zapisz termin'),btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
- return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie')+grid(left,right,'meeting')
+ return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie',m&&[0,1].some(k=>s['busy'+k])?link(42,'Sprawdź konflikty'):'')+grid(left,right,'meeting')
 }
 function cleanMeeting(){
  return s.fields[34]&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
@@ -2746,7 +2746,7 @@ function apiDesk(intro,log){
 function calendarAccounts(intro,log){
  const providers=['Google Calendar','Microsoft 365']
  const state=k=>s['disconnect'+k]?'Dostęp cofnięty':'Połączone'
- const accounts=stack(heading('Połączone konta'),...providers.map((name,k)=>box(heading(name),email,tag(state(k)))),heading('Ustawienia'),link(40,'Integracje'),link(33,'Kalendarz'),link(34,'Spotkanie i zaproszenia'))
+ const accounts=stack(heading('Połączone konta'),...providers.map((name,k)=>box(row(ava(name),heading(name)),email,tag(state(k)),s['disconnect'+k]?'Wymiana wyłączona':s['busy'+k]?'Pobrano zajętość':'Oczekuje na pobranie')),heading('Ustawienia'),link(40,'Integracje'),link(33,'Kalendarz'),link(34,'Spotkanie i zaproszenia'))
  const controls=providers.map((name,k)=>{
   const count=Object.keys(s.calendarCopies?.[k]||{}).length
   return '<section class="calendarProvider" data-provider="'+k+'">'+box(row(heading(name),tag(state(k))),
@@ -2763,10 +2763,19 @@ function calendarAccounts(intro,log){
   const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
   const [start,end]=s['busy'+k].split('–').map(minutes)
   const overlap=meetings.filter(m=>m.date==='2025-01-24'&&minutes(m.time)<end&&minutes(m.time)+Number(m.len)>start)
-  return [box(name,'24.01.2025 · '+esc(s['busy'+k]),overlap.length?'Kolizja · '+overlap.map(m=>esc(m.subject)).join(', '):'Bez konfliktu')]
+  return [box(name,'24.01.2025 · '+esc(s['busy'+k]),overlap.length?'Kolizja · '+overlap.map(m=>esc(m.subject)).join(', '):'Bez konfliktu',
+    ...overlap.map(m=>btn('meet:'+m.key,'Zmień termin · '+esc(m.time))))]
  })
- const copies=providers.flatMap((name,k)=>Object.values(s.calendarCopies?.[k]||{}).map(m=>event(name,esc(m.subject)+' · v'+m.revision+' · '+esc(m.target),esc(m.time))))
- return intro+'<div class="workspace calendarDesk"><section class="stack">'+accounts+'</section>'+grid(editor,stack(heading('Zajętość i konflikty'),...conflicts,link(33,'Sprawdź terminy'),heading('Ostatni eksport każdego spotkania'),...copies),'module')+'</div>'
+ const copies=providers.flatMap((name,k)=>Object.entries(s.calendarCopies?.[k]||{}).map(([key,m])=>{
+  const local=meetings.find(item=>item.key===key)
+  const status=!local?'Odwołano lokalnie':local.revision!==m.revision?'Lokalnie v'+local.revision+' · eksport nieaktualny':'Zgodna wersja'
+  return event(name,esc(m.subject)+' · v'+m.revision+' · '+esc(m.target)+'<br>'+status,esc((m.date?shortDate(m.date)+' · ':'')+m.time))
+ }))
+ const pending=providers.filter((name,k)=>!s['busy'+k]&&!s['disconnect'+k])
+ return intro+'<div class="workspace calendarDesk"><section class="stack">'+accounts+'</section>'+grid(editor,stack(heading('Zajętość i konflikty'),...conflicts,
+  ...pending.map(name=>box(heading(name),'Pobierz zajętość, aby sprawdzić kolizje z terminami w CRM.')),
+  link(33,'Sprawdź terminy'),heading('Ostatni eksport każdego spotkania'),...copies,
+  copies.length?'':'Brak wyeksportowanych spotkań. Zapis terminu w CRM nie wysyła zaproszeń.'),'module')+'</div>'
 }
 
 function screen(n){
@@ -3442,7 +3451,7 @@ function extra(a,k){
   if(!m)return notice('Najpierw zapisz termin w kalendarzu.')
   s.calendarCopies??={}
   const copies=s.calendarCopies[k]??={}
-  copies[m.key]={subject:m.subject,time:m.time,revision:m.revision,target:s.fields[42]?.target||'Kalendarz zespołu'}
+  copies[m.key]={subject:m.subject,date:m.date,time:m.time,revision:m.revision,target:s.fields[42]?.target||'Kalendarz zespołu'}
   break
  }
  case 'fetchHistory':{

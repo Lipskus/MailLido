@@ -943,3 +943,7 @@ Historia dziesięciu ostatnich kontroli osobno dla skrzynek. Nieudana próba nie
 ### F3 · 25 i 59 · zmiana w trakcie kontroli
 
 Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, pauzę, ważność powiązania odbiorcy i lokalny sprzeciw. Pięć prób zmienia stan między przygotowaniem odpowiedzi a jej odczytem. Test dotyczy decyzji o dopuszczeniu. Nie obejmuje czasu po tej decyzji ani nadawania produkcyjnego. Oczekuje na Foundation.
+
+### F2 · 42 i 34 · wariant 58
+
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 316/316 testów prototypu.
