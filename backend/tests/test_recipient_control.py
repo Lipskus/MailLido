@@ -18,7 +18,7 @@ from accounts.models import AuditEvent, Membership, Organization
 from accounts.security import cipher
 from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
-from campaigns.tasks import ready_batch
+from campaigns.tasks import ready_batch, recover_interrupted
 from contacts.models import Contact, OutboundBlock, RecipientIdentity
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
@@ -664,3 +664,58 @@ def test_invalid_public_sequence_at_dispatch_pauses_marketing(monkeypatch, seque
     assert not marketing_allowed(edge, link)
     assert SyncState.objects.get().paused
     assert not Suppression.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_worker_loss_after_loopback_acceptance_never_requeues(client, settings, local_receiver):
+    settings.CORE_SENDING_ENABLED = True
+    org, user, contact, encrypted = imported_receiver(client, local_receiver, "pl")
+    box = local_box(org, user, "adam@port.example", encrypted, "pl")
+    campaign = Campaign.objects.create(
+        mailbox=box,
+        created_by=user,
+        name="Port",
+        kind="correspondence",
+        purpose="correspondence",
+        variants={"pl": {"subject": "Dokument", "text": "Potwierdzenie"}},
+        window_start=0,
+        window_end=24,
+    )
+    campaign.audience.add(contact)
+    edge = Edge()
+    prepare(campaign.pk, user, edge)
+    Campaign.objects.filter(pk=campaign.pk).update(state="running")
+    intent = campaign.sendintent_set.get()
+    assert ready_batch() == [intent.pk]
+
+    def lost_worker(*args, **kwargs):
+        result = transports.submit(*args, **kwargs)
+        assert result["state"] == "accepted"
+        # Simulate termination between SMTP acceptance and final database update.
+        raise SystemExit("worker stopped")
+
+    with pytest.raises(SystemExit, match="worker stopped"):
+        deliver(intent.pk, edge, transport=lost_worker)
+    attempt = SendAttempt.objects.get()
+    assert attempt.state == "submitting"
+    assert not ready_batch()
+    assert recover_interrupted() == 0
+    started = timezone.now() - timedelta(minutes=6)
+    SendAttempt.objects.filter(pk=attempt.pk).update(started_at=started)
+    assert recover_interrupted() == 1
+    assert recover_interrupted() == 0
+    intent.refresh_from_db()
+    attempt.refresh_from_db()
+    assert intent.state == attempt.state == "unknown"
+    assert attempt.code == "worker_interrupted" and attempt.finished_at
+    assert not ready_batch()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("A recovered attempt must not contact SMTP")
+
+    assert deliver(intent.pk, edge, transport=forbidden) == "not_claimed"
+    assert SendAttempt.objects.count() == 1
+    [(recipients, raw)] = local_receiver.messages
+    assert recipients == ["marta@port.example"]
+    letter = BytesParser(policy=policy.default).parsebytes(raw)
+    assert letter["Subject"] == "Dokument"

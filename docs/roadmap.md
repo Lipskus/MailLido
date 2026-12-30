@@ -1329,3 +1329,7 @@ Rezygnacja adresu firmy w czasie przerwy wchodzi do licznika razem z decyzją os
 ### F2 · 54 → 27 · restart procesu zadań
 
 Diagnostyka odróżnia opóźnienie i błąd odbioru od poprawnego stanu. Dodano anulowanie i potwierdzanie symulowanego restartu. Próba wraca do tej samej nierozliczonej wiadomości i sprawdza dowód oraz brak kolejnego nadania. Czeka na CI.
+
+### F3 · próba 18 · przerwanie po przyjęciu przez SMTP
+
+Dodano próbę transakcyjną po potwierdzeniu przez lokalny odbiornik, przed zapisem wyniku w CRM. Dwa wywołania procedury odzyskiwania po upływie limitu i ponowne zlecenie dostarczenia mają pozostawić jedną próbę o nieznanym wyniku. Czeka na Foundation.
