@@ -1984,3 +1984,25 @@ main[data-screen="13"] h1 svg{width:1em;height:1em;vertical-align:-.1em;margin-r
  main[data-screen="26"] .dispatch .weekPlan td button progress{margin-top:.45em}
  main[data-screen="26"] .dispatchRows .scroll tr td{padding:.49em .6em}
 }
+
+main:is([data-screen="56"],[data-screen="57"]) .bar h1 svg{width:1.04em;height:1.04em;color:var(--accent);margin-right:.48em;vertical-align:-.1em}
+main:is([data-screen="56"],[data-screen="57"]) .bar h1 a{color:inherit;text-decoration:none}
+main:is([data-screen="56"],[data-screen="57"]) .bar h1 a:hover{text-decoration:underline}
+#releaseTimeError:empty{margin:0}
+.releaseDesk .box .row:has(>h2){gap:.8em;margin-bottom:.75em}
+.releaseDesk .box .row:has(>h2) h2{margin:0}
+.releaseDesk>.stack:first-child>.box:nth-child(2) tbody tr:first-child{background:var(--sel)}
+.releaseDesk [data-action=scheduleDemo]{font-size:1.12em;padding:.95em}
+@media(min-width:1301px){
+ main[data-screen="57"]>.bar{padding:1.05em 1.65em;min-height:5.3em}
+ main[data-screen="57"]>.bar h1{font-size:2em}
+ main[data-screen="57"] .releaseDesk{grid-template-columns:1fr 1fr 1fr;gap:1.25em;padding:0 1.65em 1.25em;background:var(--bg)}
+ .releaseDesk>.stack>.box{padding:1.35em 1.15em}
+ .releaseDesk>.stack>.box h2{font-size:1.46em}
+ .releaseDesk>.stack>.box svg{width:1.75em;height:1.75em}
+ .releaseDesk>.stack>.box+.box{margin-top:1.25em}
+ .releaseDesk>.stack:first-child>.box:last-child .row+.row{padding-block:.5em;border-top:1px solid var(--line)}
+ main[data-screen="56"] .restoreDesk>aside>.stack>.between:first-child h2{font-size:1.44em}
+ .restoreDesk aside .scroll:first-of-type td{font-size:1.04em}
+ .restoreDesk .restoreMeta{gap:.58em}
+}

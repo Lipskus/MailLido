@@ -1397,3 +1397,7 @@ Weryfikacja reguły „Jedna belka jak w 01–03” rozstrzyga rozbieżność z 
 ### F3 · 35 · wygaśnięcie podczas przygotowywania pliku
 
 W [Foundation 2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870333) zakończono 8/8 zadań, w tym 335 testów backendu i 10 CRM. Potwierdzono ponowienie decyzji U4 po błędzie zapisu audytu. W następnym kroku dodano ponowne sprawdzenie terminu po zebraniu rekordów oraz po utworzeniu bajtów CSV, przed zapisaniem pobrania. Dwie nowe próby wymuszają wygaśnięcie dokładnie w tych momentach. Dotyczy testowego v2.
+
+### F2 · 56–57 · kontrola czasu aktualizacji
+
+Nagłówki ustawień i trzy kolumny aktualizacji odpowiadają podziałowi wzorców. Kontrola okna używa strefy Europe/Warsaw i tej samej funkcji co plan odbiorcy. Godzina nieistniejąca oraz dwuznaczna wymagają korekty przed zapisem. W teście 26 termin pozostaje po odświeżeniu, a korekta czasu nie zastępuje udanej próby kopii. Sprawdzono lokalnie obie zmiany czasu w 2032 r.

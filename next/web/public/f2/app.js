@@ -32,6 +32,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.split('
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ settings:'M9 3l1-2h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1z M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
  database:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
  shield:'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6',
  contacts:'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-5 7-5t7 5v2M16 4q6 4 0 8M18 15q4 1 4 6',
@@ -1408,6 +1409,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const {name,value,checked}=e.target
  if(s.workspace)return
+ if(id===57&&['date','time'].includes(name)){
+  s.releaseWindow={date:val('date'),time:val('time')}
+  $('#releaseTimeError').textContent=releaseTime(s.releaseWindow.date,s.releaseWindow.time).error||''
+  persist()
+ }
  if(id===52&&name==='mode')tlsOptions()
  if(id===47&&name==='selector')previewDkim()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
@@ -2143,16 +2149,19 @@ function localClock(ms,zone){
  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]))
  return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute
 }
-function scheduleOne(){
- const zone=val('zone'),local=val('localSlot')
- if(zone==='Wstrzymaj'||!local)return notice('Wybierz strefę oraz godzinę odbiorcy.')
+function clockInstants(local,zone){
  const guess=Date.parse(local+'Z')
- if(!Number.isFinite(guess))return notice('Sprawdź datę.')
+ if(!Number.isFinite(guess))return []
  const offsets=new Set([-1,1].map(d=>{
   const time=guess+d*86400000
   return Date.parse(localClock(time,zone)+'Z')-time
  }))
- const matches=Array.from(offsets,x=>guess-x).filter(x=>localClock(x,zone)===local).sort((a,b)=>a-b)
+ return Array.from(offsets,x=>guess-x).filter(x=>localClock(x,zone)===local).sort((a,b)=>a-b)
+}
+function scheduleOne(){
+ const zone=val('zone'),local=val('localSlot')
+ if(zone==='Wstrzymaj'||!local)return notice('Wybierz strefę oraz godzinę odbiorcy.')
+ const matches=clockInstants(local,zone)
  if(!matches.length)return notice('Godzina nie istnieje po zmianie czasu.')
  const choice=val('fold')
  if(matches.length>1&&choice==='Wybierz')return notice('Godzina występuje dwa razy. Wybierz wystąpienie.')
@@ -2870,6 +2879,16 @@ function releaseBlock(key){
  if(s.unknown||s.edgeOff||pendingDecisions()||s.withdrawn)return 'Sprawdź połączenie, uprawnienia i nierozliczone operacje.'
  return ''
 }
+function serviceTitle(label){
+ return title(icon('settings')+link(54,'Ustawienia')+' / '+label,spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
+}
+function releaseTime(date,time){
+ if(!date||!time)return {error:'Wybierz datę i godzinę.'}
+ const instants=clockInstants(date+'T'+time,'Europe/Warsaw')
+ if(!instants.length)return {error:'Ta godzina nie istnieje po zmianie czasu. Wybierz inną.'}
+ if(instants.length>1)return {error:'Ta godzina występuje dwa razy. Wybierz jednoznaczną godzinę.'}
+ return instants[0]<=Date.now()?{error:'Wybierz przyszły termin.'}:{ms:instants[0]}
+}
 function releaseDesk(){
  const key=s.backupKey||'20261228'
  const item=(symbol,label,...body)=>box(row(icon(symbol),heading(label)),...body)
@@ -2889,8 +2908,9 @@ function releaseDesk(){
    capacity?'Próba · wolne '+capacity.free+' GB · wymagane '+capacity.required+' GB':'',
    btn('checkSpace','Sprawdź miejsce w symulacji')))
  const window=s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
- const service=stack(item('date','Okno serwisowe','Wskaż planowany termin aktualizacji obu usług.',
-  row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time'))),
+ const service=stack(item('date','Okno serwisowe','Termin obu usług · Europe/Warsaw',
+  row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time')),
+  '<p id="releaseTimeError" aria-live="polite" class="restoreWarning">'+esc(releaseTime(window.date,window.time).error||'')+'</p>'),
   item('clock','Kolejka wysyłek',mint('Planowana pauza na czas aktualizacji. Wybór terminu nie zmienia stanu kolejki.'),s.campaign?'Bieżący stan · aktywna':'Bieżący stan · wstrzymana'),
   item('archive','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
   '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
@@ -3745,8 +3765,8 @@ function screen(n){
    stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return intro+backupDesk()
- case 56:return intro+restoreDesk()
- case 57:return intro+releaseDesk()
+ case 56:return serviceTitle('Odtwarzanie w izolacji')+restoreDesk()
+ case 57:return serviceTitle('Aktualizacje')+releaseDesk()
 
  case 58:return intro+searchDesk(log)
  case 59:return accountSettings(intro,log)
@@ -4164,9 +4184,10 @@ function extra(a,k){
   const key=s.backupKey
   if(id!==57||s.updatePlan||releaseBlock(key))return
   const date=val('date'),time=val('time')
-  if(!date||!time||date+'T'+time<=localClock(Date.now(),'Europe/Warsaw'))return notice('Wybierz przyszły termin.')
+  const window=releaseTime(date,time)
+  if(window.error){$('#releaseTimeError').textContent=window.error;field(date?'time':'date').focus();return}
   s.releaseWindow={date,time}
-  s.updatePlan={date,time,key}
+  s.updatePlan={date,time,key,ms:window.ms}
   recordChange('Plan próbny',key,'Bez planu',date+' '+time)
   break
  }
