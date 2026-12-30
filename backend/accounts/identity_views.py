@@ -213,6 +213,14 @@ def members(request, member_id=None):
             active = data.validated_data.get("active", target.active)
             if not active and data.validated_data.get("can_export"):
                 raise APIValidationError("Cannot grant export to an inactive account")
+            if not active or role not in {"admin", "owner"}:
+                pending = Invitation.objects.select_for_update().filter(
+                    created_by=target.user, accepted_at__isnull=True, revoked=False
+                )
+                for invitation in pending:
+                    invitation.revoked = True
+                    invitation.save(update_fields=["revoked"])
+                    audit(request.user, "invitation.revoked", invitation.pk)
             target.role = role
             target.can_export = active and data.validated_data.get(
                 "can_export", target.active and target.can_export
@@ -324,6 +332,7 @@ class InvitationSerializer(serializers.Serializer):
 )
 @extend_schema(methods=["DELETE"], request=None, responses={204: None})
 @api_view(["GET", "POST", "DELETE"])
+@transaction.atomic
 def invite(request, invitation_id=None):
     if (invitation_id is not None and request.method != "DELETE") or (
         invitation_id is None and request.method == "DELETE"
@@ -332,6 +341,11 @@ def invite(request, invitation_id=None):
     actor = membership_for(request.user)
     require_workspace_admin(actor)
     require_recent(request)
+    Organization.objects.select_for_update().get(pk=actor.organization_id)
+    actor = membership_for(request.user)
+    require_workspace_admin(actor)
+    if request.session.get("security_version") != actor.security_version:
+        raise PermissionDenied("Session changed")
     if request.method == "GET":
         return Response(
             list(
@@ -341,7 +355,11 @@ def invite(request, invitation_id=None):
             )
         )
     if request.method == "DELETE":
-        invitation = Invitation.objects.filter(pk=invitation_id, accepted_at__isnull=True).first()
+        invitation = (
+            Invitation.objects.select_for_update()
+            .filter(pk=invitation_id, accepted_at__isnull=True)
+            .first()
+        )
         if not invitation or (invitation.role == "admin" and actor.role != "owner"):
             raise PermissionDenied("Invitation unavailable")
         invitation.revoked = True
@@ -352,6 +370,18 @@ def invite(request, invitation_id=None):
     data.is_valid(raise_exception=True)
     if data.validated_data["role"] == "admin" and actor.role != "owner":
         raise PermissionDenied("Owner required")
+    email = data.validated_data["email"]
+    if get_user_model().objects.filter(email__iexact=email).exists():
+        raise APIValidationError("Account already exists")
+    pending = Invitation.objects.select_for_update().filter(
+        email__iexact=email, accepted_at__isnull=True, revoked=False, expires_at__gt=timezone.now()
+    )
+    for prior in pending:
+        if prior.created_by_id != request.user.pk or prior.role != data.validated_data["role"]:
+            raise APIValidationError("Revoke the previous invitation before replacing it")
+        prior.revoked = True
+        prior.save(update_fields=["revoked"])
+        audit(request.user, "invitation.replaced", prior.pk)
     token = secrets.token_urlsafe(32)
     invitation = Invitation.objects.create(
         **data.validated_data,
@@ -384,30 +414,41 @@ def accept_invitation(request):
         raise PermissionDenied("Sign out before accepting an invitation")
     data = InvitationAcceptSerializer(data=request.data)
     data.is_valid(raise_exception=True)
+    digest = token_digest(data.validated_data["token"])
+    candidate = Invitation.objects.filter(
+        token_digest=digest, revoked=False, accepted_at__isnull=True, expires_at__gt=timezone.now()
+    ).first()
+    if not candidate:
+        raise APIValidationError("Invitation unavailable")
     try:
+        user = get_user_model()(username=data.validated_data["username"], email=candidate.email)
+        validate_password(data.validated_data["password"], user)
+        user.set_password(data.validated_data["password"])
         with transaction.atomic():
+            Organization.objects.select_for_update().get(pk=1)
             inv = (
                 Invitation.objects.select_for_update()
                 .filter(
-                    token_digest=token_digest(data.validated_data["token"]),
+                    pk=candidate.pk,
+                    token_digest=digest,
+                    email=candidate.email,
                     revoked=False,
                     accepted_at__isnull=True,
                     expires_at__gt=timezone.now(),
                 )
                 .first()
             )
-            if not inv:
+            if not inv or get_user_model().objects.filter(email__iexact=inv.email).exists():
                 raise APIValidationError("Invitation unavailable")
-            creator = Membership.objects.filter(user=inv.created_by, active=True).first()
+            creator = Membership.objects.filter(
+                user=inv.created_by, active=True, user__is_active=True
+            ).first()
             if (
                 not creator
                 or creator.role not in {"owner", "admin"}
                 or (inv.role == "admin" and creator.role != "owner")
             ):
                 raise APIValidationError("Invitation unavailable")
-            user = get_user_model()(username=data.validated_data["username"], email=inv.email)
-            validate_password(data.validated_data["password"], user)
-            user.set_password(data.validated_data["password"])
             user.save()
             member = Membership.objects.create(
                 user=user, organization=creator.organization, role=inv.role

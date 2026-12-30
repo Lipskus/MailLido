@@ -1491,3 +1491,7 @@ Połączono nagłówek i filtry. Karta pokazuje firmę nad nazwą szansy, warto�
 ### F2 · 08, 10, 15, 22, 28, 41, 52 i 66 · czytelność i dostęp do akcji
 
 W 268 próbach geometrii z 98056c4 wykryto 19 przypadków podziału słowa i 15 trafień w inny element. Część dotyczyła elementów poza widoczną częścią przewijanego panelu. Rozdzielono je w wynikach jako scrollClipped. Skrócono nawigację wymagającą osobnego przewijania, zabezpieczono szerokość akcji i łamanie domen na kropkach. Panel zadania i treść wiadomości mają odrębne miejsca. Dodano rzeczywiste kliknięcia trzech kart przy otwartym zadaniu w pięciu rozmiarach. Wynik poprawek wymaga kolejnego przebiegu.
+
+### F3 · U4 · ponowienie zaproszenia
+
+Dla tego samego wystawcy, adresu i roli kolejny token unieważnia poprzedni w tej samej transakcji co wpisy dziennika. Zmiana roli lub wystawcy wymaga wycofania poprzedniej propozycji. Sprawdzamy istniejące konto, uprawnienia wystawcy i aktualność zaproszenia po przygotowaniu hasła. Dodano próby ponowienia, błędu audytu i wycofania w trakcie przyjmowania. Bez wysyłania wiadomości. Weryfikacja w toku.

@@ -347,3 +347,56 @@ def test_cancel_initial_setup_after_invalid_password_leaves_no_workspace():
     assert not get_user_model().objects.exists()
     assert not Membership.objects.exists()
     assert not Organization.objects.exists()
+
+
+def test_reissue_invalidates_only_matching_invite_and_cannot_duplicate_account(owner):
+    client, _, _ = enrolled(owner)
+    path = "/api/v1/team/invitations/"
+    accept = "/api/v1/auth/invitations/accept/"
+    data = {"email": "Sales@example.test", "role": "member"}
+    first = post(client, path, data).json()
+    data["email"] = data["email"].lower()
+    assert post(client, path, {**data, "role": "admin"}).status_code == 400
+    assert not Invitation.objects.get().revoked
+    second = post(client, path, data).json()
+    assert Invitation.objects.get(token_digest=token_digest(first["token"])).revoked
+    assert Invitation.objects.filter(revoked=False).count() == 1
+    assert AuditEvent.objects.filter(action="invitation.replaced").count() == 1
+    guest = Client(enforce_csrf_checks=True)
+    signup = {"username": "sales", "password": "a-strong-fixture-password-782"}
+    assert post(guest, accept, {**signup, "token": first["token"]}).status_code == 400
+    assert post(guest, accept, {**signup, "token": second["token"]}).status_code == 201
+    assert post(client, path, data).status_code == 400
+    assert get_user_model().objects.filter(email__iexact=data["email"]).count() == 1
+
+
+def test_failed_reissue_preserves_old_invitation_and_audit(owner):
+    client, _, _ = enrolled(owner)
+    path = "/api/v1/team/invitations/"
+    data = {"email": "team@example.test", "role": "viewer"}
+    assert post(client, path, data).status_code == 201
+    with patch("accounts.identity_views.audit", side_effect=[None, RuntimeError("offline")]):
+        with pytest.raises(RuntimeError, match="offline"):
+            post(client, path, data)
+    assert not Invitation.objects.get().revoked
+    assert AuditEvent.objects.filter(action="invitation.created").count() == 1
+
+
+def test_revocation_during_password_setup_prevents_invitation_acceptance(owner):
+    client, _, _ = enrolled(owner)
+    path = "/api/v1/team/invitations/"
+    data = {"email": "sales@example.test", "role": "member"}
+    token = post(client, path, data).json()["token"]
+    guest = Client(enforce_csrf_checks=True)
+    signup = {"username": "sales", "password": "a-strong-fixture-password-782", "token": token}
+    user_model = get_user_model()
+    original = user_model.set_password
+
+    def revoke(user, password):
+        original(user, password)
+        Invitation.objects.update(revoked=True)
+
+    with patch.object(user_model, "set_password", revoke):
+        assert post(guest, "/api/v1/auth/invitations/accept/", signup).status_code == 400
+    assert not user_model.objects.filter(username="sales").exists()
+    assert Invitation.objects.get().accepted_at is None
