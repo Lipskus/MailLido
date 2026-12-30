@@ -839,3 +839,15 @@ main:is([data-screen="4"],[data-screen="67"]) .bar select{width:auto;margin:0}
  .qualificationReview td{padding-block:.84em}
  .overview .module>section>.stack>.between:has(h2){padding:.55em;background:var(--soft);border-block:1px solid var(--line)}
 }
+
+main>.auth .loginLanguage{position:absolute;inset:1.75em 1.8em auto auto;width:8.6em}
+main>.auth .loginLanguage select{margin:0}
+main>.auth .passwordLine input[aria-invalid=true],main>.auth input[aria-invalid=true]{border-color:#c63d44;box-shadow:0 0 0 1px #c63d44}
+main>.auth #credentialError{color:#bc283c;margin:.35em 0;font-size:.92em}
+main.dark>.auth #credentialError{color:#ffabb2}
+main>.auth :is([role=alert]:empty,#codeError:empty){display:none}
+main>.auth button.primary:disabled{background:var(--line);border-color:transparent;color:var(--ink);opacity:.68}
+main[data-screen="63"]>.auth .mint{padding-block:1em}
+@media(max-height:680px),(max-width:760px){
+ main>.auth .loginLanguage{position:static;margin:0 0 1em auto}
+}

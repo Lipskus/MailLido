@@ -601,6 +601,7 @@ function render(){
  if(id===46&&!denied)$('#signature').textContent=val('signature')
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.dataset.screen=String(id)
+ if(id===63)resetCountdown()
  if(oldScreen===id){
   if($('.inbox .list'))$('.inbox .list').scrollTop=listTop
   if($('.thread')&&!active?.closest?.('.list'))$('.thread').scrollTop=threadTop
@@ -625,6 +626,12 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===61&&e.target.name==='loginLanguage'){
+  const email=field('email').value,password=field('password').value
+  s.loginLanguage=e.target.value;persist();render()
+  field('email').value=email;field('password').value=password;field('loginLanguage').focus()
+  return
+ }
  if(id===8&&['country','language'].includes(e.target.name))filterSegment()
  if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
   s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
@@ -844,8 +851,12 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const {name,value,checked}=e.target
  if(s.workspace)return
+ if((id===60||id===64)&&e.target.hasAttribute('aria-invalid')){
+  e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
+  $('#credentialError').textContent=''
+ }
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');$('#codeError').textContent=''}
- if(id===63&&name==='email'&&s.requested){s.requested=false;delete s.resetAddress;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
+ if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
  if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
  if(id===19&&name==='listChoice')field('subscription').checked=!!s.membership?.[value]
  if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language'].includes(name)){
@@ -1920,12 +1931,49 @@ function screen(n){
  case 58:return intro+searchDesk(log)
  case 59:return layout(stack(heading('Mój profil'),s.role,input('name','Imię i nazwisko',s.role),select('language','Język',['Polski','English']),select('taskLanguage','Język formularza zadania',['Polski','Deutsch'],s.taskLanguage),input('zone','Strefa','Europe/Warsaw'),check('dark','Ciemny motyw',s.dark),save('Zapisz zmiany'),heading('Zestaw szybkich działań'),input('bundleLabel','Nazwa zestawu',s.recipe?.label||'Telefon i szansa'),select('bundleOrder','Kolejność',['Telefon → Szansa','Szansa → Telefon','Tylko telefon','Tylko szansa'],s.recipe?.order),btn('keepBundle','Zapisz zestaw'),s.recipe?tag(esc(s.recipe.label)+' · '+s.recipe.order):''),stack(heading('Weryfikacja dwuetapowa · opcjonalna'),btn('factor',s.factor?'Wyłącz 2FA':'Włącz 2FA'),heading('Sesje'),team&&!delegate?btn('lockPeer',s.lockPeer?'Przywróć sesję Ewy':'Odwołaj sesję Ewy'):'','Ten komputer · bieżąca sesja',btn('role','Widok: '+s.role),btn('menu','Szybkie akcje')))
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
- case 61:return authView('Logowanie',input('email','E-mail','adam@zespol.example','email'),passwordInput('Hasło testowe'),link(63,'Zapomniałem hasła'),btn('login','Zaloguj się','primary full'))
+ case 61:return loginForm()
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji '+esc(s.team||'Zespół')+'.','<div class="inviteInfo"><b>Zaproszenie dla: ewa@zespol.example</b><span>Ważne do 04.01.2027</span></div>',credentials('ewa@zespol.example'),btn('register','Przyjmij zaproszenie','primary full'),link(61,'Mam konto — zaloguj się'))
  case 65:return title('Pierwsze kroki',spacer,btn('menu','Wszystkie widoki'))+grid(stack(heading('Konfiguracja zespołu'),btn('focusContact','Dodaj kontakt','current full'),link(5,'Kontakty'),link(9,'Importuj kontakty'),link(44,'Połącz skrzynkę'),link(43,'Sprawdź wysyłkę i odbiór'),link(48,'Zaproś zespół'),link(4,'Pomiń na teraz')),stack(heading('Dodaj pierwszy kontakt'),input('name','Nazwa'),input('phone','Telefon'),input('email','Adres e-mail','','email'),'Wystarczy telefon lub e-mail.',save('Dodaj kontakt'),mint('Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
  }
+}
+function loginLabels(){
+ const languages={
+  Polski:['pl','Logowanie','Hasło testowe','Pokaż','Ukryj','Zapomniałem hasła','Zaloguj się','Symulacja · użyj wyłącznie danych testowych.','Sprawdź adres e-mail.','Wpisz hasło testowe.'],
+  Deutsch:['de','Anmeldung','Testpasswort','Anzeigen','Verbergen','Passwort vergessen?','Anmelden','Simulation · nur Testdaten verwenden.','E-Mail-Adresse prüfen.','Testpasswort eingeben.'],
+  English:['en','Sign in','Test password','Show','Hide','Forgot password?','Sign in','Simulation · use test data only.','Check your email address.','Enter a test password.']
+ }
+ return languages[s.loginLanguage]||languages.Polski
+}
+function loginForm(){
+ const [lang,title,password,showLabel,,forgot,submit,hint]=loginLabels()
+ return '<section class="auth stack" lang="'+lang+'"><div class="loginLanguage">'+select('loginLanguage','',['Polski','Deutsch','English'],s.loginLanguage).replace('aria-label="loginLanguage"','aria-label="Język logowania / Language / Sprache"')+'</div><img alt="MailLido" src="logo.svg"><h1>'+title+'</h1>'+
+  input('email',lang==='de'?'E-Mail':'E-mail','adam@zespol.example','email','autocomplete="username"')+
+  '<div class="passwordLine">'+input('password',password,'','password','autocomplete="current-password"')+btn('showPassword',showLabel,'flat small')+'</div>'+
+  link(63,forgot)+btn('login',submit,'primary full')+'<small>'+hint+'</small></section>'
+}
+function invalidCredential(name,message){
+ const el=field(name)
+ if(!el)return
+ const alert=$('.auth [role=alert]')
+ if(!alert)return
+ root.querySelectorAll('.auth [aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')})
+ const group=el.closest('.passwordLine')||el.closest('label')
+ if(group)group.after(alert)
+ alert.id='credentialError';alert.textContent=message
+ el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',alert.id);el.focus()
+}
+let resetTick
+function resetCountdown(){
+ clearTimeout(resetTick)
+ if(id!==63||!s.requested)return
+ const button=root.querySelector('[data-action=request]')
+ if(!button)return
+ const seconds=Math.max(0,Math.ceil(((s.retryResetAt||0)-Date.now())/1000))
+ button.disabled=seconds>0
+ button.textContent=seconds?'Wyślij ponownie za 00:'+String(seconds).padStart(2,'0'):'Wyślij ponownie'
+ if(seconds)resetTick=setTimeout(resetCountdown,500)
 }
 function passwordInput(label,key='password'){
  return '<div class="passwordLine">'+input(key,label,'','password','autocomplete="'+(id===61?'current-password':'new-password')+'"')+btn(key==='password'?'showPassword':'showRepeat','Pokaż','flat small')+'</div>'
@@ -2613,14 +2661,16 @@ function extra(a,k){
  case 'showRepeat':case 'showPassword':{
   const target=field(a==='showRepeat'?'repeat':'password')
   target.type=target.type==='password'?'text':'password'
-  target.closest('.passwordLine').querySelector('button').textContent=target.type==='text'?'Ukryj':'Pokaż'
+  target.closest('.passwordLine').querySelector('button').textContent=id===61?loginLabels()[target.type==='text'?4:3]:target.type==='text'?'Ukryj':'Pokaż'
   return
  }
  case 'register':
-  if(id===60&&(!val('team')||!val('name')||!val('zone'))){$('[role=alert]').textContent='Podaj organizację, strefę i właściciela.';return}
-  if(!val('email')||!field('email').validity.valid){$('[role=alert]').textContent='Sprawdź adres e-mail.';field('email').focus();return}
-  if(val('password').length<12||val('password')!==val('repeat')){ $('[role=alert]').textContent=val('password').length<12?'Hasło jest za krótkie. Wpisz co najmniej 12 znaków.':'Hasła różnią się.';field('password').focus();return }if(id===60){s.team=val('team');s.workspace={owner:val('name'),team:val('team'),zone:val('zone'),people:[],orgs:[]};persist()}location.hash=url(65);break
- case 'login':if(!val('email')||!field('email').validity.valid){field('email').focus();return notice('Sprawdź adres e-mail.')}if(!val('password'))return notice('Wpisz hasło testowe.');location.hash=url(s.factor?62:4);break
+  if(id===60)for(const key of ['team','zone','name'])if(!val(key))return invalidCredential(key,'Podaj organizację, strefę i właściciela.')
+  if(!val('email')||!field('email').validity.valid)return invalidCredential('email','Sprawdź adres e-mail.')
+  if(val('password').length<12)return invalidCredential('password','Hasło jest za krótkie. Wpisz co najmniej 12 znaków.')
+  if(val('password')!==val('repeat'))return invalidCredential('repeat','Hasła różnią się.')
+  if(id===60){s.team=val('team');s.workspace={owner:val('name'),team:val('team'),zone:val('zone'),people:[],orgs:[]};persist()}location.hash=url(65);break
+ case 'login':if(!val('email')||!field('email').validity.valid){field('email').focus();return notice(loginLabels()[8])}if(!val('password')){field('password').focus();return notice(loginLabels()[9])}location.hash=url(s.factor?62:4);break
  case 'backup':s.recovery=!s.recovery;render();field('code')?.focus();return
  case 'verify':{
   const problem=s.recovery&&s.usedBackup?'Kod już wykorzystany.':val('code')!=='123456'?'Nieprawidłowy kod.':''
@@ -2633,7 +2683,8 @@ function extra(a,k){
   if(s.recovery)s.usedBackup=true
   s.recovery=false;location.hash=url(4);break
  }
- case 'request':if(!val('email')||!field('email').validity.valid){field('email').focus();return notice('Sprawdź adres e-mail.')}s.resetAddress=val('email');s.requested=true;notice('Jeśli konto istnieje, otrzymasz link.');break
+ case 'request':if(!val('email')||!field('email').validity.valid){field('email').focus();return notice('Sprawdź adres e-mail.')}if(s.retryResetAt>Date.now()&&s.lastReset===val('email').toLowerCase()){s.requested=true;s.resetAddress=val('email');break}
+  s.resetAddress=val('email');s.lastReset=s.resetAddress.toLowerCase();s.retryResetAt=Date.now()+45000;s.requested=true;break
  }
  if(msg)s.log[id]=msg
  // Let hashchange mount the new form once, so the first edit survives.

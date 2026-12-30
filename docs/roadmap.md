@@ -392,3 +392,9 @@ W próbie 01 zapis decyzji K5, indywidualna kontynuacja i kwalifikacja całej gr
 - [801f263](https://github.com/Lipskus/MailLido/actions/runs/52768965970) przeszedł 238/238 prób prototypu oraz [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52768965966).
 - Widok 20 korzysta z tego samego planu tygodnia co 26. Kliknięcie partii otwiera odbiorców danego dnia. W 21 można sprawdzić osobno cztery wykluczenia i pięć blokad bez utraty wpisanego uzasadnienia.
 - F3 korzysta z trasy `#tasks`. Po odświeżeniu sprawdza sesję i pobiera dane ponownie. Przywraca filtry i stronę wyłącznie w tym samym zakresie użytkownika, roli i organizacji. Sprawdzono lokalnie zmianę zakresu i nieprawidłowe daty. Test przeglądarkowy dodatkowo sprawdza brak tytułu zadania i adresu kontaktu w historii.
+
+### F2 · 60–64 po porównaniu dodatkowych stanów
+
+[c9deea7](https://github.com/Lipskus/MailLido/actions/runs/52769616017) przeszedł 242/242 prób oraz [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52769616148). Odczytano dodatkowe obrazy 06, 16, 27, 34 i 60–64. W 60 i 64 walidacja wskazuje konkretne pole. W 61 wybór języka dotyczy formularza logowania (PL, DE, EN). W 63 symulacja pokazuje pozostały czas do ponowienia po odświeżeniu. To nie jest serwerowy limit żądań. W 62 błędny kod nadal jest czyszczony.
+
+F3 w e244881 — [5/5 prób frontendowych](https://github.com/Lipskus/MailLido/actions/runs/52770684196/job/163334368572), w tym odświeżenie listy i odrzucenie filtrów obcej organizacji.
