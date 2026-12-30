@@ -2180,3 +2180,24 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .backupDesk .pairSummary>div{align-self:stretch}
  .backupDesk .pairSummary h2{font-size:1.04em}
 }
+
+.mergeReview th small{display:block;color:var(--ink);font-weight:400;padding-left:3em}
+.mergeReview th .row{gap:.4em}
+.mergeDesk .mergePair .avatar:first-child{margin-left:.24em}
+.mergeDesk .mergePair.mergeSelected .avatar{background:#b8f1d2;color:#006441;border-color:var(--bg)}
+.mergeDesk .mergePair>a>span:nth-child(3){line-height:1.24}
+.mergeDesk .mergeRelations .row svg,.mergeDesk aside .row>svg{width:1.1em;height:1.1em;flex:none}
+.mergeDesk .mergeRelations .flat{padding:.25em .4em;text-decoration:underline;color:var(--accent)}
+@media(min-width:1301px){
+ main[data-screen="13"] .mergeDesk .mergePair>a{min-height:4.15em}
+ main[data-screen="13"] .mergeDesk .mergePair .avatar{width:2.46em;height:2.46em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.45em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.63em .49em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.6em .49em}
+ main[data-screen="13"] .mergeDesk .mergeReview td:first-child{font-weight:600}
+ main[data-screen="13"] .mergeDesk .mergeReview td:first-child svg{margin-right:.5em}
+ main[data-screen="13"] .mergeDesk .mergeReview td+td,main[data-screen="13"] .mergeReview th+th{border-left:1px solid var(--line)}
+ main[data-screen="13"] .mergeDesk .module>aside .event p{margin-block:.22em}
+ main[data-screen="13"] .mergeDesk .module>aside .event>div{padding-block:.24em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{padding-block:.52em}
+}

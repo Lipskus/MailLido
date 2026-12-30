@@ -28,7 +28,7 @@ const between=(...x)=>{
  return '<div class="between">'+(separate?x.map(value=>'<span>'+value+'</span>'):x).join('')+'</div>'
 }
 const stack=(...x)=>'<div class="stack">'+x.map(v=>typeof v==='string'&&!v.startsWith('<')?'<div>'+v+'</div>':v).join('')+'</div>'
-const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArray(heads)?heads:heads.split('|')).map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
@@ -2603,13 +2603,16 @@ function mergePreview(){
  const label=s.sharedField?.name||'Liczba miejsc'
  const talks=conversation(person)
  const opportunities=pipelineData().filter(r=>r.i===person&&!['Wygrane','Przegrane'].includes(r.stage))
+ const memberships=(s.manualGroups||[]).flatMap((g,index)=>g.members.includes(directoryIdentity(person))?[btn('mergedGroup:'+index,esc(g.name),'flat')]:[])
  const links='<div class="mergeRelations">'+heading('Zachowane powiązania')+
-  between('Firma',person?recordLink(7,person,company):currentEmployer())+
-  between('Wątek','<a href="'+mailURL(person)+'">'+esc(people[person][2])+'</a>')+
+  between(row(icon('building'),'Firma'),person?recordLink(7,person,company):currentEmployer())+
+  (memberships.length?between('Grupy ręczne',row(...memberships)):'')+
+  between(row(icon('mail'),'Wątek'),'<a href="'+mailURL(person)+'">'+esc(people[person][2])+'</a>')+
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
- const compare=table('Pole|'+ava(name)+' '+esc(name)+' (A)|'+ava(alias)+' '+alias+' (B)',[
+ const source=(value,i)=>stack(row(ava(value),esc(value)+' ('+(i?'B':'A')+')'),'<small>'+esc(records[i].source)+'</small>')
+ const compare=table(['Pole',source(name,0),source(alias,1)],[
   [icon('user')+'Imię i nazwisko',esc(name),alias],
   [icon('building')+'Firma',esc(firm),company],
   [icon('file')+'Stanowisko',role(a,0),role(b,1)],
@@ -2628,8 +2631,8 @@ function mergePreview(){
   '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>Wybierz stanowisko. '+(a.alternate?'Wszystkie adresy':'Oba adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
   stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
-   between('Telefon','<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
-   ...records.map(r=>row(esc(r.address||'—'),tag(r.source))),
+   between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
+   ...records.map(r=>row(icon('mail'),esc(r.address||'—'),tag(r.source))),
    a.alternate?row(esc(a.alternate),tag('Dodatkowy')):'',a.street?row(icon('pin'),esc(a.street)):'',
    row(tag(a.group),tag(b.group)),links,
    '<details><summary>Zachowane wartości</summary>'+stack(...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths))+'</details>',
@@ -4062,6 +4065,10 @@ function extra(a,k){
   if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie',addressFilter:'Wszystkie'})
   dialog.close();location.hash=url(8);break
  }
+ case 'mergedGroup':
+  if(!s.manualGroups?.[+k]?.members.includes(directoryIdentity(mergePerson())))return
+  location.hash=url(8)
+  // fall through
  case 'manualGroup':s.manualGroup=+k;if(s.fields[8])Object.assign(s.fields[8],{country:'Wszystkie',language:'Wszystkie',addressFilter:'Wszystkie'});break
  case 'sortDirectory':{
   s.directoryOrder??={}

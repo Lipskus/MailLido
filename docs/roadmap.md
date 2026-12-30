@@ -1583,3 +1583,7 @@ Podgląd administratora z bieżącym potwierdzeniem tożsamości podaje liczby o
 ### F3 · potwierdzenie 8fd6eb9
 
 [Foundation 8fd6eb9](https://github.com/Lipskus/MailLido/actions/runs/52856009391) · 9/9 zadań, 372 testów backendu, 10 CRM i 2 odzyskiwania szkicu. Potwierdzono ponowną kontrolę nadawcy, języka, informacji o wiadomości, odmowę po wycofaniu decyzji oraz blokadę pierwszego kontaktu bez rezerwacji. W próbie załącznika użyto lokalnego odbiornika i sprawdzono również zawartość odebranej wiadomości.
+
+### F2 · 09 · porównanie duplikatów na ekranie 13
+
+Nagłówki rozróżniają źródła, a powiązania pokazują grupy ręczne konkretnej osoby. Nowa próba przechodzi od zaznaczenia w 05 przez scalenie, przeładowanie i inną parę do ponownego otwarcia grupy w 08. Dane z pionową kreską w nazwie nie tworzą kolejnej kolumny.
