@@ -50,9 +50,25 @@ async function session(){
  await directory()
 }
 function shell(content){
- const nav=[['contacts','Kontakty'],['companies','Firmy'],['sessions','Sesje'],...(admin()?[['audit','Dziennik']]:[])]
+ const nav=[['contacts','Kontakty'],['companies','Firmy'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
  root.innerHTML='<header><a href="/">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
  '<span class="space"></span><strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
+}
+function teamPage(){
+ const rows=shown.map((r,i)=>{
+  const allowed=r.username!==user.username&&r.role!=='owner'&&(r.role!=='admin'||user.role==='owner')
+  return '<tr><td>'+esc(r.username)+'</td><td>'+esc(r.role)+'</td><td>'+(r.active?'Aktywne':'Wyłączone')+'</td><td>'+r.mailbox_count+'</td><td>'+(r.can_export?'Tak':'Nie')+'</td><td>'+(allowed?btn('access:'+i,'Zmień rolę'):'—')+'</td></tr>'
+ })
+ shell('<div class="bar"><h1>Zespół i dostęp</h1></div><div class="layout"><section class="scroll"><table><thead><tr><th>Osoba</th><th>Rola</th><th>Konto</th><th>Skrzynki</th><th>Dodatkowy eksport</th><th>Uprawnienia</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></section><aside>Wybierz osobę. Zmiana roli kończy jej aktywne sesje.</aside></div>')
+}
+function accessPage(member){
+ selected=member.id
+ const roles=[['viewer','Tylko odczyt'],['member','Członek zespołu'],...(user.role==='owner'?[['admin','Administrator']]:[])]
+ root.querySelector('aside').innerHTML='<h2>'+esc(member.username)+'</h2><form id="permission"><label>Rola<select name="role">'+roles.map(([role,name])=>'<option value="'+role+'" '+(role===member.role?'selected':'')+'>'+name+'</option>').join('')+'</select></label><p>Zmiana roli unieważni sesje tej osoby. Dodatkowe prawo eksportu zostanie wyłączone.</p>'+submit('Zapisz rolę')+'</form>'
+}
+function restrictions(r){
+ if(!admin())return ''
+ return '<details><summary>Blokada wysyłki · '+(r.outbound_blocked?'aktywna':'nieaktywna')+'</summary><form id="block"><p>Zmiana dotyczy całej wysyłki na adres '+esc(r.email)+'. Nie zmienia sprzeciwu marketingowego ani nie wznawia kolejki.</p><label>Uzasadnienie<textarea name="note" required minlength="10" maxlength="1000"></textarea></label>'+submit(r.outbound_blocked?'Zdejmij blokadę':'Zablokuj wysyłkę')+'</form></details>'
 }
 async function directory(message=''){
  const token=++epoch
@@ -65,6 +81,7 @@ async function directory(message=''){
  if(token!==epoch)return
  dirty=false;selected=revision=null
  shown=result.results||result
+ if(section==='team'){teamPage();status(message);return}
  const title=sessions?'Aktywne sesje':audit?'Dziennik zmian':companies?'Firmy':'Kontakty'
  document.title=title+' · MailLido'
  const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
@@ -90,6 +107,7 @@ function detail(r={},history){
  side.innerHTML='<h2>'+(r.id?esc(r.name||r.email):company?'Nowa firma':'Nowy kontakt')+'</h2><form id="edit"><fieldset '+(canWrite()?'':'disabled')+'>'+input('name',company?'Nazwa firmy':'Imię i nazwisko',r.name,'maxlength="160" required')+fields+(canWrite()?submit('Zapisz'):'')+'</fieldset></form>'+btn('cancel','Zamknij')
  if(r.id&&company)side.insertAdjacentHTML('beforeend',btn('members','Kontakty firmy · '+r.contacts)+list('Otwarte szanse',r.deals.map(d=>'<p>'+esc(d.title)+' · '+esc(d.value)+' '+esc(d.currency)+'</p>'))+list('Zadania',r.tasks.map(d=>'<p>'+esc(d.title)+'</p>')))
  if(history){
+  side.insertAdjacentHTML('beforeend',restrictions(r))
   const events=[...history.notes.map(n=>[n.created_at,n.author__username,n.text]),...history.conversations.map(t=>[t.updated_at,'Poczta',t.subject]),...history.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
   events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
   side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
@@ -99,6 +117,8 @@ function detail(r={},history){
 async function openRecord(id){
  const token=++epoch
  const item=await api(url()+id+'/')
+ const index=shown.findIndex(row=>row.id===id)
+ if(token===epoch&&index>=0)shown[index]=item
  if(token!==epoch)return
  const history=section==='contacts'?await api('contacts/'+id+'/history/'):null
  if(token===epoch)detail(item,history)
@@ -119,8 +139,22 @@ async function perform(action,form){
   return session()
  }
  if(key==='logout'){await api('auth/logout/','POST');auth();return}
+ if(['note','block','edit'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Dokończ edycję w drugim formularzu lub zamknij panel.')
+ if(key==='permission'){
+  if(!confirm('Zapisać rolę i zakończyć sesje tej osoby?'))return
+  await api('team/'+selected+'/','PATCH',{role:values.role,can_export:false})
+  return directory('Zmieniono rolę i zakończono sesje.')
+ }
+ if(key==='block'){
+  const item=shown.find(r=>r.id===selected)
+  if(!item||!confirm('Potwierdź zmianę blokady: '+item.email))return
+  await api('contacts/'+selected+'/outbound-block/','POST',{blocked:!item.outbound_blocked,note:values.note})
+  const id=selected
+  await directory('Zmieniono blokadę.')
+  if(shown.some(r=>r.id===id))await openRecord(id)
+  return
+ }
  if(key==='edit'){
-  if(form.closest('aside').querySelector('#note')?.dataset.dirty)return tell('Dokończ notatkę przed zmianą danych.')
   if(selected)values.revision=revision
   const saved=await api(url()+(selected?selected+'/':''),selected?'PATCH':'POST',values)
   dirty=false
@@ -140,6 +174,7 @@ async function perform(action,form){
   return directory('Sesja odwołana.')
  }
  if(dirty&&!confirm('Odrzucić niezapisane zmiany?'))return
+ if(key==='access')return accessPage(shown[index])
  if(key==='new')return detail()
  if(key==='open')return openRecord(shown[index].id)
  if(key==='reload')return openRecord(selected)
@@ -148,7 +183,7 @@ async function perform(action,form){
   section='contacts'
  }else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
  else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
- else if(['contacts','companies','audit','sessions'].includes(key)){section=key;filter={}}
+ else if(['contacts','companies','audit','sessions','team'].includes(key)){section=key;filter={}}
  else if(key==='clear')filter={}
  else if(key!=='cancel')return
  await directory()
@@ -177,7 +212,7 @@ async function run(action,form){
 }
 root.addEventListener('input',e=>{
  const form=e.target.form
- if(['edit','note'].includes(form?.id)){dirty=true;form.dataset.dirty='1'}
+ if(['edit','note','block','permission'].includes(form?.id)){dirty=true;form.dataset.dirty='1'}
 })
 root.addEventListener('submit',e=>{e.preventDefault();run(e.target.id,e.target)})
 root.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(b.dataset.do)})

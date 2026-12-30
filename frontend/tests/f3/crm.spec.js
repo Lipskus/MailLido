@@ -1,7 +1,9 @@
+import { account } from './account.js'
 import { test, expect } from '@playwright/test'
 
 test('F3: authenticated CRM, concurrent edits, persistence, audit and session revocation', async ({ browser },info)=>{
  test.setTimeout(90000)
+ const admin=account('admin')
  const first=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
  const other=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
  const name='Marina '+Date.now()
@@ -10,8 +12,8 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  const open=async p=>{
   await p.goto('/crm/')
   await expect(p.locator('form#login')).toBeVisible()
-  await p.getByLabel('Nazwa użytkownika').fill('browser-owner')
-  await p.getByLabel('Hasło',{exact:true}).fill('browser-test-password-only')
+  await p.getByLabel('Nazwa użytkownika').fill(admin.name)
+  await p.getByLabel('Hasło',{exact:true}).fill(admin.secret)
   await button(p,'Zaloguj się').click()
   await expect(button(p,'Firmy')).toBeVisible()
  }
@@ -51,6 +53,12 @@ test('F3: authenticated CRM, concurrent edits, persistence, audit and session re
  await button(first,'Test CRM').first().click()
  await expect(first.locator('article')).toContainText('Uzgodniono odbiór')
  await first.screenshot({path:info.outputPath('f3-crm.png')})
+ await first.locator('details summary').click()
+ await first.getByLabel('Uzasadnienie').fill('Prośba adresata o blokadę')
+ first.once('dialog',d=>d.accept())
+ await button(first,'Zablokuj wysyłkę').click()
+ await expect(first.locator('summary')).toContainText('aktywna')
+ await expect(first.locator('tbody')).toContainText('Blokada')
  await button(first,'Dziennik').click()
  await expect(first.locator('tbody')).toContainText('contact.note_added')
  await button(first,'Sesje').click()

@@ -1,0 +1,38 @@
+import { test, expect } from '@playwright/test'
+import { account } from './account.js'
+test('F3: downgrade invalidates open editor; viewer cannot update through API',async({browser,baseURL})=>{
+ test.setTimeout(80000)
+ const {name,secret}=account('member')
+ const admin=account('admin')
+ const owner=await browser.newPage({baseURL})
+ const member=await browser.newPage({baseURL})
+ async function login(p,username,password){
+  await p.goto('/crm/')
+  await p.locator('[name=username]').fill(username)
+  await p.locator('[name=password]').fill(password)
+  await p.locator('#login button').click()
+  await expect(p.locator('header')).toBeVisible()
+ }
+ await login(owner,admin.name,admin.secret)
+ await login(member,name,secret)
+ await member.locator('[data-do=new]').click()
+ await member.locator('[name=name]').fill('Never saved')
+ await member.locator('[name=email]').fill(name+'@example.test')
+ await owner.locator('[data-do=team]').click()
+ await owner.locator('tr').filter({hasText:name}).getByRole('button').click()
+ await owner.locator('[name=role]').selectOption('viewer')
+ owner.once('dialog',d=>d.accept())
+ await owner.locator('#permission button').click()
+ await expect(owner.getByRole('status')).toContainText('Zmieniono rolę')
+ await member.locator('#edit button').click()
+ await expect(member.locator('#login')).toBeVisible()
+ await login(member,name,secret)
+ await expect(member.locator('[data-do=new]')).toHaveCount(0)
+ const csrf=(await (await member.request.get('/api/v1/auth/csrf/')).json()).csrfToken
+ const denied=await member.request.post('/api/v1/contacts/',{headers:{'X-CSRFToken':csrf},data:{name:'Never saved',email:name+'@example.test'}})
+ expect(denied.status()).toBe(403)
+ const result=await owner.request.get('/api/v1/contacts/?q='+name)
+ expect((await result.json()).count).toBe(0)
+ await member.close()
+ await owner.close()
+})

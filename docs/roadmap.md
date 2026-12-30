@@ -112,3 +112,6 @@ Pierwsza próba CI trafiła na wcześniejszy ekran logowania (domyślny indeks V
 
 ### F2 · pomiar natywnych wymiarów F1
 18: jeden katalog kampanii z filtrami, postępem i powiązanym panelem. 26: tygodniowy plan z limitami i przejściem do właściwej strony uczestników. Przez [test porównawczy](../next/web/tests/f2-visual.spec.ts) CI zapisuje w evidence/f2/comparison widok przy wymiarach oryginalnego PNG, maskę różnic oraz metrics.json. Równość wymaga changed = 0. Sukces procedury nie oznacza zgodności obrazów. Pole large liczy różnice kanału powyżej 32, nie jest progiem odbioru.
+
+### F3.2 · utrata dostępu
+Administrator może zmienić rolę członka i nałożyć blokadę wysyłki z uzasadnieniem. Próby [sesji](../frontend/tests/f3/crm.spec.js) i [zmiany roli](../frontend/tests/f3/access.spec.js) używają odrębnych kont CI: wcześniejsze współdzielenie użytkownika z testem MFA zmieniało jego listę aktywnych sesji. Kontrola odczytu i odmowy zapisu przez API po ponownym logowaniu. Bez testowych kont dodawanych przy instalacji.
