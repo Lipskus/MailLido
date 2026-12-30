@@ -983,3 +983,7 @@ Każda z trzech domen ma własny selektor i godzinę testu. Podgląd nowej nazwy
 ### F3 · 05, 06 i 31 · wycofanie przypisań
 
 Próba w testowym katalogu obejmuje dwie firmy tej samej osoby i odrębną osobę o tym samym imieniu należącą do drugiego użytkownika. Porównuje wszystkie pola w dziesięciu tabelach przed podglądem i po wycofaniu właściwego zapisu. Sprawdza też dostęp obu użytkowników w trakcie próby i powtarzalność podglądu. Bez migracji danych użytkowników. Wynik oczekuje.
+
+### F2 · 20 i 26 · pierwsza godzina i filtr partii
+
+Podsumowanie korzysta z godzin wyznaczonych przez plan, także kiedy pierwsze miejsca zajmuje inna kampania. Filtr stanu rozdziela zaplanowane i wstrzymane partie i ich odbiorców. Nowa próba zmienia pierwszeństwo, przechodzi z przeglądu do kolejki i wstrzymuje kampanię. 1705e38 przeszedł 322/322, 187d391 przeszedł 323/323.
