@@ -18,12 +18,17 @@ const screens=metrics.map(({width,height,changed,large},index)=>{
 })
 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM})
+const surfaces=[]
 const returns=[]
 const narrow=[]
 try{
   const page=await browser.newPage()
   for(let n=1;n<=59;n++){
     const path="evidence/scenarios/"+String(n).padStart(2,"0")
+    const surface=JSON.parse(readFileSync(path+"-surface.json","utf8"))
+    if(Number(surface.nr)!==n||!Array.isArray(surface.changed)||
+      surface.changed.some(k=>!["text","fields","actions","panels"].includes(k)))throw Error("Surface "+n)
+    surfaces.push([n,surface.changed])
     const mobile=JSON.parse(readFileSync(path+"-360.json","utf8"))
     if(Number(mobile.nr)!==n||mobile.width>360)throw Error("Mobile return "+n)
     narrow.push([n,Number(mobile.screen),mobile.width])
@@ -60,6 +65,6 @@ const extremes=read("viewport-extremes")
 if(extremes.length!==134||extremes.some(([id,w,actual,bottom],i)=>
  id!==i%67+1||w!==(i<67?360:1920)||actual>w||actual<=0||
  (w===1920&&[3,5,6].includes(id)&&!(bottom>0&&bottom<=1080))))throw Error("Viewport matrix")
-const report={screens,returns,narrow,extremes,rows,keyboard:keys.length,denied:denied.length}
+const report={screens,returns,surfaces,narrow,extremes,rows,keyboard:keys.length,denied:denied.length}
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))

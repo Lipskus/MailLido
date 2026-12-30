@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
-import {verifyNarrowReturn} from './narrow-return'
+import {readSurface,verifyNarrowReturn} from './narrow-return'
 // The standard screenshot records the result before reload. Keep a second
 // capture to distinguish transient feedback from the restored work surface.
 const durable:Record<string,string>={
@@ -66,12 +66,16 @@ test.afterEach(async({page},info)=>{
  const address=page.url()
  const failures:string[]=[]
  page.on('pageerror',err=>failures.push(err.message))
+ const before=await readSurface(page)
  await page.reload({timeout:15000})
  await expect(page).toHaveURL(address)
  await expect(main).toHaveAttribute('data-screen',previous)
  await expect(main).toBeVisible()
  await expect(main).not.toContainText('undefined')
  if(durable[nr])await expect(main).toContainText(durable[nr])
+ const after=await readSurface(page)
+ const changed=Object.keys(before).filter(key=>before[key]!==after[key])
+ writeFileSync('evidence/scenarios/'+nr+'-surface.json',JSON.stringify({nr,changed}))
  if(nr==='04'){
   await main.locator('[name=code]').fill('123456')
   await main.locator('[data-action=verify]').click()

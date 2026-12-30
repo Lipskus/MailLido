@@ -508,11 +508,12 @@ function mobileConversation(i,c,person,thread){
   '<div id="phonePanel0" class="stack">'+thread+
   '</div><div id="phonePanel1" class="stack" hidden>'+detail+'</div><div id="phonePanel2" class="stack" hidden>'+related+'</div></article>'
 }
+const inboxSnippets=['Czy możemy porozmawiać w piątek po 12:00?', 'Dziękuję za ofertę, chciałbym poznać szczegóły.','Czy możemy dodać jeszcze dwie osoby?','W załączeniu przesyłam wymagania.','Czy w przyszłym tygodniu jest wolny termin?','Proszę o dostępne terminy szkolenia.','Chcielibyśmy zwiększyć liczbę stanowisk.','Dziękujemy za przesłaną ofertę.']
 function inbox(){
  const folders=folderNames
  const folder=s.view||s.folder
  const visible=mailbox(folder)
- const info=['Czy możemy porozmawiać w piątek po 12:00?', 'Dziękuję za ofertę, chciałbym poznać szczegóły.','Czy możemy dodać jeszcze dwie osoby?','W załączeniu przesyłam wymagania.','Czy w przyszłym tygodniu jest wolny termin?','Proszę o dostępne terminy szkolenia.','Chcielibyśmy zwiększyć liczbę stanowisk.','Dziękujemy za przesłaną ofertę.']
+ const info=inboxSnippets
  const i=visible.includes(s.thread)?s.thread:visible[0], person=people[i]
  s.thread=i??0
  const c=conversation(s.thread)
@@ -1188,8 +1189,8 @@ function action(a,k){
   break
  }
  case 'wait':c.folder=s.view='Czekam na zespół';break
- case 'deleteLetter':c.removedLetter=true;notice('Wiadomość w lokalnym koszu.');break
- case 'restoreLetter':conversation(+k).removedLetter=false;break
+ case 'deleteLetter':c.removedLetter=true;c.removedAddress=contactMail(i);s.archivedKey=i+'-1';notice('Wiadomość w lokalnym koszu.');break
+ case 'restoreLetter':conversation(+k).removedLetter=false;delete conversation(+k).removedAddress;break
  case 'archPick':s.archivedKey=k;break
  case 'archFilter':s.archiveFolder=+k;break
  case 'resetMaterials':s.materialQuery='';field('local').value='';filterMaterials();persist();field('local').focus();return
@@ -1207,6 +1208,7 @@ function action(a,k){
   s.fileIndex=+k;break
  case 'archive':case 'trash':case 'delay':
    s.afterSend=null
+   c.archivedAddress=contactMail(i);s.archivedKey=i+'-0'
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
@@ -2164,8 +2166,22 @@ function archiveView(){
  const selected=visible.find(x=>s.archivedKey===x.i+'-'+Number(!!x.single))||visible[0]
  const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
  const rows=visible.length?stack(...visible.map(x=>btn('archPick:'+x.i+'-'+Number(!!x.single),row(ava(customer(x.i)),stack(heading(customer(x.i)),people[x.i][2],tag(x.single?'Pojedynczy list':x.folder))),x===selected?'current full':'flat full'))):'Nie ma odłożonych ani usuniętych rozmów.'
- const message=selected?stack(heading(people[selected.i][2]),row(ava(customer(selected.i)),customer(selected.i)),selected.single?'Adam Kowalski · oferta wysłana':selected.i?people[selected.i][2]:quote,threadHistory(conversation(selected.i))):stack(heading('Przywracanie wiadomości'),'Wybierz folder i rozmowę. Przywrócenie pojedynczego listu nie przenosi całego wątku.')
- const action=selected?stack(heading('Odzyskiwanie'),btn((selected.single?'restoreLetter:':'restore:')+selected.i,'Przywróć','primary'),mint('Oryginał u dostawcy bez zmian · symulacja'),heading('Powiązania CRM'),recordLink(2,selected.i,customer(selected.i)),recordLink(7,selected.i,people[selected.i][1]),link(32,'Zadania')):stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
+ let message=stack(heading('Przywracanie wiadomości'),'Wybierz folder i rozmowę. Przywrócenie pojedynczego listu nie przenosi całego wątku.')
+ let action=stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
+ if(selected){
+  const {i,single,folder}=selected,c=conversation(i),[name,company,subject,time]=people[i]
+  const address=(single?c.removedAddress:c.archivedAddress)??contactMail(i)
+  const sender=single?adam:name
+  const body=single?esc(subject):'Dzień dobry,<br><br>'+esc(i?inboxSnippets[i]||subject:quote)+'<br><br>Pozdrawiam,<br>'+esc(name)
+  message=stack(heading(esc(subject)),tag(single?'Pojedynczy list':folder),'<hr>',
+   row(ava(sender),stack('<b>'+esc(sender)+'</b>',esc(address||'Bez adresu')),spacer,single?(i?'Wczoraj':'21 sty, 10:15'):time),
+   '<div class="mailtext">'+body+'</div>',single?'':threadHistory(c))
+  action=stack(heading('Odzyskiwanie wiadomości'),box(single?'Pojedynczy list wróci do wątku. Folder rozmowy pozostanie bez zmian.':'Rozmowa wróci do folderu Do odpowiedzi.',
+   btn((single?'restoreLetter:':'restore:')+i,'Przywróć','primary full')),
+   '<p class="archiveHint">Oryginał u dostawcy bez zmian · symulacja</p>',heading('Powiązania CRM'),
+   list(['Kontakt',recordLink(2,i,i?name:directoryName())],['Firma',i?recordLink(7,i,company):currentEmployer()]),
+   heading('Zadania i notatki'),link(32,'Zadania'),tag('Notatki: '+c.notes.length))
+ }
  return title('Kosz i archiwum',spacer,link(1,'Skrzynka odbiorcza'),btn('menu','Wszystkie widoki'))+'<div class="archiveGrid module">'+[nav,rows,message,action].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'
 }
 function filterMaterials(){

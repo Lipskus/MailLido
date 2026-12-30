@@ -29,3 +29,26 @@ export async function verifyNarrowReturn(page:Page,nr:string,screen:string,addre
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1920)
  expect(errors).toEqual([])
 }
+
+// Compare user-visible data before scenario-specific post-reload actions.
+// Only category names leave this process, never field values or message text.
+export async function readSurface(page:Page):Promise<Record<string,string>>{
+ return page.locator('main').evaluate(el=>{
+  const visible=(item:Element)=>!!item.getClientRects().length
+  const fields=Array.from(el.querySelectorAll('input,textarea,select')).filter(visible)
+  const controls=Array.from(el.querySelectorAll('button,a')).filter(visible)
+  return {
+   text:el.innerText.replace(/\s+/g,' ').trim(),
+   fields:JSON.stringify(fields.map(node=>{
+    const f=node as HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement
+    const checked=f instanceof HTMLInputElement&&['checkbox','radio'].includes(f.type)
+    return [f.name,checked?f.checked:f.value,f.disabled]
+   })),
+   actions:JSON.stringify(controls.map(node=>[
+    node.getAttribute('data-action'),node.getAttribute('href'),node.matches(':disabled'),
+    node.getAttribute('aria-pressed'),node.getAttribute('aria-expanded'),node.classList.contains('current')
+   ])),
+   panels:JSON.stringify(Array.from(el.querySelectorAll('details,dialog')).filter(visible).map(node=>node.hasAttribute('open')))
+  }
+ })
+}

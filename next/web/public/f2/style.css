@@ -1823,3 +1823,8 @@ main[data-screen="8"] .module th:is(:nth-child(3),:nth-child(4)){white-space:now
 .restrictionHistory{border-top:1px solid var(--line);margin-top:.7em;padding-top:.85em}
 .restrictionHistory .event{font-size:.92em;overflow-wrap:anywhere}
 .restrictionHistory .event time{display:block;float:none;margin:0;font-variant-numeric:tabular-nums}
+.archiveGrid>section:nth-child(2){padding-inline:.55em}
+.archiveGrid>section:nth-child(2) button.current{background:var(--sel);border-color:transparent;border-left:3px solid var(--accent)}
+.archiveGrid>section:nth-child(3) .mailtext{padding:1em .2em;line-height:1.55;border-bottom:1px solid var(--line)}
+.archiveGrid .archiveHint{padding:.75em;background:var(--amber);color:var(--warn);border:1px solid var(--warn);border-radius:.5em}
+.archiveGrid button.primary{margin-top:.7em;text-align:center}

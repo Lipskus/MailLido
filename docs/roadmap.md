@@ -1215,3 +1215,7 @@ Bieżący wpis pokazuje aktualne imię i adres, a zdarzenia zachowują dane z ch
 ### F2 · weryfikacja 1609f16
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52835735504) · 369/369 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 37 z 59 par ma różnice po przeładowaniu. Próby 06 i 07 potwierdzają rozdzielenie pracowników i starych szans po zmianie firmy. Mapa adresów w f2.md uwzględnia również nowe próby oczekujące na CI.
+
+### F2 · 13 i powroty 01–59
+
+W koszu podgląd pojedynczego listu nie pokazuje późniejszych odpowiedzi. Osobno sprawdzamy przywrócenie listu i rozmowy. W 1609f16 na zrzutach prób 10 i 31 widać podświetlony wiersz oraz komunikat, w 20 i 52 podświetlenie kalendarza. Aby odróżnić zmianę treści od zmiany obrazu, CI dodatkowo porównuje tekst, widoczne pola, akcje i otwarcie paneli przed przeładowaniem i po nim. W raporcie pozostają nazwy kategorii różnic, bez wartości pól. Wyniki w toku.
