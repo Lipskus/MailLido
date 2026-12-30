@@ -151,7 +151,7 @@ function handlePeer(data){
      if(s.shareMail&&s.external?.[data.index]){s.external[data.index].matched=true;message='Dopasowano do poczty'}
      break
     case 'linkTask':
-     if(s.task?.owner!==ewa||s.task.key!==data.key||s.task.rule!=='pending'||s.rulePaused||s.task.result)break
+     if(s.task?.owner!==ewa||s.task.key!==data.key||s.task.rule!=='pending'||s.rulePaused||s.archived||s.task.result)break
      s.task.rule='linked'
      logRule('ok','Powiązano istniejący telefon')
      message='Powiązano istniejący telefon'
@@ -1383,7 +1383,7 @@ document.addEventListener('input',e=>{
   $('#credentialError').textContent=''
  }
  if(id===2&&name==='memo')s[dialog.open?'callMemo':'cardMemo']=value
- if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');$('#codeError').textContent=''}
+ if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');if(!s.recovery||!s.usedBackup)$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
  if(id===22&&['subject','text','custom','version'].includes(name)){
   root.querySelector('.variantSamples')?.remove()
@@ -1890,7 +1890,7 @@ function extraPanel(n){
  }
  case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),s.holiday?btn('restoreMonday','Przywróć poniedziałek · '+s.holiday):'',esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
- case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),s.task?.rule==='pending'?'Propozycja powiązania dla Ewy':s.ruleApplied?'Powiązane zadania: 1':'Jeszcze nie wykonano')
+ case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),ruleCount())
  case 37:{
   const stats=reportData(s.narrow)
   return stack(heading('Odpowiedzi · zakres raportu'),btn('scope',s.narrow?'Wszystkie udziały':'Ogranicz do 20 udziałów'),stats.rate,metrics([['Przyjęte listy',stats.letters],['Ludzkie wiadomości',stats.humans],['Uczestnicy',stats.replied.length],['Automaty',stats.automatic]]),replyRows(stats))
@@ -2734,6 +2734,25 @@ function logRule(kind,result){
  s.ruleEvents.length=Math.min(100,s.ruleEvents.length)
  persist()
 }
+function ruleBlock(){
+ if(s.rulePaused)return 'Reguła wstrzymana'
+ if(s.archived)return 'Kontakt w archiwum'
+ if(!s.task&&!s.phone.trim())return 'Brak numeru telefonu'
+ if(s.task?.result)return 'Poprzednie zadanie jest zakończone'
+ return ''
+}
+function ruleSummary(){
+ const blocked=ruleBlock()
+ if(s.rejected)return 'Odrzucono propozycję'
+ if(s.ruleApplied)return s.task?.key===s.ruleTaskKey?'Odpowiedź już przetworzona':'Zadanie nie jest już powiązane'
+ if(blocked)return blocked
+ return s.task?'Istniejące zadanie · pominięto':'Propozycja telefonu dla Ewy'
+}
+function ruleCount(){
+ if(!s.ruleApplied)return 'Jeszcze nie wykonano'
+ if(!s.task||s.ruleTaskKey&&s.ruleTaskKey!==s.task.key)return 'Powiązane zadania: 0'
+ return s.task.rule==='pending'?'Propozycja powiązania dla Ewy':'Powiązane zadania: 1'
+}
 function decisionDesk(intro){
  const events=s.ruleEvents||[]
  const history=kind=>{
@@ -2744,22 +2763,25 @@ function decisionDesk(intro){
  const pending=!s.ruleApplied&&!s.rejected
  const name=directoryName(),company=s.affiliation||'Port'
  const queue=stack(heading('Kolejka do zatwierdzenia'),
-  pending?table('Propozycja|Kontakt / firma|Reguła|Stan',[[row(icon('phone'),'Zleć telefon'),link(2,esc(name)+' · '+esc(company)),'Zainteresowanie',tag(s.rulePaused?'Wstrzymano':'Oczekuje')]]):'Brak oczekujących propozycji',
+  pending?table('Propozycja|Kontakt / firma|Reguła|Stan',[[row(icon('phone'),'Zleć telefon'),link(2,esc(name)+' · '+esc(company)),'Zainteresowanie',tag(ruleBlock()?'Wstrzymano':'Oczekuje')]]):'Brak oczekujących propozycji',
   extraPanel(36),row(btn('simulate','Symuluj regułę'),link(35,'Reguły automatyzacji')),s.log[36]?mint(esc(s.log[36])):'')
  const proposal=stack(heading('Propozycja dla Ewy'),row(ava(name),link(2,esc(name)),currentEmployer(),tag('Porty')),
   table('Pole|Wartość obecna|Wartość proponowana',[
    ['Telefon',esc(s.phone),'Bez zmian'],['Zadanie',s.task?'Telefon do Marty':'Brak',s.task?'Powiąż istniejące':'Zleć telefon'],
    ['Opiekun zadania',esc(s.task?.owner||'—'),esc(s.task?.owner||ewa)]]),
-  taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
+  pending&&ruleBlock()?'<div class="warning">'+esc(ruleBlock())+'</div>':'',taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
    row(btn('reject','Odrzuć propozycję'),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),s.rulePaused?'<button disabled>Zatwierdź i wykonaj</button>':btn('approveRule','Zatwierdź i wykonaj','primary')))
  return intro+row(tag('Do zatwierdzenia ('+Number(pending)+')'),link(35,'Reguły automatyzacji'))+
   '<div class="decisionDesk">'+queue+proposal+history('ok')+history('error')+'</div>'
 }
 function automation(){
  const head=title('Automatyzacje',spacer,link(36,'Decyzje i wykonania'),btn('menu','Wszystkie widoki'))
- const left=stack(heading('Automatyzacje'),mint('Kiedy potwierdzono zainteresowanie'),panels(35).main)
+ const events=s.ruleEvents||[]
+ const left=stack(heading('Automatyzacje'),row(tag(s.rulePaused?'Wstrzymane (1)':'Aktywne (1)'),link(36,'Decyzje ('+Number(!s.ruleApplied&&!s.rejected)+')')),
+  table('Nazwa|Wyzwalacz|Wykonania',[[stack('<b>Telefon po odpowiedzi</b>',tag(s.rulePaused?'Wstrzymana':'Dostępna')),'Potwierdzono zainteresowanie',events.filter(e=>e.kind==='ok').length]]),
+  heading('Ostatnia decyzja'),events.length?event(esc(events[0].result),esc(events[0].person)+' · '+esc(events[0].employer),esc(events[0].when)):'Brak decyzji',panels(35).main)
  const middle=stack(heading('Kiedy potwierdzono zainteresowanie'),tag(s.rulePaused?'Wstrzymana':'Dostępna'),...[['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']].map(([k,v])=>box(heading(k),v)),btn('simulate','Symuluj regułę','primary'),s.log[35]?mint(esc(s.log[35])):'')
- const right=stack(heading('Ustawienia'),extraPanel(35),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
+ const right=stack(heading('Ustawienia'),extraPanel(35),heading('Kontrola przed wykonaniem'),list(['Kontakt',esc(directoryName())],['Firma',currentEmployer()],['Wynik',esc(ruleSummary())]),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
 function releaseDesk(){
@@ -3571,7 +3593,7 @@ function screen(n){
  case 59:return accountSettings(intro,log)
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz właściciela i organizację.'))+box(link(56,'Odtwórz kopię'),'Sprawdź parę kopii zapasowych.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']),'Uwierzytelnianie dwuetapowe możesz włączyć później w ustawieniach konta.')+stack(heading('Konto właściciela'),input('name','Właściciel',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
- case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError"></p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
+ case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:return authView('Dołącz do zespołu','Adam Kowalski zaprasza Cię do organizacji '+esc(s.team||'Zespół')+'.','<div class="inviteInfo"><b>Zaproszenie dla: ewa@zespol.example</b><span>Ważne do 04.01.2027</span></div>',credentials('ewa@zespol.example'),btn('register','Przyjmij zaproszenie','primary full'),link(61,'Mam konto — zaloguj się'))
  case 65:return firstSteps()
@@ -4081,18 +4103,19 @@ function extra(a,k){
   s.manual=+val('manual');s.queuePage=0;delete s.openBatch;if(s.fields[24])delete s.fields[24].manual;shareState();break
  case 'toggleRule':s.rulePaused=!s.rulePaused;break
  case 'approveRule':case 'applyRule':{
-  if(s.rulePaused){logRule('error','Reguła wstrzymana');render();return notice('Reguła wstrzymana.')}
+
   if(s.rejected)return notice('Odrzucono propozycję.')
   const existing=!!s.task
   if(s.ruleApplied)return notice('Odpowiedź już przetworzona.')
-  if(!existing&&!s.phone.trim()){
-   logRule('error','Brak numeru telefonu')
+  const blocked=ruleBlock()
+  if(blocked){
+   logRule('error',blocked)
    render()
-   return notice('Uzupełnij telefon na karcie kontaktu.')
+   return notice(blocked==='Brak numeru telefonu'?'Uzupełnij telefon na karcie kontaktu.':blocked+'.')
   }
   if(!s.task)s.task={key:crypto.randomUUID(),owner:ewa,number:s.phone,when:'Piątek, 24.01.2025 12:30',note:'Telefon po odpowiedzi'}
   else if(team&&s.task.owner===ewa&&!s.task.result)s.task.rule='pending'
-  s.ruleApplied=true
+  s.ruleApplied=true;s.ruleTaskKey=s.task.key
   logRule('ok',s.task.rule==='pending'?'Przekazano do powiązania':existing?'Znaleziono istniejące zadanie':'Utworzono zadanie')
   delete s.log[35];delete s.log[36]
   publishTasks();break
@@ -4722,7 +4745,7 @@ function extra(a,k){
   if(s.dailyDrafts)delete s.dailyDrafts[k]
   break
  }
- case 'simulate':msg=s.rejected?'Odrzucono propozycję':s.task?'Istniejące zadanie · pominięto':'Utworzono propozycję · reguła nadal nieaktywna';break
+ case 'simulate':msg='Symulacja · '+ruleSummary()+' · bez zmian';break
  case 'reject':if(s.ruleApplied||s.rejected)return;s.rejected=true;logRule('ok','Odrzucono propozycję');msg='Odrzucono propozycję';break
  case 'revenue':s.revenue=!s.revenue;break
  case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break

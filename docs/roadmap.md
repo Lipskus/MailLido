@@ -1257,3 +1257,7 @@ Dziesięć przykładowych szablonów w trzech kolekcjach. Osobne szkice, ulubion
 ### F2 · 52 · adres zaproszenia i wersja odwołania
 
 Po zmianie adresu w kontaktach zaproszenie wymaga sprawdzenia i nowej wersji. Akceptacja dotyczy konkretnego terminu. Jeśli organizator zmieni godzinę lub tytuł bez ponownego zaproszenia, odwołanie ICS dotyczy ostatniego zaproszonego terminu. Test obejmuje również odświeżenie i brak nieudostępnionego tytułu w odwołaniu.
+
+### F2 · 04 i 21 · stan po powrocie i kontrola reguły
+
+W f4f41b1 tekst zmienił się po odświeżeniu tylko w próbie 04. Po powrocie zniknął komunikat o wykorzystaniu kodu. Pozostawiono informację przy polu bez odtwarzania kodu. Dodano porównanie wyniku symulacji i wykonania reguły dla kontaktu w archiwum. Liczba powiązanych telefonów zależy od tożsamości zadania.

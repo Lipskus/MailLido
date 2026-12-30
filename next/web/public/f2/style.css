@@ -1850,3 +1850,8 @@ main[data-screen="1"] [name=inboxAccount]{margin:0;text-overflow:ellipsis}
 .meeting .guestChange{overflow-wrap:anywhere}
 .meeting .guestChange label{display:block;margin-top:.5em}
 .meeting .guest>.avatar{flex-shrink:0}
+main[data-screen="35"] .triple>section:nth-child(2){background:var(--soft)}
+main[data-screen="35"] .triple>section:nth-child(2) .box{position:relative;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent)}
+main[data-screen="35"] .triple>section:nth-child(2) .box+.box{margin-top:1.55em}
+main[data-screen="35"] .triple>section:nth-child(2) .box+.box:before{content:'↓';position:absolute;top:-1.5em;color:var(--accent);left:1em}
+main[data-screen="35"] .triple th{background:var(--soft)}
