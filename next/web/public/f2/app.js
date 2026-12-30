@@ -1789,18 +1789,27 @@ function contentVersions(){
   source('Marta · następna wersja',personalCopy()),
   s.template?stack(source('Szablon · v'+s.template.version,s.template.body),btn('adopt','Zastosuj do wspólnego kroku')):link(28,'Edytuj szablon zespołu'))
 }
+function canIncludeHookContact(){
+ const key=apiKeys()[0]
+ return key.owner===s.role&&key.read&&keyState(key)==='Aktywny'&&!s.withdrawn&&!limited()&&!delegate
+}
 function integrationDesk(intro){
  const event={id:'demo-1',event:'opportunity.created',opportunity:{id:'demo-sale',title:offer,amount:12000,currency:'EUR',stage:'Oferta'}}
  const attempts=s.webhookAttempts||[]
+ const allowed=canIncludeHookContact()
+ const blocked=s.hookContact&&!allowed
+ if(s.hookContact&&allowed)event.contact={id:'demo-contact',email:'kontakt@test.example'}
+ const scope=stack(heading('Zakres zdarzenia'),blocked?'Odebrano dostęp do kontaktów. Ponowienie zablokowane.':event.contact?'Kontakt testowy · odczyt przez CRM':'Tylko dane szansy',
+  !attempts.length&&(allowed||s.hookContact)?btn('hookContact',s.hookContact?'Usuń pola kontaktu':'Dodaj kontakt testowy'):'',link(41,'Sprawdź zakres klucza CRM'))
  const state=s.webhook?'Dostarczono':attempts.length?'Błąd 502':'Brak prób'
  const action=s.webhook?'Sprawdź powtórzenie':attempts.length?'Ponów zdarzenie':'Wyślij syntetyczne zdarzenie'
  const side=stack(heading('Integracje'),link(41,'Klucze API'),'<strong class="selected">'+icon('send')+' Webhooki</strong>',between('n8n',tag('Wyłączone')),between('MCP',tag('Wyłączone')),between('Klasyfikacja','Ręczna'),between('Weryfikacja adresów','Wyłączona'),link(42,'Google Calendar i Microsoft 365'),link(50,'Dziennik zmian'))
  const meta=table('Zdarzenie|Kierunek|Metoda|Format|Stan',[[event.event,'Wychodzący','POST','application/json',tag(s.webhookPaused?'Pauza':'Aktywny')]])
- const keys=table('Pole|Opis',[['id','Stały identyfikator zdarzenia'],['event','Rodzaj zdarzenia'],['opportunity.id','Identyfikator szansy'],['title','Nazwa szansy'],['amount','Wartość'],['currency','Waluta'],['stage','Etap początkowy']])
- const payload=stack(heading('Treść testowa'),'<pre class="hookBody">'+esc(JSON.stringify(event,null,2))+'</pre>',btn('test',action,'primary'),'Symulacja lokalna. Żądanie nie opuszcza przeglądarki.')
+ const keys=table('Pole|Opis',[['id','Stały identyfikator zdarzenia'],['event','Rodzaj zdarzenia'],['opportunity.id','Identyfikator szansy'],['title','Nazwa szansy'],['amount','Wartość'],['currency','Waluta'],['stage','Etap początkowy'],...(event.contact?[['contact.id','Identyfikator kontaktu'],['contact.email','Adres testowy']]:[])])
+ const payload=stack(heading('Treść testowa'),blocked?'Podgląd niedostępny':'<pre class="hookBody">'+esc(JSON.stringify(event,null,2))+'</pre>',blocked?'':btn('test',action,'primary'),'Symulacja lokalna. Żądanie nie opuszcza przeglądarki.')
  const history=table('Próba|ID|Kod|Wynik',attempts.map((item,i)=>[i+1,event.id,item.code,item.result]))
  const body=stack(between(heading('Webhook · nowa szansa'),btn('pauseHook',s.webhookPaused?'Wznów webhook':'Wstrzymaj webhook')),meta,
-  grid(stack(heading('Przekazywane pola'),keys),payload,'hookData'),
+  grid(stack(scope,heading('Przekazywane pola'),keys),payload,'hookData'),
   between(heading('Historia prób dostarczenia'),tag(state)),attempts.length?history:'Brak zarejestrowanych prób.',serviceQueue())
  return intro+'<div class="workspace integrationDesk"><nav class="side stack">'+side+'</nav><section class="stack">'+body+'</section></div>'
 }
@@ -4816,6 +4825,9 @@ function extra(a,k){
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
  case 'inspectService':s.serviceIndex=+k;delete s.log[54];break
+ case 'hookContact':
+  if(id!==40||s.webhookAttempts?.length||(!s.hookContact&&!canIncludeHookContact()))return
+  s.hookContact=!s.hookContact;break
  case 'pauseHook':
   if(id!==40||s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
   s.webhookPaused=!s.webhookPaused;break
@@ -4827,6 +4839,7 @@ function extra(a,k){
   }
   if(id===40){
    if(s.withdrawn||limited()||delegate)return notice('Brak dostępu do webhooka.')
+   if(s.hookContact&&!canIncludeHookContact())return notice('Odebrano dostęp do kontaktów.')
    if(s.webhookPaused)return notice('Webhook wstrzymany. Nie podjęto próby.')
    s.webhookAttempts??=[]
    const failed=!s.webhookAttempts.length&&!s.webhook

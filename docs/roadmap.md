@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób prototypu, **0/67 identycznych PNG**. [Foundation 3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799899) · 8/8 zadań, 324 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [3502bcb](https://github.com/Lipskus/MailLido/actions/runs/52838799873) · 376/376 prób prototypu, **0/67 identycznych PNG**. [Foundation 3113f84](https://github.com/Lipskus/MailLido/actions/runs/52841312638) · 8/8 zadań, 328 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 324/324 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 328/328 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1272,7 +1272,7 @@ Zakres raportu i skrzynka są stosowane przed obliczeniem wykresu, mianownika i 
 
 ### F3 · dostęp do raportu i pobrania CSV
 
-Dodano ponowną kontrolę uprawnień po zebraniu danych i cztery próby dwóch sesji dla raportu v1. JSON i CSV mają zakaz buforowania. Wynik Foundation do sprawdzenia. Definicje wskaźników pozostają bez zmian.
+Dodano ponowną kontrolę uprawnień po zebraniu danych i cztery próby dwóch sesji dla raportu v1. JSON i CSV mają zakaz buforowania. Foundation 3113f84 potwierdziło wszystkie cztery warianty. Definicje wskaźników pozostają bez zmian.
 
 ### F2 · 39 · składowe kwot
 
@@ -1281,3 +1281,7 @@ Kwoty w lejku i podsumowaniu walut otwierają listę szans. Dodano próbę dla n
 ### F2 · 38 · obciążenie i korespondencja
 
 Filtr konta obejmuje telefony i kolejkę odpowiedzi. Każdy odnośnik prowadzi do właściwej skrzynki i wątku. Dodano porównanie sumy z CSV za siedem dni i zmianę konta po archiwizacji. Weryfikacja w CI.
+
+### F2 · 40–41 · cofnięcie prawa między próbami
+
+Domyślnie webhook zawiera wyłącznie próbne dane szansy. Po włączeniu kontaktu testowego i błędzie 502 cofnięcie odczytu klucza CRM zamyka podgląd i blokuje ponowienie. Test lokalnej symulacji w CI.
