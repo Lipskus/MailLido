@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0da5d43](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób prototypu, **0/67 identycznych PNG**. [Foundation 694146d](https://github.com/Lipskus/MailLido/actions/runs/52843117737) · 8/8 zadań, 331 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0da5d43](https://github.com/Lipskus/MailLido/actions/runs/52840372871) · 381/381 prób prototypu, **0/67 identycznych PNG**. [Foundation e9adefa](https://github.com/Lipskus/MailLido/actions/runs/52844280806) · 8/8 zadań, 332 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -946,7 +946,7 @@ Po odpowiedzi modułu publicznego jedno zapytanie ponownie sprawdza generację, 
 
 ### F2 · 42 i 34 · wariant 58
 
-Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 331/331 testów prototypu.
+Kolizja otwiera właściwe spotkanie. Zmiana godziny w CRM pozostawia poprzednią wersję w każdym kalendarzu do osobnego eksportu. Próba obejmuje granicę 13:00, aktualizację tylko Google, odświeżenie i osobną aktualizację Microsoft 365. Symulacja bez zaproszeń. Wersja 2b9ddf1 przeszła 332/332 testów prototypu.
 
 ### F2 · 44 i 46 · wybór dostawcy i nadawcy
 
@@ -1332,7 +1332,7 @@ Diagnostyka odróżnia opóźnienie i błąd odbioru od poprawnego stanu. Dodano
 
 ### F3 · próba 18 · przerwanie po przyjęciu przez SMTP
 
-Dodano próbę transakcyjną po potwierdzeniu przez lokalny odbiornik, przed zapisem wyniku w CRM. Dwa wywołania procedury odzyskiwania po upływie limitu i ponowne zlecenie dostarczenia mają pozostawić jedną próbę o nieznanym wyniku. Czeka na Foundation.
+Dodano próbę transakcyjną po potwierdzeniu przez lokalny odbiornik, przed zapisem wyniku w CRM. Dwa wywołania procedury odzyskiwania po upływie limitu i ponowne zlecenie dostarczenia mają pozostawić jedną próbę o nieznanym wyniku. Próba przeszła w Foundation e9adefa.
 
 ### F2 · 55–57 · kontrola pary przed planowaniem
 
@@ -1341,3 +1341,7 @@ Dla nowych kopii DEMO dodano porównanie próbnych usunięć i wyników wysyłek
 ### F2 · 42, 52, 58 i 59 · stany dostępu i powiadomienia
 
 W powiadomieniach rozdzielono wszystkie i niezakończone prace. Cofnięcie delegacji blokuje także ponowienie eksportu. Wygasający certyfikat, cofnięty dostęp do kalendarza i wyłączone 2FA mają osobne oznaczenia. Dodano dwie próby. W F3 na e9adefa przeszły 332 testy backendu, w tym odzyskanie po przyjęciu przez lokalny SMTP.
+
+### F2 · 60–64 · formularze instalacji i dostępu
+
+Poprawiono odstępy, nagłówki i opcje instalacji, wygląd pól kodu i dane zaproszenia. Błędne pole na ekranach 61 i 63 ma teraz własny komunikat i fokus. Test obejmuje niemieckie logowanie i neutralną odpowiedź resetu. Weryfikacja w CI.
