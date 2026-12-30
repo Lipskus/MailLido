@@ -1342,3 +1342,7 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
  .nightDesk>aside .agendaHeadline{padding-top:.4em}
  .nightDesk>aside>.stack{gap:1.1em}
 }
+
+.agendaHealth.offline{color:#a32b25;font-weight:700}
+main.dark .agendaHealth.offline{color:#ffafa2}
+.agendaHealth:focus-visible,.agendaHealth:hover{text-decoration:underline}

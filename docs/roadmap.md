@@ -783,3 +783,7 @@ Jasny widok udostępnia wątek, plan, szczegóły, powiązania i przejście do p
 ### F2 · 27 · powiększenie karty i wyniki w Actions
 
 Dla 565092b przeszło [290 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52804148921), w tym filtrowanie kampanii i odczyt wykluczeń. W c021dd6 przeszło 267 testów backendu z trasą decyzji opiekuna i sprawdzeniem jej nieobecności w produkcji. Dodano oddzielny test powiększenia Chromium do 200% w profilu tymczasowym oraz zestawienie 67 ekranów i 59 powrotów po testach w CI. Podsumowanie liczbowe nie zawiera treści wiadomości ani zrzutów. Czeka na wynik.
+
+### F2 · 54 · powrót ze stanu skrzynek
+
+W 4653bde przeszło 290/291 prób. Powiązania dublowały odsyłacz do wątku. Usunięto drugi odsyłacz, zachowując ścisły test wyboru. Agenda pokazuje czas ostatniego sukcesu po odłączeniu głównej skrzynki oraz liczbę nierozliczonych prób. Powrót z listy skrzynek lub problemów przywraca fokus wiersza i zaznaczenia. Dodano wariant jasny i ciemny. [Foundation c021dd6](https://github.com/Lipskus/MailLido/actions/runs/52805666122) zakończyło 8/8 zadań, w tym 267/267 testów backendu i 10/10 CRM.
