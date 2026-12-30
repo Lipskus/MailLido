@@ -1773,3 +1773,20 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
  .dispatch .weekPlan td button{min-height:44px}
  main[data-screen="26"] .bar h1{margin-right:.5em}
 }
+.phoneIdentity{display:flex;align-items:center;gap:1em}
+.phoneIdentity>.avatar{font-size:1.28em;flex:none}
+.phoneIdentity>.stack{min-width:0}
+.phoneIdentity>.stack>.row+.row{margin-top:.25em;font-size:.92em}
+.phoneIdentity .row,.phoneRelations>.row{flex-wrap:wrap}
+.phoneIdentity a,.phoneRelations a{color:inherit;text-decoration:none}
+.phoneIdentity a:hover,.phoneRelations a:hover{text-decoration:underline}
+.phoneRelations>.row>:is(a,.row){display:flex;align-items:center;border:1px solid var(--line);border-radius:.5em;padding:.5em .7em;min-height:3em;gap:.45em}
+.phoneRelations .stack>*+*{display:block;margin:0}
+.phoneSave{display:flex;justify-content:flex-end;align-items:center;gap:.85em;border-top:1px solid var(--line);padding-top:.75em}
+main[data-screen="66"] .task .phoneSave [data-action=saveTask]{position:static;margin:0}
+@media(max-width:480px){.phoneRelations{font-size:.87em}.phoneIdentity{align-items:flex-start;gap:.6em}}
+.callScopes{display:flex;align-items:center;gap:1em;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 1.15em}
+.callScopes button{padding:.75em .1em;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0}
+.callScopes button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+.callScopes a{margin-left:auto}
+@media(max-width:600px){.callScopes{gap:.5em;font-size:.88em}.callScopes a{margin:.5em 0}}

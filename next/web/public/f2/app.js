@@ -390,8 +390,12 @@ function deliver(c,text){
 function jobList(){
  return mailIds.filter(i=>conversation(i).task&&(!limited()||conversation(i).task.owner===ewa))
 }
-function selectedJob(){
+function scopedCalls(scope){
  const ids=jobList()
+ if(limited()||!scope)return ids
+ return ids.filter(i=>(conversation(i).task.owner===s.role)===(scope==='mine'))
+}
+function selectedJob(ids=jobList()){
  if(!ids.includes(s.activeJob))s.activeJob=ids[0]||0
  return s.activeJob
 }
@@ -403,15 +407,19 @@ function companySteps(){
  )).join('')
 }
 function workQueue(){
- const i=selectedJob(),c=conversation(i),t=jobList().includes(i)?c.task:null
- return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+tabs(limited()?[[32,'Moje']]:[[32,'Zespół'],[4,'Dzisiaj']])+grid(
-  (limited()?'':reminders())+companySteps()+heading('Telefony · '+jobList().length)+jobList().map(k=>{
+ const scope=limited()?'':s.callScope||''
+ const ids=scopedCalls(scope)
+ const i=selectedJob(ids),c=conversation(i),t=ids.includes(i)?c.task:null
+ const scopes='<div class="callScopes">'+[['mine','Moje'],['assigned','Zlecone przeze mnie'],['','Zespół']].map(([key,label])=>
+  btn('callScope:'+(key||'team'),label+' ('+scopedCalls(key).length+')',key===scope?'current':'flat').replace('<button','<button aria-pressed="'+(key===scope)+'"')).join('')+link(4,'Dzisiaj')+'</div>'
+ return title('Plan / Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+(limited()?tabs([[32,'Moje']]):scopes)+grid(
+  (scope?'':(limited()?'':reminders())+companySteps())+heading('Telefony · '+ids.length)+ids.map(k=>{
    const job=conversation(k).task
    return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),
     job.rule==='linked'?tag('Powiązano z zainteresowaniem'):job.rule==='pending'&&!job.result?stack(tag('Zainteresowanie · propozycja powiązania'),delegate?btn('linkTask:'+k,'Powiąż telefon'):''):'',
     job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
-  }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()?'':agendaTable()),
-  limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):taskForm(i))
+  }).join('')+(t?'':'Brak przydzielonych zadań')+(limited()||scope?'':agendaTable()),
+  limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):scope&&!t?stack(heading('Brak telefonów w tym widoku'),btn('callScope:team','Pokaż zespół')):taskForm(i))
 }
 function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
@@ -425,8 +433,8 @@ function taskForm(i=0){
   select('owner',de?'Zugewiesen an':'Przypisane do',[ewa,adam],c.task?.owner),
   input('when','Termin',c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')),
   area('note',de?'Notiz':'Notatka',c.task?.note??(de?'Angebot besprechen.':'Omówić ofertę.')),
-  '<p class="warn small" id="access">⚠ '+(de?'Ewa hat keinen Zugriff auf die Unterhaltung':'Ewa nie ma dostępu do wątku')+'</p>',
-  btn('saveTask',save,'primary full'),c.task&&!c.task.result?btn('cancelTask',de?'Aufgabe abbrechen':'Anuluj zadanie'):'')
+  '<p class="warn small" id="access"'+(c.task&&c.task.owner!==ewa?' hidden':'')+'>⚠ '+(de?'Ewa hat keinen Zugriff auf die Unterhaltung':'Ewa nie ma dostępu do wątku')+'</p>',
+  id===66?'<div class="phoneSave">'+btn('discardPhone',de?'Abbrechen':'Anuluj')+btn('saveTask',save,'primary')+'</div>':btn('saveTask',save,'primary full'),c.task&&!c.task.result?btn('cancelTask',de?'Aufgabe abbrechen':'Anuluj zadanie'):'')
 }
 
 const quickKinds=['Zainteresowanie','Telefon','Materiały','Odmowa','Sprzeciw','Polecenie']
@@ -490,8 +498,8 @@ function mobileConversation(i,c,person,thread){
  const count=1+Number(!c.removedLetter)+(c.messages||[c.sent]).filter(Boolean).length
  const tabs=labels.map((label,j)=>btn('phoneTab:'+j,label+(j?'':' ('+count+')'),'flat').replace('<button','<button aria-pressed="'+(j===0)+'" aria-controls="phonePanel'+j+'"')).join('')
  const lead=stack(between(heading(esc(person[2])),btn('otherActions',de?'Mehr':'Więcej','flat')),
-  row(ava(name),profile,firm),row(icon('mail'),esc(contactMail(i)),i?'':row(icon('phone'),esc(s.phone))),
-  row(i?'':link(3,'Porty'),i?'':link(31,'12 000 EUR'),tag(adam),c.task?tag(esc(c.task.owner)):''),
+  '<div class="phoneIdentity">'+ava(name)+stack(row('<b>'+profile+'</b>','/',firm),row(icon('mail'),esc(contactMail(i)),i?'':row(icon('phone'),esc(s.phone))))+'</div>',
+  '<div class="phoneRelations">'+row(i?'':link(3,icon('archive')+' Porty'),i?'':link(31,stack(offer,'12 000 EUR')),row(icon('user'),adam),c.task&&c.task.owner!==adam?row(icon('phone'),esc(c.task.owner)):'')+'</div>',
   '<div class="phoneTabs">'+tabs+'</div>')
  const detail=stack(heading(labels[1]),esc(person[2]),esc(contactMail(i)),tag(c.folder),c.task?esc(c.task.when):'')
  const related=stack(heading(labels[2]),profile,firm,i?'':link(31,offer),c.task?link(32,de?'Aufgaben':'Zadania','jobLink'):'')
@@ -1114,7 +1122,7 @@ function action(a,k){
   render();root.querySelector('[data-action="calendarDate:'+k+'"]')?.focus();return
  case 'plannerMode':s.plannerMode=k;break
  case 'meet':openMeeting(k);break
- case 'openJob':s.activeJob=+k;location.hash=url(32);break
+ case 'openJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'step':s.activities[k].done=!s.activities[k].done;break
  case 'recordNote':
   if(!val('recordMemo'))return notice('Wpisz treść notatki.')
@@ -1126,6 +1134,10 @@ function action(a,k){
    else field(name).selectedIndex=0
   }
   filterCases();persist();field('caseSearch').focus();return
+ case 'callScope':
+  if(id!==32||limited()||!['mine','assigned','team'].includes(k))return
+  s.callScope=k==='team'?'':k
+  render();root.querySelector('[data-action="callScope:'+k+'"]')?.focus();return
  case 'job':s.activeJob=+k;break
  case 'threadNote':
    if(!val('threadNote'))return notice('Wpisz notatkę.')
@@ -1140,11 +1152,12 @@ function action(a,k){
    el.setAttribute('aria-pressed',String(j===+k));$('#phonePanel'+j).hidden=j!==+k
   })
   return
- case 'closeTask':taskMode=false;break
+ case 'discardPhone':case 'closeTask':taskMode=false;break
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
    if(!val('when')||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
    s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
+   if(id===32&&s.callScope&&!scopedCalls(s.callScope).includes(i))delete s.callScope
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
  case 'result':{
   if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.')
@@ -1279,7 +1292,7 @@ document.addEventListener('click',e=>{
  if(anchor){
  if(anchor.matches('.agendaHealth')&&anchor.hash===url(27)){s.attemptFilter='open';persist()}
  if(anchor.matches('.item'))s.afterSend=null
- if(anchor.matches('.jobLink'))s.activeJob=currentId()
+ if(anchor.matches('.jobLink')){delete s.callScope;s.activeJob=currentId()}
  if(anchor.matches('.recipientLink')){s.person=currentId();s.page=1;s.status=s.filter=s.lang='';s.bulk=[]}
  dialog.close();if(anchor.hash===location.hash){listMode=false;render()}return}
  if(button){
@@ -1292,7 +1305,7 @@ document.addEventListener('click',e=>{
   if(origin){panelOrigin=origin;attachPanelReturn(true)}
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
-  if(name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
+  if(name==='discardPhone'||name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
   if(name==='send'&&!dialog.open)reveal('.messageBody')
   if(name==='job')reveal('.grid aside')
  }
@@ -4526,7 +4539,7 @@ function extra(a,k){
  }
  case 'focusDailyNote':field('agendaNote')?.focus();return
  case 'agendaItem':s.agendaId=+k;break
- case 'agendaJob':s.activeJob=+k;location.hash=url(32);break
+ case 'agendaJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyGroup;break
  case 'agendaNote':{
   if(!val('agendaNote'))return notice('Wpisz treść notatki.')

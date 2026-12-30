@@ -1175,3 +1175,7 @@ Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane
 ### F2 · weryfikacja 6a61a2f
 
 [GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52830592297) · 360/360 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. Zmiany po odświeżeniu dotyczą 39 z 59 par. Na zrzucie 390 px adres konta nachodził na poniedziałkową partię. Wprowadzono zawijanie w pierwszej kolumnie i trzy próby szerokości z wyborem piątku. [Foundation 6378268](https://github.com/Lipskus/MailLido/actions/runs/52831792514) · 8/8 zadań, backend 314/314, CRM 10/10. Przeszła niezależna obsługa statusu dziennika i niedostępnego pomiaru kliknięć.
+
+### F2 · 32 i 66 / próby 27 i 43
+
+Dla telefonów rozdzielono Moje, Zlecone przeze mnie i Zespół. Zmiana wykonawcy wyprowadza z nieaktualnego filtra. Widok Ewy nie pokazuje liczników zespołu. Mobilny panel ma osobne odrzucenie edycji bez usuwania zapisanego zadania. Stan ostrzeżenia wynika z wybranego wykonawcy również po powrocie. W nagłówku wątku są firma, dane kontaktu i nazwa szansy obok kwoty. [F2 4d66500](https://github.com/Lipskus/MailLido/actions/runs/52831288294) · 361/361 z wyszukiwaniem domeny i telefonu.
