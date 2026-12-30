@@ -33,7 +33,8 @@ export function localTeam(room,delegate,fail){
    if(stopped||data.kind==='ready')return
    if(delegate&&data.kind!=='result'&&!(data.kind==='request'&&data.action==='send'))return fail()
    const copy=structuredClone(data)
-   pending=pending.then(()=>call('post',code,copy)).catch(()=>{revision=-1;fail()})
+   pending=pending.then(()=>call('post',code,copy)).then(()=>true).catch(()=>{revision=-1;fail();return false})
+   return pending
   }
  }
  async function poll(){
@@ -43,7 +44,7 @@ export function localTeam(room,delegate,fail){
    if(stopped)return
    for(const data of response.messages){
     team.onmessage({data})
-    if(!delegate&&data.kind==='result')await call('ack',code,data.key)
+    if(!delegate&&data.kind==='result'&&await pending)await call('ack',code,data.key)
    }
    if(!delegate)await pending
    revision=response.revision

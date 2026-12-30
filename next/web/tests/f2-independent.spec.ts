@@ -199,3 +199,33 @@ test('11 · two profiles, stale reply, explicit review and downgrade to read-onl
   await expect(mail).not.toContainText('Odpowiedź drugiej osoby')
  }finally{await other.close()}
 })
+
+test('43 · rejected handoff preserves the result draft and never shows false completion',async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await hit(page,'saveTask')
+  const outcome=field(other,'outcome')
+  await expect(outcome).toBeVisible()
+  await outcome.fill('Ustalono rozmowę na piątek')
+  let reject=true
+  await other.route('**/__f2/session',async route=>{
+   const body=route.request().postDataJSON()
+   if(reject&&body.op==='post'&&body.value?.kind==='result'){
+    reject=false
+    await route.fulfill({status:503,body:'{}'})
+   }else await route.continue()
+  })
+  await hit(other,'result')
+  await expect(other.getByRole('status')).toContainText('Nie potwierdzono operacji')
+  await expect(outcome).toHaveValue('Ustalono rozmowę na piątek')
+  await expect(other.locator('main')).not.toContainText('Zakończone')
+  await hit(other,'result')
+  await open(page,'zadania')
+  await expect(page.locator('main')).toContainText('Ustalono rozmowę na piątek')
+  await expect(other.locator('main')).toContainText('Zakończone')
+  await page.reload()
+  await expect(page.locator('[data-action^="job:"]')).toHaveCount(1)
+  await expect(page.locator('main')).toContainText('Ustalono rozmowę na piątek')
+ }finally{await other.close()}
+})

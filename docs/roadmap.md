@@ -745,3 +745,9 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 Dodano próby PL i DE z surową odpowiedzią po nadaniu na lokalny odbiornik testowy. Odpowiedź zatrzymuje drugi krok, a uprawniony operator w wydzielonej usłudze może potwierdzić jednoznaczne STOP. Sprawdzamy zgodność nadawcy, skrzynki, zdarzenia i przyjętego listu, utratę prawa, dwukrotne pobranie odpowiedzi, powtórzenie decyzji i ponowny import ze zmianą skrzynki. Zwykła odpowiedź ze słowem „stop” w pytaniu nie tworzy sprzeciwu. Oczekujemy na wynik CI. Zakres to marketing v1 w bazie testowej i usługa v2 bez nowej trasy produkcyjnej.
 
 [Kontrola 7fb48fd](https://github.com/Lipskus/MailLido/actions/runs/52802819281/job/163444447860) zakończyła się przed pytest na formatowaniu warunku potwierdzającego pierwotne przyjęcie listu. Zastosowano układ warunku z Ruff. Próba odpowiedzi STOP nie jest jeszcze zaliczona.
+
+### F2 · 01 i 43 oraz F3 · 59
+
+[Prototyp ca6353a](https://github.com/Lipskus/MailLido/actions/runs/52801950108) zakończył 283 z 284 prób powodzeniem. Adam nie zobaczył wyniku telefonu po powrocie do zadań. Przyczyny tego pojedynczego przekroczenia czasu nie potwierdzono. Usunięto ponowne montowanie niezmienionego formularza i lokalne oznaczanie wyniku jako zakończonego przed potwierdzeniem właściciela. Nowy test przerywa pierwsze przekazanie kodem 503 i sprawdza odzyskanie wyniku po ponowieniu. Bez wydłużania oczekiwania w próbie 01.
+
+[Backend b0d4537](https://github.com/Lipskus/MailLido/actions/runs/52803067725/job/163445270498) przeszedł 250/250 prób. Potwierdzono oba języki po odebraniu STOP, braku uprawnień, zwykłej odpowiedzi, powtórzeniu zdarzenia i ponownym imporcie po sprzeciwie.

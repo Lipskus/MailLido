@@ -222,20 +222,28 @@ function sharedField(record){
  return box(heading('Etykieta współdzielona · berths'),input('sharedName','Etykieta',record.name),'<span data-revision="'+record.revision+'">Wersja '+record.revision+'</span>',row(btn('renameField','Zapisz etykietę'),btn('refreshField','Odczytaj aktualną wersję')))
 }
 
+const pendingOutcomes=new Set()
 function connectTeam(){
  if(!team)return
  team.onmessage=({data})=>{
   if(handlePeer(data))return
   if(!delegate&&data.kind==='ready')return publishTasks()
   if(delegate&&data.kind==='tasks'){
+   const incoming=new Map(data.items.map(x=>[x.i,x.task]))
+   const same=mailIds.every(i=>JSON.stringify(conversation(i).task||null)===JSON.stringify(incoming.get(i)||null))
+   if(same)return
    const oldKey=conversation(s.activeJob||0).task?.key
-   for(const i of mailIds)conversation(i).task=data.items.find(x=>x.i===i)?.task||null
+   for(const i of mailIds){
+    const c=conversation(i),task=incoming.get(i)
+    if(c.task&&(c.task.key!==task?.key||task?.result))pendingOutcomes.delete(c.task.key)
+    c.task=task||null
+   }
    persist()
    if(id===32){
     const old=field('outcome')?.value
     const key=oldKey
     render()
-    if(old&&field('outcome')&&key===conversation(s.activeJob||0).task?.key)field('outcome').value=old
+    if(old&&field('outcome')&&key===conversation(s.activeJob||0).task?.key&&!conversation(s.activeJob||0).task?.result)field('outcome').value=old
    }
   }
   if(!delegate&&!s.lockPeer&&data.kind==='result'&&mailIds.includes(data.i)){
@@ -908,7 +916,25 @@ function action(a,k){
    if(!val('when')||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
    s.activeJob=i;c.task={key:crypto.randomUUID(),rule:val('owner')===ewa?c.task?.rule:undefined,number:val('number'),when:val('when'),owner:val('owner'),note:val('note'),result:c.task?.result}
    publishTasks();taskMode=false;notice((s.taskLanguage==='Deutsch'?'Aufgabe gespeichert · ':'Zadanie zapisane · ')+c.task.owner);break
- case 'result':if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.');if(!val('outcome')||val('outcome').length>2000)return notice('Opisz wynik rozmowy. Maksymalnie 2000 znaków.');c.task.result=val('outcome');if(delegate)team?.postMessage({kind:'result',key:c.task.key,i,value:c.task.result});c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi');break
+ case 'result':{
+  if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.')
+  const value=val('outcome'),key=c.task.key
+  if(!value||value.length>2000)return notice('Opisz wynik rozmowy. Maksymalnie 2000 znaków.')
+  if(delegate&&team?.remote){
+   if(pendingOutcomes.has(key))return notice('Oczekiwanie na potwierdzenie wyniku.')
+   pendingOutcomes.add(key)
+   const result=team.postMessage({kind:'result',key,i,value})
+   Promise.resolve(result).then(accepted=>{
+    if(!accepted)pendingOutcomes.delete(key)
+    else if(pendingOutcomes.has(key))notice('Oczekiwanie na potwierdzenie wyniku.')
+   })
+   return
+  }
+  c.task.result=value
+  if(delegate)team?.postMessage({kind:'result',key,i,value})
+  c.folder='Do odpowiedzi';notice('Wynik przekazany Adamowi')
+  break
+ }
  case 'wait':c.folder=s.view='Czekam na zespół';break
  case 'deleteLetter':c.removedLetter=true;notice('Wiadomość w lokalnym koszu.');break
  case 'restoreLetter':conversation(+k).removedLetter=false;break
