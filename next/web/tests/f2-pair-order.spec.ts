@@ -19,13 +19,17 @@ test('26 · one sort order for CRM and public copies retains the selected pair',
  await expect(selected).toContainText('EDGE-20261227')
 })
 
-test('39, 55, 65 · desktop navigation pictograms keep the links accessible',async({page})=>{
+test('01, 39, 55, 65 · shared navigation keeps the same labels, destinations and brand',async({page})=>{
  await page.setViewportSize({width:1301,height:900})
+ const nav=page.locator('main>header')
+ const signature=()=>nav.locator('a').evaluateAll(nodes=>nodes.map(el=>[el.getAttribute('href'),el.textContent,el.querySelector('img')?.getAttribute('src'),el.querySelectorAll('svg').length]))
+ await page.goto('/f2/#/poczta/marta')
+ const baseline=await signature()
+ expect(baseline).toHaveLength(9)
  for(const route of ['raport-sprzedazy','kopie-zapasowe','pierwszy-dzien']){
   await page.goto('/f2/#/'+route)
-  const nav=page.locator('main>header')
-  await expect(nav.locator('a>svg[aria-hidden=true]')).toHaveCount(8)
   await expect(nav.getByRole('link',{name:'Kontakty',exact:true})).toBeVisible()
+  expect(await signature()).toEqual(baseline)
   expect(await nav.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy()
  }
 })

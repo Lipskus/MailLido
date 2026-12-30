@@ -35,9 +35,6 @@ const paths={
  database:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
  shield:'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6',
  contacts:'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2q0-5 7-5t7 5v2M16 4q6 4 0 8M18 15q4 1 4 6',
- campaign:'M3 9h6l11-5v16L9 15H3zM9 9v6M5 15l2 6h4l-2-6',
- sales:'M3 20V4M3 20h18M6 15l5-6 4 3 6-8M16 4h5v5',
- report:'M12 3a9 9 0 1 0 9 9h-9zM15 2v7h7q-1-6-7-7',
  phone:'M6 3H3c-1 10 8 19 18 18v-5l-5-2-2 2c-3-1-5-3-6-6l2-2-2-5z',world:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',file:'M5 2h10l5 5v15H5z M14 2v6h6M9 12h7M9 16h6',building:'M3 22V7h5V2h8v8h5v12z M8 10v1m4-1v1m4 3v1m-4-1v1m-4-1v1m4 3v4',search:'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0',bell:'M4 17h16l-2-4V9a6 6 0 0 0-12 0v4z M10 20q2 3 4 0',mail:'M2 5h20v14H2z M2 6l10 7L22 6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l4 2',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2q0-5 8-5t8 5v2',archive:'M2 4h20v4H2z M4 8v12h16V8 M10 12h4',bin:'M3 6h18 M5 6l1 15h12l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',send:'M2 10l20-8-8 20-3-9z M11 13L22 2',date:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',chat:'M3 4h18v13H9l-5 4v-4H3z'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const iconBtn=(a,k,t)=>'<button class="flat" data-action="'+a+'" aria-label="'+t+'" title="'+t+'">'+icon(k)+'</button>'
@@ -317,12 +314,11 @@ function switchPreviewRole(){
   if(own.log)s.log[59]=own.log
  }
 }
-const sectionIcons={4:'date',5:'contacts',6:'building',1:'mail',18:'campaign',29:'sales',32:'date',37:'report'}
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
   link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
-  const label=([39,55,65].includes(id)?icon(sectionIcons[i]):'')+(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
+  const label=(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   return active(id)===i?'<a class="active" aria-current="'+(i===id?'page':'location')+'" href="'+url(i)+'">'+label+'</a>':link(i,label)
  }).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
 }

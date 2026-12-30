@@ -1385,3 +1385,7 @@ W jednym rzędzie mieszczą się podpisy i filtry na dużym ekranie. Nazwa i ter
 ### F2 · 04 i 67 · terminy telefonu
 
 Naprawiono kwalifikowanie piątkowego telefonu do wtorkowych zadań. Oba widoki rozróżniają daty przyszłe, dzisiejsze, zaległe i do ustalenia. Ciemna karta ma osobne wiersze terminu oraz statusu, obie karty mają ikony danych kontaktowych. Próba 27 obejmuje cztery daty w dwóch motywach, w tym 31 lutego. W próbie prywatności notatki wybrano grupę z piątkową propozycją.
+
+### F2 · wspólna belka zgodna z korektą F1
+
+Weryfikacja reguły „Jedna belka jak w 01–03” rozstrzyga rozbieżność z ikonami działów na grafikach 39, 55 i 65. Wycofano wyjątek dla tych trzech grafik. Próba porównuje dziewięć linków, ich teksty, cele, znak i ikony ze wzorcem 01 oraz sprawdza szerokość 1301 px. Zmiany w archiwum kopii pozostają.
