@@ -1087,3 +1087,7 @@ Panel kontekstu otwiera kartę osoby i firmy także dla kolejnych wątków. Prof
 ### F2 · 01, 29 i 65 / kontrola powrotu 11
 
 Porównanie 03424ab pokazało zmianę przewinięcia w 11, mimo zachowania odpowiedzi. Przywracamy pozycję listy i rozmowy po odświeżeniu tego samego wątku przy tej samej szerokości. Nowy wątek zaczyna się od góry. Usunięto podwójny tytuł pierwszego dnia i zredukowano odstępy kart szans. [1ee4114](https://github.com/Lipskus/MailLido/actions/runs/52824921861) · 345/345 prób wraz z decyzjami i kontrolą wydania.
+
+### F3 · 35 / eksport w katalogu testowym
+
+Dodano osobne żądania zlecenia i jednorazowego pobrania CSV. Próby kontrolują odwołanie praw przed i po przygotowaniu, dostęp innej osoby, powtórzenie i odrzucenie mieszanej listy. Wygenerowanie danych między operacjami wywołuje test. Produkcyjna konfiguracja nie ma tych tras. Oczekuje na sprawdzenie kontraktu i testy GitHub.

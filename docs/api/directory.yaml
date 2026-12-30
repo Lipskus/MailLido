@@ -138,6 +138,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/Window'
           description: ''
+  /api/v2/exports/:
+    post:
+      operationId: exports_create
+      tags:
+      - exports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportSelection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExportSelection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExportSelection'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportTicket'
+          description: ''
+  /api/v2/exports/download/:
+    post:
+      operationId: exports_download_create
+      tags:
+      - exports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportTicket'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExportTicket'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExportTicket'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
   /api/v2/fields/:
     get:
       operationId: fields_list
@@ -915,6 +967,26 @@ components:
           maxItems: 8
       required:
       - name
+    ExportSelection:
+      type: object
+      properties:
+        people:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 10000
+          minItems: 1
+      required:
+      - people
+    ExportTicket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
     FieldDefinition:
       type: object
       properties:

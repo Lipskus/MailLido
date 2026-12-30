@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
@@ -79,3 +80,63 @@ def test_same_revision_does_not_authorize_an_unreviewed_replacement(people):
     Person.objects.filter(pk=own.pk).update(phone="654321")
     assert advance(user, identifier, download=True) is None
     assert DirectoryExport.objects.get().state == "blocked"
+
+
+def test_export_request_and_single_download_require_the_original_user(people):
+    user, other, own, foreign = people
+    requester, outsider = Client(), Client()
+    requester.force_login(user)
+    outsider.force_login(other)
+    path = "/api/v2/exports/"
+    download = path + "download/"
+    data = {"people": [str(own.pk)]}
+    fmt = "application/json"
+    assert requester.post(path, data, content_type=fmt).status_code == 404
+    assert requester.post(download, {}, content_type=fmt).status_code == 404
+    Person.objects.filter(pk=own.pk).update(name="=1+1", phone="+48123")
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        for bad in [[], [str(own.pk)] * 2, ["invalid"]]:
+            assert requester.post(path, {"people": bad}, content_type=fmt).status_code == 400
+        mixed = {"people": [str(own.pk), str(foreign.pk)]}
+        assert requester.post(path, mixed, content_type=fmt).status_code == 403
+        assert not DirectoryExport.objects.exists()
+        result = requester.post(path, data, content_type=fmt)
+        assert result.status_code == 202
+        ticket = result.json()
+        assert ticket == {"id": str(DirectoryExport.objects.get().pk)}
+        assert requester.post(download, ticket, content_type=fmt).status_code == 409
+        assert advance(user, ticket["id"]) == "ready"
+        assert outsider.post(download, ticket, content_type=fmt).status_code == 403
+        assert requester.get(download).status_code == 405
+        response = requester.post(download, ticket, content_type=fmt)
+        assert response.status_code == 200
+        assert response["Cache-Control"] == "no-store"
+        assert response["Content-Disposition"] == 'attachment; filename="people.csv"'
+        assert response.content == b"name,phone,language,country\r\n'=1+1,'+48123,,\r\n"
+        assert requester.post(download, ticket, content_type=fmt).status_code == 409
+    assert AuditEvent.objects.filter(action="directory.export_downloaded").count() == 1
+
+
+@pytest.mark.urls("directory.urls")
+@pytest.mark.parametrize("prepared", [False, True])
+def test_export_api_cannot_recover_a_blocked_file_after_regrant(people, client, prepared):
+    user, _, own, _ = people
+    client.force_login(user)
+    path = "/api/v2/exports/"
+    fmt = "application/json"
+    ticket = client.post(path, {"people": [str(own.pk)]}, content_type=fmt).json()
+    if prepared:
+        assert advance(user, ticket["id"]) == "ready"
+    member = Membership.objects.filter(user=user)
+    member.update(can_export=False)
+    if not prepared:
+        assert advance(user, ticket["id"]) is None
+    response = client.post(path + "download/", ticket, content_type=fmt)
+    assert response.status_code == (403 if prepared else 409)
+    assert b"Anna" not in response.content
+    member.update(can_export=True)
+    assert client.post(path + "download/", ticket, content_type=fmt).status_code == 409
+    job = DirectoryExport.objects.get()
+    assert job.state == "blocked" and not job.selection and not job.fingerprint
+    assert AuditEvent.objects.filter(action="directory.export_blocked").count() == 1
+    assert not AuditEvent.objects.filter(action="directory.export_downloaded").exists()
