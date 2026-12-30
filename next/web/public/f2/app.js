@@ -999,6 +999,15 @@ function personalCopy(){
  const body=s.custom||s.text||plain
  return body.includes('STOP')&&body.includes('https://link.zespol.example/r/demo')?body:body+'\n\n'+plain.split('\n').at(-1)
 }
+function variantSamples(){
+ if(s.version!=='PL'||!s.versionResult||s.translationHold)return ''
+ const subject=s.fields[22]?.subject||offer
+ const shared=s.text||plain
+ const links=plain.split('\n').at(-1)
+ const samples=[['Marta',personalCopy()],['Centrala',shared.replace(/^Dzień dobry Pani Marto,?/,'Dzień dobry,')]]
+ return '<section class="variantSamples">'+samples.map(([label,body])=>box(heading(label+' · 2B'),esc(subject),'<pre>'+esc(body.includes('STOP')?body:body+'\n'+links)+'</pre>')).join('')+'</section>'
+}
+function unresolved(text){return /\{\{|\}\}|\$\{|\[\[|\]\]/.test(text)}
 function contentVersions(){
  const source=(title,text)=>stack(heading(title),'<pre class="source">'+esc(text)+'</pre>')
  return stack(
@@ -1033,13 +1042,13 @@ function participation(paused,action){
 }
 function extraPanel(n){
  switch(n){
- case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||''),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
+ case 1:return stack(heading('Kontrola odpowiedzi'),row(btn('machine','Automat'),btn('human','Odpowiedź człowieka')),s.incoming||'',heading('Przekazanie'),input('forwardTo','Adres docelowy',s.forwardTo||'','email'),area('forward','Osobny szkic',s.forward||''),s.blockedFile?btn('unblockFile','Odłącz plik'):btn('blockFile','Dołącz Plan.pdf'),s.blockedFile?'Kwarantanna · wysyłka zablokowana':'',btn('forwardMail','Przekaż'),s.forwarded?'Przekazano w symulacji':'',btn('bundle',esc(s.recipe?.label||'Telefon i szansa')),s.bundlePreview?bundleSummary():'',s.bundleBlocked?'Brak prawa tworzenia szans. Wybierz osobno telefon.':'')
  case 5:return stack(heading('Adresaci w firmie Port'),...annaAddresses.map((mail,k)=>row('Anna Nowak · '+(k===0?'Zakupy · Port':k===1?'Biuro · Port':'Biuro · Marina'),btn('choose:'+k,'Napisz do '+mail))),heading('Przynależność Marty'),esc(s.affiliation||'Port'),s.employerChanged?'Kampania wstrzymana · sprawdź pracodawcę':'')
  case 8:return stack(heading('Zapisana grupa'),tag('Kontakty: '+(people.length+s.contacts.length+(s.importRows||[]).length)),tag('Zatwierdzony skład: '+(s.frozen??'—')),s.frozenMembers?'<details><summary>Stały skład</summary>'+s.frozenMembers.map(n=>'<p>'+esc(n.name)+' · '+esc(n.address||'Bez adresu')+'</p>').join('')+'</details>':s.removedGroup?'':btn('freeze','Zatwierdź skład'),s.removedGroup?'Grupa usunięta':btn('removeGroup','Usuń grupę'))
  case 9:return stack(heading('Wklej tabelę · CSV lub TSV'),area('paste','Pierwszy wiersz zawiera nazwy kolumn',s.paste||''),row(input('companyHeader','Kolumna firmy',s.sourceMap?.company||'Firma'),input('addressHeader','Kolumna adresu',s.sourceMap?.address||'E-mail')),btn('pasteTable','Sprawdź nagłówki'),s.pasteResult?esc(s.pasteResult):'',s.pasteBatch?stack(table('Firma|Adres',s.pasteBatch.map(r=>[esc(r.company),esc(r.address)])),btn('draftBatch','Przenieś do szkicu kampanii')):'')
 
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
- case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),contentVersions())
+ case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),variantSamples(),contentVersions())
  case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
  case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
@@ -1834,7 +1843,7 @@ function extra(a,k){
  case 'blockFile':case 'unblockFile':s.blockedFile=a==='blockFile';break
  case 'forwardMail':
   if(s.blockedFile)return notice('Plik w kwarantannie.')
-  if(!val('forwardTo')||!val('forward'))return notice('Podaj adres i treść.')
+  if(!val('forwardTo')||!field('forwardTo').validity.valid||!val('forward'))return notice('Podaj adres i treść.')
   s.letters??=[];s.letters.unshift({subject:offer,body:s.forward,to:s.forwardTo,sender:email})
   s.forward='';s.forwarded=true;break
  case 'keepBundle':
@@ -1949,6 +1958,7 @@ function extra(a,k){
  case 'useOld':case 'oldFile':if(s.retired)return notice('Wersja wycofana.');approveAttachment(true);break
  case 'retire':s.retired=true;break
  case 'custom':
+  if(unresolved(val('custom')))return notice('Uzupełnij pole personalizacji.')
   s.custom=val('custom')
   if(s.fields[22])s.fields[22].custom=s.custom
   invalidateContent();break
@@ -1968,6 +1978,7 @@ function extra(a,k){
   return
  }
  case 'adopt':
+  if(unresolved(s.template?.body||''))return notice('Uzupełnij pole personalizacji.')
   if(!s.template?.body.includes('STOP')||!s.template.body.includes('https://link.zespol.example/r/demo'))return notice('Uzupełnij STOP i adres rezygnacji w szablonie.')
   s.text=s.template.body;s.copyRevision=(s.copyRevision||1)+1
   if(s.fields[22])s.fields[22].text=s.text
@@ -1977,6 +1988,8 @@ function extra(a,k){
   s.translationChoice=s.version+(a==='fallback'?' → PL · wszystkie 3 kroki':' · odbiorca pominięty')
   s.versionResult='';invalidateContent();break
  case 'variantCheck':
+  if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
+  if(val('subject')!==(s.fields[22]?.subject||offer)||val('text')!==(s.text||plain))return notice('Zapisz wersję przed sprawdzeniem.')
   s.version=val('version')
   s.translationHold=s.version!=='PL';s.translationOmitted=false;s.translationChoice=''
   if(s.fields[22])s.fields[22].version=s.version
@@ -2219,6 +2232,7 @@ function extra(a,k){
    delete values.versionFilter
   }
   if(id===22){
+   if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
    if(!val('text').includes('STOP')||!val('text').includes('https://link.zespol.example/r/demo'))return notice('Zachowaj STOP i adres rezygnacji.')
    s.text=val('text');s.copyRevision=(s.copyRevision||1)+1;invalidateContent()
   }

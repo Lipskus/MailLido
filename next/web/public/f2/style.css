@@ -665,3 +665,4 @@ main[data-screen="30"] .salesDesk aside .between{border-bottom:1px solid var(--l
  .workspace.calendarDesk{grid-template-columns:26% minmax(0,1fr)}
  .calendarDesk .grid.module{grid-template-columns:59% 41%}
 }
+.variantSamples pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}

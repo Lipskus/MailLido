@@ -328,3 +328,7 @@ W dwóch kartach Ewa potwierdza propozycję przypisaną do klucza bieżącego te
 ### F2 · 42, wariant 58
 
 Google i Microsoft mają osobną zajętość bez tytułów, porównanie godzin z lokalnymi spotkaniami z 24.01.2025 oraz osobne kopie według identyfikatora spotkania. Odłączenie dostawcy usuwa jego zajętość i blokuje kolejne wywołania. Lokalne spotkanie zostaje. [Test](../next/web/tests/f2-provider-sync.spec.ts) — do weryfikacji w CI. Przebieg c77b89c: [226/226](https://github.com/Lipskus/MailLido/actions/runs/52762129794), [8/8](https://github.com/Lipskus/MailLido/actions/runs/52762129752).
+
+### F2 · 12, 16, 45 oraz indeks przebiegów
+
+[Macierz](product-pl/f2-proby.md) prowadzi do 59 prób podstawowych i dodatkowych testów dla każdego numeru. Nie oznacza to ukończenia wszystkich wariantów. Dodano sprawdzenie błędu adresu po kwarantannie, anulowania rezygnacji, pojedynczej decyzji po powrocie i osobnych podglądów 2B. Wariant DE z brakiem danych nie pokazuje kopii PL. Kontrole dotyczą prototypu. W F3 na 1b0bd01 przeszło [8 zadań](https://github.com/Lipskus/MailLido/actions/runs/52762444235), w tym 5 prób przeglądarkowych frontendu.
