@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) · 299/299 prób prototypu, **0/67 identycznych PNG**. [Foundation 8cf473d](https://github.com/Lipskus/MailLido/actions/runs/52810214012) · 8/8 zadań, 284 testy backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1b18355](https://github.com/Lipskus/MailLido/actions/runs/52809503374) · 299/299 prób prototypu, **0/67 identycznych PNG**. [Foundation 1ffe707](https://github.com/Lipskus/MailLido/actions/runs/52813270253) · 8/8 zadań, 287 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -867,3 +867,9 @@ Wprowadzono daty i prawdopodobieństwa dla pierwszych dziesięciu przykładowych
 ### F2 · 30 i 53 · ponowne dołączenie dokumentu
 
 Wersje 1 i 2 oferty Portu oraz angielska kopia wymagają rozpoznanych adresów tej firmy w Do, DW i UDW. Sama domena nie wystarcza. Przykładowy cennik ogólny pozostaje dostępny po zmianie firmy. Sprawdzenie dotyczy danych demonstracyjnych, bez udostępniania plików lub wysyłki. Testy rozróżniają oba rodzaje materiałów.
+
+### Weryfikacja F3 · 1ffe707
+
+[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52813270253) zakończyło 8/8 zadań. Przeszło 287 testów backendu i 10 prób CRM. Schemat OpenAPI i typy TypeScript katalogu v2 po ponownym wygenerowaniu nie wykazały zmian. Produkcyjne przekazanie własności v1 nadal jest jednostronne.
+
+[Prototyp 151406f](https://github.com/Lipskus/MailLido/actions/runs/52812476843) zakończył 302 z 303 testów powodzeniem. Próby 03 i 30 przeszły. W 08 dodatkowy licznik powtarzał nazwę rozwijanego elementu. Zawężenie selektora w 1ffe707 czeka na wynik.
