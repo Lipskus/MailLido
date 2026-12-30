@@ -782,6 +782,7 @@ function render(){
  if(id===46&&!denied)previewSender()
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.dataset.screen=String(id)
+ attachPanelReturn()
  if(id===63)resetCountdown()
  if(oldScreen===id){
   if($('.inbox .list'))$('.inbox .list').scrollTop=listTop
@@ -886,6 +887,49 @@ document.addEventListener('change',e=>{
   s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
  }
 })
+// Retain a row reference across re-renders of a stacked detail panel.
+let panelOrigin=null
+const detailTargets={
+ 3:{person:'.results>aside'},
+ 6:{firm:'.crmList>aside'},
+ 26:{batch:'.dispatchRows>aside',queueInfo:'.dispatchRows>aside'},
+ 43:{inspectBox:'.accountDesk .inspector'},
+ 47:{domainRow:'.domainDesk>aside'},
+ 50:{auditItem:'.auditDesk>aside'},
+ 52:{pickTls:'.tlsDesk>section:nth-of-type(2)'},
+ 55:{pickPair:'.pairSummary'}
+}
+function attachPanelReturn(focus=false){
+ if(!panelOrigin)return
+ const {selector,action,index}=panelOrigin
+ const panel=root.querySelector(selector)
+ const origin=root.querySelectorAll('[data-action="'+action+'"]')[index]
+ if(!panel||!origin?.getClientRects().length||!matchMedia('(max-width:760px)').matches){
+  panelOrigin=null
+  return
+ }
+ const host=selector==='.pairSummary'?panel.parentElement:panel
+ const back=document.createElement('button')
+ back.type='button'
+ back.className='detailBack'
+ back.textContent='← Wróć do wiersza'
+ back.addEventListener('click',returnToRecord)
+ host.prepend(back)
+ if(focus){
+  back.focus({preventScroll:true})
+  back.scrollIntoView({block:'start',inline:'nearest'})
+ }
+}
+function returnToRecord(){
+ if(!panelOrigin)return
+ const {action,index}=panelOrigin
+ panelOrigin=null
+ root.querySelector('.detailBack')?.remove()
+ const origin=root.querySelectorAll('[data-action="'+action+'"]')[index]
+ if(!origin?.getClientRects().length)return focusContent()
+ origin.focus({preventScroll:true})
+ origin.scrollIntoView({block:'center',inline:'nearest'})
+}
 function reveal(selector){
  const el=$(selector)
  if(!el)return
@@ -893,7 +937,7 @@ function reveal(selector){
  void el.offsetWidth
  el.classList.add('arrive')
 }
-function navigate(){const previous=id;dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
+function navigate(){panelOrigin=null;const previous=id;dialog.close();taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
  if(previous===14&&id===1)root.querySelector('a[href^="'+url(14)+'?person="]')?.focus()
  if([4,67].includes(id)&&[26,27,43].includes(previous))root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.focus()
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
@@ -1168,7 +1212,12 @@ document.addEventListener('click',e=>{
  dialog.close();if(anchor.hash===location.hash){listMode=false;render()}return}
  if(button){
   const [name,key]=button.dataset.action.split(':')
+  const selector=detailTargets[id]?.[name]
+  const origin=selector&&root.contains(button)&&matchMedia('(max-width:760px)').matches?
+   {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null
+  if(origin)panelOrigin=null
   action(name,key)
+  if(origin){panelOrigin=origin;attachPanelReturn(true)}
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
   if(name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('.thread [data-action=task]')?.focus()
@@ -1250,6 +1299,9 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.isComposing&&!dialog.open&&e.target.matches('.auth input')){
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
+ }
+ if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&panelOrigin&&root.querySelector('.detailBack')?.parentElement.contains(e.target)){
+  e.preventDefault();return returnToRecord()
  }
  if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&replyPerson()){e.preventDefault();location.hash=url(1)+'?person='+replyPerson();return}
  if(e.key==='Escape'&&!dialog.open&&taskMode){taskMode=false;render();root.querySelector('[data-action=task]')?.focus()}})

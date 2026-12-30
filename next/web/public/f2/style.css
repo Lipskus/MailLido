@@ -1610,3 +1610,8 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .results aside .event:nth-of-type(4):before{content:'Ⅱ';color:var(--ink)}
 .results aside .event p{font-size:.92em;line-height:1.35}
 .results .tools>input[type=search]{border:1px solid var(--line);border-radius:.45em;padding:.5em .7em;background:var(--bg);color:var(--ink)}
+.detailBack{display:none}
+@media(max-width:760px){
+ .detailBack{display:block;grid-column:1/-1;scroll-margin-top:1em;min-height:44px;margin-bottom:.75em}
+ .detailBack:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}

@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation e3b4b3f](https://github.com/Lipskus/MailLido/actions/runs/52820288042) · 8/8 zadań, 297 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [187d391](https://github.com/Lipskus/MailLido/actions/runs/52819029339) · 323/323 prób prototypu, **0/67 identycznych PNG**. [Foundation 98e63c2](https://github.com/Lipskus/MailLido/actions/runs/52821426204) · 8/8 zadań, 299 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -808,7 +808,7 @@ W a6cbe3a [295/295 prób prototypu](https://github.com/Lipskus/MailLido/actions/
 
 ### F2 · 26 · ekran 55
 
-W 30264b0 przeszło [297/297 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
+W 30264b0 przeszło [299/299 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52807475172) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52807475147). Udział dużych różnic w porównaniu z b141cc1 zmniejszył się o 0,51 p.p. na ekranie 13 oraz o 0,42 p.p. na 30. Pozostają widoczne różnice.
 
 W widoku kopii dodano osobną symulację zapisu, odczytu i usunięcia próbki. Wynik dotyczy konkretnego miejsca i katalogu. Zmiana celu nie przenosi potwierdzenia. Częściowy transfer nie zastępuje ostatniego pełnego. Nie zapisano żadnych plików na zdalnym magazynie. Do weryfikacji w CI.
 
@@ -1011,3 +1011,7 @@ Sortowanie po utworzeniu w dowolnej tabeli zmienia kolejność obu archiwów. Wy
 ### F2 · 03, 20 i 26 · jedna godzina w trzech widokach
 
 Uczestnik bez nadania widzi termin z planu lub informację o braku miejsca. Nie wyświetla zapisanej na stałe środy o 14:30 ani historii dwóch nieistniejących wysyłek. Próba 38 sprawdza pierwszą pozycję przed zmianą pierwszeństwa, po niej i po wstrzymaniu.
+
+### F2 · 27 · powrót z panelu do wiersza
+
+Próba przy 360 i 720 px obejmuje odbiorców, kolejkę, skrzynki, domeny, audyt, TLS i drugą tabelę kopii. Wybór przenosi fokus do szczegółów. Powrót przyciskiem lub Escape wskazuje ten sam wiersz. Wynik oczekuje. W F3 potwierdzono obie kolejności scalenia i odczytu sprzeciwu, Foundation 8/8. Prototyp e3b4b3f przeszedł 328/328.
