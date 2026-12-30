@@ -1708,3 +1708,16 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .nightDesk .agendaContact>div{border-bottom:1px solid var(--line);padding:.38em 0}
 .nightDesk .agendaContact>div:last-child{border-bottom:0}
 .nightDesk>aside>.stack>.row:nth-child(3){padding-block:.55em;border-block:1px solid var(--line)}
+.phoneConversation .phoneTabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);gap:.65em}
+.phoneTabs [aria-pressed=true]{color:var(--accent);border-bottom:3px solid currentColor;border-radius:0}
+.phoneConversation [hidden]{display:none}
+.phoneConversation>.stack>.between h2{flex:1;font-size:1.28em}
+.phoneConversation>.stack>.row a{color:inherit;text-decoration:none}
+.phoneConversation>.stack>.row a:hover{text-decoration:underline}
+.phoneConversation>.stack>.row:first-of-type a{font-weight:bold}
+.phoneConversation>.stack>.row:nth-child(4)>a{padding:.52em;border:1px solid var(--line);border-radius:.5em}
+main[data-screen="66"]>.bar h1 a{text-decoration:none;color:var(--accent)}
+main[data-screen="66"] .taskMode>.task>.row:first-child{display:none}
+main[data-screen="66"] .taskMode>.task .box h3{margin:.25em 0;font-size:1.2em}
+main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
+@media(max-width:480px){.phoneConversation .phoneTabs{gap:0;font-size:.9em}}

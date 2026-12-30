@@ -1095,3 +1095,7 @@ Dodano osobne żądania zlecenia i jednorazowego pobrania CSV. Próby kontroluj�
 ### F2 · 67 / próba 52
 
 Lista najbliższych spotkań w ciemnej agendzie korzysta z kalendarza od 21 stycznia 2025, czyli dnia demonstracyjnego. Do trzech terminów z przejściem do edycji. Zmiana daty i odwołanie są widoczne po powrocie. Wartości otwartych szans w EUR i PLN liczone są oddzielnie.
+
+### F2 · 66 / próba 27 i F3 · 35
+
+W mobilnej rozmowie zakładki pokazują wątek, szczegóły i powiązania. Zmiana zakładki nie odtwarza edytora. Esc wraca do przycisku zadania. Test 360 px obejmuje szkic i fokus. [Foundation ec0ac09](https://github.com/Lipskus/MailLido/actions/runs/52826870875) · 8/8, backend 306/306 i CRM 10/10. Przeszły kontrole zgodności kontraktu i próby CSV.

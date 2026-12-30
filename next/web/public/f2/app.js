@@ -416,7 +416,7 @@ function workQueue(){
 function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
  const call=i?(de?'Anruf':'Telefon')+' · '+esc(customer(i)):de?'Marta anrufen':'Telefon do Marty'
- const label=c.task?call:de?'Neue Aufgabe':'Nowe zadanie'
+ const label=c.task||id===66?call:de?'Neue Aufgabe':'Nowe zadanie'
  const close=de?'Aufgabe schließen':'Zamknij zadanie'
  const save=c.task?(de?'Änderungen speichern':'Zapisz zmiany'):(de?'Aufgabe speichern':'Zapisz zadanie')
  return stack(
@@ -481,6 +481,24 @@ function commitQuick(i,n,c){
  c.notes.unshift(quickKinds[n]+' · '+summary)
  dialog.close();render();notice('Zapisano · bez wysyłki')
 }
+function mobileConversation(i,c,person,thread){
+ const name=i?person[0]:directoryName()
+ const firm=i?recordLink(7,i,person[1]):currentEmployer()
+ const profile=i?recordLink(2,i,name):link(2,esc(name))
+ const de=s.taskLanguage==='Deutsch'
+ const labels=de?['Unterhaltung','Details','Verknüpfungen']:['Wątek','Szczegóły','Powiązania']
+ const count=1+Number(!c.removedLetter)+(c.messages||[c.sent]).filter(Boolean).length
+ const tabs=labels.map((label,j)=>btn('phoneTab:'+j,label+(j?'':' ('+count+')'),'flat').replace('<button','<button aria-pressed="'+(j===0)+'" aria-controls="phonePanel'+j+'"')).join('')
+ const lead=stack(between(heading(esc(person[2])),btn('otherActions',de?'Mehr':'Więcej','flat')),
+  row(ava(name),profile,firm),row(icon('mail'),esc(contactMail(i)),i?'':row(icon('phone'),esc(s.phone))),
+  row(i?'':link(3,'Porty'),i?'':link(31,'12 000 EUR'),tag(adam),c.task?tag(esc(c.task.owner)):''),
+  '<div class="phoneTabs">'+tabs+'</div>')
+ const detail=stack(heading(labels[1]),esc(person[2]),esc(contactMail(i)),tag(c.folder),c.task?esc(c.task.when):'')
+ const related=stack(heading(labels[2]),profile,firm,i?'':link(31,offer),c.task?link(32,de?'Aufgaben':'Zadania','jobLink'):'')
+ return '<article class="thread phoneConversation stack" data-thread="'+i+'">'+lead+
+  '<div id="phonePanel0" class="stack">'+thread+
+  '</div><div id="phonePanel1" class="stack" hidden>'+detail+'</div><div id="phonePanel2" class="stack" hidden>'+related+'</div></article>'
+}
 function inbox(){
  const folders=folderNames
  const folder=s.view||s.folder
@@ -492,16 +510,18 @@ function inbox(){
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?sentLetters().length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const size=s.mailSize||12,page=Math.max(0,Math.floor(visible.indexOf(i)/size))
  const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?sentLetters().map((letter,k)=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="#/poczta/marta?list='+k+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
- const thread=person?'<article class="thread stack" data-thread="'+i+'"><div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+
+ const tools=person?'<div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>'):''
+ const body=person?
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?'Wczoraj':'21 sty, 10:15')+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter','Usuń tylko tę wiadomość')+'</details><hr>')+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint(link(3,'Porty')+' · Krok 3 zatrzymany po odpowiedzi'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait','Czekam na zespół'):'')+
- '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>'+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
+ '<div class="box reply stack">'+between('↩　Odpowiedź',btn('expand','Pełny edytor','flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft','Odpowiedź do: '+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply','Nowa odpowiedź','flat small')+btn('unknown','Brak wyniku','flat small'))+btn('send',icon('send')+' Wyślij','primary')+'</div></div>':''
+ const thread=person?id===66?mobileConversation(i,c,person,body):'<article class="thread stack" data-thread="'+i+'">'+tools+body+'</article>':'<div class="blank">'+(folder==='Wysłane'&&sentLetters().length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',spacer,
   i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
- return title('Poczta',btn('folders','Foldery　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))+
- '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
+ const top=id===66?title(link(1,'← '+(s.taskLanguage==='Deutsch'?'Post':'Poczta')),spacer,btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','flat')):title('Poczta',btn('folders','Foldery　⌄','desk'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))
+ return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){
  return [s.fields[5]?.firstName,s.fields[5]?.lastName].filter(Boolean).join(' ')||marta
@@ -1093,9 +1113,15 @@ function action(a,k){
    if(!val('threadNote'))return notice('Wpisz notatkę.')
    c.notes.unshift(val('threadNote'));notice('Notatka dodana do rozmowy');break
  case 'returnMail':s.view=c.folder='Do odpowiedzi';break
- case 'otherActions':return show($('.threadExtras').innerHTML)
+ case 'otherActions':return show((id===66?row(btn('archive','Archiwizuj'),btn('delay','Odłóż'),btn('trash','Do kosza'),btn('next','Następny wątek'),btn('quickMenu','Działania')):'')+$('.threadExtras').innerHTML)
  case 'task':if([2,35,36].includes(id))return show(taskForm());taskMode=true;break
  case 'focusContact':field('name')?.focus();return
+ case 'phoneTab':
+  if(id!==66||!['0','1','2'].includes(k))return
+  root.querySelectorAll('.phoneTabs button').forEach((el,j)=>{
+   el.setAttribute('aria-pressed',String(j===+k));$('#phonePanel'+j).hidden=j!==+k
+  })
+  return
  case 'closeTask':taskMode=false;break
  case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
@@ -1248,7 +1274,7 @@ document.addEventListener('click',e=>{
   if(origin){panelOrigin=origin;attachPanelReturn(true)}
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
-  if(name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('.thread [data-action=task]')?.focus()
+  if(name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
   if(name==='send'&&!dialog.open)reveal('.messageBody')
   if(name==='job')reveal('.grid aside')
  }
