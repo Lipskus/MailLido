@@ -1589,3 +1589,17 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .apiDesk #tokenOnce:not([hidden]){padding:1em;background:var(--sel);overflow-wrap:anywhere}
 .apiDesk code{user-select:all}
 .apiDesk td{white-space:normal;overflow-wrap:anywhere}
+.pairArchive table th button{font:inherit;padding:0;text-align:left;color:inherit}
+@media(min-width:1200px){
+ main[data-screen="55"]>.bar{padding-block:.27em;min-height:2.7em}
+ main[data-screen="55"]>.bar h1{font-size:1.12em}
+ main[data-screen="55"] .backupDesk>aside{padding:.42em 1.18em}
+ main[data-screen="55"] .backupDesk .pairArchive td{padding-block:.23em}
+ main[data-screen="55"] .backupDesk .pairArchive th{padding-block:.55em}
+ main[data-screen="55"] .backupDesk .pairArchive tr:not(:has(.current)) button b{font-weight:500}
+ main[data-screen="55"] .backupDesk .pairArchive+.pairArchive{padding-top:1.15em;margin-top:1.45em}
+ main[data-screen="55"] .backupDesk .pairSummary>div{font-size:.87em}
+ main[data-screen="55"] .pairSummary>div>*+*{margin-top:.18em}
+ main[data-screen="55"] .pairSummary .between{gap:.3em}
+ main[data-screen="55"] .pairSummary small{font-size:.96em}
+}

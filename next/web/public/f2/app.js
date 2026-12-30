@@ -743,7 +743,10 @@ function render(){
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
  if(id===30&&!denied)dealSelectionSummary()
- if(id===55&&!denied)backupProbeStatus()
+ if(id===55&&!denied){
+  backupProbeStatus()
+  root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
+ }
  if(id===15&&!denied)filterMaterials()
  if(id===11&&!denied)previewBounds()
  if(id===41&&!denied)filterKeys()
@@ -2426,11 +2429,12 @@ function pairTransfer(key,core){
 function backupDesk(){
  const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
  const key=s.backupKey||pairs[0]
+ if(s.oldestPairFirst)pairs.reverse()
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
   const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
   return '<section class="pairArchive">'+heading(icon(core?'archive':'mail')+description)+'<small>'+note+'</small>'+
-   table('Utworzono|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
+   table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent}=pairTransfer(k,core)
     const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
     return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat'),size,esc(sent),tag('✓ Poprawna'),trialResult(k),details]
@@ -2438,8 +2442,12 @@ function backupDesk(){
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
  const transfer=verified.startsWith('DEMO-')?s.pairSent[verified]:'28.12.2026 02:06'
+ const summary=(prefix,label,size)=>{
+  const {created,sent}=pairTransfer(key,prefix==='CRM')
+  return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),tag('Plik poprawny'))
+ }
  const settings=stack(heading('Harmonogram kopii zapasowych'),select('frequency','Częstotliwość',['Codziennie','Co tydzień']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),btn('testStorage','Testuj cel'),'<small id="backupProbe" aria-live="polite"></small>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),btn('save','Zapisz harmonogram'),btn('makePair','Wykonaj kopię próbnie','primary'),s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading('Szczegóły wybranej pary · '+esc(key)),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+stack(heading('Prywatny CRM'),'CRM-'+key,'5 GB',tag('Plik poprawny'))+stack(heading('Usługa rezygnacji'),'EDGE-'+key,'2 MB',tag('Plik poprawny'))+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading('Szczegóły wybranej pary · '+esc(key)),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading('Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228',trial=reconcileDecisions(key)
@@ -3434,6 +3442,7 @@ function extra(a,k){
    ['Magazyn',esc(s.pairDest?.[key]||'Magazyn NAS')],['Weryfikacja pliku','Poprawna'],['Próba odtworzenia',trialResult(key)]),
    'Weryfikacja pliku nie potwierdza zgodności danych obu usług.',btn('inspectPair:'+key,'Pokaż obie kopie','primary')))
  }
+ case 'sortPairs':s.oldestPairFirst=!s.oldestPairFirst;break
  case 'inspectPair':dialog.close();s.backupKey=k;s.repairGuide=false;break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break

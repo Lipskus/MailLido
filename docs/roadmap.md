@@ -1003,3 +1003,7 @@ Dwa warianty na trzeciej stronie poczty. Po utracie prawa otwarte okno blokuje p
 ### F3 · 31 i 42 · rezygnacja ze starego linku a kolejka
 
 Dwa warianty testowe. Zdarzenie z wcześniejszego adresu przychodzi między podglądem i zatwierdzeniem scalenia albo dopiero po zapisie. Rezerwacja na drugi adres istnieje przed scaleniem. Próby wymagają jednej decyzji, zablokowania zlecenia przed nadaniem i braku drugiej próby przy ponowieniu. Wykorzystują atrapę modułu publicznego. Oczekują na wynik.
+
+### F2 · 55 · wspólna kolejność obu tabel
+
+Sortowanie po utworzeniu w dowolnej tabeli zmienia kolejność obu archiwów. Wybrana para pozostaje ta sama. Szczegóły pokazują osobny czas transferu dla CRM i modułu publicznego. Wariant 26 obejmuje przeładowanie i zmianę kierunku sortowania. 8786195 przeszedł 326/326 prób.
