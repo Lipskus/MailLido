@@ -12,6 +12,11 @@ test('24/25 · desktop diagnostics, TLS editor and domain table occupy their int
    await page.goto('/f2/#/'+route)
    const columns=page.locator(query)
    await expect(columns).toHaveCount(edges.length)
+   await page.evaluate(async()=>{
+    const entering=document.getAnimations().filter(a=>a instanceof CSSAnimation&&a.animationName==="appear")
+    await Promise.all(entering.map(a=>a.finished))
+    await document.fonts.ready
+   })
    const boxes=await columns.evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()))
    for(const [i,x] of edges.entries()){
     const column=boxes[i]

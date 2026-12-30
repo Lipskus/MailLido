@@ -1047,3 +1047,7 @@ Wersja demonstracyjna pokazuje pięć kroków, nowa organizacja cztery dostępne
 ### F2 / F3 · wyniki 27 i próby 01
 
 [Chromium 1784c3f](https://github.com/Lipskus/MailLido/actions/runs/52822460733) · 336/336, natywne 200% na 67 trasach bez błędów pomiaru. [Foundation d193b91](https://github.com/Lipskus/MailLido/actions/runs/52823111870) · 8/8, backend 299/299, przeglądarka CRM 10/10. Dodano do sprawdzenia powtórzenie importu z tym samym oraz nowym kluczem po dwóch rodzajach blokady.
+
+### F2 · 51 / wyrównanie kolumn
+
+[Pomiar 5d08a5c](https://github.com/Lipskus/MailLido/actions/runs/52822614328) wykazał przesunięcie 4 px na wejściu przy 1440, 1586 i 1920 px. Animacja obejmuje teraz cały ekran diagnostyki. Pomiar czeka na zakończenie wejścia i załadowanie fontów. Próg poniżej 3 px pozostał bez zmian. Wynik wymaga ponownego przebiegu.
