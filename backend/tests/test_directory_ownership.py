@@ -245,3 +245,39 @@ def test_concurrent_ownership_requests_leave_one_decision(members, race):
     assert LoginSession.objects.filter(revoked=True).count() == (2 if accepted else 0)
     assert not MailboxGrant.objects.exists()
     current(third)
+
+
+@pytest.mark.parametrize("action", ["accept", "cancel", "decline"])
+def test_failed_audit_rolls_back_ownership_decision_and_all_sessions(members, monkeypatch):
+    (owner, first), (target, second), (_, third) = members
+    offer = propose(current(first), target.pk)
+    sessions = LoginSession.objects.order_by("pk").values_list("pk", "revoked")
+    before = list(sessions)
+    actor = first if action == "cancel" else second
+
+    def unavailable(*args):
+        raise RuntimeError("audit unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("directory.ownership.audit", unavailable)
+        with pytest.raises(RuntimeError, match="audit unavailable"):
+            resolve(current(actor), offer, action)
+
+    assert OwnershipOffer.objects.get(pk=offer).state == "pending"
+    assert list(sessions.all()) == before
+    for member in (owner, target):
+        stored = Membership.objects.get(pk=member.pk)
+        assert stored.role == member.role
+        assert stored.security_version == member.security_version
+    for client in (first, second, third):
+        current(client)
+    events = AuditEvent.objects.filter(target_id=str(offer)).order_by("pk")
+    assert list(events.values_list("action", flat=True)) == ["ownership.proposed"]
+
+    resolve(current(actor), offer, action)
+    state = {"accept": "accepted", "cancel": "cancelled", "decline": "declined"}[action]
+    assert OwnershipOffer.objects.get(pk=offer).state == state
+    assert events.filter(action="ownership." + state).count() == 1
+    assert Membership.objects.get(role="owner") == (target if action == "accept" else owner)
+    assert LoginSession.objects.filter(revoked=True).count() == (2 if action == "accept" else 0)
+    current(third)

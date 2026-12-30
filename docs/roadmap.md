@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [d121213](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób prototypu, **0/67 identycznych PNG**. [Foundation e9adefa](https://github.com/Lipskus/MailLido/actions/runs/52844280806) · 8/8 zadań, 332 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [d121213](https://github.com/Lipskus/MailLido/actions/runs/52843560462) · 390/390 prób prototypu, **0/67 identycznych PNG**. [Foundation 24d97c1](https://github.com/Lipskus/MailLido/actions/runs/52845486598) · 8/8 zadań, 332 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1361,3 +1361,7 @@ Porównanie nagłówków 67 wzorców wskazało trzy z ikonami działów. Piktogr
 ### F2 · 13 · zmiana źródła podczas scalania
 
 Przywrócono ścieżkę nad tytułem, oznaczenie wybranego stanowiska w tabeli i jasne tło listy. Zmiana stanowiska po potwierdzeniu wymaga ponownego potwierdzenia. Próba 09 sprawdza powrót z zachowanym wyborem i bez zgody na scalenie.
+
+### F3 · U4 · przerwanie zapisu do dziennika
+
+Nowa próba wymusza błąd dziennika po zmianie propozycji przekazania. Sprawdza trzy decyzje, stan propozycji, obie role, wersje zabezpieczeń, sesje trzech osób i pojedynczy wpis po ponowieniu. Dotyczy wyłącznie testowego katalogu v2.
