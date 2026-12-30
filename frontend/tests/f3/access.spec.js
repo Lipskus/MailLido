@@ -24,7 +24,7 @@ test('F3: downgrade invalidates open editor; viewer cannot update through API',a
  owner.once('dialog',d=>d.accept())
  await owner.locator('#permission button').click()
  await expect(owner.getByRole('status')).toContainText('Zmieniono rolę')
- await member.locator('#edit button').click()
+ await member.locator('#edit').getByRole('button',{name:'Zapisz',exact:true}).click()
  await expect(member.locator('#login')).toBeVisible()
  await login(member,name,secret)
  await expect(member.locator('[data-do=new]')).toHaveCount(0)

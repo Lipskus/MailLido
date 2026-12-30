@@ -125,3 +125,6 @@ Odbiór wizualny pozostaje otwarty: [pomiar](https://github.com/Lipskus/MailLido
 
 ### F3.3 · edycja i notatka w tej samej karcie
 Zapis formularza nie może po cichu zgubić szkicu w sąsiednim formularzu. Po ostrzeżeniu wycofaj zmiany tylko w jednym z nich. [Test CRM](../frontend/tests/f3/crm.spec.js) sprawdza odzyskanie nazwy, zachowanie notatki oraz odczyt po zalogowaniu.
+
+### Weryfikacja F2 / F3.3
+[149 testów](https://github.com/Lipskus/MailLido/actions/runs/52706422172) wraz z 07/50 przeszło, 0/67 identycznych PNG. W F3 zapis notatki po przywróceniu nazwy przeszedł; test odwołania roli musi klikać „Zapisz” po nazwie, bo dostępne jest też wycofanie zmian. Nadal wymagane odrzucenie zapisu w starej sesji i odmowa przez API po zalogowaniu.
