@@ -453,3 +453,9 @@ Po poprawieniu importów [backend w e83d278](https://github.com/Lipskus/MailLido
 ### Kontrola drugiej serii F2 i F3
 
 [756906e](https://github.com/Lipskus/MailLido/actions/runs/52773960255) przeszedł 247/248 prób. W nowej próbie 09 selektor dopasował panel osoby i panel następnego działania. Zawężono asercję do nagłówka panelu z historią scalenia. W [e83d278](https://github.com/Lipskus/MailLido/actions/runs/52774566330/job/163347662777) przeszło 6/6 testów frontendu, w tym anulowanie, błąd, kolejna strona zdarzeń i potwierdzenie podczas pauzy.
+
+### F3 · granica między katalogiem testowym i CRM
+
+- [6faf83a](https://github.com/Lipskus/MailLido/actions/runs/52774913505) zaliczył osiem zadań Foundation, w tym 7/7 testów frontendu. Import 201 kontaktów w Django, widok firmy w nowej karcie i powrót na stronę 3 DE przeszły w CRM.
+- Katalog `directory` jest włączony tylko w konfiguracji testowej. [Próby 06, 09 i 31](../backend/tests/test_directory_boundary.py) dotyczą API v2 w tej konfiguracji. Obejmują osoby o tym samym nazwisku, trzy adresy, dwie firmy, utratę praw, zmianę roli w innej sesji, wpisy grupy i ograniczenie dopisane do starego adresu po scaleniu.
+- CRM v1 nadal wymaga adresu. Powiązanie katalogu z rzeczywistym CRM, kontakt telefoniczny bez adresu i egzekwowanie sprzeciwu na wszystkich osobistych adresach pozostają otwarte. Nie przełączono instalacji na testowe API.
