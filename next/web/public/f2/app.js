@@ -33,6 +33,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ check:'M4 12l5 5L20 6',
  settings:'M9 3l1-2h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1z M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
  database:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
  shield:'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6',
@@ -3414,7 +3415,7 @@ function salesDesk(n){
    '<div class="board salesBoard '+(columns.length===5?'fiveStages':'')+'">'+columns.join('')+'</div>'
  }
  if(n===30){
-  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]).toLowerCase().includes(s.salesText)))
+  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
    const value=r=>s.dealOrder==='close'?forecastFor(r).close:r.name
@@ -3433,16 +3434,27 @@ function salesDesk(n){
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
-  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),dealLabel(target),row(ava(target.owner),target.owner),heading('Etapy szansy'),stageSettings(data),target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+  const rules=stack(heading('Reguły etapów zamkniętych'),
+   '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
+   row(icon('check'),'Wygrana · 100% · data i wartość końcowa lub brak kwoty'),
+   row(icon('check'),'Przegrana · 0% · wymagany powód utraty'))
+  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),
+   '<small>Zmiana kolejności dotyczy całego lejka. Nie przenosi szans między etapami.</small>',
+   heading('Etapy szansy'),stageSettings(data),rules,
+   heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),
+   target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':
+   stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
   const entries=visible.map(r=>{
    const info=forecastFor(r)
    const chance=info.chance
    const owner=row(ava(r.owner),r.owner)
-   const email=contactMail(r.i)
+   const past=!r.i&&s.employerChanged
+   const email=past?'Dawny kontakt · Port':contactMail(r.i)
+   const phoneLine=!r.i&&!past&&s.phone?'<small>'+esc(s.phone)+'</small>':''
    const check='<input type="checkbox" data-compare-deal="'+r.key+'" aria-label="Porównaj: '+esc(r.name)+'" '+(s.comparedDeals?.includes(r.key)?'checked':'')+'>'
    return [row(check,btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat')),
     row(ava(people[r.i][1]),esc(people[r.i][1])),
-    row(ava(customer(r.i)),stack(esc(customer(r.i)),'<small>'+esc(email||'Brak adresu')+'</small>')),
+    row(ava(customer(r.i)),stack('<b>'+esc(customer(r.i))+'</b>','<small>'+esc(email||'Brak adresu')+'</small>'+phoneLine)),
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
     chance==null||chance===''?'—':esc(chance)+'%',info?.close?esc(shortDate(info.close)):'—',owner]
   })

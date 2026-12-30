@@ -1751,3 +1751,7 @@ Z „Moje” można przejść do spraw bez terminu mimo ustawionych filtrów. Op
 ### F2 · pomiary 31ada9c
 
 [440/440 prób](https://github.com/Lipskus/MailLido/actions/runs/52864652423). Po poprawce pasek scalenia jest w pełni widoczny. Ponownie przeliczono 67 obrazów, 134 szerokości i 59 par powrotów. Tekst, akcje, panele i pola pozostały zgodne w 59/59 parach, obraz zmienił się w 39. Średnio 13,86% pikseli przekracza próg dużej różnicy względem F1. Brak identycznych PNG. Próby obsługi terminów w 9f36253 mają osobny przebieg.
+
+### F2 · 30 · historia firmy, scenariusz 19
+
+Wyszukiwanie szans obejmuje adres kontaktu. Po zmianie pracodawcy ani oferta EUR, ani PLN poprzedniej firmy nie pokazuje nowego adresu ani telefonu i nie daje się znaleźć przez nowy adres. Dodano reguły zamknięcia pod etapami i poprawiono gęstość tabeli. Lokalny test Chromium potwierdził 2 oferty przed zmianą i 0 po wyszukaniu nowego adresu. CI w toku.

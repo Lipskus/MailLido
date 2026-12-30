@@ -63,3 +63,31 @@ test('19 · notes and drafts stay on the selected opportunity when switching cur
  await page.goBack()
  await expect(page.locator('.dealActivity')).toContainText('Tylko EUR')
 })
+
+test('19 · sales search respects the historical employer for both Port offers',async({page})=>{
+ const find=async(value:string)=>{
+  await page.locator('[name=salesText]').fill(value)
+  await page.locator('[data-action=findDeals]').click()
+ }
+ const list='/f2/#/szanse-lista-i-etapy'
+ await page.goto(list)
+ await find('marta@port.example')
+ await expect(page.locator('[data-compare-deal=primary]')).toBeVisible()
+ await expect(page.locator('[data-compare-deal=second]')).toBeVisible()
+ await page.locator('[data-action=clearDeals]').click()
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ await page.locator('[name=affiliation]').fill('Nabrzeże')
+ await page.locator('[name=mail]').fill('nowy@nabrzeze.example')
+ await page.locator('[name=phone]').fill('123456789')
+ await page.locator('main [data-action=save]').click()
+ await page.goto(list)
+ await page.reload()
+ for(const key of ['primary','second']){
+  const row=page.locator('tr:has([data-compare-deal="'+key+'"])')
+  await expect(row).toContainText('Dawny kontakt · Port')
+  await expect(row).not.toContainText('nowy@nabrzeze.example')
+  await expect(row).not.toContainText('123456789')
+ }
+ await find('nowy@nabrzeze.example')
+ await expect(page.locator('[data-compare-deal]')).toHaveCount(0)
+})

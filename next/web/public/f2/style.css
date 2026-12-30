@@ -2370,3 +2370,20 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
 .searchDesk aside .row:has([name=noticeKind]){align-items:flex-end}
 .searchDesk aside .row label:has([name=noticeKind]){flex:1 1 9em}
 .searchDesk aside [data-action=readAllNotices]{text-align:left;white-space:normal;flex:1 1 10em;padding:.35em;color:var(--accent)}
+
+.dealList aside .stageSetting .stageLabel{background:transparent;color:inherit}
+.dealList aside .stageSetting{border:0;border-bottom:1px solid var(--line);border-radius:0}
+.dealList aside .stageSetting .tag{background:var(--sel);color:var(--accent)}
+.dealList td:nth-child(3) .stack{gap:0;line-height:1.13}
+.dealList td:first-child .row{align-items:center}
+.dealList td:first-child button.current{color:inherit}
+.dealList td:nth-child(3) small{color:var(--ink)}
+.dealList tr:has(.current) td{background:var(--sel)}
+@media(min-width:1200px){
+ main[data-screen="30"] .dealList section{padding:1.05em .7em}
+ main[data-screen="30"] .dealList section td{padding-block:.62em;font-size:.96em}
+ main[data-screen="30"] .dealList section td:first-child{width:19%}
+ main[data-screen="30"] .dealList section td:nth-child(3){width:21%}
+ main[data-screen="30"] .dealList aside>.stack>.stack>.row{flex-wrap:nowrap;align-items:flex-start}
+ main[data-screen="30"] .dealList aside>.stack>.stack>.row>svg{flex:none;color:var(--accent)}
+}
