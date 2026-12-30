@@ -815,3 +815,7 @@ W widoku kopii dodano osobną symulację zapisu, odczytu i usunięcia próbki. W
 ### F2 · 15 i 53 · biblioteka materiałów
 
 Dodano podgląd przykładowej oferty z odróżnieniem wersji 1 i 2, zachowanie wyszukiwania po powrocie i stan pustego wyniku. Kwarantanna nie pokazuje powiązań oferty ani przycisku załączania. Wycofana wersja traci podgląd. Test prototypu nie weryfikuje praw do pobrania pliku z rzeczywistego magazynu. Oczekuje na CI.
+
+### F3 · U4 · odebranie uprawnienia w trakcie eksportu katalogu
+
+W katalogu testowym odczyt strony eksportu blokuje wpis członkostwa do zakończenia pobrania danych. Nieudana walidacja nie tworzy zdarzenia udanego eksportu. Lista osób i eksport mają nagłówek private, no-store. Próba w dwóch sesjach sprawdza odebranie praw między pierwszą stroną z 50 osobami i kolejną z jednym wpisem. Nie obejmuje pobierania wcześniej wygenerowanego pliku. 

@@ -222,15 +222,22 @@ def once(user, operation, data, run):
 @extend_schema(parameters=[Query], responses=Page)
 @api_view(["GET"])
 def people(request):
-    return page(request)
+    response = page(request)
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @extend_schema(parameters=[Query], responses=Page)
 @api_view(["GET"])
+@transaction.atomic
 def export(request):
+    # Role changes and exports lock the same membership through serialization.
+    writer(request.user)
     require_export(request.user)
+    response = page(request)
+    response["Cache-Control"] = "private, no-store"
     audit(request.user, "directory.export")
-    return page(request)
+    return response
 
 
 @extend_schema(request=Create, responses=Result)

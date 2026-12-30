@@ -282,3 +282,40 @@ def test_rehearse_two_legacy_addresses_then_roll_back_with_history_and_blocks():
     assert OutboundBlock.objects.get().identity_id == keys[1]
     with override_settings(ROOT_URLCONF="config.urls"):
         assert [client.get(path).json() for path in paths] == before
+
+
+def test_export_rechecks_second_page_and_records_only_completed_reads():
+    org = Organization.objects.create(name="Port")
+    user, browser = operator(org, "adam")
+    other, _ = operator(org, "ewa")
+    second = Client()
+    second.force_login(user)
+    Person.objects.bulk_create([Person(owner=user, name=f"Port {i:02}") for i in range(51)])
+    Person.objects.create(owner=other, name="Port private")
+    url = base + "export/"
+    member = Membership.objects.filter(user=user)
+    events = AuditEvent.objects.filter(action="directory.export")
+    assert browser.get(url).status_code == 403
+    member.update(can_export=True)
+    assert browser.get(url, {"offset": -1}).status_code == 400
+    assert not events.exists()
+    first = browser.get(url)
+    assert first["Cache-Control"] == "private, no-store"
+    assert first.json()["total"] == 51
+    assert len(first.json()["items"]) == 50
+    assert events.count() == 1
+    query = {"offset": first.json()["next_offset"]}
+    member.update(can_export=False)
+    for client in (browser, second):
+        denied = client.get(url, query)
+        assert denied.status_code == 403
+        assert "Port 50" not in str(denied.content)
+    assert events.count() == 1
+    member.update(can_export=True, role="viewer")
+    assert second.get(url, query).status_code == 403
+    visible = second.get(base, query)
+    assert visible["Cache-Control"] == "private, no-store"
+    assert [row["name"] for row in visible.json()["items"]] == ["Port 50"]
+    member.update(role="member")
+    assert second.get(url, query).json() == visible.json()
+    assert events.count() == 2
