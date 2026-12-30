@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4b3b064](https://github.com/Lipskus/MailLido/actions/runs/52844819080) · 395/395 prób prototypu, **0/67 identycznych PNG**. [Foundation e6dcb74](https://github.com/Lipskus/MailLido/actions/runs/52847619844) · 8/8 zadań, 337 testów backendu i 10 CRM.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2498497](https://github.com/Lipskus/MailLido/actions/runs/52846870400) · 400/400 prób prototypu, **0/67 identycznych PNG**. [Foundation e6dcb74](https://github.com/Lipskus/MailLido/actions/runs/52847619844) · 8/8 zadań, 337 testów backendu i 10 CRM.
 
 ## Kolejność i warunki przejścia
 
@@ -1415,3 +1415,7 @@ Poprawiona próba walidacji odzyskania hasła w F2 przeszła wraz z całym zesta
 ### F2 · 13 i 55 · po pomiarze pozycji wierszy
 
 Na 13 zmniejszono odstęp przed porównaniem. Na 55 zgrupowano próbę magazynu z wynikiem i ustawiono obok siebie zapis oraz wykonanie. Dla częstotliwości tygodniowej można ustawić dzień. Próba 26 sprawdza jego powrót po odświeżeniu i odmowę wykonania kopii po niezapisanej zmianie.
+
+### F2 · weryfikacja 2498497
+
+[GitHub Actions](https://github.com/Lipskus/MailLido/actions/runs/52846870400) · 400/400 prób. Niezależnie sprawdzono 67 porównań RGBA, 134 szerokości zrzutów, 59 par po odświeżeniu, 59 zrzutów przy 360 px, powiększenie 200% dla 67 adresów i dziewięć stanów po interakcji. Wszystkie 67 obrazów nadal różni się od makiet. 59/59 bez zmian tekstu, widocznych pól, paneli i akcji. Różnice pikseli po odświeżeniu wystąpiły w 38 parach. Zestaw obejmuje sortowanie 30 i walidację 63, poprzedza ujednolicenie belki oraz ponowne dopracowanie 13 i 55.
