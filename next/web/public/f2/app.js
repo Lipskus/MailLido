@@ -3123,12 +3123,18 @@ function operationsReport(){
  const chart='<div class="volumes" aria-hidden="true">'+rows.map(([day,received,sent])=>'<div title="'+day+' · '+received+' / '+sent+'"><b style="height:'+received*3+'%"></b><i style="height:'+sent*3+'%"></i></div>').join('')+'</div>'
  const side=stack(heading('Raporty'),link(38,'Skrzynki','current'),link(37,'Kampanie'),link(39,'Sprzedaż'),link(43,'Diagnostyka skrzynek'))
  const filters=between(select('opsDays','Okres',['30 dni','7 dni'],duration+' dni'),select('sender','Skrzynka',names,address),download)
- const plot=stack(between(heading('Wolumen wiadomości'),tag('Przychodzące / przyjęte')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba',columns.slice(1).map((label,i)=>[label,totals[i+1]])))
- const load=stack(heading('Obciążenie zespołu'),table('Osoba|Telefony|Otwarte', [adam,ewa].map(name=>{
-  const jobs=jobList().map(i=>conversation(i).task).filter(job=>job.owner===name)
-  return [row(ava(name),name),jobs.length,jobs.filter(j=>!j.result).length]
+ const volume=totals.slice(1).reduce((sum,n)=>sum+n,0)
+ const share=n=>volume?(100*n/volume).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%':'—'
+ const plot=stack(between(heading('Wolumen wiadomości'),row('<span class="inVolume">Przychodzące</span>','<span class="outVolume">Przyjęte</span>')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba|Udział',columns.slice(1).map((label,i)=>[label,totals[i+1],share(totals[i+1])]).concat([['Razem',volume,share(volume)]])))
+ const ids=mailIds.filter(i=>threadMailbox(i)===address)
+ const waiting=ids.filter(i=>conversation(i).folder==='Do odpowiedzi')
+ const load=stack(heading('Obciążenie zespołu · teraz'),table('Osoba|Telefony|Otwarte|Zakończone', [adam,ewa].map(name=>{
+  const jobs=jobList().filter(i=>ids.includes(i)).map(i=>conversation(i).task).filter(job=>job.owner===name)
+  const open=jobs.filter(j=>!j.result).length
+  return [row(ava(name),name),jobs.length,open,jobs.length-open]
  })),link(32,'Przejdź do zadań'))
- const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
+ const queue='<div class="opsWaiting stack">'+heading('Do odpowiedzi · '+waiting.length)+waiting.map(i=>'<a href="'+mailURL(i)+'&box='+mailbox+'">'+esc(customer(i))+'</a>').join('')+'</div>'
+ const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
  return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
 function searchDesk(log){

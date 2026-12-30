@@ -1277,3 +1277,7 @@ Dodano ponowną kontrolę uprawnień po zebraniu danych i cztery próby dwóch s
 ### F2 · 39 · składowe kwot
 
 Kwoty w lejku i podsumowaniu walut otwierają listę szans. Dodano próbę dla negocjacji, wygranych, pustego wyniku i otwartych pozycji w EUR oraz PLN po odświeżeniu. Wynik weryfikuje CI.
+
+### F2 · 38 · obciążenie i korespondencja
+
+Filtr konta obejmuje telefony i kolejkę odpowiedzi. Każdy odnośnik prowadzi do właściwej skrzynki i wątku. Dodano porównanie sumy z CSV za siedem dni i zmianę konta po archiwizacji. Weryfikacja w CI.

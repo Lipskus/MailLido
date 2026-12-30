@@ -1862,3 +1862,8 @@ main[data-screen="35"] .triple th{background:var(--soft)}
 .salesAmount .between{flex-wrap:wrap}
 .salesAmount td:last-child{font-weight:600}
 .salesDesk td button[data-action^="salesAmount:"]{color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+.ops .volumes b,.ops .inVolume::before{background:var(--accent)}
+.ops .volumes i,.ops .outVolume::before{background:var(--ink)}
+.ops :is(.inVolume,.outVolume)::before{content:'';display:inline-block;width:.7em;height:.7em;border-radius:2px;margin-right:.4em}
+.opsWaiting{border-block:1px solid var(--line);padding:.8em 0;gap:.45em}
+.ops .opsChart section tbody tr:last-child{font-weight:650;background:var(--soft)}
