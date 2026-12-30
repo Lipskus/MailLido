@@ -1748,3 +1748,6 @@ main[data-screen="66"] .taskMode>.task .box h3 svg{color:var(--accent)}
 .nightDesk>section:nth-child(2)>.row:first-child a{padding:.75em 0;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
 .nightDesk>section:nth-child(2)>.row:first-child a:is(:hover,:focus-visible){border-color:var(--accent)}
 @media(max-width:1250px){.agendaDate{display:block;margin:.25em 0 0}}
+.dispatchRows [name=queueSender]{max-width:16em;width:100%;margin-top:0;text-overflow:ellipsis}
+.dispatchRows .row label:has([name=batchScope]){display:flex;align-items:center;gap:.45em;white-space:nowrap}
+.dispatchRows .row label:has([name=batchScope]) select{margin-top:0}

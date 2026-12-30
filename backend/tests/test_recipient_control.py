@@ -431,11 +431,12 @@ def test_csv_to_smtp_then_stop_across_mailboxes(
         assert deliver(second.pk, edge) == "not_claimed"
 
     if decision != "ordinary":
-        data.update(
-            request_key=str(uuid.uuid4()),
-            duplicate_policy="update",
-            csv=f"email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,{language}\n",
-        )
+        path = "/api/v1/contacts/import/apply/"
+        data = {
+            "request_key": str(uuid.uuid4()),
+            "duplicate_policy": "update",
+            "csv": f"email,name,language\nMARTA@PORT.EXAMPLE,Marta Nowak,{language}\n",
+        }
         assert client.post(path, data, content_type="application/json").json()["updated"] == 1
         assert Contact.objects.get().pk == contact.pk
         assert [i.state for i in queue("ewa@port.example")] == ["suppressed", "suppressed"]

@@ -1135,3 +1135,7 @@ Po zmianie nazwiska i firmy oba motywy wyświetlają aktualną kartę oraz praco
 ### F3 · 59 · korespondencja indywidualna PL i DE
 
 Próby serwerowe z odbiornikiem SMTP wyłącznie na 127.0.0.1 obejmują awarię symulowanej usługi publicznej, dokładną treść zwykłego tekstu z podpisem, brak nagłówków subskrypcji, odebranie uprawnienia skrzynki i blokadę adresu po przygotowaniu. Weryfikacja obejmuje jedną próbę nadania i brak ponowienia. Kod nadawania produkcyjnego pozostaje bez zmian.
+
+### F2 · 26 / próba 38 i F3 · 59
+
+W kolejce można wybrać skrzynkę i wyszukać kampanię lub nadawcę. Skrzynka bez partii nie pokazuje szczegółów innego konta. [Pierwsza kontrola 59](https://github.com/Lipskus/MailLido/actions/runs/52829757923) wykryła brak dwóch zmiennych po wydzieleniu przygotowania odbiornika. Powtórny import CSV ma teraz własne żądanie.
