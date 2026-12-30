@@ -274,9 +274,9 @@ function detail(r={},history){
  if(history){
   taskRows=history.tasks.results
   side.insertAdjacentHTML('beforeend',restrictions(r)+taskPanel(history))
-  const events=[...history.notes.map(n=>[n.created_at,n.author__username,n.text]),...history.conversations.map(t=>[t.updated_at,'Poczta',t.subject]),...history.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
-  events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
-  side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+list('Historia kontaktu',events.map(([time,actor,body])=>'<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p></article>')))
+  side.insertAdjacentHTML('beforeend',(canWrite()?'<form id="note"><label>Notatka wewnętrzna<textarea name="text" required maxlength="10000"></textarea></label>'+submit('Dodaj notatkę')+'</form>':'')+list('Ograniczenia',history.exclusions.map(e=>'<p>'+esc(e.scope)+' · '+esc(e.source)+'</p>'))+'<section id="contactEvents"></section>')
+  contactEvents(history)
+
  }
  if(!company&&r.company_id){
   const companyHash='#companies/'+encodeURIComponent(r.company_id)
@@ -287,6 +287,59 @@ function detail(r={},history){
   if(canWrite())form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
  }
  side.scrollIntoView({block:'nearest'})
+}
+// Keep private mail on the current card only. No raw HTML, remote images or storage.
+function contactEvents(data){
+ const panel=root.querySelector('#contactEvents')
+ if(!panel)return
+ const events=[...data.notes.map(n=>[n.created_at,n.author__username,n.text]),
+  ...data.conversations.map(t=>[t.updated_at,'Poczta',t.subject,t.id]),
+  ...data.submissions.map(t=>[t.created_at,t.campaign__name,t.subject])]
+ events.sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]))
+ panel.innerHTML=list('Historia kontaktu',events.map(([time,actor,body,id])=>
+  '<article><small>'+date(time)+' · '+esc(actor)+'</small><p>'+esc(body)+'</p>'+
+   (id&&/^[a-f0-9-]{36}$/i.test(id)?btn('readThread:'+id,'Otwórz wątek'):'')+'</article>'))
+}
+async function readThread(id,offset=0){
+ const selector='[data-do="readThread:'+id+'"]'
+ const trigger=root.querySelector('#contactEvents '+selector)
+ if(!trigger||!selected||section!=='contacts')return
+ root.querySelector('#mailPreview')?.remove()
+ let data
+ try{data=await api('conversations/'+id+'/?offset='+offset)}
+ catch(e){
+  if(e.code!==403&&e.code!==404)throw e
+ }
+ if(!trigger.isConnected)return
+ if(!data||data.thread.contact_id!==selected||data.thread.id!==id){
+  const panel=root.querySelector('#contactEvents')
+  panel.replaceChildren()
+  const refreshed=await api('contacts/'+selected+'/history/')
+  if(panel.isConnected)contactEvents(refreshed)
+  tell('Wątek nie jest już dostępny dla tego kontaktu.')
+  return '[data-do=cancel]'
+ }
+ const rows=data.messages.map(m=>'<article><small>'+esc(m.sender||'—')+' · '+date(m.received_at)+'</small><p>'+
+  esc(m.text||'Brak wersji tekstowej.').replaceAll('\n','<br>')+'</p>'+
+  m.attachments.map(f=>'<p>Załącznik · '+esc(f.name)+' · '+esc(f.size)+' B</p>').join('')+'</article>')
+ const controls=(offset?btn('readThread:'+id+':'+Math.max(0,offset-200),'Nowsze wiadomości'):'')+
+  (offset+rows.length<data.message_count?btn('readThread:'+id+':'+(offset+200),'Starsze wiadomości'):'')
+ trigger.insertAdjacentHTML('afterend','<section id="mailPreview" data-id="'+id+'" data-offset="'+offset+'">'+
+  btn('closeThread','Wróć do historii')+controls+list('Wiadomości',rows)+'</section>')
+ return '[data-do=closeThread]'
+}
+async function refreshMail(){
+ const panel=root.querySelector('#contactEvents')
+ if(!panel||!selected||section!=='contacts')return
+ const current=panel.querySelector('#mailPreview')
+ const restoreFocus=current?.contains(document.activeElement)
+ const data=await api('contacts/'+selected+'/history/')
+ if(!panel.isConnected)return
+ contactEvents(data)
+ if(current){
+  const target=await readThread(current.dataset.id,Number(current.dataset.offset))
+  if(restoreFocus)return target||'[data-do=cancel]'
+ }
 }
 async function openRecord(id,offset=0){
  const token=++epoch
@@ -308,6 +361,13 @@ async function perform(action,form){
  const [key,index]=action.split(':')
  const values=form?Object.fromEntries(new FormData(form)):{}
  if(key==='init')return session()
+ if(key==='readThread')return readThread(index,Number(action.split(':')[2]||0))
+ if(key==='closeThread'){
+  const preview=root.querySelector('#mailPreview')
+  if(!preview)return
+  preview.remove()
+  return '[data-do="readThread:'+preview.dataset.id+'"]'
+ }
  if(key==='readRecipient'||key==='retryRecipient')return recipientPanel(key==='retryRecipient')
  if(key==='login'){
   csrf=null
@@ -478,10 +538,11 @@ async function run(action,form){
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
  }finally{busy=false;root.inert=verifying}
- if(['backTasks','backCompany','cancel'].includes(action)&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
+ if(['backTasks','backCompany','cancel','readThread','closeThread'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
 }
 root.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return
+ if(root.querySelector('#mailPreview')){e.preventDefault();run('closeThread');return}
  if(!root.querySelector('aside #edit')||e.target.matches('select')||e.target.closest('details[open]'))return
  e.preventDefault()
  run('cancel')
@@ -510,18 +571,21 @@ async function verifySession(){
  if(!user||verifying||document.hidden)return
  if(busy){setTimeout(verifySession,120);return}
  const active=user
+ let focusTarget
  verifying=true
  root.inert=true
  root.style.visibility='hidden'
  try{
   const fresh=await api('session/')
   if(active===user&&(fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role))endLocalSession()
+  else if(active===user)focusTarget=await refreshMail()
  }catch{
   if(active===user)endLocalSession()
  }finally{
   verifying=false
   root.inert=busy
   root.style.visibility=document.hidden&&user?'hidden':''
+  if(focusTarget&&!document.hidden)root.querySelector(focusTarget)?.focus({preventScroll:true})
  }
 }
 document.addEventListener('visibilitychange',()=>{

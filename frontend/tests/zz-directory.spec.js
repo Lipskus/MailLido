@@ -1,6 +1,31 @@
+import {execFileSync} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {test,expect} from '@playwright/test'
 import {account} from './f3/account.js'
+
+function mailboxFixture(username,email,revoke=false){
+ execFileSync('../backend/.venv/bin/python',['manage.py','shell','-c',`
+import os
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+from contacts.models import Contact
+from conversations.models import Thread, Message
+from mailboxes.models import Mailbox, MailboxGrant
+if settings.SETTINGS_MODULE != 'config.dev_settings' or os.environ.get('CI') != 'true':
+    raise RuntimeError('Isolated CI database required')
+user=get_user_model().objects.get(username=os.environ['FIXTURE_NAME'])
+contact=Contact.objects.get(identity__email=os.environ['FIXTURE_EMAIL'])
+if os.environ['FIXTURE_MODE']=='remove':
+    MailboxGrant.objects.filter(user=user,mailbox__name=user.username).delete()
+else:
+    box=Mailbox.objects.create(organization_id=1,name=user.username)
+    MailboxGrant.objects.create(mailbox=box,user=user)
+    thread=Thread.objects.create(mailbox=box,contact=contact,subject='Poufna oferta Portu')
+    Message.objects.create(mailbox=box,thread=thread,direction='inbound',received_at=timezone.now(),
+        sender=contact.identity.email,text='Termin <b>piątek</b>',html='<img src="https://invalid.example/">')
+`],{cwd:'../backend',env:{...process.env,FIXTURE_NAME:username,FIXTURE_EMAIL:email,FIXTURE_MODE:revoke?'remove':'create'}})
+}
 
 test('F3 05: third DE page, company tab and restored contact row against Django',async({page})=>{
  test.setTimeout(90000)
@@ -36,6 +61,7 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  const contact=page.locator('tbody button.record').filter({hasText:prefix}).first()
  await expect(contact).toBeVisible()
  const name=await contact.innerText()
+ mailboxFixture(operator.name,name+'@port.example')
  const selected=button(name)
  await selected.click()
  const email=page.locator('#edit [name=email]')
@@ -53,6 +79,24 @@ test('F3 05: third DE page, company tab and restored contact row against Django'
  const state=await page.evaluate(()=>history.state)
  expect(state.offset).toBe(200)
  expect(JSON.stringify(state)).not.toContain('@port.example')
+ const thread=button('Otwórz wątek')
+ const preview=page.locator('#mailPreview')
+ await thread.click()
+ await expect(preview).toContainText('Termin <b>piątek</b>')
+ await expect(preview.locator('img,b')).toHaveCount(0)
+ await button('Wróć do historii').press('Escape')
+ await expect(thread).toBeFocused()
+ await expect(email).toHaveValue(name+'@port.example')
+ await thread.click()
+ await expect(preview).toBeVisible()
+ mailboxFixture(operator.name,name+'@port.example',true)
+ const reloaded=page.waitForResponse(r=>r.url().endsWith('/history/'))
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+ expect((await reloaded).ok()).toBeTruthy()
+ await expect(preview).toHaveCount(0)
+ await expect(thread).toHaveCount(0)
+ await expect(page.locator('main')).not.toContainText('Poufna oferta Portu')
+ await expect(language).toHaveValue('de')
  await email.press('Escape')
  await expect(selected).toBeFocused()
  await expect(language).toHaveValue('de')

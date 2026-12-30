@@ -505,3 +505,7 @@ F3 · [215/215 testów backendu](https://github.com/Lipskus/MailLido/actions/run
 ### Powrót do importu CSV po odświeżeniu
 
 [Próba 52778283767](https://github.com/Lipskus/MailLido/actions/runs/52778283767) pokazała utratę poprawionego adresu przy natychmiastowym odświeżeniu w starszym prototypie React pod /import. Zapis stanu sesji przeniesiono do fazy przed wyświetleniem zmiany. Próba wymaga dwóch kolejnych korekt z natychmiastowym przeładowaniem, bez opóźnień i bez osłabienia asercji. Dotyczy lokalnej sesji przeglądarki.
+
+### F3 · 05 i 22, korespondencja w karcie CRM v1
+
+W historii osoby można otworzyć wątek z prywatnego API i przejść po stronach. Treść jako tekst, bez pobierania obrazów i bez zapisywania listów w historii przeglądarki. Esc wraca najpierw do historii, potem do wybranego wiersza. Po powrocie do karty ponownie pobierane są uprawnione wpisy. Rozszerzenie [próby na trzeciej stronie DE](../frontend/tests/zz-directory.spec.js) sprawdza odebranie skrzynki przy otwartym liście. Oczekuje na CI.
