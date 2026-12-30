@@ -177,3 +177,26 @@ main[data-screen="60"] .auth{max-width:60em}
 .steps>aside{background:var(--bg)}
 .steps>aside button{width:fit-content}
 @media(max-width:760px){.auth .installChoices{display:block}.auth .setup>div+div{padding:0;border:0}.steps{display:block}}
+
+.weekPlan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em}
+.weekPlan progress,.campaignDirectory progress{display:block;width:100%;height:.65em}
+.weekPlan .box{padding:.75em}
+.campaignDirectory .metrics{grid-template-columns:repeat(3,1fr)}
+.campaignDirectory td button{text-align:left}
+.campaignDirectory td .row{flex-wrap:nowrap}
+.campaignDirectory section>.stack>.row{align-items:flex-end}
+.campaignDirectory .row label{flex:1}
+@media(min-width:1051px){
+ .campaignDirectory{grid-template-columns:71% 29%;font-size:.87em}
+ .campaignDirectory td{padding:.36em .55em}
+ .campaignDirectory td button{padding:.38em}
+ .campaignDirectory .avatar{width:2em}
+ .campaignDirectory td:nth-child(5){min-width:6em}
+ .campaignDirectory aside{background:var(--bg)}
+ .campaignDirectory td:first-child{font-weight:bold}
+ .campaignDirectory tr:has(.current){background:var(--sel)}
+ .results .tools{align-items:center}
+ .results .stateDot::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;border-radius:50%;background:var(--warn)}
+ .results .state-1::before{background:#3185e3}.results .state-2::before{background:var(--accent)}.results .state-3::before{background:#8192a3}
+}
+@media(max-width:760px){.weekPlan{grid-template-columns:repeat(2,minmax(0,1fr))}.campaignDirectory .row label{flex-basis:100%}}

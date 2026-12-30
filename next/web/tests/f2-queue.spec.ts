@@ -1,0 +1,15 @@
+import {test, expect} from '@playwright/test'
+test('F2: filtr kampanii, pauza w planie i przejście do wskazanego udziału',async({page})=>{
+ const click=(key:string)=>page.locator('[data-action="'+key+'"]').click({timeout:5000})
+ await page.goto('/f2/#/kampanie')
+ await page.locator('[name=campaignSearch]').fill('Porty Bałtyku')
+ await click('filterCampaigns')
+ await expect(page.locator('tbody tr')).toHaveCount(1)
+ await expect(page.locator('aside')).toContainText('Porty Bałtyku')
+ await page.goto('/f2/#/kolejka-wysylek')
+ await click('pause')
+ await expect(page.locator('.weekPlan progress[value="0"]')).toHaveCount(5)
+ await click('pause')
+ await click('queuePerson:80')
+ await expect(page.locator('.results aside')).toContainText('Odbiorca 81')
+})
