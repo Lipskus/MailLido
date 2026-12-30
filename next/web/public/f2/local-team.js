@@ -1,4 +1,4 @@
-// The Vite demo exchanges only the existing delegated views and call outcomes.
+// The Vite demo exchanges only the existing delegated views and explicitly authorized replies and call outcomes.
 // The owner tab still makes all workflow decisions.
 const storageKey='ml-f2-profiles'
 async function call(op,code,value,revision){
@@ -31,7 +31,7 @@ export function localTeam(room,delegate,fail){
   },
   postMessage(data){
    if(stopped||data.kind==='ready')return
-   if(delegate&&data.kind!=='result')return fail()
+   if(delegate&&data.kind!=='result'&&!(data.kind==='request'&&data.action==='send'))return fail()
    const copy=structuredClone(data)
    pending=pending.then(()=>call('post',code,copy)).catch(()=>{revision=-1;fail()})
   }
@@ -45,6 +45,7 @@ export function localTeam(room,delegate,fail){
     team.onmessage({data})
     if(!delegate&&data.kind==='result')await call('ack',code,data.key)
    }
+   if(!delegate)await pending
    revision=response.revision
   }catch{fail();end();return}
   if(!stopped)setTimeout(poll,500)

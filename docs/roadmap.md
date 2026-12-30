@@ -569,3 +569,9 @@ Dane kontaktu i firmy obok siebie, osobne przejście do odpowiedzi dla zaznaczon
 Osobne próbki EML dla Marty i centrali. Temat UTF-8 jest łamany pomiędzy znakami. Edycja wycofuje poprzednie linki. Próba DE bez pola nie udostępnia próbek. Lokalny odbiornik SMTP sprawdził dwie kopie, adresatów i treść. Są to przykłady, bez wysyłki do sieci.
 
 [Prototyp 5aad64c](https://github.com/Lipskus/MailLido/actions/runs/52782533056) 255/255 z wejściem klawiaturą na 67 tras. [Foundation 212ce2f](https://github.com/Lipskus/MailLido/actions/runs/52783135142) 8/8, w tym 221 prób backendu.
+
+### F2 · 11 · równoległa odpowiedź
+
+W symulacji Vite udostępnienie rozmowy daje domyślnie odczyt. Właściciel może osobno zezwolić na odpowiedź. Przeterminowane żądanie znika, a odebranie prawa usuwa oczekujące żądanie. Test dwóch niezależnych profili sprawdza pierwszą odpowiedź, zachowanie szkicu po konflikcie, jawne odświeżenie i odebranie dostępu. Sprawdzone lokalnie odrzucenie drugiej próby, potwierdzenie i cofnięcie uprawnień.
+
+[Prototyp 2157b41](https://github.com/Lipskus/MailLido/actions/runs/52782932467) przeszedł 256/256 prób, w tym zmianę terminu odbiorcy 100.

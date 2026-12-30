@@ -36,11 +36,13 @@ export function demoSessions(){
    if(!entry)return reply(404)
    if(entry.pair){
     const pair=entry.pair
+    if(pair.request&&now>=pair.requestUntil)delete pair.request
     if(op==='join'&&!entry.owner)return reply(200,{room:pair.room})
     if(op==='close'&&entry.owner){sessions.delete(pair.peer);sessions.delete(code);return reply(200)}
     if(op==='post'&&entry.owner&&['tasks','snapshot'].includes(value?.kind)){
      if(value.kind==='snapshot'&&value.locked){delete pair.tasks;pair.results=[]}
      if(value.kind!=='tasks'||!pair.snapshot?.locked)pair[value.kind]=value
+     if(value.kind==='snapshot'&&!value.canReply){delete pair.request;delete pair.receipt}
      pair.revision++
      return reply(200)
     }
@@ -50,9 +52,27 @@ export function demoSessions(){
      if(!pair.results.some(r=>r.key===value.key))pair.results.push({kind:'result',key:value.key,i:item.i,value:value.value})
      return reply(200)
     }
+    if(op==='post'&&!entry.owner&&value?.kind==='request'&&value.action==='send'){
+     if(!pair.snapshot?.canReply||pair.snapshot.locked||!pair.snapshot.access||
+       typeof value.body!=='string'||!value.body.trim()||value.body.length>12000||
+       !Number.isSafeInteger(value.version)||typeof value.token!=='string'||value.token.length>64)return reply(403)
+     if(pair.request)return reply(409)
+     pair.requestUntil=now+3000
+     pair.request={kind:'request',action:'send',token:value.token,body:value.body,version:value.version}
+     delete pair.receipt
+     return reply(200)
+    }
+    if(op==='post'&&entry.owner&&value?.kind==='receipt'){
+     if(pair.request&&pair.request.token===value.token){
+      delete pair.request
+      pair.receipt={kind:'receipt',token:value.token,message:value.message}
+      pair.revision++
+     }
+     return reply(200)
+    }
     if(op==='poll'){
-     if(entry.owner)return reply(200,{messages:pair.results})
-     return reply(200,{revision:pair.revision,messages:revision===pair.revision?[]:[pair.snapshot,pair.tasks].filter(Boolean)})
+     if(entry.owner)return reply(200,{messages:pair.request?[...pair.results,pair.request]:pair.results})
+     return reply(200,{revision:pair.revision,messages:revision===pair.revision?[]:[pair.snapshot,pair.tasks,pair.receipt].filter(Boolean)})
     }
     if(op==='ack'&&entry.owner){pair.results=pair.results.filter(r=>r.key!==value);return reply(200)}
     return reply(403)

@@ -91,7 +91,7 @@ function shareState(){
  persist()
  const access=!!s.shareMail&&!s.lockPeer
  const scheduling=!!s.shareSchedule&&!s.lockPeer
- team.postMessage({kind:'snapshot',locked:!!s.lockPeer,access,
+ team.postMessage({kind:'snapshot',locked:!!s.lockPeer,access,canReply:access&&!!s.allowReply,
   report:!s.lockPeer&&['limited','all'].includes(s.reportAccess)?sharedReport():null,
   capacity:scheduling?sharedCapacity():null,
   health:scheduling?{broken:!!s.broken,last:s.lastCheck?.[email]||'10:42'}:null,
@@ -119,7 +119,7 @@ function handlePeer(data){
   if(!s.lockPeer){
    switch(data.action){
     case 'send':
-     if(!s.shareMail)break
+     if(!s.shareMail||(team?.remote&&!s.allowReply))break
      if(s.rules?.all||s.archived){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
      else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
@@ -166,6 +166,7 @@ function handlePeer(data){
   const old=peerState
   peerState=data
   if(data.locked||!data.access)dialog.close()
+  if(team?.remote&&!data.canReply)pendingRequest=null
   if(data.locked||!old||old.locked||[1,2,11,24,37,43,49,54].includes(id)){
    const preserve=id===11&&old?.field&&!data.locked&&field('sharedName')?.value!==old.field.name
    if(!preserve)render()
@@ -197,7 +198,7 @@ function peerPage(){
    grid(stack(heading('Odbiór odpowiedzi'),table('Skrzynka|Stan|Ostatni sukces',[[email,h.broken?'Błąd odbioru':'Połączona',esc(h.last)]])),
     stack(heading('Dostępne skrzynki: 1'),id===43?link(54,'Wróć do stanu systemu'):link(43,'Sprawdź skrzynkę'),link(24,'Obciążenie konta')),'module')
  }
- if(id===1&&team?.remote&&peerState?.access){
+ if(id===1&&team?.remote&&peerState?.access&&!peerState.canReply){
   const m=peerState.mail
   return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),tag('Tylko odczyt'))
  }
@@ -714,10 +715,10 @@ function action(a,k){
  const previousHash=location.hash
  switch(a){
  case 'linkTask':return peerCommand('linkTask',{key:conversation(+k).task?.key})
- case 'peerSend':return peerCommand('send',{body:s.peerDraft,version:+field('peerDraft').dataset.version})
+ case 'peerSend':if(!s.peerDraft?.trim())return notice('Wpisz treść odpowiedzi.');return peerCommand('send',{body:s.peerDraft,version:+field('peerDraft').dataset.version})
  case 'peerMatch':return peerCommand('match',{index:+k})
  case 'peerWithdraw':return peerCommand('withdraw')
- case 'refreshPeer':delete s.draftVersion;team.postMessage({kind:'ready'});return
+ case 'refreshPeer':delete s.draftVersion;if(team.remote)return render();team.postMessage({kind:'ready'});return
  case 'refreshField':render();return
  case 'pickDefinition':s.defIndex=+k;delete s.log[11];break
  case 'renameField':{
@@ -731,8 +732,11 @@ function action(a,k){
  case 'grantReport':
   if(delegate||!team||!['all','limited','none'].includes(k))return
   s.reportAccess=k;shareState();break
- case 'grantMail':s.shareMail=!s.shareMail;shareState();break
- case 'lockPeer':s.lockPeer=!s.lockPeer;shareState();publishTasks();break
+ case 'grantMail':s.shareMail=!s.shareMail;s.allowReply=false;shareState();break
+ case 'grantReply':
+  if(!team?.remote||delegate||!s.shareMail||s.lockPeer)return
+  s.allowReply=!s.allowReply;shareState();break
+ case 'lockPeer':s.lockPeer=!s.lockPeer;s.allowReply=false;shareState();publishTasks();break
  case 'close':return dialog.close()
  case 'profiles':return show(stack(heading('Próba w dwóch profilach'), 'Wyłącznie dane przykładowe. Lokalny serwer Vite przechowuje stan przez 30 minut. Kod daje dostęp do widoku Ewy.',team?.remote?stack(input('peerCode','Kod profilu Ewy',team.invite,'text','readonly'),btn('closeProfiles','Zakończ próbę')):stack(btn('beginProfiles','Nowa próba jako Adam'),input('peerCode','Kod profilu Ewy'),btn('joinProfiles','Dołącz jako Ewa'))))
  case 'beginProfiles':case 'joinProfiles':{
@@ -1213,7 +1217,7 @@ function extraPanel(n){
  case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),variantSamples(),contentVersions())
  case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
- case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
+ case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),team?.remote&&s.shareMail&&!s.lockPeer?btn('grantReply',s.allowReply?'Odbierz prawo odpowiedzi':'Zezwól na odpowiedź w symulacji'):'',heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
  case 52:return stack(btn('failDns','Symuluj nieudane odnowienie'),s.dnsFailure?'Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat':'')
  case 57:return stack(btn('badRelease','Sprawdź niezgodne wydanie'),s.badRelease?'Wersje niezgodne · aktualizacja wstrzymana':'')
 
