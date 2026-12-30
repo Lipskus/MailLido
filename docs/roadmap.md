@@ -1539,3 +1539,7 @@ Ponowne przeliczenie plików geometrii cc7f646 dało 0 podzielonych słów, 0 pr
 ### F3 · 59 · kontrola zapisu przed przyjęciem próby
 
 Migracja 0014 testowego katalogu rozdziela zapisy na listę i decyzję o kontakcie dla konkretnej wiadomości. W trzech testowych wariantach marketingowych sprawdzamy treść, konto, przydział skrzynki i adres. Newsletter wymaga niewycofanego zapisu na właściwą listę. Nowy zapis nie przywraca dawnego zatwierdzenia. Rozbudowano próby lokalne o A i B, ponowny zapis, inny adres, HTML bez podstawy i niedostępność usługi publicznej. Bez podłączenia do produkcyjnego formularza i bez połączeń z rzeczywistymi dostawcami. Czekamy na CI.
+
+### F3 · 59 · drugi list do lokalnego odbiornika
+
+[5ed885c](https://github.com/Lipskus/MailLido/actions/runs/52854384642) wykazał, że odbiornik testowy kończył pracę po jednej sesji SMTP. Teraz obsługuje kolejne połączenia na tym samym porcie 127.0.0.1 do końca próby. Nadal wymagane są dwie oddzielne koperty i dokładnie dwa przyjęcia po ponowieniu. Weryfikacja w toku.

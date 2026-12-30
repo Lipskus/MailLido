@@ -280,18 +280,20 @@ class Sink(socketserver.StreamRequestHandler):
 def local_receiver(monkeypatch):
     with socketserver.TCPServer(("127.0.0.1", 0), Sink) as server:
         server.messages = []
-        server.timeout = 6
 
         def local_smtp(host, port, timeout):
             assert (host, port) == server.server_address
             return smtplib.SMTP(host, port, local_hostname="localhost", timeout=timeout)
 
         monkeypatch.setattr(transports, "SMTP", local_smtp)
-        worker = threading.Thread(target=server.handle_request, daemon=True)
+        worker = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)
         worker.start()
-        yield server
-        worker.join(timeout=7)
-        assert not worker.is_alive()
+        try:
+            yield server
+        finally:
+            server.shutdown()
+            worker.join(timeout=7)
+            assert not worker.is_alive()
 
 
 def imported_receiver(client, local_receiver, language):
