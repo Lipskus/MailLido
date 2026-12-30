@@ -679,3 +679,9 @@ W 2f316ac udział dużych różnic względem PNG wyniósł dla 02, 05 i 06 odpow
 W lokalnej symulacji przejście między Adamem i Ewą rozdziela dane formularza osobistego, język zadania, motyw, ustawienia kodów i zestawy działań. Wykonawca nie widzi skrótów do niedostępnych obszarów. Nowy test sprawdza bezpośrednio 60 niedostępnych tras, a osobno przejście z konta na zadania i powrót. Wyłączone z tej listy są 32, 53, 59 oraz 61–64. Zakres dotyczy widoczności interfejsu. Uprawnienia serwera ocenia F3.
 
 [Próba przypisania i wycofania 06/31](https://github.com/Lipskus/MailLido/actions/runs/52794559221/job/163416209606) przeszła wśród 233/233 testów backendu.
+
+### F2 · agenda 04 i 67 · priorytety i gęstość
+
+W 2954690 po poprawie położenia formularzy duże różnice w 05 zmalały z 18,58% do 16,55%, w 06 z 17,04% do 16,42% względem 2f316ac. Na karcie 02 nadal różni się historia. Usunięto powtórzenie nazwy i wykonawcy telefonu. Agenda 04 i 67 ma wspólny priorytet sprawy, filtr i sortowanie wewnątrz grup. Zmiana priorytetu może wyłączyć sprawę z filtra, ale jej notatka pozostaje przy tej samej osobie. W 67 dochodzi kolumna z etykietą. Wartości początkowe są danymi demonstracyjnymi. Trwa ponowny pomiar.
+
+[Prototyp a1de735](https://github.com/Lipskus/MailLido/actions/runs/52794918972) przeszedł 273/273 próby w tym 60 tras bez dostępu dla roli wykonawcy. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52794918846) 8/8.

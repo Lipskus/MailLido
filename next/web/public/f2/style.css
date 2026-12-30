@@ -1151,3 +1151,39 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
 }
 main:not([data-screen="66"])>header.restrictedNav{display:flex;justify-content:flex-end;gap:1em}
 main>header.restrictedNav>a:first-child{margin-right:auto}
+.rank{display:inline-block;font-size:.88em;font-weight:600;white-space:nowrap;padding:.2em .5em;border-radius:.32em}
+.rank0{background:var(--amber);color:var(--warn)}
+.rank1{background:var(--sel);color:var(--accent)}
+.rank2{background:var(--soft);color:var(--ink)}
+.nightDesk .rank0{color:#ffd05f;background:#483714}
+.nightDesk .rank1{color:#82ecc3;background:#16382d}
+.nightDesk .rank2{color:#c8d1de;background:#2c3542}
+.nightDesk .event>div.activeBg{background:var(--soft);border-left:2px solid var(--accent)}
+.nightDesk>aside>.stack>.row:first-child{border-bottom:1px solid var(--line);padding-bottom:.8em}
+.nightDesk td .avatar,.nightDesk>section:first-child .avatar{background:#176c48;color:#fff}
+.nightDesk aside .agendaContact{gap:.7em;padding-block:1.15em}
+.nightDesk aside .agendaContact dt{font-weight:400;color:#c6d1de}
+.nightDesk aside .agendaContact>div{grid-template-columns:6.4em 1fr}
+@media(min-width:1051px){
+ .nightDesk>section:nth-child(2) td{padding:.37em .4em}
+ .nightDesk>section:nth-child(2) td:first-child{width:33%}
+ .nightDesk>section:nth-child(2) td:last-child{white-space:nowrap}
+ .nightDesk>section:first-child .stack>h2{font-size:1.23em}
+ .nightDesk>section:first-child :is(th,td){background:transparent;padding:.54em .21em}
+ .nightDesk>section:first-child td:last-child{text-align:right}
+ .nightDesk>section:first-child .event{margin-left:1em;padding:.35em 0 .35em 1em}
+ .nightDesk .agendaControls,.todayDesk .agendaControls{font-size:.84em}
+ .nightDesk .agendaControls select,.todayDesk .agendaControls select{padding-inline:.4em}
+ .todayDesk>section table{font-size:.96em}
+ .todayDesk>section td{padding:.24em .55em}
+ .todayDesk>section td:first-child{width:40%}
+ .todayDesk>section tr.group th{padding:.37em .68em}
+ .todayDesk td .avatar{font-size:.86em}
+ .contactHistory>.event{padding-block:.15em}
+ .contactHistory>.event>div{padding-block:.57em}
+ .contactHistory>.event .activeBg a{margin-top:.4em}
+ .contact .actions a{line-height:1.16}
+ .contact>aside:first-child dl{margin:.75em 0;gap:.45em .2em}
+ .contact>aside:first-child hr{margin:.8em 0}
+ .contact>section.stack>.row{margin-block:.82em}
+}
