@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation 24ee3b7](https://github.com/Lipskus/MailLido/actions/runs/52860822706) · 9/9 zadań, 385 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1ac82b3](https://github.com/Lipskus/MailLido/actions/runs/52860093625) · 429/429 prób prototypu, **0/67 identycznych PNG**. [Foundation a463685](https://github.com/Lipskus/MailLido/actions/runs/52861725043) · 9/9 zadań, 385 testów backendu oraz 11 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1687,3 +1687,11 @@ Każda para skrzynka–język zachowuje własny szkic w sesji. Zapis jednej wers
 ### F3 · U4 · przekazanie własności z ekranów 48 i 59
 
 W testowym Django panel pobiera propozycję po zalogowaniu. Osobne sesje właściciela i Ewy sprawdzają odrzucenie pierwszej propozycji, ponowienie, przyjęcie, unieważnienie obu sesji i rolę po ponownym zalogowaniu. Połączenie działa wyłącznie w lokalnej próbie CI. Produkcyjne API bez zmian.
+
+### F3 · potwierdzenie a463685
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52861725043), 385 testów backendu i 11 CRM. Obie próby telefonu potwierdziły wycofanie zapisu po awarii dziennika, odmowę dla trzeciej osoby i konflikt przy przeciwnej decyzji. Przekazanie własności w przeglądarce ma osobny przebieg.
+
+### F2 · 32 · pusta lista telefonów
+
+[Trzy nieudane próby](https://github.com/Lipskus/MailLido/actions/runs/52861116846) ujawniły brak liczby telefonów i opisu pustej listy. Przywrócono oba komunikaty pod filtrami. Bez zmiany warunków prób 37, 39, 42, 43 i 44.

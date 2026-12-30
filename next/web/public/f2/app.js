@@ -5642,7 +5642,8 @@ function agendaTable(){
  const controls=row(input('caseSearch','Szukaj wątków',s.caseSearch||'','search','maxlength="160"'),
   select('caseOwner','Wykonawca',['Wszyscy',adam,ewa,'Nieprzypisane'],s.caseOwner),
   select('casePriority','Priorytet',['Wszystkie',...agendaLevels],s.casePriority),btn('clearCases','Wyczyść'))
- return '<div class="caseFinder">'+controls+'<div class="caseGroups"></div></div>'
+ const empty=jobList().length?'':'<small class="phoneCount">Telefony · 0 · Brak przydzielonych zadań</small>'
+ return '<div class="caseFinder">'+controls+empty+'<div class="caseGroups"></div></div>'
 }
 function filterCases(){
  const results=$('.caseGroups')
