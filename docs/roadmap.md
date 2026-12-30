@@ -595,3 +595,9 @@ W katalogu testowym v2 administrator jawnie wiąże skrzynkę z firmą. Operacja
 ### F3 · c6c97c2 · wynik katalogu
 
 [Backend](https://github.com/Lipskus/MailLido/actions/runs/52785761328/job/163385940678) 223/223. Konflikt wiersza zawierającego adres ogólny nie pozostawił częściowego wpisu. Poprawiony wiersz z tym samym kluczem przeszedł. Osobna rezerwacja przy późnej rezygnacji skrzynki firmowej nie uruchomiła nadawania. [Zakres prób i luki F3](product-pl/f3.md).
+
+### F2 · 04 ↔ 67, 13 i 55
+
+Przejście między widokami agendy zachowuje rodzaj spraw i kolejność firm. Test porównuje także faktyczną kolejność wierszy i sprawdza odzyskanie notatki po powrocie do telefonów. W scalaniu akcje przeniesione pod porównanie, historia rozwijana osobno. Na 55 zmniejszone odstępy tabel, aby szczegóły pary były widoczne wyżej.
+
+[Prototyp c6c97c2](https://github.com/Lipskus/MailLido/actions/runs/52785761320) przeszedł 261/261 prób, [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52785761328) 8/8.

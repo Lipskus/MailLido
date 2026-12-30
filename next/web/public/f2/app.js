@@ -1598,7 +1598,7 @@ function mergePreview(){
   ['Ograniczenia',s.stop?'Sprzeciw':'Brak zapisu',tag('Blokada marketingowa')]
  ])
  const confirmation=s.merged?stack(tag('Scalono · blokady zachowane'),link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
-  stack(check('confirm','Potwierdzam zgodność osoby'),btn('merge','Scal wpisy','primary full'))
+  '<div class="mergeActions">'+check('confirm','Potwierdzam zgodność osoby')+link(10,'Anuluj')+btn('merge','Scal wpisy','primary')+'</div>'
  return [
   '<div class="mergeReview stack" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+marta)+'<small>Wybierz stanowisko. Oba adresy i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
@@ -1606,7 +1606,7 @@ function mergePreview(){
    between('Telefon','<span>'+esc(s.phone||'—')+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(esc(r.address||'—'),tag(r.source))),
    row(tag(a.group),tag(b.group)),heading('Zachowane wartości'),...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths),
-   '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>',confirmation)
+   '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>'),confirmation
  ]
 }
 function mergedHistory(){
@@ -1663,10 +1663,10 @@ function daily(){
   return {i,name,company,subject:task||proposed?'Telefon '+(i?'· '+name:'do Marty'):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
  const scoped=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
- const work=dark?s.agendaType:''
+ const work=s.agendaType
  const visible=scoped.filter(x=>(!s.dailyGroup||x.group===s.dailyGroup)&&
   (!work||work==='Wszystkie'||(work==='Telefony'?x.task||!x.i:!x.task&&x.i)))
- if(dark&&s.agendaSort==='Firma')visible.sort((a,b)=>a.company.localeCompare(b.company,'pl'))
+ if(s.agendaSort==='Firma')visible.sort((a,b)=>a.company.localeCompare(b.company,'pl'))
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
  const groupRows=group=>visible.filter(x=>x.group===group)
  const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Bez terminu','Wykonane'].map(group=>{
@@ -1675,7 +1675,7 @@ function daily(){
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  const head=title('Dzisiaj',...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t,t===filter?'current':'flat')),spacer,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),link(43,s.broken?'Skrzynki 1/2':'Skrzynki 2/2'),link(26,'Kolejka wysyłek'),btn('menu','Wszystkie widoki'))
- const controls=dark?row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma'],s.agendaSort),spacer,tag('Widoczne: '+visible.length)):''
+ const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
  const left=controls+'<div class="scroll"><table><thead><tr><th>Zadanie / Wątek</th><th>Firma</th><th>Termin</th><th>Przypisane</th></tr></thead><tbody>'+lines+'</tbody></table></div>'
  const summary=stack(heading('Agenda zespołu'),list(['Sprawy',entries.length],['Otwarte zadania',entries.filter(x=>x.task&&!x.task.result).length],['Do odpowiedzi',mailbox('Do odpowiedzi').length]),'<hr>',heading('Zespół'),...[adam,ewa].map(name=>row(ava(name),name,spacer,tag(entries.filter(x=>x.owner===name).length))),panels(4).detail)
  const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania'),link(1,'Wiadomości'),link(29,'Szanse ('+pipelineData().length+')'))
@@ -1969,7 +1969,7 @@ function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
  const log=s.log[n]?mint(esc(s.log[n])):''
- const layout=(left,right)=>{
+ const layout=(left,right,footer='')=>{
  const sections=panels(n)
  if(n===7)sections.side=firmPanel()
  if(n===9){
@@ -1980,6 +1980,8 @@ function screen(n){
   const rows=importLedger().rows.filter(r=>r.duplicate)
   sections.side=stack(heading('Możliwe duplikaty'),'<div class="mergeSelected">'+row(ava(marta)+ava('M. Nowak'),stack(marta,tag(s.merged?'Scalono':'Do decyzji')))+'</div>',
    heading('Wiersze importu · '+rows.length),...rows.map(r=>btn('duplicateRow:'+r.line,row(ava('W '+r.line),stack('<b>Wiersz '+r.line+'</b>','<small>'+esc(r.email)+'</small>'),spacer,'›'),'flat')),link(10,'Wróć do kontroli'))
+  return intro+'<div class="workspace mergeDesk"><nav class="side stack">'+sections.side+'</nav>'+
+   grid(left+'<details><summary>Historia adresów</summary>'+sections.main+'</details>',log+right+sections.detail,'module')+'</div>'+footer
  }
  if(n===17){
   const status=s.fields[17]?'Powiązano':'Wymaga decyzji'
@@ -2961,7 +2963,7 @@ document.addEventListener('input',e=>{
   const chosen=root.querySelector('tr.chosen [data-action^="agendaItem:"]')
   if(chosen){s.dailyDrafts??={};s.dailyDrafts[chosen.dataset.action.split(':')[1]]=value;persist()}
  }
- if(id===67&&['agendaType','agendaSort'].includes(name)){
+ if((id===4||id===67)&&['agendaType','agendaSort'].includes(name)){
   s[name]=value;persist();render();field(name)?.focus();return
  }
  if((id===4||id===67)&&name==='dailyGroup'){

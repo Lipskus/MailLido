@@ -1005,3 +1005,37 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .pairArchive td small{font-size:.93em}
  .pairArchive h2{font-size:1.32em}
 }
+
+.agendaControls{padding:.5em .75em;background:var(--bg);border-bottom:1px solid var(--line)}
+.agendaControls label{display:flex;align-items:center;gap:.45em}
+.agendaControls label select{width:auto;margin:0}
+.mergeActions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:1em;padding:.7em 1.3em;background:var(--bg);border-top:1px solid var(--line)}
+.mergeActions label{margin-right:auto}
+.mergeDesk .module details{padding:.8em 0}
+.mergeDesk .module details summary{color:var(--accent)}
+@media(min-width:1201px){
+ main[data-screen="13"] .mergeDesk .module>aside .stack>*+*{margin-top:.45em}
+ main[data-screen="13"] .mergeDesk .module>aside .row>*+*{margin-top:0}
+ main[data-screen="13"] .mergeDesk .side,.mergeDesk .module>*{padding:.85em}
+ main[data-screen="13"] .mergeDesk .module,.mergeDesk{min-height:0}
+ .mergeDesk .mergeReview tr td{padding:.76em .48em}
+ .mergeDesk .mergeReview td:first-child{background:var(--bg)}
+ .mergeDesk .mergeReview #mergeConflict:empty+button{padding:.3em}
+ main[data-screen="55"] .backupDesk aside .pairArchive h2{margin-bottom:.28em;font-size:1.38em}
+ .pairArchive table{font-size:.97em}
+ .pairArchive td{padding:.27em .46em}
+ .pairArchive+.pairArchive{padding-top:.85em;margin-top:.85em}
+ .pairArchive>small{margin-bottom:.55em}
+ .pairArchive td small{margin-left:.5em}
+ .pairSummary>div{font-size:.94em}
+ .nightDesk>section:nth-child(2) td{padding:.46em .38em}
+ .nightDesk .agendaControls{padding:.45em .7em}
+ .nightDesk .group th{background:var(--bg)}
+ .nightDesk>section:nth-child(2)>.row a:first-child{border-bottom:2px solid var(--accent)}
+ .todayDesk .agendaControls{font-size:.9em}
+ .todayDesk>section td{padding:.39em .58em}
+}
+@media(max-width:520px){
+ .agendaControls label,.nightDesk .agendaControls label:has(select){width:100%;display:grid;grid-template-columns:38% minmax(0,1fr)}
+ .agendaControls label select,.nightDesk .agendaControls label select{width:100%}
+}
