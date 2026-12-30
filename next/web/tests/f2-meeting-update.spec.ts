@@ -38,3 +38,12 @@ test('52: korekta spotkania, spóźniona zgoda i aktualizacja ICS',async({page})
  expect(second).toContain('SEQUENCE:1')
  expect(second).toContain('T153000')
 })
+
+test('34: na pulpicie akcje zamykają panel uczestników',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/#/spotkanie-i-zaproszenia')
+ const panel=await page.locator('.grid.meeting aside').boundingBox()
+ const save=await page.locator('[data-action=save]').boundingBox()
+ expect(panel!.y+panel!.height-save!.y-save!.height).toBeLessThan(48)
+ await expect(page.locator('[data-action=invite]')).toBeInViewport({ratio:1})
+})

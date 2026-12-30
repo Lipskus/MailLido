@@ -209,3 +209,6 @@ Zmiana listy DW lub UDW po wyborze pliku wymaga ponownego wyboru materiału. Kol
 
 ### Testy tras uzupełniających
 [Przejścia i odmowy](../next/web/tests/f2-other-routes.spec.ts): reguły zwykłego tekstu, zmiana etapu, pauza i ponowne przetworzenie zdarzenia, diagnostyka, historia ról, odzyskanie hasła, błędne zaproszenie i powrót do szkicu na telefonie. Odwołania do tras w plikach nie potwierdzają wszystkich wariantów biznesowych.
+
+### Dowód odświeżeń · 4a05ccb
+[178 testów prototypu](https://github.com/Lipskus/MailLido/actions/runs/52730273415), [8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52730273410). Zweryfikowany artefakt zawiera 59 par PNG przed/po odświeżeniu oraz 67 zrzutów przy 1440 px i 67 przy 390 px. Pomiar pikseli: 0/67 identycznych. Weryfikacja zrzutu 34 wykazała, że stopka nie dochodziła do dołu panelu; poprawiono zagnieżdżenie i dodano asercję geometrii.
