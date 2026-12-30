@@ -4,6 +4,10 @@
 
 Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Oprócz poniższych luk dla wszystkich prób pozostają dwie niezależne sesje serwerowe, reguły dostępu i porównanie wizualne. Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
+### Powrót do każdego wyniku
+
+Po zaliczeniu podstawowych kroków 01–59 test odświeża stronę, sprawdza adres, numer widoku, jego widoczność i błędy JS. W artefakcie porównaj np. `06.png` oraz `06-reload.png`. Scenariusze 06, 09, 16, 18–20, 22, 25, 30, 33, 50, 52 i 58 sprawdzają też wybrane skutki po odświeżeniu. Nie oczekujemy powrotu krótkich powiadomień. To ta sama karta przeglądarki, nie nowa sesja.
+
 ### Dodatkowe przebiegi poza podstawową tabelą
 
 - [02a/b, 03, 48](../../next/web/tests/f2-workspace.spec.ts): rozpocznij na 60; po rejestracji pomiń skrzynkę. Firma bez osoby, telefon i zadanie, dopisanie adresu. W A odpowiedź wygasza wyłącznie kontrolę. W B zaproszenie wymaga osobnego kroku. Po przełączeniu na właściciela sprawdź wynik bez poczty.

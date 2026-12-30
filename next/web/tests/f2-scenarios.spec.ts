@@ -1,6 +1,36 @@
 import {test, expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
 
+// The standard screenshot records the result before reload. Keep a second
+// capture to distinguish transient feedback from the restored work surface.
+const durable:Record<string,string>={
+ '09':'STOP','16':'STOP','18':'Rozliczono #P-1042','19':'Ponownie otwarta',
+ '20':'Kontynuacja','22':'Unieważniony','25':'STOP','30':'Udział wstrzymany',
+ '33':'#P-1042','50':'STOP','58':'Prezentacja'
+}
+test.afterEach(async({page},info)=>{
+ if(info.status!=='passed')return
+ const nr=info.title.match(/^Próba (\d{2}) /)?.[1]
+ if(!nr)throw Error('Brak numeru scenariusza')
+ const main=page.locator('main')
+ const previous=await main.getAttribute('data-screen')
+ if(!previous)throw Error('Brak identyfikatora ekranu')
+ const address=page.url()
+ const failures:string[]=[]
+ page.on('pageerror',err=>failures.push(err.message))
+ await page.reload({timeout:15000})
+ await expect(page).toHaveURL(address)
+ await expect(main).toHaveAttribute('data-screen',previous)
+ await expect(main).toBeVisible()
+ await expect(main).not.toContainText('undefined')
+ if(durable[nr])await expect(main).toContainText(durable[nr])
+ if(nr==='06')await expect(main.locator('[name=to]')).toHaveValue('anna@port.example')
+ if(nr==='33')await expect(page.getByRole('button',{name:'Ponów',exact:true})).toBeDisabled()
+ if(nr==='52')await expect(main).not.toContainText('Prezentacja Marina Keeper')
+ await page.screenshot({path:'evidence/scenarios/'+nr+'-reload.png',animations:'disabled',fullPage:true})
+ expect(failures).toEqual([])
+})
+
 test('Próba 01 · Import, wyjątek i próbka',async({page})=>{
   const errors:string[]=[]
   page.on('pageerror', e=>errors.push(e.message))

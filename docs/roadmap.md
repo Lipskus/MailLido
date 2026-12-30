@@ -198,3 +198,6 @@ Dodatkowe próby porównują zestawienia EUR/PLN po utracie i wznowieniu szansy 
 
 ### F2 · 04, 34, 67
 W szczegółach agendy sprawa przed wykonawcą, liczniki z danych i osobna wersja kolorystyczna znaku na ciemnym tle. [Regresja powrotu do kalendarza](https://github.com/Lipskus/MailLido/actions/runs/52728304247) — przywrócono bezpośrednio widoczny odnośnik „Wróć do kalendarza”. Zachowano oryginalny test kolizji.
+
+### Powrót do pracy · 59 scenariuszy
+[Testy](../next/web/tests/f2-scenarios.spec.ts) rejestrują stan przed i po odświeżeniu strony. [Macierz](product-pl/f2-proby.md) rozróżnia kontrolę trasy od potwierdzenia skutku. Ponowne otwarcie tej samej karty nie potwierdza trwałości w Django. F2 otwarte: porównanie 1:1 i pozostałe warianty merytoryczne.
