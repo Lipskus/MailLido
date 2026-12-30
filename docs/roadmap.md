@@ -967,3 +967,7 @@ Trzy kolumny zgodne z podziałem makiety. Po odłączeniu wynik HTTP 200 pozosta
 ### F2 · 52 · próby odnowienia dla sześciu domen
 
 Dziennik przechowuje sześć ostatnich prób dla każdej domeny. DNS-01 ma osobny numer testowego TXT. HTTP-01 nie dodaje zdarzeń TXT. Dla własnego certyfikatu bez pliku nie pojawia się potwierdzenie walidacji. Próba 24 obejmuje błąd, zmianę domeny, ponowienie i odświeżenie. To symulacja, bez zmian DNS.
+
+### F2 · korekty F1 dla 05, 51 i 54
+
+Przerwa zatrzymuje kampanię. Ponowne połączenie ani udany test jej nie wznawiają. Wariant 25 sprawdza ręczne wznowienie z kolejki po uzgodnieniu. W diagnostyce widoczne są liczniki zamiast danych osoby i sprzedaży. W edytorze osoby do identyfikacji wystarczy samo imię lub nazwisko. Wcześniejszy przebieg 37800d8 przeszedł 320/320 prób.

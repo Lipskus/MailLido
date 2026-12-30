@@ -487,7 +487,7 @@ function inbox(){
  '<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){
- return s.fields[5]?.firstName?[s.fields[5].firstName,s.fields[5].lastName].join(' '):marta
+ return [s.fields[5]?.firstName,s.fields[5]?.lastName].filter(Boolean).join(' ')||marta
 }
 function currentEmployer(port='Port'){
  // Free text does not identify a company record.
@@ -1063,7 +1063,7 @@ function action(a,k){
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(dialog.open?'Rozmowa · '+val('memo'):val('memo'));delete s[dialog.open?'callMemo':'cardMemo'];break
- case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||s.pending||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
@@ -1877,7 +1877,7 @@ function firmMatch(){
 function directory(crm){
  const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+btn('selectionClear','Odznacz')+'</div>'
  const right=stack(between(heading('Edytuj kontakt'),link(2,'Karta osoby')),
-  row(input('firstName','Imię *','Marta'),input('lastName','Nazwisko *','Nowak')),
+  row(input('firstName','Imię','Marta'),input('lastName','Nazwisko','Nowak')),
   input('affiliation','Pracodawca',s.affiliation||'Port'),
   row(input('position','Stanowisko',s.position||'Kierowniczka zakupów'),select('language','Język',['Polski','Niemiecki','Angielski'],s.language)),
   input('phone','Telefon',s.phone),input('mail','E-mail',s.mail,'email'),input('alternate','Dodatkowy e-mail','','email'),
@@ -2831,7 +2831,8 @@ function networkView(intro,log){
   '<div class="warning">'+(s.edgeOff?'Przerwa w dostępności. Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Poprzednia przerwa w dostępności · 10:28–10:37. Sprawdź potwierdzenia po przywróceniu połączenia.')+'</div>')
  const paused=s.edgeOff||s.pending||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
  const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),tag(paused?'Wstrzymana':'Aktywna')),link(26,'Sprawdź kolejkę'),
-  heading('Powiązany kontekst'),row(ava('Port'),link(7,'Port')),row(ava(directoryName()),link(2,esc(directoryName()))),heading('Powiązane osoby'),row(ava(adam),adam),row(ava(ewa),ewa),link(31,offer),link(56,'Sprawdź rozbieżności'),link(52,'Certyfikaty TLS'))
+  heading('Uzgodnienie decyzji'),between('Do potwierdzenia',Number(!!s.pending)),between('Potwierdzono',s.confirmedDecisions||0),
+  !s.campaign?'Po uzgodnieniu decyzji osobno wznów kampanię.':'',link(56,'Sprawdź rozbieżności'),link(52,'Certyfikaty TLS'))
  return intro+'<div class="networkDesk"><section class="stack">'+left+'</section>'+grid(center,right,'module')+'</div>'
 }
 function calendarAccounts(intro,log){
@@ -3047,7 +3048,7 @@ function screen(n){
   const report=JSON.stringify({simulation:true,health,days,usagePercent:samples},null,2)
   const download='<a download="diagnostyka.json" href="data:application/json;charset=utf-8,'+encodeURIComponent(report)+'">Pobierz raport</a>'
   const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),tag(state(i)),s.controls?.[i]||'10:24',notes[i]])
-  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Kontekst CRM'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
+  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
    stack(between(heading(services[index]),tag(state(index))),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return intro+backupDesk()
@@ -3567,6 +3568,7 @@ function extra(a,k){
  }
  case 'edge':
   s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]
+  if(s.edgeOff){s.campaign=false;s.openBatch=null;s.queuePage=0}
   const checkedAt=networkLog(s.edgeOff?'Odłączono synchronizację':'Przywrócono synchronizację')
   if(!s.edgeOff&&s.pending){s.pending=false;s.stop=true;s.confirmedDecisions=1;s.lastDecisionAt=checkedAt}
   break
@@ -3676,7 +3678,8 @@ function extra(a,k){
   }
   if(id===5||id===6){delete values.local;delete values.directoryLang;delete values.unassigned}
   if(id===5){
-   if(!val('firstName')||!val('lastName'))return notice('Podaj imię i nazwisko.')
+   if(!val('firstName')&&!val('lastName'))return notice('Podaj imię lub nazwisko.')
+   values.firstName=val('firstName');values.lastName=val('lastName')
    if(!field('mail').validity.valid||!field('alternate').validity.valid)return notice('Sprawdź adres e-mail.')
    const primary=val('mail').toLowerCase(),secondary=val('alternate').toLowerCase()
    if(secondary&&!primary)return notice('Najpierw podaj główny adres e-mail.')
