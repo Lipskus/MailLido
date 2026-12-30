@@ -846,6 +846,8 @@ def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, cli
             self.observed = None
 
         def call(self, operation, data):
+            if operation == "status":
+                return {"protocol": 1, "generation": str(generation), "sequence": 0}
             if operation == "track-provision":
                 self.records.append(data)
                 return {"handle": data["handle"], "ready": True}

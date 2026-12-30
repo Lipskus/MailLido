@@ -1167,3 +1167,7 @@ Wyszukiwanie obejmuje firmy bez pracowników, domeny i numery telefonów wpisane
 ### F2 · mapa adresów i powiązań
 
 [Mapa 67 ekranów](product-pl/f2.md#mapa-kontroli) zawiera 297 odnośników do pierwszego wystąpienia danej trasy w pliku testowym. Osobno pozostają 48 numerów ekranów sprawdzanych wprost w podstawowych scenariuszach i 19 tras z próbami dodatkowymi. Indeks uwzględnia scenariusze odmowy dostępu. Wyniki przeglądarki i porównania z makietami rozliczamy oddzielnie.
+
+### F3 · 25 i 59 · rozdzielenie awarii w teście
+
+[Integracja mTLS](https://github.com/Lipskus/MailLido/actions/runs/52830970951/job/163540329752) przeszła przy dwóch linkach. W tym samym przebiegu backend miał 313 udanych prób i jeden błąd. Atrapa dla pomiaru kliknięć oczekiwała identyfikatora linku w zapytaniu o stan dziennika. Dodano odpowiedź z pozycją 0 dla pustego dziennika. Pozostawiono kontrolę odmowy nadania przy niedostępnym pomiarze. [F2 9b41250](https://github.com/Lipskus/MailLido/actions/runs/52830025137) · 358/358, w tym filtrowanie kolejki.
