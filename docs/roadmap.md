@@ -931,3 +931,7 @@ Dla 51f1d08 przeliczono 67 porównań z makietami i 59 powrotów. Względem 1ffe
 Zastąpiono stałą tabelę wyników historią wykonanych prób. Widok pokazuje strukturę przykładu, identyfikator zdarzenia, błąd bramy 502, pauzę, ponowienie 200 i odrzucony duplikat. Symulacja działa w przeglądarce bez transmisji sieciowej.
 
 [Prototyp b733f94](https://github.com/Lipskus/MailLido/actions/runs/52815998427) zaliczył 314/314 testów, łącznie z filtrami blokad i archiwum. [Foundation 2b9ddf1](https://github.com/Lipskus/MailLido/actions/runs/52816707531) zakończyło 8/8 zadań z nowym wyszukiwaniem.
+
+### F2 · 22 i ekran 41 · stan kluczy
+
+Wyszukiwanie po właścicielu, nazwie, oznaczeniu i zakresie oraz filtr aktywnych, wygasłych i unieważnionych kluczy. Zmiana daty jest lokalna dla tej symulacji. Próba odczytu rozróżnia odmowę z powodu wygaśnięcia, odwołania i braku zakresu. Test obejmuje trzy klucze, zmianę dnia i odświeżenie. Bez generowania rzeczywistych tokenów.

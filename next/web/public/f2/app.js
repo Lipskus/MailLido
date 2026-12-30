@@ -726,6 +726,7 @@ function render(){
  if(id===55&&!denied)backupProbeStatus()
  if(id===15&&!denied)filterMaterials()
  if(id===11&&!denied)previewBounds()
+ if(id===41&&!denied)filterKeys()
  if(id===34&&!denied)previewMeeting()
  if(delegate&&field('peerDraft'))field('peerDraft').dataset.version=String(s.draftVersion??peerState.mail.version)
  if(delegate)root.querySelectorAll('[data-action=role],[data-action=new],[data-action=search],[data-action=notify]').forEach(el=>el.remove())
@@ -2697,16 +2698,37 @@ function auditDesk(intro){
   '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>'):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table('Czas|Wykonawca|Operacja|Obiekt|Wynik',data):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
 }
-function apiDesk(intro,log){
- const keys=[{label:'CRM',mask:'abcd',scope:'Odczyt kontaktów',expiry:'31.03.2027',revoked:s.revoked},...(s.localKeys||[])]
- const rows=keys.map((key,i)=>[esc(key.label),'••••'+esc(key.mask),esc(key.scope),esc(i?key.owner:adam),esc(key.expiry),
-  key.revoked?tag('Unieważniony'):btn(i?'revoke:'+i:'revoke','Unieważnij'),btn('checkKey:'+i,'Sprawdź')])
- return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(heading('Klucze API · '+keys.filter(k=>!k.revoked).length+' aktywnych'),
-  table('Nazwa|Klucz|Zakres|Właściciel|Wygasa|Stan|Próba odczytu',rows),log),
-  stack(heading('Nowy token'),input('name','Nazwa','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),check('write','Edycja kontaktów'),input('expiry','Wygasa','','date'),
-   'Symulacja zapisuje wyłącznie opis i oznaczenie klucza.',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+function apiKeys(){
+ return [{label:'CRM',mask:'abcd',scope:'Odczyt kontaktów',expiry:'2027-03-31',owner:adam,read:true,revoked:s.revoked},...(s.localKeys||[])]
 }
-
+function keyState(key){
+ if(key.revoked)return 'Unieważniony'
+ return key.expiry<=(s.keyDate||'2025-01-21')?'Wygasł':'Aktywny'
+}
+function filterKeys(){
+ const query=val('keyQuery').toLocaleLowerCase('pl')
+ const selected=val('keyState')
+ const rows=[...root.querySelectorAll('.apiDesk section tbody tr')]
+ const keys=apiKeys()
+ let count=0
+ rows.forEach((tr,i)=>{
+  const key=keys[i]
+  tr.hidden=(selected!=='Wszystkie'&&selected!==keyState(key))||![key.label,key.owner,key.scope,key.mask].some(v=>v.toLocaleLowerCase('pl').includes(query))
+  if(!tr.hidden)count++
+ })
+ $('#keyCount').textContent=count?'Widoczne: '+count+' z '+keys.length:'Brak kluczy dla tych filtrów'
+}
+function apiDesk(intro,log){
+ const keys=apiKeys()
+ const rows=keys.map((key,i)=>[row(icon('file'),esc(key.label)),'••••'+esc(key.mask),esc(key.scope),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
+  stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),btn('checkKey:'+i,'Sprawdź')])
+ const filters=row(input('keyQuery','Szukaj klucza, właściciela lub zakresu',s.keyQuery||'','search'),select('keyState','Stan',['Wszystkie','Aktywny','Wygasł','Unieważniony'],s.keyState),btn('resetKeys','Wyczyść'))
+ const clock=row('Data symulacji · '+shortDate(s.keyDate||'2025-01-21'),btn('keyDay','Następny dzień'))
+ return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(heading('Klucze API · '+keys.filter(k=>keyState(k)==='Aktywny').length+' aktywnych'),
+  filters,'<small id="keyCount" aria-live="polite"></small>',table('Nazwa|Klucz|Zakres|Właściciel|Wygasa|Stan|Próba odczytu',rows),log,clock),
+  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza','','text','maxlength="80"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
+   '<div class="warning">Symulacja zapisuje wyłącznie opis i oznaczenie klucza. Dostęp wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+}
 function calendarAccounts(intro,log){
  const providers=['Google Calendar','Microsoft 365']
  const state=k=>s['disconnect'+k]?'Dostęp cofnięty':'Połączone'
@@ -3599,7 +3621,8 @@ function extra(a,k){
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===41){
    if(!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
-   if(!val('name')||!val('expiry')||val('expiry')<='2025-01-21')return notice('Podaj nazwę i datę po 21 stycznia 2025 r. (dzień symulacji).')
+   if(!val('name')||!val('expiry')||val('expiry')<=(s.keyDate||'2025-01-21'))return notice('Podaj nazwę i datę po '+(s.keyDate?shortDate(s.keyDate):'21 stycznia 2025 r.')+' (dzień symulacji).')
+   delete s.keyQuery;delete s.keyState
    const scope=[checked('read')?'Odczyt kontaktów':'',checked('write')?'Edycja kontaktów':''].filter(Boolean).join(', ')
    s.localKeys??=[]
    s.localKeys.push({label:val('name'),scope,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:crypto.randomUUID().slice(-4)})
@@ -3921,11 +3944,16 @@ function extra(a,k){
  case 'auditSearch':s.auditQuery=val('auditQuery');s.auditIndex=null;break
  case 'auditClear':s.auditQuery='';s.auditIndex=null;break
  case 'auditItem':s.auditIndex=+k;break
+ case 'resetKeys':delete s.keyQuery;delete s.keyState;break
+ case 'keyDay':
+  if(id!==41||limited()||delegate)return
+  s.keyDate=shiftDate(s.keyDate||'2025-01-21',1)
+  break
  case 'checkKey':{
-  const key=+k?s.localKeys?.[+k-1]:{label:'CRM',revoked:s.revoked,read:true}
+  const key=apiKeys()[+k]
   if(!key)return
-  const allowed=key.read&&!key.revoked
-  msg=allowed?'Próba odczytu · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':'brak zakresu odczytu')
+  const allowed=key.read&&keyState(key)==='Aktywny'&&!s.withdrawn
+  msg=allowed?'Próba odczytu · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':keyState(key)==='Wygasł'?'klucz wygasł':s.withdrawn?'dostęp cofnięty':'brak zakresu odczytu')
   recordChange('Próba odczytu',key.label,'Bez zmian','Bez zmian',allowed?'Dozwolono':'Odmowa')
   break
  }
@@ -4046,6 +4074,9 @@ function extra(a,k){
 }
 document.addEventListener('input',e=>{
  const {name,value}=e.target
+ if(id===41&&['keyQuery','keyState'].includes(name)&&$('#keyCount')){
+  s[name]=value;filterKeys();persist();return
+ }
  if(id===11&&['min','max','required','sampleBerths'].includes(name))previewBounds()
  if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){
   if(e.target.id==='agendaAll')for(const el of root.querySelectorAll('input[data-agenda]'))el.checked=e.target.checked

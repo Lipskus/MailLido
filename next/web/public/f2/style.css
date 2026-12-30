@@ -1540,3 +1540,11 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
  .workspace.integrationDesk{grid-template-columns:26% minmax(0,1fr)}
  .integrationDesk .hookData{grid-template-columns:1fr 1fr}
 }
+.apiDesk>section>.stack>.row:has([name=keyQuery]){align-items:flex-end}
+.apiDesk label:has([name=keyQuery]){flex:1 1 14em;min-width:0}
+.apiDesk input[name=keyQuery]{width:100%}
+.apiDesk tr[hidden]{display:none}
+.apiDesk aside label:has(input[type=checkbox]){font-weight:bold}
+.apiDesk aside .warning{background:var(--amber);color:var(--warn);padding:1em;border-radius:.42em}
+.apiDesk table td svg{width:1.2em;height:1.2em;color:var(--accent)}
+.apiDesk table th{background:var(--soft)}
