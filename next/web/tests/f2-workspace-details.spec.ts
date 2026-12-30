@@ -14,7 +14,7 @@ for(const screen of ['dzisiaj','tryb-ciemny']){
   await page.reload()
   await expect(page.locator('aside')).toContainText('Ustalić warunki w Hamburgu')
   await expect(field).toHaveValue('')
-  await page.locator('[name=dailyGroup]').selectOption('Dzisiaj')
+  await page.locator('[name=dailyGroup]').selectOption('Nadchodzące')
   await expect(page.locator('aside')).not.toContainText('Ustalić warunki w Hamburgu')
   await page.reload()
   await expect(page.locator('tr.group')).toHaveCount(1)

@@ -2669,6 +2669,16 @@ function upcomingMeetings(){
  const links=agendaMeetings().slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
  return '<div class="nextMeetings">'+stack(heading('Najbliższe spotkania'),...(links.length?links:['Brak zaplanowanych spotkań.']),link(33,'Otwórz kalendarz'))+'</div>'
 }
+function agendaDeadline(when){
+ const local=when.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/)
+ const iso=when.match(/\b(\d{4})-(\d{2})-(\d{2})(?=T|\b)/)
+ if(!local&&!iso)return 'Do ustalenia'
+ const [year,month,day]=local?[local[3],local[2],local[1]]:iso.slice(1)
+ const date=[year,month.padStart(2,'0'),day.padStart(2,'0')].join('-')
+ const value=new Date(date+'T00:00:00Z')
+ if(!Number.isFinite(value.getTime())||value.toISOString().slice(0,10)!==date)return 'Do ustalenia'
+ return date===agendaDate?'Dzisiaj':date<agendaDate?'Zaległe':'Nadchodzące'
+}
 function agendaEntries(){
  return mailIds.map(i=>{
   const [originalName,originalCompany,subject,time]=people[i],c=conversation(i)
@@ -2676,7 +2686,7 @@ function agendaEntries(){
   const task=c.task
   const proposed=!i&&!task
   const owner=task?.owner||c.agendaOwner||(proposed?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
-  const group=task?.result?'Wykonane':task||proposed?'Dzisiaj':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
+  const group=task?.result?'Wykonane':task?agendaDeadline(task.when||''):proposed?'Nadchodzące':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
   const priority=agendaPriority(i)
   return {i,name,company,priority,subject:task||proposed?callTitle(i):subject,when:task?.when||(proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
@@ -2686,6 +2696,7 @@ function daily(){
  const filter=s.daily||'Zespół'
  const entries=agendaEntries()
  const scoped=entries.filter(x=>filter==='Zespół'||(filter==='Moje'?x.owner===s.role:!x.owner))
+ if(s.dailyGroup&&!scoped.some(x=>x.group===s.dailyGroup))delete s.dailyGroup
  const work=s.agendaType
  const levels=agendaLevels
  const visible=scoped.filter(x=>(!s.priorityFilter||s.priorityFilter==='Wszystkie'||s.priorityFilter===x.priority)&&(!s.dailyGroup||x.group===s.dailyGroup)&&
@@ -2695,7 +2706,7 @@ function daily(){
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
  const chosen=visible.filter(x=>s.agendaSelection?.includes(x.i))
  const groupRows=group=>visible.filter(x=>x.group===group)
- const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Bez terminu','Wykonane'].map(group=>{
+ const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Nadchodzące','Do ustalenia','Bez terminu','Wykonane'].map(group=>{
   const batch=groupRows(group)
   return batch.length?'<tr class="group"><th colspan="'+(dark?5:4)+'">'+group+' · '+batch.length+'</th></tr>'+batch.map(x=>'<tr data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="Zaznacz sprawę · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(x.subject),'flat')+'</div></td><td>'+esc(x.company)+'</td><td>'+esc(x.when)+'</td><td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td>'+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+x.priority+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
@@ -2729,10 +2740,12 @@ function daily(){
   const person=i?recordLink(2,i,name):link(2,esc(name))
   const companyLink=i?recordLink(7,i,company):currentEmployer()
   const phone=task?.number||(!i?s.phone:'')
-  const contact='<dl class="agendaContact"><div><dt>Kontakt</dt><dd>'+person+'</dd></div><div><dt>Firma</dt><dd>'+companyLink+'</dd></div><div><dt>E-mail</dt><dd>'+esc(contactMail(i))+'</dd></div><div><dt>Telefon</dt><dd>'+esc(phone||'—')+'</dd></div></dl>'
+  const status=task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'
+  const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
+  if(dark)facts.push(['date','Termin',esc(when)],['archive','Status',status])
+  const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
   const actions=row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):'')
-  const status=task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':link(31,offer))

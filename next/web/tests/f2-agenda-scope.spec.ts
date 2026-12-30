@@ -43,3 +43,19 @@ test('27 · both agendas show the current employer and name after reload',async(
   await expect(page.locator('tr.chosen')).toContainText('Port Zachodni')
  }
 })
+
+test('27 · group calls by their actual date in both agendas',async({page})=>{
+ for(const [date,group] of [['24.01.2025','Nadchodzące'],['2025-01-21','Dzisiaj'],['20.01.2025','Zaległe'],['31.02.2025','Do ustalenia']]){
+  await page.goto('/f2/#/poczta/marta')
+  await page.locator('[name=when]').fill(date+' 12:30')
+  await page.locator('[data-action=saveTask]').click()
+  for(const route of ['dzisiaj','tryb-ciemny']){
+   await page.goto('/f2/#/'+route)
+   await page.reload()
+   await page.locator('[name=dailyGroup]').selectOption(group)
+   await expect(page.locator('tr.group')).toContainText(group)
+   await expect(page.locator('[data-action="agendaItem:0"]')).toBeVisible()
+   await page.locator('[name=dailyGroup]').selectOption('Wszystkie')
+  }
+ }
+})

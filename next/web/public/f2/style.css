@@ -1959,3 +1959,17 @@ main[data-screen="13"] h1 svg{width:1em;height:1em;vertical-align:-.1em;margin-r
  main[data-screen="30"] .dealList section td:first-child button{font-weight:600}
  main[data-screen="30"] .dealList aside .stageLabel{font-weight:600}
 }
+
+.agendaContact dt{display:flex;align-items:center;gap:.45em}
+.agendaContact dt svg{width:1.08em;height:1.08em;flex:none;margin:0}
+.todayDesk .agendaContact>div{grid-template-columns:6.25em minmax(0,1fr)}
+.nightDesk aside .agendaContact{gap:0;padding-block:.55em}
+.nightDesk aside .agendaContact>div{padding-block:.45em;border:0}
+.nightDesk aside .agendaContact dd a{font-weight:500}
+@media(min-width:1301px){
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.51em .35em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject button{line-height:1.24}
+ main[data-screen="67"] .nightDesk>aside .agendaHeadline{font-size:1.55em;padding-block:.35em}
+ main[data-screen="67"] .nightDesk>aside>.stack>.row:nth-child(3){padding-block:.38em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact{margin-top:.25em}
+}

@@ -1381,3 +1381,7 @@ W jednym rzędzie mieszczą się podpisy i filtry na dużym ekranie. Nazwa i ter
 ### F3 · U4 · kontrola statyczna
 
 [Foundation 3c44e46](https://github.com/Lipskus/MailLido/actions/runs/52846519320) wykryło brak parametru `action` w sygnaturze nowego testu. Uzupełniono argument dla trzech decyzji. Oczekuje na pełne uruchomienie.
+
+### F2 · 04 i 67 · terminy telefonu
+
+Naprawiono kwalifikowanie piątkowego telefonu do wtorkowych zadań. Oba widoki rozróżniają daty przyszłe, dzisiejsze, zaległe i do ustalenia. Ciemna karta ma osobne wiersze terminu oraz statusu, obie karty mają ikony danych kontaktowych. Próba 27 obejmuje cztery daty w dwóch motywach, w tym 31 lutego. W próbie prywatności notatki wybrano grupę z piątkową propozycją.
