@@ -19,7 +19,7 @@ from accounts.security import cipher
 from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch
-from contacts.models import Contact
+from contacts.models import Contact, RecipientIdentity
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.models import Person, PersonAddress
@@ -509,3 +509,61 @@ def test_local_change_during_public_check_prevents_marketing(monkeypatch, change
     assert not marketing_allowed(edge, link)
     assert calls == ["check"]
     assert SyncState.objects.get().paused == (change == "pause")
+
+
+@pytest.mark.urls("directory.urls")
+@pytest.mark.parametrize("event_before_merge", [False, True])
+def test_old_link_stops_other_personal_address_in_queue(client, settings, event_before_merge):
+    settings.CORE_SENDING_ENABLED = True
+    org = Organization.objects.create(name="Port")
+    user = get_user_model().objects.create_user(username="op")
+    Membership.objects.create(user=user, organization=org, role="member")
+    client.force_login(user)
+
+    def address(label):
+        person = Person.objects.create(owner=user, name="Anna")
+        identity = RecipientIdentity.objects.create(email=f"{label}@port.example")
+        PersonAddress.objects.create(person=person, identity=identity, primary=True)
+        return person, Contact.objects.create(identity=identity, name="Anna")
+
+    old, source = address("old")
+    current, target = address("new")
+    edge = Edge()
+    initialize(edge)
+    link = create_link(source.pk, "pl")
+    provision(edge, link)
+    box = Mailbox.objects.create(organization=org, name="New")
+    MailboxGrant.objects.create(user=user, mailbox=box, can_send=True)
+    campaign = Campaign.objects.create(
+        name="Porty", created_by=user, mailbox=box, state="running", purpose="marketing"
+    )
+    intent = SendIntent.objects.create(
+        campaign=campaign,
+        recipient=target.identity.email,
+        contact=target,
+        language="pl",
+        message_id=str(uuid.uuid4()),
+    )
+    assert reserve_first_contact(user, current.pk, intent.pk) == "reserved"
+    path = f"/api/v2/people/{current.pk}/merge/"
+    data = {
+        "source": str(old.pk),
+        "source_revision": old.revision,
+        "target_revision": current.revision,
+        "primary": str(target.pk),
+        "key": str(uuid.uuid4()),
+    }
+    assert client.post(path, data, content_type="application/json").status_code == 200
+    edge.events = [{"sequence": 1, "handle": str(link.handle)}]
+    if event_before_merge:
+        reconcile(edge)
+    data["preview"] = False
+    assert client.post(path, data, content_type="application/json").status_code == 200
+    reconcile(edge)
+    reconcile(edge)
+    assert Suppression.objects.get().recipient_key == source.pk
+    assert reserve_first_contact(user, current.pk, intent.pk) == "blocked"
+    assert deliver(intent.pk) == "acquisition_blocked"
+    assert deliver(intent.pk) == "not_claimed"
+    assert not SendAttempt.objects.exists()
+    assert AuditEvent.objects.filter(action="directory.first_contact_blocked").count() == 1

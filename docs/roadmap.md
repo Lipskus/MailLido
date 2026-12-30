@@ -999,3 +999,7 @@ Syntetyczny token demo pojawia się przy utworzeniu. Stan karty przechowuje tylk
 ### F2 · 47 · cofnięcie delegacji z drugiej karty
 
 Dwa warianty na trzeciej stronie poczty. Po utracie prawa otwarte okno blokuje potwierdzenie. Zapisany wcześniej szkic z materiałem pozostaje dostępny bez wysyłki. Ponowna próba nadania materiału po odświeżeniu sprawdza prawo i sprzeciw. Test dotyczy dwóch kart symulacji.
+
+### F3 · 31 i 42 · rezygnacja ze starego linku a kolejka
+
+Dwa warianty testowe. Zdarzenie z wcześniejszego adresu przychodzi między podglądem i zatwierdzeniem scalenia albo dopiero po zapisie. Rezerwacja na drugi adres istnieje przed scaleniem. Próby wymagają jednej decyzji, zablokowania zlecenia przed nadaniem i braku drugiej próby przy ponowieniu. Wykorzystują atrapę modułu publicznego. Oczekują na wynik.
