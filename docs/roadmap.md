@@ -501,3 +501,7 @@ Po migracji [212/212 testów backendu](https://github.com/Lipskus/MailLido/actio
 Lista 30 ma strony po 10 spraw, prognozę i termin dla wskazanej sprawy. Sumy w EUR i PLN liczone są po filtrze dla wszystkich stron. Na 55 rozdzielono zawartość obu kopii, daty, weryfikację pliku i wyniki odtworzenia. Nowa para w symulacji nie dziedziczy wyniku poprzedniej. Dodatkowo rozdzielono przylegające wartości w panelach 13 i 23.
 
 F3 · [215/215 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52779322549/job/163363877585), w tym dwie transakcje, dwa adresy, jedna rezerwacja, blokada po nowej odpowiedzi i ponowne sprawdzenie uprawnień. Dalsza integracja z wysyłką pozostaje poza tym testem.
+
+### Powrót do importu CSV po odświeżeniu
+
+[Próba 52778283767](https://github.com/Lipskus/MailLido/actions/runs/52778283767) pokazała utratę poprawionego adresu przy natychmiastowym odświeżeniu w starszym prototypie React pod /import. Zapis stanu sesji przeniesiono do fazy przed wyświetleniem zmiany. Próba wymaga dwóch kolejnych korekt z natychmiastowym przeładowaniem, bez opóźnień i bez osłabienia asercji. Dotyczy lokalnej sesji przeglądarki.

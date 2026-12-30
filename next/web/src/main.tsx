@@ -1,5 +1,5 @@
 import { navigation } from "./navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation, useNavigate } from "react-router";
 import { Bell, ChevronDown, Search, Grid2X2, X } from "lucide-react";
@@ -95,7 +95,8 @@ function App() {
     open(null);
     nav("/" + routes[n - 1]);
   };
-  useEffect(() => {
+  // Persist the committed edit before the browser can navigate or reload.
+  useLayoutEffect(() => {
     sessionStorage.setItem(key, JSON.stringify(m));
   }, [m]);
   useEffect(() => {

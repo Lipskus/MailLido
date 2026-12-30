@@ -205,6 +205,9 @@ test("CSV mapping and correction survive reload; skip duplicate and keep source 
   await click(p, "Dalej: podgląd");
   await click(p, "Dalej: import");
   await click(p, "Popraw błędy");
+  await p.getByLabel("Adres 3").fill("temporary@example.org");
+  await p.reload();
+  await expect(p.getByLabel("Adres 3")).toHaveValue("temporary@example.org");
   await p.getByLabel("Adres 3").fill("ewa@example.org");
   await p.reload();
   await expect(p.getByLabel("Adres 3")).toHaveValue("ewa@example.org");
