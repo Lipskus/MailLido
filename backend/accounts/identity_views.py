@@ -380,12 +380,18 @@ def transfer(request):
         )
         if not target:
             raise APIValidationError("Select another active workspace member")
+        if apps.is_installed("directory"):
+            from directory.models import OwnershipOffer
+
+            if OwnershipOffer.objects.filter(owner=actor, state="pending").exists():
+                raise PermissionDenied("Resolve the pending ownership offer first")
         actor.role = "admin"
-        actor.save(update_fields=["role"])
+        actor.security_version += 1
+        actor.save(update_fields=["role", "security_version"])
         target.role = "owner"
         target.security_version += 1
         target.save()
-        LoginSession.objects.filter(user=target.user).update(revoked=True)
+        LoginSession.objects.filter(user_id__in=[actor.user_id, target.user_id]).update(revoked=True)
         audit(request.user, "ownership.transferred", target.pk)
     return Response({"status": "ok"})
 

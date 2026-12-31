@@ -6,6 +6,7 @@ from threading import Barrier
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.sessions.models import Session as StoredSession
 from django.core.cache import cache
 from django.db import connection, connections
 from django.test import Client, override_settings
@@ -438,3 +439,46 @@ def test_subject_api_separates_browser_session_from_mailbox_key(members):
     assert AuditEvent.objects.filter(action="directory.read_key_revoked").count() == 1
     assert secret not in str(list(AuditEvent.objects.values()))
     assert secret not in str(list(MailboxReadKey.objects.values()))
+
+
+@pytest.mark.parametrize("recipient", [1, 2])
+def test_pending_offer_prevents_legacy_transfer_to_any_successor(members, recipient):
+    (owner, first), (target, second), _ = members
+    offer = propose(current(first), target.pk)
+    response = first.post(
+        "/api/v1/team/transfer/",
+        {"member_id": members[recipient][0].pk},
+        content_type="application/json",
+    )
+    assert response.status_code == 403
+    owner.refresh_from_db()
+    assert owner.role == "owner"
+    assert OwnershipOffer.objects.get(pk=offer).state == "pending"
+    assert not AuditEvent.objects.filter(action="ownership.transferred").exists()
+    resolve(current(second), offer, "accept")
+    target.refresh_from_db()
+    assert target.role == "owner"
+
+
+@pytest.mark.parametrize("action", ["propose", "accept", "cancel", "decline"])
+@pytest.mark.parametrize("deleted", [False, True])
+def test_session_ends_between_initial_check_and_ownership_write(members, action, deleted):
+    (owner, first), (target, second), _ = members
+    offer = None if action == "propose" else propose(current(first), target.pk)
+    request = current(first if action in ("propose", "cancel") else second)
+    stored = StoredSession.objects.filter(session_key=request.session.session_key)
+    if deleted:
+        stored.delete()
+    else:
+        stored.update(expire_date=timezone.now() - timedelta(seconds=1))
+    events = AuditEvent.objects.count()
+    with pytest.raises(PermissionDenied):
+        if offer is None:
+            propose(request, target.pk)
+        else:
+            resolve(request, offer, action)
+    assert AuditEvent.objects.count() == events
+    assert OwnershipOffer.objects.filter(state="pending").count() == int(offer is not None)
+    owner.refresh_from_db()
+    target.refresh_from_db()
+    assert (owner.role, target.role) == ("owner", "member")

@@ -2247,3 +2247,7 @@ W [83f7454](https://github.com/Lipskus/MailLido/actions/runs/52895665486) przesz
 ### F2 · 01–04, 27, 30, 55 i 67
 
 [475a9ee](https://github.com/Lipskus/MailLido/actions/runs/52895384920) przeszedł 513 testów wraz z odczytem linii z 67 par PNG. Na 55 podział wypadał przy 396 px zamiast 392 px, na 67 nagłówek tabeli zaczynał się przy 266 zamiast 253 px. Poprawiono kolumny, wysokości i odstępy. Na 27 dodano sortowanie odbiorców z zachowaniem identyfikatora, dowodu i zaznaczenia. W odizolowanej próbie odtworzenia kolejność jest stała. Wspólna belka korzysta z szerszego znaku i skorygowanych odstępów na dużym ekranie. Odbiór po ponownym pomiarze.
+
+### F3 · U4 · równoległe ścieżki zmiany właściciela
+
+W pilotażu oczekującej propozycji nie można ominąć przez starszy formularz, również po wskazaniu innej osoby. Przy decyzji ponownie sprawdzamy, czy istnieje niewygasła sesja Django. Do testów dodano wygaśnięcie i usunięcie sesji w trakcie propozycji, akceptacji, anulowania i odmowy. Starsza ścieżka bez propozycji nadal jest jednostronna i po zmianie unieważnia sesje obu stron. Bez przełączenia produkcji na katalog próbny.

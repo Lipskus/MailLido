@@ -279,6 +279,7 @@ def test_ownership_transfer_does_not_force_optional_mfa(owner):
     assert post(client, "/api/v1/team/transfer/", {"member_id": member.pk}).status_code == 200
     member.refresh_from_db()
     assert member.role == "owner"
+    assert client.get("/api/v1/session/").status_code == 403
     assert other.get("/api/v1/workspace/").status_code == 403
     password_login(other, "next-owner")
     assert other.get("/api/v1/workspace/").status_code == 200

@@ -1,7 +1,9 @@
 """Bilateral ownership transfer for the isolated v2 directory only."""
 
+from django.contrib.sessions.models import Session as StoredSession
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view
@@ -33,7 +35,9 @@ def authenticated_member(request):
     session = LoginSession.objects.select_for_update().filter(
         user=user, session_key=request.session.session_key, revoked=False
     )
-    if not session.exists():
+    if not session.exists() or not StoredSession.objects.filter(
+        session_key=request.session.session_key, expire_date__gt=timezone.now()
+    ).exists():
         raise PermissionDenied()
     require_recent(request)
     return member
