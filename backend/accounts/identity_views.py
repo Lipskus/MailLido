@@ -529,7 +529,7 @@ def _audit_boundary(value):
             "created_at": serializers.DateTimeField(),
         },
         many=True,
-    )
+    ),
 )
 @api_view(["GET"])
 def audit_log(request):
