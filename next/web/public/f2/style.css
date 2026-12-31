@@ -2905,3 +2905,17 @@ main[data-screen="31"] [data-action=won]{color:var(--accent);border-color:var(--
 }
 .salesBoard>.stack .box>.stack>.boardName+.row{flex-wrap:nowrap;align-items:flex-start}
 .salesBoard .boardName+.row svg{margin-top:.15em}
+
+.releaseDesk .box.mint{background:var(--sel);border:none;padding:.95em}
+.releaseDesk .box.mint svg{color:var(--accent);flex:none}
+.releaseDesk>.stack:nth-child(2) .mint>.row{display:grid;grid-template-columns:1.55em 1fr;align-items:start}
+.releaseDesk .mint .row+.row{margin-top:1.1em}
+.releaseDesk #releaseTimeError:empty{display:none}
+@media(min-width:1200px){
+ main[data-screen="57"] .releaseDesk{padding-top:1.6em;font-size:1em}
+ main[data-screen="57"] .releaseDesk>.stack>.box{padding:1.24em 1.16em}
+ main[data-screen="57"] .releaseDesk>.stack:first-child>.box:nth-child(2) :is(td,th){border:1px solid var(--line);padding:.84em .65em}
+ .releaseDesk>.stack:first-child .box:first-child button{align-self:flex-start;padding-inline:1.75em}
+ .releaseDesk>.stack:nth-child(2)>.box:last-child{font-size:.92em}
+ .releaseDesk>.stack:nth-child(2) .mint .stack>*+*{margin-top:.18em}
+}

@@ -1706,9 +1706,12 @@ document.addEventListener('input',e=>{
  if(id===59&&name==='zone')e.target.removeAttribute('aria-invalid')
  if(id===59&&name==='systemTheme')field('dark').disabled=checked
  if(name==='wonUnknown'&&dialog.open&&field('wonValue'))field('wonValue').disabled=e.target.checked
- if(id===57&&['date','time'].includes(name)){
+ if(id===57&&!s.updatePlan&&['date','time'].includes(name)){
   s.releaseWindow={date:val('date'),time:val('time')}
-  $('#releaseTimeError').textContent=releaseTime(s.releaseWindow.date,s.releaseWindow.time).error||''
+  const error=releaseTime(s.releaseWindow.date,s.releaseWindow.time).error
+  $('#releaseTimeError').textContent=error||''
+  const schedule=root.querySelector('[data-action=scheduleDemo]')
+  if(schedule)schedule.disabled=!!(error||maintenanceLocked()||releaseBlock(s.backupKey||'20261228'))
   persist()
  }
  if(id===52&&['mode','tlsSet','tlsPort'].includes(name))tlsOptions()
@@ -3826,8 +3829,8 @@ function releaseDesk(){
  const marker=(ok,label)=>'<div class="releaseCheck" data-ready="'+ok+'"><span aria-hidden="true">'+(ok?icon('check'):'')+'</span><b>'+label+'</b></div>'
  const compatible=!s.badRelease
  const checks=stack(item('chat','Zmiany w wydaniu 1.1',
-   row(icon('check'),stack('<b>Lepsza synchronizacja</b>','Szybsze uzgadnianie danych między usługami.')),
-   row(icon('check'),stack('<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.'))),
+   mint(row(icon('check'),stack('<b>Lepsza synchronizacja</b>','Szybsze uzgadnianie danych między usługami.'))+
+   row(icon('check'),stack('<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.')))),
   item('file','Lista kontrolna przed aktualizacją',marker(!s.releaseFault,'Integralność pakietu'),
    s.releaseFault?'<p class="restoreWarning">'+esc(s.releaseFault)+'</p>':'',
    '<details><summary>Pochodzenie i zgodność linków</summary>'+stack(
@@ -3840,17 +3843,19 @@ function releaseDesk(){
    marker(!!capacity&&capacity.free>=capacity.required,'Wolne miejsce'),link(54,'Sprawdź stan systemu'),
    capacity?'Próba · wolne '+capacity.free+' GB · wymagane '+capacity.required+' GB':'',
    row(btn('checkSpace','Sprawdź miejsce w symulacji'),btn('largeRelease','Symuluj większy pakiet','flat'))))
- const window=s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
+ const window=plan||s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
  const queueState=!s.campaign?'wstrzymana':s.broken||s.replyDown||s.edgeOff||s.unknown||pendingDecisions()||s.withdrawn?'zablokowana':'aktywna'
  const pauseText=maintenanceLocked()?'Pauza trwa do zakończenia kontroli.':plan?
   (blocked||plan.key!==key?'Plan wstrzymany · bez zmiany kolejki.':plan.ms<=Date.now()?'Termin minął bez zmiany kolejki.':'Zaplanowano pauzę. Kolejka bez zmian do rozpoczęcia próby.'):
   'Wybór terminu nie zmienia stanu kolejki.'
- const service=stack(item('date','Okno serwisowe','Termin obu usług · Europe/Warsaw',
-  row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time')),
-  '<p id="releaseTimeError" aria-live="polite" class="restoreWarning">'+esc(releaseTime(window.date,window.time).error||'')+'</p>'),
-  item('clock','Kolejka wysyłek',row(icon('clock'),'<span data-release-queue>Bieżący stan · '+queueState+'</span>'),pauseText),
+ const locked=plan?'disabled':''
+ const invalid=releaseTime(window.date,window.time).error
+ const service=stack(item('date','Okno serwisowe',plan?'Aby zmienić termin, usuń plan próbny. Strefa Europe/Warsaw.':'Wybierz termin aktualizacji obu usług w strefie Europe/Warsaw.',
+  row(input('date','Data',window.date,'date',locked),input('time','Godzina',window.time,'time',locked)),
+  '<p id="releaseTimeError" aria-live="polite" class="restoreWarning">'+esc(plan?'':invalid||'')+'</p>'),
+  item('clock','Kolejka wysyłek',mint(row(icon('clock'),'<span data-release-queue>Bieżący stan · '+queueState+'</span>')+pauseText)),
   item('shield','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
-  '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">'+icon('date')+' Zaplanuj aktualizację</button>',
+  '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan||invalid?'disabled':'')+' aria-describedby="releaseGate">'+icon('date')+' Zaplanuj aktualizację</button>',
   '<p id="releaseGate">'+(blocked||'Symulacja · bez instalacji lub zatrzymania usług.')+'</p>',
   plan?box(heading('Plan próbny · '+esc(plan.key)),esc(plan.date+' · '+plan.time+' · Europe/Warsaw'),
    blocked||plan.key!==key?'Plan wstrzymany · ponownie sprawdź parę.':plan.ms<=Date.now()?'Termin minął · bez wykonania':

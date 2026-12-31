@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation e4e98c4](https://github.com/Lipskus/MailLido/actions/runs/52882583614) · 9/9 zadań, 428 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation c597a30](https://github.com/Lipskus/MailLido/actions/runs/52884076409) · 9/9 zadań, 434 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1982,7 +1982,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 
 ### F3 · potwierdzenie 22 · b3298cf
 
-[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [428/428 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [434/434 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
 
 ### F2 · 54 · Dzisiaj i kolejka
 
@@ -2063,3 +2063,11 @@ Zmiana opiekuna na karcie EUR pozostawia pozostałe szanse i wybór na liście b
 ### F3 · 31 i 59 · stary link po zatwierdzeniu wiadomości
 
 Sześć prób łączy zatwierdzenie marketingu i newslettera z rzeczywistym scaleniem przez testowe API katalogu, zdarzeniem rezygnacji z atrapy publicznej, dwukrotną synchronizacją oraz ponowieniem zadania. Dla każdej kategorii testujemy sprzeciw przed i po scaleniu oraz osobny adres ogólny firmy. Kontrola pozytywna korzysta tylko z odbiornika SMTP na pętli lokalnej. Oczekuje na Foundation.
+
+### F3 · potwierdzenie 31 i 59 · c597a30
+
+[Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/52884076409), [434/434 Django](https://github.com/Lipskus/MailLido/actions/runs/52884076409/job/163719667666), 15/15 CRM i 2/2 odzyskiwania szkicu. Obie kolejności scalenia i sprzeciwu na starym adresie przeszły dla marketingu oraz newslettera. Osobna skrzynka firmy pozostaje niezależna w obu próbach kontrolnych.
+
+### F2 · 26 · okno aktualizacji i gotowość usług
+
+Na ekranie 57 zablokowano zmianę zapisanego terminu do usunięcia planu oraz zapis nieprawidłowej godziny również po pomyślnej kontroli miejsca i kopii. Uporządkowano karty zmian, stanu kolejki i wersji. Lokalny test obejmuje przerwę w zegarze 28 marca 2032, poprawienie terminu, powrót i anulowanie. [487/487 w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52882945819) dotyczy wersji 0fafe83 z poprawionym wyborem opiekuna na karcie 02. Nowa próba okna czeka na CI.
