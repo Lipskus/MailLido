@@ -2071,3 +2071,7 @@ Sześć prób łączy zatwierdzenie marketingu i newslettera z rzeczywistym scal
 ### F2 · 26 · okno aktualizacji i gotowość usług
 
 Na ekranie 57 zablokowano zmianę zapisanego terminu do usunięcia planu oraz zapis nieprawidłowej godziny również po pomyślnej kontroli miejsca i kopii. Uporządkowano karty zmian, stanu kolejki i wersji. Lokalny test obejmuje przerwę w zegarze 28 marca 2032, poprawienie terminu, powrót i anulowanie. [487/487 w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52882945819) dotyczy wersji 0fafe83 z poprawionym wyborem opiekuna na karcie 02. Nowa próba okna czeka na CI.
+
+### F3 · A3 · wygląd konta po potwierdzeniu sesji
+
+Testowy ekran 59 stosuje motyw i gęstość po odpowiedzi serwera. Pokazuje przykładową datę i godzinę według języka, formatu i strefy profilu. Zmiana sesji usuwa podgląd wraz z formularzem, a wyjście z karty konta przywraca wygląd prototypu. Ustawienia prywatne nie przechodzą do lokalnych rekordów F2. Próba lokalna z atrapą odpowiedzi przeszła, [dwie karty w Django](../frontend/tests/f3/policy-window.spec.js) czekają na CI.

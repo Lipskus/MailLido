@@ -356,15 +356,22 @@ function pageShortcuts(){
   (pinned.length?'<h2>Przypięte</h2><div class="pinnedNav">'+pages(pinned.map(n=>[n]))+'</div>':'')+'</section>'
 }
 const systemPalette=window.matchMedia('(prefers-color-scheme: dark)')
+let accountAppearance
+function applyAccountAppearance(data){
+ accountAppearance=data?{theme:data.theme,density:data.density}:undefined
+ root.classList.toggle('roomy',data?data.density==='comfortable':s.fields[59]?.density==='Wygodna')
+ refreshPalette()
+}
 function darkPalette(){
+ if(accountAppearance)return accountAppearance.theme==='system'?systemPalette.matches:accountAppearance.theme==='dark'
  return id===67||(s.fields[59]?.systemTheme?systemPalette.matches:!!s.dark)
 }
-systemPalette.addEventListener('change',()=>{
- if(!s.fields[59]?.systemTheme)return
+function refreshPalette(){
  root.classList.toggle('dark',darkPalette())
  const logo=root.querySelector('header img[alt="MailLido"]')
  if(logo)logo.src=darkPalette()?'logo-dark.svg':'logo.svg'
-})
+}
+systemPalette.addEventListener('change',refreshPalette)
 function profileHome(){
  if(limited())return 32
  return ({Poczta:1,Kontakty:5,Firmy:6,Kalendarz:33,Zadania:32})[s.fields[59]?.landing]||4
@@ -982,6 +989,7 @@ function render(){
  const denied=delegate&&id!==32&&id!==59||limited()&&![32,59,61,62,63,64,53].includes(id)
  if(!denied&&!limited()&&!delegate&&[32,33].includes(id)&&!s.workspace)s.lastPlan=id
  delete root.dataset.screen
+ accountAppearance=undefined
  root.className=darkPalette()?'dark':''
  root.classList.toggle('roomy',s.fields[59]?.density==='Wygodna')
  const auth=id===53||id>=60&&id<=64
@@ -1047,7 +1055,7 @@ function render(){
  if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
  if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
- if(policyPilot&&!denied&&id===59)connectPreferences(root.querySelector("[data-profile-pilot]"))
+ if(policyPilot&&!denied&&id===59)connectPreferences(root.querySelector("[data-profile-pilot]"),applyAccountAppearance)
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.lang=agendaDE()?'de':'pl'
  if(agendaDE()){

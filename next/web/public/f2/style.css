@@ -2919,3 +2919,6 @@ main[data-screen="31"] [data-action=won]{color:var(--accent);border-color:var(--
  .releaseDesk>.stack:nth-child(2)>.box:last-child{font-size:.92em}
  .releaseDesk>.stack:nth-child(2) .mint .stack>*+*{margin-top:.18em}
 }
+main.roomy [data-profile-pilot] form>label+label{margin-top:1.2em}
+main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-block:.8em}
+[data-profile-pilot] [data-profile-example]{overflow-wrap:anywhere}

@@ -240,7 +240,7 @@ export async function connectReadKeys(panel){
 }
 
 // Do not copy Django profile values into the standalone demo's session store.
-export function connectPreferences(host){
+export function connectPreferences(host,applyAppearance){
  if(!policyPilot||!host)return
  const endpoint='/api/v2/preferences/'
  const form=document.createElement('form')
@@ -278,11 +278,16 @@ export function connectPreferences(host){
  save.type='submit';save.className='primary';save.textContent='Zapisz ustawienia konta'
  const reload=document.createElement('button')
  reload.type='button';reload.textContent='Odrzuć zmiany i pobierz ustawienia'
- form.append(message,save,reload)
+ const sample=document.createElement('p')
+ sample.className='mint box'
+ sample.dataset.profileExample=''
+ sample.hidden=true
+ form.append(sample,message,save,reload)
  host.replaceChildren(form)
  let csrf,revision,scope,timer,closed=false
  const current=()=>!closed&&host.isConnected&&host.contains(form)
  const clear=()=>{
+  if(current())applyAppearance(null)
   closed=true
   clearTimeout(timer)
   csrf=scope=null
@@ -302,7 +307,7 @@ export function connectPreferences(host){
  const busy=state=>{for(const element of form.elements)element.disabled=state}
  const request=async write=>{
   if(!current()||save.disabled)return
-  const options={cache:'no-store'}
+  const options={cache:'no-store',signal:AbortSignal.timeout(10000)}
   if(write){
    if(!csrf)return
    const data={revision}
@@ -340,6 +345,19 @@ export function connectPreferences(host){
    for(const [key,input] of inputs){
     if(input.type==='checkbox')input.checked=data[key]
     else input.value=data[key]
+   }
+   applyAppearance(data)
+   sample.hidden=false
+   try{
+    const date=new Date()
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:data.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(part=>[part.type,part.value]))
+    const day=new Intl.DateTimeFormat(data.language,{timeZone:data.timezone,weekday:'long'}).format(date)
+    const formatted=data.date_format.replace('YYYY',parts.year).replace('MM',parts.month).replace('DD',parts.day)
+    sample.lang=data.language
+    sample.textContent=day+' · '+formatted+' · '+parts.hour+':'+parts.minute+' · '+data.timezone
+   }catch{
+    sample.lang='pl'
+    sample.textContent='Przeglądarka nie obsługuje podglądu tej strefy.'
    }
    message.textContent=(write?'Zapisano':'Pobrano')+' · wersja '+revision
    busy(false)
