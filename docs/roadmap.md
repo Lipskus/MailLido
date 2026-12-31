@@ -2161,3 +2161,7 @@ Formularz oznacza każdy pasujący wiersz i podaje przyczynę zgodności. Nazwa,
 ### F2 · 19 i 20 · 29, 31, 34
 
 Karty pokazują planowane zamknięcie lub wynik. Najbliższe spotkanie szansy EUR prowadzi bezpośrednio do edycji terminu. Prognoza dodatkowej szansy wraca z osobnego szkicu. Rezygnacja z edycji przywraca zatwierdzone dane, a tablica nie pokazuje szkicu jako wyniku. [Dwie próby](../next/web/tests/f2-board-agenda.spec.ts) w kolejce GitHub Actions.
+
+### F2 · 36 · powiązanie telefonu w dwóch profilach
+
+W osobnych profilach przeglądarki Ewa mogła przyjąć propozycję po zmianie klasyfikacji bez dostępu do poczty. Po odświeżeniu i ponowieniu pozostało jedno zadanie. Lokalny serwer przyjmuje wyłącznie klucz oczekującego telefonu. Adam ponownie sprawdza aktualny przydział i stan reguły. [Próba](../next/web/tests/f2-independent.spec.ts) nie zastępuje testu na kontach Django.

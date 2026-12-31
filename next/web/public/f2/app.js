@@ -130,11 +130,11 @@ function shareState(){
 function peerCommand(action,payload={}){
  if(!team||!delegate||!peerState||peerState.locked||pendingRequest)return
  const token=crypto.randomUUID()
- pendingRequest=token
+ pendingRequest={token,action}
  team.postMessage({kind:'request',action,token,...payload})
  notice('Oczekiwanie na potwierdzenie')
  setTimeout(()=>{
-  if(pendingRequest!==token)return
+  if(pendingRequest?.token!==token)return
   pendingRequest=null
   notice('Brak potwierdzenia. Sprawdź stan w karcie Adama.')
  },3500)
@@ -206,14 +206,14 @@ function handlePeer(data){
   const old=peerState
   peerState=data
   if(data.locked||!data.access)dialog.close()
-  if(team?.remote&&!data.canReply)pendingRequest=null
+  if(team?.remote&&(data.locked||!data.canReply&&pendingRequest?.action==='send'))pendingRequest=null
   if(data.locked||!old||old.locked||[1,2,11,24,37,43,49,54].includes(id)){
    const preserve=id===11&&old?.field&&!data.locked&&field('sharedName')?.value!==old.field.name
    if(!preserve)render()
   }
   return true
  }
- if(delegate&&data.kind==='receipt'&&pendingRequest===data.token){
+ if(delegate&&data.kind==='receipt'&&pendingRequest?.token===data.token){
   pendingRequest=null
   if(data.message==='Odpowiedź Ewy zapisana'){s.peerDraft='';delete s.draftVersion;render()}
   if(data.message==='Zapisano nazwę pola')render()

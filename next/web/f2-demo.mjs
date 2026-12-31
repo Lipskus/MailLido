@@ -42,7 +42,10 @@ export function demoSessions(){
     if(op==='post'&&entry.owner&&['tasks','snapshot'].includes(value?.kind)){
      if(value.kind==='snapshot'&&value.locked){delete pair.tasks;pair.results=[]}
      if(value.kind!=='tasks'||!pair.snapshot?.locked)pair[value.kind]=value
-     if(value.kind==='snapshot'&&!value.canReply){delete pair.request;delete pair.receipt}
+     if(value.kind==='snapshot'){
+      if(value.locked||(!value.canReply&&pair.request?.action==='send'))delete pair.request
+      if(value.locked||(!value.canReply&&pair.receipt?.action==='send'))delete pair.receipt
+     }
      pair.revision++
      return reply(200)
     }
@@ -50,6 +53,16 @@ export function demoSessions(){
      const item=pair.tasks?.items?.find(x=>x.i===value.i&&x.task.key===value.key)
      if(!item||item.task.result||typeof value.value!=='string'||!value.value.trim()||value.value.length>2000)return reply(403)
      if(!pair.results.some(r=>r.key===value.key))pair.results.push({kind:'result',key:value.key,i:item.i,value:value.value})
+     return reply(200)
+    }
+    if(op==='post'&&!entry.owner&&value?.kind==='request'&&value.action==='linkTask'){
+     const item=pair.tasks?.items?.find(x=>x.i===0&&x.task.key===value.key)
+     if(!pair.snapshot||pair.snapshot.locked||!item||item.task.result||item.task.rule!=='pending'||
+       pair.results.some(r=>r.key===value.key)||typeof value.token!=='string'||!value.token||value.token.length>64)return reply(403)
+     if(pair.request)return reply(409)
+     pair.requestUntil=now+3000
+     pair.request={kind:'request',action:'linkTask',token:value.token,key:item.task.key}
+     delete pair.receipt
      return reply(200)
     }
     if(op==='post'&&!entry.owner&&value?.kind==='request'&&value.action==='send'){
@@ -64,8 +77,8 @@ export function demoSessions(){
     }
     if(op==='post'&&entry.owner&&value?.kind==='receipt'){
      if(pair.request&&pair.request.token===value.token){
+      pair.receipt={kind:'receipt',action:pair.request.action,token:value.token,message:value.message}
       delete pair.request
-      pair.receipt={kind:'receipt',token:value.token,message:value.message}
       pair.revision++
      }
      return reply(200)

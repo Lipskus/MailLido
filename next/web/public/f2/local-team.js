@@ -33,7 +33,7 @@ export function localTeam(room,delegate,fail){
   },
   postMessage(data){
    if(stopped||data.kind==='ready')return
-   if(delegate&&data.kind!=='result'&&!(data.kind==='request'&&data.action==='send'))return fail()
+   if(delegate&&data.kind!=='result'&&!(data.kind==='request'&&['send','linkTask'].includes(data.action)))return fail()
    const copy=structuredClone(data)
    pending=pending.then(()=>call('post',code,copy)).then(()=>true).catch(()=>{revision=-1;fail();return false})
    return pending
