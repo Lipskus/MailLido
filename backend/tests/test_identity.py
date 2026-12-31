@@ -500,3 +500,56 @@ def test_admin_mutation_rechecks_authority_after_initial_authorization(owner, op
     assert Membership.objects.get(user=owner).role == "owner"
     assert not Invitation.objects.exists()
     assert AuditEvent.objects.count() == events
+
+
+def test_audit_filters_intersect_before_paging_and_preserve_time_offsets(owner):
+    client = Client()
+    assert password_login(client).status_code == 200
+    other = get_user_model().objects.create_user(username="other", password="test-password-only")
+    Membership.objects.create(user=other, organization=owner.membership.organization, role="member")
+    url = "/api/v1/security/audit/"
+    query = {
+        "since": "2026-03-29T00:00:00+01:00",
+        "until": "2026-03-30T00:00:00+02:00",
+        "action": "membership.changed",
+        "target": "41",
+        "actor": "owner",
+        "q": "changed",
+    }
+
+    def event(when, actor=owner, action="membership.changed", target="41"):
+        record = AuditEvent.objects.create(actor=actor, action=action, target_id=target)
+        AuditEvent.objects.filter(pk=record.pk).update(created_at=when)
+        return record.pk
+
+    event("2026-03-28T22:59:59Z")
+    first = event("2026-03-28T23:00:00Z")
+    last = event("2026-03-29T21:59:59Z")
+    event("2026-03-29T22:00:00Z")
+    event(query["since"], actor=other)
+    event(query["since"], action="workspace.changed")
+    event(query["since"], target="411")
+    assert [r["id"] for r in client.get(url, query).json()] == [last, first]
+    assert [r["id"] for r in client.get(url, {**query, "offset": 1}).json()] == [first]
+    assert client.get(url, {**query, "q": "missing"}).json() == []
+    guest = Client()
+    assert password_login(guest, "other").status_code == 200
+    assert guest.get(url, query).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        {"since": "2026-10-25T02:30:00"},
+        {"until": "invalid"},
+        {"until": "2026-02-31T12:00:00Z"},
+        {"since": "2026-11-02T00:00:00Z", "until": "2026-11-01T00:00:00Z"},
+        {"action": "x" * 81},
+        {"target": "x" * 81},
+        {"actor": "x" * 151},
+    ],
+)
+def test_audit_invalid_filters_do_not_return_unfiltered_rows(owner, filters):
+    client = Client()
+    assert password_login(client).status_code == 200
+    assert client.get("/api/v1/security/audit/", filters).status_code == 400

@@ -2169,3 +2169,7 @@ W osobnych profilach przeglądarki Ewa mogła przyjąć propozycję po zmianie k
 ### F2 · 19 ekranów poza głównymi przebiegami
 
 W [e329626](https://github.com/Lipskus/MailLido/actions/runs/52888307822/job/163733857031) przeszło 502/502. Raport nie odnotował w podstawowej serii ekranów 11, 18, 20, 23, 28, 29, 30, 36, 38, 46, 48, 50, 54, 55, 58, 61, 63, 64 i 66. Dodano sprawdzenia do 15 prób i wymóg otwarcia 67 ekranów w tej serii. Porównanie z F1 ma osobny wynik. Na ekranie 21 adres stał się opisem przycisku kontaktu. [Poprzedni test](https://github.com/Lipskus/MailLido/actions/runs/52888595304/job/163734821525) wykrył zmianę dostępnej nazwy komórki po dodaniu adresu. Oczekuje na powtórzenie.
+
+### F3 · U4 · dziennik zmian
+
+Dodano łączne filtrowanie wykonawcy, czynności, identyfikatora obiektu, przedziału czasu i frazy przed podziałem na strony. Dni w CRM są liczone według czasu przeglądarki, tak jak daty w wynikach. API przyjmuje początek włącznie i koniec wyłącznie, z podaną strefą. Próby obejmują zmianę czasu, odmowę dla zwykłego użytkownika, błędne granice, powrót do pełnego dziennika i aktualizację kontraktu API. Wyniki w trakcie sprawdzania. Wpisy historyczne bez osobnego pola wyniku nadal korzystają z opisu działania.

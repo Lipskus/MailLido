@@ -1,6 +1,6 @@
 import secrets
 import time
-from datetime import timedelta
+from datetime import UTC, timedelta
 
 import pyotp
 from django.apps import apps
@@ -12,8 +12,9 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.middleware.csrf import get_token
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_protect
-from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied
@@ -496,7 +497,28 @@ def accept_invitation(request):
     return Response({"csrfToken": get_token(request)}, status=201)
 
 
+def _audit_boundary(value):
+    if not value:
+        return None
+    try:
+        stamp = parse_datetime(value) if len(value) <= 40 else None
+        if stamp is not None and timezone.is_aware(stamp):
+            return stamp.astimezone(UTC)
+    except (ValueError, OverflowError):
+        pass
+    raise APIValidationError("Expected timestamp with time zone")
+
+
 @extend_schema(
+    parameters=[
+        OpenApiParameter("action", str),
+        OpenApiParameter("actor", str),
+        OpenApiParameter("offset", int),
+        OpenApiParameter("q", str),
+        OpenApiParameter("since", str),
+        OpenApiParameter("target", str),
+        OpenApiParameter("until", str),
+    ],
     responses=inline_serializer(
         "AuditEntry",
         {
@@ -520,7 +542,25 @@ def audit_log(request):
     search = params.get("q", "").strip()
     if not 0 <= offset <= 1000000 or len(search) > 160:
         raise APIValidationError("Invalid audit filter")
+    since = _audit_boundary(params.get("since"))
+    until = _audit_boundary(params.get("until"))
+    if since and until and since >= until:
+        raise APIValidationError("Invalid audit period")
     rows = AuditEvent.objects.order_by("-pk")
+    if since:
+        rows = rows.filter(created_at__gte=since)
+    if until:
+        rows = rows.filter(created_at__lt=until)
+    for param, field, limit in (
+        ("actor", "actor__username", 150),
+        ("action", "action", 80),
+        ("target", "target_id", 80),
+    ):
+        value = params.get(param, "").strip()
+        if len(value) > limit:
+            raise APIValidationError("Invalid audit filter")
+        if value:
+            rows = rows.filter(**{field: value})
     if search:
         rows = rows.filter(
             Q(action__icontains=search)

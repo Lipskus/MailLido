@@ -243,6 +243,15 @@ async function directory(message=''){
  const companies=section==='companies',audit=section==='audit',sessions=section==='sessions'
  const offset=filter.offset||0
  const params=new URLSearchParams({offset,q:filter.q||''})
+ if(audit){
+  for(const key of ['actor','action','target'])if(filter[key]?.trim())params.set(key,filter[key].trim())
+  if(filter.start)params.set('since',new Date(filter.start+'T00:00:00').toISOString())
+  if(filter.end){
+   const next=new Date(filter.end+'T00:00:00')
+   next.setDate(next.getDate()+1)
+   params.set('until',next.toISOString())
+  }
+ }
  if(filter.language)params.set('language',filter.language)
  if(filter.company)params.set('company',filter.company)
  let result
@@ -267,7 +276,11 @@ async function directory(message=''){
  if(contactState)history.replaceState(contactState,'',location.pathname+'#contacts')
  const title=sessions?'Aktywne sesje':audit?'Dziennik zmian':companies?'Firmy':'Kontakty'
  document.title=title+' · MailLido'
- const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,section==='contacts'?'maxlength="254"':'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
+ const auditFields=audit?input('actor','Login wykonawcy',filter.actor,'maxlength="150"')+
+  input('action','Czynność',filter.action,'maxlength="80"')+input('target','Identyfikator obiektu',filter.target,'maxlength="80"')+
+  input('start','Od dnia',filter.start,'type="date" min="0002-01-01" max="9998-12-31"')+
+  input('end','Do dnia włącznie',filter.end,'type="date" min="0002-01-01" max="9998-12-31"'):''
+ const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,section==='contacts'?'maxlength="254"':'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+auditFields+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
  const pager=sessions?'':'<footer>'+(offset?btn('prev','Wstecz'):'')+'<span>'+ (shown.length?offset+1+'–'+(offset+shown.length):'0')+(result.count!=null?' z '+result.count:'')+'</span>'+((result.count!=null?offset+shown.length<result.count:shown.length===100)?btn('next','Dalej'):'')+'</footer>'
  const heads=sessions?['Początek','Urządzenie','Dostęp']:audit?['Czas','Użytkownik','Czynność','Identyfikator']:companies?['Firma','Strona WWW','Branża','Kontakty']:['Kontakt','Firma','E-mail','Język','Wysyłka']
  const rows=shown.map((r,i)=>{
@@ -663,7 +676,10 @@ async function perform(action,form){
   filter={company:selected,label:shown.find(r=>r.id===selected).name}
   section='contacts'
  }else if(key==='agenda')filter=values
- else if(key==='search')filter={...values,offset:0,company:filter.company,label:filter.label}
+ else if(key==='search'){
+  if(section==='audit'&&values.start&&values.end&&values.start>values.end)return status('Data końcowa nie może być wcześniejsza od początkowej.')
+  filter={...values,offset:0,company:filter.company,label:filter.label}
+ }
  else if(key==='next'||key==='prev')filter.offset=(filter.offset||0)+(key==='next'?100:-100)
  else if(['contacts','companies','audit','sessions','team','tasks'].includes(key)){parentList=null;section=key;filter={}}
  else if(key==='clear')filter=filter.company?{company:filter.company,label:filter.label}:{}

@@ -2159,6 +2159,35 @@ paths:
   /api/v1/security/audit/:
     get:
       operationId: security_audit_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - in: query
+        name: actor
+        schema:
+          type: string
+      - in: query
+        name: offset
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: since
+        schema:
+          type: string
+      - in: query
+        name: target
+        schema:
+          type: string
+      - in: query
+        name: until
+        schema:
+          type: string
       tags:
       - security
       security:

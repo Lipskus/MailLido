@@ -4512,7 +4512,15 @@ export interface operations {
     };
     security_audit_list: {
         parameters: {
-            query?: never;
+            query?: {
+                action?: string;
+                actor?: string;
+                offset?: number;
+                q?: string;
+                since?: string;
+                target?: string;
+                until?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
