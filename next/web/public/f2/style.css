@@ -4665,3 +4665,32 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
  .dispatchRows .batchHours h2,.dispatchRows .batchHold h2{font-size:1.08em}
  .dispatchRows .batchActions>*{flex:1 1 auto;justify-content:center}
 }
+
+.queueLegend{flex-wrap:wrap}
+.queueLegend::before{display:none}
+.queueLegend>span{display:inline-flex;align-items:center;gap:.45em}
+.queueLegend>span::before{content:'';width:1em;height:1em;border-radius:.28em;background:var(--sel)}
+.queueLegend>span[data-held=false]::before{background:var(--line)}
+.queueLegend>span[data-held=true]::before{background:var(--amber);border:1px solid var(--warn)}
+.weekPlan .planDay{display:block}
+.weekPlan .planDate{font-weight:500;white-space:nowrap}
+.weekCapacity>span{font-weight:650}
+.weekCapacity .weeklyUsage{font-variant-numeric:tabular-nums}
+@media(min-width:1200px){
+ main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){padding:.58em .28em;line-height:1.35}
+ main[data-screen="26"] .dispatch .weekPlan th{background:var(--bg)}
+ main[data-screen="26"] .dispatch .weekPlan :is(th,td):first-child{width:18.45%}
+ main[data-screen="26"] .dispatch .weekPlan th:nth-last-child(-n+2){width:11.2%}
+ main[data-screen="26"] .dispatch .weekPlan td button:not(.primary):has(progress:not([value="0"])){color:var(--ink);background:var(--sel)}
+ main[data-screen="26"] .dispatch .weekPlan td button:not(.primary):hover{outline:1px solid var(--accent)}
+ main[data-screen="26"] .dispatch .weekPlan td button b{font-size:1.06em}
+ main[data-screen="26"] .dispatch .weekPlan td:first-child svg{margin-right:.72em}
+ main[data-screen="26"] .dispatch>aside>.stack>.weekPlan{margin-top:1.05em}
+ main[data-screen="26"] .dispatch>section>.stack>.row{padding-inline:.44em}
+ main[data-screen="26"] .dispatch>aside{padding-top:1.52em}
+ main[data-screen="26"] .dispatch>aside>.stack>.between h2{font-size:1.13em}
+ main[data-screen="26"] .dispatch .weekPlan td button{padding-block:.38em;min-height:5.12em}
+ main[data-screen="26"] .dispatch .weekPlan td button progress{margin-top:.65em}
+ main[data-screen="26"] .dispatch .weekPlan td:first-child{padding-left:.61em}
+}
+@media(max-width:1360px){main[data-screen="26"] .queueTabs{flex-wrap:wrap}}

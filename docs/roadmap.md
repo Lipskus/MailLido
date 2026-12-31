@@ -16,6 +16,8 @@
 
 **F2 · 26 i 55.** Po sortowaniu kolejki widoczny pozostaje odbiorca wybrany do podglądu. Przy braku wyboru sortowanie zaczyna od pierwszej strony. Esc wraca do wiersza odbiorcy albo właściwej kopii w tabeli CRM lub usługi rezygnacji. Zmniejszono odstępy w planie tygodnia i wyróżniono weryfikację pliku. Lokalnie 96/96 prób, w tym 12 szerokości ekranu. Oba testy przeszły w Chromium na GitHubie. W szczegółach partii na 26 widać liczby odbiorców na godzinę. Po pauzie zastępuje je przyczyna wstrzymania. Lokalnie 82/82 próby. GitHub potwierdził przydział 10, 10 i 5 odbiorców do kolejnych godzin oraz ukrycie planu po wstrzymaniu. W porównaniu z [131291a](https://github.com/Lipskus/MailLido/actions/runs/52980034271) udział dużych różnic na 26 wzrósł z 18,11% do 18,38%, a na 55 spadł z 19,64% do 19,44%. Na 26 sam panel godzinowy obniżył wynik o 0,43 p.p. względem wersji pośredniej.
 
+**F2 · plan tygodnia 26.** Rozdzielono dzień i datę w nagłówkach. Obie skrzynki pokazują procent zajętych przez Porty miejsc na kampanie, po uwzględnieniu limitu, rezerwy i zamkniętych dni. Kontrola szkicu jest obok odnośnika do ustawień nadawców. Lokalnie 83/83 próby. Trwa sprawdzenie planu tygodniowego w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|
