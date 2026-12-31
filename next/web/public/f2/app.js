@@ -783,11 +783,11 @@ function card(){
   (moved?'<hr>Poprzednie powiązania<br>'+link(7,'Port ↗'):'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska'))
  const navigation=tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']]).replace('</div>',btn('contactLog','Historia','flat')+'</div>')
  const timeline=navigation+row('<input class="grow" name="memo" value="'+esc(s.cardMemo||'')+'" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note',icon('file')+' Zapisz notatkę'))+
-  '<h3>Dzisiaj, 21 stycznia 2025</h3><div class="contactHistory">'+s.notes.map(n=>event(adam,esc(n),'',false,'file')).join('')+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
+  '<div class="contactHistory">'+s.notes.map((_,n)=>agendaNoteRow(s,n,'Notatka wewnętrzna',false)).join('')+'<h3>21 stycznia 2025</h3>'+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
  const context=mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+row(s.task?btn('openJob:0','Otwórz telefon','flat small'):btn('task','Zaplanuj telefon','small'),link(32,'Zobacz zadania','small')))+
   '<hr><b>'+icon('archive')+' Szansa sprzedaży'+(moved?' · Port':'')+'</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">'+primaryValue()+'</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p>'+stageMeter+'<p>'+icon('user')+' Właściciel　　 '+esc(s.assignedDeals?.primary||adam)+'</p><hr>'+
   '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b>'+documents
- return title(link(5,'←　Kontakty','clean')+' / '+esc(directoryName()),spacer,link(14,icon('mail')+' Napisz','primary'),btn('call',icon('phone')+' Zapisz rozmowę'),btn('task','＋ Zadanie'))+
+ return title(link(5,'←　Kontakty','clean')+' / '+esc(directoryName()),spacer,link(14,icon('mail')+' Napisz','primary'),btn('call',icon('phone')+(s.phone?' Zadzwoń':' Zapisz rozmowę')),btn('task','＋ Zadanie'))+
   '<div class="grid contact"><aside>'+profile+'</aside><section class="stack">'+timeline+'</section><aside class="stack">'+context+'</aside></div>'
 }
 const campaignTabs=()=>tabs([[20,'Przegląd'],[3,'Odbiorcy'],[22,'Przygotowanie'],[26,'Realizacja'],[37,'Wyniki']]).replace('</div>',btn('campaignLog','Historia','flat campaignLog')+'</div>')
@@ -1785,7 +1785,10 @@ function action(a,k){
    deliver(c,c.draft,adam,threadMailbox(i));if(!i)paired?.changed();shareState();break
  case 'ack':s.changed=false;break
  case 'contactLog':root.querySelector('#contactLog').focus();return
- case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
+ case 'call':
+  show(stack(heading(esc(directoryName())),s.phone?esc(s.phone):'Brak numeru telefonu','Symulacja · bez połączenia',area('memo','Wynik rozmowy',s.callMemo||''),btn('note','Zapisz','primary')))
+  field('memo').focus()
+  return
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');appendCaseNote(s,dialog.open?'Rozmowa · '+val('memo'):val('memo'),true);delete s[dialog.open?'callMemo':'cardMemo'];break
  case 'campaignLog':{
   if(limited()||delegate||![3,20,37].includes(id))return
@@ -1991,7 +1994,18 @@ document.addEventListener('input',e=>{
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
   $('#credentialError').textContent=''
  }
- if(id===2&&name==='memo')s[dialog.open?'callMemo':'cardMemo']=value
+ if(id===2&&name==='memo'){
+  s[dialog.open?'callMemo':'cardMemo']=value
+  persist()
+ }
+ if([4,67].includes(id)&&name==='callSummary'&&dialog.open){
+  const key=dialog.querySelector('[data-action^="agendaResult:"]')?.dataset.action.split(':')[1]
+  if(mailIds.includes(Number(key))){
+   conversation(Number(key)).callMemo=value
+   persist()
+  }
+  return
+ }
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');if(!s.recovery||!s.usedBackup)$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
  if(id===22&&!dialog.open&&['langEdit','variant','subject','text'].includes(name)){
@@ -7244,12 +7258,13 @@ function extra(a,k){
  case 'agendaCall':{
   const number=conversation(+k).task?.number||(+k?'':s.phone)
   if(!number)return notice('Brak numeru telefonu.')
-  return show(stack(heading(esc(+k?customer(+k):directoryName())),esc(number),'Symulacja · bez połączenia',area('callSummary','Wynik rozmowy',''),btn('agendaResult:'+k,'Zapisz notatkę','primary')))
+  return show(stack(heading(esc(+k?customer(+k):directoryName())),esc(number),'Symulacja · bez połączenia',area('callSummary','Wynik rozmowy',conversation(+k).callMemo||''),btn('agendaResult:'+k,'Zapisz notatkę','primary')))
  }
  case 'agendaResult':{
   const summary=val('callSummary').trim()
   if(!summary)return notice('Uzupełnij wynik rozmowy.')
   appendCaseNote(conversation(+k),'Telefon · '+summary)
+  delete conversation(+k).callMemo
   dialog.close()
   break
  }

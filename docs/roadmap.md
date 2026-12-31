@@ -2549,3 +2549,7 @@ Na zrzucie 60 z [b4aa8b9](https://github.com/Lipskus/MailLido/actions/runs/52918
 01 · wyszukiwanie rozmów według osoby, firmy, tematu i adresu w aktualnym folderze wybranej skrzynki. Przejście do wątku zachowuje wybór skrzynki. 03, 20, 37 · historia Portów otwierana w oknie z czasem warszawskim i wykonawcą. Wstrzymanie i wznowienie udziałów zapisuje liczbę zmienionych i pominiętych odbiorców. Nowe próby w f2-ledger sprawdzają powrót do szkicu, filtra, strony i zaznaczenia.
 
 [0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140278) · przeszły próby historii automatyzacji i filtra obciążenia. Łącznie 563/564, pozostał błąd odczytu STOP z opcji filtra. Poprawkę zawiera afd62aa.
+
+### F2 · 02, 04 i 67 · jedna rozmowa telefoniczna
+
+Szkic wyniku rozmowy zapisuje się przy wybranym kontakcie. Po zamknięciu okna można kontynuować na karcie i w obu motywach planu dnia. Zapis wyniku usuwa szkic telefonu i zachowuje osobną notatkę. Karta pobiera autora i czas z danych wpisu. Przy braku metadanych pokazuje opis bez domniemanego autora. Do tabeli prób dodano odnośniki do nowych wariantów. Trwa weryfikacja w Chromium.
