@@ -2501,3 +2501,9 @@ Historia w 10 obejmuje wykonane operacje mapowania, przetwarzania, poprawiania d
 [Prototyp abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801247) przeszedł 550/550 prób, w tym 472 z rejestru scenariuszy. Osobne treści PL/DE A/B wróciły po odświeżeniu bez podmiany wspólnej wersji. Na 09 doszedł zapis, wybór i usunięcie nazwanego schematu oraz przejście do pola wklejania. Schemat zawiera jedynie przypisania kolumn. Dane, opiekun oraz zatwierdzenie importu pozostają osobne.
 
 Do CI trafiły cztery próby od importu v1, przez podgląd i zapis mapowania v2, do obsługi sprzeciwu ze starego linku po kontroli kolejki. Dla promocji i newslettera testujemy zarówno dwa adresy jednej osoby, jak i dwie różne osoby o tym samym imieniu. Bez ruchu SMTP poza pętlą lokalną.
+
+### F2 · 12, 23 i 28 · F3 · potwierdzenie starego linku
+
+[Prototyp 97545d4](https://github.com/Lipskus/MailLido/actions/runs/52916183734) dał 551/552. Po porównaniu szkicu test oczekiwał przycisku występującego tylko w pustej kolekcji. Próba korzysta teraz z widocznej pozycji „Wszystkie” w kolekcjach. W 12 dodano powód blokady, przejście do archiwum i eksport widocznych wierszy z ponowną kontrolą delegacji. W 23 bezwzględny zakaz obowiązuje już przy ocenie wyjątku. Podgląd korzysta z bieżących danych osoby, odbioru i usługi rezygnacji.
+
+[Backend f157bf0](https://github.com/Lipskus/MailLido/actions/runs/52917366602/job/163829022034) przeszedł 544/544. Potwierdzono rozróżnienie drugiego adresu od innej osoby o tym samym imieniu po przeniesieniu i po dwukrotnym uzgodnieniu sprzeciwu. Odbiornik wyłącznie lokalny.

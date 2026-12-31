@@ -3657,3 +3657,29 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  main[data-screen="9"] .mappingDesk aside>.stack>.stack>label{margin-top:1.3em}
  main[data-screen="9"] .mappingDesk [data-action=map]{padding-block:.8em;margin-top:1.6em}
 }
+
+.restrictionTabs{display:flex;align-items:center;gap:1.35em;padding:.6em 1.4em;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.restrictionTabs a{color:inherit;text-decoration:none}
+.restrictionTabs button.current{border:0;border-bottom:3px solid var(--accent);border-radius:0;color:var(--accent);background:transparent}
+.restrictionTabs svg{width:1em;height:1em;vertical-align:middle}
+.blockPreview>.stack>.tag{margin-block:.45em}
+.blockPreview .box{padding:1em;line-height:1.45}
+.blockPreview .box h2{font-size:1.05em}
+@media(min-width:1200px){
+ .grid.restrictions>section>.stack>.row:has([name=blockTerm]){display:grid;grid-template-columns:1.45fr 1.18fr 1.1fr 1fr 1fr auto auto;gap:.45em}
+ .grid.restrictions>section>.stack>.row:has([name=blockTerm]) :is(label,input,select){min-width:0;width:100%}
+ .blockTable td{padding-block:.85em}
+}
+
+.policyDesk .policyLine{display:grid;grid-template-columns:1.55em minmax(0,1fr);align-items:center;gap:.8em}
+.policyDesk .policyLine svg,.policyDesk .module>aside .row>svg{width:1.35em;height:1.35em;color:var(--ink)}
+.policyDesk .policyLine b{font-size:1.05em}
+.policyDesk .policyLine small{line-height:1.35}
+.policyDesk nav .between{gap:.7em}
+.policyDesk nav .between a{text-align:right;overflow-wrap:anywhere}
+.policyDesk .module>aside .row{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(min-width:1250px){
+ .policyDesk .module>section td{padding:.94em .72em}
+ .policyDesk nav.side>.stack>.between{padding-block:.32em}
+ .policyDesk .module>aside #policyDecision{padding:.75em 1em;font-weight:650}
+}

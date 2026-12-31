@@ -96,7 +96,7 @@ test('15 · wyszukiwanie i porównanie kopii roboczej bez nadpisania źródła',
  await expect(page.locator('.compareCopies p').first()).toHaveText(original)
  await expect(page.locator('.compareCopies p').last()).toHaveText('Roboczy <plik> dla portu')
  await page.keyboard.press('Escape')
- await hit('libraryAll')
+ await hit('libraryGroup:0')
  await page.locator('[name=templateOrder]').selectOption('Nazwa')
  await expect(page.locator('.templateEntry').first()).toContainText('Cennik usług')
  await query.fill('brak-wyniku-000')

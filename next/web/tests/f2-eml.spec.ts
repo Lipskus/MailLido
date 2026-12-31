@@ -379,3 +379,18 @@ test('31 · po scaleniu i ponownym wejściu stary link blokuje obie serie osobis
  await expect(page.locator('.dispatchRows aside')).toContainText('Sprzeciw')
  await expect(page.locator('[data-action=reserveContact]')).toHaveCount(0)
 })
+
+test('41/59 · bezwzględna blokada wyprzedza wyjątek w zasadach i kwalifikacji',async({page})=>{
+ await page.goto(campaign)
+ await page.locator('[name=all]').check()
+ await page.goto('/f2/#/zasady-kontaktu')
+ await expect(page.locator('#policyDecision')).toHaveText('Blokada')
+ await expect(page.locator('.policyDesk aside')).toContainText('Zakaz całej wysyłki')
+ await page.goto('/f2/#/kwalifikacja-odbiorcow')
+ await page.locator('[name=exception]').check()
+ await page.locator('[name=reason]').fill('Otwarta szansa')
+ await hit(page,'save')
+ await expect(page.getByRole('status')).toContainText('Blokady nie można ominąć')
+ await page.reload()
+ await expect(page.locator('[name=exception]')).not.toBeChecked()
+})
