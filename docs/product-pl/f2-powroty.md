@@ -2,7 +2,7 @@
 
 **Lokalna próba 04 na d193c59.** Przy 1920 × 1080 px po ponownym wczytaniu ekranu 62 różniło się 14 pikseli na górnych zaokrągleniach przycisku „Potwierdź”. Maksymalna różnica wyniosła jeden poziom na kanał RGB. Wynik powtórzył się w trzech dodatkowych uruchomieniach. W artefakcie GitHub Actions ten sam scenariusz po ustabilizowaniu miał zero różnic. Tabela dotyczy GitHub Actions.
 
-[Zakres i luki](f2-proby.md) · [Testy d193c59](https://github.com/Lipskus/MailLido/actions/runs/53027689401) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy d92e2c8](https://github.com/Lipskus/MailLido/actions/runs/53030669181) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -17,7 +17,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[05](../../next/web/tests/f2-scenarios.spec.ts#L238)|Filtr DE i powrót|03|„Strona 3” · Filtr DE|0%|
 |[06](../../next/web/tests/f2-scenarios.spec.ts#L282)|Dwie Anny|14|Adresat anna@port.example|0%|
 |[07](../../next/web/tests/f2-scenarios.spec.ts#L301)|Wznowienie partii|10|„150 /”|0%|
-|[08](../../next/web/tests/f2-scenarios.spec.ts#L325)|Zamrożenie składu|05|„Tester”|1.908%|
+|[08](../../next/web/tests/f2-scenarios.spec.ts#L325)|Zamrożenie składu|05|„Tester”|1.925%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L356)|Scalanie z blokadą|12|„STOP”|0.811%|
 |[10](../../next/web/tests/f2-scenarios.spec.ts#L379)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|6.105%|
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L401)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.501%|
@@ -78,4 +78,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[d193c59](https://github.com/Lipskus/MailLido/actions/runs/53027689401) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[d92e2c8](https://github.com/Lipskus/MailLido/actions/runs/53030669181) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).

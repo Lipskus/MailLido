@@ -39,8 +39,8 @@ test('27 · German task form, narrow viewport, dark theme and long address',asyn
  }
 })
 
-test('27 · keyboard navigation at 720 × 450 CSS pixels with double density',async({browser})=>{
- const page=await browser.newPage({baseURL:'http://127.0.0.1:4179',viewport:{width:720,height:450},deviceScaleFactor:2})
+test('27 · keyboard navigation at 720 × 450 CSS pixels with double density',async({browser,baseURL})=>{
+ const page=await browser.newPage({baseURL,viewport:{width:720,height:450},deviceScaleFactor:2})
  try{
   await page.goto('/f2/#/poczta/marta')
   const trigger=page.locator('.thread [data-action=task]')
@@ -360,6 +360,9 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
   25:[['.batchChecks table',339]],
   26:[['.weekPlan table',270,328],['.dispatchRows>section table',609,645]],
   30:[['.dealList>section table',229,267]],
+  39:[['.salesDesk>section .scroll:not(:has([data-action^="salesAmount:"])) table',490]],
+  51:[['.networkDesk .module>section .scroll:has(th:text-is("Godzina")) table',246,289],['.networkDesk .module>section .scroll:has(th:text-is("Test")) table',609,651]],
+  52:[['.tlsDesk>section table',250,294]],
   55:[['.pairArchive:first-child table',193,229],['.pairArchive+.pairArchive table',530,565]],
   67:[['.nightDesk>section:nth-child(2) table',253,299]]
  }

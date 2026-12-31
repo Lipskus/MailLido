@@ -4919,3 +4919,27 @@ main[data-screen="22"] .module aside>.stack>.between:first-child{gap:.35em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr th{padding-block:0.75em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr td{padding-block:0.48em}
 }
+
+.tlsDesk button[aria-pressed]:focus-visible,.salesMetrics button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.networkDesk>section h2 svg{color:var(--accent);margin-right:.48em;vertical-align:middle}
+.networkDesk .module>section td .tag{white-space:normal}
+@media(min-width:1200px){
+ main[data-screen="52"] .tlsDesk td{padding-block:.56em}
+ main[data-screen="52"] .tlsDesk>section:first-of-type .scroll{margin-top:1.55em}
+ main[data-screen="52"] .tlsDesk>section:nth-of-type(2) #tlsDns{padding:.86em;border:1px solid var(--line);border-radius:.5em;overflow-wrap:anywhere}
+ main[data-screen="52"] .tlsDesk #tlsDns h2{margin-block:1.05em .55em}
+ main[data-screen="51"] .networkDesk .module>section td{padding-block:.52em}
+ main[data-screen="51"] .networkDesk .module>section .scroll{margin-top:2.2em}
+ main[data-screen="51"] .networkDesk .module>section .scroll th{padding-block:.65em}
+ main[data-screen="39"] .salesDesk>section .scroll:has([data-action^="salesAmount:"]) tr td{padding-block:.6em}
+ main[data-screen="39"] .salesDesk>section .scroll:not(:has([data-action^="salesAmount:"])) td{padding-block:.9em}
+}
+
+.tlsDesk td button[aria-pressed=true]{background:transparent;color:inherit;border-color:transparent;font-weight:650}
+.tlsDesk td:first-child button[aria-pressed]{overflow-wrap:anywhere}
+.tlsDesk [data-action=newTlsDomain]{align-self:flex-start;justify-self:start}
+@media(min-width:1200px){
+ main[data-screen="52"] .tlsDesk>section:first-of-type{padding-top:2.6em}
+ main[data-screen="52"] .tlsDesk>section:first-of-type td{padding-block:.42em}
+ main[data-screen="52"] .tlsDesk>section:first-of-type th:first-child{width:37%}
+}

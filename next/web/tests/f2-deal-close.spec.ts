@@ -220,3 +220,24 @@ test('49 · wygrana bez wartości nie wpada do przedziału od zera',async({page}
  await expect(result).toHaveCount(0)
  await expect(page.locator('.stageScopeTotal')).toHaveText('W filtrach · 0')
 })
+
+test('49 · zamknięcie składowych kwoty wraca do właściwego wystąpienia sumy',async({page})=>{
+ await page.goto('/f2/#/raport-sprzedazy')
+ const totals=page.locator('[data-action="salesAmount:4-EUR"]')
+ await expect(totals).toHaveCount(2)
+ for(const width of [1586,390]){
+  await page.setViewportSize({width,height:900})
+  for(const i of [0,1]){
+   const origin=totals.nth(i)
+   await origin.press('Enter')
+   await expect(origin).toHaveAttribute('aria-expanded','true')
+   await expect(page.locator('.salesAmount')).toContainText('Wygrane')
+   if(i)await page.reload()
+   if(i)await page.locator('[data-action=clearAmount]').click()
+   else await page.keyboard.press('Escape')
+   await expect(page.locator('.salesAmount')).toHaveCount(0)
+   await expect(origin).toBeFocused()
+   await expect(origin).toHaveAttribute('aria-expanded','false')
+  }
+ }
+})

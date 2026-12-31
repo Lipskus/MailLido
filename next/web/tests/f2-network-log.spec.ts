@@ -66,3 +66,20 @@ test('25 · widok skutków nie odłącza synchronizacji i rozróżnia starsze li
  }
  await expect(page.locator('[data-action=edge]')).toHaveText('Odłącz synchronizację')
 })
+
+test('25 · fokus i stan każdego testu po odłączeniu oraz przywróceniu synchronizacji',async({page})=>{
+ await page.goto('/f2/#/siec-i-uslugi-publiczne')
+ const toggle=page.locator('[data-action=edge]')
+ const probe=page.locator('[data-action=test]')
+ const status=page.locator('.networkDesk .module>section table').last().locator('tbody td:nth-child(2)')
+ for(const state of ['Brak połączenia','HTTP 200']){
+  await toggle.press('Enter')
+  await expect(toggle).toBeFocused()
+  await probe.press('Enter')
+  await expect(probe).toBeFocused()
+  await expect(status).toHaveText([state,'OK','OK','OK'])
+  await page.reload()
+  await expect(status).toHaveText([state,'OK','OK','OK'])
+ }
+ await expect(page.locator('.networkDesk aside')).toContainText('Wstrzymana')
+})

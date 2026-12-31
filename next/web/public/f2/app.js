@@ -1381,6 +1381,9 @@ function render(){
   root.querySelector('.skipNavigation').textContent='Zum Inhalt'
  }
  root.dataset.screen=String(id)
+ if(id===39&&!panelOrigin&&root.querySelector('.salesAmount')&&/^[0-6]-(EUR|PLN)$/.test(s.salesAmount)){
+  panelOrigin={selector:'.salesAmount',action:'salesAmount:'+s.salesAmount,index:s.salesAmountIndex===1?1:0}
+ }
  attachPanelReturn()
  if(id===59&&field('systemTheme'))field('dark').disabled=field('systemTheme').checked
  if(id===63)resetCountdown()
@@ -1564,6 +1567,7 @@ const detailTargets={
  43:{inspectBox:'.accountDesk .inspector'},
  47:{domainRow:'.domainDesk>aside'},
  50:{auditItem:'.auditDesk>aside'},
+ 39:{salesAmount:'.salesAmount'},
  52:{pickTls:'.tlsDesk>section:nth-of-type(2)'},
  55:{pickPair:'.backupDesk .stack:has(>.pairSummary)'}
 }
@@ -1602,6 +1606,12 @@ function returnToRecord(){
  if(!panelOrigin)return
  const {action,index}=panelOrigin
  panelOrigin=null
+ if(id===39&&action.startsWith('salesAmount:')){
+  delete s.salesAmount
+  delete s.salesAmountIndex
+  persist()
+  render()
+ }
  root.querySelector('.detailBack')?.remove()
  const origin=root.querySelectorAll('[data-action="'+action+'"]')[index]
  if(!origin?.getClientRects().length)return focusContent()
@@ -2257,14 +2267,17 @@ document.addEventListener('click',e=>{
  dialog.close();if(anchor.hash===location.hash){listMode=false;render()}return}
  if(button){
   const [name,key]=button.dataset.action.split(':')
+  if(id===39&&name==='clearAmount'&&panelOrigin?.action.startsWith('salesAmount:'))return returnToRecord()
   const selector=detailTargets[id]?.[name]
   const source=id===55&&name==='inspectPair'&&dialog.contains(button)&&['CRM','EDGE'].includes(button.dataset.archive)&&backupPairIds().includes(key)?
    {selector:detailTargets[55].pickPair,action:'pairInfo:'+button.dataset.archive+'-'+key,index:0}:null
   const origin=source||(selector&&root.contains(button)&&(name!=='pickBatch'||matchMedia('(max-width:760px)').matches)?
    {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null)
+  if(origin&&id===39&&name==='salesAmount')s.salesAmountIndex=origin.index
   if(origin)panelOrigin=null
   // A refresh replaces these controls. Keep keyboard navigation on the new node.
-  const keepFocus=(id===55&&name==='sortPairs')||
+  const keepFocus=(id===51&&['edge','test'].includes(name))||
+   (id===55&&name==='sortPairs')||
    (id===30&&['sortDeals','findDeals','clearDeals'].includes(name))||
    (id===13&&['mergeCapacity','mergeChoice'].includes(name))||
    (id===26&&name==='pickBatch'&&!origin)
@@ -2278,6 +2291,7 @@ document.addEventListener('click',e=>{
    attachPanelReturn(!scanRecipients)
    if(id===55&&!root.querySelector('.detailBack'))root.querySelector(origin.selector)?.scrollIntoView({block:'nearest'})
   }
+  if(name==='saveTlsDomain'&&!dialog.open)root.querySelector('.tlsDesk [name=mode]')?.focus()
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
   if(name==='discardPhone'||name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
@@ -2466,6 +2480,7 @@ const rowNavigation={
  13:['.mergeReview button[aria-pressed]','tr',true],
  26:['.weekPlan [data-action^="queueDay:"]','tr',true],
  30:['[data-action^="pickDeal:"]','tbody'],
+ 52:['[data-action^="pickTls:"]','tbody'],
  55:['[data-action^="pickPair:"]','tbody'],
  67:['[data-action^="agendaItem:"]','tbody']
 }
@@ -5567,7 +5582,11 @@ function salesDesk(n){
  const won=s.stage==='Wygrane'
  const groups=[...salesStages,'Otwarte']
  const members=(index,unit)=>data.filter(r=>r.unit===unit&&(index===6?!salesStages.slice(4).includes(r.stage):r.stage===groups[index]))
- const amount=(index,unit)=>btn('salesAmount:'+index+'-'+unit,sum(members(index,unit),unit),'flat')
+ const amount=(index,unit)=>{
+  const key=index+'-'+unit
+  return btn('salesAmount:'+key,sum(members(index,unit),unit),'flat')
+   .replace('<button','<button aria-expanded="'+(s.salesAmount===key)+'" aria-description="'+esc(groups[index]+' · '+unit)+'"')
+ }
  const totals=['EUR','PLN'].map(unit=>[unit,...[6,4,5].map(i=>amount(i,unit))])
  const source=s.mainSource||'Porty',other=source==='Porty'?'Mariny DE':'Porty'
  let breakdown=''
@@ -5959,7 +5978,7 @@ const dnsSampleTime='10:24'
 function auditTarget(item){
  if(item.source==='network')return link(51,'Sprawdź połączenia')
  if(item.source==='domain')return btn('auditDomain:'+senderDomains.indexOf(item.object),'Diagnostyka domeny')
- if(item.source==='tls')return btn('auditTls:'+tlsDomains.findIndex(([name])=>name===item.object),'Pokaż certyfikat')
+ if(item.source==='tls')return btn('auditTls:'+tlsInventory().findIndex(([name])=>name===item.object),'Pokaż certyfikat')
  if(item.source==='mailbox'&&mailboxes().includes(item.object))return btn('boxLimits:'+mailboxes().indexOf(item.object),'Synchronizacja i limity')
  return ''
 }
@@ -6084,22 +6103,23 @@ function previewDkim(){
  if($('[data-dkim-result]'))$('[data-dkim-result]').hidden=pending
  $('#dkimPreview').innerHTML=stack(!selector?'Podaj selektor':validSelector(selector)?stack('<div><b>Nazwa: </b>'+esc(selector)+'._domainkey.'+senderDomains[k]+'</div>','<div><b>Wartość: </b>pobierz od dostawcy poczty</div>'):'Podaj pojedynczy selektor DNS bez domeny.',pending?'Zmiana wymaga ponownego testu.':'')
 }
-const tlsDomains=[
+const tlsInventory=()=>[
  ['link.zespol.example','DNS-01','18.04.2025'],['mail.zespol.example','HTTP-01','03.02.2025'],
  ['port.example','Własny','15.07.2025'],['marina.example','DNS-01','28.01.2025'],
- ['keeper.example','HTTP-01','19.05.2025'],['sales.port.example','DNS-01','01.07.2025'],['crm.zespol.example','Własny','18.04.2025']
+ ['keeper.example','HTTP-01','19.05.2025'],['sales.port.example','DNS-01','01.07.2025'],['crm.zespol.example','Własny','18.04.2025'],
+ ...(s.tlsAdded||[]).map(name=>[name,'DNS-01','—'])
 ]
 const tlsMethods=['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat','Cloudflare Origin','Własne proxy']
 const tlsChecks=['Brak pliku','Niepełny łańcuch','Inna nazwa domeny','Po terminie','Niezgodny klucz','Poprawny zestaw testowy']
 function tlsDesk(intro){
  const k=s.tlsIndex||0
- const [domain,method,until]=tlsDomains[k]
+ const [domain,method,until]=tlsInventory()[k]
  const attempts=s.tlsHistory?.[k]||[]
  const last=attempts[0]
  const mode=last?.mode||tlsMethods[['DNS-01','HTTP-01','Własny'].indexOf(method)]
  const active=s.tlsActive?.[k]
- const state=i=>i===3&&!s.tlsActive?.[i]?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
- const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,esc(d).replaceAll('.','.<wbr>'),i===k?'current':'flat'),s.tlsActive?.[i]?.method||m,s.tlsActive?.[i]?.until||end,state(i)])
+ const state=i=>i>=7&&!s.tlsActive?.[i]?'<span class="tag mailProblem">Brak</span>':i===3&&!s.tlsActive?.[i]?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
+ const tableRows=tlsInventory().map(([d,m,end],i)=>[btn('pickTls:'+i,esc(d).replaceAll('.','.<wbr>'),i===k?'current':'flat').replace('<button','<button aria-pressed="'+(i===k)+'"'),s.tlsActive?.[i]?.method||m,s.tlsActive?.[i]?.until||end,state(i)])
  const records=attempts.map(item=>{
   const label=' · próba #'+item.n
   const dns=item.mode===tlsMethods[0]
@@ -6108,22 +6128,22 @@ function tlsDesk(intro){
    event('Wynik',item.problem?esc(item.problem)+' · nie wykonano walidacji':item.failed?'Błąd walidacji · nie odnowiono':item.mode===tlsMethods[2]&&!item.valid?'Brak pliku · nie wykonano walidacji':'Zweryfikowano · symulacja')+
    (dns?event('TXT','Usunięto własny TXT'+label):'')+'</section>'
  })
- const editor=stack(between(heading(domain),state(k)),'<div class="tlsCurrent">'+row('<b>Aktywny certyfikat</b>','<span>'+esc(active?.method||method)+'</span>','<time>'+esc(active?.until||until)+'</time>')+'</div>',
+ const editor=stack(between(heading(domain),state(k)),'<div class="tlsCurrent">'+(active||until!=='—'?row('<b>Aktywny certyfikat</b>','<span>'+esc(active?.method||method)+'</span>','<time>'+esc(active?.until||until)+'</time>'):'Brak aktywnego certyfikatu')+'</div>',
   between(k===6?'Prywatny CRM · VPN':k===0?'Usługa publiczna':'Domena zespołu',active?.method==='Origin'?'Cloudflare → serwer':'TLS'),
   active?.method==='Origin'?'Przeglądarka → Cloudflare · osobny certyfikat':'',
   heading('Metoda wystawienia'),select('mode','Metoda',tlsMethods,mode),
   '<div id="tlsDns">'+select('token','Poświadczenie',['Cloudflare · DNS zespołu'])+heading('Walidacja DNS (TXT)')+esc('_acme-challenge.'+domain)+'</div>',
-  '<div id="tlsHttp">'+(k===6?'Prywatny CRM pozostaje zamknięty. Wybierz DNS-01.':check('tlsPort','Testowa ścieżka dostępna na porcie 80',true))+'</div>',
+  '<div id="tlsHttp">'+(k===6?'Prywatny CRM pozostaje zamknięty. Wybierz DNS-01.':check('tlsPort','Testowa ścieżka dostępna na porcie 80',last?.httpAvailable!==false))+'</div>',
   '<div id="tlsFiles">'+select('tlsSet','Symulacja · certyfikat, łańcuch i klucz',tlsChecks,last?.fixture)+'</div>',
   '<div id="tlsOrigin">Cloudflare → serwer · wymaga aktywnego proxy Cloudflare. Certyfikat przeglądarki pozostaje osobny.</div>',
   '<div id="tlsProxy">TLS i odnowienie po stronie własnego proxy.</div>',
   row(btn('test','Testuj walidację'),btn('failDns','Symuluj nieudane odnowienie')),
   last?.valid&&active?.n!==last.n?btn('useCertificate','Przełącz po teście','primary'):'',
-  last?.problem?'<p class="warning">'+esc(last.problem)+' · zachowano certyfikat</p>':last?.failed?'<p class="warning">Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat</p>':last?'Symulacja · aktywny certyfikat bez zmian':'',
+  !active&&until==='—'&&last?last.valid?'Symulacja · gotowy do przełączenia':'Walidacja nieudana · brak aktywnego certyfikatu':last?.problem?'<p class="warning">'+esc(last.problem)+' · zachowano certyfikat</p>':last?.failed?'<p class="warning">Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat</p>':last?(active?.n===last.n?mint('Symulacja · przełączono certyfikat po próbie #'+last.n):'Symulacja · aktywny certyfikat bez zmian'):'',
   heading('Dziennik walidacji'),...(records.length?records:['Brak prób dla tej domeny.']),
   heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12'))
  const related=stack(heading('Powiązane'),link(47,'Domeny'),link(51,'Sieć i usługi publiczne'),link(43,'Skrzynki'),link(50,'Dziennik audytu'),heading('Opiekun'),row(ava(adam),adam),heading('Ostatnia walidacja'),last?stack('Próba #'+last.n,esc(last.at),last.valid?tag('Zweryfikowano'):'<span class="tag mailProblem">Błąd</span>'):'Brak prób',heading('Termin ważności'),esc(active?.until||until),state(k))
- return intro+'<div class="workspace tlsDesk"><nav class="side stack">'+panels(52).side+'</nav><section class="stack">'+heading('Certyfikaty TLS')+table('Domena|Metoda|Wygasa|Stan',tableRows)+'</section><section class="stack">'+editor+'</section><aside class="stack">'+related+'</aside></div>'
+ return intro+'<div class="workspace tlsDesk"><nav class="side stack">'+panels(52).side+'</nav><section class="stack">'+btn('newTlsDomain','＋ Dodaj domenę','primary')+table('Domena|Metoda|Wygasa|Stan',tableRows)+'</section><section class="stack">'+editor+'</section><aside class="stack">'+related+'</aside></div>'
 }
 function tlsOptions(){
  const choice=tlsMethods.indexOf(val('mode')),dns=choice===0
@@ -6151,10 +6171,11 @@ function validateTls(failed){
  const fixture=[tlsMethods[2],tlsMethods[3]].includes(mode)?val('tlsSet'):null
  const problem=mode===tlsMethods[1]&&!$('[name=tlsPort]')?.checked?'Niedostępny port 80':
   mode===tlsMethods[3]&&k!==0?'Brak proxy Cloudflare':fixture&&fixture!==tlsChecks[5]?fixture:''
- attempts.unshift({mode,failed,n,fixture,problem,valid:!failed&&!problem&&tlsMethods.includes(mode),at:new Date().toLocaleTimeString('pl-PL')})
+ const httpAvailable=mode===tlsMethods[1]?!!$('[name=tlsPort]')?.checked:undefined
+ attempts.unshift({mode,failed,n,fixture,problem,httpAvailable,valid:!failed&&!problem&&tlsMethods.includes(mode),at:new Date().toLocaleTimeString('pl-PL')})
  attempts.length=Math.min(attempts.length,6)
  const cleanup=mode===tlsMethods[0]?' · usunięto własny TXT':''
- recordChange('Walidacja TLS',tlsDomains[k][0],mode+' · próba #'+n,(problem||(failed?'Błąd walidacji':'Zweryfikowano'))+cleanup,attempts[0].valid?'Sukces':'Błąd',s.role,'tls')
+ recordChange('Walidacja TLS',tlsInventory()[k][0],mode+' · próba #'+n,(problem||(failed?'Błąd walidacji':'Zweryfikowano'))+cleanup,attempts[0].valid?'Sukces':'Błąd',s.role,'tls')
 }
 function pendingDecisions(){
  return Number(!!s.pending)+Number(!!s.officePending)
@@ -6181,13 +6202,13 @@ function networkLog(action){
 function networkView(intro,log){
  const events=[...(s.networkEvents||[]),...networkSamples].slice(0,6)
  const status=s.edgeOff?'Brak połączenia':'HTTP 200'
- const left=stack(heading('Dostęp i połączenia'),heading('Prywatny CRM'),between('VPN · NetBird',tag('Połączono')),between('Cloudflare Access',tag('Aktywny')),
-  heading('Publiczny punkt końcowy'),between('Usługa publiczna',s.edgeOff?status:tag(status)),between('Adres publiczny','link.zespol.example'),
+ const left=stack(heading('Dostęp i połączenia'),heading(icon('secure')+'Prywatny CRM'),between('VPN · NetBird',tag('Połączono')),between('Cloudflare Access',tag('Aktywny')),
+  heading(icon('shield')+'Publiczny punkt końcowy'),between('Usługa publiczna',s.edgeOff?status:tag(status)),between('Adres publiczny','link.zespol.example'),
   between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',pendingDecisions()),'<div class="linkImpact">'+heading('Starsze linki')+'Odłączenie zatrzymuje zależne wysyłki. Dotychczasowe linki nadal obsługuje usługa publiczna.'+
   '<details><summary>Sprawdź skutki odłączenia</summary>'+stack(between('Rezygnacje','Zapis lokalny'),between('Otwarcia','Odbiór zdarzeń'),between('Kliknięcia','Przekierowania'),'Po ponownym połączeniu pobierz zaległe decyzje i sprawdź kolejkę. Wyłączenie pomiarów dla nowych kampanii nie wyłącza dawnych linków.')+'</details></div>',heading('Szybkie akcje'),btn('test','Sprawdź ponownie'),extraPanel(51),log)
  const center=stack(heading('Ostatnie zdarzenia'),table('Godzina|Zdarzenie|Szczegóły',events),
   heading('Testy połączeń'),table('Test|Wynik|Czas',[
-   ['Publiczny punkt końcowy',status,s.edgeOff?'—':'142 ms'],['VPN (NetBird)','OK','48 ms'],['Cloudflare Access','OK','71 ms'],['DNS (link.zespol.example)','OK','18 ms']]),
+   ['Publiczny punkt końcowy',s.edgeOff?'<span class="tag mailProblem">'+status+'</span>':tag(status),s.edgeOff?'—':'142 ms'],['VPN (NetBird)',tag('OK'),'48 ms'],['Cloudflare Access',tag('OK'),'71 ms'],['DNS (link.zespol.example)',tag('OK'),'18 ms']]),
   '<div class="warning">'+(s.edgeOff?'Przerwa w dostępności. Kampanie zależne wstrzymane. Uzgodnij rezygnacje przed wznowieniem.':'Poprzednia przerwa w dostępności · 10:28–10:37. Sprawdź potwierdzenia po przywróceniu połączenia.')+'</div>')
  const paused=s.edgeOff||pendingDecisions()||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
  const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),paused?'<span class="tag mailProblem">Wstrzymana</span>':tag('Aktywna')),link(26,'Sprawdź kolejkę'),
@@ -6922,9 +6943,37 @@ function extra(a,k){
   invalidateContent();s.versionResult=s.version==='IT'?'Brak tłumaczenia IT · wstrzymano':s.version==='DE'?'Brak pola w DE · wstrzymano':'PL · Dzień dobry Pani Marto · centrala: Dzień dobry';break
  case 'withdraw':revokeDelegation();break
  case 'auditDomain':if(id===50&&senderDomains[+k]){s.domainIndex=+k;delete s.log[47];location.hash=url(47)}break
- case 'auditTls':if(id===50&&tlsDomains[+k]){s.tlsIndex=+k;location.hash=url(52)}break
+ case 'auditTls':if(id===50&&tlsInventory()[+k]){s.tlsIndex=+k;location.hash=url(52)}break
  case 'domainRow':if(senderDomains[+k]){s.domainIndex=+k;delete s.log[47]}break
- case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
+ case 'newTlsDomain':
+  if(id!==52||limited()||delegate||s.withdrawn)return
+  show(stack(heading('Dodaj domenę TLS'),'<small>Symulacja bez połączenia z DNS. Wpisz nazwę hosta bez protokołu, portu i ścieżki.</small>',
+   input('tlsHost','Domena','','text','maxlength="254" autocomplete="off" aria-describedby="tlsHostError"'),
+   '<div id="tlsHostError" role="alert"></div>',row(btn('close','Anuluj'),btn('saveTlsDomain','Dodaj domenę','primary'))))
+  dialog.querySelector('[name=tlsHost]').focus()
+  return
+ case 'saveTlsDomain':{
+  const field=dialog.querySelector('[name=tlsHost]')
+  if(id!==52||limited()||delegate||s.withdrawn||!dialog.open||!field)return
+  const domain=field.value.trim().toLowerCase().replace(/\.$/,'')
+  const labels=domain.split('.')
+  const valid=domain.length<=253&&labels.length>1&&/[a-z]/.test(labels.at(-1))&&
+   labels.every(part=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
+  const error=!valid?'Podaj nazwę hosta, np. poczta.zespol.example.':tlsInventory().some(([name])=>name===domain)?'Ta domena jest już na liście.':''
+  if(error){
+   dialog.querySelector('#tlsHostError').textContent=error
+   field.setAttribute('aria-invalid','true')
+   field.focus()
+   return
+  }
+  s.tlsAdded??=[]
+  s.tlsAdded.push(domain)
+  s.tlsIndex=tlsInventory().length-1
+  dialog.close()
+  recordChange('Dodanie domeny TLS',domain,'Symulacja','Brak aktywnego certyfikatu','Sukces',s.role,'tls')
+  break
+ }
+ case 'pickTls':if(tlsInventory()[+k])s.tlsIndex=+k;break
  case 'useCertificate':{
   if(!candidateMatches())return notice('Ponów walidację po zmianie parametrów.')
   const index=s.tlsIndex||0,attempt=s.tlsHistory[index][0]
@@ -8348,7 +8397,7 @@ function extra(a,k){
  case 'simulate':msg='Symulacja · '+ruleSummary()+' · bez zmian';break
  case 'reject':if(s.ruleApplied||s.rejected)return;s.rejected=true;logRule('ok','Odrzucono propozycję');msg='Odrzucono propozycję';break
  case 'salesAmount':s.salesAmount=k;break
- case 'clearAmount':delete s.salesAmount;break
+ case 'clearAmount':delete s.salesAmount;delete s.salesAmountIndex;break
  case 'revenue':s.revenue=!s.revenue;break
  case 'auditOrder':s.auditIndex=auditSelection().active?.i??null;s.auditOldest=!s.auditOldest;break
  case 'auditSearch':{
