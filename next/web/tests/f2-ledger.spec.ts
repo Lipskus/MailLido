@@ -458,3 +458,23 @@ test('34 · podgląd czterech kopii nie zatwierdza partii i zgadza się z zapise
   await expect(page.locator('.batchLetter pre').nth(i)).toHaveText(copies[i])
  }
 })
+
+test('40 · wyniki kroków i języków oraz CSV uwzględniają zakres i skrzynkę',async({page})=>{
+ await page.goto('/f2/#/raport-kampanii')
+ const totals=page.locator('.reportLanguages tbody tr:last-child td')
+ const steps=page.locator('.performance section table').first().locator('tbody td:nth-child(3)')
+ const check=async(values:number[],counts:string[])=>{
+  const rows=await page.locator('.reportLanguages tr').evaluateAll(rs=>rs.map(r=>Array.from(r.querySelectorAll("th,td"),c=>c.textContent).join(';')))
+  const href=await page.locator('.performance a[download]').getAttribute('href')
+  expect(decodeURIComponent(href!.split(',')[1]).replace(/^\uFEFF/,'').split('\r\n')).toEqual(rows)
+  await expect(totals).toHaveText(['Razem',...values.map(String)])
+  await expect(steps).toHaveText(counts)
+ }
+ await check([200,80,140,5,5,0],['80','60','0'])
+ await page.locator('[name=reportSender]').selectOption('biuro@zespol.example')
+ await page.reload()
+ await check([6,6,12,0,0,0],['6','6','0'])
+ await page.locator('[data-action=scope]').click()
+ await check([0,0,0,0,0,0],['0','0','0'])
+ await expect(page.locator('.reportLanguages tbody tr')).toHaveCount(1)
+})

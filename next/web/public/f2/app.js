@@ -1512,6 +1512,10 @@ document.addEventListener('change',e=>{
   field('inboxAccount')?.focus()
   return
  }
+ if(id===36&&e.target.name==='rulePeriod'&&!delegate&&!limited()){
+  s.rulePeriod=e.target.value
+  render();field('rulePeriod')?.focus();return
+ }
  if(id===37&&e.target.name==='reportSender'&&!delegate&&!limited()){
   s.reportSender=accounts().includes(e.target.value)?e.target.value:''
   render();field('reportSender')?.focus();return
@@ -3444,7 +3448,18 @@ function report(){
   '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" vector-effect="non-scaling-stroke" stroke="var(--accent)" stroke-width="2.5" fill="none"/></svg>'+
   [0,1,2,3,4,5].map(t=>'<span class="trendTick" style="bottom:'+20*t+'%">'+t*interval+'</span>').join('')+
   points.map(([left,top],i)=>'<span class="trendPoint" style="left:'+left+'%;top:'+top+'%"><b>'+data[i]+'</b></span><span class="trendDate" style="left:'+left+'%">'+(16+i)+' I</span>').join('')+'</div>'
- return stack(campaignTabs(),between(heading('Porty · wyniki'),select('reportSender','Skrzynka nadawcza',['Wszystkie skrzynki',...accounts().map(esc)],esc(s.reportSender))),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
+ const steps=['Pierwszy kontakt','Oferta','Przypomnienie'].map((name,i)=>[
+  i+1,name,stats.scope.filter(r=>r.sent>i).length,[count+' rozpoczętych','Po 4 dniach','Po odpowiedzi zatrzymany'][i]
+ ])
+ const columns=['Język','Grupa','Rozpoczęto','Przyjęte listy','Odpowiadający','Odpowiedzi ludzi','Automaty']
+ const summary=rows=>[rows.length,rows.filter(r=>r.sent).length,rows.reduce((n,r)=>n+r.sent,0),
+  rows.filter(r=>r.replies).length,rows.reduce((n,r)=>n+r.replies,0),rows.filter(r=>r.automatic).length]
+ const languages=[...new Set(stats.scope.map(r=>r.lang))].sort().map(lang=>[lang,...summary(stats.scope.filter(r=>r.lang===lang))])
+ const grouped=[...languages,['Razem',...summary(stats.scope)]]
+ const csv=[columns,...grouped].map(row=>row.join(';')).join('\r\n')
+ const download='<a download="porty-jezyki.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv)+'">'+icon('file')+' Eksportuj CSV</a>'
+ return stack(campaignTabs(),between(heading('Porty · wyniki'),row(select('reportSender','Skrzynka nadawcza',['Wszystkie skrzynki',...accounts().map(esc)],esc(s.reportSender)),download)),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',heading('Wyniki kroków sekwencji'),table('Krok|Treść|Przyjęte listy|Stan',steps),
+  '<div class="reportLanguages">'+heading('Wyniki według języka')+table(columns.join('|'),grouped)+'</div>')
 }
 function accounts(){
  return [...new Set([email,'biuro@zespol.example',...(s.connected||[])])]
@@ -5043,7 +5058,8 @@ function dealPage(){
 function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
 function logRule(kind,result){
  s.ruleEvents??=[]
- s.ruleEvents.unshift({kind,result,operator:s.role,assigned:s.task?.owner,deadline:s.task?.when,person:directoryName(),employer:s.affiliation||'Port',when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
+ const at=Date.now()
+ s.ruleEvents.unshift({kind,result,at,operator:s.role,assigned:s.task?.owner,deadline:s.task?.when,person:directoryName(),employer:s.affiliation||'Port',when:new Date(at).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
  s.ruleEvents.length=Math.min(100,s.ruleEvents.length)
  persist()
 }
@@ -5067,7 +5083,11 @@ function ruleCount(){
  return s.task.rule==='pending'?'Propozycja powiązania dla Ewy':'Powiązane zadania: 1'
 }
 function decisionDesk(intro){
- const events=s.ruleEvents||[]
+ const periods=['Cała historia','24 godziny','7 dni','30 dni']
+ const period=periods.includes(s.rulePeriod)?s.rulePeriod:periods[0]
+ const days=[0,1,7,30][periods.indexOf(period)]
+ const now=Date.now()
+ const events=(s.ruleEvents||[]).filter(e=>!days||Number.isFinite(e.at)&&e.at>=now-days*86400000&&e.at<=now)
  const mode=s.ruleHistory||'all'
  const history=kind=>{
   const rows=events.filter(e=>e.kind===kind)
@@ -5080,16 +5100,16 @@ function decisionDesk(intro){
  const queue=stack(heading('Kolejka do zatwierdzenia'),
   pending?table('Propozycja|Kontakt / firma|Reguła|Stan',[[row(icon('phone'),'Zleć telefon'),link(2,esc(name)+' · '+esc(company)),'Zainteresowanie',tag(ruleBlock()?'Wstrzymano':'Oczekuje')]]):'Brak oczekujących propozycji',
   extraPanel(36),row(btn('simulate','Symuluj regułę'),link(35,'Reguły automatyzacji')),s.log[36]?mint(esc(s.log[36])):'')
- const proposal=stack(heading('Propozycja dla Ewy'),row(ava(name),link(2,esc(name)),currentEmployer(),tag('Porty')),
+ const proposal=stack(heading(icon('phone')+' Propozycja dla Ewy'),row(ava(name),link(2,esc(name)),currentEmployer(),tag('Porty')),
   table('Pole|Wartość obecna|Wartość proponowana',[
    ['Telefon',esc(s.phone),'Bez zmian'],['Zadanie',s.task?esc(callTitle()):'Brak',s.task?'Powiąż istniejące':'Zleć telefon'],
    ['Opiekun zadania',esc(s.task?.owner||'—'),esc(s.task?.owner||ewa)]]),
-  pending&&ruleBlock()?'<div class="warning">'+esc(ruleBlock())+'</div>':'',taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
+  pending&&ruleBlock()?'<div class="warning">'+esc(ruleBlock())+'</div>':pending?'<div class="ruleEffect">'+icon('shield')+(s.task?' Istniejące zadanie zachowa termin i opiekuna. Nie powstanie drugi telefon.':' Zatwierdzenie doda zadanie w planie Ewy. Numer telefonu pozostanie bez zmian.')+'</div>':'',taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
    row(btn('reject','Odrzuć propozycję'),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),s.rulePaused?'<button disabled>Zatwierdź i wykonaj</button>':btn('approveRule','Zatwierdź i wykonaj','primary')))
  const tabs=[['all','Wszystkie'],['pending','Do zatwierdzenia ('+Number(pending)+')'],['ok','Wykonania ('+events.filter(e=>e.kind==='ok').length+')'],['error','Błędy ('+events.filter(e=>e.kind==='error').length+')']]
  const controls=tabs.map(([key,label])=>btn('ruleHistory:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
  const work=mode==='all'||mode==='pending'
- return intro+'<nav class="ruleViews">'+row(...controls,link(35,'Reguły automatyzacji'))+'</nav>'+
+ return intro+'<nav class="ruleViews">'+row(...controls,link(35,'Reguły automatyzacji'),select('rulePeriod','Historia wykonań',periods,period))+'</nav>'+
   '<div class="decisionDesk'+(work?'':' journalOnly')+'">'+(work?queue+proposal:'')+history('ok')+history('error')+'</div>'
 }
 const ruleTriggers=['Potwierdzono zainteresowanie','Zapis na listę','Brak odpowiedzi','Zmiana etapu']

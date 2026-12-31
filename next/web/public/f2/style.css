@@ -5171,3 +5171,19 @@ main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowr
  main[data-screen="10"] .importDesk>section:first-child>.stack>.scroll{margin-top:.4em}
  main[data-screen="10"] .importDesk>section:first-child td{padding:.86em .35em}
 }
+
+.performance a[download]{display:inline-flex;align-items:center;gap:.45em;font-weight:600}
+.performance a[download] svg{width:1.05em;height:1.05em}
+.performance .reportLanguages tr:last-child{background:var(--sel);font-weight:bold}
+.performance .reportLanguages td:not(:first-child){font-variant-numeric:tabular-nums}
+.performance .reportLanguages h2{margin-bottom:.55em}
+@media(min-width:1301px){
+ main[data-screen="37"] .performance .reportLanguages :is(td,th){padding-block:.42em}
+ main[data-screen="37"] .performance>section>.stack:first-child>.trend{height:7.8em}
+}
+
+.ruleViews label:has([name=rulePeriod]){display:flex;flex-wrap:wrap;gap:.55em;align-items:center;margin-inline-start:auto}
+.ruleViews [name=rulePeriod]{width:auto;margin:0}
+.decisionDesk h2 svg,.decisionDesk .ruleEffect svg{vertical-align:middle}
+.decisionDesk .ruleEffect{padding:.75em 1em;border:1px solid var(--line);border-radius:.45em;background:var(--soft)}
+@media(max-width:980px){.ruleViews label:has([name=rulePeriod]){margin:.5em 0}}
