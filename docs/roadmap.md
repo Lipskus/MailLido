@@ -2197,3 +2197,7 @@ W `evidence/f2/independent.json` drugi odczyt PNG sprawdza piksele 67 ekranów, 
 ### F3 · A1 · ponowne logowanie zaproszonej osoby
 
 Zaproszona osoba może wpisać własny login lub jednoznaczny adres e-mail. Konto zachowuje dotychczasowe wymaganie 2FA i wspólny licznik prób dla obu identyfikatorów. Niejednoznaczny adres powoduje ogólną odmowę. Zaproszenie nie pozwala zająć cudzego adresu jako loginu. Testy obejmują ponowne logowanie, konflikt istniejących danych, ponowienie przyjęcia po zmianie loginu i wymaganie 2FA. Wynik w trakcie sprawdzania.
+
+### F3 · A3 · zmiana własnego hasła
+
+Formularz w Sesjach wymaga obecnego i dwukrotnie podanego nowego hasła. Django sprawdza uprawnienie do sesji, limity prób, siłę hasła i stan 2FA. Po zmianie wszystkie sesje tego konta wymagają ponownego logowania. Błąd dziennika ma cofnąć całą operację. Nie zmieniono haseł użytkowników poza izolowanymi testami. [Testy serwera](../backend/tests/test_identity.py) oraz [próba CRM](../frontend/tests/zz-directory.spec.js) oczekują na wynik.

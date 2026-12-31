@@ -4,9 +4,11 @@ from datetime import UTC, timedelta
 
 import pyotp
 from django.apps import apps
-from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.hashers import check_password
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.sessions.models import Session as StoredSession
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
@@ -28,6 +30,8 @@ from .security import (
     audit,
     cipher,
     establish_session,
+    mfa_verified,
+    needs_mfa,
     require_pending,
     require_recent,
     token_digest,
@@ -164,7 +168,7 @@ def sessions(request, session_id=None):
     )
 
 
-def _locked_admin(request, member):
+def _locked_member(request, member):
     # The request can wait for another administrator after passing middleware.
     Organization.objects.select_for_update().get(pk=member.organization_id)
     actor = (
@@ -180,7 +184,6 @@ def _locked_admin(request, member):
     )
     if actor is None or actor.security_version != request.session.get("security_version"):
         raise PermissionDenied("Session changed")
-    require_workspace_admin(actor)
     session = (
         LoginSession.objects.select_for_update()
         .filter(user=request.user, session_key=request.session.session_key, revoked=False)
@@ -193,8 +196,64 @@ def _locked_admin(request, member):
         ).exists()
     ):
         raise PermissionDenied("Session changed")
+    return actor
+
+
+def _locked_admin(request, member):
+    actor = _locked_member(request, member)
+    require_workspace_admin(actor)
     require_recent(request)
     return actor
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
+    replacement = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
+    repeat = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
+
+
+@extend_schema(request=PasswordChangeSerializer, responses={204: None})
+@api_view(["POST"])
+def change_password(request):
+    member = membership_for(request.user)
+    form = PasswordChangeSerializer(data=request.data)
+    form.is_valid(raise_exception=True)
+    data = form.validated_data
+    key = f"password-change:{member.pk}"
+    try:
+        cache.add(key, 0, timeout=300)
+        if cache.incr(key) > 5:
+            return Response(status=429)
+    except Exception:
+        return Response(status=503)
+    user = request.user
+    current_hash = user.password
+    replacement = data["replacement"]
+    if (
+        replacement != data["repeat"]
+        or replacement == data["current"]
+        or not check_password(data["current"], current_hash)
+    ):
+        raise APIValidationError("Check current and new passwords")
+    try:
+        validate_password(replacement, user)
+    except ValidationError:
+        raise APIValidationError("Choose a stronger password") from None
+    with transaction.atomic():
+        actor = _locked_member(request, member)
+        account = get_user_model().objects.select_for_update().get(pk=user.pk)
+        if account.password != current_hash or (
+            needs_mfa(account, actor) and not mfa_verified(request)
+        ):
+            raise PermissionDenied("Session changed")
+        account.set_password(replacement)
+        account.save(update_fields=["password"])
+        actor.security_version += 1
+        actor.save(update_fields=["security_version"])
+        LoginSession.objects.filter(user=account).update(revoked=True)
+        audit(account, "password.changed", actor.pk)
+    logout(request)
+    return Response(status=204)
 
 
 class MembershipEditSerializer(serializers.Serializer):

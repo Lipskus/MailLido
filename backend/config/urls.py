@@ -87,6 +87,7 @@ urlpatterns = [
     path("api/v1/mailboxes/<uuid:mailbox_id>/test/<str:protocol>/", mailboxes.saved_test),
     path("api/v1/auth/mfa/enroll/", identity.enroll),
     path("api/v1/auth/mfa/verify/", identity.verify),
+    path("api/v1/auth/password/", identity.change_password),
     path("api/v1/auth/reauthenticate/", identity.reauthenticate),
     path("api/v1/security/sessions/", identity.sessions),
     path("api/v1/security/sessions/<int:session_id>/", identity.sessions),

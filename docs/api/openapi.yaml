@@ -92,6 +92,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/MFAVerified'
           description: ''
+  /api/v1/auth/password/:
+    post:
+      operationId: auth_password_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/reauthenticate/:
     post:
       operationId: auth_reauthenticate_create
@@ -4491,6 +4513,25 @@ components:
       required:
       - count
       - results
+    PasswordChange:
+      type: object
+      properties:
+        current:
+          type: string
+          writeOnly: true
+          maxLength: 1024
+        replacement:
+          type: string
+          writeOnly: true
+          maxLength: 1024
+        repeat:
+          type: string
+          writeOnly: true
+          maxLength: 1024
+      required:
+      - current
+      - repeat
+      - replacement
     PatchedCompanyInput:
       type: object
       properties:

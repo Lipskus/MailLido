@@ -618,3 +618,63 @@ def test_email_login_preserves_mfa_prompt_and_does_not_log_the_alias(owner):
     assert password_login(client, "SECURE@PORT.EXAMPLE").status_code == 200
     assert client.get("/api/v1/session/").json() == {"mfa_required": True, "mfa_enrolled": True}
     assert not AuditEvent.objects.filter(target_id__icontains=owner.email).exists()
+
+
+PASSWORD_URL = "/api/v1/auth/password/"
+
+
+def password_form(value="new-test-credential-only-5879!"):
+    return {"current": "test-password-only", "replacement": value, "repeat": value}
+
+
+def test_change_password_revokes_both_sessions_and_preserves_mfa(owner):
+    first, _, _ = enrolled(owner)
+    second = Client(enforce_csrf_checks=True)
+    assert password_login(second).status_code == 200
+    assert post(second, PASSWORD_URL, password_form()).status_code == 403
+    denied = first.post(PASSWORD_URL, password_form(), content_type="application/json")
+    assert denied.status_code == 403
+    assert post(first, PASSWORD_URL, password_form()).status_code == 204
+    assert not LoginSession.objects.filter(user=owner, revoked=False).exists()
+    assert first.get("/api/v1/session/").status_code == 403
+    assert second.get("/api/v1/session/").status_code == 403
+    assert password_login(first).status_code == 401
+    fresh = {"username": "owner", "password": password_form()["replacement"]}
+    assert post(first, "/api/v1/auth/login/", fresh).status_code == 200
+    assert first.get("/api/v1/session/").json()["mfa_required"]
+    entry = AuditEvent.objects.get(action="password.changed")
+    assert entry.actor == owner and entry.target_id == str(owner.membership.pk)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"current": "wrong"},
+        {"repeat": "different"},
+        {"replacement": "weak", "repeat": "weak"},
+        {"replacement": "test-password-only", "repeat": "test-password-only"},
+    ],
+)
+def test_invalid_password_change_preserves_account_and_session(owner, change):
+    client = Client()
+    assert password_login(client).status_code == 200
+    response = post(client, PASSWORD_URL, {**password_form(), **change})
+    assert response.status_code == 400
+    assert client.get("/api/v1/workspace/").status_code == 200
+    assert not AuditEvent.objects.filter(action="password.changed").exists()
+    owner.refresh_from_db()
+    assert owner.check_password("test-password-only")
+
+
+def test_password_change_fails_closed_on_audit_error_and_throttles(owner):
+    client = Client()
+    assert password_login(client).status_code == 200
+    with patch("accounts.identity_views.audit", side_effect=RuntimeError("audit unavailable")):
+        with pytest.raises(RuntimeError, match="audit unavailable"):
+            post(client, PASSWORD_URL, password_form())
+    owner.refresh_from_db()
+    assert owner.check_password("test-password-only")
+    assert client.get("/api/v1/workspace/").status_code == 200
+    for _ in range(4):
+        assert post(client, PASSWORD_URL, password_form("weak")).status_code == 400
+    assert post(client, PASSWORD_URL, password_form()).status_code == 429

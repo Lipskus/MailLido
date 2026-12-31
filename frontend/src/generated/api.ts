@@ -68,6 +68,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/reauthenticate/": {
         parameters: {
             query?: never;
@@ -2072,6 +2088,11 @@ export interface components {
             count: number;
             results: components["schemas"]["IntentOutput"][];
         };
+        PasswordChange: {
+            current: string;
+            replacement: string;
+            repeat: string;
+        };
         PatchedCompanyInput: {
             name?: string;
             website?: string;
@@ -2623,6 +2644,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MFAVerified"];
                 };
+            };
+        };
+    };
+    auth_password_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordChange"];
+                "multipart/form-data": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

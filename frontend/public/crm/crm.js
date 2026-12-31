@@ -291,6 +291,12 @@ async function directory(message=''){
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
  shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ (sessions?'<details class="bar"><summary>Zmiana hasła</summary><form id="changePassword">'+
+  '<p>Użyj co najmniej 12 znaków. Po zapisaniu zaloguj się ponownie na wszystkich urządzeniach.</p>'+
+  input('current','Obecne hasło','','type="password" maxlength="1024" required autocomplete="current-password"')+
+  input('replacement','Nowe hasło','','type="password" minlength="12" maxlength="1024" required autocomplete="new-password"')+
+  input('repeat','Powtórz nowe hasło','','type="password" minlength="12" maxlength="1024" required autocomplete="new-password"')+
+  submit('Zmień hasło i wyloguj')+'</form></details>':'')+
  (audit&&admin()?'<div class="bar">'+btn('readRecipient','Sprawdź synchronizację sprzeciwów')+'<span id="recipientState" aria-live="polite"></span></div>':'')+
  (section==='contacts'&&parentList?.section==='tasks'?'<p>'+btn('backTasks','← Wróć do zadań')+'</p>':'')+
  (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
@@ -548,6 +554,20 @@ async function perform(action,form){
   form.elements.token.value=''
   await api('auth/mfa/verify/','POST',{token:values.token,recovery:!!values.recovery})
   return session()
+ }
+ if(key==='changePassword'){
+  if(values.replacement!==values.repeat)return tell('Nowe hasła różnią się.')
+  if(values.current===values.replacement)return tell('Nowe hasło musi się różnić od obecnego.')
+  form.reset()
+  try{await api('auth/password/','POST',values)}
+  catch(e){
+   if(e.code===400)return tell('Sprawdź obecne hasło i siłę nowego hasła.')
+   if(e.code===429)return tell('Za dużo prób. Odczekaj pięć minut.')
+   throw e
+  }
+  history.replaceState(null,'',location.pathname)
+  tabs?.postMessage('logout')
+  return auth(false,'Hasło zmienione. Zaloguj się ponownie.')
  }
  if(key==='logout'){history.replaceState(null,'',location.pathname);await api('auth/logout/','POST');tabs?.postMessage('logout');auth();return}
  if(['note','block','edit','planTask','changeTask','taskState','taskPrev','taskNext'].includes(key)&&[...root.querySelectorAll('aside form[data-dirty]')].some(f=>f!==form))return tell('Wycofaj zmiany w jednym formularzu, aby zapisać drugi.')
