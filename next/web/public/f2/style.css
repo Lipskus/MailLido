@@ -2340,8 +2340,9 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  main[data-screen="32"] .caseFinder>.row label{display:flex;align-items:center;gap:.45em;font-size:.86em}
  main[data-screen="32"] .caseFinder>.row :is(select,input){margin:0;min-width:0;flex:1}
  main[data-screen="32"] .caseGroups{margin-top:.35em}
- main[data-screen="32"] .caseGroups .line{font-size:.97em;padding:.25em .6em;margin-top:.25em}
- main[data-screen="32"] .caseGroups :is(th,td){padding-block:.27em}
+ main[data-screen="32"]>.bar{padding-top:.63em}
+ main[data-screen="32"] .caseGroups .line{font-size:.97em;padding:.38em .6em;margin-top:.25em}
+ main[data-screen="32"] .caseGroups :is(th,td){padding-block:.4em}
  main[data-screen="32"] .caseGroups .casePerson{margin-top:.06em}
  main[data-screen="32"] .caseFinder{font-size:.94em}
  main[data-screen="32"] .phoneCount{display:inline-block;margin:.45em 0 0}
@@ -2979,8 +2980,8 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="27"] .attempts>section td{height:4.08em}
  main[data-screen="27"] .attempts>aside{padding-top:.63em}
  main[data-screen="27"] .attempts>aside .warning{padding:.68em .85em}
- main[data-screen="27"] .attempts>aside>.stack>*+*{margin-top:.76em}
- main[data-screen="27"] .attempts aside .smtpTrace li{padding:.31em 0}
+ main[data-screen="27"] .attempts>aside>.stack>*+*{margin-top:.95em}
+ main[data-screen="27"] .attempts aside .smtpTrace li{padding:.22em 0}
 }
 
 .queueTabs .queueCount{font-size:.87em;padding:.1em .45em;margin-left:.5em;min-width:1.55em;text-align:center;border-radius:1em;background:var(--soft);font-weight:650;font-variant-numeric:tabular-nums}
@@ -3989,4 +3990,21 @@ main[data-screen="48"]:has(>.teamPath)>.bar{border-bottom:0;min-height:0;padding
  main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll th:nth-child(3){width:17%}
  main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll th:nth-child(4){width:20%}
  main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll td:first-child .row{font-weight:600;gap:.92em}
+}
+
+.campaignVolume{display:flex;align-items:center;gap:.45em;font-variant-numeric:tabular-nums}
+.campaignVolume progress{flex:1;min-width:2.5em}
+.campaignDirectory .campaignVolume+small{font-size:.89em}
+@media(min-width:1350px){
+ main[data-screen="18"] .campaignDirectory section td{padding-block:.15em;height:2.77em}
+ main[data-screen="18"] .campaignDirectory aside{padding:1.1em}
+ main[data-screen="21"] .qualificationReview tbody tr{height:3.97em}
+ main[data-screen="21"]>.metrics{padding-block:.8em}
+ main[data-screen="21"] .qualification .opportunity td{padding-block:.42em}
+ main[data-screen="18"] .campaignDirectory section td:nth-child(6){width:14%;white-space:nowrap}
+ main[data-screen="18"] .campaignDirectory .campaignVolume{display:inline-flex;width:67%;vertical-align:middle}
+ main[data-screen="18"] .campaignDirectory .campaignVolume+small{display:inline;margin-left:.5em}
+ main[data-screen="18"] .campaignDirectory section>.stack>.row{gap:.65em}
+ main[data-screen="18"] .campaignDirectory section>.stack>.row>label{min-width:0}
+ main[data-screen="18"] .campaignDirectory section>.stack>.row :is(input,select){width:100%;margin-top:.28em}
 }

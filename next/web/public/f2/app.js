@@ -556,7 +556,7 @@ function workQueue(){
  const i=selectedJob(ids),c=conversation(i),t=ids.includes(i)?c.task:null
  const scopes='<div class="callScopes">'+[['mine','Moje'],['assigned','Zlecone przeze mnie'],['','Zespół']].map(([key,label])=>
   btn('callScope:'+(key||'team'),label+' ('+scopedCalls(key).length+')',key===scope?'current':'flat').replace('<button','<button aria-pressed="'+(key===scope)+'"')).join('')+link(4,'Dzisiaj')+'</div>'
- return title('<small class="planPath">Plan / Zadania</small>Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'))+(limited()?tabs([[32,'Moje']]):scopes)+grid(
+ return title('<small class="planPath">Plan / Zadania</small>Zadania',spacer,btn('role','Widok: '+s.role),limited()?'':link(33,'Kalendarz'),limited()||delegate||s.withdrawn?'':btn('newCall','＋ Nowe zadanie','primary'))+(limited()?tabs([[32,'Moje']]):scopes)+grid(
   (scope?'':(limited()?'':reminders())+companySteps())+(ids.length||limited()||scope?heading('Telefony · '+ids.length):'')+ids.map(k=>{
    const job=conversation(k).task
    return box(between(btn('job:'+k,customer(k)+' · '+esc(job.when),k===i?'current':''),tag(job.result?'Zakończone':'Do wykonania')),esc(job.owner),esc(job.note),esc(job.number),
@@ -1487,7 +1487,10 @@ function action(a,k){
   if(a==='demo'){delete s.workspace;persist();location.hash=url(4);render();return}
   return emptyOrg().action(a,k)
  }
- const i=currentId(),c=conversation(i)
+ const creating=a==='saveTask'&&id===32&&dialog.open&&dialog.querySelector('[data-new-call]')
+ const i=creating?Number(creating.dataset.newCall):currentId()
+ if(creating&&(limited()||delegate||s.withdrawn||!mailIds.includes(i)||conversation(i).task))return notice('Sprawdź dostęp i aktywne zadania.')
+ const c=conversation(i)
 
  const previousHash=location.hash
  switch(a){
@@ -1702,6 +1705,17 @@ function action(a,k){
   if(id!==32||limited()||!['mine','assigned','team'].includes(k))return
   s.callScope=k==='team'?'':k
   render();root.querySelector('[data-action="callScope:'+k+'"]')?.focus();return
+ case 'newCall':case 'chooseCall':{
+  if(id!==32||limited()||delegate||s.withdrawn)return
+  const allowed=mailIds.filter(n=>!conversation(n).task)
+  if(a==='newCall')return show(stack(heading('Nowe zadanie · telefon'),
+   allowed.length?'Wybierz osobę bez przypisanego telefonu.':'Wszystkie dostępne osoby mają już zadanie.',
+   ...allowed.map(n=>btn('chooseCall:'+n,esc(n?people[n][0]:directoryName())+' · '+esc(n?people[n][1]:s.affiliation||'Port')))))
+  if(!allowed.includes(+k))return notice('Sprawdź dostęp i aktywne zadania.')
+  show('<section data-new-call="'+k+'">'+taskForm(+k).replace('id="access"','id="newCallAccess"')+'</section>')
+  field('number').focus()
+  return
+ }
  case 'job':s.activeJob=+k;break
  case 'threadNote':
    if(!val('threadNote'))return notice('Wpisz notatkę.')
@@ -1874,9 +1888,13 @@ function action(a,k){
    s.bulk=[];break
  }
  case 'campaignRow':s.campaignRow=+k;break
+ case 'clearCampaigns':
+  delete s.campaignOwner;delete s.campaignQuery;delete s.campaignType;delete s.campaignState
+  delete s.campaignRow
+  render();field('campaignSearch').focus();return
  case 'filterCampaigns':
   s.campaignOwner=field('campaignOwner').selectedIndex?val('campaignOwner'):''
-  s.campaignQuery=val('campaignSearch').toLowerCase()
+  s.campaignQuery=val('campaignSearch').trim().toLowerCase()
   s.campaignType=field('campaignType').selectedIndex?val('campaignType'):''
   s.campaignState=field('campaignState').selectedIndex?val('campaignState'):''
   delete s.campaignRow;break
@@ -2171,7 +2189,10 @@ document.addEventListener('input',e=>{
   conversation(currentId()).draft=value
   if(dialog.open)root.querySelector('[name=draft]').value=value
  }
- if(name==='owner'&&$('#access'))$('#access').hidden=value!==ewa
+ if(name==='owner'){
+  const warning=dialog.open&&dialog.querySelector('#newCallAccess')||$('#access')
+  if(warning)warning.hidden=value!==ewa
+ }
  if(id===3&&name==='selectRecipientPage'){
   const selection=new Set(s.bulk)
   for(const entry of root.querySelectorAll('.results tbody input[name^=bulk]')){
@@ -3586,14 +3607,15 @@ function campaignDirectory(){
  const {schedule,hours,days}=weeklyPlan()
  const nextId=schedule.keys().next().value
  const next=nextId===undefined?'—':days[schedule.get(nextId)]+' '+hours.get(nextId)
- const controls=row(input('campaignSearch','Szukaj kampanii',s.campaignQuery),select('campaignType','Rodzaj',['Wszystkie',...types],s.campaignType),select('campaignOwner','Właściciel',['Wszyscy',...new Set(entries.map(c=>c.owner||adam))].map(esc),esc(s.campaignOwner)),select('campaignState','Stan',['Wszystkie','Aktywna','Pauza','Szkic','Zakończona','Zatwierdzona'],s.campaignState),btn('filterCampaigns','Filtruj'))
+ const controls=row(input('campaignSearch','Szukaj kampanii',s.campaignQuery),select('campaignType','Rodzaj',['Wszystkie',...types],s.campaignType),select('campaignOwner','Właściciel',['Wszyscy',...new Set(entries.map(c=>c.owner||adam))].map(esc),esc(s.campaignOwner)),select('campaignState','Stan',['Wszystkie','Aktywna','Pauza','Szkic','Zakończona','Zatwierdzona'],s.campaignState),btn('filterCampaigns','Filtruj'),(s.campaignOwner||s.campaignState||s.campaignQuery||s.campaignType)?btn('clearCampaigns','Wyczyść'):'')
  const matches=entries.filter(c=>(!s.campaignOwner||(c.owner||adam)===s.campaignOwner)&&
   (!s.campaignQuery||c.name.toLowerCase().includes(s.campaignQuery))&&
   (!s.campaignType||s.campaignType===c.kind)&&(!s.campaignState||s.campaignState===c.state))
  const first=matches[0]
  if(!matches.includes(current))current=first
  const data=matches.map((c,index)=>{
-  const progress='<progress aria-label="Rozpoczęto" value="'+c.sent+'" max="'+(c.total||1)+'"></progress> '+c.sent+'/'+c.total
+  const ratio=c.total?Math.round(c.sent*100/c.total)+'%':'—'
+  const progress='<span class="campaignVolume"><progress aria-label="Rozpoczęto" value="'+c.sent+'" max="'+(c.total||1)+'"></progress><span>'+ratio+'</span></span><small>'+c.sent+'/'+c.total+'</small>'
   return [index+1,btn(c.edit===undefined?'campaignRow:'+entries.indexOf(c):'editCampaign:'+c.edit,esc(c.name),c===current?'current':'flat'),row(icon('send'),c.kind),row(ava(c.owner||adam),esc(c.owner||adam)),tag(c.state),progress,c.sent?c.replies+' / '+c.sent:'—',c===entries[0]?link(26,next):'—']
  })
  const primary=current===entries[0]
@@ -6896,7 +6918,7 @@ function extra(a,k){
  }
  case 'freshCampaign':case 'openDraft':case 'editCampaign':{
   const draft=a!=='freshCampaign'?s.campaignDrafts[k]:null
-  s.campaignQuery=s.campaignType=s.campaignState='';delete s.campaignRow
+  if(draft)s.campaignRow=1+Number(k)
   s.editCampaign=draft?+k:null
   delete s.previewSignature
   s.kind=draft?.kind||'Cold mailing'
@@ -6975,6 +6997,11 @@ function extra(a,k){
    for(const key of ['listChoice','subscription','basis','offline','all','richSample','second','testSender'])delete values[key]
    s.editCampaign??=s.campaignDrafts.length
    s.campaignDrafts[s.editCampaign]={batch:s.campaignDrafts[s.editCampaign]?.batch,...values,name:val('name'),kind:s.kind}
+   s.campaignRow=1+s.editCampaign
+   if(s.campaignOwner!==values.owner)delete s.campaignOwner
+   if(s.campaignType!==s.kind)delete s.campaignType
+   if(s.campaignState!=='Szkic')delete s.campaignState
+   if(!val('name').toLowerCase().includes(s.campaignQuery||''))delete s.campaignQuery
   }
   if(id===24){
    delete values.manual;delete values.year;delete values.region

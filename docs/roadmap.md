@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 7b48eea](https://github.com/Lipskus/MailLido/actions/runs/52929316983) · 9/9 zadań, 604 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 8bea18a](https://github.com/Lipskus/MailLido/actions/runs/52930617402) · 9/9 zadań, 626 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2624,7 +2624,7 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
-- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 604/604 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 626/626 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
 
 ### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
 
@@ -2651,3 +2651,12 @@ Względem a8d6998 udział dużych różnic spadł na wszystkich 67 ekranach. Śr
 
 - Na ekranie 48 szkic można usunąć po potwierdzeniu. Poprzednie zaproszenie zachowuje adres i termin. Czas wystawienia i wygaśnięcia jest podany dla Warszawy, z uwzględnieniem zmiany czasu w trakcie 48 godzin. Dopasowano nagłówek, odstępy i szerokości kolumn zespołu.
 - Próby 31, 42 i 59 · sprawdzenie pozostałych adresów tej samej osoby po odpowiedzi publicznej. Dwanaście przypadków dla trzech rodzajów kampanii i czterech zmian danych.
+
+### F2 · 18–19, 21, 27, 32 · F3 · odczyt po zmianie połączenia
+
+- [Foundation 8bea18a](https://github.com/Lipskus/MailLido/actions/runs/52930617402) · 9/9. Backend 626/626, usługa publiczna 46/46, CRM 16/16, odzyskiwanie i własność 5/5, ponowienie zdarzeń i 15 języków. [Prototyp 7b48eea](https://github.com/Lipskus/MailLido/actions/runs/52929317357) · 583/583, w tym 505 z rejestru scenariuszy.
+- 18–19 · powrót z formularza zachowuje filtry. Po zapisie wybrany jest właściwy szkic, a niezgodne z nim filtry zostają wyczyszczone. Postęp pokazuje procent oraz ułamek. 21 i 27 · korekta odstępów w tabeli kwalifikacji, w szczegółach wyniku i w historii SMTP.
+- 32 · „Nowe zadanie” otwiera wybór osoby bez istniejącego telefonu. Przypisanie drugiej rozmowy nie nadpisuje pierwszego zadania. Zaktualizowano wysokości wierszy i nagłówków grup.
+- F3 · rozszerzenie próby przypisania po imporcie CSV o zatwierdzenie, powrót do API v1 i świeży odczyt późniejszej decyzji po ponownym połączeniu z PostgreSQL.
+
+[Prototyp ba1f2f4](https://github.com/Lipskus/MailLido/actions/runs/52930042063) · 584/584, w tym 506 testów z rejestru 59 scenariuszy. Kolejny zestaw lokalny 51/51, bez sygnałów o przesłoniętych kontrolkach na 67 trasach przy 360, 390, 1440 i 1920 px.

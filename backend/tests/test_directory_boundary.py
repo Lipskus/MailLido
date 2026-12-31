@@ -2,7 +2,7 @@ import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import connection, transaction
 from django.http import Http404
 from django.test import Client, override_settings
 from rest_framework.exceptions import PermissionDenied
@@ -13,6 +13,7 @@ from directory.history import affiliation_history
 from directory.inboxes import register_inbox
 from directory.legacy import map_legacy_contacts
 from directory.models import Affiliation, Audience, Person, PersonAddress, Receipt
+from directory.views import Conflict
 from recipient_control.models import Suppression
 
 pytestmark = [pytest.mark.django_db, pytest.mark.urls("directory.urls")]
@@ -487,7 +488,9 @@ def test_discard_directory_page_when_access_changes_during_serialization(monkeyp
         assert browser.get(base).json()["total"] == 0
 
 
-def test_mapped_csv_preserves_v1_history_and_v2_address_scope_across_rollback():
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("late_decision", ["stop", "absolute"])
+def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decision):
     org = Organization.objects.create(name="Port")
     actor, client = operator(org, "adam")
     Membership.objects.filter(user=actor).update(role="admin")
@@ -550,3 +553,30 @@ def test_mapped_csv_preserves_v1_history_and_v2_address_scope_across_rollback():
         assert [client.get(path).json() for path in paths] == original
     assert map_legacy_contacts(actor, plan, commit=True) == counts
     assert client.get(base, {"q": "anna@port.example"}).json()["total"] == 1
+
+    # A committed pilot must still see later v1 decisions after a reconnect.
+    assert not connection.in_atomic_block
+    if connection.vendor == "postgresql":
+        connection.close()
+    with override_settings(ROOT_URLCONF="config.urls"):
+        assert client.get(base).status_code == 404
+        assert [client.get(path).json() for path in paths] == original
+        if late_decision == "stop":
+            Suppression.objects.create(recipient_key=alternate.pk)
+        else:
+            OutboundBlock.objects.create(identity_id=primary.pk, updated_by=actor, note="Late")
+    if connection.vendor == "postgresql":
+        connection.close()
+    assert second.get(base).json()["total"] == 0
+    data = client.get(base, {"q": "anna@marina.example"}).json()
+    assert data["total"] == 1
+    addresses = data["items"][0]["addresses"]
+    assert [row["id"] for row in addresses] == [str(row.pk) for row in contacts]
+    assert [row["blocked"] for row in addresses] == [late_decision == "absolute", True]
+    assert [row["opted_out"] for row in addresses] == [True, late_decision == "stop"]
+    with pytest.raises(Conflict):
+        map_legacy_contacts(actor, plan, commit=True)
+    assert Person.objects.count() == 1
+    assert PersonAddress.objects.count() == 2
+    assert Affiliation.objects.count() == 2
+    assert AuditEvent.objects.filter(action="directory.legacy_mapping").count() == 1
