@@ -1,5 +1,9 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
+**Lokalny przebieg f0c3b7d.** Przy 1920 × 1080 px przeszło 59/59 prób. Po ustabilizowaniu 56 par było identycznych. W 04 różniło się 14 pikseli o jeden poziom RGB, w 10 i 31 po 29 pikseli o najwyżej dwa poziomy. W 30 potwierdzono nową firmę i pauzę na osobnym widoku kontaktu. Zmiany po tym przebiegu dotyczyły wyłącznie testów segmentu, archiwum i serii.
+
+**Lokalny przebieg cf27e04.** Przy 1920 × 1080 px przeszło 59/59 prób. Po odświeżeniu i ustabilizowaniu 58 par było identycznych. W próbie 04 różniło się 14 pikseli o jeden poziom RGB w pasie y = 737–742. 
+
 **Lokalny przebieg 297736e.** Przy 1920 × 1080 px przeszło 59/59 prób. Po odświeżeniu i ustabilizowaniu 57 par było identycznych. W 04 różniło się 14 pikseli o jeden poziom kanału, a w 13 osiem pikseli o najwyżej dwa poziomy kanału. W CI obie pary były identyczne.
 
 **Lokalne przebiegi 776edba i c321d7f.** Przy 1920 × 1080 px przeszło 59/59 prób. Po ustabilizowaniu w 04 pozostało 14 pikseli różnicy o jeden poziom kanału. Pozostałe 58 par było identycznych.
@@ -8,7 +12,7 @@
 
 **Lokalna próba 04 na d193c59.** Przy 1920 × 1080 px po ponownym wczytaniu ekranu 62 różniło się 14 pikseli na górnych zaokrągleniach przycisku „Potwierdź”. Maksymalna różnica wyniosła jeden poziom na kanał RGB. Wynik powtórzył się w trzech dodatkowych uruchomieniach. W artefakcie GitHub Actions ten sam scenariusz po ustabilizowaniu miał zero różnic. Tabela dotyczy GitHub Actions.
 
-[Zakres i luki](f2-proby.md) · [Testy 297736e](https://github.com/Lipskus/MailLido/actions/runs/53045060785) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy b50eddd](https://github.com/Lipskus/MailLido/actions/runs/53049755434) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -25,7 +29,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[07](../../next/web/tests/f2-scenarios.spec.ts#L301)|Wznowienie partii|10|„150 /”|0%|
 |[08](../../next/web/tests/f2-scenarios.spec.ts#L325)|Zamrożenie składu|05|„Tester”|1.925%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L356)|Scalanie z blokadą|12|„STOP”|0.811%|
-|[10](../../next/web/tests/f2-scenarios.spec.ts#L379)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|6.105%|
+|[10](../../next/web/tests/f2-scenarios.spec.ts#L379)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|8.555%|
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L401)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.501%|
 |[12](../../next/web/tests/f2-scenarios.spec.ts#L422)|Szkic przekazania|01|„Przekazano w symulacji”|<0.001%|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L449)|Archiwum i nowa odpowiedź|16|„Nie ma odłożonych”|0%|
@@ -46,7 +50,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L840)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L862)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L882)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
-|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|7.098%|
+|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|8.555%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L930)|Awaria odbioru|43|„Połączona”|1.010%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L966)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L993)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
@@ -84,4 +88,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[297736e](https://github.com/Lipskus/MailLido/actions/runs/53045060785) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[b50eddd](https://github.com/Lipskus/MailLido/actions/runs/53049755434) · Po ustabilizowaniu obrazy były identyczne w 57 z 59 prób. W próbach 10 i 31 zmieniły się po 44 piksele o najwyżej dwa poziomy kanału RGBA. Tekst, pola i akcje były zgodne w 59 próbach. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
