@@ -2349,3 +2349,7 @@ W segmencie wybierasz wszystkie warunki lub dowolny. Puste kryteria nie zwiększ
 ### F2 · 59 powiązań wariantów i zakres segmentu
 
 Każdy z 59 wierszy ma odnośnik do definicji przynajmniej jednej dodatkowej próby. Raport porównuje lokalizację z wykonaniem Playwright i obejmuje wszystkie pliki testów przeglądarkowych z rejestru, także poza tabelą. Sprawdzono reakcję raportu na błędną linię i pominięty test. Dodatkowa próba 08 sprawdza, czy alternatywa warunków nie rozszerza grupy ręcznej ani nie nadpisuje zatwierdzonej listy. Wynik pełnego przebiegu w toku.
+
+### F2 · porównanie w skali oryginału
+
+Dodano do raportu odnośniki do porównania każdej pary z regulowanym podziałem. GitHub Actions sprawdza w Chromium 67 par i 9 dodatkowych stanów. Zmiany dotyczą raportu poza aplikacją. Na ekranach 13 i 67 skorygowano odstępy po pomiarze dolnej części tabel. Weryfikacja nowego przebiegu w toku.

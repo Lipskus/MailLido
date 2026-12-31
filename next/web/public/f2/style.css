@@ -3223,8 +3223,8 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
 @media(min-width:1301px){
  main[data-screen="13"] .mergeDesk .mergeReview>small{font-size:.87em;margin-block:.22em .55em}
  main[data-screen="13"] .mergeDesk .mergeReview table{width:100%;margin-inline:0}
- main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.94em .68em;background:var(--bg)}
- main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.48em .62em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.86em .42em;background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.49em .44em}
  main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.35em}
  main[data-screen="13"] .mergeDesk .mergeReview td button{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:flex-start;gap:.45em;padding:.22em 0;line-height:1.26}
  main[data-screen="13"] .mergeDesk .mergeReview td button:hover{text-decoration:underline}
@@ -3252,11 +3252,11 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
 @media(min-width:1301px){
  main[data-screen="67"] .nightDesk>section:nth-child(2) table td:first-child{width:40%}
  main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(2){width:23%}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.32em .45em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.85em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{gap:1.04em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject button{padding-inline:.17em;line-height:1.27;font-weight:500;gap:1em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait{margin-right:.72em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.29em .42em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.45em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{gap:.65em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject button{padding-inline:.15em;line-height:1.19;font-weight:500;gap:.77em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait{margin-right:.46em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaName{font-weight:500}
  main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(2){width:11.5%}
  main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(3){width:19.5%}

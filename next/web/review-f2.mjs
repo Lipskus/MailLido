@@ -77,4 +77,5 @@ for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON
 
 await import("./check-png.mjs")
 await import("./journey-report.mjs")
+await import("./inspect-f2.mjs")
 if(controlFlags.length)throw Error("Review clipped, split or covered controls: "+JSON.stringify(controlFlags))

@@ -98,7 +98,7 @@ const title='MailLido · F2 · ekrany i przebiegi'
 const intro='<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+'</title><style>.tiles{display:grid;grid-template-columns:repeat(3,4.4em);gap:1px;font-size:12px;text-align:right}.tiles span{padding:.2em .35em}body{font:15px/1.5 system-ui;color:#112336;margin:2em auto;padding:0 1em;max-width:1260px}a{color:#00634a;text-underline-offset:.2em}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.6em;border-bottom:1px solid #dfe7ea}th{position:sticky;top:0;background:#eff4f7}tr:target{background:#d6faeb}tr{scroll-margin:5em}h2{margin-top:2em}</style><h1>'+title+'</h1><p>'+escape(sha)+' · '+link('#cases','Przejdź do prób')+'</p>'
 const views=table(['Ekran','Wymaganie','Porównanie','Różnica >32','Obszary 3 × 3','Odwiedzony w próbach'],screens.map(s=>row('screen'+s.id,[
  link('comparison/'+s.name,pad(s.id)+' · '+s.route.slice(2)),escape(s.requirement),
- [link('f1-'+s.name,'F1'),link('comparison/'+s.name,'F2'),link('390-'+s.id+'.png','390'),link('1440-'+s.id+'.png','1440')].join(' · '),
+ [link('inspect.html#view-'+s.id+'-0','Porównaj'),link('f1-'+s.name,'F1'),link('comparison/'+s.name,'F2'),link('390-'+s.id+'.png','390'),link('1440-'+s.id+'.png','1440')].join(' · '),
  (100*s.large/s.pixels).toFixed(2)+'%',tiles(s)+boundaries(s),s.scenarios.map(n=>link('#case'+n,n)).join(' ')||'Poza głównymi próbami'
 ])))
 const cases=table(['Próba','Ekrany w kolejności pierwszego otwarcia','Koniec','Stan po odświeżeniu','Zmienione piksele'],tests.map(t=>row('case'+t.number,[
