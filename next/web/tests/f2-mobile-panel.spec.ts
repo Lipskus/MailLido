@@ -61,6 +61,10 @@ test('27 · Escape przywraca wiersz z panelu również przy 1024 i 1586 px',asyn
   for(const [route,key,index] of routes){
    await page.goto('/f2/#/'+route)
    const origin=page.locator('[data-action="'+key+'"]').nth(index)
+   if(route==='kampanie/porty'){
+    await origin.click()
+    await expect(origin).toBeFocused()
+   }
    await origin.press('Enter',{timeout:5000})
    const focused=page.locator('main [tabindex="-1"]:focus')
    await expect(focused,route).toHaveCount(1)

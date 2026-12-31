@@ -2254,7 +2254,10 @@ document.addEventListener('click',e=>{
   action(name,key)
   if(focusAction)root.querySelector('[data-action="'+CSS.escape(focusAction)+'"]')?.focus()
   if(origin&&(!source||!dialog.open)){
-   panelOrigin=origin;attachPanelReturn(true)
+   // A pointer can scan recipients in place. Enter opens the inspector for keyboard users.
+   const scanRecipients=id===3&&name==='person'&&e.detail>0&&matchMedia('(min-width:761px)').matches
+   panelOrigin=origin
+   attachPanelReturn(!scanRecipients)
    if(id===55&&!root.querySelector('.detailBack'))root.querySelector(origin.selector)?.scrollIntoView({block:'nearest'})
   }
   if(name==='person')reveal('.results aside')
