@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801238) · 9/9 zadań, 540 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 82d06ae](https://github.com/Lipskus/MailLido/actions/runs/52918118480) · 9/9 zadań, 549 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2511,3 +2511,9 @@ Do CI trafiły cztery próby od importu v1, przez podgląd i zapis mapowania v2,
 ### F3 · U4 i F2 · 48, 59, 64
 
 Przekazanie własności mogło pozostawić zaproszenie administratora w stanie oczekującym. Po powrocie własności stary link mógł ponownie działać. Akceptacja w v1 i v2 wycofuje zaproszenia poprzedniego właściciela do roli administratora, zachowuje pozostałe oraz zapisuje decyzję w dzienniku. Informacja przed potwierdzeniem jest w CRM oraz prototypie. Testy obejmują przyjęcie, powrót własności, odmowę, anulowanie, awarię dziennika i otwarcie starego linku w Chromium.
+
+[Foundation 82d06ae](https://github.com/Lipskus/MailLido/actions/runs/52918118480) · przeszło 9/9 zadań, w tym 549 prób backendu. Powrót własności do nadawcy nie przywraca wycofanego zaproszenia administracyjnego. Anulowanie propozycji i przerwanie transakcji zachowują uprawnienia. Test integracji potwierdził ponowienie dwóch sprzeciwów bez prób SMTP.
+
+### F2 · kosz i wersje szablonów
+
+16 · filtr 7 lub 30 dni względem 14 stycznia w przykładowym archiwum. Zmiana zakresu zachowuje wcześniejszy wybór po powrocie. Przejście do poczty wskazuje rozmowę nadawcy. 28 · podział listy na nazwę, język, wersję i datę zapisu, sortowanie od najnowszego zapisu. Data i godzina dotyczą strefy Warszawy. Starsze wersje bez czasu mają kreskę. Próby dodano do plików f2-archive i f2-template-history. Wynik wymaga sprawdzenia.

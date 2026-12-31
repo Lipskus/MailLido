@@ -105,3 +105,18 @@ test('15 · wyszukiwanie i porównanie kopii roboczej bez nadpisania źródła',
  await expect(query).toBeFocused()
  await expect(body).toHaveValue('Roboczy <plik> dla portu')
 })
+
+test('15 · czas zapisu nowej wersji uwzględnia zmianę dnia w Warszawie',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-30T23:12:00Z'))
+ await page.goto('/f2/#/szablony')
+ await page.locator('[data-action="libraryPick:4"]').click()
+ await page.locator('.templates textarea').fill('Zaproszenie testowe')
+ await page.locator('[data-action="save"]').click()
+ await page.locator('[name=templateOrder]').selectOption('Zapisano')
+ await page.reload()
+ const latest=page.locator('.templateEntry').first()
+ await expect(latest).toHaveAttribute('data-template','4')
+ await expect(latest.locator('time')).toHaveText('31.12.2026')
+ await expect(latest.locator('time')).toHaveAttribute('title','00:12 · Warszawa')
+ await expect(page.locator('.templates tbody time')).toHaveCount(1)
+})
