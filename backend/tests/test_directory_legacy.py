@@ -337,3 +337,73 @@ def test_mapping_without_company_does_not_invent_history(sample):
     assert map_legacy_contacts(user, plan, commit=True)["affiliations"] == 0
     assert Person.objects.count() == 2
     assert not AffiliationChange.objects.exists()
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["company", "office", "email", "suppression", "block"])
+def test_mapping_protects_office_and_restrictions(sample, monkeypatch, commit, defect):
+    from directory import legacy
+
+    user, plan = sample
+    company = Company.objects.get()
+    other = Company.objects.create(name="Marina", name_key="marina")
+    identity = RecipientIdentity.objects.create(email="office@port.example")
+    office = CompanyInbox.objects.create(identity=identity, company=company)
+    refusal = Suppression.objects.create(recipient_key=identity.pk)
+    block = OutboundBlock.objects.create(identity=identity, updated_by=user, note="Office")
+    original = legacy.record_affiliations
+    keys = [key for group in plan for key, _ in group]
+    before = legacy._source_records(keys)
+
+    def inject(actor, person, operation, previous):
+        original(actor, person, operation, previous)
+        if defect == "company":
+            Company.objects.filter(pk=company.pk).update(notes="Different")
+        elif defect == "office":
+            CompanyInbox.objects.filter(pk=office.pk).update(company=other)
+        elif defect == "email":
+            RecipientIdentity.objects.filter(pk=identity.pk).update(email="new@port.example")
+        elif defect == "suppression":
+            Suppression.objects.filter(pk=refusal.pk).delete()
+        else:
+            OutboundBlock.objects.filter(pk=block.pk).update(active=False)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, "record_affiliations", inject)
+        with pytest.raises(Conflict, match="Legacy records changed"):
+            map_legacy_contacts(user, plan, commit=commit)
+    assert legacy._source_records(keys) == before
+    assert not Person.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    counts = map_legacy_contacts(user, plan, commit=True)
+    assert counts["addresses"] == 3 and counts["blocks"] == counts["opt_outs"] == 1
+    assert not PersonAddress.objects.filter(identity=identity).exists()
+    assert legacy._source_records(keys) == before
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["missing", "duplicate", "actor", "target"])
+def test_directory_mapping_audit_requires_one_event_per_person(sample, monkeypatch, commit, defect):
+    from directory import legacy
+
+    user, plan = sample
+    other = get_user_model().objects.create_user(username="other-operator")
+    original = legacy.audit
+
+    def inject(actor, action, target):
+        if defect == "missing":
+            return
+        if defect == "duplicate":
+            original(actor, action, target)
+        if defect == "actor":
+            actor = other
+        if defect == "target":
+            target = plan[0][0][0]
+        original(actor, action, target)
+
+    monkeypatch.setattr(legacy, "audit", inject)
+    with pytest.raises(Conflict, match="Mapping audit"):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert not Person.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()

@@ -5,10 +5,10 @@ from uuid import UUID
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from accounts.models import Organization
+from accounts.models import AuditEvent, Organization
 from accounts.permissions import membership_for, require_workspace_admin
 from accounts.security import audit
-from contacts.models import Contact, ContactNote, OutboundBlock, RecipientIdentity
+from contacts.models import Company, Contact, ContactNote, OutboundBlock, RecipientIdentity
 from recipient_control.models import RecipientLink, Suppression
 
 from .history import record_affiliations
@@ -18,17 +18,23 @@ from .views import Conflict, writer
 
 def _source_records(rows):
     """Compare v1 rows in memory only. Do not fetch or expose link credentials."""
-    links = RecipientLink.objects.filter(recipient_key__in=rows).values_list(
+    contacts = Contact.objects.filter(pk__in=rows)
+    companies = Company.objects.filter(pk__in=contacts.values("company_record_id"))
+    offices = CompanyInbox.objects.filter(company__in=companies)
+    protected = set(rows) | set(offices.values_list("identity_id", flat=True))
+    links = RecipientLink.objects.filter(recipient_key__in=protected).values_list(
         "handle", "recipient_key", "locale", "expires_at", "provisioned"
     )
     return [
         list(query.order_by("pk"))
         for query in (
-            RecipientIdentity.objects.filter(pk__in=rows).values_list(),
-            Contact.objects.filter(pk__in=rows).values_list(),
+            companies.values_list(),
+            offices.values_list(),
+            RecipientIdentity.objects.filter(pk__in=protected).values_list(),
+            contacts.values_list(),
             ContactNote.objects.filter(contact_id__in=rows).values_list(),
-            OutboundBlock.objects.filter(identity_id__in=rows).values_list(),
-            Suppression.objects.filter(recipient_key__in=rows).values_list(),
+            OutboundBlock.objects.filter(identity_id__in=protected).values_list(),
+            Suppression.objects.filter(recipient_key__in=protected).values_list(),
             links,
         )
     ]
@@ -85,6 +91,11 @@ def _verify_assignments(user, assignments, rows):
             raise Conflict("Stored affiliation history differs from the reviewed mapping")
     if expected_history:
         raise Conflict("Stored affiliation history is incomplete")
+    targets = {str(person_id) for person_id in assignments}
+    events = AuditEvent.objects.filter(action="directory.legacy_mapping", target_id__in=targets)
+    recorded = list(events.values_list("target_id", "actor_id"))
+    if len(recorded) != len(targets) or set(recorded) != {(key, user.pk) for key in targets}:
+        raise Conflict("Mapping audit does not match the reviewed assignments")
     return len(people), len(actual_addresses), len(actual_links)
 
 

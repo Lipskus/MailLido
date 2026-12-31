@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 82d06ae](https://github.com/Lipskus/MailLido/actions/runs/52918118480) · 9/9 zadań, 549 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2527,3 +2527,9 @@ Przekazanie własności mogło pozostawić zaproszenie administratora w stanie o
 [939627a](https://github.com/Lipskus/MailLido/actions/runs/52917739531) · 558/559. Próba 16 odczytała opcję filtra STOP przed potwierdzeniem. Pięć asercji na ekranie 12 sprawdza teraz treść tabeli. Po potwierdzeniu wymagana jest jedna decyzja STOP ze źródłem Rezygnacja. Ekran 54 ma skalę 0–100%, wspólną z eksportem diagnostycznym. Dotąd wartość 41% zajmowała 68% wysokości wykresu. Dodano porównanie siedmiu punktów dla każdego z trzech okresów i kontrolę pól eksportu.
 
 [Backend 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343/job/163834772542) · 553/553, w tym trzy role przy zmianie właściciela podczas rejestracji i jednokrotny zapis wycofania zaproszenia.
+
+### F3 · oddzielenie skrzynki ogólnej przy przenoszeniu adresów
+
+[Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testy backendu, 46 usługi publicznej, 16 CRM, 5 odzyskiwania. Po uzgodnieniu dwóch sprzeciwów w teście integracji kolejka pozostała wstrzymana bez prób SMTP.
+
+Kolejna kontrola obejmuje dane firm przypisanych do adresów, ich skrzynki ogólne, tożsamości, sprzeciwy, blokady i powiązania linków. Adres ogólny nie wchodzi do liczników adresów osobistych. Każda nowa osoba wymaga dokładnie jednego wpisu o mapowaniu z właściwym operatorem i celem. 18 prób sprawdza skutki rozbieżności w podglądzie i zapisie katalogu testowego.
