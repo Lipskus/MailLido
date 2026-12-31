@@ -117,3 +117,27 @@ test('19 · reordering open sales stages keeps records, closed outcomes and repo
  await expect(page.locator('.salesAmount')).toContainText('Oferta · 43 000 EUR')
  await expect(page.locator('.salesAmount')).not.toContainText('Druga oferta')
 })
+
+test('19 · drag proposes an order, cancelling leaves it unchanged and empty searches keep settings',async({page})=>{
+ await page.goto('/f2/#/szanse-lista-i-etapy')
+ const stages=page.locator('.stageSettings .stageLabel')
+ const initial=await stages.allTextContents()
+ const source=page.locator('.stageSetting[data-stage="2"]')
+ const destination=page.locator('.stageSetting[data-stage="0"]')
+ await expect(page.locator('.stageSetting[draggable=true]')).toHaveCount(4)
+ for(const action of ['cancelOrder','saveOrder']){
+  await source.dragTo(destination)
+  await expect(page.locator('dialog [data-order-stage]')).toHaveText(['Oferta','Kontakt','Rozmowa','Negocjacje'])
+  await expect(stages).toHaveText(initial)
+  await page.locator('dialog [data-action="'+action+'"]').click()
+  await page.reload()
+  await expect(stages).toHaveText(action==='cancelOrder'?initial:['Oferta','Kontakt','Rozmowa','Negocjacje','Wygrane','Przegrane'])
+  await expect(page.locator('[name=stage]')).toHaveValue('Oferta')
+ }
+ await page.locator('[name=salesText]').fill('brak rekordu 2')
+ await page.locator('[data-action=findDeals]').click()
+ await expect(stages).toHaveCount(6)
+ await expect(page.locator('.dealList aside')).toContainText('Brak wyników')
+ await expect(page.locator('[name=stage]')).toHaveCount(0)
+ await expect(page.locator('[name=chance]')).toHaveCount(0)
+})

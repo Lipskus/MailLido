@@ -931,6 +931,7 @@ function render(){
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
  if(id===30&&!denied){
+  enableStageDrag()
   dealSelectionSummary()
   if(s.dealOrder)root.querySelector('[data-action="sortDeals:'+s.dealOrder+'"]')?.closest('th')?.setAttribute('aria-sort',s.dealReverse?'descending':'ascending')
  }
@@ -3634,10 +3635,44 @@ function stageOrder(){
  const order=s.pipelineOrder
  return Array.isArray(order)&&order.length===4&&salesStages.slice(0,4).every(name=>order.includes(name))?[...order,...salesStages.slice(4)]:salesStages
 }
+function enableStageDrag(){
+ const stages=root.querySelectorAll('.stageSetting[draggable=true]')
+ let source
+ const clear=()=>stages.forEach(el=>el.classList.remove('dropTarget'))
+ for(const el of stages){
+  el.ondragstart=e=>{
+   source=el
+   e.dataTransfer.effectAllowed='move'
+   e.dataTransfer.setData('text/plain',el.querySelector('.stageLabel').textContent)
+  }
+  el.ondragover=e=>{
+   if(!source||source===el)return
+   e.preventDefault()
+   clear()
+   el.classList.add('dropTarget')
+  }
+  el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('dropTarget')}
+  el.ondragend=()=>{source=null;clear()}
+  el.ondrop=e=>{
+   if(!source||source===el||id!==30||limited()||delegate||s.withdrawn)return
+   e.preventDefault()
+   clear()
+   const order=stageOrder().slice(0,4)
+   const from=order.indexOf(salesStages[+source.dataset.stage])
+   const to=order.indexOf(salesStages[+el.dataset.stage])
+   source=null
+   if(from<0||to<0)return
+   order.splice(to,0,order.splice(from,1)[0])
+   orderStages(order)
+  }
+ }
+}
 function stageSettings(data){
+ const editable=!limited()&&!delegate&&!s.withdrawn
  const rows=stageOrder().map(stage=>{
   const i=salesStages.indexOf(stage)
-  return '<div class="stageSetting" data-stage="'+i+'"><span class="stageLabel stage'+i+'">'+stage+'</span>'+
+  const handle=editable&&i<4?' draggable="true"><span class="stageGrip" aria-hidden="true">⠿</span>':'>'
+  return '<div class="stageSetting" data-stage="'+i+'"'+handle+'<span class="stageLabel stage'+i+'">'+stage+'</span>'+
    (i>=4?tag(i===4?'Zamykający · 100%':'Zamykający · 0%'):'')+
    '<b>'+data.filter(d=>d.stage===stage).length+'</b></div>'
  })
@@ -3761,17 +3796,17 @@ function salesDesk(n){
   const offset=Math.max(0,Math.min(s.salesOffset||0,Math.floor((rows.length-1)/size)*size))
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
-  const controls=row(input('salesText','Szukaj',s.salesText||''),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
+  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
    row(icon('check'),'Wygrana · 100% · data i wartość końcowa lub brak kwoty'),
    row(icon('check'),'Przegrana · 0% · wymagany powód utraty'))
-  const sidebar=target?stack(heading('Ustawienia lejka sprzedaży'),
+  const sidebar=stack(heading('Ustawienia lejka sprzedaży'),
    '<small>Zmiana kolejności dotyczy całego lejka. Nie przenosi szans między etapami.</small>',
    heading('Etapy szansy'),stageSettings(data),rules,
-   heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),
+   target?stack(heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),
    target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':
-   stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników'
+   stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników · zmień filtry')
   const entries=visible.map(r=>{
    const info=forecastFor(r)
    const chance=info.chance

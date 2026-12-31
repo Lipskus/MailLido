@@ -1883,3 +1883,7 @@ Na obu ekranach sprawy mieszczą się bez przewijania w bok. Po wybraniu sprawy 
 ### F3 · 25 i 59 · dwie niezależne decyzje podczas awarii
 
 Rozszerzona próba mTLS obejmuje dwa oczekujące zlecenia z różnych skrzynek. Podczas awarii oba pozostają w kolejce. Formularz i One-Click powtarzają decyzje w odwrotnej kolejności. Po ponownym połączeniu test wymaga dwóch blokad, braku trzeciej blokady, zachowania pauzy i zera prób SMTP. Sprawdza też brak obu adresów, kluczy CRM i pełnych tokenów w publicznej bazie.
+
+### F2 · 30 · etapy szansy i F3 · 25 · ponowienie
+
+Przeciągnięcie etapu otwartego wyświetla kolejność do potwierdzenia. Można ją także zmienić klawiaturą. Anulowanie nie zmienia listy. Wygrane i przegrane zachowują pozycje. Pusty wynik filtrowania ukrywa formularz konkretnej szansy i pozostawia ustawienia całego lejka. W [próbie mTLS](https://github.com/Lipskus/MailLido/actions/runs/52874764118/job/163688735966) dwa zlecenia pozostały w kolejce podczas awarii, po uzgodnieniu oba były zablokowane. Wykonano zero prób SMTP.
