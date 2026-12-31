@@ -1975,3 +1975,7 @@ W profilu można wybrać motyw systemowy, stronę po zalogowaniu i format daty w
 ### F3 · 22 · ponowna kontrola przed pobraniem
 
 Po otwarciu pliku CRM sprawdza jeszcze raz przypisanie pliku, skrzynkę, identyfikator nadania, rolę i wersję zabezpieczeń. [Próby zmiany w trakcie odczytu](../../backend/tests/test_conversations.py) obejmują wycofanie i ponowne przyznanie prawa, zmianę wersji, wyłączenie konta i zmianę nazwy. Przy odmowie uchwyt ma zostać zamknięty przed rozpoczęciem odpowiedzi. Kontrola nie cofa bajtów przekazanych wcześniej. Wynik w trakcie weryfikacji.
+
+### F2 · 09 · dwie niezależne decyzje
+
+W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przeszło 472/474 testów, w tym wstrzymanie scalenia do rozliczenia próby. Dwa wcześniejsze testy oczekiwały tylko jednego pola wyboru źródła. Każdy sprawdza teraz oddzielnie stanowisko i liczbę miejsc, również po zmianie pary lub odświeżeniu.
