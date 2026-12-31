@@ -3295,13 +3295,15 @@ function restrictionDesk(){
  const filtered=filteredBlocks()
  const current=filtered.find(r=>r.key===s.restrictionKey)||filtered[0]
  const controls=row(input('blockTerm','Adres, kontakt lub firma',filters.term||''),select('blockReason','Powód',['Dowolny','Sprzeciw','STOP','Blokada kontaktu','Import po scaleniu','Archiwum'],filters.reason),select('blockOrigin','Źródło',['Dowolne','Adres ogólny','Kontakt','Import','Rezygnacja'],filters.origin),select('blockScope','Zakres',['Dowolny','Marketing','Wszystkie'],filters.scope),select('blockState','Stan',['Wszystkie','Blokada','Archiwum'],filters.state),btn('filterBlocks','Filtruj'),btn('clearBlocks','Wyczyść'))
- const rows=filtered.map(r=>[btn('pickBlock:'+r.key,esc(r.address||'Brak adresu'),r===current?'current':'flat'),esc(r.name||'—'),esc(r.company||'—'),esc(r.reason),r.source,r.scope||'Marketing',r.key==='archive'?'Archiwum':tag('Blokada')])
- const detail=current?stack(heading(esc(current.address||current.name)),tag(current.key==='archive'?'Archiwum':'Blokada'),heading(current.source),
-  list(['Powód',esc(current.reason)],['Zakres',current.scope||'Marketing'],['Firma',esc(current.company||'—')]),
+ const lastChange=r=>r.person===undefined?null:s.restrictionEvents?.find(e=>e.person===r.person&&
+  (r.key==='archive'?e.action==='Archiwizacja kontaktu':/^(Sprzeciw|Rezygnacja|Scalenie|Potwierdzono synchronizację)/.test(e.action)))
+ const rows=filtered.map(r=>[btn('pickBlock:'+r.key,esc(r.address||'Brak adresu'),r===current?'current':'flat'),r.name?row(ava(r.name),esc(r.name)):'—',esc(r.company||'—'),esc(r.reason),r.source,r.scope||'Marketing',esc(lastChange(r)?.when||'—'),r.key==='archive'?'Archiwum':tag('Blokada')])
+ const detail=current?stack(heading(icon(current.key==='archive'?'file':'excluded')+esc(current.address||current.name)),tag(current.key==='archive'?'Archiwum':'Blokada'),
+  '<dl class="restrictionFacts">'+[['Źródło',current.source],['Powód',current.reason],['Zakres',current.scope||'Marketing'],['Firma',current.company||'—'],['Ostatni wpis',lastChange(current)?.when||'Brak daty']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>',
   current.source==='Adres ogólny'?stack(box(heading('Zakres ochrony'),'Sprzeciw adresu ogólnego nie blokuje osobistych adresów pracowników.'),heading('Powiązane dane'),current.key==='office'?link(7,'Port · karta firmy'):esc(current.company),tag('Bez przypisania do osoby')):current.person!==undefined&&people[current.person]?recordLink(2,current.person,current.name):esc(current.name),
   current.source==='Import'?link(10,'Sprawdź import'):'',restrictionHistory(current)):'Brak pozycji do podglądu'
  const links=stack('<a href="'+url(53)+'?scope=office">Stary link · biuro@marina.example</a>','Przywrócenie z archiwum nie wznawia wysyłki.',link(13,'Zobacz duplikaty'))
- return [stack(controls,'<div class="blockTable">'+(rows.length?table('Adres e-mail|Kontakt|Firma|Powód|Źródło|Zakres|Stan',rows):'Brak wyników dla tych filtrów')+'</div>','<small aria-live="polite">Widoczne: '+rows.length+'</small>'),stack('<div class="blockPreview">'+detail+'</div>',links)]
+ return [stack(controls,'<div class="blockTable">'+(rows.length?table('Adres e-mail|Kontakt|Firma|Powód|Źródło|Zakres|Ostatni wpis|Stan',rows):'Brak wyników dla tych filtrów')+'</div>','<small aria-live="polite">Widoczne: '+rows.length+'</small>'),stack('<div class="blockPreview">'+detail+'</div>',links)]
 }
 function participation(paused,action){
  if(s.archived)return 'Archiwum'
@@ -4604,9 +4606,10 @@ function importReview(){
  const cutoff=Date.now()-({'24 godziny':1,'7 dni':7,'30 dni':30}[range]||0)*86400000
  const log=[...(s.importEvents||[]),['mariny.xlsx','Import','Rozpoczęto',null]]
   .filter(([,type,,at])=>(!s.opFilter||s.opFilter==='Wszystkie'||type===s.opFilter)&&(range==='Cała historia'||at&&at>=cutoff))
+ const transferDate=at=>at?'<time datetime="'+new Date(at).toISOString()+'">'+new Date(at).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</time>':'—'
  const history=stack(heading('Historia importów i eksportów'),
   '<div class="transferFilters">'+select('opFilter','Operacje',['Wszystkie','Import','Eksport'],s.opFilter)+select('transferRange','Okres',['Cała historia','24 godziny','7 dni','30 dni'],range)+btn('filterLog','Pokaż')+'</div>',
-  log.length?table('Plik|Typ|Wynik|Data',log.map(([file,type,result,at])=>[row(icon('file'),esc(file)),esc(type),esc(result),at?new Date(at).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'])):'Brak operacji w tym okresie.',link(9,'Mapowanie kolumn'))
+  log.length?table('Plik|Typ|Wynik|Data',log.map(([file,type,result,at])=>['<span class="transferFile">'+icon('file')+esc(file)+'</span>',esc(type),esc(result),transferDate(at)])):'Brak operacji w tym okresie.',link(9,'Mapowanie kolumn'))
  const tabs=row(...['Problemy i korekty','Podgląd danych ('+ledger.rows.length+')','Duplikaty ('+duplicates.length+')'].map((name,i)=>btn('importTab:'+i,name,i===(s.importTab||0)?'current':'flat')))
  const page=s.dataPage||0
  const preview=table('Wiersz|Kontakt i firma|Adres|Wynik',ledger.rows.slice(page*12,page*12+12).map(r=>{
@@ -6080,7 +6083,7 @@ function auditTarget(item){
 function auditHistory(){
  return [...(s.changes||[]),
   {time:'10:41',actor:adam,action:'Zlecenie telefonu',object:ewa,before:'Brak zadania',after:'Telefon do Marty',result:'Zapisano'},
-  {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
+  {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano',grants:{before:[],after:['companyRead']}},
   {time:'09:45',actor:adam,action:'Utworzenie konta Ewy',object:ewa,before:'Zaproszenie',after:'Aktywne konto',result:'Zapisano'},
   ...networkSamples.map(([time,action,after])=>({source:'network',actor:'System',time,action,object:action.includes('VPN')?'NetBird':action.includes('dostępu')?'Cloudflare Access':'Punkt publiczny',before:'Kontrola połączenia',after,result:after==='Przekroczony czas'?'Błąd':'Sukces'})),
   ...senderDomains.map(object=>({source:'domain',actor:'System',time:dnsSampleTime,action:'Kontrola DKIM',object,before:'Selektor ml1',after:'Brak rekordu dla ml1',result:'Ostrzeżenie'})),
@@ -6118,12 +6121,20 @@ function auditDesk(intro){
   related.slice(0,3).map(item=>btn('auditRelated:'+item.i,activityIcon(item)+'<span>'+esc(item.action)+
    '<small>'+esc(item.day||'21.01.2025')+' · '+esc(item.time)+' · '+esc(item.actor)+'</small></span>'+outcome(item.result),'flat')).join('')+'</div>':''
  const inspection=active?.source&&active.action!=='Zmiana limitów'
+ const comparison=side=>{
+  const summary=esc(active[side])
+  if(!active.grants)return summary
+  return summary+'<ul class="auditGrants">'+['companyRead','companyWrite','read','write','salesRead'].map(code=>{
+   const granted=active.grants[side].includes(code)
+   return '<li class="'+(granted?'allowed':'denied')+'">'+icon(granted?'check':'invalid')+'<span class="srOnly">'+(granted?'Tak':'Nie')+' · </span>'+({companyRead:'Firmy · odczyt',companyWrite:'Firmy · edycja',read:'Kontakty · odczyt',write:'Kontakty · edycja',salesRead:'Sprzedaż · odczyt'})[code]+'</li>'
+  }).join('')+'</ul>'
+ }
  const detail=active?stack(between(heading(activityIcon(active)+esc(active.action)),outcome(active.result)),
   '<dl class="auditFacts"><dt>Data i godzina</dt><dd>'+esc(active.day||'21.01.2025')+' '+esc(active.time)+'</dd>'+
   '<dt>Wykonawca</dt><dd>'+actorBadge(active)+esc(active.actor)+'</dd>'+
   '<dt>Obiekt</dt><dd>'+objectIcon(active)+esc(active.object)+'</dd>'+
   '<dt>Źródło</dt><dd>'+icon('settings')+(({network:'Sieć',domain:'Domeny',mailbox:'Skrzynki',tls:'Certyfikaty TLS'})[active.source]||'Aplikacja MailLido')+'</dd></dl>',
-  '<hr>',heading(inspection?'Szczegóły kontroli':'Zakres zmian'),'<div class="changePair">'+box(heading(inspection?'Kontrola':'Przed'),esc(active.before))+box(heading(inspection?'Wynik':'Po'),esc(active.after))+'</div>',auditTarget(active),active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
+  '<hr>',heading(inspection?'Szczegóły kontroli':'Zakres zmian'),'<div class="changePair">'+box(heading(inspection?'Kontrola':'Przed'),comparison('before'))+box(heading(inspection?'Wynik':'Po'),comparison('after'))+'</div>',auditTarget(active),active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,relatedPanel,heading('Powiązane ustawienia'),row(link(49,'Role'),link(41,'Dostęp API'))),'module auditDesk')
 }
 const keyPermissions={

@@ -5139,3 +5139,35 @@ main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowr
  main[data-screen="30"] .dealList section td:nth-child(3) .row{gap:.82em}
  main[data-screen="30"] .dealList section td:nth-child(3) .avatar{width:2.52em;height:2.52em}
 }
+
+.auditGrants{list-style:none;padding:0;margin:.6em 0 0;font-size:.88em}
+.auditGrants li{display:flex;align-items:center;gap:.45em;margin:.22em 0}
+.auditGrants .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.auditGrants svg,.blockPreview h2 svg,.transferFile svg{height:1.12em;width:1.12em;flex:none;color:var(--accent)}
+.auditGrants .denied svg,.blockPreview h2 svg{color:var(--warn)}
+.blockPreview h2 svg{vertical-align:-.16em;margin-right:.5em}
+.restrictionFacts{display:grid;grid-template-columns: minmax(0, .8fr) minmax(0,1.3fr);gap:.5em;margin:.4em 0;border-block:1px solid var(--line);padding-block:.8em}
+.restrictionFacts dd{margin:0;font-weight:600}
+.blockTable td .row{flex-wrap:nowrap}
+.transferFile{display:inline-flex;align-items:center;gap:.4em}
+.importDesk section:first-child td time{font-variant-numeric:tabular-nums}
+.importDesk section:first-child tbody tr:first-child{background:var(--sel)}
+@media(min-width:1200px){
+ main[data-screen="50"] .auditDesk>section th{padding-block:.5em}
+ main[data-screen="50"] .auditDesk>aside .changePair .box{padding:.75em}
+ .grid.restrictions .blockTable td{padding-block:.24em}
+ .grid.restrictions .blockTable table{font-size:.84em}
+ .importDesk section:first-child td{padding:.52em .35em}
+}
+
+@media(min-width:1301px){
+ main[data-screen="12"]>.bar{padding-block:1.04em}
+ main[data-screen="50"] .auditDesk>aside{padding-top:1.28em}
+ main[data-screen="50"] .auditDesk>aside .auditFacts{gap:.4em;margin-top:.42em}
+ main[data-screen="50"] .auditDesk>aside .changePair{margin-top:.45em;gap:1.1em}
+ main[data-screen="50"] .auditDesk>aside .changePair .box{font-size:.92em;padding:.6em}
+ .auditGrants{margin-top:.28em;font-size:.93em}
+ .auditGrants li{margin:.12em 0}
+ main[data-screen="10"] .importDesk>section:first-child>.stack>.scroll{margin-top:.4em}
+ main[data-screen="10"] .importDesk>section:first-child td{padding:.86em .35em}
+}
