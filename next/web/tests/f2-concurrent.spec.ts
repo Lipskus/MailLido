@@ -227,3 +227,22 @@ test('39/46 · diagnostyka rozróżnia wątek od stanu odbioru i pokazuje rezerw
  await go(page,'synchronizacja-i-limity')
  await expect(rights).toHaveText('Bez dostępu')
 })
+
+test('22 · błędny adres rekordu nie otwiera domyślnej rozmowy ani szkicu Ewy',async({page})=>{
+ const peer=await pair(page)
+ const draft=peer.locator('[name=peerDraft]')
+ await draft.fill('Tylko w rozmowie z Martą')
+ for(const route of ['poczta/marta?list=1','poczta/marta?box=1','poczta/marta?list=0&list=2','poczta/marta?person=12','kontakty/marta?person=1','poczta/marta?drafts=1']){
+  await go(peer,route,true)
+  await expect(peer.locator('main')).toContainText('Brak dostępu do wskazanego rekordu')
+  await expect(peer.locator('main')).not.toContainText('marta@port.example')
+  await expect(draft).toHaveCount(0)
+  await expect(peer.locator('[data-action=peerSend]')).toHaveCount(0)
+ }
+ await go(peer,'poczta/marta?list=0&box=0',true)
+ await expect(draft).toHaveValue('Tylko w rozmowie z Martą')
+ await click(page,'grantMail')
+ await expect(draft).toHaveCount(0)
+ await peer.reload()
+ await expect(peer.locator('main')).toContainText('Brak dostępu')
+})

@@ -278,6 +278,15 @@ function peerPage(){
    grid(stack(heading('Odbiór odpowiedzi'),table('Skrzynka|Stan|Ostatni sukces',[[email,h.broken?'Błąd odbioru':'Połączona',esc(h.last)]])),
     stack(heading('Dostępne skrzynki: 1'),between('Do odpowiedzi',String(h.current??0)),between('Historia · bez zadań',String(h.archiveCount??0)+' / 1200'),peerState.access?link(1,'Rozmowa z Martą'):'',id===43?link(54,'Wróć do stanu systemu'):link(43,'Sprawdź skrzynkę'),link(24,'Obciążenie konta')),'module')
  }
+ if([1,2].includes(id)&&peerState?.access){
+  const params=new URLSearchParams(location.hash.split('?').slice(1).join('?'))
+  const allowed=id===1?['list','box','person']:['person']
+  const seen=new Set()
+  for(const [name,value] of params){
+   if(!allowed.includes(name)||value!=='0'||seen.has(name))return stack(heading('Brak dostępu do wskazanego rekordu'),link(32,'Moje zadania'))
+   seen.add(name)
+  }
+ }
  if(id===1&&team?.remote&&peerState?.access&&!peerState.canReply){
   const m=peerState.mail
   return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),sharedArchive(m),tag('Tylko odczyt'))

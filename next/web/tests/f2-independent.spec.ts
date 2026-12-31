@@ -285,3 +285,64 @@ test('36 · independent profiles link one delegated call without mailbox access'
   await expect(peer.locator('[name=draft]')).toHaveCount(0)
  }finally{await other.close()}
 })
+
+test('22/43 · numer w zadaniu nie otwiera cudzej rozmowy w drugim profilu',async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await open(page,'zadania')
+  await hit(page,'newCall')
+  await hit(page,'chooseCall:1')
+  const dialog=page.locator('dialog')
+  await dialog.locator('[name=number]').fill('+49 000 000 456')
+  await dialog.locator('[name=note]').fill('Telefon do Klausa')
+  await dialog.locator('[data-action=saveTask]').click()
+  const peer=other.locator('main')
+  await expect(peer).toContainText('Telefon do Klausa')
+  await other.reload()
+  await expect(peer).toContainText('+49 000 000 456')
+  await open(page,'role-i-uprawnienia')
+  await hit(page,'grantMail')
+  await open(other,'poczta/marta?list=0')
+  await expect(peer).toContainText('Tylko odczyt')
+  await open(other,'poczta/marta?list=1')
+  await expect(peer).toContainText('Brak dostępu do wskazanego rekordu')
+  await other.reload()
+  await expect(peer).toContainText('Brak dostępu do wskazanego rekordu')
+  await expect(peer).not.toContainText('marta@port.example')
+  await open(other,'zadania')
+  await expect(peer).toContainText('Telefon do Klausa')
+ }finally{await other.close()}
+})
+
+test('59 · blokada po przygotowaniu odpowiedzi w drugim profilu zatrzymuje obie próby',async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await open(page,'role-i-uprawnienia')
+  await hit(page,'grantMail')
+  await hit(page,'grantReply')
+  await open(other,'poczta/marta')
+  const draft=field(other,'peerDraft')
+  const text='Szkic Ewy przed pełną blokadą'
+  await draft.fill(text)
+  await open(page,'nowa-kampania')
+  await field(page,'all').check()
+  await hit(page,'rules')
+  await expect(page.locator('main')).toContainText('Zakaz całej wysyłki')
+  await open(page,'poczta/marta')
+  for(let n=0;n<2;n++){
+   if(n){
+    await page.reload()
+    await other.reload()
+   }
+   await expect(draft).toHaveValue(text)
+   await hit(other,'peerSend')
+   await expect(other.getByRole('status')).toContainText('Wysyłka zablokowana')
+   await expect(draft).toHaveValue(text)
+   await expect(page.locator('.thread')).not.toContainText(text)
+   await expect(other.locator('main .grid>section')).toBeVisible()
+   await expect(other.locator('main .grid>section')).not.toContainText(text)
+  }
+ }finally{await other.close()}
+})

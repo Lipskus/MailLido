@@ -1,10 +1,10 @@
 # MailLido — aktualna roadmapa produktu
 
-30.12.2026 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 w toku. F3 · próby podstaw przeszły w CI, integracja nadal otwarta.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
+31.12.2026 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 w toku. F3 · próby podstaw przeszły w CI, integracja nadal otwarta.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 8bea18a](https://github.com/Lipskus/MailLido/actions/runs/52930617402) · 9/9 zadań, 626 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 7b9a370](https://github.com/Lipskus/MailLido/actions/runs/52931623222) · 9/9 zadań, 627 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2624,7 +2624,7 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
-- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 626/626 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 627/627 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
 
 ### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
 
@@ -2660,3 +2660,10 @@ Względem a8d6998 udział dużych różnic spadł na wszystkich 67 ekranach. Śr
 - F3 · rozszerzenie próby przypisania po imporcie CSV o zatwierdzenie, powrót do API v1 i świeży odczyt późniejszej decyzji po ponownym połączeniu z PostgreSQL.
 
 [Prototyp ba1f2f4](https://github.com/Lipskus/MailLido/actions/runs/52930042063) · 584/584, w tym 506 testów z rejestru 59 scenariuszy. Kolejny zestaw lokalny 51/51, bez sygnałów o przesłoniętych kontrolkach na 67 trasach przy 360, 390, 1440 i 1920 px.
+
+
+### 31.12.2026 · Odnośniki, zaproszenia i blokada odpowiedzi
+
+W F2 dostęp Ewy do rozmowy Marty na 01–02 nie otwiera już tej rozmowy pod adresem innego rekordu. Zadanie 32 z numerem Klausa nie daje dostępu do korespondencji. Pełna blokada po przygotowaniu odpowiedzi zatrzymuje obie próby w drugim profilu, także po przeładowaniu, z zachowaniem szkicu. Test 48 sprawdza osobno wystawienie i wygaśnięcie zaproszenia po błędzie w [przebiegu 8bea18a](https://github.com/Lipskus/MailLido/actions/runs/52930617370). Lokalnie przeszły 33/33 próby. Pełny przebieg F2 do sprawdzenia.
+
+W F3 Foundation 7b9a370 potwierdziło w PostgreSQL odczyt po zatwierdzeniu migracji CSV i ponownym połączeniu, zachowanie historii v1, izolację drugiego użytkownika i blokady poszczególnych adresów. Trasy pilota v2 nadal są wyłączone w konfiguracji produkcyjnej.

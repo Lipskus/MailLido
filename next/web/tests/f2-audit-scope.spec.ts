@@ -55,7 +55,7 @@ test('22 · zaproszenie nie daje dostępu, wymaga zapisanej skrzynki i zostawia 
  await action(page,'invite')
  const pending=page.locator('tr').filter({hasText:'biuro1@port.example'})
  await expect(pending).toContainText('biuro@zespol.example')
- await expect(pending.locator('time')).toHaveText(/\d{2}:\d{2}/)
+ await expect(pending.locator('time')).toHaveText([/\d{2}:\d{2}:\d{2} · Warszawa/,/\d{2}:\d{2}:\d{2} · Warszawa/])
  await expect(page.locator('.teamDesk')).toContainText('2 użytkowników')
  await action(page,'revokeTeam:0')
  await expect(pending).toHaveCount(0)
