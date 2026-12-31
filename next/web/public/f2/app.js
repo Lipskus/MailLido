@@ -312,7 +312,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -2574,6 +2574,72 @@ function slotPanel(){
  const t=s.recipientSlot
  return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'),t?mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),t.zone+' · '+localClock(t.ms,t.zone),'Operator · Europe/London · '+localClock(t.ms,'Europe/London'))):'Nie wybrano terminu')
 }
+function savedDirectoryView(action,key){
+ if(![5,6].includes(id)||delegate||limited()||s.workspace)return
+ const views=s.directoryViews?.[id]||[]
+ const index=Number(key),entry=views[index]
+ const active=()=>({filters:{...s.directoryFilters?.[id]},group:id===5?s.directoryGroup||'':'',order:s.directoryOrder?.[id]||0})
+ const describe=({filters,group,order})=>esc([filters.local,group,filters.lang!=='Wszystkie'&&filters.lang,
+  filters.openDeals&&'Z otwartą szansą',filters.unassigned&&'Bez pracowników',
+  order===1?'A–Z':order===-1?'Z–A':'Kolejność domyślna'].filter(Boolean).join(' · '))
+ const open=()=>{
+  const listing=views.map((view,i)=>({view,i})).sort((a,b)=>Number(!!b.view.pinned)-Number(!!a.view.pinned))
+  show('<section class="viewManager">'+stack(heading(id===5?'Moje widoki kontaktów':'Moje widoki firm'),
+   'Zapisujesz filtry i kolejność. Zaznaczenie wierszy i edytowany formularz pozostają osobno.',
+   row(input('viewName','Nazwa widoku','','text','maxlength="60"'),btn('viewAdd','Zapisz bieżący widok','primary')),
+   '<small>'+describe(active())+'</small>','<div role="alert"></div>',
+   ...listing.map(({view,i})=>box(row(btn('viewLoad:'+i,esc(view.name),'flat'),view.pinned?tag('Przypięty'):''),
+    '<small>'+describe(view)+'</small>',row(btn('viewPin:'+i,view.pinned?'Odepnij':'Przypnij'),btn('viewEdit:'+i,'Zmień'),btn('viewCopy:'+i,'Kopiuj'),btn('viewRemove:'+i,'Usuń')))))+'</section>')
+ }
+ const saveViews=()=>{
+  s.directoryViews??={}
+  s.directoryViews[id]=views
+  if(!persist()){
+   dialog.close()
+   return
+  }
+  open()
+  field('viewName').focus()
+ }
+ if(action==='viewManager'){open();field('viewName').focus();return}
+ if(!dialog.open||!dialog.querySelector('.viewManager')||action!=='viewAdd'&&!entry)return
+ const fail=msg=>{dialog.querySelector('.viewManager [role=alert]').textContent=msg;field('viewName')?.focus()}
+ if(action==='viewPin'){entry.pinned=!entry.pinned;return saveViews()}
+ if(action==='viewEdit'||action==='viewCopy'){
+  const copy=action==='viewCopy'
+  return show('<section class="viewManager">'+stack(heading(copy?'Kopia widoku':'Zmień widok'),
+   input('viewName','Nazwa widoku',entry.name+(copy?' · kopia':''),'text','maxlength="60"'),
+   '<small>'+describe(entry)+'</small>',copy?'':check('replaceFilters','Zastąp filtry i kolejność bieżącymi'),
+   '<div role="alert"></div>',row(btn('viewManager','Anuluj'),btn((copy?'viewDuplicate:':'viewChange:')+index,'Zapisz','primary')))+'</section>')
+ }
+ if(['viewAdd','viewChange','viewDuplicate'].includes(action)){
+  const name=val('viewName')
+  if(!name||name.length>60)return fail('Podaj nazwę do 60 znaków.')
+  if(views.some((v,i)=>(action!=='viewChange'||i!==index)&&v.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl')))return fail('Widok o takiej nazwie już istnieje.')
+  if(action==='viewChange')views[index]={...entry,...(field('replaceFilters')?.checked?active():{}),name}
+  else views.push({...(action==='viewAdd'?active():structuredClone(entry)),name,pinned:false})
+  return saveViews()
+ }
+ if(action==='viewRemove')return show('<section class="viewManager">'+stack(heading('Usunąć widok „'+esc(entry.name)+'”?'),
+  'Rekordy i bieżące filtry pozostaną bez zmian.',row(btn('viewManager','Anuluj'),btn('viewDelete:'+index,'Usuń widok')))+'</section>')
+ if(action==='viewDelete'){views.splice(index,1);return saveViews()}
+ if(action==='viewLoad'&&id===5&&s.contactSelection?.length){
+  return show('<section class="viewManager">'+stack(heading('Zmienić widok?'),
+   'Odznaczysz '+s.contactSelection.length+' wierszy. Grupy i kontakty pozostaną bez zmian.',
+   '<div role="alert"></div>',row(btn('viewManager','Anuluj'),btn('viewApply:'+index,'Odznacz i otwórz','primary')))+'</section>')
+ }
+ if(action==='viewLoad'||action==='viewApply'){
+  if(entry.group&&!s.manualGroups?.some(g=>g.name===entry.group))return fail('Grupa już nie istnieje. Zmień filtry widoku.')
+  if(id===5){s.contactSelection=[];s.directoryGroup=entry.group}
+  s.directoryFilters??={}
+  s.directoryOrder??={}
+  s.directoryFilters[id]={...entry.filters}
+  s.directoryOrder[id]=entry.order
+  dialog.close()
+  render()
+  root.querySelector('[data-action=viewManager]')?.focus()
+ }
+}
 function directoryLayout(bar,rows,editor){
  return '<div class="grid module crmList">'+bar+'<section class="stack">'+rows+'</section><aside class="stack">'+editor+'</aside></div>'
 }
@@ -2586,7 +2652,7 @@ function companyDirectory(){
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
  const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa *',details?chosen:''),row(input('phone','Telefon',details?.phone),select('firmOwner','Opiekun',[adam,ewa],details?.firmOwner)),row(input('domain','Domena',details?.domain),select('country','Kraj',['PL','DE','GB','CY','TR','IT','FR','LT','LV'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
- return directoryLayout(title('Firmy','<input class="grow" name="local" type="search" aria-label="Szukaj firmy" placeholder="Szukaj firmy, domeny, e-maila lub telefonu">',check('unassigned','Bez pracowników'),check('openDeals','Z otwartą szansą'),'<span id="directoryCount" aria-live="polite"></span>',btn('newFirm','＋ Nowa firma','primary')),table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form)
+ return directoryLayout(title('Firmy','<input class="grow" name="local" type="search" aria-label="Szukaj firmy" placeholder="Szukaj firmy, domeny, e-maila lub telefonu">',check('unassigned','Bez pracowników'),check('openDeals','Z otwartą szansą'),'<span id="directoryCount" aria-live="polite"></span>',btn('viewManager','Widoki'),btn('newFirm','＋ Nowa firma','primary')),table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form)
 }
 const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.example']
 function copyRecipients(cc='',bcc=''){
@@ -2696,7 +2762,7 @@ function directory(crm){
   input('alternate','Dodatkowy e-mail','','email')+'<button type="button" class="flat" data-action="primaryAddress" title="Ustaw jako główny" aria-label="Ustaw dodatkowy adres jako główny">☆</button></div>',
   input('street','Adres (główny)'),heading('Powiązania'),row('Firma',currentEmployer()),row('Szansa',link(31,offer+' · '+primaryValue())),
   ...((s.employmentLog||[]).map(esc)),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')))
- return directoryLayout(title('Kontakty i edycja osoby',spacer,link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(between(filters,row(link(9,'Import'),link(10,'Eksport'),link(13,'Duplikaty'))),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(6,'Firmy'),link(11,'Pola'),link(12,'Blokady i wykluczenia')),selection,crm,extraPanel(5)),right)
+ return directoryLayout(title('Kontakty i edycja osoby',spacer,btn('viewManager','Moje widoki'),link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(between(filters,row(link(9,'Import'),link(10,'Eksport'),link(13,'Duplikaty'))),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(6,'Firmy'),link(11,'Pola'),link(12,'Blokady i wykluczenia')),selection,crm,extraPanel(5)),right)
 }
 function archiveView(){
  const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
@@ -4736,6 +4802,9 @@ function extra(a,k){
  }
  case 'choose':if(s.fields[14]?.body||s.attached){if(!confirm('Zastąpić bieżący szkic i usunąć załącznik?'))return}
   s.fields[14]={to:annaAddresses[k],subject:''};s.compose='';s.attached=false;s.oldFile=false;delete s.remind;delete s.log[14];location.hash=url(14);break
+ case 'viewManager':case 'viewAdd':case 'viewLoad':case 'viewPin':case 'viewRemove':
+ case 'viewDelete':case 'viewApply':case 'viewEdit':case 'viewCopy':case 'viewChange':
+ case 'viewDuplicate':return savedDirectoryView(a,k)
  case 'directoryGroup':{
   s.directoryGroup=s.manualGroups?.[+k]?.name||''
   for(const el of root.querySelectorAll('.contactGroups button'))el.setAttribute('aria-pressed',String(el.dataset.action==='directoryGroup:'+k))

@@ -2667,3 +2667,11 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .pageShortcuts .compactNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35em;margin-bottom:.8em}
  .pageShortcuts button{min-height:2.65em}
 }
+
+.viewManager .row{flex-wrap:wrap;align-items:end}
+.viewManager label{flex:1 1 11em}
+.viewManager [role=alert]{color:var(--warn)}
+.viewManager [role=alert]:empty{display:none}
+.viewManager .box button.flat{font-weight:700;color:var(--accent);text-align:left;padding:.3em;overflow-wrap:anywhere}
+.viewManager .box .row:last-child{gap:.4em;font-size:.92em}
+.viewManager :is(h2,small){overflow-wrap:anywhere}

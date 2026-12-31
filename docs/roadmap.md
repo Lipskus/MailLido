@@ -1907,3 +1907,7 @@ Dziennik próbnej pary zachowuje błąd transferu, ponowienie, różnicę identy
 ### F2 · A0 i 05 · skróty do widoków
 
 Wąska belka ma podpis „Więcej”. Menu pozwala otworzyć podstawowe obszary, szablony, automatyzacje, importy, ustawienia i konto. Przypięcie dotyczy widoku bez parametrów rekordu. Skrót wraca po odświeżeniu i nie przechodzi do profilu z ograniczonym dostępem. Lokalnie sprawdzono zmianę ról przy 320 px i otwarcie widoku z przypiętych.
+
+### F2 · 05 i 06 · zapisane widoki list
+
+Nazwy, kopie, przypięcie i kryteria są osobne dla kontaktów i firm. Przed zastosowaniem widoku z zaznaczeniem użytkownik decyduje, czy odznaczyć wiersze. Brak ręcznej grupy zatrzymuje zmianę. W lokalnym Chromium wróciły sortowanie i filtr DE, a szkic imienia pozostał w edytorze. Udostępnianie innemu użytkownikowi pozostaje oddzielną próbą. [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) potwierdził 463/463 testy wraz z obiema osobnymi wiadomościami bez usługi publicznej. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52875252660) zakończyło 9/9 zadań.
