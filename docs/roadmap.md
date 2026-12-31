@@ -1779,3 +1779,7 @@ Przełączanie par CRM i EDGE bezpośrednio w widoku izolacji. Każda para zacho
 ### F2 · 55 i 57 · etap 26 oraz F3 · 22
 
 [Próba 8f88160](https://github.com/Lipskus/MailLido/actions/runs/52866473347) wykryła przywrócenie testowanej ścieżki zamiast zapisanego celu po przeładowaniu. Formularz wraca do zapisanego celu. Szkic odzyskuje się osobno. Na 57 symulacja obejmuje niedobór miejsca, źródło pakietu, stare linki i awarię po zmianie schematu. Powrót obu usług wymaga ponownej kontroli i nie uruchamia kolejki. Lokalnie sprawdzono ścieżkę powrotu. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) potwierdziło 397 testów backendu i 9/9 zadań.
+
+### F3 · U4 · zależności konta w widoku 48
+
+W konfiguracji testowej Django właściciel może przed przekazaniem sprawdzić liczbę osób, otwartych zadań i szans, sesji, skrzynek, kluczy i eksportów Ewy. Próba w dwóch kontekstach Chromium sprawdza, czy odświeżenie po utracie uprawnień usuwa wcześniejsze liczby. Bez zmian kont na serwerze produkcyjnym. Lokalnie 67 tras F2 przy 13 szerokościach bez wykrytego przepełnienia dokumentu i badanych kontrolek.

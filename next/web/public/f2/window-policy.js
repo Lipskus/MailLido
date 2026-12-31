@@ -63,6 +63,41 @@ async function readToken(){
 }
 
 // This panel is present only in the isolated two-session Django fixture.
+function departurePreview(panel,member){
+ const action=document.createElement('button')
+ const output=document.createElement('div')
+ action.type='button'
+ action.textContent='Sprawdź zależności konta · Ewa Lis'
+ output.dataset.departure=''
+ const fields=[['people','Osoby'],['open_tasks','Otwarte zadania'],['open_opportunities','Otwarte szanse'],
+  ['sessions','Sesje'],['mailboxes','Skrzynki'],['read_keys','Klucze'],['exports','Eksporty']]
+ action.onclick=async()=>{
+  output.textContent='Sprawdzanie zależności…'
+  action.disabled=true
+  try{
+   const response=await fetch('/api/v2/team/'+member+'/departure/',{cache:'no-store'})
+   if(!response.ok)throw new Error('access')
+   const data=await response.json()
+   if(!output.isConnected)return
+   if(fields.some(([key])=>!Number.isSafeInteger(data[key])||data[key]<0)||typeof data.pending_ownership!=='boolean')throw new Error('invalid')
+   const counts=document.createElement('dl')
+   for(const [key,label] of fields){
+    const term=document.createElement('dt'),value=document.createElement('dd')
+    term.textContent=label
+    value.textContent=String(data[key])
+    counts.append(term,value)
+   }
+   output.replaceChildren(counts,document.createTextNode(data.pending_ownership?
+    'Oczekujące przekazanie własności. Sprawdź propozycję przed wyłączeniem konta.':
+    'Podgląd bez zmian uprawnień. Przed wyłączeniem konta przekaż otwarte sprawy.'))
+   action.textContent='Odśwież zależności konta'
+  }catch{
+   output.textContent='Nie potwierdzono dostępu do zależności. Sprawdź sesję.'
+  }finally{action.disabled=false}
+ }
+ panel.append(action,output)
+}
+
 export async function connectOwnership(panel){
  if(!policyPilot||!panel)return
  const path='/api/v2/ownership/'
@@ -110,5 +145,6 @@ export async function connectOwnership(panel){
    button('Przekaż własność · Ewa Lis',()=>submit('',{successor}))
   }
   button('Odśwież stan',reload)
+  if(owner&&Number.isSafeInteger(successor)&&panel.closest('[data-screen="48"]'))departurePreview(panel,successor)
  }catch{failure()}
 }

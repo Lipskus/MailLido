@@ -27,7 +27,8 @@ with tempfile.TemporaryDirectory() as folder:
     from accounts import views
     from accounts.models import Membership, Organization
     from directory.policy import contact_window
-    from directory import ownership
+    from directory import departure, ownership
+    from directory.models import Person
     from django.db import transaction
     from rest_framework.decorators import api_view
     from rest_framework.response import Response
@@ -62,6 +63,7 @@ with tempfile.TemporaryDirectory() as folder:
         path("api/v2/contact-window/", contact_window),
         path("api/v2/ownership/", ownership.offers),
         path("api/v2/ownership/resolve/", ownership.decision),
+        path("api/v2/team/<int:member_id>/departure/", departure.preview),
         path("pilot/member/", principal),
     ]
     call_command("migrate", verbosity=0, interactive=False)
@@ -69,6 +71,7 @@ with tempfile.TemporaryDirectory() as folder:
     for role in ["owner", "viewer", "member"]:
         user = get_user_model().objects.create_user(username='ewa' if role == 'member' else role, password=os.environ["PILOT_PASSWORD"])
         Membership.objects.create(user=user, organization=org, role=role)
+    Person.objects.create(owner=get_user_model().objects.get(username="ewa"), name="Private directory entry")
     with make_server("127.0.0.1", 0, get_wsgi_application()) as server:
         print("PILOT_URL=http://127.0.0.1:" + str(server.server_port), flush=True)
         server.serve_forever()
