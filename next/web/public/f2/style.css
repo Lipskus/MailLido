@@ -3220,3 +3220,32 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="66"] .phoneConversation .phoneRelations{font-size:.87em}
  main[data-screen="66"] .phoneConversation .phoneRelations>.row{gap:.65em}
 }
+
+@media(min-width:1301px){
+ main[data-screen="13"] .mergeDesk .mergeReview>small{font-size:.87em;margin-block:.22em .55em}
+ main[data-screen="13"] .mergeDesk .mergeReview table{margin-inline:-.8em;width:calc(100% + 1.6em);max-width:none}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:1.04em .8em;background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.53em .83em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.35em}
+ main[data-screen="13"] .mergeDesk .mergeReview td button{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:flex-start;gap:.45em;padding:.22em 0;line-height:1.26}
+ main[data-screen="13"] .mergeDesk .mergeReview td button:hover{text-decoration:underline}
+ main[data-screen="13"] .mergeDesk .mergeReview td button:before{width:1.1em;height:1.1em;margin:0;background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview td button.current:before{background:var(--accent);border-color:var(--accent)}
+ main[data-screen="13"] .mergeDesk .module>aside .event{margin-left:1em;padding:.35em 0 .42em 1.45em;font-size:.92em}
+ main[data-screen="13"] .mergeDesk .module>aside .event:before{content:'';background:var(--accent);width:.76em;height:.76em;left:-.42em;top:.82em;box-shadow:0 0 0 3px var(--bg)}
+ main[data-screen="13"] .mergeDesk .module>aside .event>div{padding:.17em}
+ main[data-screen="13"] .mergeDesk .module>aside .event p{font-size:.91em;margin:.18em 0}
+}
+
+@media(min-width:1301px){
+ main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){padding:1em .85em;line-height:1.35}
+ main[data-screen="26"] .dispatch .weekPlan td{height:6.9em}
+ main[data-screen="26"] .dispatch .weekPlan td button{border-left:0;text-align:left;line-height:1.35;min-height:5.2em}
+ main[data-screen="26"] .dispatch>section>.stack>.row{padding-block:.65em;border-bottom:1px solid var(--line)}
+ main[data-screen="26"] .dispatchMeter{padding-block:.32em}
+ main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.28em}
+ main[data-screen="26"] .dispatchRows .scroll tr td button{padding-block:.22em}
+ main[data-screen="26"] .dispatchRows .scroll tr th{padding-block:.54em}
+ main[data-screen="26"] .dispatchRows .scroll td button[data-action^="batch:"]:before{content:"";display:inline-block;width:.92em;height:.92em;border:1px solid var(--line);border-radius:50%;vertical-align:middle;margin-right:.65em}
+ main[data-screen="26"] .dispatchRows .scroll td button.current[data-action^="batch:"]:before{background:var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
+}
