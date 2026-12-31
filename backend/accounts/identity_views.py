@@ -429,9 +429,7 @@ def transfer(request):
     )
     target = (
         Membership.objects.select_for_update()
-        .filter(
-            pk=target_id, active=True, user__is_active=True, organization=actor.organization
-        )
+        .filter(pk=target_id, active=True, user__is_active=True, organization=actor.organization)
         .exclude(role="owner")
         .first()
     )
@@ -470,9 +468,7 @@ def transfer_decision(request):
     data.is_valid(raise_exception=True)
     actor = _transfer_actor(request)
     offer = (
-        OwnershipRequest.objects.select_for_update()
-        .filter(pk=data.validated_data["offer"])
-        .first()
+        OwnershipRequest.objects.select_for_update().filter(pk=data.validated_data["offer"]).first()
     )
     decide(actor, offer, data.validated_data["action"])
     audit(request.user, "ownership." + offer.state, offer.pk)

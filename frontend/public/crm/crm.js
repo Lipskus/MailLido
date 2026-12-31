@@ -30,7 +30,7 @@ async function api(path,method='GET',data){
  const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
  if(requestEpoch!==sessionVersion)throw new Error('stale')
  if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
- if(res.status===403&&method==='DELETE'&&path.startsWith('security/')){
+ if(res.status===403&&((method==='DELETE'&&path.startsWith('security/'))||path.startsWith('team/transfer/'))){
   const denied=await res.json().catch(()=>null)
   if(requestEpoch!==sessionVersion)throw new Error('stale')
   if(denied?.error?.code==='recent_authentication_required')throw new Error('reauthenticate')
@@ -197,17 +197,20 @@ async function recipientPanel(retry){
   status(note)
  }
 }
+function handoverPanel(){
+ return '<section><h2>Własność organizacji</h2>'+btn('transferList','Sprawdź propozycje')+'<div id="handover"></div></section>'
+}
 function teamPage(){
  const rows=shown.map((r,i)=>{
   const allowed=r.username!==user.username&&r.role!=='owner'&&(r.role!=='admin'||user.role==='owner')
   return '<tr><td>'+esc(r.username)+'</td><td>'+esc(r.role)+'</td><td>'+(r.active?'Aktywne':'Wyłączone')+'</td><td>'+r.mailbox_count+'</td><td>'+(r.can_export?'Tak':'Nie')+'</td><td>'+(allowed?btn('access:'+i,'Zmień rolę'):'—')+'</td></tr>'
  })
- shell('<div class="bar"><h1>Zespół i dostęp</h1></div><div class="layout"><section class="scroll"><table><thead><tr><th>Osoba</th><th>Rola</th><th>Konto</th><th>Skrzynki</th><th>Dodatkowy eksport</th><th>Uprawnienia</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></section><aside>Wybierz osobę. Zmiana roli kończy jej aktywne sesje.</aside></div>')
+ shell('<div class="bar"><h1>Zespół i dostęp</h1></div>'+handoverPanel()+'<div class="layout"><section class="scroll"><table><thead><tr><th>Osoba</th><th>Rola</th><th>Konto</th><th>Skrzynki</th><th>Dodatkowy eksport</th><th>Uprawnienia</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></section><aside>Wybierz osobę. Zmiana roli kończy jej aktywne sesje.</aside></div>')
 }
 function accessPage(member){
  selected=member.id
  const roles=[['viewer','Tylko odczyt'],['member','Członek zespołu'],...(user.role==='owner'?[['admin','Administrator']]:[])]
- root.querySelector('aside').innerHTML='<h2>'+esc(member.username)+'</h2><form id="permission"><label>Rola<select name="role">'+roles.map(([role,name])=>'<option value="'+role+'" '+(role===member.role?'selected':'')+'>'+name+'</option>').join('')+'</select></label><p>Zmiana roli unieważni sesje tej osoby. Dodatkowe prawo eksportu zostanie wyłączone.</p>'+submit('Zapisz rolę')+'</form>'
+ root.querySelector('aside').innerHTML='<h2>'+esc(member.username)+'</h2><form id="permission"><label>Rola<select name="role">'+roles.map(([role,name])=>'<option value="'+role+'" '+(role===member.role?'selected':'')+'>'+name+'</option>').join('')+'</select></label><p>Zmiana roli unieważni sesje tej osoby. Dodatkowe prawo eksportu zostanie wyłączone.</p>'+submit('Zapisz rolę')+'</form>'+(user.role==='owner'&&member.active?btn('transferStart','Zaproponuj przekazanie własności'):'')
 }
 function restrictions(r){
  if(!admin())return ''
@@ -296,7 +299,7 @@ async function directory(message=''){
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
  shell('<div class="bar"><h1>'+title+'</h1>'+controls+(sessions&&shown.some(r=>!r.current)?btn('revokeOthers','Wyloguj pozostałe sesje'):'')+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
- (sessions?'<details class="bar"><summary>Zmiana hasła</summary><form id="changePassword">'+
+ (sessions?handoverPanel()+'<details class="bar"><summary>Zmiana hasła</summary><form id="changePassword">'+
   '<p>Użyj co najmniej 12 znaków. Po zapisaniu zaloguj się ponownie na wszystkich urządzeniach.</p>'+
   input('current','Obecne hasło','','type="password" maxlength="1024" required autocomplete="current-password"')+
   input('replacement','Nowe hasło','','type="password" minlength="12" maxlength="1024" required autocomplete="new-password"')+
@@ -684,7 +687,37 @@ async function perform(action,form){
    if(e.code===403)return tell('Nie potwierdzono tożsamości. Sprawdź dane.')
    throw e
   }
-  return directory('Tożsamość potwierdzona. Wybierz ponownie sesje do wylogowania.')
+  return directory(form.dataset.transfer?'Tożsamość potwierdzona. Ponownie wybierz czynność.':'Tożsamość potwierdzona. Wybierz ponownie sesje do wylogowania.')
+ }
+ if(key.startsWith('transfer')){
+  if(dirty)return tell('Najpierw zapisz zmiany lub wróć do listy.')
+  const path='team/transfer/'
+  const panel=root.querySelector('#handover')
+  if(!panel)return
+  if(key==='transferStart'){
+   const recipient=shown.find(row=>row.id===selected)
+   if(!recipient||!confirm('Zaproponować przekazanie własności użytkownikowi '+recipient.username+'? Do przyjęcia zachowasz rolę właściciela.'))return
+   await api(path,'POST',{member_id:recipient.id})
+   return directory('Propozycja czeka na przyjęcie. Następca znajdzie ją w zakładce Sesje.')
+  }
+  if(key==='transferList'){
+   const pending=await api(path)
+   const owner=user.role==='owner'
+   panel.innerHTML=pending.map(item=>{
+    const member=section==='team'&&shown.find(row=>row.id===item.successor_id)
+    return '<p>'+(owner?'Następca: '+esc(member?.username||'#'+item.successor_id):'Możesz przejąć własność organizacji. Obecny właściciel zostanie administratorem. Obie osoby będą musiały zalogować się ponownie.')+'</p>'+
+      (owner?btn('transferCancel:'+item.id,'Anuluj propozycję'):btn('transferAccept:'+item.id,'Przyjmij własność')+btn('transferDecline:'+item.id,'Odrzuć propozycję'))
+   }).join('')||'<p>Brak oczekujących propozycji.</p>'
+   return '#handover button'
+  }
+  const decision={transferCancel:'cancel',transferDecline:'decline',transferAccept:'accept'}[key]
+  if(!decision||!confirm({accept:'Przejąć własność i zakończyć sesje obu osób?',decline:'Odrzucić propozycję?',cancel:'Anulować propozycję?'}[decision]))return
+  await api(path+'resolve/','POST',{offer:index,action:decision})
+  if(decision==='accept'){
+   tabs?.postMessage('logout')
+   return auth(false,'Własność przejęta. Zaloguj się ponownie.')
+  }
+  return directory(decision==='cancel'?'Anulowano propozycję.':'Odrzucono propozycję.')
  }
  if(key==='revokeOthers'){
   if(!confirm('Wylogować wszystkie pozostałe sesje? Ta sesja pozostanie aktywna.'))return
@@ -757,12 +790,13 @@ async function run(action,form){
  catch(e){
   if(e.message==='stale')return
   if(e.message==='reauthenticate'){
-   tell('Potwierdź tożsamość. Żadna sesja nie została odwołana.')
+   tell(action.startsWith('transfer')?'Potwierdź tożsamość. Własność nie została zmieniona.':'Potwierdź tożsamość. Żadna sesja nie została odwołana.')
    root.querySelector('#confirmIdentity')?.remove()
    root.querySelector('.feedback').insertAdjacentHTML('afterend','<form class="bar" id="confirmIdentity">'+
     input('password','Hasło do potwierdzenia','','type="password" required autocomplete="current-password"')+
     (user.mfa_enrolled?input('token','Kod weryfikacyjny','','type="password" required autocomplete="one-time-code"'):'')+
     submit('Potwierdź tożsamość')+btn('cancelIdentity','Anuluj')+'</form>')
+   if(action.startsWith('transfer'))root.querySelector('#confirmIdentity').dataset.transfer='1'
    queueMicrotask(()=>root.querySelector('#confirmIdentity input')?.focus())
    return
   }
@@ -780,7 +814,7 @@ async function run(action,form){
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'
   }
  }finally{busy=false;root.inert=verifying}
- if(['backTasks','backCompany','cancel','readThread','closeThread','contactCall'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
+ if(['backTasks','backCompany','cancel','readThread','closeThread','contactCall','transferList'].includes(action.split(':')[0])&&typeof focusTarget==='string')root.querySelector(focusTarget)?.focus()
 }
 root.addEventListener('keydown',e=>{
  if(suspended||e.key!=='Escape'||e.defaultPrevented||e.isComposing||busy||verifying)return

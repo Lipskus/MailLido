@@ -2367,3 +2367,7 @@ Ekran symulacji pozwala wybrać dziesięć osobnych zakresów pracy na kontaktac
 ### F3 · przekazanie własności w v1
 
 [Foundation przed zmianą](https://github.com/Lipskus/MailLido/actions/runs/52906968354) przeszło 9/9. Starszy endpoint pozwalał przekazać rolę bez akceptacji. Po zmianie POST `/api/v1/team/transfer/` zwraca 202 i identyfikator propozycji. Dotychczasowe klienty oczekujące natychmiastowej zmiany muszą obsłużyć ten stan. GET zwraca propozycje uczestnika. POST `/api/v1/team/transfer/resolve/` przyjmuje `offer` i `action` (accept, decline lub cancel). Tylko przyjęcie przez następcę zmienia role i kończy obie sesje. Oba API sprawdzają konkurencyjne propozycje pod blokadą organizacji. Zmiana wymaga migracji accounts 0008. Weryfikacja nowego kontraktu i testów w toku.
+
+### F3 · przekazanie w CRM
+
+W Zespole właściciel wybiera osobę i proponuje zmianę. W Sesjach następca sprawdza propozycje, odrzuca je lub przyjmuje. Po ponownym potwierdzeniu tożsamości trzeba samodzielnie powtórzyć czynność. Test dwóch przeglądarek sprawdza zamknięcie dialogu bez decyzji oraz zakończenie sesji po przyjęciu. Poprawiono dwa miejsca zgłoszone przez Ruff na 592db84. Czekamy na ponowny przebieg.

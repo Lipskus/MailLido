@@ -202,3 +202,33 @@ test('A3 · cancelling and then confirming logout of other sessions keeps this p
   expect((await page.request.get('/api/v1/session/')).status()).toBe(200)
  }finally{await peer.close()}
 })
+
+test('F3 · ownership needs a second browser and ends both sessions only on acceptance',async({page,browser})=>{
+ const first=account('owner'),next=account('member')
+ const peer=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
+ const button=(p,name)=>p.getByRole('button',{name,exact:true})
+ try{
+  for(const [p,operator] of [[page,first],[peer,next]]){
+   await p.goto('/crm/')
+   await p.getByLabel('Nazwa użytkownika').fill(operator.name)
+   await p.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+   await button(p,'Zaloguj się').click()
+   await expect(button(p,'Kontakty')).toBeVisible()
+  }
+  await button(page,'Zespół').click()
+  await page.getByRole('row').filter({hasText:next.name}).getByRole('button',{name:'Zmień rolę'}).click()
+  page.once('dialog',d=>d.accept())
+  await button(page,'Zaproponuj przekazanie własności').click()
+  await expect(page.getByRole('status')).toContainText('czeka na przyjęcie')
+  await button(peer,'Sesje').click()
+  await button(peer,'Sprawdź propozycje').click()
+  const accept=button(peer,'Przyjmij własność')
+  peer.once('dialog',d=>d.dismiss())
+  await accept.click()
+  for(const p of [page,peer])expect((await p.request.get('/api/v1/session/')).status()).toBe(200)
+  peer.once('dialog',d=>d.accept())
+  await accept.click()
+  await expect(button(peer,'Zaloguj się')).toBeVisible()
+  for(const p of [page,peer])expect((await p.request.get('/api/v1/session/')).status()).toBe(403)
+ }finally{await peer.close()}
+})
