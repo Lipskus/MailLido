@@ -45,11 +45,35 @@ def writable(user):
     return member
 
 
+def lock_writer(member):
+    """Match the organization-first order of role changes and delegated call outcomes."""
+    Organization.objects.select_for_update().get(pk=member.organization_id)
+    current = (
+        Membership.objects.select_for_update()
+        .select_related("user")
+        .filter(
+            pk=member.pk,
+            organization_id=member.organization_id,
+            user_id=member.user_id,
+            active=True,
+            user__is_active=True,
+            role=member.role,
+            security_version=member.security_version,
+        )
+        .first()
+    )
+    if not current:
+        raise PermissionDenied("Workspace access changed")
+
+
 def owner(identifier):
     user = get_object_or_404(get_user_model(), pk=identifier, is_active=True)
-    if not Membership.objects.filter(
-        user=user, active=True, role__in=["owner", "admin", "member"]
-    ).exists():
+    if not (
+        Membership.objects.select_for_update()
+        .select_related("user")
+        .filter(user=user, user__is_active=True, active=True, role__in=["owner", "admin", "member"])
+        .first()
+    ):
         raise ValidationError("Assignee requires active workspace write access")
     return user
 
@@ -169,7 +193,7 @@ def opportunities(request):
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=member.organization_id)
+        lock_writer(member)
         existing = Opportunity.objects.filter(request_key=data["request_key"]).first()
         if existing:
             if existing.created_by_id != request.user.pk or existing.request_digest != digest(data):
@@ -256,11 +280,12 @@ def opportunity(request, opportunity_id):
             )[:100]
         )
         return Response(result)
-    writable(request.user)
+    member = writable(request.user)
     serializer = OpportunityChange(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
+        lock_writer(member)
         deal = Opportunity.objects.select_for_update().get(pk=deal.pk)
         if data.pop("revision") != deal.revision:
             return Response({"error": {"code": "revision_conflict"}}, status=409)
@@ -336,7 +361,7 @@ def tasks(request):
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=member.organization_id)
+        lock_writer(member)
         existing = Task.objects.filter(request_key=data["request_key"]).first()
         if existing:
             if (
@@ -392,11 +417,12 @@ def tasks(request):
 @extend_schema(request=TaskChange, responses=TaskOutput)
 @api_view(["PATCH"])
 def task(request, task_id):
-    writable(request.user)
+    member = writable(request.user)
     serializer = TaskChange(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
+        lock_writer(member)
         item = get_object_or_404(
             task_scope(request.user).select_for_update(of=("self",)), pk=task_id
         )

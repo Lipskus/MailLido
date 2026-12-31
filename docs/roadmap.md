@@ -2735,3 +2735,11 @@ Porównano lokalnie 41–67 i skorygowano odstępy. Po pierwszej zmianie 51 i 56
 [Prototyp 04ccdac](https://github.com/Lipskus/MailLido/actions/runs/52937645495) · 600/600. [CRM aa39ed5](https://github.com/Lipskus/MailLido/actions/runs/52938455419/job/163898384902) · 15/16. Po pięciu sekundach żądanie potwierdzenia MFA było wciąż otwarte. [Foundation 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408509) · 9/9, 655 backendu, 46 usługi publicznej, 16 CRM i 5 odzyskiwania. Teraz test czeka na pojedynczy POST i sprawdza jego status przed weryfikacją ekranu kodów odzyskiwania.
 
 Kalendarz pokazuje proponowany telefon do Marty o 12:30. Escape niczego nie zleca. Dopiero zapis przekazuje zadanie Ewie. Przy nowej odpowiedzi w wątku sprawdzono osobno wynik i anulowanie, także po przeładowaniu, bez przekazania szkicu poczty. Lokalne serie 20/20 i 24/24. W porównaniu zapisanych plików po ostatniej zmianie odstępów uzyskano 8,66% dla 33, 14,53% dla 51 i 14,71% dla 56. Widok 33 zawiera dodatkową propozycję i ma większą różnicę niż przed jej dodaniem. Odbiór wizualny pozostaje otwarty.
+
+### 31.12.2026 · Zamknięty telefon i utrata prawa podczas zapisu
+
+[Chromium aa39ed5](https://github.com/Lipskus/MailLido/actions/runs/52938455500) · 602/602, w rejestrze 524 testy i 74 bezpośrednie odnośniki. [Foundation 28b5db1](https://github.com/Lipskus/MailLido/actions/runs/52940179742) · 9/9, w tym 16/16 CRM po rozdzieleniu kontroli odpowiedzi HTTP i widoczności kodów odzyskiwania.
+
+Po zapisaniu wyniku telefonu wykonawca nie ma ponownego formularza wyniku, zlecający nie może przepisać zadania, a szkic wiadomości pozostaje edytowalny. Dwa profile lokalne, seria 33/33. W kalendarzu zwężono kolumnę godzin. Ponowny pomiar na 1586 × 992 dał 8,57% dużych różnic wobec 8,66% poprzednio. Próby terminów i widoczności kontrolek przeszły 7/7.
+
+F3 · [zadania i szanse](product-pl/f3.md) ponownie sprawdzają konto i wersję praw po walidacji danych. Do uruchomienia w CI 24 przypadki utraty prawa, w tym ponowienie z tym samym kluczem. Nie włączono katalogu v2 w produkcji.

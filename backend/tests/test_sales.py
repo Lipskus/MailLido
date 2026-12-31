@@ -484,3 +484,66 @@ def test_private_call_result_or_cancellation_is_final_and_never_resolves_new_mai
     path = f"/api/v1/tasks/{call['id']}/"
     assert ewa.patch(path, reopen, content_type="application/json").status_code == 409
     assert "Private result" not in other.get("/api/v1/tasks/?completed=all").content.decode()
+
+
+@pytest.mark.parametrize("opportunity", [True, False])
+@pytest.mark.parametrize("operation", ["create", "retry", "edit"])
+@pytest.mark.parametrize("change", ["read_only", "inactive", "version", "disabled"])
+def test_sales_write_rechecks_requester_after_validation(
+    setup, monkeypatch, opportunity, operation, change
+):
+    from sales import views
+
+    client, member, contact, _, _ = setup
+    path = "/api/v1/sales/opportunities/" if opportunity else "/api/v1/tasks/"
+    payload = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Call",
+        "contact_id": str(contact.pk),
+    }
+    if opportunity:
+        payload["follow_up_days"] = 2
+    else:
+        payload["due_at"] = timezone.now().isoformat()
+    if operation != "create":
+        first = post(client, path, payload)
+        assert first.status_code == 201
+        key = first.json()["id"]
+
+    def records():
+        return (
+            list(Opportunity.objects.values_list("pk", "title", "revision")),
+            list(Task.objects.values_list("pk", "title", "revision")),
+            Activity.objects.count(),
+            AuditEvent.objects.filter(action__startswith="task.").count(),
+            AuditEvent.objects.filter(action__startswith="opportunity.").count(),
+        )
+
+    original = views.writable
+    before = records()
+
+    def change_after_check(user):
+        checked = original(user)
+        row = Membership.objects.filter(pk=member.pk)
+        if change == "read_only":
+            row.update(role="viewer")
+        elif change == "inactive":
+            row.update(active=False)
+        elif change == "version":
+            row.update(security_version=checked.security_version + 1)
+        else:
+            get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+        return checked
+
+    monkeypatch.setattr(views, "writable", change_after_check)
+    if operation == "edit":
+        response = client.patch(
+            f"{path}{key}/",
+            {"revision": 1, "title": "Changed"},
+            content_type="application/json",
+        )
+    else:
+        response = post(client, path, payload)
+    assert response.status_code == 403
+    assert b"Call" not in response.content
+    assert records() == before

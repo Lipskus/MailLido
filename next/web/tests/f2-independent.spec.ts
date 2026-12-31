@@ -392,3 +392,27 @@ for(const cancel of [false,true])test('43 · propozycja telefonu w kalendarzu i 
   await expect(page.locator('main')).toContainText('Odpowiedź człowieka')
  }finally{await other.close()}
 })
+
+test('43 · wynik Ewy kończy edycję i pozostaje powiązany z właściwym wątkiem',async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await hit(page,'saveTask')
+  await open(page,'zadania')
+  await expect(field(page,'owner')).toHaveValue('Ewa Lis')
+  await field(other,'outcome').fill('Potwierdzono termin wizyty')
+  await hit(other,'result')
+  await expect(page.locator('main')).toContainText('Potwierdzono termin wizyty')
+  await expect(page.locator('[data-action=saveTask]')).toHaveCount(0)
+  await expect(page.locator('[data-action=cancelTask]')).toHaveCount(0)
+  await other.reload()
+  await expect(other.locator('main')).toContainText('Potwierdzono termin wizyty')
+  await expect(other.locator('[data-action=result]')).toHaveCount(0)
+  await expect(other.locator('[name=outcome]')).toHaveCount(0)
+  await page.locator('main aside').getByRole('link',{name:'Wróć do wątku'}).click()
+  await page.reload()
+  await expect(page.locator('.inbox .task')).toContainText('Potwierdzono termin wizyty')
+  await expect(page.locator('[data-action=saveTask]')).toHaveCount(0)
+  await expect(field(page,'draft')).toBeEditable()
+ }finally{await other.close()}
+})

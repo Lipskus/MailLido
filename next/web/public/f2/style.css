@@ -4239,6 +4239,8 @@ main>.auth .passwordLine input{padding-right:3.1em}
 
 .planner button.proposedCall{border:1px dashed var(--warn);border-left-width:3px}
 @media(min-width:1200px){
- main[data-screen="33"] .planner>section{padding-top:1.22em}
+ main[data-screen="33"] .planner>section{padding-top:1.22em;padding-inline:1.24em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) th:first-child{width:6em}
+ main[data-screen="33"] .planner>aside{padding-inline:.9em}
  main[data-screen="33"] .planner button.proposedCall{line-height:1.16;font-weight:550}
 }

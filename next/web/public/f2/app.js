@@ -599,7 +599,7 @@ function workQueue(){
     job.rule==='linked'?tag('Powiązano z zainteresowaniem'):job.rule==='pending'&&!job.result?stack(tag('Zainteresowanie · propozycja powiązania'),delegate?btn('linkTask:'+k,'Powiąż telefon'):''):'',
     job.result?mint(esc(job.result)):'',limited()?'Bez dostępu do korespondencji':'<a href="'+mailURL(k)+'">Otwórz wątek ↗</a>')
   }).join('')+(t||!limited()&&!scope?'':'Brak przydzielonych zadań')+(limited()||scope?'':agendaTable()),
-  limited()?(t?box(heading(customer(i)),area('outcome','Wynik',t.result||''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):scope&&!t?stack(heading('Brak telefonów w tym widoku'),btn('callScope:team','Pokaż zespół')):taskForm(i))
+  limited()?(t?.result?box(heading(customer(i)),tag('Wynik przekazany Adamowi')):t?box(heading(customer(i)),area('outcome','Wynik',''),btn('result','Przekaż Adamowi','primary')):'Brak zadania'):scope&&!t?stack(heading('Brak telefonów w tym widoku'),btn('callScope:team','Pokaż zespół')):taskForm(i))
 }
 function phoneDeadline(when,de){
  const matched=when.match(/^(?:(?:Piątek|Freitag), )?(\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2})$/)
@@ -619,6 +619,14 @@ function callDeadline(){
 function taskForm(i=0){
  const c=conversation(i),de=s.taskLanguage==='Deutsch'
  const call=esc(callTitle(i,de))
+ if(c.task?.result){
+  const task=c.task
+  return stack(between(heading(call),tag(de?'Erledigt':'Zakończone')),
+   row(icon('user'),esc(task.owner)),row(icon('date'),esc(task.when)),row(icon('phone'),esc(task.number)),
+   esc(task.note||''),id===32?'':mint(esc(task.result)),
+   id===32?'<a href="'+mailURL(i)+'">'+(de?'Zur Unterhaltung':'Wróć do wątku')+'</a>':'',
+   id===66?btn('closeTask',de?'Zurück':'Wróć'):'')
+ }
  const deadline=c.task?.when||(de?'Freitag, 24.01.2025 12:30':'Piątek, 24.01.2025 12:30')
  const label=c.task||id===66||id===32?call:de?'Neue Aufgabe':'Nowe zadanie'
  const close=de?'Aufgabe schließen':'Zamknij zadanie'
@@ -1831,8 +1839,11 @@ function action(a,k){
   })
   return
  case 'discardPhone':case 'closeTask':taskMode=false;break
- case 'cancelTask':c.dismissedCall=true;delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
+ case 'cancelTask':
+   if(!c.task||c.task.result)return notice('Zadanie nie jest otwarte.')
+   c.dismissedCall=true;delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
+   if(c.task?.result)return notice('Zadanie nie jest otwarte.')
    if(!callDeadline()||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
    if(id===32&&agendaLevels.includes(val('jobPriority'))&&val('jobPriority')!==agendaPriority(i)){
     recordChange('Priorytet sprawy',customer(i),agendaPriority(i),val('jobPriority'))
