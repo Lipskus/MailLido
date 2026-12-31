@@ -2759,3 +2759,7 @@ W 26 plan Porty pokazuje liczbę zaplanowanych wiadomości i pojemność pozosta
 [Foundation d2e4b16](https://github.com/Lipskus/MailLido/actions/runs/52942156914) · 9/9. Backend 689/689, w tym 10 nowych prób kontroli dostępu przy zapisie w katalogu v2. Usługa publiczna 46/46, CRM 16/16, odzyskiwanie i przekazanie 5/5, integracja 15 języków i zero prób SMTP. [Prototyp f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920849) · 607/608, ten sam selektor spotkania poprawiony w d2e4b16.
 
 Na 04 i 67 kwota prowadzi do właściwej szansy, a branża dotyczy aktualnej firmy. Na 13 porównanie zachowuje stan z chwili scalenia. Osobny komunikat pokazuje bieżącą blokadę, także po rezygnacji ze starszej wiadomości. Rezygnacja biura nie zmienia źródła blokady osoby. Na 55 godzina rozbieżności dla pary 20261228 odpowiada kontroli w 56. Próby lokalne 23/23, 31/31 i 11/11, zakresy częściowo się pokrywają. Pełne porównanie w CI pozostaje otwarte.
+
+### F3 · potwierdzenie zmian między podglądem i zatwierdzeniem
+
+[Próba 31](product-pl/f3.md) korzysta z tego samego dwuetapowego przypisania co pilotaż. Dodano cztery warianty zdarzenia w trakcie podglądu, oprócz czterech po kwalifikacji. Sprawdzamy ponowienie zdarzenia, odrzucenie nieaktualnego planu, powtórne przypisanie i odróżnienie osób o tym samym nazwisku. Wynik oczekuje na CI.

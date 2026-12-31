@@ -28,7 +28,7 @@ from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.contact_review import confirm_subscription, review, revoke_review, withdraw
-from directory.legacy import map_legacy_contacts
+from directory.legacy import apply_legacy_review, review_legacy_contacts
 from directory.models import (
     Affiliation,
     Audience,
@@ -1361,9 +1361,10 @@ def test_followup_rechecks_reviewed_opportunity(prepared_review, local_receiver,
 
 
 @pytest.mark.parametrize("kind", ["promotion", "newsletter"])
+@pytest.mark.parametrize("during_review", [True, False])
 @pytest.mark.parametrize("linked", [True, False])
 def test_pre_migration_link_rechecked_at_delivery_after_explicit_mapping(
-    client, settings, local_receiver, kind, linked
+    client, settings, local_receiver, kind, linked, during_review
 ):
     """Same name is neither sufficient for grouping nor a reason to block a different person."""
     settings.CORE_SENDING_ENABLED = True
@@ -1384,9 +1385,26 @@ def test_pre_migration_link_rechecked_at_delivery_after_explicit_mapping(
     primary = (contact.pk, contact.revision)
     previous = (old.pk, old.revision)
     plan = [[primary, previous]] if linked else [[primary], [previous]]
-    preview = map_legacy_contacts(user, plan)
+
+    def receive_old_decision():
+        edge.events = [{"sequence": 1, "handle": str(link.handle)}]
+        reconcile(edge)
+        reconcile(edge)
+        assert Suppression.objects.get().recipient_key == old.pk
+
+    preview, confirmation = review_legacy_contacts(user, plan)
     assert not Person.objects.exists()
-    assert map_legacy_contacts(user, plan, commit=True) == preview
+    assert preview["opt_outs"] == 0
+    if during_review:
+        receive_old_decision()
+        with pytest.raises(Conflict):
+            apply_legacy_review(user, plan, confirmation)
+        assert not Person.objects.exists()
+        assert not PersonAddress.objects.exists()
+        assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+        preview, confirmation = review_legacy_contacts(user, plan)
+        assert preview["opt_outs"] == 1
+    assert apply_legacy_review(user, plan, confirmation) == preview
     assert preview["people"] == (1 if linked else 2)
     assert preview["addresses"] == 2
 
@@ -1398,9 +1416,8 @@ def test_pre_migration_link_rechecked_at_delivery_after_explicit_mapping(
         audience = Audience.objects.create(owner=user, name="A")
         confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
     review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
-    edge.events = [{"sequence": 1, "handle": str(link.handle)}]
-    reconcile(edge)
-    reconcile(edge)
+    if not during_review:
+        receive_old_decision()
     assert Suppression.objects.get().recipient_key == old.pk
     assert start_reviewed(intent, edge) == ("contact_blocked" if linked else "accepted")
     assert deliver(intent.pk, edge) == "not_claimed"
