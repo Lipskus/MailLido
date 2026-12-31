@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 9118793](https://github.com/Lipskus/MailLido/actions/runs/52870900901) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -73,3 +73,18 @@ W próbie 11 na zrzutach z 9b8051a po odświeżeniu u góry wiadomości widać p
 ## Porównanie stanu interfejsu
 
 Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, widoczne pola, akcje i stan otwarcia paneli. Dla 59 z 59 prób wyniki są takie same. Zapisujemy jedynie kategorie zmian w plikach evidence/scenarios/NN-surface.json. Ta próba nie sprawdza niewidocznych rekordów na serwerze.
+
+## Dodatkowy pomiar po wygaśnięciu komunikatu
+
+[ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 53 z 59 par identycznych po ustawieniu kursora w rogu i wygaśnięciu powiadomienia. Zrzuty obejmują całą stronę, bez maskowania. W próbach 04 i 35 drugi pomiar poprzedza ponowienie akcji. Przeliczenie z plików NN-settled-before.png i NN-settled-after.png potwierdziło 59 wyników z NN-settled.json. Porównanie widocznego tekstu, pól, akcji i paneli nie wykazało zmian w żadnej z 59 par.
+
+|Próba|Zmienione piksele|Miejsce zmiany|
+|---|---:|---|
+|04|8 884|Obramowanie i stan pola po odmowie użycia kodu|
+|06|1 672|Jeden wiersz obrysu głównej części strony|
+|09|3 344|Dwa wiersze obrysu|
+|13|3 344|Dwa wiersze obrysu|
+|27|16 020|Fragmenty tekstu w ciemnej skrzynce i inicjały po zmianie szerokości|
+|50|3 344|Dwa wiersze obrysu|
+
+To porównanie dwóch stanów aplikacji. Zgodność z makietami mierzymy oddzielnie.

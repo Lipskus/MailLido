@@ -2532,3 +2532,7 @@ main[data-screen="21"]>.metrics svg{display:none}
  .qualification .opportunity>.stack>.row:first-child .avatar{font-size:1.6em}
  .qualification .opportunity>.stack>.row:first-child h2{margin:0;font-size:1.4em}
 }
+
+/* Paint muted snippets directly so resizing the message list does not
+   shift glyphs onto a separate translucent layer. */
+.inbox>.list .item .grow>small{opacity:1;color:color-mix(in srgb,currentColor 86%,transparent)}

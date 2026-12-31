@@ -1169,7 +1169,11 @@ function navigate(){
  const params=new URLSearchParams(location.hash.split('?')[1])
  const box=params.get('box')
  s.inboxAccount=location.hash.startsWith(url(1))&&box!==null?mailboxes()[Number(box)]||'':''
- taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;root.focus({preventScroll:true});window.scrollTo(0,0)
+ taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;if(previous)root.focus({preventScroll:true});window.scrollTo(0,0)
+ if(id===62&&s.recovery&&s.usedBackup&&field('code')){
+  field('code').setAttribute('aria-invalid','true')
+  field('code').focus({preventScroll:true})
+ }
  if(previous===14&&id===1)root.querySelector('a[href^="'+url(14)+'?person="]')?.focus()
  if([4,67].includes(id)&&[26,27,43].includes(previous))root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.focus()
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
