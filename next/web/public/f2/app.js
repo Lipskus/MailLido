@@ -780,6 +780,7 @@ function campaignDecision(){
  if(!s.mail)return 'Brak adresu'
  if(s.stop||s.unsub||s.archived||s.blockedPeople?.includes(0))return 'Blokada'
  if(s.personPaused||s.paused?.includes(0))return 'Pomiń · pauza'
+ if(!s.exception&&s.fields[21]?.skipCampaign)return 'Pomiń w kampanii'
  if(!s.exception)return 'Czeka na decyzję'
  return 'Wyjątek'
 }
@@ -1633,6 +1634,7 @@ function action(a,k){
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
  case 'queueSearch':s.queueSender=val('queueSender');s.batchScope=val('batchScope');s.batchKey=null;s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').trim().toLowerCase();s.queuePage=0;break
  case 'peekDay':delete s.queueSender;s.batchScope='Wszystkie';s.openBatch=null;s.queueTerm='';s.queueWeekday=+k;s.queuePage=0;persist();location.hash=url(26);return
+ case 'cancelQualification':delete s.qualificationDraft;render();field('exception').focus();return
  case 'qualificationRow':{
   const area=$('.qualificationReview')
   const index=Number(k)
@@ -4965,18 +4967,21 @@ function screen(n){
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
   const decision=campaignDecision()
   const ledger=importLedger()
-  const source=stack(heading('Źródła odbiorców'),link(10,'Import · 220 wierszy'),link(8,'Grupy i segmenty'),'<hr>',heading('Podsumowanie importu'),list(['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length]),link(12,'Blokady'))
+  const source=stack(heading('Źródła odbiorców'),link(10,'Porty · import CSV<small>'+ledger.rows.length+' wierszy</small>'),link(8,'Grupy i segmenty<small>Sprawdź skład grup</small>'),'<hr>',heading('Podsumowanie importu'),list(['Wiersze w pliku',ledger.rows.length],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],[link(12,'Blokady'),5]))
   const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
-  const rows=[[person(marta,btn('qualificationRow:0',marta,'flat').replace('<button','<button aria-pressed="true"')),'Port',tag(decision),'Otwarta szansa'],
+  const rows=[[person(directoryName(),btn('qualificationRow:0',esc(directoryName())+'<small>'+esc(s.mail||'Brak adresu')+'</small>','flat').replace('<button','<button aria-pressed="true"')),esc(s.affiliation||'Port'),tag(decision),'Otwarta szansa<br>'+offer],
    ...excluded.map(([address,reason,result],i)=>{
     const customer=i===5
     const flag=result==='Blokada'?'2':'1'
     return [person(customer?'Baltic Marina':address,btn('qualificationRow:'+(i+1),customer?'Baltic Marina':esc(address),'flat')),customer?'Baltic Marina':address.split('@')[1],
      '<span data-exclusion="'+flag+'">'+tag(customer?'Pomiń w pozyskaniu':result)+'</span>',customer?'Aktywny klient':reason]
    })]
-  const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Domena lub firma|Decyzja|Powód',rows))+'</div>'
-  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),link(2,esc(s.affiliation||'Port')+' · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))+'</div>'
-  return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]],['upload','copies','invalid','contacts','excluded','shield'])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
+  const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia ('+rows.length+')'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Firma lub domena|Decyzja|Powód',rows))+'</div>'
+  const skip=s.fields[21]?.skipCampaign
+  const choose=(key,label,selected)=>'<label><input type="radio" name="campaignChoice" value="'+key+'" '+(!s.exception&&selected?'checked':'')+'> '+label+'</label>'
+  const actions='<div class="decisionChoices">'+stack(check('exception','Zezwól na wyjątek dla szansy',!!s.exception),choose('later','Odłóż decyzję',!skip),choose('skip','Pomiń kontakt w tej kampanii',skip))+'</div>'
+  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),list(['Firma',link(2,esc(s.affiliation||'Port')+' · Otwórz kartę')],['E-mail',esc(s.mail||'—')],['Telefon',esc(s.phone||'—')],['Właściciel',adam]),'<hr>',row('<strong>Powód wykluczenia</strong>',tag('Otwarta szansa')),offer,actions,area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),row(save('Zapisz decyzję'),btn('cancelQualification','Anuluj')),log,link(22,'Treść i kroki'))+'</div>'
+  return intro+row(link(18,'Kampanie'),link(20,'Porty'),link(3,'Odbiorcy'),spacer,'Temat · '+offer)+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]],['upload','copies','invalid','contacts','excluded','shield'])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return intro+contactRules(preview)
@@ -6110,6 +6115,9 @@ function extra(a,k){
    s.baseTest=false
    delete s.qualificationDraft
    s.exception=checked('exception')
+   values.skipCampaign=!s.exception&&root.querySelector('[name=campaignChoice]:checked')?.value==='skip'
+   delete values.campaignChoice
+   s.approved=false;delete s.previewSignature
   }
   if(id===28){
    const versions=templateVersions()
@@ -6874,6 +6882,12 @@ function extra(a,k){
 document.addEventListener('input',e=>{
  if(e.target.closest('dialog .newRecord'))return
  const {name,value}=e.target
+ if(id===21&&name==='campaignChoice')field('exception').checked=false
+ if(id===21&&name==='exception'){
+  const option=root.querySelector('[name=campaignChoice]:checked')
+  if(e.target.checked&&option)option.checked=false
+  if(!e.target.checked)field('campaignChoice').checked=true
+ }
  if(id===21&&name==='reason'&&e.target.closest('.opportunity')){
   s.qualificationDraft={mail:s.mail,reason:value}
   persist()

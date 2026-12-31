@@ -2137,3 +2137,7 @@ Z tablicy, raportów i wyszukiwarki nazwa szansy prowadzi do jej karty. Pozosta�
 ### F2 · przebieg prób
 
 W artefakcie `prototype-browser-review` raport `f2/journeys.html` i dane `f2/journeys.json` łączą 67 porównań z ekranami otwartymi w 59 próbach. Raport zapisuje numery ekranów w kolejności pierwszej wizyty. Otwarcie nie potwierdza wszystkich wariantów. Dodatkowe testy poza główną serią są liczone osobno. Pierwszy pomiar czeka na CI.
+
+### F2 · 21 i 23 · decyzja dla otwartej szansy
+
+Pominięcie w Portach i odłożenie decyzji mają osobne stany. Anulowanie przywraca ostatni zapis. Po zmianie trzeba ponownie sprawdzić próbkę. Blokada i pauza mają pierwszeństwo. Widok pokazuje firmę, adres, telefon i podsumowanie importu. [Próba 21 → 23](../next/web/tests/f2-defer.spec.ts) sprawdza powrót i wynik decyzji. Lokalnie przy wymiarach F1 różnica >32 wyniosła 15,63%. Wiersze zachowują dane scenariusza, w tym 9 wykluczeń i jedną dodatkową decyzję.

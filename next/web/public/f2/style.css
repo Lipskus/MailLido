@@ -3081,3 +3081,24 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="30"] .dealList section td:nth-child(2) .avatar{flex:none}
  main[data-screen="30"] .dealList section tr td:has(.dealStage){text-align:center}
 }
+
+.qualification nav a small,.qualificationReview button small{display:block;font-weight:400;color:var(--muted)}
+.qualification nav>.stack>a{display:block;padding:.68em;border-bottom:1px solid var(--line);font-weight:600;color:inherit}
+.qualification .opportunity thead,.qualification nav thead{display:none}
+.qualification .opportunity td,.qualification nav td{padding:.32em;border:0}
+.qualification nav td:last-child{text-align:right}
+.qualification .opportunity .row button.primary{width:auto;flex:1}
+.decisionChoices label{display:block;padding:.48em;border:1px solid transparent;border-bottom-color:var(--line)}
+.decisionChoices label:has(input:checked){border-color:var(--accent);border-radius:.32em}
+.decisionChoices .stack>*+*{margin:0}
+.qualificationReview [aria-pressed=true]{font-weight:650}
+@media(min-width:1051px){
+ .grid.qualification>section{padding:1em .62em}
+ .qualificationReview tbody tr{height:4.08em}
+ .qualificationReview .between>.row{gap:0}
+ .qualificationReview .between button{padding:.42em .65em;border:1px solid var(--line);border-radius:0}
+ .qualificationReview .between button.current{background:var(--sel)}
+ .qualificationReview h2{font-size:1.2em}
+ .qualificationReview td .avatar{flex-shrink:0;font-size:1.16em}
+ .qualification .opportunity>.stack>*+*{margin-top:.5em}
+}
