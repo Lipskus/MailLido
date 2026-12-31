@@ -4244,3 +4244,17 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="33"] .planner>aside{padding-inline:.9em}
  main[data-screen="33"] .planner button.proposedCall{line-height:1.16;font-weight:550}
 }
+
+.weekCapacity{display:grid;min-width:0;gap:.12em;flex:1 1 11em;overflow-wrap:anywhere}
+.weekCapacity progress{width:100%;height:.65em;accent-color:var(--accent)}
+@media(min-width:1200px){
+ main[data-screen="26"] .dispatch>section>.stack{gap:.36em}
+ main[data-screen="26"] .dispatch>section>.stack>.row{padding-block:.23em}
+ main[data-screen="26"] .dispatchMeter{padding-block:.18em}
+}
+@media(min-width:1200px){
+ main[data-screen="26"] .dispatch>section>.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1em}
+ main[data-screen="26"] .dispatch>section>.stack>:not(.dispatchMeter){grid-column:1/-1}
+ main[data-screen="26"] .dispatchMeter .row{flex-wrap:wrap}
+ main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.36em}
+}

@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408509) · 9/9 zadań, 655 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920856) · 9/9 zadań, 679 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2743,3 +2743,9 @@ Kalendarz pokazuje proponowany telefon do Marty o 12:30. Escape niczego nie zlec
 Po zapisaniu wyniku telefonu wykonawca nie ma ponownego formularza wyniku, zlecający nie może przepisać zadania, a szkic wiadomości pozostaje edytowalny. Dwa profile lokalne, seria 33/33. W kalendarzu zwężono kolumnę godzin. Ponowny pomiar na 1586 × 992 dał 8,57% dużych różnic wobec 8,66% poprzednio. Próby terminów i widoczności kontrolek przeszły 7/7.
 
 F3 · [zadania i szanse](product-pl/f3.md) ponownie sprawdzają konto i wersję praw po walidacji danych. Do uruchomienia w CI 24 przypadki utraty prawa, w tym ponowienie z tym samym kluczem. Nie włączono katalogu v2 w produkcji.
+
+### F2 · 26 i 38 · pojemność skrzynek oraz F3 · prawo zapisu
+
+[Prototyp 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408480) przeszedł 605/605 prób. [Foundation f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920856) zakończyło 9/9 zadań, w tym 679/679 testów backendu z 24 próbami zmiany praw do zadań i szans. W poprzednim podsumowaniu F3 zaniżono liczbę zaliczonych testów backendu dla 97b59b3. Log potwierdza 655/655.
+
+W 26 plan Porty pokazuje liczbę zaplanowanych wiadomości i pojemność pozostałych dni roboczych osobno dla każdej skrzynki. Po zmianie doby wczorajszy przydział znika. Lokalnie 35/35 testów kolejki i pracy w CRM, w tym ograniczenie godzinowe, zmiana priorytetu i powrót do zamkniętego dnia. F3 rozszerza kontrolę praw po uzyskaniu blokady w katalogu testowym. Wynik dziesięciu nowych prób wymaga sprawdzenia w CI.

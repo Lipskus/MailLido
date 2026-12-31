@@ -515,3 +515,39 @@ def test_review_rejects_drift_between_transactions(sample, change):
     fresh, confirmation = review_legacy_contacts(user, plan)
     assert fresh == counts
     assert apply_legacy_review(user, plan, confirmation) == fresh
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("change", ["account", "active", "rights", "role", "removed"])
+def test_mapping_rechecks_writer_at_lock(sample, monkeypatch, change, commit):
+    from directory import views
+
+    user, plan = sample
+    _, confirmation = review_legacy_contacts(user, plan)
+    lookup = views.membership_for
+
+    def change_after_lookup(actor):
+        member = lookup(actor)
+        members = Membership.objects.filter(pk=member.pk)
+        if change == "account":
+            get_user_model().objects.filter(pk=actor.pk).update(is_active=False)
+        elif change == "active":
+            members.update(active=False)
+        elif change == "rights":
+            members.update(security_version=member.security_version + 1)
+        elif change == "role":
+            members.update(role="owner")
+        else:
+            members.delete()
+        return member
+
+    monkeypatch.setattr(views, "membership_for", change_after_lookup)
+    with pytest.raises(PermissionDenied):
+        if commit:
+            apply_legacy_review(user, plan, confirmation)
+        else:
+            review_legacy_contacts(user, plan)
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not Affiliation.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()

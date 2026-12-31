@@ -228,8 +228,22 @@ def page(request):
 
 
 def writer(user):
-    member = Membership.objects.select_for_update().get(pk=membership_for(user).pk)
-    if not member.active or member.role == "viewer":
+    expected = membership_for(user)
+    member = (
+        Membership.objects.select_for_update()
+        .select_related("user")
+        .filter(
+            pk=expected.pk,
+            organization_id=expected.organization_id,
+            user_id=user.pk,
+            active=True,
+            user__is_active=True,
+            role=expected.role,
+            security_version=expected.security_version,
+        )
+        .first()
+    )
+    if not member or member.role == "viewer":
         raise PermissionDenied()
     return member
 

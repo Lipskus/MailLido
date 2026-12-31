@@ -3949,7 +3949,18 @@ function queueView(){
  const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob 25 sty|Niedz 26 sty',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
  const {allocation,available,day}=sharedCapacity(s.queueWeekday??undefined)
  const meters=allocation.map((count,i)=>'<div class="dispatchMeter">'+between(esc(i?'Mariny DE':'Porty'),'<strong>'+count+' / '+available+'</strong>')+'<progress aria-label="'+(i?'Mariny DE':'Porty')+'" value="'+count+'" max="'+(available||1)+'"></progress></div>')
- const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,day===(s.nextDay?21:20)?manualUsage(a):0)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)
+ const currentDay=s.nextDay?1:0
+ const mailboxLoad=accounts().map((a,i)=>{
+  const today=campaignRoom(a,day===20+currentDay?manualUsage(a):0)
+  const total=campaignRoom(a,manualUsage(a))+(days.length-currentDay-1)*campaignRoom(a)
+  const planned=a===email?schedule.size:0
+  const label='Porty · '+a+' · '+(20+currentDay)+'–24 sty'
+  const capacity='<div class="weekCapacity"><span>'+esc(a)+'</span><small>Na kampanie: '+(day<20+currentDay?'dzień minął':today)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'+
+   '<small>Porty · '+(20+currentDay)+'–24 sty · '+planned+' / '+total+'</small>'+
+   (total?'<progress aria-label="'+esc(label)+'" value="'+planned+'" max="'+total+'"></progress>':'<small>Brak dostępnych miejsc</small>')+'</div>'
+  return row(icon('mail'),capacity,spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))
+ })
+ const side=stack(heading('Skrzynki nadawcze'),...mailboxLoad,between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...(day<20+currentDay?['Doba zamknięta · brak nowych przydziałów']:meters))
  const alternate=inspecting&&current&&active?weeklyPlan(!s.priority):null
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
  return nav+
