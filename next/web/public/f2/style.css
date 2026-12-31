@@ -682,7 +682,7 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main>header>button{margin-left:1.24vw;justify-self:end;position:relative;bottom:.11em}
  main>header>button.flat{padding:.32em}
  main>header>button[data-action=menu]{padding-right:.27vw}
- main>header>button.primary{padding:.37em .98em}
+ main>header>button.primary{padding:.32em .84em}
  main>header>button svg{width:1.44em;height:1.44em;display:block}
  main>.bar:first-of-type{padding-inline:1.3vw}
  main>.bar h1{font-size:1.56em;font-weight:700;letter-spacing:-.037em}
@@ -4981,3 +4981,8 @@ main .grid .stack .agendaAmount{padding:.1em .2em;color:var(--ink);justify-conte
 @media (min-width:761px) and (max-width:1300px){
  main[data-screen="30"] .dealList section td:first-child .row button[data-action^="pickDeal:"]{min-width:8.25em}
 }
+
+header button[data-action=new]{display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap}
+main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;stroke-width:2}
+.todayDesk .agendaNavigation .row{gap:.3em;flex-wrap:nowrap}
+.todayDesk .agendaNavigation button{font-size:1.15em;padding:.2em .48em}

@@ -35,6 +35,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ plus:'M3 12h18M12 3v18',
  folder:'M2 5h8l2 3h10v12H2zM2 10h20',
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
  hiddenEye:'M3 3l18 18M10 5q7-1 12 7l-3 4M6 7l-4 5q6 9 14 6M10 10a3 3 0 0 0 4 4',
@@ -550,7 +551,7 @@ function header(){
   const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
   return headerLink(destination,label,active(id)===i)
- }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+notificationButton()+accountMenu()+'</header>'
+ }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',icon('plus')+(agendaDE()?'Neu':'Nowe'),'primary')+notificationButton()+accountMenu()+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
@@ -4834,13 +4835,14 @@ function daily(){
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+(key==='notes'&&selectedPanel==='notes'?noteList:body)+'</div>').join('')+'</div>'
-  const identity=row(ava(owner||name),stack('<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',owner?'<small>'+esc(owner===ewa?'ewa@zespol.example':owner===adam?'adam@zespol.example':'')+'</small>':''),spacer,link(33,icon('date')+' '+t('Kalendarz')))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+esc(de&&(task||proposed)?callTitle(i,true):subject)+'</h2>'
   const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
   const ordered=order.flatMap(groupRows)
   const position=ordered.indexOf(current)
   const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
-  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,'<small class="agendaPosition" aria-live="polite">'+(position+1)+' / '+ordered.length+'</small>',navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
+  const steps='<div class="agendaNavigation">'+row('<small class="agendaPosition" aria-live="polite">'+(position+1)+' / '+ordered.length+'</small>',navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
+  const identity=row(ava(owner||name),stack('<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',owner?'<small>'+esc(owner===ewa?'ewa@zespol.example':owner===adam?'adam@zespol.example':'')+'</small>':''),spacer,link(33,icon('date')+' '+t('Kalendarz')),steps)
+  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,steps)+'</div>'
   detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,link(33,icon('date')+' '+esc(agendaTime(when))).replace('<a ','<a aria-label="'+t('Kalendarz')+' · '+esc(agendaTime(when))+'" ')):subjectLine,...(dark?[]:[timeLine]),
   dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
   dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,

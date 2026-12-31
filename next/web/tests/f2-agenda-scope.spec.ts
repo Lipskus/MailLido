@@ -366,8 +366,8 @@ test('27 · sortowanie zadań według terminu uwzględnia dzień i godzinę obu 
  }
 })
 
-test('27 · na granicy listy fokus przechodzi na powrót zamiast akcji sprawy',async({page})=>{
- await page.goto('/f2/#/tryb-ciemny')
+for(const route of ['dzisiaj','tryb-ciemny'])test('27 · na granicy listy fokus przechodzi na powrót zamiast akcji sprawy · '+route,async({page})=>{
+ await page.goto('/f2/#/'+route)
  const items=page.locator('tr[data-agenda-group] [data-action^="agendaItem:"]')
  const count=await items.count()
  expect(count).toBeGreaterThan(2)
