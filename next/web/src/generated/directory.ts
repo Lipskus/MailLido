@@ -116,6 +116,22 @@ export interface paths {
         patch: operations["fields_partial_update"];
         trace?: never;
     };
+    "/api/v2/integration/threads/{thread_id}/subject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["integration_threads_subject_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/mailboxes/": {
         parameters: {
             query?: never;
@@ -373,6 +389,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/read-keys/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["read_keys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/read-keys/{identifier}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["read_keys_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/team/{member_id}/departure/": {
         parameters: {
             query?: never;
@@ -554,6 +602,11 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        IssuedKey: {
+            /** Format: uuid */
+            id: string;
+            secret: string;
+        };
         LinkChange: {
             revision: number;
             /** Format: uuid */
@@ -669,6 +722,13 @@ export interface components {
             rules: components["schemas"]["Rule"][][];
             revision: number;
         };
+        RequestKey: {
+            /** Format: uuid */
+            mailbox: string;
+            label: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
         Result: {
             /** Format: uuid */
             id: string;
@@ -688,6 +748,9 @@ export interface components {
             value: string;
             /** @default false */
             negate: boolean;
+        };
+        Subject: {
+            subject: string;
         };
         Summary: {
             /** Format: uuid */
@@ -1010,6 +1073,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FieldDefinition"];
+                };
+            };
+        };
+    };
+    integration_threads_subject_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                Authorization: string;
+            };
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
                 };
             };
         };
@@ -1450,6 +1536,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Outcome"][];
                 };
+            };
+        };
+    };
+    read_keys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestKey"];
+                "application/x-www-form-urlencoded": components["schemas"]["RequestKey"];
+                "multipart/form-data": components["schemas"]["RequestKey"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedKey"];
+                };
+            };
+        };
+    };
+    read_keys_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

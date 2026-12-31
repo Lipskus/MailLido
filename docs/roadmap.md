@@ -1767,3 +1767,7 @@ Po odświeżeniu karty kontaktu otwartej z firmy CRM odczytuje bieżącą nazwę
 ### F3 · 22 · klucz odczytu jednej skrzynki
 
 W izolowanej konfiguracji URL v2 administrator z niedawno potwierdzoną sesją może utworzyć i odwołać klucz. Aplikacja integracyjna otrzymuje tylko temat konkretnego wątku. Próba odróżnia klucz od sesji, kontroluje drugą skrzynkę, odwołanie, dziennik i brak tras w v1. Weryfikacja CI trwa. [F2 9f36253](https://github.com/Lipskus/MailLido/actions/runs/52865605554) przeszło 442/442 testy z wariantami 27.
+
+### F3 · 22 i F2 · 04/67
+
+[Backend 51fa028](https://github.com/Lipskus/MailLido/actions/runs/52866796635) przeszedł 397/397 testów. Uzupełniono kontrakt katalogu i typy TypeScript, w tym obowiązkowy nagłówek Authorization dla odczytu tematu. W „Dzisiaj” wykonawca może zapisać wynik własnego telefonu z zachowaniem roboczej notatki. Lokalnie sprawdzono oba motywy, odmowę dla zadania Ewy oraz walidację pustego wyniku. Ponowny przebieg CI w toku.

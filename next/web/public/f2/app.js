@@ -2982,7 +2982,8 @@ function daily(){
   }
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
-  const actions=row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):i&&!s.withdrawn?btn('manageCase:'+i,'Obsłuż sprawę'):'')
+  const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+' Oznacz jako wykonane'):''
+  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):i&&!s.withdrawn?btn('manageCase:'+i,'Obsłuż sprawę'):'',finish)+'</div>'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
@@ -2992,7 +2993,7 @@ function daily(){
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
-  const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,'Kalendarz'))
+  const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,icon('date')+' Kalendarz'))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
   const timeLine=row(tag(esc(when)),tag(status),rank)
   detail=stack(dark?subjectLine:identity,dark?timeLine:subjectLine,dark?identity:timeLine,
@@ -5424,6 +5425,31 @@ function extra(a,k){
   s.agendaPriorities[k]=level
   dialog.close()
   if(s.priorityFilter&&s.priorityFilter!=='Wszystkie'&&s.priorityFilter!==level)notice('Zapisano priorytet. Sprawa poza filtrem.')
+  break
+ }
+ case 'finishCall':case 'confirmCall':{
+  if(![4,67].includes(id)||delegate||limited()||s.withdrawn||!mailIds.includes(+k))return
+  const c=conversation(+k),task=c.task
+  if(!task||task.owner!==s.role||task.result)return notice('Sprawdź stan i wykonawcę zadania.')
+  if(a==='finishCall'){
+   show(stack(heading(esc(callTitle(+k))),esc(task.when),area('dailyResult','Wynik rozmowy',''),
+    '<p role="alert"></p>',btn('confirmCall:'+k,'Zakończ zadanie','primary')))
+   dialog.dataset.callKey=task.key
+   return field('dailyResult').focus()
+  }
+  if(!dialog.open||!field('dailyResult')||dialog.dataset.callKey!==task.key)return
+  const result=val('dailyResult')
+  if(!result||result.length>2000){
+   dialog.querySelector('[role=alert]').textContent='Opisz wynik rozmowy. Maksymalnie 2000 znaków.'
+   return field('dailyResult').focus()
+  }
+  task.result=result
+  if(c.folder==='Czekam na zespół')c.folder='Do odpowiedzi'
+  recordChange('Zakończenie telefonu',customer(+k),'Do wykonania','Wykonane')
+  dialog.close()
+  delete dialog.dataset.callKey
+  s.agendaId=+k
+  publishTasks()
   break
  }
  case 'agendaCall':{

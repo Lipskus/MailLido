@@ -2400,3 +2400,18 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  main[data-screen="55"] .backupDesk .pairSummary>div{padding-inline:.25em}
  main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding:1em 1.4em;font-weight:650}
 }
+
+.agendaActions>.row>a{display:inline-flex;align-items:center;padding:.5em .7em;border:1px solid var(--accent);border-radius:.46em;font-weight:600;text-decoration:none}
+.agendaActions>.row button svg{margin-right:.35em;vertical-align:middle}
+.todayDesk aside .agendaActions{border-block:1px solid var(--line);padding-block:1em}
+@media(min-width:1301px){
+ main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.55% 50.55% 28.9%}
+ .nightDesk>aside .agendaHeadline{font-size:1.55em;line-height:1.28}
+ .nightDesk>aside .agendaContact>div{grid-template-columns:7.2em minmax(0,1fr)}
+ .nightDesk>aside .agendaContact{gap:.42em}
+ .nightDesk>section:nth-child(2) .agendaControls{font-size:.88em}
+ .nightDesk>section:nth-child(2) table td:nth-child(2){width:21%}
+ .nightDesk>section:nth-child(2) table td:nth-child(3){width:17%}
+ .nightDesk>section:nth-child(2) td:nth-child(3) .avatar{background:#08775e;color:white}
+ .todayDesk>aside .agendaActions>.row{gap:.75em}
+}

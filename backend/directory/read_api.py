@@ -1,7 +1,7 @@
 """Isolated v2 pilot. Session-only administration, key-only subject lookup."""
 
 from django.db import transaction
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -62,7 +62,10 @@ class SubjectAccess(BasePermission):
         return True
 
 
-@extend_schema(responses=Subject)
+@extend_schema(
+    parameters=[OpenApiParameter("Authorization", str, OpenApiParameter.HEADER, required=True)],
+    responses=Subject,
+)
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([SubjectAccess])
