@@ -1178,3 +1178,42 @@ def test_inventory_counts_shared_handles_without_disclosing_urls(prepared_review
     assert intent.recipient not in str(error.value)
     RecipientLink.objects.filter(pk=intent.recipient_link_id).update(expires_at=timezone.now())
     assert link_inventory(new) == {"active": 0, "require_review": 0, "retain_until": None}
+
+
+def test_newsletter_reply_keeps_subscription_and_stops_sequence(prepared_review, local_receiver):
+    user, contact, edge, draft = prepared_review
+    a = Audience.objects.create(owner=user, name="A")
+    b = Audience.objects.create(owner=user, name="B")
+    sub = confirm_subscription(user, a.pk, contact.pk, uuid.uuid4())
+    first = draft("newsletter", followup=True)
+    second = first.campaign.sendintent_set.get(step=1)
+    for intent in (first, second):
+        with pytest.raises(Conflict):
+            review(user, intent.pk, "CRM-B", audience=b.pk)
+        review(user, intent.pk, "CRM-A", audience=a.pk)
+    assert start_reviewed(first, edge) == "accepted"
+    assert deliver(second.pk, edge) == "followup_not_due"
+    [(recipients, raw)] = local_receiver.messages
+    original = BytesParser(policy=policy.default).parsebytes(raw)
+    assert recipients == [first.recipient]
+    assert original["Message-ID"] == first.message_id
+    response = EmailMessage()
+    response["From"] = first.recipient
+    response["To"] = first.sender
+    response["In-Reply-To"] = original["Message-ID"]
+    response["Message-ID"] = "<inbound-newsletter@port.example>"
+    response["Subject"] = "Re: Port"
+    response.set_content("Czy można dostać program spotkania?")
+    args = (first.campaign.mailbox_id, "INBOX", 1, 1, response.as_bytes())
+    reply = ingest(*args)
+    assert ingest(*args).pk == reply.pk
+    assert RecipientEvent.objects.filter(intent=first, kind="replied").count() == 1
+    SendAttempt.objects.filter(intent=first).update(finished_at=timezone.now() - timedelta(days=2))
+    second.refresh_from_db()
+    assert second.state == "replied"
+    assert second.pk not in ready_batch()
+    assert deliver(second.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == 1
+    assert not Suppression.objects.exists()
+    assert ListSubscription.objects.get(withdrawn_at=None).pk == sub.pk
+    assert not ListSubscription.objects.filter(audience=b).exists()

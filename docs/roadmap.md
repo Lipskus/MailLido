@@ -1851,3 +1851,7 @@ W największych różnicach 10, 31, 20 i 52 widać podświetlone wiersze lub kom
 ### F2 · 19 i 46 · próby 23 i 59. F3 · ponowienie 03
 
 Lokalny odbiornik SMTP potwierdził 30 oryginałów w 15 językach. Tekst i HTML podglądu kampanii korzystają z podpisu wybranej skrzynki i języka. Zmiana skrzynki odwołuje wcześniejsze zatwierdzenie. Osobno sprawdzono zapisany Reply-To i znaki specjalne podpisu. W próbie 03 z terminala proces kończył się przed opróżnieniem bufora standardowego wyjścia. Po poprawce pięć lokalnych sprawdzeń obsługi terminala przeszło, ponowna próba Django w CI trwa.
+
+### F3 · 59 · zwykła odpowiedź na newsletter
+
+Próba łączy odpowiedź z Message-ID z lokalnego odbiornika SMTP. Sprawdza jednokrotny zapis po podwójnym pobraniu, aktywną listę A, odmowę dla B i brak kolejnego kroku po terminie. Wynik wymaga potwierdzenia w Actions.
