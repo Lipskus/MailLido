@@ -3798,3 +3798,19 @@ main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid
 .letterTemplates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.35em}
 .letterTemplates button{text-align:left;overflow-wrap:anywhere;border-bottom:1px solid var(--line);border-radius:0}
 .letterExample{white-space:pre-wrap;overflow-wrap:anywhere;max-height:46dvh;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:.5em;padding:1em}
+
+.dealList .pipelineToggle{display:none}
+@media(min-width:1001px){
+ main[data-screen="30"] .grid.salesDesk.dealList.pipelineHidden{grid-template-columns:minmax(0,1fr)}
+ .dealList.pipelineHidden>#pipelinePanel{display:none}
+ .dealList.pipelineHidden [data-action=showPipeline],.dealList:not(.pipelineHidden) [data-action=hidePipeline]{display:inline-flex}
+ .dealList [data-action=hidePipeline]{font-size:1.55em;line-height:1;min-width:1.65em;min-height:1.65em;justify-content:center;color:var(--ink)}
+}
+.queueRange{display:flex;align-items:center;gap:.32em;flex:none;margin-inline-start:.5em}
+.queueRange button{padding:.37em .76em;white-space:nowrap;min-height:2.25em}
+.queueRange button svg{margin-right:.45em}
+.queueRange [data-action^="stepQueue:"]{font-size:1.35em;min-height:1.66em;line-height:1;padding:.12em .53em}
+@media(max-width:1000px){main[data-screen="26"] .queueTabs{flex-wrap:wrap}.queueRange{margin-inline-start:0}}
+.mergeOutcome{display:grid;gap:.22em;overflow-wrap:anywhere}
+.mergeOutcome[data-result=profile] small{color:var(--accent);font-weight:650}
+.mergeOutcome[data-result=history] small{font-weight:500}

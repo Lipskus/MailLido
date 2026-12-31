@@ -407,3 +407,38 @@ def test_directory_mapping_audit_requires_one_event_per_person(sample, monkeypat
     assert not Person.objects.exists()
     assert not AffiliationChange.objects.exists()
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["incoming", "office", "existing"])
+def test_mapping_rejects_personal_and_office_overlap(sample, monkeypatch, commit, defect):
+    from directory import legacy
+
+    user, plan = sample
+    company = Company.objects.get()
+    other = Company.objects.create(name="Marina", name_key="marina")
+    identity = RecipientIdentity.objects.create(email="frontdesk@port.example")
+    office = CompanyInbox.objects.create(identity=identity, company=company)
+    original = legacy.record_affiliations
+    if defect == "existing":
+        old = Person.objects.create(owner=user, name="Existing")
+        PersonAddress.objects.create(person=old, identity=identity, primary=True)
+
+    def inject(actor, person, operation, previous):
+        original(actor, person, operation, previous)
+        if defect == "incoming":
+            CompanyInbox.objects.get_or_create(identity_id=plan[0][0][0], company=other)
+        elif defect == "office":
+            extra = Person.objects.create(owner=user, name="Unexpected")
+            PersonAddress.objects.create(person=extra, identity=identity, primary=True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(legacy, "record_affiliations", inject)
+        with pytest.raises(Conflict, match="shared office"):
+            map_legacy_contacts(user, plan, commit=commit)
+    assert CompanyInbox.objects.get() == office
+    assert Person.objects.count() == PersonAddress.objects.count() == int(defect == "existing")
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    if defect != "existing":
+        assert map_legacy_contacts(user, plan, commit=True)["addresses"] == 3

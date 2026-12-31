@@ -21,6 +21,13 @@ def _source_records(rows):
     contacts = Contact.objects.filter(pk__in=rows)
     companies = Company.objects.filter(pk__in=contacts.values("company_record_id"))
     offices = CompanyInbox.objects.filter(company__in=companies)
+    # Both tables reference the identity separately. Neither foreign key
+    # prevents one mailbox from belonging to a company and a person.
+    if (
+        CompanyInbox.objects.filter(pk__in=rows).exists()
+        or PersonAddress.objects.filter(identity_id__in=offices.values("identity_id")).exists()
+    ):
+        raise Conflict("Resolve the shared office and personal address before mapping")
     protected = set(rows) | set(offices.values_list("identity_id", flat=True))
     links = RecipientLink.objects.filter(recipient_key__in=protected).values_list(
         "handle", "recipient_key", "locale", "expires_at", "provisioned"
@@ -125,8 +132,6 @@ def map_legacy_contacts(user, groups, *, commit=False):
         raise ValidationError("Each address requires one revision and one assignment")
     identities = RecipientIdentity.objects.select_for_update().filter(pk__in=revisions)
     if len(list(identities.order_by("pk"))) != len(revisions):
-        raise Conflict()
-    if CompanyInbox.objects.filter(pk__in=revisions).exists():
         raise Conflict()
     if PersonAddress.objects.filter(identity_id__in=revisions).exists():
         raise Conflict()

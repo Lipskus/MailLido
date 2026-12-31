@@ -248,3 +248,17 @@ test('09 · an unresolved delivery blocks only the affected pair and keeps the s
  await expect(page.locator('[data-merged-capacity]')).toHaveText('Liczba miejsc · 125 · Import')
  await expect(page.locator('.mergeHistory')).toContainText('Liczba miejsc · 120')
 })
+
+test('31 · po scaleniu rozróżnij wybrane wartości i zachowaną historię',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ await hit(page,'mergeChoice:1')
+ await page.locator('[name=confirm]').check()
+ await hit(page,'merge')
+ await page.reload()
+ const review=page.locator('.mergeReview')
+ await expect(review.locator('[data-result=profile]')).toContainText(['Kontakt handlowy','120'])
+ await expect(review.locator('[data-result=history]')).toContainText(['Kierowniczka zakupów','125'])
+ await expect(review.locator('[data-action=reviewMerge]')).toHaveCount(0)
+ await expect(review).not.toContainText('Wybierz stanowisko')
+ await expect(review.locator('tbody tr').last()).toContainText('Blokada marketingowa')
+})

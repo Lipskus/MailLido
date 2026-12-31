@@ -2569,3 +2569,12 @@ Wybór „Termin” porządkuje zadania w obrębie grupy według daty i godziny.
 [2868655](https://github.com/Lipskus/MailLido/actions/runs/52920795413) i [7e54b13](https://github.com/Lipskus/MailLido/actions/runs/52921045869) wykazały brak powrotu do lupy po Esc przy wpisanym zapytaniu. Obsługa Esc zamyka okno i ustawia fokus przy wyszukiwaniu. W historii kampanii zachowano zaznaczenie i stronę odbiorców. Zapisany szkic telefonu jest wspólny dla karty i planu dnia.
 
 14 → Szablony · można obejrzeć aktualną wersję, wrócić do listy, anulować i wstawić kopię na końcu wiadomości. Wstawienie nie zmienia adresów, załączników ani roboczej wersji w bibliotece. Bez wysłania. Dodano próbę w f2-template-history.
+
+### F2 · 13, 26 i 30 oraz F3 · 06 i 31
+
+- 13 · Po scaleniu widoczne jest osobno źródło wybranego stanowiska i liczby miejsc. Pozostałe wartości trafiają do historii. Obydwa adresy i ograniczenia pozostają widoczne.
+- 26 · Poprzedni i następny dzień roboczy oraz powrót do tygodnia. Podział miejsc i wykorzystanie rezerwy odpowiadają wybranemu dniowi. Zmiana daty nie zmienia kolejki.
+- 30 · Panel ustawień lejka można zamknąć na dużym ekranie. Po wyborze szansy wraca właściwy szkic prognozy. Zapis i odrzucenie są oddzielne. Kwoty i prawdopodobieństwa w tabeli zmieniają się dopiero po zapisie.
+- F3 · Katalog próbny sprawdza przed zapisem i przy odczycie wyniku, czy adres osoby nie figuruje jednocześnie jako skrzynka firmy. Konflikt wycofuje całą operację. Dodano sześć przypadków dla podglądu i zapisu.
+
+[6f67bc9](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · 574/574 testów. Wyszukiwanie po Esc przywraca fokus, wstawianie szablonu zachowuje szkic. Weryfikacja etykiety wykonawcy na ekranie 38 przeszła przy 360 i 390 px. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52922601776) · 9/9 zadań, 571 testów backendu, 46 usługi publicznej, 16 CRM i 5 odzyskiwania.
