@@ -670,14 +670,14 @@ body{--bg:#fefefe;--ink:#0b1325;--soft:#f6f8fa;--line:#dde1e6;--sel:#e0f8ed;--ac
 main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--line:#29313d;--sel:#11382f;background:var(--bg)}
 @media(min-width:1301px){
  main:not([data-screen="66"])>header{
-  display:grid;grid-template-columns:14.92% 6.73% 8.53% 6.42% 7.6% 8.98% 9% 5.63% 8.38% 1fr auto auto auto;
+  display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:14.92% 6.73% 8.53% 6.42% 7.6% 8.98% 9% 5.63% 8.38% 1fr auto auto auto;
   height:clamp(54px,3.8vw,68px);padding:0 1.15vw;gap:0;align-items:center;font-size:clamp(15px,1.19vw,20px)
  }
  main>header>a{justify-self:center;padding:.32em .45em .42em;font-size:.965em}
- main>header:not(.restrictedNav)>a:not(:first-child){font-size:1.04em;font-weight:600;letter-spacing:-.02em}
- main>header:not(.restrictedNav)>a.active{font-weight:700;border-width:5px}
+ main>header:not(.restrictedNav)>a:not(:first-child){font-size:1em;font-weight:400;letter-spacing:-.02em}
+ main>header:not(.restrictedNav)>a.active{font-size:1.04em;font-weight:700;border-width:5px}
  main>header>a.active{padding-inline:.72em}
- main>header>a:first-child{font-size:1em;justify-self:start;padding-left:.18em}
+ main>header>a:first-child{font-size:1em;justify-self:start;padding:.1em .45em .1em .18em}
  main>header img{width:9.44em}
  main>header>button{margin-left:1.24vw;justify-self:end;position:relative;bottom:.11em}
  main>header>button.flat{padding:.32em}

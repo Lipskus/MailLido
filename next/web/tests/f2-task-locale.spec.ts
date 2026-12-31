@@ -129,9 +129,9 @@ test('27 · położenie menu F1 i znak produktu we wszystkich 67 widokach',async
   const standalone=[53,60,61,62,63,64].includes(n)
   await expect(header).toHaveCount(standalone?0:1)
   await expect((standalone?main:header).getByRole('img',{name:'MailLido'})).toHaveAttribute('src',n===67?'logo-dark.svg':'logo.svg')
+  if(!standalone)expect(await header.evaluate(outsideHeader),'belka '+n).toEqual([])
   if(standalone||n===66)continue
-  const links=header.locator(':scope > a:not(:first-child)')
-  const centers=await links.evaluateAll(nodes=>nodes.map(a=>{const r=a.getBoundingClientRect();return r.x+r.width/2}))
+  const centers=await header.locator(':scope > a:not(:first-child)').evaluateAll(nodes=>nodes.map(a=>{const r=a.getBoundingClientRect();return r.x+r.width/2}))
   expect(centers,'ekran '+n).toHaveLength(8)
   const reference=[302,421,537,644,773,912,1025,1134]
   centers.forEach((value,i)=>expect(Math.abs(value-reference[i]),'ekran '+n+' link '+i).toBeLessThanOrEqual(2))
@@ -153,4 +153,33 @@ for(const width of [768,1051])test('27 · czytelne przyciski i listy przy '+widt
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
   if(n===27)expect(await main.locator('[data-action=sortAttempts]').first().evaluate(el=>el.clientWidth)).toBeGreaterThan(70)
  }
+})
+
+function outsideHeader(header:Element){
+ const frame=header.getBoundingClientRect()
+ return Array.from(header.querySelectorAll(':scope > a,:scope > button,img')).filter(node=>{
+  const r=node.getBoundingClientRect()
+  return r.width>0&&(r.top<frame.top-.5||r.bottom>frame.bottom+.5||
+   r.left<frame.left-.5||r.right>frame.right+.5||node.scrollWidth>node.clientWidth+1)
+ }).map(node=>node.getAttribute('aria-label')||node.textContent||node.tagName)
+}
+
+test('27 · podkreślenie i aktywne obszary pozostają wewnątrz belki',async({page})=>{
+ await page.goto('/f2/#/kampanie')
+ const header=page.locator('main>header')
+ const campaigns=header.getByRole('link',{name:'Kampanie'})
+ await expect(campaigns).toHaveAttribute('aria-current','page')
+ for(const width of [1051,1280,1300,1301,1366,1440,1536,1586,1680,1920]){
+  await page.setViewportSize({width,height:992})
+  await expect(campaigns).toBeVisible()
+  expect(await header.evaluate(outsideHeader),'szerokość '+width).toEqual([])
+ }
+ await header.getByRole('link',{name:'Plan'}).click()
+ await expect(header.getByRole('link',{name:'Plan'})).toHaveAttribute('aria-current','page')
+ await header.locator('[data-action=menu]').click()
+ await page.locator('dialog [data-action=role]').click()
+ await expect(header).toHaveClass(/restrictedNav/)
+ await expect(header.getByRole('link',{name:'Moje zadania'})).toHaveAttribute('aria-current','page')
+ await header.getByRole('link',{name:'Konto'}).click()
+ await expect(header.locator('[aria-current]')).toHaveText('Konto')
 })

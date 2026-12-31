@@ -512,13 +512,17 @@ function notificationButton(){
  const text=agendaDE()?'Ungelesen':'Nieprzeczytane'
  return button.replace('<button','<button data-unread="'+count+'" aria-description="'+text+': '+count+'"')
 }
+function headerLink(destination,label,current){
+ if(!current)return link(destination,label)
+ return '<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>'
+}
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
-  link(32,productMark())+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+accountMenu()+'</header>'
+  link(32,productMark())+headerLink(32,'Moje zadania',id===32)+headerLink(59,'Konto',id===59)+accountMenu()+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,productMark())+ids.map(i=>{
   const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
-  return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
+  return headerLink(destination,label,active(id)===i)
  }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+notificationButton()+accountMenu()+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'

@@ -24,6 +24,8 @@
 
 **F3 · pola własne przy przenoszeniu kontaktów.** Katalog próbny odróżnia wartość logiczną od liczby przy łączeniu adresów, odczycie osoby i końcowej kontroli źródła. Po zmianie katalogu w F3 przeszło 13 dodatkowych prób PostgreSQL.
 
+**F2 · wspólna belka, próba 27.** W 1586 px obszar linków wystawał o prawie 3 px pod dolną krawędź. Po poprawce zaznaczenie pozostaje w belce. Tylko aktywna sekcja jest pogrubiona, a konto z dostępem do zadań rozpoznaje bieżącą stronę także w czytniku ekranu. Lokalnie 40/40 prób, w tym przegląd 67 tras i pomiar na 10 szerokościach. Trwa próba belki w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|
