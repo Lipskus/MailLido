@@ -1616,7 +1616,7 @@ document.addEventListener('input',e=>{
  }
  if(id===19&&name==='testSender'){s.testSender=value;delete s.previewSignature}
  if(id===19&&name==='listChoice')field('subscription').checked=subscribed(value)
- if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language','richSample'].includes(name)){
+ if(id===19&&field('subscription')&&['listChoice','second','basis','subscription','offline','all','language','richSample','testSender'].includes(name)){
   delete s.previewSignature
   if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
@@ -2021,7 +2021,13 @@ const sampleLanguages={
  LT:['Laba diena,','ar galėtume aptarti prieplaukos veiklą?','Siunčiu sutartą dokumentą.','Komandos naujienos','Komanda','Atsakykite STOP arba atidarykite nuorodą:','Atsisakyti prenumeratos','Susitikimo darbotvarkė','Diegimo apimtis','Darbų grafikas'],
  LV:['Labdien!','Vai varam pārrunāt jahtu ostas darbību?','Nosūtu saskaņoto dokumentu.','Komandas jaunumi','Komanda','Atbildiet ar STOP vai atveriet saiti:','Atteikties no abonementa','Tikšanās darba kārtība','Ieviešanas apjoms','Darbu grafiks'],
  IT:['Buongiorno,','possiamo parlare della gestione del porto turistico?','Invio il documento concordato.','Novità dal team','Team','Rispondi STOP o visita','Annulla iscrizione','Ordine del giorno','Ambito di attuazione','Calendario dei lavori'],
- FR:['Bonjour,','pouvons-nous parler de la gestion du port de plaisance ?','Je vous envoie le document convenu.','Actualités de l’équipe','Équipe','Répondez STOP ou consultez','Se désabonner','Ordre du jour','Périmètre du déploiement','Calendrier des travaux']
+ FR:['Bonjour,','pouvons-nous parler de la gestion du port de plaisance ?','Je vous envoie le document convenu.','Actualités de l’équipe','Équipe','Répondez STOP ou consultez','Se désabonner','Ordre du jour','Périmètre du déploiement','Calendrier des travaux'],
+ ES:['Buenos días,','¿podemos hablar de la gestión del puerto deportivo?','Le envío el documento acordado.','Noticias del equipo','Equipo','Responda STOP o visite','Cancelar suscripción','Orden del día','Alcance de la implementación','Calendario de trabajo'],
+ UK:['Добрий день!','Чи можемо обговорити управління мариною?','Надсилаю узгоджений документ.','Новини команди','Команда','Надішліть STOP у відповідь або перейдіть за посиланням:','Відписатися','Порядок денний','Обсяг впровадження','Графік робіт'],
+ NL:['Goedendag,','kunnen we het beheer van de jachthaven bespreken?','Hierbij het afgesproken document.','Teamnieuws','Team','Antwoord met STOP of ga naar','Afmelden','Agenda','Omvang van de implementatie','Werkplanning'],
+ CS:['Dobrý den,','můžeme probrat správu přístavu?','Posílám dohodnutý dokument.','Novinky týmu','Tým','Odpovězte STOP nebo použijte odkaz:','Odhlásit odběr','Program schůzky','Rozsah zavedení','Harmonogram prací'],
+ SK:['Dobrý deň,','môžeme prebrať správu prístavu?','Posielam dohodnutý dokument.','Novinky tímu','Tím','Odpovedzte STOP alebo použite odkaz:','Odhlásiť odber','Program stretnutia','Rozsah zavedenia','Harmonogram prác'],
+ PT:['Bom dia,','podemos falar sobre a gestão da marina?','Envio o documento acordado.','Notícias da equipa','Equipa','Responda STOP ou consulte','Cancelar subscrição','Ordem de trabalhos','Âmbito da implementação','Calendário de trabalho']
 }
 function original(kind,lang='PL'){
  const [greeting,question,letter,news,team]=sampleLanguages[lang]
@@ -2031,17 +2037,26 @@ function original(kind,lang='PL'){
  return body+'\nAdam Kowalski · '+team+'\n'+requiredFooter(kind,lang)
 }
 function richKind(kind){return kind==='Marketing'||kind==='Newsletter'}
-function formattedSample(lang='PL'){
- const [,,,news,team,,cancel]=sampleLanguages[lang]
- return '<html><body><p>'+esc(news)+'</p><p>Adam Kowalski · '+esc(team)+
+function batchBody(kind,lang='PL',sender=email){
+ const profile=identity(sender,lang)
+ if(kind==='Cold mailing')return coldSampleBody(original(kind,lang),lang,profile)
+ const [, ,letter,news]=sampleLanguages[lang]
+ if(kind==='Korespondencja')return letter+'\n'+profile.signature
+ return [news,profile.signature,requiredFooter(kind,lang)].join('\n')
+}
+function formattedSample(lang='PL',sender=email){
+ const [,,,news,,,cancel]=sampleLanguages[lang]
+ return '<html><body><p>'+esc(news)+'</p><p>'+esc(identity(sender,lang).signature).replaceAll('\n','<br>')+
   '<br><a href="https://link.zespol.example/r/demo">'+esc(cancel)+'</a></p></body></html>'
 }
 function previewBatch(){
  const input=ruleInputs()
  const [title,scope,schedule]=sampleLanguages[val('language')].slice(7)
  const document=s.kind==='Korespondencja'&&input.second?[title,'1. '+scope,'2. '+schedule].join('\n'):undefined
- const html=richKind(s.kind)&&field('richSample')?.checked?formattedSample(val('language')):undefined
- return {kind:s.kind,policy:input,document,html,lang:val('language'),body:original(s.kind,val('language')),address:s.mail,sender:val('testSender')||email}
+ const sender=val('testSender')||email,lang=val('language')
+ const reply=identity(sender,lang).reply
+ const html=richKind(s.kind)&&field('richSample')?.checked?formattedSample(lang,sender):undefined
+ return {kind:s.kind,policy:input,document,html,lang,body:batchBody(s.kind,lang,sender),address:s.mail,sender,reply:reply===sender?undefined:reply}
 }
 // Local fixture only. Each EML represents exactly one accepted envelope.
 function proofFile(proof,index){
@@ -2072,6 +2087,7 @@ function controlBatch(action){
  const batch=previewBatch(),reason=outreachReason(s.kind,batch.policy)
  const signature=JSON.stringify(batch)
  if(!accounts().includes(batch.sender)||inactiveAccount(batch.sender))return notice('Skrzynka jest nieaktywna.')
+ if(batch.reply&&(!accounts().includes(batch.reply)||inactiveAccount(batch.reply)))return notice('Sprawdź połączony adres Reply-To.')
  if(reason||!batch.address)return notice(reason||'Brak adresu')
  if([batch.address,batch.sender].some(value=>/[\r\n]/.test(value)))return notice('Sprawdź adresy.')
  if(action==='signBatch'){
@@ -2092,7 +2108,7 @@ function controls(){
  const d={...s.rules,subscription:subscribed(s.rules?.list)}
  const kind=s.kind
  const reason=outreachReason(kind,d)
- const body=original(kind,s.fields[19]?.language)
+ const body=batchBody(kind,s.fields[19]?.language,s.testSender)
  const rich=richKind(kind)&&s.richSample
  return stack(heading('Kontrola kontaktu · '+esc(directoryName())),select('testSender','Skrzynka próbna',accounts(),s.testSender),row(
   check('basis','Potwierdzona dopuszczalność',d.basis),
@@ -2102,7 +2118,7 @@ function controls(){
   richKind(kind)?check('richSample','Dodaj wersję HTML obok tekstu',rich):'',btn('rules','Sprawdź odbiorcę'),
   reason?'<p class="warning">'+reason+'</p>':mint('Dopuszczony do dalszej kontroli'),
   heading('Oryginał próbny · '+kind),'<pre class="source">'+(kind==='Korespondencja'&&d.second?'multipart/mixed · Ustalenia.txt\n':'')+'Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
-  rich?stack(heading('Wersja HTML · kod'),'<pre class="source">'+esc(formattedSample(s.fields[19]?.language))+'</pre>'):'',
+  rich?stack(heading('Wersja HTML · kod'),'<pre class="source">'+esc(formattedSample(s.fields[19]?.language,s.testSender))+'</pre>'):'',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
   ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))

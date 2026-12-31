@@ -255,7 +255,7 @@ for(const kind of [2,3])test('59 · switching to HTML cannot bypass contact basi
  await expect(format).toHaveCount(0)
 })
 
-test('59 · localized samples keep matching plain and HTML bodies across all nine languages',async({page})=>{
+test('59 · localized samples keep matching plain and HTML bodies across all fifteen languages',async({page})=>{
  test.setTimeout(80000)
  const languages=[
   ['PL','Dzień dobry','Informacje zespołu','Zrezygnuj'],
@@ -266,7 +266,13 @@ test('59 · localized samples keep matching plain and HTML bodies across all nin
   ['LT','Laba diena','Komandos naujienos','Atsisakyti prenumeratos'],
   ['LV','Labdien','Komandas jaunumi','Atteikties no abonementa'],
   ['IT','Buongiorno','Novità dal team','Annulla iscrizione'],
-  ['FR','Bonjour','Actualités de l’équipe','Se désabonner']
+  ['FR','Bonjour','Actualités de l’équipe','Se désabonner'],
+  ['ES','Buenos días','Noticias del equipo','Cancelar suscripción'],
+  ['UK','Добрий день','Новини команди','Відписатися'],
+  ['NL','Goedendag','Teamnieuws','Afmelden'],
+  ['CS','Dobrý den','Novinky týmu','Odhlásit odběr'],
+  ['SK','Dobrý deň','Novinky tímu','Odhlásiť odber'],
+  ['PT','Bom dia','Notícias da equipa','Cancelar subscrição']
  ]
  await page.goto(campaign)
  await hit(page,'kind:1')
@@ -284,7 +290,7 @@ test('59 · localized samples keep matching plain and HTML bodies across all nin
  }
  await page.reload()
  const files=page.locator('a[download$=".eml"]')
- await expect(files).toHaveCount(18)
+ await expect(files).toHaveCount(languages.length*2)
  const messages=await files.evaluateAll(nodes=>nodes.map(node=>decodeURIComponent(node.getAttribute('href')!.split(',')[1])))
  const originals=capture(messages)
  for(const [i,[code,greeting,news,cancel]] of languages.entries()){
@@ -317,4 +323,37 @@ test('59 · full hold checks forwarding before clearing either draft',async({pag
  await to.fill('kolega@firma.example')
  await hit(page,'forwardMail')
  await expect(page.locator('[data-forwarded]')).toBeVisible()
+})
+
+test('23/59 · podpis i Reply-To odpowiadają parze skrzynki i języka w obu częściach EML',async({page})=>{
+ await page.goto('/f2/#/nadawca-i-podpis')
+ await page.locator('[name=locale]').selectOption('DE')
+ await page.locator('[name=signature]').fill('Team <Nord> & Hafen')
+ await page.locator('[name=reply]').fill('biuro@zespol.example')
+ await hit(page,'save')
+ await page.goto(campaign)
+ await hit(page,'kind:2')
+ await page.locator('[name=basis]').check()
+ await page.locator('[name=language]').selectOption('DE')
+ await page.locator('[name=richSample]').check()
+ const preview=page.locator('.source').first()
+ await expect(preview).toContainText('Team <Nord> & Hafen')
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ await page.locator('[name=testSender]').selectOption('biuro@zespol.example')
+ await expect(preview).not.toContainText('Team <Nord> & Hafen')
+ await hit(page,'runBatch')
+ const files=page.locator('a[download$=".eml"]')
+ await expect(files).toHaveCount(1)
+ await hit(page,'signBatch')
+ await hit(page,'runBatch')
+ await page.reload()
+ await expect(files).toHaveCount(2)
+ const raw=await files.evaluateAll(links=>links.map(el=>decodeURIComponent(el.getAttribute('href')!.split(',')[1])))
+ expect(raw[0]).toContain('Reply-To: biuro@zespol.example')
+ const [one,two]=capture(raw)
+ expect(one.body).toContain('Team <Nord> & Hafen')
+ expect(one.html).toContain('Team &lt;Nord&gt; &amp; Hafen')
+ expect(two.body).not.toContain('Nord')
+ expect(two.html).not.toContain('Nord')
 })

@@ -29,6 +29,7 @@ def bootstrap():
     if pid == 0:
         try:
             call_command("bootstrap_owner", username="owner", workspace="Port")
+            sys.stdout.flush()
         except Exception:
             os._exit(1)
         os._exit(0)
