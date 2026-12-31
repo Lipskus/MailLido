@@ -351,6 +351,32 @@ function previewBounds(){
   !value?field('required').checked?'Wartość wymagana':'Pole opcjonalne':
   !Number.isSafeInteger(+value)||+value<+low||+value>+high?'Wartość poza zakresem':'Wartość poprawna'
 }
+function rememberBerths(){
+ if(delegate||limited()||!field('sharedName')||!field('min'))return
+ s.berthDraft={
+  revision:Number(root.querySelector('[data-revision]').dataset.revision),
+  name:field('sharedName').value,min:field('min').value,max:field('max').value,
+  required:field('required').checked,sampleBerths:field('sampleBerths').value
+ }
+ persist()
+}
+function berthEditor(record,uses){
+ const edit=s.berthDraft||{...s.fields[11],...record}
+ const outdated=edit.revision!==record.revision
+ const version='<small data-revision="'+edit.revision+'">Wersja '+edit.revision+'</small>'
+ const controls=row(btn('renameField','Zapisz etykietę','small'),btn('refreshField','Odczytaj aktualną wersję','small'))
+ return '<div class="stack berthEditor">'+
+  between(heading(esc(record.name)),version)+
+  (outdated?'<p role="alert">Konflikt edycji. Szkic dotyczy poprzedniej wersji. Odczyt aktualnej wersji zastąpi szkic.</p>':'')+
+  row(input('sharedName','Etykieta',edit.name,'text','maxlength="60" required'),input('key','Klucz','berths','text','readonly'))+
+  row('<label>Typ pola<input readonly value="Liczba całkowita"></label>','<label>Dotyczy<input readonly value="Firma"></label>')+
+  controls+heading('Walidacja')+
+  row(input('min','Wartość minimalna',edit.min??'0','number'),input('max','Wartość maksymalna',edit.max??'10000','number'))+
+  check('required','Wymagane w formularzach dodawania i edycji',edit.required)+
+  row(input('sampleBerths','Przykład wartości',edit.sampleBerths??'120','number'),'<span id="fieldPreview" aria-live="polite"></span>')+
+  '<div class="fieldNotice">'+icon('caution')+' <b>Uwaga przed zmianą</b><p>Klucz berths pozostaje stały. Sprawdź wartości w '+uses+' użyciach przed zmianą zakresu. Zapis nie przeliczy istniejących danych.</p></div>'+
+  row(spacer,btn('cancelDefinition','Anuluj'),save(icon('file')+' Zapisz zmiany'))+'</div>'
+}
 function sharedField(record){
  return box(heading('Etykieta współdzielona · berths'),input('sharedName','Etykieta',record.name),'<span data-revision="'+record.revision+'">Wersja '+record.revision+'</span>',row(btn('renameField','Zapisz etykietę'),btn('refreshField','Odczytaj aktualną wersję')))
 }
@@ -423,7 +449,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['mailMarks','directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','searchOrder','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['berthDraft','mailMarks','directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','searchOrder','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -1266,7 +1292,7 @@ function render(){
  if(s.workspace){root.lang='pl';root.innerHTML=id===64?screen(64):emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
- if(!denied&&!replyPerson()&&id!==45&&id!==28&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
+ if(!denied&&!replyPerson()&&id!==45&&id!==28&&id!==11&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
  const el=root.querySelector('[name="'+key+'"]')
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
@@ -1638,7 +1664,7 @@ function action(a,k){
  case 'peerMatch':return peerCommand('match',{key:peerState?.records?.[+k]?.key})
  case 'peerWithdraw':return peerCommand('withdraw')
  case 'refreshPeer':delete s.draftVersion;if(team.remote)return render();team.postMessage({kind:'ready'});return
- case 'cancelDefinition':case 'refreshField':render();return
+ case 'cancelDefinition':case 'refreshField':delete s.berthDraft;persist();render();return
  case 'newDefinition':
   if(id===11&&!limited()&&!delegate&&!s.withdrawn)newDefinition()
   return
@@ -1667,7 +1693,9 @@ function action(a,k){
   if(!name)return notice('Podaj nazwę pola.')
   if(delegate)return peerCommand('label',{name,revision})
   if(revision!==(s.sharedField?.revision||0))return notice('Konflikt edycji. Odczytaj aktualną wersję.')
-  s.sharedField={name,revision:revision+1};shareState();break
+  s.sharedField={name,revision:revision+1}
+  if(s.berthDraft)Object.assign(s.berthDraft,s.sharedField)
+  shareState();break
  }
  case 'grantSchedule':if(delegate||!team)return;s.shareSchedule=!s.shareSchedule;shareState();break
  case 'grantReport':
@@ -6148,10 +6176,10 @@ function screen(n){
   const headers=['Etykieta','Klucz','Typ','Użycia'].map((name,i)=>btn('sortDefinition:'+i,name,'flat').replace('<button','<button aria-label="Sortuj: '+name+'"'))
   const symbols={'Tekst':'label','Liczba':'numbers','Data':'date','Tak / Nie':'check','Lista wyboru':'bullets'}
   const entries=defs.flatMap(([label,key,type,count],i)=>filter!=='Wszystkie typy'&&type!==filter?[]:[[btn('pickDefinition:'+i,icon(symbols[type])+label,i===(s.defIndex??2)?'current':'flat'),key,type,count]])
-  return intro+grid(stack(row(limited()||delegate||s.withdrawn?'':btn('newDefinition','＋ Dodaj pole własne','primary'),link(9,'Import'),link(5,'Kontakty'),spacer,select('defFilter','',['Wszystkie typy',...customTypes],filter,'Filtr typów pól')),table(headers,entries)),
-   stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),row(input('sampleBerths','Podgląd wartości','120','number'),'<span id="fieldPreview" aria-live="polite"></span>'),
-    '<div class="fieldNotice">'+icon('bell')+' <b>Uwaga przed zmianą</b><p>Klucz berths pozostaje stały. Sprawdź wartości w 132 użyciach przed zmianą zakresu. Zapis nie przeliczy istniejących danych.</p></div>',
-    row(spacer,btn('cancelDefinition','Anuluj'),save('Zapisz pole'))):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),extra?stack('Pole kontaktu · stały klucz',extra.options?esc(extra.options.join(' · ')):'',link(5,'Edytuj wartość w kontakcie')):panels(11).detail),'definitionDesk')
+  const trail='<nav aria-label="Położenie">'+link(5,'Kontakty')+' / <span aria-current="page">Pola własne</span></nav>'
+  const fieldIntro=title(names[10],trail,spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
+  return fieldIntro+grid(stack(row(limited()||delegate||s.withdrawn?'':btn('newDefinition','＋ Dodaj pole własne','primary'),link(9,'Import'),spacer,select('defFilter','',['Wszystkie typy',...customTypes],filter,'Filtr typów pól')),table(headers,entries)),
+   stack(log,(s.defIndex??2)===2?berthEditor(record,defs[2][3]):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),extra?stack('Pole kontaktu · stały klucz',extra.options?esc(extra.options.join(' · ')):'',link(5,'Edytuj wartość w kontakcie')):panels(11).detail),'definitionDesk')
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
@@ -7608,9 +7636,11 @@ function extra(a,k){
    const name=val('sharedName')
    if(!name)return notice('Podaj nazwę pola.')
    delete values.sharedName
+   delete values.defFilter
    delete values.sampleBerths
    delete values.key
    if(!val('min')||!val('max')||![+val('min'),+val('max')].every(Number.isSafeInteger)||+val('min')>+val('max'))return notice('Sprawdź zakres liczb całkowitych.')
+   delete s.berthDraft
    s.sharedField={name,revision:revision+1}
   }
   if(id===48){
@@ -8518,7 +8548,10 @@ document.addEventListener('input',e=>{
   if(value!=='Wszystkie typy'&&definitions()[s.defIndex??2][2]!==value)s.defIndex=definitions().findIndex(d=>d[2]===value)
   persist();render();field('defFilter')?.focus();return
  }
- if(id===11&&['min','max','required','sampleBerths'].includes(name))previewBounds()
+ if(id===11&&!dialog.open&&['sharedName','min','max','required','sampleBerths'].includes(name)){
+  rememberBerths()
+  previewBounds()
+ }
  if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){
   if(e.target.id==='agendaAll')for(const el of root.querySelectorAll('input[data-agenda]'))el.checked=e.target.checked
   syncAgendaPicker()

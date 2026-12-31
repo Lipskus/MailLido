@@ -26,6 +26,8 @@
 
 **F2 · wspólna belka, próba 27.** W 1586 px obszar linków wystawał o prawie 3 px pod dolną krawędź. Po poprawce zaznaczenie pozostaje w belce. Tylko aktywna sekcja jest pogrubiona, a konto z dostępem do zadań rozpoznaje bieżącą stronę także w czytniku ekranu. Lokalnie 40/40 prób, w tym przegląd 67 tras i pomiar na 10 szerokościach. W CI linki mieszczą się w belce. W 60 widokach zmieniły się wyłącznie pierwsze 63 wiersze pikseli. W górnych 64 px tych ekranów liczba dużych różnic względem F1 zmalała z 958 802 do 924 250. Na 43 ekranach wynik się poprawił, na 17 pogorszył. Bez zmian w 53, 60–64 i 66.
 
+**F2 · pola własne 11, próby 09 i 51.** Zmiana filtra i odświeżenie zachowują szkic wraz z numerem wersji. Zapis nazwy nie zapisuje zakresu. Poprzedni filtr nie zastępuje nowego po zapisie pola. W edytorze klucz jest obok etykiety, opis walidacji poprzedza zakres, a ostrzeżenie i zapis są poniżej przykładu. Lokalnie 58/58 prób, w tym 12 szerokości. Trwa próba pól własnych w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|
