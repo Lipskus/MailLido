@@ -1803,3 +1803,7 @@ Przed odłączeniem widać skutki dla kolejki, rezygnacji, otwarć i kliknięć.
 ### F3 · 22 · dostęp do tematów w jednej skrzynce
 
 W lokalnej konfiguracji Django ekran 41 wystawia klucz na 15 minut. Po zmianie ekranu czyści jednorazową wartość. Po odświeżeniu właściciel może odwołać klucz po identyfikatorze. Odpowiedzi zawierające sekret lub temat mają Cache-Control no-store. Dodano próby z dwoma profilami przeglądarki i z awarią dziennika w czasie wystawienia, odczytu i odwołania. Wynik oczekuje na CI. Zwykły prototyp nadal pracuje na przykładowych danych, a API produkcyjne pozostaje bez zmian.
+
+### F2 · 55 i 67 · próby 26–27
+
+Zmieniono odstępy tabel, szerokości kolumn i opis danych osobnej usługi rezygnacji. W ciemnym widoku strzałki przechodzą po widocznych sprawach w kolejności tabeli. Lokalnie 11 pozycji w obu kierunkach z przeładowaniem i powrotem do szkicu, kontrola szerokości 04/55/67 bez błędów. Na F3 [398 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52869600725/job/163671415147) przeszło, w tym wycofanie zmian po awarii audytu.

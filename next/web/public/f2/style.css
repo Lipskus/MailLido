@@ -2434,3 +2434,33 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
 .queueHistory .row:has([name=historySender]){align-items:flex-end}
 .queueTabs a[aria-current=page]{font-weight:700}
 @media(max-width:760px){.queueHistory table{min-width:74em}.queueHistory .scroll{overflow:auto}}
+@media(min-width:1200px){
+ main[data-screen="55"] .backupDesk>aside{padding:1.04em 1.04em .6em .84em}
+ main[data-screen="55"] .backupDesk aside .pairArchive h2{margin-bottom:.05em;font-size:1.59em}
+ main[data-screen="55"] .backupDesk aside .pairArchive>small{font-size:1em;margin-left:2.9em;line-height:1.23}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{max-width:48em}
+ main[data-screen="55"] .backupDesk aside .pairArchive>.scroll{margin-top:.9em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td{padding-block:.16em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th{padding-block:.48em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:first-child{width:21%}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(2){width:11.5%}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(3){width:19%}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(4){width:17%}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive{padding-top:.75em;margin-top:1.05em}
+ main[data-screen="55"] .backupDesk .pairSummary>div+div{border-left:1px solid var(--line);padding-left:1.1em}
+ main[data-screen="55"] .backupDesk aside>.box>.between{margin-bottom:.45em}
+ main[data-screen="55"] .backupDesk>section{padding:1.4em 1.65em}
+ main[data-screen="55"] .backupDesk>section h2{font-size:1.16em}
+}
+.nightDesk .agendaNavigation .row{gap:.32em;align-items:center}
+.nightDesk .agendaNavigation button.flat{font-size:1.15em;padding:.2em .48em}
+.nightDesk .agendaNavigation button:disabled{opacity:.42}
+.nightDesk>aside>.stack>.agendaNavigation+h2.agendaHeadline{border:0;padding:0;margin:0;font-size:1.55em;line-height:1.18}
+.nightDesk>aside .agendaContact dt svg{color:inherit}
+@media(min-width:1200px){
+ main[data-screen="67"] .nightDesk>aside>.stack{gap:.65em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact{gap:.22em;padding-block:.5em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child{padding-block:.58em .72em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:.61em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.27em .39em}
+}

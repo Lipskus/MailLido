@@ -228,3 +228,30 @@ test('27 · only a saved call assigned to the current user can be completed in T
  await expect(page.locator('[name=agendaNote]')).toHaveValue('Robocza')
  await expect(finish).toHaveCount(0)
 })
+
+test('27 · strzałki w ciemnym widoku uwzględniają filtry, sortowanie i osobne notatki',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ await page.locator('[name=agendaType]').selectOption('Wiadomości')
+ await page.locator('[name=agendaSort]').selectOption('Firma')
+ const ids=await page.locator('tr[data-agenda-group] [data-agenda]').evaluateAll(els=>els.map(el=>el.getAttribute('data-agenda')))
+ expect(ids.length).toBeGreaterThan(2)
+ await page.locator('[data-action="agendaItem:'+ids[0]+'"]').click()
+ const note=page.locator('[name=agendaNote]')
+ const back=page.getByRole('button',{name:'Poprzednia sprawa'})
+ const forward=page.getByRole('button',{name:'Następna sprawa'})
+ await note.fill('Tylko pierwsza sprawa')
+ await expect(back).toBeDisabled()
+ for(const id of ids.slice(1)){
+  await forward.click()
+  await expect(page.locator('tr.chosen [data-agenda]')).toHaveAttribute('data-agenda',String(id))
+  await expect(note).toHaveValue('')
+ }
+ await expect(forward).toBeDisabled()
+ await page.reload()
+ for(const id of ids.slice(0,-1).reverse()){
+  await back.click()
+  await expect(page.locator('tr.chosen [data-agenda]')).toHaveAttribute('data-agenda',String(id))
+ }
+ await expect(note).toHaveValue('Tylko pierwsza sprawa')
+ await expect(back).toBeDisabled()
+})

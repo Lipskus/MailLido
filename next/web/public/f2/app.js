@@ -3137,7 +3137,8 @@ function daily(){
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
  const chosen=visible.filter(x=>s.agendaSelection?.includes(x.i))
  const groupRows=group=>visible.filter(x=>x.group===group)
- const lines=['Zaległe','Do odpowiedzi','Dzisiaj','Nadchodzące','Do ustalenia','Bez terminu','Odłożone','Wykonane'].map(group=>{
+ const order=['Zaległe','Do odpowiedzi','Dzisiaj','Nadchodzące','Do ustalenia','Bez terminu','Odłożone','Wykonane']
+ const lines=order.map(group=>{
   const batch=groupRows(group)
   const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+group+' · '+batch.length+'</th></tr>'
   return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="Zaznacz sprawę · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+x.priority+'</span></td>':'')+'</tr>').join(''):''
@@ -3192,7 +3193,7 @@ function daily(){
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
   const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+' Oznacz jako wykonane'):''
-  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):i&&!s.withdrawn?btn('manageCase:'+i,'Obsłuż sprawę'):'',finish)+'</div>'
+  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):i&&!s.withdrawn?btn('manageCase:'+i,'Obsłuż sprawę'):'',dark?'':finish)+'</div>'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
@@ -3205,7 +3206,11 @@ function daily(){
   const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,icon('date')+' Kalendarz'))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
   const timeLine=row(tag(esc(when)),tag(status),rank)
-  detail=stack(dark?subjectLine:identity,dark?timeLine:subjectLine,dark?identity:timeLine,
+  const ordered=order.flatMap(groupRows)
+  const position=ordered.indexOf(current)
+  const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
+  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),spacer,navigate(-1,'Poprzednia sprawa'),navigate(1,'Następna sprawa'))+'</div>'
+  detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,icon('date'),esc(when)):subjectLine,dark?identity:timeLine,
   dark?contact:description,dark?row(thread,link(32,'Plan działania')):contact,
   dark?stack(heading('Opis'),description,threadHistory(c)):tabs,
   actions,c.closedReason&&c.folder==='Archiwum'?mint('Zamknięto · '+esc(c.closedReason)):'',
@@ -3495,7 +3500,7 @@ function backupDesk(){
  if(s.oldestPairFirst)pairs.reverse()
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
-  const note=core?'Konta, kontakty, kampanie, poczta i pliki. Powiązania adresów pozostają w CRM.':'Losowe identyfikatory i zdarzenia rezygnacji. Bez listy kontaktów CRM.'
+  const note=core?'Konta, kontakty, firmy i kampanie.':'Tylko losowe identyfikatory i zdarzenia. Bez danych CRM.<br>Oddzielna usługa rezygnacji. Bazy nie wymieniają danych kontaktowych.'
   return '<section class="pairArchive">'+heading(icon(core?'database':'shield')+description)+'<small>'+note+'</small>'+
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
@@ -3510,7 +3515,7 @@ function backupDesk(){
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
- const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Ścieżka (NAS)','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function restoreDesk(){
@@ -5868,6 +5873,22 @@ function extra(a,k){
   return
  }
  case 'focusDailyNote':field('agendaNote')?.focus();return
+ case 'agendaMove':{
+  const items=[...root.querySelectorAll('tr[data-agenda-group] [data-agenda]')]
+  const active=items.findIndex(el=>el.closest('tr').classList.contains('chosen'))
+  const next=items[active+Number(k)]
+  if(active<0||!next)return
+  s.agendaId=Number(next.dataset.agenda)
+  delete s.agendaView
+  persist()
+  render()
+  const direction=root.querySelector('[data-action="agendaMove:'+k+'"]')
+  const target=direction?.disabled?root.querySelector('.agendaNavigation button:not(:disabled)'):direction
+  target?.focus({preventScroll:true})
+  root.querySelector('tr.chosen')?.scrollIntoView({block:'nearest'})
+  if(matchMedia('(max-width:1000px)').matches)target?.scrollIntoView({block:'start'})
+  return
+ }
  case 'agendaItem':if(s.agendaView?.person!==+k)delete s.agendaView;s.agendaId=+k;break
  case 'agendaJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'agendaPerson':{
