@@ -2103,3 +2103,7 @@ Historia ekranu 58 rozróżnia wątek i szansę o tym samym numerze. Pięć skr�
 ### F3 · A3 · powiązanie zapisu z sesją formularza
 
 Testowe API v2 wymaga przy PUT ustawień nagłówka X-Profile-Scope z odczytu formularza oraz dotychczasowej kontroli CSRF i rewizji. Próba dwóch użytkowników obejmuje identyczną rewizję i nowy prawidłowy token CSRF przy starym formularzu. Kontrola sesji bez pobrania danych profilu nadal sprawdza członkostwo i sesję, nie odczytuje opcji ani nie wydaje tokenu do zapisu. Zaktualizowano OpenAPI i typy TypeScript. Oczekuje na Foundation.
+
+### F2 · 09 i 31 · historia scalenia na ekranach 02 i 13
+
+Zmiana nazwiska, firmy lub telefonu po scaleniu nie nadpisuje danych widocznych w porównaniu źródeł. Blokada wynikająca ze scalenia nie tworzy wstecz sprzeciwu na pierwszym rekordzie. Nagłówki porównania wskazują źródła. Sprawdzono lokalnie zmianę imienia i telefonu po scaleniu oraz widoczność ostatniego wiersza nad paskiem akcji przy szerokościach 1440, 1586 i 1920 px. [Test](../next/web/tests/f2-merge-address.spec.ts) oczekuje na CI.

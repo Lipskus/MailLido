@@ -3015,3 +3015,20 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  .searchDesk>section>.stack{gap:.47em}
  .searchDesk .row [data-action^="scopeSearch:"]{font-size:.86em}
 }
+
+.mergeReview th .stack small{display:block;color:var(--ink);font-weight:400;margin-top:.18em}
+.mergeReview th .stack{overflow-wrap:anywhere;min-width:0}
+.mergeReview th .row{flex-wrap:nowrap}
+.mergeReview th .avatar{flex:none}
+@media(min-width:1301px){
+ main[data-screen="13"] .mergeDesk .mergePair>a{min-height:4.08em;padding-block:.53em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.25em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>.avatar+.avatar{margin-left:-.52em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.51em .44em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:first-child{font-size:.92em;font-weight:550}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.85em .42em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th .row{gap:.15em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th:first-child{width:26%}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{margin-block:.5em;padding-block:.42em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations .between{padding-block:.16em}
+}

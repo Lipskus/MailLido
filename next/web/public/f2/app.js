@@ -3353,11 +3353,18 @@ function mergeSources(person){
 function mergeOnHold(person){
  return person?!!s.heldAttempts?.[person]&&!s.reviewed?.[person]:!!s.unknown
 }
+function mergeIdentity(person){
+ const [original,company]=people[person]
+ return {
+  name:person?original:directoryName(),firm:person?company:s.affiliation||company,
+  phoneValue:person?'—':s.phone||'—',restricted:!!(s.blockedPeople?.includes(person)||!person&&(s.stop||s.unsub))
+ }
+}
 function mergePreview(){
  const person=mergePerson(),data=mergedPair(person),merged=!!data
- const [original,company]=people[person],name=person?original:directoryName(),firm=person?company:s.affiliation||company
+ const [original,company]=people[person]
+ const {name,firm,phoneValue,restricted}=data?.identity||mergeIdentity(person)
  const alias=original[0]+'. '+original.split(' ').slice(1).join(' ')
- const phoneValue=person?'—':s.phone||'—'
  const records=data?.records||mergeSources(person)
  const [a,b]=records
  const revision=s.sharedField?.revision||0
@@ -3375,7 +3382,7 @@ function mergePreview(){
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
- const source=(value,i)=>row(ava(value),esc(value)+' ('+(i?'B':'A')+')')
+ const source=(value,i)=>row(ava(value),stack(esc(value)+' ('+(i?'B':'A')+')','<small>'+esc(records[i].source)+'</small>'))
  const retained=value=>'<span class="mergeKept">'+icon('check')+'<span>'+value+'</span></span>'
  const berth=(r,i)=>merged?retained(r.berths):btn('mergeCapacity:'+i,r.berths,capacity===i?'current':'flat')
   .replace('<button','<button aria-label="'+esc(label)+' · '+r.berths+' · '+esc(r.source)+'" aria-pressed="'+(capacity===i)+'"')
@@ -3390,7 +3397,7 @@ function mergePreview(){
   [icon('user')+'Grupa',retained(tag(a.group)),retained(tag(b.group))],
   [icon('pin')+esc(label),berth(a,0),berth(b,1)],
   [icon('archive')+'Źródło',a.source,b.source],
-  [icon('bell')+'Ograniczenia',s.blockedPeople?.includes(person)||!person&&(s.stop||s.unsub)?'Sprzeciw':'Brak zapisu','<b class="restoreWarning">Blokada marketingowa</b>']
+  [icon('bell')+'Ograniczenia',restricted?'Sprzeciw':'Brak zapisu','<b class="restoreWarning">Blokada marketingowa</b>']
  ])
  const confirmation=merged?stack(tag('Scalono · blokady zachowane'),person?recordLink(2,person,'Pokaż kontakt'):link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
   mergeOnHold(person)?'<div class="mergeActions"><span role="alert">Scalanie wstrzymane · nieznany wynik #P-'+(1042-person)+'</span>'+btn('reviewHeld','Sprawdź próbę','primary')+'</div>':
@@ -3398,7 +3405,7 @@ function mergePreview(){
  return [
   '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>Wybierz stanowisko i wartość pola. '+(a.alternate?'Wszystkie adresy':'Oba adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
-  stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
+  stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),'<small>'+(merged?'Stan zapisany w chwili scalenia.':'Tak będzie wyglądał profil po scaleniu rekordów.')+'</small>',row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
    between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(icon('mail'),esc(r.address||'—'),tag(r.source))),
    a.alternate?row(esc(a.alternate),tag('Dodatkowy')):'',a.street?row(icon('pin'),esc(a.street)):'',
@@ -3413,6 +3420,7 @@ function mergedHistory(person=0){
  return '<details class="mergeHistory"><summary>Dane po scaleniu</summary>'+
   (snapshot.fieldLabel&&snapshot.fieldLabel!==(s.sharedField?.name||'Liczba miejsc')?
    '<small>Nazwa przy scaleniu: '+esc(snapshot.fieldLabel)+' · teraz: '+esc(s.sharedField?.name||'Liczba miejsc')+'</small>':'')+
+  (snapshot.identity?'<p data-merge-identity>'+esc(snapshot.identity.name)+' · '+esc(snapshot.identity.firm)+' · '+esc(snapshot.identity.phoneValue)+'</p>':'')+
   '<p data-merged-capacity>'+esc(snapshot.fieldLabel||'Liczba miejsc')+' · '+records[snapshot.capacity??0].berths+' · '+esc(records[snapshot.capacity??0].source)+'</p>'+
   records.map(r=>box(esc(r.source),esc(r.address||'—'),esc(r.alternate),esc(r.street),esc(r.role),esc(r.group),esc(snapshot.fieldLabel||s.sharedField?.name||'Liczba miejsc')+' · '+r.berths)).join('')+
   link(12,'Blokady marketingowe')+'</details>'
@@ -6229,7 +6237,7 @@ function extra(a,k){
   }
   if(!checked('confirm'))return notice('Potwierdź zgodność osoby.')
   const records=mergeSources(person),choice=s.mergeChoices?.[person]||0
-  const snapshot={records,choice,capacity:s.mergeCapacity?.[person]||0,fieldLabel:s.sharedField?.name||'Liczba miejsc',fieldVersion:s.sharedField?.revision||0}
+  const snapshot={records,identity:mergeIdentity(person),choice,capacity:s.mergeCapacity?.[person]||0,fieldLabel:s.sharedField?.name||'Liczba miejsc',fieldVersion:s.sharedField?.revision||0}
   recordRestriction('Scalenie · zachowano blokadę',person)
   if(person){
    s.pairMerges??={}
