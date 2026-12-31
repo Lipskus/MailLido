@@ -2859,3 +2859,9 @@ Lokalne próby objęły 14 szerokości, zmianę skrzynki i porównanie wysokośc
 Niezależna kontrola PNG potwierdziła wyniki 67 ekranów, 603 obszarów i 59 powrotów. Sprawdzono 168 odnośników do 166 definicji. [Porównanie z f3d3f47](product-pl/f2-pomiary.md#wynik-odbioru-df172f2) pokazuje wzrost dużych różnic na 33, 37, 38 i 39. Pozostałe 63 bez zmiany. Odbiór wizualny F2 nadal otwarty.
 
 [Foundation df172f2](https://github.com/Lipskus/MailLido/actions/runs/52960436873) · 9/9, w tym 703/703 testów backendu, 46/46 publicznej usługi, 16/16 CRM i 5/5 odzyskiwania. Katalog v2 pozostaje testowy.
+
+### F2 · ustawienia i dziennik 43–52
+
+Dziennik zawiera 3 dotychczasowe zdarzenia zespołu oraz 10 kontroli systemowych z danych przykładowych sieci, domen i skrzynek. Filtr Ewy z 21 stycznia nadal pokazuje tylko trzy wpisy. Nowe kontrole DKIM, walidacje TLS, testy odbioru, zmiany limitów i kontrole połączenia dopisują wynik do historii bieżącej karty. Z dziennika można wrócić do właściwej domeny, certyfikatu lub skrzynki. Kontrola DNS po błędzie odnotowuje usunięcie własnego TXT.
+
+W prywatnym panelu sieci rozdzielono oczekujące decyzje i ostatnie potwierdzenie. Na karcie skrzynki pokazano dzienny limit, rezerwę, maksymalny udział kampanii i limit godzinowy. Dla tej symulacji druga skrzynka po zmianie z 50 na 70 przy rezerwie 10 ma górną granicę 60, a pierwsza nadal 40. Harmonogram i inne ograniczenia mogą obniżyć rzeczywistą liczbę dostępnych miejsc. Próby dotyczą danych demonstracyjnych, bez łączenia z DNS, IMAP ani serwerami docelowymi.

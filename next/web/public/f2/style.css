@@ -4497,3 +4497,41 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
  main[data-screen="39"] .salesDesk>aside .stack .stack{margin-top:1em;padding-top:.85em;border-top:1px solid var(--line)}
  main[data-screen="39"] .salesDesk>section tr:has(a[href*="szansa-sprzedazy"]):first-child{background:var(--sel)}
 }
+
+/* Private diagnostics and audit history. */
+.domainServices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em}
+.domainServices>.stack,#dkimPreview:not(:empty){border:1px solid var(--line);border-radius:.5em;padding:.95em;overflow-wrap:anywhere}
+.domainServices .row{flex-wrap:nowrap}
+.domainDesk .publicDomain{border:1px solid var(--line);border-radius:.45em;padding:.95em}
+.domainDesk .publicDomain .between{overflow-wrap:anywhere;flex-wrap:wrap}
+.domainDesk section .scroll td:nth-child(2),.domainDesk section .scroll td:nth-child(n+4):not(:last-child){color:var(--accent)}
+.auditDesk section tr:has(.current),.domainDesk section tr:has(.current),.tlsDesk tr:has(.current){background:var(--sel)}
+.auditDesk aside .changePair .box{overflow-wrap:anywhere}
+.auditDesk aside:has(.mailProblem) .changePair .box:last-child{background:var(--amber);color:var(--warn)}
+.networkDesk>section [data-action=test],.networkDesk>section [data-action=edge]{width:100%;justify-content:center;border-color:var(--accent);color:var(--accent);background:var(--bg)}
+.networkDesk>section [data-action=test]{background:var(--accent);color:var(--bg)}
+@media(min-width:1301px){
+ main[data-screen="50"]>.bar{min-height:3.2em;padding-block:.46em}
+ main[data-screen="50"]>.row{padding-block:.55em .92em}
+ main[data-screen="50"] .auditDesk>section td{padding-block:.31em}
+ main[data-screen="50"] .auditDesk>section td:first-child{width:20%;white-space:nowrap}
+ main[data-screen="50"] .auditDesk>section td .row{flex-wrap:nowrap}
+ main[data-screen="50"] .auditDesk>aside td{padding-block:.55em}
+ main[data-screen="50"] .auditDesk>aside .changePair .box{min-height:6em}
+ main[data-screen="47"] .domainDesk aside .between{padding-block:.22em}
+ main[data-screen="47"] .domainDesk aside .stack>*+*{margin-top:.64em}
+ main[data-screen="51"] .networkDesk .module>aside .stack>*+*{margin-top:.84em}
+ .tlsDesk .tlsCurrent{border:1px solid var(--line);border-radius:.45em;padding:.88em}
+}
+
+.accountDesk .mailboxBudget{border-top:1px solid var(--line);padding-block:.8em}
+.accountDesk .mailboxBudget .between{border-bottom:1px solid var(--line);padding-bottom:.42em}
+.accountDesk tr:has([data-action^="inspectBox:"].current){background:var(--sel)}
+@media(min-width:1301px){
+ main[data-screen="43"] .accountDesk .inspector{border:1px solid var(--line);border-radius:.5em;overflow-wrap:anywhere}
+ main[data-screen="43"] .accountDesk .inspector>section>.stack>.between{border-bottom:1px solid var(--line);padding-block:.4em}
+ main[data-screen="43"] .accountDesk .inspector>section>.stack>.between .tag{font-weight:600}
+ main[data-screen="43"] .accountDesk .inspector>section>.stack>.between:first-child{padding-block:.6em}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll tr:has(td):first-child{background:var(--sel)}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll td:last-child small{display:block;color:var(--ink)}
+}
