@@ -15,7 +15,9 @@
 
 **Kontrast.** Sprawdzono lokalnie obie palety przy 1440 px, w tym inicjały, podgląd oferty, liczby i ostrzeżenia. Przeszło 11/11 prób układu i kontrastu oraz 131/131 testów powiązanych funkcji. W obu motywach potwierdzono kontrast wybranych elementów na 01, 02, 15, 21, 22, 27, 40 i 50.
 
-W porównaniu z [d025464](https://github.com/Lipskus/MailLido/actions/runs/53010821691) zmalał udział dużych różnic na 13, 26, 30, 55 i 67. Po zwiększeniu kontrastu wzrósł na 01, 02, 15, 21, 22, 40 i 66, najwyżej o 0,081 punktu procentowego na 02. Na pozostałych 55 ekranach liczba dużych różnic się nie zmieniła.
+Dla wersji e792995 w porównaniu z [d025464](https://github.com/Lipskus/MailLido/actions/runs/53010821691) zmalał udział dużych różnic na 13, 26, 30, 55 i 67. Po zwiększeniu kontrastu wzrósł na 01, 02, 15, 21, 22, 40 i 66, najwyżej o 0,081 punktu procentowego na 02. Na pozostałych 55 ekranach liczba dużych różnic się nie zmieniła.
+
+**Kampanie 22–25.** Edytor rozróżnia Martę i centralę. Reguły kontaktu pokazują zapisany wyjątek, a kontrola treści odrzuca m.in. słowo NONSTOP i zmienioną ścieżkę rezygnacji. Harmonogram pokazuje wykluczenie regionalne i ostatnią synchronizację skrzynek. Przed próbą i po uruchomieniu można porównać cztery kopie z dwóch kont w PL i DE. Trwa próba kampanii w CI.
 
 **Co pozostaje do odbioru**
 

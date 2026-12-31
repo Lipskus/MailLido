@@ -437,3 +437,24 @@ test('49 · zamknięcie i ponowne otwarcie szansy w PLN zmienia tylko wynik opie
  await page.goto(report)
  await expect(owner('Ewa Lis')).toHaveText(['9','2','0','100%'])
 })
+
+test('34 · podgląd czterech kopii nie zatwierdza partii i zgadza się z zapisem po starcie',async({page})=>{
+ await page.goto('/f2/#/kontrola-i-start')
+ const preview=page.locator('#liveText'),picker=page.locator('#letterPreview')
+ const copies:string[]=[]
+ for(let i=0;i<4;i++){
+  await picker.selectOption(String(i))
+  await expect(preview).toContainText(i%2?'Guten Tag':'Pani Marto')
+  copies.push(await preview.innerText())
+ }
+ await expect(page.locator('.batchLetter')).toHaveCount(0)
+ await expect(page.locator('.batchQueued')).toContainText('0/20')
+ for(const action of ['sample','approve','start'])await page.locator('[data-action='+action+']').click()
+ await page.reload()
+ await expect(page.locator('.batchQueued')).toContainText('20/20')
+ for(let i=0;i<4;i++){
+  await picker.selectOption(String(i))
+  await expect(preview).toHaveText(copies[i])
+  await expect(page.locator('.batchLetter pre').nth(i)).toHaveText(copies[i])
+ }
+})

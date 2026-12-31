@@ -406,3 +406,19 @@ test('38 · ikona nie zasłania tekstu w wyszukiwarkach kolejki i szans',async({
   }
  }
 })
+
+test('38 · wykluczenie regionalne zgadza się z prognozą po odświeżeniu',async({page})=>{
+ await page.goto('/f2/#/nadawcy-i-czas')
+ const monday=page.locator('.weekForecast tbody tr').first().locator('td')
+ const initial=await monday.allTextContents()
+ await page.locator('[name=region]').selectOption('DE')
+ await page.locator('[data-action=holiday]').click()
+ await page.reload()
+ await expect(page.locator('.senderWindow')).toContainText('DE · poniedziałek')
+ await expect(monday.nth(1)).toHaveText(initial[1])
+ await expect(monday.nth(2)).toHaveText('0')
+ await page.locator('[data-action=restoreMonday]').click()
+ await page.reload()
+ await expect(page.locator('.senderWindow')).toContainText('Brak wykluczeń')
+ await expect(monday).toHaveText(initial)
+})

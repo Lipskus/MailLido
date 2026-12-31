@@ -45,3 +45,17 @@ test('28 · kolejki dostawców wracają osobno',async({page})=>{
  await expect(page.locator('[data-action^="retryService:"]')).toHaveCount(2)
  await expect(page.locator('[data-action="service:1"]').locator('xpath=ancestor::tr').locator('td').nth(3)).toHaveText('1')
 })
+
+test('15 · zasady kontaktu pokazują zapisany wyjątek i powrót do wspólnej treści',async({page})=>{
+ for(const value of ['Tylko dla portu','']){
+  await page.goto('/f2/#/tresc-i-kroki')
+  await page.locator('[name=custom]').fill(value)
+  await page.locator('[data-action=custom]').click()
+  const text=await page.locator('#liveText').innerText()
+  await page.goto('/f2/#/zasady-kontaktu')
+  await page.reload()
+  await expect(page.locator('#liveText')).toHaveText(text)
+  await expect(page.locator('#liveText')).toContainText(value||'Pani Marto')
+  await expect(page.locator('#liveText')).toContainText('https://link.zespol.example/r/demo')
+ }
+})

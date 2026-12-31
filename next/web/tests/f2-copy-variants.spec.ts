@@ -94,3 +94,42 @@ test('14/45 · PL i DE zachowują niezależne szkice A/B i podgląd tekstowy',as
  await expect(page.locator('.variantSamples pre')).toHaveCount(2)
  await expect(page.locator('.variantSamples')).not.toContainText('Hafen')
 })
+
+test('45 · wyjątek Marty nie zmienia wiadomości dla centrali ani wersji DE',async({page})=>{
+ await page.goto('/f2/#/tresc-i-kroki')
+ await field(page,'custom').fill('Prywatna oferta <test> STOP')
+ await hit(page,'custom')
+ await page.reload()
+ const body=page.locator('#liveText'),recipient=page.locator('#sampleRecipient')
+ await expect(body).toContainText('Prywatna oferta <test>')
+ await expect(body).toContainText('https://link.zespol.example/r/demo')
+ await expect(body.locator('test')).toHaveCount(0)
+ await recipient.selectOption('office')
+ await expect(page.locator('#liveTo')).toHaveText('biuro@marina.example')
+ await expect(body).not.toContainText('Prywatna oferta')
+ await expect(body).not.toContainText('Pani Marto')
+ await field(page,'text').fill('Dzień dobry Pani Marto, nowa cena')
+ await expect(body).toHaveText('Dzień dobry, nowa cena')
+ await recipient.selectOption('person')
+ await expect(body).toContainText('Prywatna oferta')
+ await field(page,'langEdit').selectOption('DE')
+ await expect(body).toContainText('Guten Tag')
+ await field(page,'langEdit').selectOption('PL')
+ await expect(body).toContainText('Prywatna oferta')
+ await expect(field(page,'text')).toHaveValue(/nowa cena/)
+})
+
+test('45 · fragment słowa i podobny adres nie zastępują danych rezygnacji',async({page})=>{
+ await page.goto('/f2/#/tresc-i-kroki')
+ const url='https://link.zespol.example/r/demo'
+ for(const value of ['NONSTOP '+url,'STOP '+url+'2','STOP '+url+'?test','STOP '+url+'/obcy']){
+  await field(page,'text').fill(value)
+  await hit(page,'save')
+  await expect(page.getByRole('status')).toContainText('Zachowaj STOP')
+ }
+ await field(page,'text').fill('Odpowiedz STOP. Link: '+url+'.')
+ await hit(page,'save')
+ await page.reload()
+ await expect(page.locator('#copyStatus')).toContainText('Wspólny krok')
+ await expect(page.locator('#liveText')).toHaveText('Odpowiedz STOP. Link: '+url+'.')
+})

@@ -4815,3 +4815,71 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
 /* Keep status text at full contrast on tinted surfaces. */
 small.warning,.integrationOption.selected small,main[data-screen="21"]>.metrics small,
 main[data-screen="22"] .current small,#copyStatus{opacity:1}
+
+.copyBar>.stack{gap:.15em;border-left:1px solid var(--line);padding-left:1em}
+.copyHeading{font-size:.9em}
+.copyHeading h1{margin-top:.25em}
+.copyBar small,main[data-screen="22"] .side small,.scheduleDesk td small{opacity:1}
+.missingField{border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+.missingField h2{font-size:1em;margin-bottom:.6em}
+.scheduleContext{padding:.75em 1.1em;border-bottom:1px solid var(--line)}
+.senderWindow table,.senderWindow tr,.senderWindow td{display:block;white-space:normal;overflow-wrap:anywhere}
+.senderWindow tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr))}
+.senderWindow thead{display:none}
+.scheduleDesk .senderWindow tbody tr{background:var(--bg);border:1px solid var(--line)}
+.scheduleDesk .senderWindow td{border:0;padding:.4em .8em}
+.senderWindow td:first-child{font-weight:600}
+@media(min-width:1051px){
+
+ main[data-screen="22"] .workspace{grid-template-columns:24% 76%}
+ main[data-screen="22"] .workspace .module{grid-template-columns:55% 45%}
+ main[data-screen="22"] .workspace :is(.side,aside){background:var(--bg)}
+
+ main[data-screen="22"] .side button .stack{gap:.28em}
+ main[data-screen="22"] .side .between h2{margin-bottom:0}
+ main[data-screen="22"] .module>section>.stack+.stack{border-top:1px solid var(--line);padding-top:1.25em;margin-top:1em}
+ main[data-screen="22"] aside label{display:flex;align-items:center;gap:.55em}
+ main[data-screen="22"] .copyEnvelope{margin:0}
+ main[data-screen="22"] #liveText{margin:0}
+ main[data-screen="24"] .scheduleDesk{grid-template-columns:71% 29%}
+ main[data-screen="24"] .scheduleDesk aside{background:var(--bg)}
+ main[data-screen="24"] .scheduleDesk aside td{padding-block:.42em}
+ main[data-screen="24"] .scheduleDesk>section>.stack:first-child td{padding-block:.8em}
+ .scheduleDesk td .stack{gap:.22em}
+}
+@media(max-width:1050px){
+ main[data-screen="22"] .workspace>.side>button[data-action^="inspectStep:"]{display:block}
+ main[data-screen="22"] .copyBar>.stack{display:none}
+}
+
+main[data-screen="22"] .module aside label{white-space:nowrap;max-width:100%}
+main[data-screen="22"] .module aside label select{width:auto;max-width:13em}
+main[data-screen="22"] .module aside>.stack>.between:first-child{gap:.35em}
+@media(min-width:1051px){
+ main[data-screen="22"]>.copyBar{padding-block:.58em}
+ main[data-screen="22"] .module>aside>.stack,main[data-screen="22"] .side{gap:.45em}
+ main[data-screen="22"] .module>aside>.stack>.between h2{font-size:1.04em}
+ main[data-screen="22"] .side button[data-action^="inspectStep:"]{padding-block:.6em}
+ main[data-screen="22"] .side button[data-action^="inspectStep:"] .stack{gap:.16em}
+ main[data-screen="22"] .module>section>.stack:first-child>.between:last-child{margin-top:1em}
+ main[data-screen="22"] .missingField{margin-top:4em}
+ main[data-screen="22"] .module>aside .copyEnvelope{padding-block:.55em;gap:.3em}
+ main[data-screen="22"] .module>aside #liveText{font-size:.95em;line-height:1.45}
+ main[data-screen="22"] .side .between h2{font-size:1.14em}
+ main[data-screen="22"] .module>section>.stack:first-child{gap:.65em}
+ main[data-screen="22"] .workspace .module>section textarea[name=text]{min-height:16em}
+ main[data-screen="22"] .module>section>.stack:first-child>.between:last-child{padding-block:1em;border-block:1px solid var(--line)}
+}
+
+#letterPreview{width:auto;max-width:100%}
+@media(min-width:1051px){
+ main[data-screen="23"] .policyDesk .module>aside>.stack>*+*{margin-top:.72em}
+ main[data-screen="23"] .policyDesk nav.side>.stack{gap:.52em}
+ main[data-screen="23"] .policyDesk nav.side>.stack>.between{padding-block:.16em}
+ main[data-screen="23"] .policyDesk nav.side .current{background:var(--sel);padding:.56em .7em;font-weight:600}
+ main[data-screen="23"] .policyDesk .module>section td{padding:.85em .65em}
+ main[data-screen="25"] .batchDesk{grid-template-columns:62% 38%}
+ main[data-screen="25"] .batchDesk>section{gap:.45em}
+ main[data-screen="25"] .batchDesk>section>.stack{gap:.58em}
+ main[data-screen="25"] .batchDesk>aside>.stack>*+*{margin-top:.45em}
+}
