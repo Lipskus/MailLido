@@ -1971,3 +1971,7 @@ W symulacji można wybrać S3, magazyn zgodny z S3, SFTP i FTPS. Błędny certyf
 ### F2 · 27 · konto, motyw i logowanie
 
 W profilu można wybrać motyw systemowy, stronę po zalogowaniu i format daty w kalendarzu. Zmiana motywu nie przeładowuje formularza. Rosyjski jest czwartym językiem formularza logowania. Zmiana języka nie tłumaczy treści wiadomości. W Chromium sprawdzono błędną strefę, ponowny zapis, ciemny motyw i powrót do kalendarza. Lokalny wynik dla 59 wyniósł 11,83% dużych różnic przy 1586 × 992. Weryfikacja nowego wariantu w CI w toku.
+
+### F3 · 22 · ponowna kontrola przed pobraniem
+
+Po otwarciu pliku CRM sprawdza jeszcze raz przypisanie pliku, skrzynkę, identyfikator nadania, rolę i wersję zabezpieczeń. [Próby zmiany w trakcie odczytu](../../backend/tests/test_conversations.py) obejmują wycofanie i ponowne przyznanie prawa, zmianę wersji, wyłączenie konta i zmianę nazwy. Przy odmowie uchwyt ma zostać zamknięty przed rozpoczęciem odpowiedzi. Kontrola nie cofa bajtów przekazanych wcześniej. Wynik w trakcie weryfikacji.

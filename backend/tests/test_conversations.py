@@ -13,7 +13,7 @@ from conversations.models import Attachment, Message, RemoteMessage, SyncCursor,
 from conversations.services import ingest
 from conversations.sync import synchronize
 from mailboxes.access import grant_access
-from mailboxes.models import Mailbox
+from mailboxes.models import Mailbox, MailboxGrant
 
 pytestmark = pytest.mark.django_db
 
@@ -166,8 +166,6 @@ def test_sync_uses_peek_readonly_uidvalidity_and_deduplicates(mailbox_fixture):
 def test_conversation_assignment_and_pagination_preserve_scope(mailbox_fixture):
     from django.utils import timezone
 
-    from mailboxes.models import MailboxGrant
-
     mailbox, client = mailbox_fixture
     member = Membership.objects.get(role="member")
     thread = Thread.objects.create(mailbox=mailbox, subject="Assignment fixture")
@@ -249,3 +247,36 @@ def test_revoking_live_access_covers_search_history_thread_and_file(mailbox_fixt
         assert b"fixture" not in denied.content.lower()
     assert management.get(detail).status_code == 200
     assert management.get(search).json()["count"] == 1
+
+
+@pytest.mark.parametrize("change", ["revoked", "replaced", "session", "disabled", "renamed"])
+def test_attachment_rechecks_open_file(mailbox_fixture, monkeypatch, change):
+    mailbox, client = mailbox_fixture
+    ingest(mailbox.pk, "INBOX", 1, 1, raw_message(attachment=True))
+    item = Attachment.objects.get()
+    member = Membership.objects.get()
+    files = []
+    storage = item.file.storage
+    original = storage.open
+
+    def open_then_change(name, mode):
+        stream = original(name, mode)
+        files.append(stream)
+        if change in {"revoked", "replaced"}:
+            MailboxGrant.objects.filter(user=member.user, mailbox=mailbox).delete()
+            if change == "replaced":
+                MailboxGrant.objects.create(user=member.user, mailbox=mailbox, can_send=True)
+        elif change == "session":
+            Membership.objects.filter(pk=member.pk).update(security_version=2)
+        elif change == "disabled":
+            Membership.objects.filter(pk=member.pk).update(active=False)
+        else:
+            Attachment.objects.filter(pk=item.pk).update(name="replacement.txt")
+        return stream
+
+    monkeypatch.setattr(storage, "open", open_then_change)
+    response = client.get(f"/api/v1/attachments/{item.pk}/")
+    assert response.status_code == 403
+    assert not response.streaming
+    assert b"fixture" not in response.content.lower()
+    assert len(files) == 1 and files[0].closed

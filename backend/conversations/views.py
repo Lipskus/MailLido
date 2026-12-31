@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.decorators import api_view
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Membership
@@ -230,27 +230,56 @@ def detail(request, thread_id):
     return Response(describe(thread))
 
 
-@extend_schema(responses={(200, "application/octet-stream"): bytes})
-@api_view(["GET"])
-def attachment(request, attachment_id):
-    item = get_object_or_404(
-        Attachment.objects.select_related("message", "draft", "intent__campaign"), pk=attachment_id
-    )
+def attachment_scope(user, item):
     if item.draft_id:
         from .drafts import scope
 
-        get_object_or_404(scope(request.user), pk=item.draft_id)
-        require_mailbox(request.user, item.draft.mailbox_id, write=True)
+        get_object_or_404(scope(user), pk=item.draft_id)
+        mailbox_id = item.draft.mailbox_id
     elif item.intent_id:
-        require_mailbox(request.user, item.intent.campaign.mailbox_id)
+        mailbox_id = item.intent.campaign.mailbox_id
     else:
-        require_mailbox(request.user, item.message.mailbox_id)
-    reply = FileResponse(
-        item.file.open("rb"),
-        as_attachment=True,
-        filename=item.name,
-        content_type="application/octet-stream",
+        mailbox_id = item.message.mailbox_id
+    require_mailbox(user, mailbox_id, write=bool(item.draft_id))
+    member = membership_for(user)
+    grant = MailboxGrant.objects.filter(user=user, mailbox_id=mailbox_id).first()
+    if not grant or (item.draft_id and (not grant.can_send or member.role == "viewer")):
+        raise PermissionDenied()
+    return (
+        member.pk,
+        member.role,
+        member.security_version,
+        grant.pk,
+        mailbox_id,
+        item.draft_id,
+        item.intent_id,
+        item.message_id,
+        item.file.name,
+        item.name,
     )
+
+
+@extend_schema(responses={(200, "application/octet-stream"): bytes})
+@api_view(["GET"])
+def attachment(request, attachment_id):
+    items = Attachment.objects.select_related("message", "draft", "intent__campaign")
+    item = get_object_or_404(items, pk=attachment_id)
+    initial = attachment_scope(request.user, item)
+    # Opening storage may take time. Recheck the same grant and file before handing it to WSGI.
+    stream = item.file.open("rb")
+    try:
+        current = get_object_or_404(items, pk=attachment_id)
+        if attachment_scope(request.user, current) != initial:
+            raise PermissionDenied()
+        reply = FileResponse(
+            stream,
+            as_attachment=True,
+            filename=item.name,
+            content_type="application/octet-stream",
+        )
+    except Exception:
+        stream.close()
+        raise
     reply["Cache-Control"] = "no-store"
     reply["X-Content-Type-Options"] = "nosniff"
     return reply
