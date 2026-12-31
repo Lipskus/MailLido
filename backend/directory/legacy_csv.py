@@ -8,6 +8,7 @@ from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
@@ -46,6 +47,19 @@ def lock_workspace(user):
     return {"actor": user, "operation": f"legacy_csv_{organization.pk}"}
 
 
+class ImportCounts(serializers.Serializer):
+    created = serializers.IntegerField()
+    skipped = serializers.IntegerField()
+
+
+class UndoCounts(serializers.Serializer):
+    preview = serializers.UUIDField(required=False)
+    eligible = serializers.IntegerField(required=False)
+    trashed = serializers.IntegerField(required=False)
+    kept = serializers.IntegerField()
+
+
+@extend_schema(request=CreateOnly, responses={200: ImportCounts, 201: ImportCounts})
 @api_view(["POST"])
 @transaction.atomic
 def create(request):
@@ -99,6 +113,7 @@ def eligible(created):
     return sorted(map(str, candidates))
 
 
+@extend_schema(request=Undo, responses=UndoCounts)
 @api_view(["POST"])
 @transaction.atomic
 def undo(request, key):
