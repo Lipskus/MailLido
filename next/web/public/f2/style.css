@@ -670,13 +670,13 @@ body{--bg:#fefefe;--ink:#0b1325;--soft:#f6f8fa;--line:#dde1e6;--sel:#e0f8ed;--ac
 main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--line:#29313d;--sel:#11382f;background:var(--bg)}
 @media(min-width:1301px){
  main:not([data-screen="66"])>header{
-  display:grid;grid-template-columns:14.12% 6.7% 8.52% 6.1% 7.5% 8.6% 8.93% 5.86% 7.62% 1fr auto auto auto;
+  display:grid;grid-template-columns:14.6% 6.75% 8.57% 6.2% 7.6% 8.7% 9% 5.9% 7.68% 1fr auto auto auto;
   height:clamp(54px,3.8vw,68px);padding:0 1.15vw;gap:0;align-items:center;font-size:clamp(15px,1.19vw,20px)
  }
  main>header>a{justify-self:center;padding:.32em .45em .42em;font-size:.965em}
  main>header>a.active{padding-inline:.72em}
- main>header>a:first-child{font-size:1em;justify-self:start;padding-left:.35em}
- main>header img{width:9.1em}
+ main>header>a:first-child{font-size:1em;justify-self:start;padding-left:.18em}
+ main>header img{width:9.44em}
  main>header>button{margin-left:1.24vw;justify-self:end;position:relative;bottom:.11em}
  main>header>button.flat{padding:.32em}
  main>header>button[data-action=menu]{padding-right:.27vw}
@@ -755,7 +755,7 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main[data-screen="53"]>.auth{width:min(100%,36em);font-size:1.37em}
  main[data-screen="53"]>.auth h1{font-size:clamp(32px,3.95vw,68px);margin-bottom:1.15em}
  .grid.systemDesk{grid-template-columns:44.75% 55.25%}
- main[data-screen="55"] .backupDesk{grid-template-columns:25% 75%}
+ main[data-screen="55"] .backupDesk{grid-template-columns:24.73% 75.27%}
  main[data-screen="56"] .backupDesk{grid-template-columns:32.6% 67.4%}
  main[data-screen="57"] .workspace{grid-template-columns:33.5% 66.5%}
  main[data-screen="57"] .workspace .module{grid-template-columns:51% 49%}
@@ -2405,7 +2405,7 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
 .agendaActions>.row button svg{margin-right:.35em;vertical-align:middle}
 .todayDesk aside .agendaActions{border-block:1px solid var(--line);padding-block:1em}
 @media(min-width:1301px){
- main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.55% 50.55% 28.9%}
+ main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.62% 50.5% 28.88%}
  .nightDesk>aside .agendaHeadline{font-size:1.55em;line-height:1.28}
  .nightDesk>aside .agendaContact>div{grid-template-columns:7.2em minmax(0,1fr)}
  .nightDesk>aside .agendaContact{gap:.42em}
@@ -3159,4 +3159,22 @@ header button[data-action="notify"][data-unread]:not([data-unread="0"])::after{
  main[data-screen="30"] .dealList section>.stack>.row:first-child{gap:.44em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child select{padding-inline:.26em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child label:has([name=salesText]){flex:1 1 13em;min-width:12em}
+}
+
+@media(min-width:1301px){
+ main[data-screen="1"]>.bar{min-height:4.16em}
+ main[data-screen="2"]>.bar{min-height:3.64em}
+ main[data-screen="4"]>.bar{min-height:3.77em}
+ main[data-screen="27"] .grid.attempts{grid-template-columns:58.75% 41.25%}
+ main[data-screen="27"] .attempts>section{padding-top:.95em}
+ main[data-screen="27"] .attempts>section th{padding-block:.62em}
+ main[data-screen="27"] .attempts>section th button{padding:.1em .2em;font-weight:700}
+ main[data-screen="27"] .attempts>section td{height:3.78em;padding-block:.16em}
+ main[data-screen="30"]>.bar{min-height:2.74em}
+ main[data-screen="30"]>.tabs{min-height:2.43em}
+ main[data-screen="55"] .backupDesk>aside{padding-left:1.45em}
+ main[data-screen="55"] .backupDesk>aside>.stack>.box{margin-top:1.76em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child a{padding:.73em 0 .58em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:.48em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.39em}
 }

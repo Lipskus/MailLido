@@ -2243,3 +2243,7 @@ Szybkie działanie proponowało ofertę Portu także w wątku innej firmy. Teraz
 W 4922b8c przeszło 513 prób. Duże różnice na tablicy 29 spadły z 19,25% do 18,04%, a na liście 30 z 20,36% do 18,68%. Średnia dla 67 wynosi 13,81%. W 47 i pozostałych 58 próbach ustabilizowane obrazy były identyczne po powrocie. Szybki sprzeciw ma teraz wybór zakresu, powód, źródło i licznik pozycji z planu Porty. Własny zakaz całej poczty działa także w ręcznym edytorze i przy przekazaniu.
 
 W [83f7454](https://github.com/Lipskus/MailLido/actions/runs/52895665486) przeszło 9/9 zadań, w tym 3/3 próby odzyskiwania. Otwarta lista kontaktów zniknęła w drugim profilu po zmianie hasła. API tego profilu odmówiło dostępu, a nowa sesja pozostała czynna.
+
+### F2 · 01–04, 27, 30, 55 i 67
+
+[475a9ee](https://github.com/Lipskus/MailLido/actions/runs/52895384920) przeszedł 513 testów wraz z odczytem linii z 67 par PNG. Na 55 podział wypadał przy 396 px zamiast 392 px, na 67 nagłówek tabeli zaczynał się przy 266 zamiast 253 px. Poprawiono kolumny, wysokości i odstępy. Na 27 dodano sortowanie odbiorców z zachowaniem identyfikatora, dowodu i zaznaczenia. W odizolowanej próbie odtworzenia kolejność jest stała. Wspólna belka korzysta z szerszego znaku i skorygowanych odstępów na dużym ekranie. Odbiór po ponownym pomiarze.

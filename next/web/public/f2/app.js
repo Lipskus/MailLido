@@ -4459,6 +4459,7 @@ function attemptReview(){
  const marked=isolated?[]:s.markedAttempts||[]
  const filter=isolated?'all':s.attemptFilter||'all'
  const visible=tries.map((t,i)=>({...t,i})).filter(t=>filter==='marked'?marked.includes(t.i):filter==='all'||(filter==='done')===!!t.done)
+ if(!isolated&&s.attemptSort)visible.sort((a,b)=>a.name.localeCompare(b.name,'pl')*s.attemptSort||a.i-b.i)
  const t=visible.find(t=>t.i===picked)||visible[0]
  const controls=isolated?row(link(56,'← Wróć do weryfikacji'),tag('Izolacja · 7 prób · tylko odczyt')):'<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')'],['marked','Zaznaczone ('+marked.length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
  if(!t)return controls+'<p class="pad">Brak prób w tym widoku.</p>'
@@ -4478,7 +4479,9 @@ function attemptReview(){
   row(isolated?'':'<input type="checkbox" data-mark-attempt="'+x.i+'" aria-label="Zaznacz próbę '+x.ref+'" '+(marked.includes(x.i)?'checked':'')+'>',ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
   esc(x.firm),esc(x.subject),'Dzisiaj, '+x.time,x.done?tag('Rozliczono'):'<span class="uncertain">⚠ Nieznany</span>'
  ])
- const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
+ const sort=isolated?'Odbiorca':btn('sortAttempts','Odbiorca '+(s.attemptSort===1?'↑':s.attemptSort===-1?'↓':'↕'),'flat')
+ const report=table(sort+'|Firma|Temat|Ostatnia próba|Wynik',entries)
+  .replace('<th>',isolated?'<th>':'<th aria-sort="'+(s.attemptSort===1?'ascending':s.attemptSort===-1?'descending':'none')+'">')
  const detail=stack(heading(t.done?'Próba rozliczona':'Wynik wysyłki: Nieznany'),
   t.done?mint('Rozliczono '+t.ref+'<br>'+esc(t.done)):'<div class="warning">⚠ Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
   '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+icon(['mail','file','clock','user','user','building'][i])+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
@@ -6492,6 +6495,10 @@ function extra(a,k){
   navigator.clipboard.writeText(target.textContent).then(()=>{if(target.isConnected)notice('Skopiowano Message-ID.')},fallback)
   return
  }
+ case 'sortAttempts':
+  if(id!==27||restoreAttempts())return
+  s.attemptSort=s.attemptSort===1?-1:s.attemptSort===-1?0:1
+  render();root.querySelector('[data-action=sortAttempts]')?.focus();return
  case 'attemptFilter':s.attemptFilter=k;break
  case 'attempt':if(restoreAttempts())s.restoreAttempt=+k;else s.attemptIndex=+k;break
  case 'checkRetry':case 'confirmRetry':{
