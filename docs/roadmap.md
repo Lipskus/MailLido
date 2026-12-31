@@ -2125,3 +2125,7 @@ Po tym pomiarze ujednolicono filtr telefonu i wiadomości z rodzajem sprawy w pa
 ### F3 · 03 · pierwsze konto, język i strefa organizacji
 
 Na pustej bazie polecenie bootstrap_owner przyjmuje e-mail jako login, język PL/EN/DE/RU i strefę IANA. Dotychczasowy parametr --username działa nadal. Ustawienia istniejącej organizacji nie są nadpisywane. Migracja accounts 0007 dodaje język z wartością początkową pl. Nowy profil próbny dziedziczy język i strefę do pierwszego zapisu. Nie zmieniono języka całego CRM v1. Próby terminala i Chromium z adresem owner@port.example, strefą Asia/Nicosia i językiem de czekają na Foundation.
+
+### F2 · 05 i 19 · karty szans i pola wyszukiwarki
+
+Z tablicy, raportów i wyszukiwarki nazwa szansy prowadzi do jej karty. Pozostałe szanse mają identyfikatory, własne notatki, historię etapów i prognozy. Sprawdzono lokalnie powrót do szkicu, zapis 66%, zmianę etapu oraz brak notatki na drugiej szansie. Na liście etap „Rozmowa” mieści się w jednym wierszu. Kontrola [497/497 prób](https://github.com/Lipskus/MailLido/actions/runs/52886344546) wykryła dodatkowo podział etykiety „Szukaj” na ekranie 58. Poprawiono szerokość pola i powtórzono lokalnie pomiar etykiety w 360, 390, 1440 i 1920 px. Oczekuje na CI.

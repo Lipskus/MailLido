@@ -3066,3 +3066,18 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  .attempts>section tbody tr td:first-child .row .avatar{flex:none}
  .attempts>section tbody tr td:first-child .row button{flex:1;min-width:0;padding:.24em;text-align:left;font-weight:650}
 }
+
+@media(min-width:1200px){
+ .searchDesk>section>.stack>.row:first-child label input[name=local]{width:auto;flex:1;min-width:0;margin:0}
+ .dealList section .dealStage{white-space:nowrap;line-height:1.16;font-size:.94em;padding:.34em .47em}
+ main[data-screen="30"] .dealList section td:nth-child(3){width:21%}
+ main[data-screen="30"] .dealList section td:nth-child(5){white-space:nowrap}
+ main[data-screen="30"] .dealList section td:nth-child(7){white-space:nowrap}
+ main[data-screen="30"] .dealList section th:nth-child(5){width:9.4%}
+ main[data-screen="30"] .dealList section th:nth-child(2){width:14%}
+ main[data-screen="30"] .dealList section th:nth-child(6){width:5.8%}
+ main[data-screen="30"] .dealList section th:nth-child(7){width:9.1%}
+ main[data-screen="30"] .dealList section td:nth-child(7){font-variant-numeric:tabular-nums}
+ main[data-screen="30"] .dealList section td:nth-child(2) .avatar{flex:none}
+ main[data-screen="30"] .dealList section tr td:has(.dealStage){text-align:center}
+}

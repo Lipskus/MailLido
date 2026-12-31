@@ -1809,6 +1809,10 @@ document.addEventListener('input',e=>{
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
  }
  if(name==='peerDraft'){s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
+ if(id===31&&name==='linkedDealNote'){
+  const key=root.querySelector('[data-action^="addLinkedNote:"]')?.dataset.action.split(':')[1]
+  if(key){s.linkedDealDrafts??={};s.linkedDealDrafts[key]=value;persist()}
+ }
  if(id===31&&name==='opportunityNote'){s.dealNoteDraft=value;persist()}
  if(name==='draft'){
   conversation(currentId()).draft=value
@@ -3750,7 +3754,36 @@ function dealActivity(){
   (events.join('')||'<p>Brak aktywności tego rodzaju.</p>')+
   (filter==='Notatki'?stack(area('opportunityNote','Notatka wewnętrzna',s.dealNoteDraft||''),btn('saveDealNote','Dodaj notatkę')):'')+'</div>'
 }
+function linkedDealPage(params){
+ const ids=params.getAll('deal')
+ const deal=ids.length===1&&!params.has('offer')&&pipelineData().find(r=>r.key===ids[0]&&/^(lead|mail)/.test(r.key))
+ if(!deal||s.withdrawn)return box(heading('Szansa niedostępna'),link(29,'Lejek sprzedaży'))
+ const {key,i,name,owner,unit,stage,value}=deal
+ const forecast=forecastFor(deal)
+ const person=dealContactName(deal)
+ const former=!i&&s.employerChanged
+ const steps=stageOrder()
+ const current=steps.indexOf(stage)
+ const phases=steps.slice(0,4).concat(forecast.closed?stage:'Zamknięcie')
+ const progress='<div class="pipeline">'+phases.map((label,j)=>'<span class="'+(label===stage?'now':j<current?'past':'')+'">'+esc(label)+'</span>').join('')+'</div>'
+ const details=stack(heading('Podstawowe informacje'),
+  list(['Firma',i?recordLink(7,i,people[i][1]):link(7,'Port')],
+   [former?'Dawny kontakt':'Kontakt',i?recordLink(2,i,person):link(2,esc(person))],
+   ...(former?[]:[['E-mail',esc(contactMail(i))]]),['Opiekun',esc(owner)],['Etap',stage],['Wartość',money(value,unit)]),
+  mailIds.includes(i)?'<a href="'+mailURL(i)+'">Wątek kontaktu</a>':'')
+ const history=stack(heading('Przebieg szansy'),stageHistory(key)||'Nie zmieniano etapu tej szansy.',
+  heading('Notatki wewnętrzne'),...(s.linkedDealNotes?.[key]||[]).map(note=>event(esc(note.author),esc(note.text),esc(note.time))),
+  area('linkedDealNote','Nowa notatka',s.linkedDealDrafts?.[key]||''),btn('addLinkedNote:'+key,'Dodaj notatkę'))
+ const plan=stack(heading('Etap szansy'),select('stage','Etap',steps,stage),btn('moveDeal:'+key,'Zapisz etap','primary'),
+  heading(forecast.closed?'Wynik':'Prognoza'),
+  forecast.closed?list(['Etap',stage],['Szansa',forecast.chance+'%'],['Wartość',money(value,unit)]):
+   stack(input('chance','Szansa (%)',forecast.chance,'number','min="0" max="100" step="1"'),input('close','Planowane zamknięcie',forecast.close,'date'),btn('forecast:'+key,'Zapisz prognozę')),
+  btn('editDeal:'+key,'Pokaż na liście'),link(29,'Lejek sprzedaży'))
+ return title('Sprzedaż / '+esc(name),tag(money(value,unit)),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+progress+triple(details,history,plan)
+}
 function dealPage(){
+ const params=new URLSearchParams(location.hash.split('?')[1])
+ if(params.has('deal'))return linkedDealPage(params)
  const phases=[...stageOrder().slice(0,4),'Zamknięcie']
  if(location.hash.endsWith('?offer=pln'))return title('Sprzedaż / Druga oferta · Port',tag('8 000 PLN'),spacer,link(29,'Lejek sprzedaży'))+grid(stack(heading('Historia szansy'),...(s.dealHistory||[]).map(esc),link(31,offer)),stack(heading('Druga oferta · Port'),between('Opiekun',esc(s.assignedDeals?.second||ewa)),tag(s.otherLost?'Przegrane':'Oferta'),link(7,'Port'),input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną')))
  const head=title('<small>Szansa sprzedaży</small>Sprzedaż / '+offer,'<div class="dealValue"><small>Wartość</small><b>'+primaryValue()+'</b></div>',spacer,salesStages.slice(4).includes(s.stage)?btn('reopenPrimary','Otwórz ponownie szansę w EUR'):btn('won','Oznacz jako wygraną')+btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
@@ -4165,8 +4198,7 @@ function dealContactName(r){
 function dealLabel(r){
  if(r.key==='primary')return link(31,r.name)
  if(r.key==='second')return '<a href="'+url(31)+'?offer=pln">'+esc(r.name)+'</a>'
- if(r.key.startsWith('mail'))return '<a href="'+mailURL(r.i)+'">'+esc(r.name)+'</a>'
- return recordLink(7,r.i,r.name)
+ return '<a href="'+url(31)+'?deal='+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>'
 }
 function dealSelectionSummary(){
  const selected=pipelineData().filter(r=>s.comparedDeals?.includes(r.key))
@@ -5812,6 +5844,16 @@ function extra(a,k){
  case 'dealActivity':
   if(id!==31||!['0','1','2','3','4'].includes(k))return
   s.dealActivity=['Wszystkie','E-maile','Rozmowy','Notatki','Spotkania'][+k];break
+ case 'addLinkedNote':{
+  if(id!==31||s.withdrawn||limited()||delegate||!field('linkedDealNote')||new URLSearchParams(location.hash.split('?')[1]).get('deal')!==k)return
+  const text=val('linkedDealNote')
+  if(!text)return notice('Wpisz treść notatki.')
+  s.linkedDealNotes??={}
+  s.linkedDealNotes[k]??=[]
+  s.linkedDealNotes[k].unshift({author:s.role,text,time:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
+  if(s.linkedDealDrafts)delete s.linkedDealDrafts[k]
+  break
+ }
  case 'saveDealNote':
   if(id!==31||limited()||delegate||s.withdrawn||!field('opportunityNote'))return
   if(!val('opportunityNote'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')

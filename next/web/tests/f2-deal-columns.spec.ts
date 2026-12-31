@@ -28,3 +28,18 @@ test('19 · deal ordering keeps currencies separate, unknown chances last and se
   await expect(selected).toBeChecked()
  }
 })
+
+test('19 · sales stage names fit without a broken word on desktop',async({page})=>{
+ await page.goto('/f2/#/szanse-lista-i-etapy')
+ await page.selectOption('[name=dealSize]','25')
+ const names=page.locator('.dealList td .dealStage')
+ await expect(names).toHaveCount(22)
+ for(const width of [1280,1440,1586,1920]){
+  await page.setViewportSize({width,height:900})
+  expect(await names.evaluateAll(stages=>stages.every(stage=>{
+   const range=document.createRange()
+   range.selectNodeContents(stage)
+   return range.getClientRects().length===1 && stage.scrollWidth<=stage.clientWidth+1
+  }))).toBeTruthy()
+ }
+})
