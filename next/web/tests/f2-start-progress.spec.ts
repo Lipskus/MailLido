@@ -63,3 +63,45 @@ test('03 · invitation belongs to the new organization, including after reload',
  await page.goto(invitation)
  await expect(page.locator('h1')).toHaveText('Zaproszenie niedostępne')
 })
+
+test('03 · tytuły obu trybów instalacji mają miejsce obok wskaźników',async({page})=>{
+ await page.goto('/f2/#/pierwsze-uruchomienie')
+ const choices=page.locator('.installChoices>.box')
+ await expect(choices).toHaveCount(2)
+ for(const width of [360,390,1440,1920]){
+  await page.setViewportSize({width,height:900})
+  const gaps=await choices.evaluateAll(nodes=>nodes.map(node=>{
+   const style=getComputedStyle(node,'::before')
+   const text=node.querySelector('h2,a')!
+   const range=document.createRange()
+   range.selectNodeContents(text)
+   const marker=parseFloat(style.left)+parseFloat(style.width)+parseFloat(style.borderLeftWidth)+parseFloat(style.borderRightWidth)
+   return range.getBoundingClientRect().left-node.getBoundingClientRect().left-marker
+  }))
+  expect(Math.min(...gaps)).toBeGreaterThan(4)
+ }
+ await choices.last().click({position:{x:10,y:15}})
+ await expect(page.locator('main')).toHaveAttribute('data-screen','56')
+})
+
+test('03 · instalacja wymaga poprawnej strefy i identycznego powtórzenia hasła',async({page})=>{
+ await page.goto('/f2/#/pierwsze-uruchomienie')
+ const zone=page.locator('[name=zone]')
+ const register=page.locator('[data-action=register]')
+ const password=page.locator('[name=password]')
+ const repeat=page.locator('[name=repeat]')
+ await zone.fill('Bad/Zone')
+ await password.fill('Test-123456789')
+ await repeat.fill('Test-123456789 ')
+ await register.click()
+ await expect(zone).toBeFocused()
+ await expect(page.getByRole('alert')).toContainText('Nieznana strefa')
+ await zone.fill('Asia/Nicosia')
+ await register.click()
+ await expect(repeat).toBeFocused()
+ await expect(page.getByRole('alert')).toContainText('Hasła różnią się')
+ await repeat.fill('Test-123456789')
+ await register.click()
+ await expect(page.locator('main')).toHaveAttribute('data-screen','65')
+ expect(await page.evaluate(()=>JSON.stringify(sessionStorage))).not.toContain('Test-123456789')
+})

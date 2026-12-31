@@ -72,7 +72,7 @@ test.afterEach(async({page},info)=>{
  await expect(main).toHaveAttribute('data-screen',previous)
  await expect(main).toBeVisible()
  await expect(main).not.toContainText('undefined')
- if(durable[nr])await expect(main).toContainText(durable[nr])
+ if(durable[nr])await checkDurable(main,previous,durable[nr])
  const {surface:after,pixels:second}=await settledSurface(page,nr,'after')
  const changed=Object.keys(before).filter(key=>before[key]!==after[key])
  writeFileSync('evidence/scenarios/'+nr+'-surface.json',JSON.stringify({nr,changed}))
@@ -1679,3 +1679,13 @@ test('Próba 59 · Cztery rodzaje',async({page})=>{
   await page.screenshot({path:'evidence/scenarios/59.png',animations:'disabled',fullPage:true})
   writeFileSync('evidence/scenarios/59.txt',page.url())
 })
+
+async function checkDurable(main:import('@playwright/test').Locator,screen:string,value:string){
+ if(screen==='12'&&value==='STOP'){
+  const row=main.locator('.blockTable tbody tr:has([data-action="pickBlock:person"])')
+  await expect(row).toHaveCount(1)
+  await expect(row.locator('td').nth(3)).toHaveText('STOP')
+  return
+ }
+ await expect(main).toContainText(value)
+}

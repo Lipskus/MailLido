@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testy backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694003) · 9/9 zadań, 571 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2537,3 +2537,9 @@ Kolejna kontrola obejmuje dane firm przypisanych do adresów, ich skrzynki ogól
 ### F2 · 55–56 · wynik przypisany do pary kopii
 
 Obie tabele otrzymują datę i godzinę ostatniej kontroli pary w strefie Warszawy. Oś odtwarzania pokazuje niezgodność, częściowe porównanie i wynik sprawdzenia usunięć oraz prób wysyłki. Zmiana dziennika usuwa poprzedni wynik i jego godzinę. Zgodność w izolacji nie uruchamia kolejki. Próba 26 obejmuje przejście między ekranami, odświeżenie i zmianę dnia w Warszawie.
+
+[Foundation 21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694003) · 9/9 zadań. Przeszło 571/571 testów backendu z 18 przypadkami rozbieżności w danych firmy i dzienniku, 46/46 usługi publicznej, 16/16 CRM i 5/5 odzyskiwania. Integracja potwierdziła uzgodnienie bez SMTP.
+
+### F2 · pierwsza instalacja i powrót do blokad
+
+Na zrzucie 60 z [b4aa8b9](https://github.com/Lipskus/MailLido/actions/runs/52918735898) wskaźnik wyboru zasłaniał pierwsze litery obu opcji. Zmieniono odstęp i dodano kontrolę fragmentu tekstu względem krawędzi kółka przy 360, 390, 1440 i 1920 px. Instalacja sprawdza strefę czasową i dokładne powtórzenie hasła, także ze spacją na końcu. Po odświeżeniu prób 09, 16, 25 i 50 kontrolowany jest powód STOP w wierszu osoby.

@@ -3740,3 +3740,16 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
 .restoreDesk .restoreSteps .event:last-child:before{content:"";background:var(--soft);border-color:var(--line)}
 .trialTime{display:block;font-variant-numeric:tabular-nums;margin-top:.18em}
 .pairArchive td .restoreWarning{padding:.12em .45em;background:var(--amber);border-radius:.5em}
+
+main[data-screen="60"] .auth .installChoices>.box{padding:.86em 1em .86em 3.55em}
+main[data-screen="60"] .auth .installChoices>.box::before{top:1em;left:1.04em}
+main[data-screen="60"] .auth .installChoices>.box a{display:block;text-decoration:none}
+main[data-screen="60"] .auth .installChoices>.box a:hover{text-decoration:underline}
+main[data-screen="60"] .auth .installChoices>.box a::after{content:"";position:absolute;inset:0}
+main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+@media(min-width:1051px){
+ main[data-screen="60"] .auth .setup{padding-top:1.35em;margin-top:1.13em}
+ main[data-screen="60"] .auth .setup label>input{padding-block:.45em}
+ main[data-screen="60"] .auth .setup .stack>*+*{margin-top:.48em}
+ main[data-screen="60"] .auth .setup .passwordHelp{margin-top:.22em}
+}

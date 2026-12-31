@@ -5624,7 +5624,7 @@ function screen(n){
 
  case 58:return intro+searchDesk(log)
  case 59:return accountSettings(intro,log)
- case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz nową instalację i skonfiguruj organizację.'))+box(link(56,'Odtwórz kopię'),'Przenieś MailLido z istniejącej kopii zapasowej.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),'<span>Podstawowe informacje o Twojej organizacji.</span>',input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']))+stack(heading('Konto właściciela'),'<span>Utwórz konto głównego właściciela instalacji.</span>',input('name','Imię i nazwisko',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
+ case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz nową instalację i skonfiguruj organizację.'))+box(link(56,'Odtwórz kopię'),'Przenieś MailLido z istniejącej kopii zapasowej.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),'<span>Podstawowe informacje o Twojej organizacji.</span>',input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw','text','list="setupZones" autocomplete="off"')+'<datalist id="setupZones">'+['Europe/Warsaw','Asia/Nicosia','Europe/Berlin','Europe/London','Europe/Istanbul','UTC'].map(zone=>'<option value="'+zone+'"></option>').join('')+'</datalist>',select('uiLocale','Język interfejsu',['Polski']))+stack(heading('Konto właściciela'),'<span>Utwórz konto głównego właściciela instalacji.</span>',input('name','Imię i nazwisko',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
  case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError codeRetry"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p><span class="warn" id="codeRetry"></span>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),'<p role="alert" class="warn"></p>',s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
@@ -7584,10 +7584,16 @@ function extra(a,k){
   return
  }
  case 'register':
-  if(id===60)for(const key of ['team','zone','name'])if(!val(key))return invalidCredential(key,'Podaj organizację, strefę i właściciela.')
+  if(id===60){
+   for(const [key,hint] of [['team','Podaj nazwę organizacji.'],['zone','Wpisz strefę czasową.'],['name','Podaj imię i nazwisko właściciela.']]){
+    if(!val(key))return invalidCredential(key,hint)
+   }
+   try{new Intl.DateTimeFormat('pl',{timeZone:val('zone')})}
+   catch{return invalidCredential('zone','Nieznana strefa czasowa. Wpisz np. Europe/Warsaw.')}
+  }
   if(!val('email')||!field('email').validity.valid)return invalidCredential('email','Sprawdź adres e-mail.')
   if(val('password').length<12)return invalidCredential('password','Hasło jest za krótkie. Wpisz co najmniej 12 znaków.')
-  if(val('password')!==val('repeat'))return invalidCredential('repeat','Hasła różnią się.')
+  if(field('password').value!==field('repeat').value)return invalidCredential('repeat','Hasła różnią się.')
   if(id===64&&inviteCode()!==null){
    const current=currentInvite()
    if(!current||current.invite!==val('email'))return render()
