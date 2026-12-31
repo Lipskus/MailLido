@@ -8,6 +8,7 @@ from . import (
     departure,
     export_api,
     history,
+    legacy_csv,
     mailbox,
     ownership,
     policy,
@@ -17,6 +18,8 @@ from . import (
 )
 
 urlpatterns = [
+    path("api/v2/legacy-csv/", legacy_csv.create),
+    path("api/v2/legacy-csv/<uuid:key>/undo/", legacy_csv.undo),
     path("api/v2/preferences/", preferences.account_preferences),
     path("api/v2/read-keys/", read_api.create),
     path("api/v2/read-keys/<uuid:identifier>/revoke/", read_api.revoke),

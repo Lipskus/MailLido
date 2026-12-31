@@ -2891,3 +2891,9 @@ W lokalnym Chromium przy 1586 × 992 górna krawędź przycisku potwierdzenia na
 [Porównanie](product-pl/f2-pomiary.md#wynik-odbioru-5a351e5) obejmuje 67 obrazów, 603 obszary, 9 dodatkowych stanów i 59 powrotów. Sprawdzono 173 odnośniki do 171 definicji. Średnia zmalała z 13,55% do 13,51%. Przy pierwszym wejściu różnic jest mniej na 60, 62, 64 i 65, więcej na 63. We wszystkich czterech zmienionych stanach po interakcji różnic jest mniej. Odbiór wizualny F2 nadal otwarty.
 
 [Foundation 5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068519) · 9/9 zadań, w tym 703/703 testów backendu, 46/46 usługi publicznej, 16/16 CRM i 5/5 odzyskiwania. Katalog v2 pozostaje testowy.
+
+### F3 → F4 · próba cofnięcia zapisanej partii CSV przed przypisaniem do katalogu v2
+
+[Import i cofanie](../backend/directory/legacy_csv.py) działają w testowej konfiguracji adresów katalogu. Produkcyjny zestaw tras v1 pozostaje bez zmian. Import wymaga administratora lub właściciela, działa w trybie pomijania duplikatów i zapisuje wynik powiązany z operatorem i kluczem żądania. Cofanie obejmuje tylko kontakty utworzone przez daną partię. Zatwierdzenie wymaga aktualnego podglądu. Rekordy niezmienione i bez powiązań trafiają do kosza, firmy i identyfikatory odbiorców pozostają.
+
+[Próby serwerowe](../backend/tests/test_legacy_csv.py) obejmują zmianę danych w drugiej sesji, notatkę, blokadę, sprzeciw, konflikt podglądu, ponowienie żądania, odtworzenie rekordu i utratę uprawnień. Dla PostgreSQL nowy proces Django używa tej samej sesji oraz testowej bazy. To część scenariuszy 07 i 50. Pełny przebieg z interfejsem użytkownika oraz import aktualizujący istniejące kontakty pozostają poza próbą.
