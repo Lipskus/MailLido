@@ -2189,3 +2189,7 @@ Pola własne, kampanie, kwalifikacja, szablony, lista szans i stan systemu otrzy
 ### F2 · 04 i 67 · notatki w obu motywach
 
 W panelu ciemnym właściciel trafia do danych kontaktu, a termin do odnośnika kalendarza obok priorytetu. Nowe notatki zachowują autora i czas zapisu. Brakujących danych starych wpisów nie dopisujemy. [Próba](../next/web/tests/f2-agenda-authors.spec.ts) sprawdza dwa jednakowe teksty, zmianę sprawy, motywu i odświeżenie. Czeka na CI.
+
+### F2 · niezależne przeliczenie w GitHub Actions
+
+W `evidence/f2/independent.json` drugi odczyt PNG sprawdza piksele 67 ekranów, 9 stanów i 59 par po wygaśnięciu komunikatu. Odczytuje RGB i RGBA bez skalowania. Raport rozdziela każdy ekran na dziewięć obszarów, żeby wskazać położenie różnic. Wszystkie piksele pozostają w wyniku. Pierwszy wynik oczekuje na CI.
