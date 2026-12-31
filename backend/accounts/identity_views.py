@@ -540,9 +540,10 @@ def invite(request, invitation_id=None):
         )
         if not invitation or (invitation.role == "admin" and actor.role != "owner"):
             raise PermissionDenied("Invitation unavailable")
-        invitation.revoked = True
-        invitation.save(update_fields=["revoked"])
-        audit(request.user, "invitation.revoked", invitation.pk)
+        if not invitation.revoked:
+            invitation.revoked = True
+            invitation.save(update_fields=["revoked"])
+            audit(request.user, "invitation.revoked", invitation.pk)
         return Response(status=204)
     data = InvitationSerializer(data=request.data)
     data.is_valid(raise_exception=True)

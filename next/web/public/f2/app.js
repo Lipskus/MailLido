@@ -1341,8 +1341,8 @@ document.addEventListener('change',e=>{
  }
  if(id===17&&e.target.name==='match')previewMatch()
  if(id===8&&['country','language','addressFilter','segmentMode'].includes(e.target.name))filterSegment()
- if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
-  s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render();field(e.target.name)?.focus()
+ if(id===38&&!s.workspace&&['sender','opsDays','opsOwner'].includes(e.target.name)){
+  s.opsOwner=val('opsOwner');s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render();field(e.target.name)?.focus()
  }
 })
 // Retain a row reference across re-renders of a stacked detail panel.
@@ -4247,7 +4247,7 @@ function dealPage(){
 function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
 function logRule(kind,result){
  s.ruleEvents??=[]
- s.ruleEvents.unshift({kind,result,person:directoryName(),employer:s.affiliation||'Port',when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
+ s.ruleEvents.unshift({kind,result,operator:s.role,assigned:s.task?.owner,deadline:s.task?.when,person:directoryName(),employer:s.affiliation||'Port',when:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
  s.ruleEvents.length=Math.min(100,s.ruleEvents.length)
  persist()
 }
@@ -4272,10 +4272,12 @@ function ruleCount(){
 }
 function decisionDesk(intro){
  const events=s.ruleEvents||[]
+ const mode=s.ruleHistory||'all'
  const history=kind=>{
   const rows=events.filter(e=>e.kind===kind)
+  if(mode!=='all'&&mode!==kind)return ''
   return stack(heading((kind==='error'?'Ostatnie błędy wykonania':'Ostatnie wykonania')+' ('+rows.length+')'),
-   rows.length?table('Czas|Reguła|Kontakt / firma|Wynik',rows.map(e=>[esc(e.when),'Zleć telefon',esc(e.person||marta)+' · '+esc(e.employer||'Port'),esc(e.result)])):'Brak wpisów')
+   rows.length?table('Czas|Reguła|Kontakt / firma|Wynik',rows.map(e=>[esc(e.when),'Zleć telefon',esc(e.person||marta)+' · '+esc(e.employer||'Port'),'<details class="ruleSnapshot"><summary>'+esc(e.result)+'</summary>'+list(['Decyzja',esc(e.operator||'—')],['Wykonawca zadania',esc(e.assigned||'—')],['Termin',esc(e.deadline||'—')])+'</details>'])):'Brak wpisów')
  }
  const pending=!s.ruleApplied&&!s.rejected
  const name=directoryName(),company=s.affiliation||'Port'
@@ -4288,8 +4290,11 @@ function decisionDesk(intro){
    ['Opiekun zadania',esc(s.task?.owner||'—'),esc(s.task?.owner||ewa)]]),
   pending&&ruleBlock()?'<div class="warning">'+esc(ruleBlock())+'</div>':'',taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):
    row(btn('reject','Odrzuć propozycję'),s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),s.rulePaused?'<button disabled>Zatwierdź i wykonaj</button>':btn('approveRule','Zatwierdź i wykonaj','primary')))
- return intro+row(tag('Do zatwierdzenia ('+Number(pending)+')'),link(35,'Reguły automatyzacji'))+
-  '<div class="decisionDesk">'+queue+proposal+history('ok')+history('error')+'</div>'
+ const tabs=[['all','Wszystkie'],['pending','Do zatwierdzenia ('+Number(pending)+')'],['ok','Wykonania ('+events.filter(e=>e.kind==='ok').length+')'],['error','Błędy ('+events.filter(e=>e.kind==='error').length+')']]
+ const controls=tabs.map(([key,label])=>btn('ruleHistory:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
+ const work=mode==='all'||mode==='pending'
+ return intro+'<nav class="ruleViews">'+row(...controls,link(35,'Reguły automatyzacji'))+'</nav>'+
+  '<div class="decisionDesk'+(work?'':' journalOnly')+'">'+(work?queue+proposal:'')+history('ok')+history('error')+'</div>'
 }
 function automation(){
  const head=title('Automatyzacje',spacer,link(36,'Decyzje i wykonania'),btn('menu','Wszystkie widoki'))
@@ -4877,10 +4882,12 @@ function operationsReport(){
  const filters=between(select('opsDays','Okres',['30 dni','7 dni'],duration+' dni'),select('sender','Skrzynka',names,address),download)
  const volume=totals.slice(1).reduce((sum,n)=>sum+n,0)
  const share=n=>volume?(100*n/volume).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%':'—'
- const plot=stack(between(heading('Wolumen wiadomości'),row('<span class="inVolume">Przychodzące</span>','<span class="outVolume">Przyjęte</span>')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba|Udział',columns.slice(1).map((label,i)=>[label,totals[i+1],share(totals[i+1])]).concat([['Razem',volume,share(volume)]])))
+ const plot=stack(between(heading('Wolumen wiadomości'),row('<span class="inVolume">Przychodzące ('+totals[1]+')</span>','<span class="outVolume">Przyjęte ('+totals[2]+')</span>')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba|Udział',columns.slice(1).map((label,i)=>[label,totals[i+1],share(totals[i+1])]).concat([['Razem',volume,share(volume)]])))
  const ids=mailIds.filter(i=>threadMailbox(i)===address)
  const waiting=ids.filter(i=>conversation(i).folder==='Do odpowiedzi')
- const load=stack(heading('Obciążenie zespołu · teraz'),table('Osoba|Telefony|Otwarte|Zakończone', [adam,ewa].map(name=>{
+ const owners=['Cały zespół',adam,ewa]
+ const owner=owners.includes(s.opsOwner)?s.opsOwner:owners[0]
+ const load=stack(between(heading('Obciążenie zespołu · teraz'),select('opsOwner','Wykonawca telefonu',owners,owner)),table('Osoba|Telefony|Otwarte|Zakończone', [adam,ewa].filter(name=>owner===owners[0]||name===owner).map(name=>{
   const jobs=jobList().filter(i=>ids.includes(i)).map(i=>conversation(i).task).filter(job=>job.owner===name)
   const open=jobs.filter(j=>!j.result).length
   return [row(ava(name),name),jobs.length,open,jobs.length-open]
@@ -4888,7 +4895,7 @@ function operationsReport(){
  const queue='<div class="opsWaiting stack">'+heading('Do odpowiedzi · '+waiting.length)+waiting.map(i=>'<a href="'+mailURL(i)+'&box='+mailbox+'">'+esc(customer(i))+'</a>').join('')+'</div>'
  const status=receivingOffline(address)?'<span class="tag mailProblem">Odbiór wstrzymany</span>':tag('Połączona')
  const detail=stack('<div class="opsStorage">'+storageSummary(address)+'</div>',between(heading('Stan skrzynki'),status),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',between('Ostatni sukces',esc(lastMailboxSuccess(address))),between('Ostatni test',esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku')),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
- return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
+ return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+'<div class="opsTeam">'+load+'</div>'+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
 function workNotifications(countOnly=false){
  const items=[['mail','mail',link(1,'Odpowiedź Marty'),esc(people[0][2]),'Dzisiaj',people[0][3]]]
@@ -6341,6 +6348,14 @@ function extra(a,k){
   if(+val('manual')<(s.manualAccepted?.[email]||0))return notice('Liczba nie może być mniejsza niż liczba przyjętych wiadomości.')
   s.manual=+val('manual');s.queuePage=0;delete s.openBatch;if(s.fields[24])delete s.fields[24].manual;shareState();break
  case 'toggleRule':s.rulePaused=!s.rulePaused;break
+ case 'ruleHistory':{
+  if(id!==36||!['all','ok','error','pending'].includes(k))return
+  s.ruleHistory=k
+  persist()
+  render()
+  root.querySelector('[data-action="ruleHistory:'+k+'"]')?.focus()
+  return
+ }
  case 'approveRule':case 'applyRule':{
 
   if(s.rejected)return notice('Odrzucono propozycję.')

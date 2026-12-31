@@ -697,3 +697,51 @@ def test_invitation_audit_failure_rolls_back_ownership_and_sessions(members, mon
     resolve(current(second), offer, "accept")
     pending.refresh_from_db()
     assert pending.revoked
+
+
+@pytest.mark.parametrize("role", ["admin", "member", "viewer"])
+def test_handover_during_invitation_signup(members, monkeypatch, role):
+    (owner, first), (target, second), _ = members
+    path = "/api/v1/team/invitations/"
+    options = {"content_type": "application/json"}
+    invitation = first.post(path, {"email": "new@port.example", "role": role}, **options)
+    assert invitation.status_code == 201
+    offer = propose(current(first), target.pk)
+    user_model = get_user_model()
+    original = user_model.set_password
+
+    def handover_before_write(user, password):
+        original(user, password)
+        resolve(current(second), offer, "accept")
+
+    accept = "/api/v1/auth/invitations/accept/"
+    data = {
+        "token": invitation.json()["token"],
+        "username": "newperson",
+        "password": "signup-only-random-712!port",
+    }
+    with monkeypatch.context() as patch:
+        patch.setattr(user_model, "set_password", handover_before_write)
+        response = Client().post(accept, data, **options)
+    assert Membership.objects.get(role="owner") == target
+    record = Invitation.objects.get(created_by=owner.user)
+    if role == "admin":
+        assert response.status_code == 400
+        assert record.revoked and record.accepted_at is None
+        assert not user_model.objects.filter(username="newperson").exists()
+        assert not AuditEvent.objects.filter(action="invitation.accepted").exists()
+    else:
+        assert response.status_code == 201
+        assert not record.revoked and record.accepted_at
+        assert Membership.objects.get(user__username="newperson").role == role
+        assert AuditEvent.objects.filter(action="invitation.accepted").count() == 1
+    assert Client().post(accept, data, **options).status_code == 400
+
+
+def test_repeated_invitation_withdrawal_logs_one_change(members):
+    (owner, first), _, _ = members
+    invitation = handover_invite(owner)
+    path = f"/api/v1/team/invitations/{invitation.pk}/"
+    for _ in range(2):
+        assert first.delete(path).status_code == 204
+    assert AuditEvent.objects.filter(action="invitation.revoked").count() == 1

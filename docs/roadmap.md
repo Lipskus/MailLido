@@ -2517,3 +2517,7 @@ Przekazanie własności mogło pozostawić zaproszenie administratora w stanie o
 ### F2 · kosz i wersje szablonów
 
 16 · filtr 7 lub 30 dni względem 14 stycznia w przykładowym archiwum. Zmiana zakresu zachowuje wcześniejszy wybór po powrocie. Przejście do poczty wskazuje rozmowę nadawcy. 28 · podział listy na nazwę, język, wersję i datę zapisu, sortowanie od najnowszego zapisu. Data i godzina dotyczą strefy Warszawy. Starsze wersje bez czasu mają kreskę. Próby dodano do plików f2-archive i f2-template-history. Wynik wymaga sprawdzenia.
+
+### F2 · decyzje i raport skrzynki · F3 · zaproszenia w toku
+
+36 · kolejka, wykonania i błędy mają osobne widoki. Wpis zachowuje osobę podejmującą decyzję oraz ówczesnego wykonawcę i termin zadania. 38 · filtr wykonawcy dotyczy obciążenia telefonami. Wykres podaje sumy dla skrzynki i okresu. W F3 usunięto powtórny wpis o cofnięciu tego samego zaproszenia. Dodano trzy próby przekazania własności w trakcie rejestracji przez API i ponowienie cofnięcia. Wyniki w trakcie weryfikacji.

@@ -3704,3 +3704,21 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  .templates #templateResults .templateEntry:not([hidden]){grid-template-columns:minmax(0,1fr) 2.8em 3em 2.8em}
  .templates .templateEntry>span:nth-of-type(3){display:none}
 }
+
+.ruleViews{border-bottom:1px solid var(--line);padding-inline:1.4em}
+.ruleViews button{padding:.75em .55em;border-radius:0}
+.ruleViews button.current{background:transparent;color:var(--accent);border-color:transparent;border-bottom:3px solid var(--accent)}
+.decisionDesk.journalOnly{display:block}
+.decisionDesk .ruleSnapshot summary{cursor:pointer;color:var(--ink)}
+.decisionDesk .ruleSnapshot[open]{min-width:min(16em,54vw)}
+.decisionDesk .ruleSnapshot .between{flex-wrap:wrap}
+.opsTeam>.stack>.between label{max-width:20em;display:flex;align-items:center;gap:.65em}
+@media(min-width:1050px){
+ .decisionDesk>.stack{min-height:12em;padding:1.2em;margin:.55em}
+ .decisionDesk>.stack:nth-child(2) td{padding-block:.72em}
+ .ops .opsChart>aside>.stack{gap:.42em}
+ .opsChart .opsWaiting{row-gap:.2em}
+ .ops .volumes{height:8.6em}
+ .opsTeam table td{padding-block:.68em}
+ .opsTeam{border-top:1px solid var(--line);padding-top:.75em}
+}
