@@ -188,3 +188,21 @@ test('09 · eight pairs and restriction row clear the sticky confirmation bar',a
   }
  }
 })
+
+test('09 · późniejsza zmiana etykiety nie przepisuje historii scalenia',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ await page.locator('[name=confirm]').check()
+ await hit(page,'merge')
+ await expect(page.locator('main')).toContainText('blokady zachowane')
+ await page.goto('/f2/#/pola-wlasne')
+ await page.locator('[name=sharedName]').fill('Stanowiska')
+ await hit(page,'renameField')
+ await page.goto('/f2/#/kontakty/marta')
+ await page.reload()
+ const history=page.locator('.mergeHistory')
+ await history.locator('summary').click()
+ await expect(history).toContainText('Nazwa przy scaleniu: Liczba miejsc · teraz: Stanowiska')
+ for(const n of [120,125])await expect(history).toContainText('Liczba miejsc · '+n)
+ await page.goto('/f2/#/scalanie-duplikatow?line=112')
+ await expect(page.locator('.mergeReview')).toContainText('Stanowiska')
+})

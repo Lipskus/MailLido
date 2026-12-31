@@ -2476,3 +2476,23 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  main[data-screen="27"] .attempts>aside>.stack>*+*{margin-top:.71em}
  main[data-screen="27"] .attempts>aside>.stack .stack textarea{height:3.25em}
 }
+.mergeKept{display:inline-flex;align-items:center;gap:.4em;max-width:100%;overflow-wrap:anywhere}
+.mergeReview td .mergeKept svg{color:var(--accent);flex:none;margin:0}
+.mergeReview td:has(.mergeKept){vertical-align:middle}
+.salesBoard .boardName .row{gap:.46em;flex-wrap:nowrap;align-items:flex-start;font-size:1.04em}
+.salesBoard .boardName .row svg{margin-top:.15em}
+.salesBoard .boardName+.row{font-size:.94em}
+.salesBoard .box .between .row{gap:.4em}
+@media(min-width:1200px){
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.62em .41em}
+ main[data-screen="13"] .mergeDesk .mergeReview td:first-child{width:24%}
+ main[data-screen="13"] .mergeDesk .mergeReview th:first-child{width:24%}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:has(.mergeKept){background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview tr:has(.restoreWarning) td:last-child{background:var(--amber)}
+ main[data-screen="13"] .mergeDesk .mergePair>a{min-height:4.64em;font-size:.92em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.4em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{border-block:1px solid var(--line);margin-block:.65em;padding:.6em 0}
+ .salesBoard.fiveStages>.stack>.box>.stack>.row{font-size:.94em}
+ .salesBoard.fiveStages>.stack>.box{padding:.65em .78em}
+ .salesBoard.fiveStages>.stack>.box .between{margin-top:.4em}
+}

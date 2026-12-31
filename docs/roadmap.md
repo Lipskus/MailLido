@@ -1831,3 +1831,7 @@ Przycisk „Zapisz decyzję” dziedziczył zielony tekst na zielonym tle (1,03:
 ### F3 · U6 · niezależne warunki odmowy
 
 [399/400](https://github.com/Lipskus/MailLido/actions/runs/52870616049/job/163674870744). Dawna próba usuwała ustawienie domeny tuż po przygotowaniu listu. Nowa kontrola zatrzymała list przed sprawdzeniem pomiarów. Próba teraz wymaga odmowy po zmianie domeny, a po przywróceniu domeny osobno sprawdza niedostępność pomiarów oraz ich powrót. Obie odmowy wymagają zera wywołań transportu. Bez wyłączania kontroli domeny.
+
+### F2 · 13 i 29 · próby 09, 19, 31
+
+Podgląd scalenia oznacza zachowane adresy, grupy i obie wartości. Historia przechowuje nazwę pola z chwili scalenia i odróżnia ją od późniejszej nazwy. Sprawdzono lokalnie zmianę nazwy, zachowanie wartości 120 i 125 oraz położenie ostatniej pary i wiersza blokad przy trzech szerokościach. Karty szans pokazują tytuł, kontakt i firmę, datę, kwotę oraz opiekuna. [454/454](https://github.com/Lipskus/MailLido/actions/runs/52869961222) w poprzednim zestawie z nawigacją w agendzie. [9/9 dla 72e76a6](https://github.com/Lipskus/MailLido/actions/runs/52870459422), w tym 46 testów strony publicznej.

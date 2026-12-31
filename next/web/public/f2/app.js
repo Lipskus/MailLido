@@ -2937,7 +2937,7 @@ function mergePreview(){
  const revision=s.sharedField?.revision||0
  const choice=data?.choice??s.mergeChoices?.[person]??0
  const chosen=records[choice]
- const label=s.sharedField?.name||'Liczba miejsc'
+ const label=data?.fieldLabel||s.sharedField?.name||'Liczba miejsc'
  const talks=conversation(person)
  const opportunities=pipelineData().filter(r=>r.i===person&&!['Wygrane','Przegrane'].includes(r.stage))
  const memberships=(s.manualGroups||[]).flatMap((g,index)=>g.members.includes(directoryIdentity(person))?[btn('mergedGroup:'+index,esc(g.name),'flat')]:[])
@@ -2948,17 +2948,18 @@ function mergePreview(){
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
- const source=(value,i)=>stack(row(ava(value),esc(value)+' ('+(i?'B':'A')+')'),'<small>'+esc(records[i].source)+'</small>')
+ const source=(value,i)=>row(ava(value),esc(value)+' ('+(i?'B':'A')+')')
+ const retained=value=>'<span class="mergeKept">'+icon('check')+'<span>'+value+'</span></span>'
  const compare=table(['Pole',source(name,0),source(alias,1)],[
   [icon('user')+'Imię i nazwisko',esc(name),alias],
   [icon('building')+'Firma',esc(firm),company],
   [icon('file')+'Stanowisko',role(a,0),role(b,1)],
-  [icon('mail')+'E-mail',esc(a.address||'—'),esc(b.address)],
+  [icon('mail')+'E-mail',a.address?retained(esc(a.address)):'—',retained(esc(b.address))],
   [icon('phone')+'Telefon',esc(phoneValue),'—'],
   ...(a.alternate?[[icon('mail')+'Dodatkowy e-mail',esc(a.alternate),'—']]:[]),
   [icon('pin')+'Adres',esc(a.street||'—'),'—'],
-  [icon('user')+'Grupa',tag(a.group),tag(b.group)],
-  [icon('pin')+esc(label),a.berths,b.berths],
+  [icon('user')+'Grupa',retained(tag(a.group)),retained(tag(b.group))],
+  [icon('pin')+esc(label),retained(a.berths),retained(b.berths)],
   [icon('archive')+'Źródło',a.source,b.source],
   [icon('bell')+'Ograniczenia',s.blockedPeople?.includes(person)||!person&&(s.stop||s.unsub)?'Sprzeciw':'Brak zapisu','<b class="restoreWarning">Blokada marketingowa</b>']
  ])
@@ -2977,10 +2978,12 @@ function mergePreview(){
  ]
 }
 function mergedHistory(person=0){
- const records=mergedPair(person)?.records
+ const snapshot=mergedPair(person),records=snapshot?.records
  if(!records)return ''
  return '<details class="mergeHistory"><summary>Dane po scaleniu</summary>'+
-  records.map(r=>box(esc(r.source),esc(r.address||'—'),esc(r.alternate),esc(r.street),esc(r.role),esc(r.group),esc(s.sharedField?.name||'Liczba miejsc')+' · '+r.berths)).join('')+
+  (snapshot.fieldLabel&&snapshot.fieldLabel!==(s.sharedField?.name||'Liczba miejsc')?
+   '<small>Nazwa przy scaleniu: '+esc(snapshot.fieldLabel)+' · teraz: '+esc(s.sharedField?.name||'Liczba miejsc')+'</small>':'')+
+  records.map(r=>box(esc(r.source),esc(r.address||'—'),esc(r.alternate),esc(r.street),esc(r.role),esc(r.group),esc(snapshot.fieldLabel||s.sharedField?.name||'Liczba miejsc')+' · '+r.berths)).join('')+
   link(12,'Blokady marketingowe')+'</details>'
 }
 const importColumns=['Imię','Firma','E-mail','Język','Kraj','Telefon']
@@ -3659,9 +3662,9 @@ function salesDesk(n){
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
-    return box(row(icon('building'),esc(people[r.i][1])),dealLabel(r),
+    return box('<div class="boardName">'+row(icon('building'),dealLabel(r))+'</div>',
+     row(icon('user'),esc(r.i?customer(r.i):directoryName())+' · '+esc(people[r.i][1])),
      row('<b>'+money(r.value,r.unit)+'</b>',f.close?row(icon('date'),shortDate(f.close)):''),
-     row(icon('user'),esc(customer(r.i))),
      between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
    }))
   })
@@ -5568,15 +5571,16 @@ function extra(a,k){
   }
   if(!checked('confirm'))return notice('Potwierdź zgodność osoby.')
   const records=mergeSources(person),choice=s.mergeChoices?.[person]||0
+  const snapshot={records,choice,fieldLabel:s.sharedField?.name||'Liczba miejsc',fieldVersion:s.sharedField?.revision||0}
   recordRestriction('Scalenie · zachowano blokadę',person)
   if(person){
    s.pairMerges??={}
-   s.pairMerges[person]={records,choice}
+   s.pairMerges[person]=snapshot
    s.blockedPeople=[...new Set([...(s.blockedPeople||[]),person])]
    delete s.fields[21];delete s.previewSignature
    msg='Scalono · blokady zachowane';break
   }
-  s.mergedData={records,choice}
+  s.mergedData=snapshot
   s.position=records[choice].role
   if(s.fields[5])s.fields[5].position=s.position
   s.stop=true;s.approved=false;s.exception=false;s.merged=true
