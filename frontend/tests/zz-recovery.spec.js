@@ -186,6 +186,15 @@ test('A3 · cancelling and then confirming logout of other sessions keeps this p
   page.once('dialog',d=>d.dismiss())
   await revoke.click()
   expect((await peer.request.get('/api/v1/session/')).status()).toBe(200)
+  await page.route('**/api/v1/security/other-sessions/',route=>route.fulfill({
+   status:403,json:{error:{code:'recent_authentication_required'}}
+  }),{times:1})
+  page.once('dialog',d=>d.accept())
+  await revoke.click()
+  await page.getByLabel('Hasło do potwierdzenia').fill(operator.secret)
+  await page.getByRole('button',{name:'Potwierdź tożsamość'}).click()
+  await expect(page.locator('#confirmIdentity')).toHaveCount(0)
+  expect((await peer.request.get('/api/v1/session/')).status()).toBe(200)
   page.once('dialog',d=>d.accept())
   await revoke.click()
   await expect(revoke).toHaveCount(0)

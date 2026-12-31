@@ -30,6 +30,11 @@ async function api(path,method='GET',data){
  const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
  if(requestEpoch!==sessionVersion)throw new Error('stale')
  if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
+ if(res.status===403&&method==='DELETE'&&path.startsWith('security/')){
+  const denied=await res.json().catch(()=>null)
+  if(requestEpoch!==sessionVersion)throw new Error('stale')
+  if(denied?.error?.code==='recent_authentication_required')throw new Error('reauthenticate')
+ }
  if(!res.ok)throw Object.assign(new Error('API'),{code:res.status})
  const body=await res.text()
  if(requestEpoch!==sessionVersion)throw new Error('stale')
@@ -671,6 +676,16 @@ async function perform(action,form){
   await api('contacts/'+selected+'/history/','POST',values)
   await openRecord(selected);status('Dodano notatkę.');return
  }
+ if(key==='cancelIdentity'){root.querySelector('#confirmIdentity')?.remove();return}
+ if(key==='confirmIdentity'){
+  form.reset()
+  try{await api('auth/reauthenticate/','POST',values)}
+  catch(e){
+   if(e.code===403)return tell('Nie potwierdzono tożsamości. Sprawdź dane.')
+   throw e
+  }
+  return directory('Tożsamość potwierdzona. Wybierz ponownie sesje do wylogowania.')
+ }
  if(key==='revokeOthers'){
   if(!confirm('Wylogować wszystkie pozostałe sesje? Ta sesja pozostanie aktywna.'))return
   await api('security/other-sessions/','DELETE')
@@ -741,6 +756,16 @@ async function run(action,form){
  try{focusTarget=await perform(action,form)}
  catch(e){
   if(e.message==='stale')return
+  if(e.message==='reauthenticate'){
+   tell('Potwierdź tożsamość. Żadna sesja nie została odwołana.')
+   root.querySelector('#confirmIdentity')?.remove()
+   root.querySelector('.feedback').insertAdjacentHTML('afterend','<form class="bar" id="confirmIdentity">'+
+    input('password','Hasło do potwierdzenia','','type="password" required autocomplete="current-password"')+
+    (user.mfa_enrolled?input('token','Kod weryfikacyjny','','type="password" required autocomplete="one-time-code"'):'')+
+    submit('Potwierdź tożsamość')+btn('cancelIdentity','Anuluj')+'</form>')
+   queueMicrotask(()=>root.querySelector('#confirmIdentity input')?.focus())
+   return
+  }
   if(e.code===401||e.code===403){
    if(action==='mfa'&&e.code===403)tell('Kod odrzucony. Sprawdź kod lub zaloguj się ponownie.')
    else auth(false,action==='login'?'Sprawdź dane logowania.':action==='init'?'':'Sesja wygasła lub brak dostępu. Zaloguj się ponownie.')

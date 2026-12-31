@@ -2273,3 +2273,7 @@ W kolejnej wersji na 62 czas ponowienia wynika z liczby błędów, jak w Django.
 ### F3 · A3 · wylogowanie pozostałych sesji
 
 Użytkownik może odwołać pozostałe sesje po potwierdzeniu. Serwer sprawdza aktualność uwierzytelnienia i pomija bieżącą sesję oraz inne konta. Pojedyncze i zbiorcze odwołanie zapisują zdarzenia w tej samej transakcji. Próby obejmują anulowanie, błąd drugiego wpisu audytu, powtórzenie i próbę zmiany cudzego dostępu.
+
+### F3 · A3 · potwierdzenie przed odwołaniem sesji
+
+Po upływie pięciu minut użytkownik potwierdza tożsamość w widoku sesji i sam wskazuje operację ponownie. Potwierdzenie nie powtarza wcześniejszego żądania. Test Django wygasza czas uwierzytelnienia. Test przeglądarkowy podstawia jedną odmowę i wykonuje ponowne uwierzytelnienie oraz odwołanie na serwerze testowym. Poprawiono formatowanie próby innego użytkownika zgłoszone przez Ruff.

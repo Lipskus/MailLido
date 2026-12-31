@@ -694,7 +694,9 @@ def test_login_rate_limit_returns_same_safe_retry_delay(owner, username):
 
 def test_revoke_other_sessions_is_atomic_and_restricted_to_self(owner):
     clients = [Client(enforce_csrf_checks=True) for _ in range(4)]
-    other = get_user_model().objects.create_user(username="elsewhere", password="test-password-only")
+    other = get_user_model().objects.create_user(
+        username="elsewhere", password="test-password-only"
+    )
     Membership.objects.create(user=other, organization=owner.membership.organization, role="member")
     for client in clients[:3]:
         assert password_login(client).status_code == 200
@@ -714,3 +716,24 @@ def test_revoke_other_sessions_is_atomic_and_restricted_to_self(owner):
         assert first.delete(endpoint, **headers).status_code == 204
     assert AuditEvent.objects.filter(action="session.revoked", actor=owner).count() == 2
     assert [c.get("/api/v1/session/").status_code for c in clients] == [200, 403, 403, 200]
+
+
+def test_revoke_others_requires_fresh_login_and_preserves_sessions_on_refusal(owner):
+    first, second = Client(), Client()
+    assert password_login(first).status_code == 200
+    assert password_login(second).status_code == 200
+    session = first.session
+    session["authenticated_at"] = time.time() - 301
+    session.save()
+    endpoint = "/api/v1/security/other-sessions/"
+    response = first.delete(endpoint)
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "recent_authentication_required"
+    assert first.get("/api/v1/session/").status_code == 200
+    assert second.get("/api/v1/session/").status_code == 200
+    assert not AuditEvent.objects.filter(action="session.revoked").exists()
+    data = {"password": "test-password-only"}
+    assert post(first, "/api/v1/auth/reauthenticate/", data).status_code == 200
+    assert second.get("/api/v1/session/").status_code == 200
+    assert first.delete(endpoint).status_code == 204
+    assert second.get("/api/v1/session/").status_code == 403

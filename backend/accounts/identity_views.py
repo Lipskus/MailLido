@@ -45,7 +45,7 @@ class TokenSerializer(serializers.Serializer):
 
 
 class ReauthSerializer(serializers.Serializer):
-    password = serializers.CharField(max_length=1024, write_only=True)
+    password = serializers.CharField(max_length=1024, trim_whitespace=False, write_only=True)
     token = serializers.CharField(max_length=128, required=False, default="", allow_blank=True)
 
 
