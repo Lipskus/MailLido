@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · 502/502 prób prototypu, **0/67 identycznych PNG**. [Foundation 5788f3e](https://github.com/Lipskus/MailLido/actions/runs/52891054029) · 9/9 zadań, 466 testów backendu oraz 16 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533787) · 510/510 prób prototypu, **0/67 identycznych PNG**. [Foundation 0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533683) · 9/9 zadań, 470 testów backendu oraz 16 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -2209,3 +2209,9 @@ Dzwonek wskazuje nieprzeczytane pozycje i otwiera nagłówek powiadomień. Lupa 
 ### F3 · A3 · kontrola zmiany hasła
 
 [476 testów serwera](https://github.com/Lipskus/MailLido/actions/runs/52892960265/job/163749191395) przeszło, [próba CRM](https://github.com/Lipskus/MailLido/actions/runs/52892960265/job/163749191642) nie znalazła potwierdzenia po zmianie. Rozdzielono kontrolę odpowiedzi HTTP i komunikatu. Odbiór formularza pozostaje otwarty.
+
+### F2 i F3 · kontrola po zmianie danych dostępu
+
+W 0ef0e73 wszystkie 59 prób odwiedziło łącznie 67 ekranów. Niezależny odczyt PNG potwierdził 59 identycznych powrotów po ustaniu komunikatów i animacji. W pierwszej klatce różniły się 34 pary. Na tablicy 29 po dodaniu prognozy udział dużych różnic wzrósł z 18,44% do 19,25%. Układ kart wymaga korekty.
+
+W [907f99e](https://github.com/Lipskus/MailLido/actions/runs/52893670820) backend przeszedł 476 testów. W przeglądarce zmiana hasła zwróciła 204, ale ponowne logowanie nie otworzyło kontaktów. Próbę przeniesiono do zadania odzyskiwania z osobnym procesem Django i kontrolą obu odpowiedzi logowania. Limity logowania pozostają bez zmian.

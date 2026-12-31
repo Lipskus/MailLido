@@ -1,10 +1,10 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533787) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
-W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 35 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
+W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 34 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
 
 |Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGBA|
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1099)|Obciążenie konta|24|„Europe/Warsaw”|0%|
 |[39](../../next/web/tests/f2-scenarios.spec.ts#L1120)|Pobranie historii|32|„Brak przydzielonych”|2.686%|
 |[40](../../next/web/tests/f2-scenarios.spec.ts#L1142)|Zakres odpowiedzi|37|„1 / 20”|0%|
-|[41](../../next/web/tests/f2-scenarios.spec.ts#L1165)|Otwarta szansa|21|„Pomiń”|1.029%|
+|[41](../../next/web/tests/f2-scenarios.spec.ts#L1165)|Otwarta szansa|21|„Pomiń”|0%|
 |[42](../../next/web/tests/f2-scenarios.spec.ts#L1196)|Rezerwacja kontaktu|26|„Sprzeciw”|0.716%|
 |[43](../../next/web/tests/f2-scenarios.spec.ts#L1220)|Przekazanie telefonu|32|„Ustalono”|0.680%|
 |[44](../../next/web/tests/f2-scenarios.spec.ts#L1245)|Automat i odpowiedź|32|Brak otwartego przypomnienia|1.179%|
@@ -76,4 +76,7 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533787) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+
+
+Dla 0ef0e73 dodatkowe porównanie po zniknięciu komunikatu i przesunięciu wskaźnika poza elementy aktywne potwierdziło 59/59 identycznych par RGBA. Tabela zachowuje pierwszy pomiar. Wynik dotyczy powrotu do własnego widoku, a zgodność z F1 ma osobną tabelę.
