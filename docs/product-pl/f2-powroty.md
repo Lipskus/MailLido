@@ -1,8 +1,10 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
+**Lokalny przebieg ef84958.** Wszystkie 59 prób przeszło przy 1920 × 1080 px. Po ustabilizowaniu w 04 różniło się 14 pikseli, w 13 osiem. Maksymalna różnica wyniosła odpowiednio 1 i 2 poziomy kanału RGB. W artefakcie GitHub Actions dla tej samej wersji wszystkie 59 par po ustabilizowaniu było identycznych.
+
 **Lokalna próba 04 na d193c59.** Przy 1920 × 1080 px po ponownym wczytaniu ekranu 62 różniło się 14 pikseli na górnych zaokrągleniach przycisku „Potwierdź”. Maksymalna różnica wyniosła jeden poziom na kanał RGB. Wynik powtórzył się w trzech dodatkowych uruchomieniach. W artefakcie GitHub Actions ten sam scenariusz po ustabilizowaniu miał zero różnic. Tabela dotyczy GitHub Actions.
 
-[Zakres i luki](f2-proby.md) · [Testy d92e2c8](https://github.com/Lipskus/MailLido/actions/runs/53030669181) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy ef84958](https://github.com/Lipskus/MailLido/actions/runs/53032725647) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -58,7 +60,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[46](../../next/web/tests/f2-scenarios.spec.ts#L1311)|Rezerwa ręczna|24|„38”|0.253%|
 |[47](../../next/web/tests/f2-scenarios.spec.ts#L1338)|Zachowanie szkicu|01|„Klaus Weber”|1.580%|
 |[48](../../next/web/tests/f2-scenarios.spec.ts#L1363)|Telefon centrali|32|„Oferta”|0%|
-|[49](../../next/web/tests/f2-scenarios.spec.ts#L1386)|Źródło sprzedaży|39|„Wdrożenie”|0.175%|
+|[49](../../next/web/tests/f2-scenarios.spec.ts#L1386)|Źródło sprzedaży|39|„Wdrożenie”|0.142%|
 |[50](../../next/web/tests/f2-scenarios.spec.ts#L1409)|Cofnięcie importu|12|„STOP”|1.336%|
 |[51](../../next/web/tests/f2-scenarios.spec.ts#L1444)|Schemat importu|09|„Brak kolumn”|0.288%|
 |[52](../../next/web/tests/f2-scenarios.spec.ts#L1470)|Dwa zaproszenia|33|Brak odwołanej prezentacji|4.302%|
@@ -78,4 +80,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[d92e2c8](https://github.com/Lipskus/MailLido/actions/runs/53030669181) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[ef84958](https://github.com/Lipskus/MailLido/actions/runs/53032725647) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
