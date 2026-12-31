@@ -1,52 +1,52 @@
 # MailLido · porównanie 67 ekranów i 59 scenariuszy
 
-[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726)
+[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730)
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665). Średni udział dużych różnic wynosi 13.81%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726). Średni udział dużych różnic wynosi 13.67%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
 
-Dla aafb67d CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 33 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 943.1 px, ekran 5 — 982.2 px, ekran 6 — 1006.9 px.
+Dla 66f901a CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 34 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 973.4 px, ekran 5 — 983.8 px, ekran 6 — 1006.9 px.
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Asercje obejmują 67 tras. Raport przeglądarkowy dodatkowo rejestruje kolejność pierwszych wejść. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
 |PNG|Wymaganie|Trasa|Próby|Wymiar|Różne|Duże|Δ p.p.|Obserwacja z porównania pierwszego widoku|
 |---|---|---|---|---|---:|---:|---:|---|
-|[1](f1/01-poczta.png)|P1 P2|`/f2/#/poczta/marta`|11, 12, 13, 18, 27, 33, 36, 37, 41, 43, 44, 47, 57|1586 × 992|69.33%|13.52%|0.00|Wyszukiwanie w obrębie folderu respektuje skrzynkę. Listy pochodzą z danych demonstracyjnych. F1 wymaga zwykłego tekstu, więc edytor pomija formatowanie HTML z PNG.|
-|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|69.02%|15.36%|0.00|Rozmowa telefoniczna ma osobny szkic dostępny również w planie dnia. Własne wpisy zachowują autora i czas. Rozmowa i telefon pojawiają się w historii po wykonaniu czynności.|
-|[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|67.05%|15.44%|0.00|Historia kampanii otwiera się bez opuszczania strony odbiorców. Zapisuje skutki operacji grupowych. Dane kolejnych uczestników i terminy wynikają z kwalifikacji.|
-|[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|70.02%|16.58%|0.00|Zakładki wątku, planu, szczegółów i powiązań. Telefon i adres otwierają działania dla wybranej osoby. Grupy wynikają z terminów i stanów, dlatego liczba pozycji różni się od PNG.|
-|[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|72.56%|16.29%|-0.11|Nazwane widoki zachowują filtr, sortowanie i układ kolumn. Formularz kontaktu i dane w tabeli różnią się od koncepcji. Zmiana opiekuna obejmuje tylko widoczne zaznaczenia.|
-|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|67.91%|16.35%|-0.19|Lista oddziela poprzedniego pracodawcę od bieżącego. Filtr liczby osób działa także po ukryciu i przesunięciu kolumny.|
-|[7](f1/07-karta-firmy.png)|C4|`/f2/#/karta-firmy`|02, 48|1586 × 992|69.39%|14.22%|0.00|Trzy pliki otwierają wybrane wersje w bibliotece. Ostatnie wiersze plików wymagają przewijania. Osobna próba kontroluje poufność notatki.|
-|[8](f1/08-grupy-segmenty-i-tagi.png)|C5|`/f2/#/grupy-segmenty-i-tagi`|08|1586 × 992|79.97%|15.24%|0.00|Kraj i język mają osobne nagłówki. W tabeli widać adresy i telefon, a podsumowanie porównuje adresy ze stałym składem. Warunki mają tryby „wszystkie” i „dowolny”. Wykluczenia są oddzielone od stałego składu.|
-|[9](f1/09-import-i-mapowanie.png)|C6|`/f2/#/import-i-mapowanie`|01, 07, 51|1586 × 992|73.04%|13.78%|0.00|Sześć kolumn, trzy wartości próbne i osobne operacje na zapisanym mapowaniu. Odczyt i usunięcie schematu nie nadpisują wklejonych danych. Inne położenie wklejania CSV.|
-|[10](f1/10-kontrola-importu-i-eksport.png)|C6|`/f2/#/kontrola-importu-i-eksport`|01, 07, 35, 50|1586 × 992|72.92%|13.78%|0.00|Historia importów, korekt i eksportów z wyborem okresu. Początkowa tabela pokazuje stan przed zastosowaniem importu. Makieta uwzględnia późniejsze cofnięcie.|
-|[11](f1/11-pola-wlasne.png)|C7|`/f2/#/pola-wlasne`|51|1586 × 992|46.50%|14.72%|0.00|Walidacja liczby całkowitej, zakresu i wymagalności. Rozmieszczenie ostrzeżeń i akcji różni się od PNG.|
-|[12](f1/12-blokady-i-archiwum.png)|C8|`/f2/#/blokady-i-archiwum`|09, 10, 16, 25, 30, 31, 50|1586 × 992|76.52%|12.62%|0.00|Filtry przyczyny, źródła, zakresu i stanu dotyczą także CSV. Po cofnięciu prawa eksport jest zablokowany. Początkowo występuje sprzeciw skrzynki ogólnej.|
-|[13](f1/13-scalanie-duplikatow.png)|C9|`/f2/#/scalanie-duplikatow`|09, 31|1586 × 992|67.15%|18.17%|-0.33|Po scaleniu wybrane stanowisko i liczbę miejsc odróżniono od wartości w historii. Ograniczenia pozostają obowiązkowe. Różnice w układzie pól i osi zdarzeń.|
-|[14](f1/14-nowa-wiadomosc.png)|P3|`/f2/#/nowa-wiadomosc`|02, 06, 37, 44, 53|1586 × 992|62.50%|12.67%|0.00|Zapisany szablon można podejrzeć i dodać na końcu listu. Puste DW i UDW, kontekst telefonu, wcześniejsze listy i notatki. Treść powstaje w edytorze zwykłego tekstu.|
-|[15](f1/15-materialy.png)|P4|`/f2/#/materialy`|47, 53|1586 × 992|73.85%|15.44%|0.00|Dziesięć dokumentów w tabeli, foldery i odrębna kwarantanna. Podgląd jest próbką treści bez renderowania stron PDF.|
-|[16](f1/16-kosz-i-archiwum.png)|P5|`/f2/#/kosz-i-archiwum`|13|1586 × 992|52.71%|16.09%|0.00|Wybór 7 lub 30 dni, zaznaczenie widocznych wiadomości i przywracanie po potwierdzeniu. Przywracany list wraca do rozmowy właściwego nadawcy. Stan 16-trash pokazuje osobno kosz bieżącej sesji.|
-|[17](f1/17-do-powiazania.png)|P1 P2|`/f2/#/do-powiazania`|10, 42, 50|1586 × 992|65.22%|15.48%|0.00|Wątek z czterema wiadomościami i załącznikiem, aktywny list, po prawej karty propozycji i powiązania. Inna treść i przycisk bez wznawiania.|
-|[18](f1/18-kampanie.png)|K1|`/f2/#/kampanie`|01|1586 × 992|66.39%|15.08%|-1.26|Następna partia pochodzi z planu. Aktywna kampania ma 80/200 i 5/80 zgodnie z F1. Panel rozróżnia rozpoczęte kontakty i liczbę listów. Z odpowiedzi można otworzyć kartę osoby. Powrót ze szkicu zachowuje filtry listy.|
+|[1](f1/01-poczta.png)|P1 P2|`/f2/#/poczta/marta`|11, 12, 13, 18, 27, 33, 36, 37, 41, 43, 44, 47, 57|1586 × 992|69.01%|13.44%|-0.08|Wyszukiwanie w obrębie folderu respektuje skrzynkę. Listy pochodzą z danych demonstracyjnych. F1 wymaga zwykłego tekstu, więc edytor pomija formatowanie HTML z PNG. Przycisk wysyłki i zachowanie szkicu sprawdzono przy ośmiu rozmiarach okna.|
+|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|68.75%|14.70%|-0.67|Rozmowa telefoniczna ma osobny szkic dostępny również w planie dnia. Własne wpisy zachowują autora i czas. Rozmowa i telefon pojawiają się w historii po wykonaniu czynności. Po zmianie opiekuna karta pokazuje nową osobę.|
+|[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|67.51%|14.31%|-1.13|Historia kampanii otwiera się bez opuszczania strony odbiorców. Zapisuje skutki operacji grupowych. Dane kolejnych uczestników i terminy wynikają z kwalifikacji. Udziały zatrzymane przed startem pozostają poza liczbą rozpoczętych wysyłek.|
+|[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|69.72%|16.18%|-0.41|Zakładki wątku, planu, szczegółów i powiązań. Telefon i adres otwierają działania dla wybranej osoby. Grupy wynikają z terminów i stanów, dlatego liczba pozycji różni się od PNG.|
+|[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|72.57%|16.26%|-0.03|Nazwane widoki zachowują filtr, sortowanie i układ kolumn. Formularz kontaktu i dane w tabeli różnią się od koncepcji. Zmiana opiekuna obejmuje tylko widoczne zaznaczenia. Filtr rozpoznaje też numer zapisany bez spacji i kontakt lokalny bez e-maila.|
+|[6](f1/06-firmy.png)|C4|`/f2/#/firmy`|02|1586 × 992|67.89%|16.28%|-0.07|Lista oddziela poprzedniego pracodawcę od bieżącego. Filtr liczby osób działa także po ukryciu i przesunięciu kolumny.|
+|[7](f1/07-karta-firmy.png)|C4|`/f2/#/karta-firmy`|02, 48|1586 × 992|69.59%|13.81%|-0.41|Trzy pliki otwierają wybrane wersje w bibliotece. Ostatnie wiersze plików wymagają przewijania. Osobna próba kontroluje poufność notatki. Historia centrali zachowuje wynik rozmowy, autora i godzinę w Warszawie.|
+|[8](f1/08-grupy-segmenty-i-tagi.png)|C5|`/f2/#/grupy-segmenty-i-tagi`|08|1586 × 992|79.35%|14.61%|-0.63|Kraj i język mają osobne nagłówki. W tabeli widać adresy i telefon, a podsumowanie porównuje adresy ze stałym składem. Warunki mają tryby „wszystkie” i „dowolny”. Wykluczenia są oddzielone od stałego składu.|
+|[9](f1/09-import-i-mapowanie.png)|C6|`/f2/#/import-i-mapowanie`|01, 07, 51|1586 × 992|72.37%|13.58%|-0.21|Sześć kolumn, trzy wartości próbne i osobne operacje na zapisanym mapowaniu. Odczyt i usunięcie schematu nie nadpisują wklejonych danych. Inne położenie wklejania CSV.|
+|[10](f1/10-kontrola-importu-i-eksport.png)|C6|`/f2/#/kontrola-importu-i-eksport`|01, 07, 35, 50|1586 × 992|71.58%|12.73%|-1.05|Historia importów, korekt i eksportów z wyborem okresu. Początkowa tabela pokazuje stan przed zastosowaniem importu. Makieta uwzględnia późniejsze cofnięcie.|
+|[11](f1/11-pola-wlasne.png)|C7|`/f2/#/pola-wlasne`|51|1586 × 992|46.76%|13.53%|-1.19|Walidacja liczby całkowitej, zakresu i wymagalności. Rozmieszczenie ostrzeżeń i akcji różni się od PNG. Sprawdzono dodanie listy, stały klucz oraz wartość w katalogu i na karcie.|
+|[12](f1/12-blokady-i-archiwum.png)|C8|`/f2/#/blokady-i-archiwum`|09, 10, 16, 25, 30, 31, 50|1586 × 992|76.27%|12.42%|-0.20|Filtry przyczyny, źródła, zakresu i stanu dotyczą także CSV. Po cofnięciu prawa eksport jest zablokowany. Początkowo występuje sprzeciw skrzynki ogólnej.|
+|[13](f1/13-scalanie-duplikatow.png)|C9|`/f2/#/scalanie-duplikatow`|09, 31|1586 × 992|67.11%|18.03%|-0.13|Po scaleniu wybrane stanowisko i liczbę miejsc odróżniono od wartości w historii. Ograniczenia pozostają obowiązkowe. Różnice w układzie pól i osi zdarzeń.|
+|[14](f1/14-nowa-wiadomosc.png)|P3|`/f2/#/nowa-wiadomosc`|02, 06, 37, 44, 53|1586 × 992|62.30%|12.29%|-0.37|Zapisany szablon można podejrzeć i dodać na końcu listu. Puste DW i UDW, kontekst telefonu, wcześniejsze listy i notatki. Treść powstaje w edytorze zwykłego tekstu. Podgląd uwzględnia DW i podpis, pomija UDW.|
+|[15](f1/15-materialy.png)|P4|`/f2/#/materialy`|47, 53|1586 × 992|73.38%|15.22%|-0.22|Dziesięć dokumentów w tabeli, foldery i odrębna kwarantanna. Podgląd jest próbką treści bez renderowania stron PDF.|
+|[16](f1/16-kosz-i-archiwum.png)|P5|`/f2/#/kosz-i-archiwum`|13|1586 × 992|52.66%|15.68%|-0.41|Wybór 7 lub 30 dni, zaznaczenie widocznych wiadomości i przywracanie po potwierdzeniu. Przywracany list wraca do rozmowy właściwego nadawcy. Stan 16-trash pokazuje osobno kosz bieżącej sesji.|
+|[17](f1/17-do-powiazania.png)|P1 P2|`/f2/#/do-powiazania`|10, 42, 50|1586 × 992|65.15%|15.38%|-0.10|Wątek z czterema wiadomościami i załącznikiem, aktywny list, po prawej karty propozycji i powiązania. Inna treść i przycisk bez wznawiania.|
+|[18](f1/18-kampanie.png)|K1|`/f2/#/kampanie`|01|1586 × 992|66.39%|15.08%|0.00|Następna partia pochodzi z planu. Aktywna kampania ma 80/200 i 5/80 zgodnie z F1. Panel rozróżnia rozpoczęte kontakty i liczbę listów. Z odpowiedzi można otworzyć kartę osoby. Powrót ze szkicu zachowuje filtry listy.|
 |[19](f1/19-nowa-kampania.png)|K1 K5|`/f2/#/nowa-kampania`|59|1586 × 992|35.82%|11.29%|0.00|Piętnaście języków ma własne próbki. Treść i nadawcy są przykładowi.|
 |[20](f1/20-porty-przeglad.png)|K2|`/f2/#/porty-przeglad`|01|1586 × 992|77.17%|15.52%|0.00|Środek pokazuje postęp, najbliższe wysyłki, wyjątki i odpowiedzi. Dwie karty w prawej kolumnie porównują wyniki. Historia zawiera zdarzenia kampanii.|
-|[21](f1/21-kwalifikacja-odbiorcow.png)|K3|`/f2/#/kwalifikacja-odbiorcow`|01, 41|1586 × 992|67.78%|15.96%|-0.53|Podgląd wykluczenia chroni szkic decyzji w sprawie Marty. Tabela zawiera dodatkową pozycję z otwartą szansą i kontrolę K5.|
+|[21](f1/21-kwalifikacja-odbiorcow.png)|K3|`/f2/#/kwalifikacja-odbiorcow`|01, 41|1586 × 992|67.78%|15.96%|0.00|Podgląd wykluczenia chroni szkic decyzji w sprawie Marty. Tabela zawiera dodatkową pozycję z otwartą szansą i kontrolę K5.|
 |[22](f1/22-tresc-i-kroki.png)|K4|`/f2/#/tresc-i-kroki`|14, 15, 45|1586 × 992|71.00%|11.13%|0.00|Niezależne szkice PL i DE oraz A/B. Zmiana treści wpływa na podgląd. Narzędzia HTML pominięto dla zwykłego tekstu. Położenie podglądu odbiega od koncepcji.|
 |[23](f1/23-zasady-kontaktu.png)|K5|`/f2/#/zasady-kontaktu`|41|1586 × 992|72.96%|14.56%|0.00|Blokada całej wysyłki ma pierwszeństwo przed wyjątkiem. Po prawej wynik reguł i powiązana szansa. Zasady obowiązkowe pokazano bez przełączników.|
 |[24](f1/24-nadawcy-i-czas.png)|K6|`/f2/#/nadawcy-i-czas`|17, 38, 46, 55, 56|1586 × 992|61.66%|13.41%|0.00|Prognoza PL i DE przelicza się z planu. Do 850 px karta odróżnia skrzynkę i Reply-To. Dane i kolumny pozostały inne niż w PNG.|
 |[25](f1/25-kontrola-i-start.png)|K7|`/f2/#/kontrola-i-start`|01, 32, 34, 35|1586 × 992|81.53%|13.23%|0.00|Ocena gotowości i cztery próbki PL i DE dla dwóch nadawców. Zakres kontroli jest szerszy niż na PNG.|
-|[26](f1/26-kolejka-wysylek.png)|K8|`/f2/#/kolejka-wysylek`|34, 42|1586 × 992|70.95%|18.11%|-0.38|Suma tygodnia i wstrzymanych pozycji wynika z planu. Strzałki zmieniają dzień i podział miejsc. Druga skrzynka nie ma zaplanowanej partii. Po zmianie filtra wybrany dzień pozostaje aktywny.|
-|[27](f1/27-nieznany-wynik-wysylki.png)|K9|`/f2/#/nieznany-wynik-wysylki`|18, 33|1586 × 992|69.36%|16.46%|-0.04|Zerwanie po przekazaniu treści, wynik nieznany. Cztery decyzje w formularzu. Zaznaczenie i kopiowanie identyfikatora działają również w widoku telefonu. Widok kopii ma siedem wydzielonych prób bez zapisu.|
+|[26](f1/26-kolejka-wysylek.png)|K8|`/f2/#/kolejka-wysylek`|34, 42|1586 × 992|70.95%|18.11%|0.00|Suma tygodnia i wstrzymanych pozycji wynika z planu. Strzałki zmieniają dzień i podział miejsc. Druga skrzynka nie ma zaplanowanej partii. Po zmianie filtra wybrany dzień pozostaje aktywny.|
+|[27](f1/27-nieznany-wynik-wysylki.png)|K9|`/f2/#/nieznany-wynik-wysylki`|18, 33|1586 × 992|69.36%|16.46%|0.00|Zerwanie po przekazaniu treści, wynik nieznany. Cztery decyzje w formularzu. Zaznaczenie i kopiowanie identyfikatora działają również w widoku telefonu. Widok kopii ma siedem wydzielonych prób bez zapisu.|
 |[28](f1/28-szablony.png)|K10|`/f2/#/szablony`|14|1586 × 992|71.63%|13.44%|0.00|Lista z nazwą, językiem, wersją i datą zapisu. Brak czasu starszej wersji oznaczono kreską. Własne szkice, filtr i porównanie dostępne bez nadpisywania źródła.|
 |[29](f1/29-sprzedaz.png)|S1|`/f2/#/sprzedaz`|19|1586 × 992|68.58%|16.98%|0.00|Pięć kolumn na starcie, szósta dla przegranych. Aktywna karta ma obrys, liczba szans jest pod nazwą etapu. Dane próbne i wysokości kart różnią się od PNG.|
-|[30](f1/30-szanse-lista-i-etapy.png)|S1|`/f2/#/szanse-lista-i-etapy`|19|1586 × 992|69.05%|20.05%|0.00|Liczniki etapów filtrują listę z zachowaniem waluty i wybranego etapu po zmianie kolejności. Zamknięcie panelu zachowuje szkic prognozy. Zawartość ustawień odbiega od makiety.|
+|[30](f1/30-szanse-lista-i-etapy.png)|S1|`/f2/#/szanse-lista-i-etapy`|19|1586 × 992|68.90%|19.89%|-0.16|Liczniki etapów filtrują listę z zachowaniem waluty i wybranego etapu po zmianie kolejności. Zamknięcie panelu zachowuje szkic prognozy. Zawartość ustawień odbiega od makiety.|
 |[31](f1/31-szansa-sprzedazy.png)|S2|`/f2/#/szansa-sprzedazy`|19, 49|1586 × 992|63.65%|14.31%|0.00|Osobne karty z tablicy zachowują własne notatki. Widok szansy ma pasek etapów, lecz krótszą historię i mniej widocznych kontaktów po lewej.|
-|[32](f1/32-zadania.png)|S3|`/f2/#/zadania`|02, 21, 36, 37, 39, 43, 44, 48, 57|1586 × 992|68.28%|15.23%|-1.12|Telefony własne, zlecone i zespołowe. Zmiana wykonawcy usuwa nieaktualny filtr. Na starcie brak zleconych telefonów i inna zawartość grup niż na PNG. Zadanie dla Klausa nie zmienia zadania Marty.|
+|[32](f1/32-zadania.png)|S3|`/f2/#/zadania`|02, 21, 36, 37, 39, 43, 44, 48, 57|1586 × 992|68.28%|15.23%|0.00|Telefony własne, zlecone i zespołowe. Zmiana wykonawcy usuwa nieaktualny filtr. Na starcie brak zleconych telefonów i inna zawartość grup niż na PNG. Zadanie dla Klausa nie zmienia zadania Marty.|
 |[33](f1/33-kalendarz.png)|S4|`/f2/#/kalendarz`|20, 52, 58|1586 × 992|48.80%|9.02%|0.00|Miniatura miesiąca, przejście między miesiącami, dzień i lista. Kalendarz startowy ma mniej wydarzeń niż koncepcja.|
 |[34](f1/34-spotkanie-i-zaproszenia.png)|S4|`/f2/#/spotkanie-i-zaproszenia`|20, 52, 58|1586 × 992|59.88%|11.82%|0.00|Zaproszenie i anulowanie odnoszą się do ostatnio wysłanego terminu i adresata. Obecny układ różni się od PNG.|
-|[35](f1/35-automatyzacje.png)|R1|`/f2/#/automatyzacje`|21, 36|1586 × 992|71.32%|15.86%|0.00|Symulacja wskazuje zadanie bez zapisu. Dane kontaktu z prototypu.|
+|[35](f1/35-automatyzacje.png)|R1|`/f2/#/automatyzacje`|21, 36|1586 × 992|64.69%|15.02%|-0.85|Symulacja wskazuje zadanie bez zapisu. Dane kontaktu z prototypu. Escape zachowuje szkic reguły. Porzucenie przywraca zapisaną wersję.|
 |[36](f1/36-decyzje-i-wykonania.png)|R2|`/f2/#/decyzje-i-wykonania`|21|1586 × 992|70.89%|14.98%|0.00|Osobne widoki kolejki, wykonań i błędów. Wpis przechowuje wykonawcę i termin z chwili decyzji. Obie tabele historii pozostają puste do wykonania pierwszej operacji.|
 |[37](f1/37-raport-kampanii.png)|R3|`/f2/#/raport-kampanii`|01, 40|1586 × 992|65.05%|11.32%|0.00|Filtr działa na konto nadawcze. Wykres i odpowiedzi wynikają z tej samej kohorty. Obowiązuje korekta F1.|
 |[38](f1/38-raporty-operacyjne.png)|R3|`/f2/#/raporty-operacyjne`|40|1586 × 992|73.40%|12.62%|0.00|Wykres i CSV dotyczą skrzynki oraz okresu. Filtr wykonawcy zmienia tylko obciążenie telefonami. Na telefonie podpis jest nad listą. Inne rozłożenie szczegółów w prawym panelu.|
@@ -56,19 +56,19 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[42](f1/42-kalendarze-zewnetrzne.png)|R4|`/f2/#/kalendarze-zewnetrzne`|58|1586 × 992|54.14%|12.70%|0.00|Kolizje prezentują oba przedziały i część wspólną. Bez pierwszego importu nie ma konfliktów ani historii eksportu.|
 |[43](f1/43-skrzynki.png)|U1|`/f2/#/skrzynki`|23, 32, 54|1586 × 992|72.31%|12.46%|0.00|Diagnostyka dwóch kont zamiast pięciu na makiecie. Nieaktywna skrzynka ma akcję naprawy.|
 |[44](f1/44-dodaj-skrzynke.png)|U1|`/f2/#/dodaj-skrzynke`|23, 32, 54|1586 × 992|47.65%|12.78%|0.00|Połączenie próbne obsługuje błąd IMAP i osobną aktywację. Brak zapisanych haseł i wyniku przed testem.|
-|[45](f1/45-synchronizacja-i-limity.png)|U1|`/f2/#/synchronizacja-i-limity`|39, 46, 54|1586 × 992|57.04%|14.31%|-0.67|Ścieżka skrzynki nad tytułem, pobrane wiadomości i pasek stanu obok etykiety, limity z rezerwą. Osobno wskazano odbiór i dostęp do skrzynki. Ekran ogólny pomija kontekst kontaktu zgodnie z F1. Historia obejmuje cztery partie po 300 na skrzynkę.|
+|[45](f1/45-synchronizacja-i-limity.png)|U1|`/f2/#/synchronizacja-i-limity`|39, 46, 54|1586 × 992|57.04%|14.31%|0.00|Ścieżka skrzynki nad tytułem, pobrane wiadomości i pasek stanu obok etykiety, limity z rezerwą. Osobno wskazano odbiór i dostęp do skrzynki. Ekran ogólny pomija kontekst kontaktu zgodnie z F1. Historia obejmuje cztery partie po 300 na skrzynkę.|
 |[46](f1/46-nadawca-i-podpis.png)|U2|`/f2/#/nadawca-i-podpis`|32|1586 × 992|68.14%|11.78%|0.00|Dziewięć języków. Podgląd bez HTML i logo dla zwykłego tekstu. Stopka zależy od kategorii wiadomości.|
 |[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|46.08%|12.86%|0.00|Ostrzeżenie o DKIM oraz test lokalnego rekordu demo. Danych DNS z makiety nie użyto.|
-|[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|35|1586 × 992|45.74%|15.50%|-0.73|Zaproszenie z wybraną rolą i skrzynką trafia do 64. Nowe zaproszenie unieważnia stary odnośnik, a przyjęte przekazanie własności wycofuje oczekujące zaproszenia administracyjne poprzednika. Pokazano wystawienie i wygaśnięcie zaproszenia w czasie warszawskim.|
+|[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|35|1586 × 992|45.74%|15.50%|0.00|Zaproszenie z wybraną rolą i skrzynką trafia do 64. Nowe zaproszenie unieważnia stary odnośnik, a przyjęte przekazanie własności wycofuje oczekujące zaproszenia administracyjne poprzednika. Pokazano wystawienie i wygaśnięcie zaproszenia w czasie warszawskim.|
 |[49](f1/49-role-i-uprawnienia.png)|U4|`/f2/#/role-i-uprawnienia`|35, 57|1586 × 992|65.06%|13.47%|0.00|Podgląd przed zapisem wyróżnia dodane i odebrane prawa oraz skutki cofnięcia delegacji. Osobne filtry członków i tabela dostępu do poczty. Macierz pomija faktury i obszary spoza F1.|
 |[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|22|1586 × 992|78.71%|14.58%|0.00|Dodano daty, obiekt i kolejność czasu. Krótsza historia niż w PNG. Przeszły próby przecięcia filtrów i ich wyczyszczenia.|
 |[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|78.91%|15.39%|0.00|Trzy kolumny. Zdarzenia i stan połączeń pośrodku. Animacja obejmuje cały widok. Telemetria jest symulowana.|
 |[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|46.75%|11.62%|0.00|Sześć domen. Edytor TLS obok listy i wybór rodzaju certyfikatu widoczne na pierwszym ekranie przy 1440, 1586 i 1920 px.|
 |[53](f1/53-rezygnacja.png)|U6|`/f2/#/rezygnacja`|16, 25, 31|1586 × 992|15.64%|2.17%|0.00|Wybór PL, DE lub EN oraz wersje pytania i wyniku. Widoczny stan zależy od zakresu rezygnacji.|
 |[54](f1/54-stan-systemu.png)|U7|`/f2/#/stan-systemu`|54|1586 × 992|46.50%|15.10%|0.00|Punkty wykresu w skali 0–100% odpowiadają eksportowi diagnostycznemu. Usługi mają ikony i zaznaczenie wiersza. Karta CRM pominięta zgodnie z F1.|
-|[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|26|1587 × 991|71.08%|19.85%|-0.23|Dwie tabele oddzielają weryfikację pliku od wyniku odtwarzania z datą. Poprawne pliki przy 36 brakujących usunięciach nie oznaczają zgodnej pary. Wyrównano kolumny obu tabel.|
+|[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|26|1587 × 991|71.08%|19.85%|0.00|Dwie tabele oddzielają weryfikację pliku od wyniku odtwarzania z datą. Poprawne pliki przy 36 brakujących usunięciach nie oznaczają zgodnej pary. Wyrównano kolumny obu tabel.|
 |[56](f1/56-odtwarzanie.png)|U7|`/f2/#/odtwarzanie`|26|1586 × 992|67.72%|16.32%|0.00|Oś kontroli odróżnia częściowe uzgodnienie od próby pary. Zmiana dziennika usuwa poprzedni wynik i godzinę. Kolejka pozostaje wyłączona. Bez odtwarzania hostów.|
-|[57](f1/57-aktualizacje.png)|U8|`/f2/#/aktualizacje`|26|1586 × 992|65.67%|15.86%|0.00|Okno w czasie Warszawy wymaga jednoznacznej godziny. Zmiana zapisanego terminu wymaga usunięcia planu. Trzy kolumny. Plan próbny nie wykonuje aktualizacji.|
+|[57](f1/57-aktualizacje.png)|U8|`/f2/#/aktualizacje`|26|1586 × 992|65.65%|15.25%|-0.62|Okno w czasie Warszawy wymaga jednoznacznej godziny. Zmiana zapisanego terminu wymaga usunięcia planu. Trzy kolumny. Plan próbny nie wykonuje aktualizacji.|
 |[58](f1/58-wyszukiwanie-i-powiadomienia.png)|A3|`/f2/#/wyszukiwanie-i-powiadomienia`|05|1586 × 992|79.61%|14.89%|0.00|Test po zmianie odstępów i szerokości sortowania przeszedł przy 1440 i 1920 px. Rozdzielono prace zakończone i otwarte. Ponowienie eksportu zależy od aktualnych praw.|
 |[59](f1/59-moje-konto.png)|A3|`/f2/#/moje-konto`|04, 27|1586 × 992|46.13%|12.43%|0.00|Próbne sesje z danymi urządzeń, wybór gęstości, skróty i opcjonalne 2FA. Panel zestawu akcji ma inną zawartość niż PNG.|
 |[60](f1/60-pierwsze-uruchomienie.png)|A1|`/f2/#/pierwsze-uruchomienie`|03|1586 × 992|30.70%|11.06%|0.00|Poprawiono odstępy przy wyborze instalacji. Walidacja strefy i dokładnego powtórzenia hasła następuje po próbie zapisu. Wariant błędu nie jest stanem początkowym.|
@@ -78,7 +78,7 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[64](f1/64-zaproszenie-do-zespolu.png)|A1|`/f2/#/zaproszenie-do-zespolu`|35|1586 × 992|27.29%|6.50%|0.00|Zaproszenie dla użytkownika demonstracyjnego. Walidacja przy powtórzeniu hasła. Inna nazwa organizacji i układ informacji.|
 |[65](f1/65-pierwszy-dzien.png)|A1 A2|`/f2/#/pierwszy-dzien`|03, 08|1586 × 992|39.79%|9.10%|0.00|Pięć kroków w demonstracji i cztery w nowej organizacji. Pola są początkowo puste. Telefon lub e-mail wystarczają do zapisania osoby z nazwą.|
 |[66](f1/66-widok-mobilny.png)|A0|`/f2/#/widok-mobilny`|27|992 × 1586|46.10%|13.04%|0.00|Gwiazdka i etykieta wątku są wspólne z pocztą. Rozwinięte zadanie zachowuje dostęp do rozmowy i zakładek. Kontrola uwzględnia przewijanie wnętrza panelu.|
-|[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.30%|21.42%|-0.34|Zaznaczenie, kolejność i szkic są wspólne z widokiem jasnym. Zmieniono pola wyboru i wysokość wierszy. Pozycja telefonu zależy od grupy terminu. Konto Marty z makiety pominięto zgodnie z F1.|
+|[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.29%|21.29%|-0.13|Zaznaczenie, kolejność i szkic są wspólne z widokiem jasnym. Zmieniono pola wyboru i wysokość wierszy. Pozycja telefonu zależy od grupy terminu. Konto Marty z makiety pominięto zgodnie z F1.|
 
 ## Dostęp do paneli
 
@@ -92,9 +92,9 @@ Weryfikacja A0 dotyczy trzech list z co najmniej 15 wpisami. Pozycje w pikselach
 
 |Trasa|Początek wiersza 1|Koniec wiersza 15|Zapas do dołu okna|
 |---|---:|---:|---:|
-|kampanie/porty|341.5|811.9|88.1|
-|kontakty-i-edycja-osoby|299.0|844.0|56.0|
-|firmy|192.9|842.1|57.9|
+|kampanie/porty|367.7|838.1|61.9|
+|kontakty-i-edycja-osoby|302.1|847.0|53.0|
+|firmy|192.9|866.0|34.0|
 
 ## 19 tras poza podstawowymi asercjami numeru widoku
 
@@ -102,7 +102,7 @@ Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany.
 
 |Ekran|Testy z adresem ekranu|
 |---|---|
-|[11](f1/11-pola-wlasne.png)|[f2-concurrent.spec.ts](../../next/web/tests/f2-concurrent.spec.ts)|
+|[11](f1/11-pola-wlasne.png)|[f2-concurrent.spec.ts](../../next/web/tests/f2-concurrent.spec.ts) Sprawdzono dodanie listy, stały klucz oraz wartość w katalogu i na karcie.|
 |[18](f1/18-kampanie.png)|[f2-queue.spec.ts](../../next/web/tests/f2-queue.spec.ts), [f2-revisions.spec.ts](../../next/web/tests/f2-revisions.spec.ts), [f2-scenarios.spec.ts](../../next/web/tests/f2-scenarios.spec.ts), [f2.spec.ts](../../next/web/tests/f2.spec.ts)|
 |[20](f1/20-porty-przeglad.png)|[f2-ledger.spec.ts](../../next/web/tests/f2-ledger.spec.ts), [f2-template-history.spec.ts](../../next/web/tests/f2-template-history.spec.ts)|
 |[23](f1/23-zasady-kontaktu.png)|[f2-eml.spec.ts](../../next/web/tests/f2-eml.spec.ts), [f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
@@ -122,15 +122,15 @@ Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany.
 |[64](f1/64-zaproszenie-do-zespolu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
 |[66](f1/66-widok-mobilny.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 
-## Dodatkowe stany po interakcji · pomiar [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726)
+## Dodatkowe stany po interakcji · pomiar [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730)
 
 W katalogu evidence/f2/states są osobne ujęcia. Tu Δ oznacza zmianę względem otwarcia tej samej trasy w tym samym przebiegu, przy tym samym rozmiarze. W obu przypadkach wzorcem jest oryginalny PNG. Stan po akcji nie zastępuje bazowego. Plik 27-keyboard.png dotyczy próby 27 na ekranie poczty i nie jest porównywany z makietą 27.
 
 |Ekran|Plik|Duże|Δ p.p.|
 |---|---|---|---|
-|2|02-delegated.png|17.04%|+1.68|
-|6|06-domain.png|17.33%|+0.98|
-|16|16-trash.png|12.86%|-3.23|
+|2|02-delegated.png|16.50%|+1.80|
+|6|06-domain.png|16.83%|+0.55|
+|16|16-trash.png|12.78%|-2.90|
 |34|34-clash.png|14.02%|+2.20|
 |60|60-short.png|11.27%|+0.21|
 |61|61-filled.png|3.99%|+0.19|
