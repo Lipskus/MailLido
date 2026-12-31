@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 457/457 prób prototypu, **0/67 identycznych PNG**. [Foundation d8f2ca1](https://github.com/Lipskus/MailLido/actions/runs/52872868439) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 457/457 prób prototypu, **0/67 identycznych PNG**. [Foundation 159baf8](https://github.com/Lipskus/MailLido/actions/runs/52873661124) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1875,3 +1875,7 @@ W pilotażu kontrola co dwie sekundy działa tylko podczas jednorazowego wyświe
 ### F2 · 59 powrotów · klawiatura i tekst w ciemnym motywie
 
 Pierwsze wejście pozostawia domyślny fokus przeglądarki. Przejście między widokami nadal ustawia go na treści. Po próbie użycia zużytego kodu wraca puste pole z opisem błędu. Współczynnik przezroczystości podglądu wiadomości przeniesiono na kolor tekstu. Lokalne powtórzenie prób 04, 06 i 27 dało zgodne zrzuty przed i po odświeżeniu. [Pomiary 59 par sprzed poprawki](product-pl/f2-powroty.md) wykazały 6 różnic po wygaśnięciu komunikatów.
+
+### F2 · 04 i 67 · agenda na telefonie
+
+Na obu ekranach sprawy mieszczą się bez przewijania w bok. Po wybraniu sprawy fokus przechodzi do szczegółów. Powrót po użyciu strzałki prowadzi do nowej sprawy. Lokalnie potwierdzono 320, 360, 390 i 720 px, powrót klawiszem Escape i zmianę języka. Na ekranie 67 nagłówek zawiera wybór osoby i dnia, lista pokazuje inicjały kontaktu, a panel zespołu liczbę nadchodzących spotkań. [Kontrola odwołania klucza](https://github.com/Lipskus/MailLido/actions/runs/52873661124/job/163685072572) przeszła w Chromium.

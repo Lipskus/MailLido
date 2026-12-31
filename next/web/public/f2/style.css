@@ -2536,3 +2536,58 @@ main[data-screen="21"]>.metrics svg{display:none}
 /* Paint muted snippets directly so resizing the message list does not
    shift glyphs onto a separate translucent layer. */
 .inbox>.list .item .grow>small{opacity:1;color:color-mix(in srgb,currentColor 86%,transparent)}
+
+.agendaPortrait{float:left;margin-right:.4em}
+.agendaPortrait .avatar{background:#08775e;color:white;margin:0;width:2.24em;font-size:.95em}
+.nightDesk .agendaScopes>.row{gap:.15em}
+.nightDesk .agendaScopes button{padding:.32em .45em;font-size:.88em}
+.nightDesk .agendaControls label{max-width:100%}
+.nightDesk .agendaControls select{max-width:100%}
+main[data-screen="67"] .agendaDate{background:transparent;font-size:1.04em}
+main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
+@media(min-width:1201px){
+ main[data-screen="67"]>.bar{padding-inline:1.45em;min-height:4.15em}
+ main[data-screen="67"]>.bar select{min-width:11em}
+ main[data-screen="67"]>.bar>.row{margin-left:1em;gap:.88em}
+ .nightDesk>section:first-child{padding-inline:1.45em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child{padding:0 1.15em;gap:2em}
+ .nightDesk>section:nth-child(2)>.row:first-child a{margin:0;padding:.93em 0 .76em}
+ .nightDesk>section:nth-child(2)>.row:first-child a:first-child{margin:0;padding-bottom:.76em}
+ .nightDesk>section:nth-child(2) table td:nth-child(2){width:25%}
+ .nightDesk>section:nth-child(2) table td:nth-child(3){width:15%}
+ .nightDesk>section:nth-child(2) td:nth-child(3) .row{gap:.18em}
+ .nightDesk .agendaControls>.row{column-gap:.6em;row-gap:.35em}
+ .nightDesk .agendaControls>.row>label{gap:.3em}
+ .nightDesk .agendaControls>.row>label>select{padding:.42em .36em}
+ .nightDesk>section:first-child>.stack>.row{padding-block:.21em}
+}
+.nightDesk>section:first-child{display:flex;flex-direction:column}
+.nightDesk>section:first-child>.agendaScopes{padding-bottom:.8em}
+@media(max-width:1000px){
+ .grid.nightDesk>section:first-child{display:contents}
+ .grid.nightDesk>section:first-child>.stack{order:3;padding:1em}
+ .grid.nightDesk>section:first-child>.agendaScopes{order:-1;padding:.55em .75em;background:var(--soft)}
+ .nightDesk .agendaScopes>.row{gap:.65em}
+}
+@media(max-width:760px){
+ :is(.nightDesk,.todayDesk) .scroll table:has(#agendaAll){display:block;width:100%;min-width:0}
+ :is(.nightDesk,.todayDesk) :is(thead,tbody,tr):has(#agendaAll,tr[data-agenda-group]){display:block}
+ :is(.nightDesk,.todayDesk) thead:has(#agendaAll) th:first-child{display:flex;align-items:center;gap:.45em;width:100%;padding-block:.65em}
+ :is(.nightDesk,.todayDesk) thead:has(#agendaAll) th+th{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ :is(.nightDesk,.todayDesk) tr[data-agenda-group]{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding:.5em;gap:.4em;border-bottom:1px solid var(--line);align-items:center}
+ :is(.nightDesk,.todayDesk) tr[data-agenda-group] td:nth-child(n){width:auto;border:0;padding:.2em;overflow-wrap:anywhere;white-space:normal}
+ :is(.nightDesk,.todayDesk) tr[data-agenda-group] td:first-child{grid-column:1/-1}
+ :is(.nightDesk,.todayDesk) tr[data-agenda-group] td .row{gap:.15em}
+ :is(.nightDesk,.todayDesk) .agendaSubject button{font-weight:600;min-height:2.5em}
+ :is(.nightDesk,.todayDesk) tr[data-agenda-group] td[title]::before{content:attr(title) " · ";color:var(--ink);font-size:.92em}
+ .nightDesk tr[data-agenda-group] td:last-child{text-align:right}
+ .todayDesk tr[data-agenda-group] td:nth-child(3){grid-column:1/-1;grid-row:3}
+ .todayDesk tr[data-agenda-group] td:last-child{grid-column:2;grid-row:2}
+ .todayDesk tr.group,.todayDesk tr.group th{display:block;width:100%}
+ .nightDesk>section:nth-child(2)>.row:first-child{display:grid;grid-template-columns:1fr 1fr;padding:.4em .8em;gap:.2em .8em}
+ .nightDesk>section:nth-child(2)>.row:first-child a{padding:.68em 0;white-space:normal}
+}
+@media(max-width:359px){
+ main>header img{width:6.65em}
+ main>header button[data-action=new]{white-space:nowrap;padding-inline:.46em}
+}

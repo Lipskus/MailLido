@@ -26,3 +26,29 @@ for(const width of [360,720])test('27 · return to the exact table row at '+widt
   await expect(back).toHaveCount(0)
  }
 })
+
+test('27 · agenda details return to the selected record after moving to the next case',async({page})=>{
+ test.setTimeout(80000)
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  const list=page.locator('.scroll:has(#agendaAll)')
+  const origin=page.locator('[data-action="agendaItem:1"]')
+  const back=page.locator('.detailBack')
+  for(const width of [320,360,390,720]){
+   await page.setViewportSize({width,height:810})
+   expect(await list.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
+   await origin.click()
+   await expect(back).toBeFocused()
+   await expect(back).toBeInViewport()
+   await page.keyboard.press('Escape')
+   await expect(origin).toBeFocused()
+   if(route==='tryb-ciemny'){
+    await origin.click()
+    await page.locator('[data-action="agendaMove:1"]').click()
+    const key=await page.locator('tr.chosen [data-agenda]').getAttribute('data-agenda')
+    await back.click()
+    await expect(page.locator('[data-action="agendaItem:'+key+'"]')).toBeFocused()
+   }
+  }
+ }
+})
