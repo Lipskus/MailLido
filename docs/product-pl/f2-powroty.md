@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy fcfbb4c](https://github.com/Lipskus/MailLido/actions/runs/53024563376) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -17,7 +17,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[07](../../next/web/tests/f2-scenarios.spec.ts#L301)|Wznowienie partii|10|„150 /”|0%|
 |[08](../../next/web/tests/f2-scenarios.spec.ts#L325)|Zamrożenie składu|05|„Tester”|1.908%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L356)|Scalanie z blokadą|12|„STOP”|0.811%|
-|[10](../../next/web/tests/f2-scenarios.spec.ts#L379)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|6.093%|
+|[10](../../next/web/tests/f2-scenarios.spec.ts#L379)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|6.105%|
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L401)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.501%|
 |[12](../../next/web/tests/f2-scenarios.spec.ts#L422)|Szkic przekazania|01|„Przekazano w symulacji”|<0.001%|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L449)|Archiwum i nowa odpowiedź|16|„Nie ma odłożonych”|0%|
@@ -26,7 +26,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L522)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L549)|Pierwszeństwo kampanii|03|„Pauza”|0.950%|
 |[18](../../next/web/tests/f2-scenarios.spec.ts#L573)|Nieznany wynik|27|„Rozliczono #P-1042”|1.574%|
-|[19](../../next/web/tests/f2-scenarios.spec.ts#L599)|Dwie waluty|31|„Ponownie otwarta”|0.471%|
+|[19](../../next/web/tests/f2-scenarios.spec.ts#L599)|Dwie waluty|31|„Ponownie otwarta”|0.469%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L627)|Spotkanie nocne|33|„Kontynuacja”|3.926%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L649)|Pauza reguły|32|„Telefon po odpowiedzi”|0.623%|
 |[22](../../next/web/tests/f2-scenarios.spec.ts#L679)|Odwołanie klucza|41|„Unieważniony”|0%|
@@ -38,7 +38,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L840)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L862)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L882)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
-|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|7.087%|
+|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|7.098%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L930)|Awaria odbioru|43|„Połączona”|1.043%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L966)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L993)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
@@ -56,8 +56,8 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[46](../../next/web/tests/f2-scenarios.spec.ts#L1311)|Rezerwa ręczna|24|„38”|0.253%|
 |[47](../../next/web/tests/f2-scenarios.spec.ts#L1338)|Zachowanie szkicu|01|„Klaus Weber”|1.580%|
 |[48](../../next/web/tests/f2-scenarios.spec.ts#L1363)|Telefon centrali|32|„Oferta”|0%|
-|[49](../../next/web/tests/f2-scenarios.spec.ts#L1386)|Źródło sprzedaży|39|„Wdrożenie”|0.176%|
-|[50](../../next/web/tests/f2-scenarios.spec.ts#L1409)|Cofnięcie importu|12|„STOP”|1.342%|
+|[49](../../next/web/tests/f2-scenarios.spec.ts#L1386)|Źródło sprzedaży|39|„Wdrożenie”|0.175%|
+|[50](../../next/web/tests/f2-scenarios.spec.ts#L1409)|Cofnięcie importu|12|„STOP”|1.336%|
 |[51](../../next/web/tests/f2-scenarios.spec.ts#L1444)|Schemat importu|09|„Brak kolumn”|0.288%|
 |[52](../../next/web/tests/f2-scenarios.spec.ts#L1470)|Dwa zaproszenia|33|Brak odwołanej prezentacji|4.302%|
 |[53](../../next/web/tests/f2-scenarios.spec.ts#L1496)|Wycofanie materiału|01|„Wysłane”|1.519%|
@@ -76,4 +76,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[fcfbb4c](https://github.com/Lipskus/MailLido/actions/runs/53024563376) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
