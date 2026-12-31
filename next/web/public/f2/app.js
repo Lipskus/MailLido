@@ -35,6 +35,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ sortBoth:'M7 20V4m-5 5 5-5 5 5M17 4v16m-5-5 5 5 5-5',
  plus:'M3 12h18M12 3v18',
  folder:'M2 5h8l2 3h10v12H2zM2 10h20',
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
@@ -5565,7 +5566,7 @@ function salesDesk(n){
   }
   const scope=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&matchesAmount(r)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&matchesDeal(r))
   const rows=scope.filter(r=>!s.salesFilter||r.stage===s.salesFilter)
-  const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
+  const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):key==='name'?icon('sortBoth'):''),'flat')
   if(s.dealOrder){
    const value=r=>{
     switch(s.dealOrder){

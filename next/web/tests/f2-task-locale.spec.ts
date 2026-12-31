@@ -366,6 +366,14 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
   55:[['.pairArchive:first-child table',193,229],['.pairArchive+.pairArchive table',530,565]],
   67:[['.nightDesk>section:nth-child(2) table',253,299]]
  }
+ // F1 native pixels. Measure text starts after checkboxes, not the cell border.
+ const headings:Record<string,number[]>={
+  '.dispatchRows>section table':[71,229,462,656,745,886],
+  '.dealList>section table':[69,241,386,640,736,840,906,1004],
+  '.pairArchive:first-child table':[440,665,797,1022,1219],
+  '.pairArchive+.pairArchive table':[442,665,797,1021,1219],
+  '.nightDesk>section:nth-child(2) table':[395,652,829,926,1039]
+ }
  expect(new Set(references.map(([id])=>id)).size).toBe(67)
  await page.emulateMedia({reducedMotion:'reduce'})
  let current=0
@@ -379,6 +387,29 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
    for(const [table,top,first] of tables[id]||[]){
     const grid=page.locator('main '+table)
     await expect(grid).toBeVisible()
+    if(headings[table]){
+     const xs=await grid.locator('thead th').evaluateAll(cells=>cells.map(cell=>{
+      const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
+      for(let node=walker.nextNode();node;node=walker.nextNode()){
+       const offset=node.textContent?.search(/\S/)??-1
+       if(offset<0)continue
+       const range=document.createRange()
+       range.setStart(node,offset)
+       range.setEnd(node,offset+1)
+       return Math.round(range.getBoundingClientRect().left)
+      }
+      return -1
+     }))
+     headings[table].forEach((x,index)=>{
+      expect.soft(Math.abs(xs[index]-x),route+' heading '+index+' at '+xs[index]+' vs '+x).toBeLessThanOrEqual(4)
+     })
+    }
+    if(id===13){
+     const rows=await grid.locator('tbody tr').evaluateAll(rows=>rows.slice(0,5).map(r=>Math.round(r.getBoundingClientRect().top)))
+     ;[309,351,392,449,490].forEach((y,index)=>{
+      expect.soft(Math.abs(rows[index]-y),route+' comparison row '+index+' at '+rows[index]+' vs '+y).toBeLessThanOrEqual(3)
+     })
+    }
     const ys=await grid.evaluate(node=>[node,node.querySelector('tbody tr')!].map(e=>Math.round(e.getBoundingClientRect().top)))
     expect.soft(Math.abs(ys[0]-top),route+' '+table+' top '+ys[0]+' vs '+top).toBeLessThanOrEqual(3)
     if(first!==undefined)expect.soft(Math.abs(ys[1]-first),route+' '+table+' first row '+ys[1]+' vs '+first).toBeLessThanOrEqual(3)

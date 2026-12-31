@@ -4986,3 +4986,44 @@ header button[data-action=new]{display:inline-flex;align-items:center;justify-co
 main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;stroke-width:2}
 .todayDesk .agendaNavigation .row{gap:.3em;flex-wrap:nowrap}
 .todayDesk .agendaNavigation button{font-size:1.15em;padding:.2em .48em}
+
+/* Desktop F1: align each heading with the data, leaving selection and sort controls separate. */
+@media(min-width:1450px){
+ main[data-screen="13"] .mergeDesk .mergeReview tr th:first-child{width:24%;vertical-align:bottom;padding-bottom:.64em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr :is(td,th):not(:first-child){padding-inline-start:.85em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding-block:.38em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){padding-block:.74em}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:first-child{width:19.2%}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(2){width:21.8%}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(4){width:8.4%}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(5){width:13.2%}
+ main[data-screen="30"] .dealList section th:first-child{width:19.1%}
+ main[data-screen="30"] .dealList section th:nth-child(2){width:12.7%}
+ main[data-screen="30"] .dealList section :is(th,td):nth-child(3){width:23%}
+ main[data-screen="30"] .dealList section th:nth-child(4){width:8.65%}
+ main[data-screen="30"] .dealList section th:nth-child(5){width:9.2%}
+ main[data-screen="30"] .dealList section th:nth-child(6){width:5.6%}
+ main[data-screen="30"] .dealList section th:nth-child(7){width:8.8%}
+ main[data-screen="30"] .dealList section #compareVisible{margin-inline:.48em 1.72em}
+ main[data-screen="30"] .dealList section th:nth-child(2){padding-inline-start:1em}
+ main[data-screen="30"] .dealList section th:nth-child(3){padding-inline-start:1.04em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(3){width:19.6%}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{display:inline-flex;align-items:center;padding-inline:.62em}
+ main[data-screen="55"]:not(.dark) .backupDesk aside .pairArchive td:nth-child(4) .tag{background:#d9fbdc;color:#125628}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) table td:first-child{width:39.6%}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(2){width:22.6%}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(3){width:12.5%}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(4){width:14.3%}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr th:first-child{padding-inline-start:.95em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) #agendaAll{margin-inline-end:1.93em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{padding-inline-start:.35em;gap:.86em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject button{gap:1.08em}
+ main[data-screen="67"] .nightDesk :is([data-agenda],#agendaAll){padding:0}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait .avatar{width:2.55em;height:2.55em}
+ main[data-screen="30"] .dealList section>.stack>.dealSelection[hidden]+.scroll{margin-top:.12em}
+ main[data-screen="30"] .dealList section th [data-action="sortDeals:name"] svg{width:1.1em;height:1.1em;vertical-align:middle;margin-left:.5em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding-block:1.05em}
+ main[data-screen="30"] .dealList section th:nth-child(n+4){padding-inline:.8em .22em}
+ main[data-screen="30"] .dealList section th:nth-child(7){padding-inline-start:.93em}
+ main[data-screen="13"] .mergeDesk .mergeReview th>.row{align-items:flex-start}
+}
