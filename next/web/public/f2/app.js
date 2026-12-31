@@ -304,6 +304,7 @@ function focusContent(){
  target.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function switchPreviewRole(){
+ editingBackup=false
  const keys=['backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
@@ -912,7 +913,7 @@ function render(){
  }
  if(id===32&&!denied)filterCases()
  if(id===55&&!denied){
-  for(const name of scheduleFields)if(s.backupDraft?.[name]!=null)root.querySelector('[name="'+name+'"]').value=s.backupDraft[name]
+  if(editingBackup)for(const name of scheduleFields)if(s.backupDraft?.[name]!=null)root.querySelector('[name="'+name+'"]').value=s.backupDraft[name]
   backupProbeStatus()
   backupWeekday()
   root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
@@ -1434,7 +1435,7 @@ function action(a,k){
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(dialog.open?'Rozmowa · '+val('memo'):val('memo'));delete s[dialog.open?'callMemo':'cardMemo'];break
- case 'pause':s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
+ case 'pause':if(!s.campaign&&maintenanceLocked())return notice('Zakończ kontrolę aktualizacji przed wznowieniem.');s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
@@ -1546,9 +1547,11 @@ document.addEventListener('input',e=>{
   return
  }
  if(id===55&&!dialog.open&&scheduleFields.includes(name)){
-  s.backupDraft??={}
+  if(!editingBackup||!s.backupDraft)s.backupDraft={}
+  editingBackup=true
   s.backupDraft[name]=value
   $('#pendingBackup').hidden=false
+  $('#pendingBackup').innerHTML=backupDraftActions()
   persist()
  }
  if(id===55&&name==='frequency')backupWeekday()
@@ -3147,7 +3150,9 @@ function pairChecks(key){
 function releaseBlock(key){
  if(s.badRelease)return 'Niezgodne wersje usług.'
  if(!pairChecks(key)?.ok)return 'Wymagana pełna próba odtworzenia przesłanej pary.'
- if(s.spaceCheck?.key!==key||s.spaceCheck.free<s.spaceCheck.required)return 'Brak potwierdzenia wolnego miejsca.'
+ if(s.spaceCheck?.key!==key)return 'Brak potwierdzenia wolnego miejsca.'
+ if(s.spaceCheck.free<s.spaceCheck.required)return 'Brakuje '+(s.spaceCheck.required-s.spaceCheck.free)+' GB na aktualizację.'
+ if(s.releaseFault)return 'Wstrzymano · '+s.releaseFault
  if(s.unknown||s.edgeOff||pendingDecisions()||s.withdrawn)return 'Sprawdź połączenie, uprawnienia i nierozliczone operacje.'
  return ''
 }
@@ -3161,24 +3166,43 @@ function releaseTime(date,time){
  if(instants.length>1)return {error:'Ta godzina występuje dwa razy. Wybierz jednoznaczną godzinę.'}
  return instants[0]<=Date.now()?{error:'Wybierz przyszły termin.'}:{ms:instants[0]}
 }
+const maintenanceLocked=()=>s.maintenance&&!['checked','restored'].includes(s.maintenance.state)
+function maintenanceLog(key){
+ const run=s.maintenance
+ if(!run)return ''
+ const same=run.key===key
+ const active=maintenanceLocked()
+ const next=run.state==='paused'?row(btn('stageRelease','Sprawdź po zmianie bazy'),btn('failRelease','Symuluj awarię po zmianie bazy')):
+  run.state==='failed'?btn('undoRelease','Wycofaj obie usługi w symulacji'):
+  run.state==='reverted'?btn('verifyRollback','Sprawdź decyzje i stare linki'):''
+ return box(heading('Próba lokalna · '+esc(run.key)),
+  ...run.log.map((line,i)=>row(tag(i+1),esc(line))),
+  !active?link(26,'Przejdź do kolejki'):!same?'Wybierz pierwotną parę kopii.':next,
+  active?'Kolejka zablokowana do zakończenia kontroli.':'Wznowienie wymaga osobnej decyzji w kolejce.')
+}
 function releaseDesk(){
  const key=s.backupKey||'20261228'
  const item=(symbol,label,...body)=>box(row(icon(symbol),heading(label)),...body)
- const blocked=releaseBlock(key)
+ const blocked=releaseBlock(key)||(maintenanceLocked()?'Trwa próba lokalna.':'')
  const plan=s.updatePlan
  const capacity=s.spaceCheck?.key===key?s.spaceCheck:null
  const versions=[['1.0','Pierwsze stabilne wydanie','2025-01-15'],['0.9','Ulepszenia działania i poprawki','2024-12-10'],['0.8','Nowe opcje w kampaniach','2024-11-05']]
  const source=stack(item('archive','GitHub Releases','Przykładowe wydania obu usług. Wybierz zgodne wersje przed zaplanowaniem prac.',
+  '<small>Kolejność próbna · CRM 1.1 → usługa rezygnacji 1.1 → kontrola starych linków.</small>',
   s.badRelease?btn('retryRelease','Sprawdź zgodną parę'):btn('badRelease','Sprawdź niezgodne wydanie')),
   box(table('Usługa|Wersja|Dostępna',[['Prywatny CRM','1.0','1.1'],['Usługa rezygnacji','1.0',s.badRelease?'0.9':'1.1']])),
   item('clock','Historia aktualizacji',...versions.map(([v,label,date])=>row(tag(v),stack(label,'<small>'+date+'</small>')))))
  const checks=stack(item('chat','Zmiany w wydaniu 1.1',mint(stack('<b>Lepsza synchronizacja</b>','Uzgadnianie danych między usługami.','<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.'))),
-  item('file','Kontrola zgodności',between('Integralność pakietu',tag('OK')),
+  item('file','Kontrola zgodności',between('Integralność pakietu',tag(s.releaseFault?'Sprawdź':'OK')),
+   '<details><summary>Pochodzenie i zgodność linków</summary>'+stack(
+    'Próbka wydania GitHub · bez pobierania plików.',
+    btn('releaseFault:source','Symuluj nieznane źródło'),btn('releaseFault:link','Symuluj niedziałający stary link'),
+    btn('releaseFault:clear','Przywróć zgodną próbkę'))+'</details>',
    s.badRelease?'<p role="alert">Wersje niezgodne · aktualizacja wstrzymana. Wybierz usługę rezygnacji 1.1 dla CRM 1.1.</p>':between('Zgodność wersji',tag('OK')),
    heading('Kopie obu usług · '+esc(key)),trialResult(key),link(56,'Sprawdź kopie'),
    between('Wolne miejsce',link(54,'Sprawdź stan systemu')),
    capacity?'Próba · wolne '+capacity.free+' GB · wymagane '+capacity.required+' GB':'',
-   btn('checkSpace','Sprawdź miejsce w symulacji')))
+   row(btn('checkSpace','Sprawdź miejsce w symulacji'),btn('largeRelease','Symuluj większy pakiet','flat'))))
  const window=s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
  const service=stack(item('date','Okno serwisowe','Termin obu usług · Europe/Warsaw',
   row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time')),
@@ -3188,7 +3212,9 @@ function releaseDesk(){
   '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
   '<p id="releaseGate">'+(blocked||'Symulacja · bez instalacji lub zatrzymania usług.')+'</p>',
   plan?box(heading('Plan próbny · '+esc(plan.key)),esc(plan.date+' · '+plan.time+' · Europe/Warsaw'),
-   releaseBlock(plan.key)||plan.key!==key?'Plan wstrzymany · ponownie sprawdź parę.':'Bez wykonania · kolejka bez zmian',btn('cancelDemo','Usuń plan próbny')):'')
+   blocked||plan.key!==key?'Plan wstrzymany · ponownie sprawdź parę.':plan.ms<=Date.now()?'Termin minął · bez wykonania':
+   stack('Bez wykonania · kolejka bez zmian',btn('beginRelease','Przećwicz aktualizację teraz')),
+   btn('cancelDemo','Usuń plan próbny')):'',maintenanceLog(key))
  return '<div class="releaseDesk">'+source+checks+service+'</div>'
 }
 function decisionTrial(key,loss){
@@ -3234,6 +3260,7 @@ function trialDetails(key){
    '<p class="warning">Brak decyzji: '+esc(missing.join(', '))+'. Sprawdź nowszy dziennik i uzgodnij identyfikatory przed wznowieniem.</p>',
   controls,checks,'Porównanie decyzji obejmuje tylko rezygnacje. Wysyłka pozostaje wyłączona.',link(55,'Wróć do pary kopii'))
 }
+let editingBackup=false
 const scheduleFields=['frequency','backupDay','time','retention','storage','backupPath']
 function backupWeekday(){
  const day=field('backupDay')
@@ -3259,6 +3286,10 @@ function pairTransfer(key,core){
  return {created,sent,verification}
 }
 const backupPairIds=()=>[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
+function backupDraftActions(){
+ return (editingBackup?'Niezapisane ustawienia':btn('restoreSchedule','Przywróć szkic'))+
+  btn('discardSchedule',editingBackup?'Cofnij zmiany':'Usuń szkic','flat')
+}
 function backupDesk(){
  const pairs=backupPairIds()
  const key=s.backupKey||pairs[0]
@@ -3279,7 +3310,7 @@ function backupDesk(){
   const {created,sent,verification}=pairTransfer(key,prefix==='CRM')
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
- const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>Niezapisane ustawienia'+btn('discardSchedule','Cofnij zmiany','flat')+'</div>'
+ const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
  const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Retencja w dniach','90','number'),heading('Miejsce docelowe'),select('storage','Magazyn',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Katalog','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
@@ -4534,8 +4565,13 @@ function extra(a,k){
  case 'domainRow':if(senderDomains[+k]){s.domainIndex=+k;delete s.log[47]}break
  case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
  case 'failDns':validateTls(true);break
+ case 'restoreSchedule':
+  if(id!==55||limited()||delegate||s.withdrawn||!s.backupDraft)return
+  editingBackup=true
+  break
  case 'discardSchedule':
   if(id!==55||limited()||delegate||s.withdrawn)return
+  editingBackup=false
   delete s.backupDraft
   break
  case 'testStorage':{
@@ -4613,16 +4649,44 @@ function extra(a,k){
   if(s.spaceCheck?.key===key)delete s.spaceCheck
   break
  }
- case 'checkSpace':{
+ case 'releaseFault':
+  if(id!==57||limited()||delegate||s.withdrawn)return
+  s.releaseFault={source:'nieznane pochodzenie pakietu',link:'niezgodność starych linków',clear:''}[k]
+  break
+ case 'beginRelease':case 'stageRelease':case 'failRelease':case 'undoRelease':case 'verifyRollback':{
+  if(id!==57||limited()||delegate||s.withdrawn)return
+  const key=s.backupKey,plan=s.updatePlan,run=s.maintenance
+  if(a==='beginRelease'){
+   if(!plan||plan.key!==key||maintenanceLocked()||releaseBlock(key)||plan.ms<=Date.now())return notice('Ponownie sprawdź plan i parę kopii.')
+   s.campaign=false;s.queuePage=0;s.openBatch=null
+   s.maintenance={key,state:'paused',log:['Wstrzymano kolejkę. Próba bez instalacji na hoście.']}
+   delete s.updatePlan
+   recordChange('Próba aktualizacji',key,'Plan','Pauza')
+   break
+  }
+  if(!run||run.key!==key||s.campaign)return
+  const transition={
+   stageRelease:['paused','checked','CRM 1.1 i usługa rezygnacji 1.1 · sprawdzono stare linki i decyzje.'],
+   failRelease:['paused','failed','Błąd usługi rezygnacji po zmianie schematu CRM. Przywróć bazy razem z aplikacjami.'],
+   undoRelease:['failed','reverted','Przywrócono obie bazy i aplikacje 1.0 z pary próbnej. Sprawdź nowsze zdarzenia.'],
+   verifyRollback:['reverted','restored','Uzgodniono decyzje, usunięcia, wyniki prób oraz stare linki.']
+  }[a]
+  if(run.state!==transition[0])return
+  if(a==='undoRelease'?!pairChecks(key)?.ok:releaseBlock(key))return notice('Najpierw sprawdź zgodność i kopie.')
+  run.state=transition[1];run.log.push(transition[2])
+  recordChange('Próba aktualizacji',key,transition[0],run.state)
+  break
+ }
+ case 'largeRelease':case 'checkSpace':{
   if(id!==57)return
   s.releaseWindow={date:val('date'),time:val('time')}
   // Simulated 100 GB disk, same utilization as the diagnostics view.
-  s.spaceCheck={key:s.backupKey||'20261228',free:100-41,required:12}
+  s.spaceCheck={key:s.backupKey||'20261228',free:100-41,required:a==='largeRelease'?64:12}
   break
  }
  case 'scheduleDemo':{
   const key=s.backupKey
-  if(id!==57||s.updatePlan||releaseBlock(key))return
+  if(id!==57||s.updatePlan||maintenanceLocked()||releaseBlock(key))return
   const date=val('date'),time=val('time')
   const window=releaseTime(date,time)
   if(window.error){$('#releaseTimeError').textContent=window.error;field(date?'time':'date').focus();return}
@@ -5206,7 +5270,7 @@ function extra(a,k){
    s.contacts.push([val('name'),'—',val('phone'),val('email')]);location.hash=url(5);break
   }
   if(id===5&&s.directoryDrafts)delete s.directoryDrafts[directoryKey()]
-  if(id===55){delete s.backupDraft;values.backupPath=val('backupPath')}
+  if(id===55){editingBackup=false;delete s.backupDraft;values.backupPath=val('backupPath')}
   s.fields[id]=values
   if(id===5||id===11||id===45)shareState()
   msg=({14:'Ustawiono przypomnienie. Nie wysłano wiadomości.',17:'Powiązano z '+val('match')+'. Wysyłka zatrzymana.',19:'Zapisano szkic: '+val('name'),34:'Zapisano termin bez wysyłki zaproszeń.',48:'Utworzono · nie wysłano'})[id]||'Zapisano zmiany'

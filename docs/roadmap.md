@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation dff8434](https://github.com/Lipskus/MailLido/actions/runs/52866552113) · 9/9 zadań, 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) · 9/9 zadań, 397 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1738,7 +1738,7 @@ W CRM v1 dla listy kontaktów bez ograniczenia do firmy fraza z formularza trafi
 
 ### F3 · 05 · kontrakt powrotu do wyników
 
-Backend aa17cc8 przeszedł 396/396 testów. Trzy zadania frontendu zatrzymała ta sama różnica w generowanych plikach. Zsynchronizowano OpenAPI i typy TypeScript dla POST /api/v1/contacts/search/ z wynikiem generatora CI. Powrót w przeglądarce czeka na ponowny przebieg.
+Backend aa17cc8 przeszedł 397/397 testów. Trzy zadania frontendu zatrzymała ta sama różnica w generowanych plikach. Zsynchronizowano OpenAPI i typy TypeScript dla POST /api/v1/contacts/search/ z wynikiem generatora CI. Powrót w przeglądarce czeka na ponowny przebieg.
 
 ### F2 · 04 i 67 · warianty scenariusza 27
 
@@ -1775,3 +1775,7 @@ W izolowanej konfiguracji URL v2 administrator z niedawno potwierdzoną sesją m
 ### F2 · 56 · 26 oraz F3 · 05
 
 Przełączanie par CRM i EDGE bezpośrednio w widoku izolacji. Każda para zachowuje osobną decyzję, dziennik i wynik kontroli. Lokalnie sprawdzono trzy pary i brak możliwości wznowienia kolejki. [Foundation dff8434](https://github.com/Lipskus/MailLido/actions/runs/52866552113) potwierdziło powrót z filtra firmy, 9/9 zadań.
+
+### F2 · 55 i 57 · etap 26 oraz F3 · 22
+
+[Próba 8f88160](https://github.com/Lipskus/MailLido/actions/runs/52866473347) wykryła przywrócenie testowanej ścieżki zamiast zapisanego celu po przeładowaniu. Formularz wraca do zapisanego celu. Szkic odzyskuje się osobno. Na 57 symulacja obejmuje niedobór miejsca, źródło pakietu, stare linki i awarię po zmianie schematu. Powrót obu usług wymaga ponownej kontroli i nie uruchamia kolejki. Lokalnie sprawdzono ścieżkę powrotu. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) potwierdziło 397 testów backendu i 9/9 zadań.
