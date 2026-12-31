@@ -10,7 +10,7 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 Raport `evidence/f2/journeys.html` wyróżnia przy każdej z 59 prób konkretny test dodatkowy z drugiej kolumny. CI sprawdza jego plik, linię definicji oraz wynik. Kontrola całych plików obejmuje też odnośniki spoza tabeli i testy opisane w ostatniej kolumnie. Ten sam plik może dotyczyć kilku prób. Nie sumuj liczb z wierszy. Pliki `executed.json` i `variants.json` zawierają wyniki i przypisania. Kontrola odrzuca brak wykonania, pominięcie i niestabilny wynik. Testy API i dalsze etapy opisuje ostatnia kolumna.
 
-[Raport](../../next/web/journey-report.mjs) dla [bde347f](https://github.com/Lipskus/MailLido/actions/runs/52986313192) potwierdził 182 odnośniki w 59 scenariuszach. Po usunięciu powtórzeń pozostało 180 definicji i 203 wykonania z parametrami. W 113 plikach z rejestru przeszło wszystkich 579 testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
+[Raport](../../next/web/journey-report.mjs) dla [cd5c7f4](https://github.com/Lipskus/MailLido/actions/runs/52989542667) potwierdził 183 odnośniki w 59 scenariuszach. Po usunięciu powtórzeń pozostało 181 definicji i 204 wykonania z parametrami. W 113 plikach z rejestru przeszło wszystkich 580 testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
 
 Dodatkowo [wybór odbiorców na dwóch stronach i pominięcie odpowiedzi](../../next/web/tests/f2-recipient-groups.spec.ts#L3) dotyczy ekranu 03 kampanii. Próba 03 w poniższej tabeli sprawdza pierwszą instalację.
 
