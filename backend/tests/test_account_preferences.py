@@ -124,6 +124,11 @@ def test_account_api_is_private_and_rejects_replaced_session(sessions):
     with override_settings(ROOT_URLCONF="directory.urls"):
         response = client.get(path)
         assert response["Cache-Control"] == "no-store"
+        scope = response["X-Profile-Scope"]
+        check = client.get(path, HTTP_X_PROFILE_CHECK="1")
+        assert check.status_code == 204 and not check.content
+        assert check["X-Profile-Scope"] == scope
+        assert client.session.session_key not in scope
         draft = {**response.json(), "theme": "dark"}
         headers = {"HTTP_X_CSRFTOKEN": response["X-CSRFToken"], "content_type": "application/json"}
         assert client.put(path, draft, **headers).status_code == 200
@@ -133,6 +138,7 @@ def test_account_api_is_private_and_rejects_replaced_session(sessions):
     login("ewa")
     with override_settings(ROOT_URLCONF="directory.urls"):
         assert client.put(path, draft, **headers).status_code == 403
+        assert client.get(path, HTTP_X_PROFILE_CHECK="1")["X-Profile-Scope"] != scope
         assert client.get(path).json()["theme"] == "system"
 
 

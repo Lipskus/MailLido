@@ -280,10 +280,28 @@ export function connectPreferences(host){
  reload.type='button';reload.textContent='Odrzuć zmiany i pobierz ustawienia'
  form.append(message,save,reload)
  host.replaceChildren(form)
- let csrf,revision
+ let csrf,revision,scope,timer,closed=false
+ const current=()=>!closed&&host.isConnected&&host.contains(form)
+ const clear=()=>{
+  closed=true
+  clearTimeout(timer)
+  csrf=scope=null
+  inputs.clear()
+  form.replaceChildren('Nie potwierdzono sesji lub dostępu do konta. Otwórz konto ponownie.')
+  window.removeEventListener('pagehide',clear)
+ }
+ window.addEventListener('pagehide',clear,{once:true})
+ const check=async()=>{
+  if(!current())return clear()
+  try{
+   const response=await fetch(endpoint,{cache:'no-store',headers:{'X-Profile-Check':'1'},signal:AbortSignal.timeout(4000)})
+   if(!current()||response.status!==204||response.headers.get('X-Profile-Scope')!==scope)return clear()
+   timer=setTimeout(check,2000)
+  }catch{clear()}
+ }
  const busy=state=>{for(const element of form.elements)element.disabled=state}
  const request=async write=>{
-  if(!host.isConnected||save.disabled)return
+  if(!current()||save.disabled)return
   const options={cache:'no-store'}
   if(write){
    if(!csrf)return
@@ -295,12 +313,8 @@ export function connectPreferences(host){
   message.textContent=write?'Zapisywanie…':'Pobieranie…'
   try{
    const response=await fetch(endpoint,options)
-   if(!host.isConnected)return
-   if(response.status===403||response.status===401){
-    csrf=null
-    form.replaceChildren('Sesja lub dostęp do konta uległy zmianie. Otwórz konto ponownie.')
-    return
-   }
+   if(!current())return
+   if(response.status===403||response.status===401)return clear()
    if(response.status===409){
     message.textContent='Ustawienia zmieniono w innej karcie. Twoje wartości pozostały w formularzu.'
     reload.disabled=false
@@ -313,6 +327,13 @@ export function connectPreferences(host){
    }
    if(!response.ok)throw new Error()
    const data=await response.json()
+   if(!current())return
+   const tag=response.headers.get('X-Profile-Scope')
+   if(!tag||(scope&&scope!==tag))return clear()
+   if(!scope){
+    scope=tag
+    timer=setTimeout(check,2000)
+   }
    csrf=response.headers.get('X-CSRFToken')
    if(!csrf||!Number.isInteger(data.revision))throw new Error()
    revision=data.revision

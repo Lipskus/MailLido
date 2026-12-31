@@ -1995,3 +1995,7 @@ Szanse można sortować po firmie, kontakcie, wartości, etapie, prawdopodobień
 ### F3 · A3 · równoczesna edycja profilu
 
 Dwa połączenia PostgreSQL próbują zapisać tę samą wersję ustawień, zarówno przy pierwszym zapisie, jak i dla istniejącego profilu. Próba wymaga jednego konfliktu, zgodności imienia i preferencji ze zwycięskim zapisem, pojedynczej nowej rewizji i jednego nowego zdarzenia. Weryfikacja w Foundation w toku.
+
+### F3 · A3 · otwarty formularz po przełączeniu konta
+
+W próbnej wersji 59 karta co dwie sekundy potwierdza sesję. Odpowiedź kontrolna 204 nie zawiera profilu. Po zmianie sesji, odmowie lub błędzie kontroli formularz znika i spóźniona odpowiedź nie może go wypełnić. Próba w dwóch kartach sprawdza niezależnie wyczyszczenie otwartej karty oraz odmowę zapisu z poprzednim tokenem. Trwa weryfikacja w Foundation.

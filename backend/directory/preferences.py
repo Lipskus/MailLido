@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
 from django.middleware.csrf import get_token
+from django.utils.crypto import salted_hmac
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view
@@ -103,7 +104,11 @@ def account_preferences(request):
         values = read_preferences(request)
     else:
         values = update_preferences(request, request.data)
-    response = Response(values)
+    check = request.method == "GET" and request.headers.get("X-Profile-Check") == "1"
+    response = Response(status=204) if check else Response(values)
+    response["X-Profile-Scope"] = salted_hmac(
+        "directory.profile", request.session.session_key, algorithm="sha256"
+    ).hexdigest()
     response["Cache-Control"] = "no-store"
     response["X-CSRFToken"] = get_token(request)
     return response
