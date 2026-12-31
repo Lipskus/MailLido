@@ -696,7 +696,7 @@ async function perform(action,form){
   if(!panel)return
   if(key==='transferStart'){
    const recipient=shown.find(row=>row.id===selected)
-   if(!recipient||!confirm('Zaproponować przekazanie własności użytkownikowi '+recipient.username+'? Do przyjęcia zachowasz rolę właściciela.'))return
+   if(!recipient||!confirm('Zaproponować przekazanie własności użytkownikowi '+recipient.username+'? Do przyjęcia zachowasz rolę właściciela. Po przyjęciu wygasną Twoje oczekujące zaproszenia do roli administratora.'))return
    await api(path,'POST',{member_id:recipient.id})
    return directory('Propozycja czeka na przyjęcie. Następca znajdzie ją w zakładce Sesje.')
   }
@@ -711,7 +711,7 @@ async function perform(action,form){
    return '#handover button'
   }
   const decision={transferCancel:'cancel',transferDecline:'decline',transferAccept:'accept'}[key]
-  if(!decision||!confirm({accept:'Przejąć własność i zakończyć sesje obu osób?',decline:'Odrzucić propozycję?',cancel:'Anulować propozycję?'}[decision]))return
+  if(!decision||!confirm({accept:'Przejąć własność i zakończyć sesje obu osób? Oczekujące zaproszenia poprzedniego właściciela do roli administratora wygasną.',decline:'Odrzucić propozycję?',cancel:'Anulować propozycję?'}[decision]))return
   await api(path+'resolve/','POST',{offer:index,action:decision})
   if(decision==='accept'){
    tabs?.postMessage('logout')

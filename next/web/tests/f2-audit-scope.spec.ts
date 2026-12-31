@@ -149,3 +149,42 @@ test('35 · wyszukiwanie w zespole nie zmienia osoby ani roboczych uprawnień',a
  await expect(people.locator('.rolePerson:visible')).toHaveCount(2)
  await expect(page.locator('[name=p11]')).toBeChecked()
 })
+
+test('22 · zmiana właściciela wycofuje tylko oczekujące zaproszenie administratora',async({page})=>{
+ const team='/f2/#/organizacja-i-zespol'
+ const profile='/f2/#/moje-konto'
+ const apply=async(operation:string)=>{
+  await action(page,'ownership:'+operation)
+  await page.locator('dialog [name=recentOwner]').check()
+  await action(page,'confirmOwnership:'+operation)
+ }
+ await page.goto(team)
+ for(const [role,email] of [['Administrator','admin@port.example'],['Sprzedaż','sales@port.example']]){
+  await page.locator('[name=invite]').fill(email)
+  await page.locator('[name=role]').selectOption(role)
+  await action(page,'save')
+  await action(page,'invite')
+ }
+ const links=page.locator('.invitePreview')
+ await expect(links).toHaveCount(2)
+ const old=await links.first().getAttribute('href')
+ await page.goto(profile)
+ await apply('propose')
+ await page.goto(team)
+ await expect(links).toHaveCount(2)
+ await page.goto('/f2/#/zadania')
+ await action(page,'role')
+ await page.goto(profile)
+ await apply('accept')
+ await page.goto('/f2/#/zadania')
+ await action(page,'role')
+ await page.goto(team)
+ await expect(links).toHaveCount(1)
+ await expect(page.locator('tr').filter({has:links})).toContainText('sales@port.example')
+ await page.locator('[name=invite]').fill('kolejny@port.example')
+ await page.locator('[name=role]').selectOption('Administrator')
+ await action(page,'save')
+ await expect(page.getByRole('status')).toContainText('Tylko właściciel')
+ await page.goto('/f2/'+old)
+ await expect(page.locator('main')).toContainText('Zaproszenie niedostępne')
+})

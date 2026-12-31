@@ -2507,3 +2507,7 @@ Do CI trafiły cztery próby od importu v1, przez podgląd i zapis mapowania v2,
 [Prototyp 97545d4](https://github.com/Lipskus/MailLido/actions/runs/52916183734) dał 551/552. Po porównaniu szkicu test oczekiwał przycisku występującego tylko w pustej kolekcji. Próba korzysta teraz z widocznej pozycji „Wszystkie” w kolekcjach. W 12 dodano powód blokady, przejście do archiwum i eksport widocznych wierszy z ponowną kontrolą delegacji. W 23 bezwzględny zakaz obowiązuje już przy ocenie wyjątku. Podgląd korzysta z bieżących danych osoby, odbioru i usługi rezygnacji.
 
 [Backend f157bf0](https://github.com/Lipskus/MailLido/actions/runs/52917366602/job/163829022034) przeszedł 544/544. Potwierdzono rozróżnienie drugiego adresu od innej osoby o tym samym imieniu po przeniesieniu i po dwukrotnym uzgodnieniu sprzeciwu. Odbiornik wyłącznie lokalny.
+
+### F3 · U4 i F2 · 48, 59, 64
+
+Przekazanie własności mogło pozostawić zaproszenie administratora w stanie oczekującym. Po powrocie własności stary link mógł ponownie działać. Akceptacja w v1 i v2 wycofuje zaproszenia poprzedniego właściciela do roli administratora, zachowuje pozostałe oraz zapisuje decyzję w dzienniku. Informacja przed potwierdzeniem jest w CRM oraz prototypie. Testy obejmują przyjęcie, powrót własności, odmowę, anulowanie, awarię dziennika i otwarcie starego linku w Chromium.

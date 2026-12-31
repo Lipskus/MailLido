@@ -13,7 +13,14 @@ from django.test import Client, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
-from accounts.models import AuditEvent, LoginSession, Membership, Organization, OwnershipRequest
+from accounts.models import (
+    AuditEvent,
+    Invitation,
+    LoginSession,
+    Membership,
+    Organization,
+    OwnershipRequest,
+)
 from conversations.models import Thread
 from directory.exports import advance, schedule
 from directory.models import DirectoryExport, MailboxReadKey, OwnershipOffer, Person
@@ -613,3 +620,80 @@ def test_v1_ownership_audit_failure_allows_safe_retry(members, monkeypatch):
     assert second.post(path + "resolve/", data, **options).status_code == 204
     assert Membership.objects.get(role="owner") == target
     assert AuditEvent.objects.filter(action="ownership.accepted").count() == 1
+
+
+def handover_invite(owner, role="admin", **extra):
+    return Invitation.objects.create(
+        email=f"{uuid.uuid4()}@port.example",
+        role=role,
+        token_digest=uuid.uuid4().hex,
+        created_by=owner.user,
+        expires_at=timezone.now() + timedelta(days=1),
+        **extra,
+    )
+
+
+@pytest.mark.parametrize("api", ["v1", "v2"])
+def test_acceptance_retires_only_unresolved_owner_grants_permanently(members, api):
+    (owner, first), (target, second), _ = members
+    pending = handover_invite(owner)
+    ordinary = handover_invite(owner, "member")
+    accepted = handover_invite(owner, accepted_at=timezone.now())
+    revoked = handover_invite(owner, revoked=True)
+    if api == "v1":
+        path = "/api/v1/team/transfer/"
+        options = {"content_type": "application/json"}
+        response = first.post(path, {"member_id": target.pk}, **options)
+        assert response.status_code == 202
+        data = {"offer": response.json()["id"], "action": "accept"}
+        assert second.post(path + "resolve/", data, **options).status_code == 204
+    else:
+        offer = propose(current(first), target.pk)
+        resolve(current(second), offer, "accept")
+    for member, client in [(target, second), (owner, first)]:
+        client.logout()
+        response = client.post(
+            "/api/v1/auth/login/",
+            {"username": member.user.username, "password": "test-password-only"},
+            content_type="application/json",
+        )
+        assert response.status_code == 200
+    back = propose(current(second), owner.pk)
+    resolve(current(first), back, "accept")
+    assert Membership.objects.get(role="owner") == owner
+    assert set(Invitation.objects.filter(revoked=True)) == {pending, revoked}
+    assert set(Invitation.objects.filter(revoked=False)) == {accepted, ordinary}
+    event = AuditEvent.objects.get(action="invitation.revoked")
+    assert event.target_id == str(pending.pk) and event.actor == target.user
+
+
+@pytest.mark.parametrize("action", ["cancel", "decline"])
+def test_refused_handover_preserves_pending_admin_invitation(members, action):
+    (owner, first), (target, second), _ = members
+    pending = handover_invite(owner)
+    offer = propose(current(first), target.pk)
+    resolve(current(first if action == "cancel" else second), offer, action)
+    pending.refresh_from_db()
+    assert not pending.revoked
+    assert not AuditEvent.objects.filter(action="invitation.revoked").exists()
+
+
+def test_invitation_audit_failure_rolls_back_ownership_and_sessions(members, monkeypatch):
+    (owner, first), (target, second), _ = members
+    pending = handover_invite(owner)
+    offer = propose(current(first), target.pk)
+
+    def unavailable(*args):
+        raise RuntimeError("invitation audit unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("accounts.handover.audit", unavailable)
+        with pytest.raises(RuntimeError, match="invitation audit unavailable"):
+            resolve(current(second), offer, "accept")
+    pending.refresh_from_db()
+    assert not pending.revoked
+    assert Membership.objects.get(role="owner") == owner
+    assert not LoginSession.objects.filter(revoked=True).exists()
+    resolve(current(second), offer, "accept")
+    pending.refresh_from_db()
+    assert pending.revoked

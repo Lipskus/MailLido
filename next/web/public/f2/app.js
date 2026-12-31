@@ -5087,7 +5087,7 @@ function ownershipDialog(operation){
  const labels={propose:'Zaproponuj przekazanie',accept:'Przyjmij własność',decline:'Odrzuć propozycję',cancel:'Anuluj przekazanie'}
  const owner=s.workspaceOwner||adam
  show(stack(heading(labels[operation]),owner+' → '+(owner===adam?ewa:adam),
- 'Do przyjęcia propozycji właściciel pozostaje bez zmian. Po przyjęciu poprzedni właściciel zostaje administratorem. Dostęp do poczty pozostaje oddzielny.',
+ 'Do przyjęcia propozycji właściciel pozostaje bez zmian. Po przyjęciu poprzedni właściciel zostaje administratorem. Jego oczekujące zaproszenia do roli administratora wygasną. Dostęp do poczty pozostaje oddzielny.',
  check('recentOwner','Symulacja ponownego potwierdzenia tożsamości · '+s.role),
  '<p role="alert"></p>',btn('confirmOwnership:'+operation,labels[operation],'primary')))
 }
@@ -5131,7 +5131,7 @@ function permissionsDesk(intro,log){
 }
 function issueDemoInvite(draft){
  const issuedAt=Date.now()
- return {...draft,code:crypto.randomUUID(),issuedAt,expires:issuedAt+48*3600000}
+ return {...draft,issuer:s.role,code:crypto.randomUUID(),issuedAt,expires:issuedAt+48*3600000}
 }
 function inviteCode(){
  return new URLSearchParams(location.hash.split('?')[1]).get('invitation')
@@ -6261,7 +6261,14 @@ function extra(a,k){
   const owner=s.workspaceOwner||adam,other=owner===adam?ewa:adam
   const before=s.ownershipPending?'Oczekuje na przyjęcie · '+other:owner
   s.ownershipPending=k==='propose'
-  if(k==='accept')s.workspaceOwner=other
+  if(k==='accept'){
+   s.workspaceOwner=other
+   s.pendingTeam=(s.pendingTeam||[]).filter(invitation=>{
+    if(invitation.role!=='Administrator'||(invitation.issuer||adam)!==owner)return true
+    recordChange('Wycofanie zaproszenia',invitation.invite,invitationScope(invitation),'Zmiana właściciela','Wycofano')
+    return false
+   })
+  }
   const status={propose:'Złożono propozycję',accept:'Przyjęto własność',decline:'Odrzucono propozycję',cancel:'Anulowano przekazanie'}[k]
   s.ownershipResult=status+' · '+s.role
   recordChange('Własność organizacji',other,before,s.ownershipPending?'Oczekuje na przyjęcie · '+other:s.workspaceOwner||adam,status)
@@ -6828,6 +6835,7 @@ function extra(a,k){
    s.sharedField={name,revision:revision+1}
   }
   if(id===48){
+   if(val('role')==='Administrator'&&(s.workspaceOwner||adam)!==s.role)return notice('Tylko właściciel może zaprosić administratora.')
    values.invite=val('invite').toLowerCase()
    if(!values.invite||!field('invite').validity.valid)return notice('Podaj poprawny adres e-mail.')
    if([email,'adam@zespol.example','ewa@zespol.example'].includes(values.invite)||s.joinedTeam?.some(p=>p.invite===values.invite))return notice('Adres jest już w zespole.')
@@ -7117,6 +7125,7 @@ function extra(a,k){
  case 'invite':
   if(id===48){
    const draft=s.fields[48]
+   if(draft?.role==='Administrator'&&(s.workspaceOwner||adam)!==s.role)return notice('Tylko właściciel może zaprosić administratora.')
    if(!draft?.invite||draft.invite!==val('invite').toLowerCase()||draft.role!==val('role')||draft.access!==checked('access')||draft.access&&draft.teamMailbox!==val('teamMailbox'))return notice('Zapisz aktualne dane zaproszenia przed wysyłką.')
    s.pendingTeam??=[]
    if(s.pendingTeam.some(p=>p.invite===draft.invite))return notice('Zaproszenie już oczekuje na przyjęcie.')

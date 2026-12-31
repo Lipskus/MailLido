@@ -2,7 +2,8 @@
 
 from rest_framework.exceptions import APIException, PermissionDenied
 
-from .models import LoginSession, Membership
+from .models import Invitation, LoginSession, Membership
+from .security import audit
 
 
 class TransferConflict(APIException):
@@ -40,6 +41,15 @@ def decide(actor, offer, action, conflict=TransferConflict):
             member.security_version += 1
             member.save(update_fields=["role", "security_version"])
             LoginSession.objects.filter(user=member.user).update(revoked=True)
+        # The former owner may still invite members, but cannot grant admin roles.
+        # Do not let an old invitation become usable after a later transfer back.
+        pending = Invitation.objects.select_for_update().filter(
+            created_by=owner.user, role="admin", accepted_at__isnull=True, revoked=False
+        )
+        for invitation in pending:
+            invitation.revoked = True
+            invitation.save(update_fields=["revoked"])
+            audit(actor.user, "invitation.revoked", invitation.pk)
         offer.state = "accepted"
     else:
         raise PermissionDenied()
