@@ -2765,3 +2765,22 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  main[data-screen="30"] .dealList aside .stageSetting{padding-block:.27em}
  main[data-screen="30"] .dealList aside .stageRule{font-size:.96em}
 }
+
+.replyTools{display:flex;align-items:center;gap:.12em}
+.replyTools button.flat{padding:.32em;line-height:1}
+.replyTools svg{width:1.13em;height:1.13em}
+main[data-screen="1"] .draftBar{gap:.22em}
+main[data-screen="1"] .draftBar .small{padding-inline:.34em}
+main[data-screen="1"] .draftBar .primary{margin-left:auto}
+@media(min-width:1301px) and (min-height:880px){
+ main[data-screen="1"] .thread .reply textarea{height:6.5em}
+ main[data-screen="1"] .thread .reply{margin-top:1em}
+ main[data-screen="1"] .inbox .item{padding-block:.42em}
+ main[data-screen="1"] .thread>details .avatar{background:#94a9c2;font-size:.8em}
+}
+@media(max-width:760px){.replyTools button.flat{padding:.65em}}
+@media(min-width:1051px) and (max-height:820px){
+ main[data-screen="1"] .thread.stack>*+*{margin-top:.38em}
+ main[data-screen="1"] .thread>.mailtext{min-height:0;padding-block:.2em}
+ main[data-screen="1"] .thread .reply>*+*{margin-top:.26em}
+}

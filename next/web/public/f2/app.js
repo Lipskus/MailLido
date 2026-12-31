@@ -36,6 +36,10 @@ const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</se
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
  upload:'M4 16v4h16v-4M12 16V3m-6 6 6-6 6 6',
+ bullets:'M4 5h1M4 12h1M4 19h1M9 5h12M9 12h12M9 19h12',
+ numbers:'M3 4l2-1v6M3 9h4M3 15a2 2 0 1 1 4 0l-4 5h4M11 6h10M11 17h10',
+ quotation:'M3 12V6h7v7l-4 6H3l3-7zM14 12V6h7v7l-4 6h-3l3-7z',
+ smile:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 9h.5M15.5 9h.5M8 14q4 6 8 0',
  copies:'M9 8h12v13H9zM5 16H3V3h12v2',
  excluded:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12h8',
  invalid:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9l6 6m0-6-6 6',
@@ -600,6 +604,35 @@ function mobileConversation(i,c,person,thread){
   '</div><div id="phonePanel1" class="stack" hidden>'+detail+'</div><div id="phonePanel2" class="stack" hidden>'+related+'</div></article>'
 }
 const inboxSnippets=['Czy możemy porozmawiać w piątek po 12:00?', 'Dziękuję za ofertę, chciałbym poznać szczegóły.','Czy możemy dodać jeszcze dwie osoby?','W załączeniu przesyłam wymagania.','Czy w przyszłym tygodniu jest wolny termin?','Proszę o dostępne terminy szkolenia.','Chcielibyśmy zwiększyć liczbę stanowisk.','Dziękujemy za przesłaną ofertę.']
+function replyTools(){
+ return '<div class="replyTools" role="group" aria-label="Narzędzia tekstowe">'+
+  iconBtn('replyText:bullets','bullets','Lista punktowana')+
+  iconBtn('replyText:numbers','numbers','Lista numerowana')+
+  iconBtn('replyText:quote','quotation','Cytat')+
+  iconBtn('replyText:smile','smile','Wstaw uśmiech')+'</div>'
+}
+function editReply(kind){
+ const input=field('draft')
+ if(!input||input.disabled||input.readOnly)return
+ const {value,selectionStart:start,selectionEnd:end}=input
+ input.focus()
+ if(kind==='smile')input.setRangeText('🙂',start,end,'end')
+ else{
+  const left=value.slice(0,start).lastIndexOf('\n')+1
+  const stop=value.indexOf('\n',end>start?end-1:end)
+  const right=stop<0?value.length:stop
+  const lines=value.slice(left,right).split('\n')
+  const prefix=n=>kind==='quote'?'> ':kind==='numbers'?(n+1)+'. ':'• '
+  const remove=lines.every((line,n)=>line.startsWith(prefix(n)))
+  const result=lines.map((line,n)=>remove?line.slice(prefix(n).length):prefix(n)+line).join('\n')
+  input.setRangeText(result,left,right,'select')
+  if(start===end){
+   const caret=Math.max(left,start+(result.length-value.slice(left,right).length))
+   input.setSelectionRange(caret,caret)
+  }
+ }
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+}
 function inbox(){
  const folders=folderNames
  const folder=s.view||s.folder
@@ -618,7 +651,7 @@ function inbox(){
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint('<span class="replyStop">'+icon('clock')+link(3,'Porty')+mobileText(' · Krok 3 zatrzymany po odpowiedzi',' · Schritt 3 nach Antwort gestoppt')+'</span>'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait',mobileText('Czekam na zespół','Warten auf Team')):'')+
- '<div class="box reply stack">'+between(mobileText('↩　Odpowiedź','↩　Antwort'),btn('expand',mobileText('Pełny edytor','Editor öffnen'),'flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft',mobileText('Odpowiedź do: ','Antwort an: ')+esc(contactMail(i)),c.draft)+'<div class="tools">'+(i?'':btn('newReply',mobileText('Nowa odpowiedź','Neue Antwort'),'flat small')+btn('unknown',mobileText('Brak wyniku','Ergebnis unbekannt'),'flat small'))+btn('send',icon('send')+mobileText(' Wyślij',' Senden'),'primary')+'</div></div>':''
+ '<div class="box reply stack">'+between(mobileText('↩　Odpowiedź','↩　Antwort'),btn('expand',mobileText('Pełny edytor','Editor öffnen'),'flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft',mobileText('Odpowiedź do: ','Antwort an: ')+esc(contactMail(i)),c.draft)+'<div class="tools draftBar">'+(id===1?replyTools():'')+(i?'':btn('newReply',mobileText('Nowa odpowiedź','Neue Antwort'),'flat small')+btn('unknown',mobileText('Brak wyniku','Ergebnis unbekannt'),'flat small'))+btn('send',icon('send')+mobileText(' Wyślij',' Senden'),'primary')+'</div></div>':''
  const thread=person?id===66?mobileConversation(i,c,person,body):'<article class="thread stack" data-thread="'+i+'">'+tools+body+'</article>':'<div class="blank">'+(folder==='Wysłane'&&letters.length?'Wybierz wysłaną wiadomość.':'Brak wiadomości w tym folderze.')+' '+btn('inbox','Pokaż odebrane')+'</div>'
  const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',
   i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
@@ -1407,7 +1440,8 @@ function action(a,k){
   const letter=sentLetters()[+k]
   return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?attachmentLink(letter):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
- case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),area('draft','Treść',c.draft),btn('send','Wyślij','primary')))
+ case 'replyText':return editReply(k)
+ case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),area('draft','Treść',c.draft),replyTools(),btn('send','Wyślij','primary')))
  case 'agendaDate':
   s.calendarDate=shiftDate(agendaDate,+k)
   s.week=monday(s.calendarDate);delete s.monthPage

@@ -1999,3 +1999,11 @@ Dwa połączenia PostgreSQL próbują zapisać tę samą wersję ustawień, zar�
 ### F3 · A3 · otwarty formularz po przełączeniu konta
 
 W próbnej wersji 59 karta co dwie sekundy potwierdza sesję. Odpowiedź kontrolna 204 nie zawiera profilu. Po zmianie sesji, odmowie lub błędzie kontroli formularz znika i spóźniona odpowiedź nie może go wypełnić. Próba w dwóch kartach sprawdza niezależnie wyczyszczenie otwartej karty oraz odmowę zapisu z poprzednim tokenem. Trwa weryfikacja w Foundation.
+
+### F2 · 02 · odpowiedź w poczcie na 01
+
+Lista punktowana, numeracja i cytowanie obejmują zaznaczone wiersze. Ponowne użycie usuwa oznaczenia. Podręczny i pełny edytor korzystają ze wspólnego szkicu bez HTML. Lokalnie potwierdzono powrót po Esc i odświeżeniu. Przy 1366 × 768 dół paska przesunął się z 788 na 738 px. Różnica ponad 32 na 01 w pomiarze lokalnym wynosi 12,90%. Oczekuje na sprawdzenie w CI.
+
+### F3 · A3 · wynik współbieżności
+
+[Backend 4313108](https://github.com/Lipskus/MailLido/actions/runs/52881106730/job/163709769632) przeszedł 420/420 testów, w tym równoczesne utworzenie profilu i równoczesną zmianę zapisanej wersji.
