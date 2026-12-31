@@ -2553,3 +2553,7 @@ Na zrzucie 60 z [b4aa8b9](https://github.com/Lipskus/MailLido/actions/runs/52918
 ### F2 · 02, 04 i 67 · jedna rozmowa telefoniczna
 
 Szkic wyniku rozmowy zapisuje się przy wybranym kontakcie. Po zamknięciu okna można kontynuować na karcie i w obu motywach planu dnia. Zapis wyniku usuwa szkic telefonu i zachowuje osobną notatkę. Karta pobiera autora i czas z danych wpisu. Przy braku metadanych pokazuje opis bez domniemanego autora. Do tabeli prób dodano odnośniki do nowych wariantów. Trwa weryfikacja w Chromium.
+
+### F2 · raport operacyjny na telefonie
+
+[afd62aa](https://github.com/Lipskus/MailLido/actions/runs/52919477157) i [21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694001) · 565/565 testów, 487 z rejestru. W obu przebiegach próba 16 przeszła, ale kontrola wizualna zatrzymała zadanie. Ekran 38 przy szerokości 360 px zostawiał 104 px na podpis i pole wyboru wykonawcy. Przy 390 px pozostawały 134 px. Podpis przeniesiono nad listę. Nowa próba mierzy liczbę wierszy tekstu, odstęp i prawą krawędź pola. Do czasu potwierdzenia pozostaje poprzedni pełny wynik.

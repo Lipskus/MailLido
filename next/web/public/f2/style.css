@@ -3712,7 +3712,12 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
 .decisionDesk .ruleSnapshot summary{cursor:pointer;color:var(--ink)}
 .decisionDesk .ruleSnapshot[open]{min-width:min(16em,54vw)}
 .decisionDesk .ruleSnapshot .between{flex-wrap:wrap}
-.opsTeam>.stack>.between label{max-width:20em;display:flex;align-items:center;gap:.65em}
+.opsTeam>.stack>.between label{display:grid;grid-template-columns:max-content minmax(9em,1fr);gap:.65em;align-items:center;flex:0 1 24em;max-width:100%}
+.opsTeam>.stack>.between label select{width:100%;margin:0}
+@media(max-width:850px){
+ .opsTeam>.stack>.between{display:grid;grid-template-columns:minmax(0,1fr);gap:.6em}
+ .opsTeam>.stack>.between label{grid-template-columns:minmax(0,1fr);gap:.3em}
+}
 @media(min-width:1050px){
  .decisionDesk>.stack{min-height:12em;padding:1.2em;margin:.55em}
  .decisionDesk>.stack:nth-child(2) td{padding-block:.72em}

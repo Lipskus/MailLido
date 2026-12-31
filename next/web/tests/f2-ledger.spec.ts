@@ -291,3 +291,23 @@ test('17 · historia operacji grupowej zachowuje stronę, filtr i zaznaczenie',a
  await hit('campaignLog')
  await expect(log).toHaveCount(3)
 })
+
+test('40 · cały podpis filtra telefonu nad polem na małym ekranie',async({page})=>{
+ await page.goto('/f2/#/raporty-operacyjne')
+ for(const width of [360,390]){
+  await page.setViewportSize({width,height:800})
+  const owner=page.locator('[name=opsOwner]')
+  await owner.selectOption('Adam Kowalski')
+  await expect(owner).toBeFocused()
+  const metrics=await owner.evaluate(select=>{
+   const range=document.createRange()
+   range.selectNodeContents(select.closest('label')!.firstChild!)
+   const box=select.getBoundingClientRect()
+   return {lines:range.getClientRects().length,gap:box.top-range.getBoundingClientRect().bottom,right:box.right}
+  })
+  expect(metrics.lines).toBe(1)
+  expect(metrics.gap).toBeGreaterThanOrEqual(0)
+  expect(metrics.right).toBeLessThanOrEqual(width)
+  await owner.selectOption('Cały zespół')
+ }
+})
