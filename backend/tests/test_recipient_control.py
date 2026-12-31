@@ -1513,3 +1513,42 @@ def test_other_connection_revokes_or_observes_locked_grant(
     intent.refresh_from_db()
     assert intent.state == "blocked"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+@pytest.mark.parametrize("change", ["full", "stop", "ambiguous", "unrelated"])
+def test_alias_change_during_final_public_status(prepared_review, local_receiver, kind, change):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="Port")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    person = Person.objects.get(owner=user)
+    alias = RecipientIdentity.objects.create(email="former@port.example")
+    if change != "unrelated":
+        PersonAddress.objects.create(person=person, identity=alias)
+    original = edge.call
+    seen = []
+
+    def interrupted(operation, data):
+        response = original(operation, data)
+        if operation != "status" or seen:
+            return response
+        seen.append(operation)
+        if change == "ambiguous":
+            other = Person.objects.create(owner=user, name="Other")
+            PersonAddress.objects.create(person=other, identity=alias)
+        elif change == "stop":
+            Suppression.objects.create(recipient_key=alias.pk)
+        else:
+            OutboundBlock.objects.create(identity=alias, updated_by=user, note="All mail")
+        return response
+
+    edge.call = interrupted
+    allowed = change == "unrelated"
+    assert start_reviewed(intent, edge) == ("accepted" if allowed else "contact_blocked")
+    assert seen == ["status"]
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(allowed)

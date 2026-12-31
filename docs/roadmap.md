@@ -2644,3 +2644,10 @@ Względem a8d6998 udział dużych różnic spadł na wszystkich 67 ekranach. Śr
 
 - 13 · odstępy w porównaniu i wierszach z decyzją. 26 · wyższe wiersze partii i mniejsze odstępy przy skrzynkach. Przejście na inny dzień i powrót do tygodnia zachowują zastosowane filtry. „Wszystkie” czyści zakres. Licznik wyników dotyczy odbiorców widocznych po filtracji.
 - Katalog testowy · wykrycie konfliktu nazwy pracodawcy i powiązania firmy przed zapisem. Kontrola odczytu po zapisie wykrywa telefon lub kraj dodane bez źródła w v1. Dziesięć nowych prób w podglądzie i zapisie.
+
+### F2 · zaproszenia 48 · F3 · ponowne sprawdzenie powiązanych adresów
+
+[Backend ba1f2f4](https://github.com/Lipskus/MailLido/actions/runs/52930042004/job/163870338701) · 614/614, w tym 10 prób spójności pracodawcy i danych osobowych. [Prototyp da2b98f](https://github.com/Lipskus/MailLido/actions/runs/52928715825) · 582/582, w tym 504 testy z rejestru scenariuszy.
+
+- Na ekranie 48 szkic można usunąć po potwierdzeniu. Poprzednie zaproszenie zachowuje adres i termin. Czas wystawienia i wygaśnięcia jest podany dla Warszawy, z uwzględnieniem zmiany czasu w trakcie 48 godzin. Dopasowano nagłówek, odstępy i szerokości kolumn zespołu.
+- Próby 31, 42 i 59 · sprawdzenie pozostałych adresów tej samej osoby po odpowiedzi publicznej. Dwanaście przypadków dla trzech rodzajów kampanii i czterech zmian danych.

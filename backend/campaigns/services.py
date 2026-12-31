@@ -305,6 +305,18 @@ def deliver(intent_id, edge=None, transport=submit):
                 intent.state = "blocked"
                 intent.save(update_fields=["state"])
                 return "recipient_blocked"
+            if apps.is_installed("directory") and campaign.kind in {
+                "cold",
+                "promotion",
+                "newsletter",
+            }:
+                from directory.acquisition import linked_address_refusal
+
+                if linked_address_refusal(intent.contact_id):
+                    intent.state = "blocked"
+                    intent.save(update_fields=["state"])
+                    audit(campaign.created_by, "directory.contact_blocked", intent.pk)
+                    return "contact_blocked"
         intent.state = "submitting"
         intent.save(update_fields=["state"])
         attempt = SendAttempt.objects.create(intent=intent)

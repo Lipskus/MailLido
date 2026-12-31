@@ -3976,3 +3976,17 @@ main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;
 
 .ownerPreview{max-height:32dvh;overflow:auto;line-height:1.75;overflow-wrap:anywhere}
 .crmList .selectionTools button svg{width:1.2em;height:1.2em;vertical-align:-.22em}
+
+.teamPath{padding:.1em 1.5em .9em;border-bottom:1px solid var(--line);font-size:.95em}
+.teamPath b{color:var(--accent)}
+main[data-screen="48"]:has(>.teamPath)>.bar{border-bottom:0;min-height:0;padding:1.2em 1.4em .4em}
+@media(min-width:1350px){
+ main[data-screen="48"]>.bar:has(+.teamPath) h1{font-size:2em}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll{margin-top:1.1em}
+ main[data-screen="48"] .teamDesk>aside th{background:color-mix(in srgb,var(--line) 54%,var(--bg));padding-block:.85em}
+ main[data-screen="48"] .teamDesk>aside td{padding-block:.9em}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll th:first-child{width:21%}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll th:nth-child(3){width:17%}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll th:nth-child(4){width:20%}
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll td:first-child .row{font-weight:600;gap:.92em}
+}

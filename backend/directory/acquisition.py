@@ -340,16 +340,21 @@ def alias_refusal(intent):
     """Check linked personal aliases only. Delivery checks the selected address separately."""
     if intent.campaign.kind not in {"promotion", "newsletter"}:
         return False
+    return linked_address_refusal(intent.contact_id)
+
+
+def linked_address_refusal(identity_id):
+    """Check current personal links, including changes during the public round trip."""
     people = list(
-        PersonAddress.objects.filter(
-            identity_id=intent.contact_id, person__merged_into=None
-        ).values_list("person_id", flat=True)[:2]
+        PersonAddress.objects.filter(identity_id=identity_id, person__merged_into=None).values_list(
+            "person_id", flat=True
+        )[:2]
     )
     if len(people) != 1:
         return True
     aliases = (
         PersonAddress.objects.filter(person_id=people[0])
-        .exclude(identity_id=intent.contact_id)
+        .exclude(identity_id=identity_id)
         .values_list("identity_id", flat=True)
     )
     return (
