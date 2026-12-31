@@ -46,3 +46,21 @@ test('26 · distinguish local file verification, partial transfer and failed res
  await expect(selected.locator('td:nth-child(5)')).toHaveText([/Rozbieżności.*próby: 1/,/Rozbieżności.*próby: 1/])
  await expect(page.locator('.pairSummary')).toContainText('Rozbieżności')
 })
+
+test('26 · powrót z podsumowania do menu właściwej kopii na telefonie',async({page})=>{
+ await page.setViewportSize({width:360,height:800})
+ await page.goto('/f2/#/kopie-zapasowe')
+ for(const [archive,key] of [['EDGE','20261226'],['CRM','20261227']]){
+  const source=page.locator('[data-action="pairInfo:'+archive+'-'+key+'"]')
+  await source.click()
+  await page.getByRole('button',{name:'Pokaż obie kopie'}).click()
+  const back=page.locator('.detailBack')
+  await expect(back).toBeFocused()
+  await expect(back).toBeInViewport()
+  await expect(page.locator('.pairSummary')).toContainText(archive+'-'+key)
+  await page.keyboard.press('Escape')
+  await expect(source).toBeFocused()
+  await expect(source).toBeInViewport()
+  await expect(back).toHaveCount(0)
+ }
+})

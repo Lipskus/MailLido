@@ -311,3 +311,22 @@ test('27 · team filters are reachable before the phone list and keep their sele
  await expect(page.locator('[name=dailyOwner]')).toBeVisible()
  await expect(page.locator('.agendaPortrait').first()).toBeVisible()
 })
+
+test('27 · sortowanie zachowuje otwartą sprawę i jej szkic przed pierwszym kliknięciem',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ const picked=page.locator('tr.chosen [data-agenda]')
+ const original=await picked.getAttribute('data-agenda')
+ expect(original).toBeTruthy()
+ const note=page.locator('[name=agendaNote]')
+ await note.fill('Do rozmowy po sortowaniu')
+ for(const [route,sort] of [['tryb-ciemny','Firma'],['dzisiaj','Priorytet']]){
+  await page.goto('/f2/#/'+route)
+  await page.locator('[name=agendaSort]').selectOption(sort)
+  await expect(page.locator('[name=agendaSort]')).toBeFocused()
+  await expect(picked).toHaveAttribute('data-agenda',original!)
+  await expect(note).toHaveValue('Do rozmowy po sortowaniu')
+  await page.reload()
+  await expect(picked).toHaveAttribute('data-agenda',original!)
+  await expect(note).toHaveValue('Do rozmowy po sortowaniu')
+ }
+})

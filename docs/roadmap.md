@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · 517/517 prób prototypu, **0/67 identycznych PNG**. [Foundation 9ebaf38](https://github.com/Lipskus/MailLido/actions/runs/52900307467) · 9/9 zadań, 490 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · 517/517 prób prototypu, **0/67 identycznych PNG**. [Foundation ceebfe7](https://github.com/Lipskus/MailLido/actions/runs/52902008147) · 9/9 zadań, 498 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
 
 ## Kolejność i warunki przejścia
 
@@ -2309,3 +2309,9 @@ W porównaniu duplikatów zmieniono szerokości pól, oznaczenie wyboru, odstęp
 [Chromium 9ebaf38](https://github.com/Lipskus/MailLido/actions/runs/52900307482) · 520/520 testów, 67/67 odnośników do asercji i odwiedzin, 59 scenariuszy powiązanych ze 101 plikami, 363/363 testy tych plików. Powroty po ustabilizowaniu 59/59 identycznych. Kontrola widoczności nie przeszła na ekranie 58 przy 1440 i 1920 px. Przywrócono odstępy wyników, nadano sortowaniu własną szerokość i dodano szczegóły wykrytych problemów do logu. Pomiar oczekuje na powtórzenie.
 
 W katalogu testowym porównanie zapisanych adresów, firm, właściciela i pól głównych z planem odbywa się w tej samej transakcji. Dodano osiem przypadków zmiany przypisania bez zmiany liczby rekordów.
+
+### F2 · 04, 55, 67 i F3 · potwierdzenie kontroli przypisań
+
+[Foundation ceebfe7](https://github.com/Lipskus/MailLido/actions/runs/52902008147) · 9/9 zadań, 498/498 Django, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Osiem prób przypisań z błędną relacją przy poprawnej liczbie wierszy zakończyło się wycofaniem. Wymiana po mTLS nadal bez prób SMTP.
+
+W agendzie po sortowaniu pozostaje otwarta ta sama sprawa ze szkicem, także przed pierwszym kliknięciem w wiersz. Zmieniono proporcje kolumn w ciemnym widoku oraz w tabelach i podsumowaniu kopii. Na telefonie po otwarciu pary przez menu pojedynczej kopii można wrócić do tego samego wiersza CRM lub EDGE. Dodano testy obu ścieżek, wynik przeglądarki w toku.

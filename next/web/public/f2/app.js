@@ -1778,11 +1778,16 @@ document.addEventListener('click',e=>{
  if(button){
   const [name,key]=button.dataset.action.split(':')
   const selector=detailTargets[id]?.[name]
-  const origin=selector&&root.contains(button)&&([11,18,21,28,30,54].includes(id)||matchMedia('(max-width:760px)').matches)?
-   {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null
+  const source=id===55&&name==='inspectPair'&&dialog.contains(button)&&['CRM','EDGE'].includes(button.dataset.archive)&&backupPairIds().includes(key)?
+   {selector:'.pairSummary',action:'pairInfo:'+button.dataset.archive+'-'+key,index:0}:null
+  const origin=source||(selector&&root.contains(button)&&([11,18,21,28,30,54].includes(id)||matchMedia('(max-width:760px)').matches)?
+   {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null)
   if(origin)panelOrigin=null
   action(name,key)
-  if(origin){panelOrigin=origin;attachPanelReturn(true)}
+  if(origin&&(!source||!dialog.open)){
+   panelOrigin=origin;attachPanelReturn(true)
+   if(source&&!root.querySelector('.detailBack'))root.querySelector(source.selector)?.scrollIntoView({block:'nearest'})
+  }
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
   if(name==='discardPhone'||name==='closeTask'||name==='saveTask'&&!taskMode)root.querySelector('[data-action=task]')?.focus()
@@ -5696,10 +5701,12 @@ function extra(a,k){
   const {created,sent,verification}=pairTransfer(key,prefix==='CRM')
   return show(stack(heading(prefix+'-'+key),tag('Symulacja'),list(['Utworzono',esc(created)],['Transfer',esc(sent)],
    ['Magazyn',esc(s.pairDest?.[key]||'Magazyn NAS')],['Weryfikacja pliku',verification],['Próba odtworzenia',trialResult(key)]),
-   'Weryfikacja pliku nie potwierdza zgodności danych obu usług.',btn('inspectPair:'+key,'Pokaż obie kopie','primary')))
+   'Weryfikacja pliku nie potwierdza zgodności danych obu usług.',btn('inspectPair:'+key,'Pokaż obie kopie','primary').replace('<button','<button data-archive="'+prefix+'"')))
  }
  case 'sortPairs':s.oldestPairFirst=!s.oldestPairFirst;break
- case 'inspectPair':dialog.close();s.backupKey=k;s.repairGuide=false;break
+ case 'inspectPair':
+  if(id!==55||limited()||delegate||s.withdrawn||!backupPairIds().includes(k))return
+  dialog.close();s.backupKey=k;s.repairGuide=false;break
  case 'pickPair':s.backupKey=k;s.repairGuide=false;break
  case 'restoreIssues':s.restoreIssuesOnly=!s.restoreIssuesOnly;break
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
@@ -7102,6 +7109,11 @@ document.addEventListener('input',e=>{
   if(chosen){s.dailyDrafts??={};s.dailyDrafts[chosen.dataset.action.split(':')[1]]=value;persist()}
  }
  if((id===4||id===67)&&['agendaType','agendaSort','priorityFilter'].includes(name)){
+  // Sorting also preserves an implicit selection, before a user clicks any row.
+  if(name==='agendaSort'){
+   const active=root.querySelector('tr.chosen [data-agenda]')
+   if(active)s.agendaId=Number(active.dataset.agenda)
+  }
   s[name]=value;persist();render();field(name)?.focus();return
  }
  if((id===4||id===67)&&name==='dailyOwner'){
