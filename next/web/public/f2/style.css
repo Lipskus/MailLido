@@ -2703,3 +2703,15 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .campaignDirectory aside>.stack>.stack{gap:.65em}
  .campaignDirectory aside>.stack>.stack>.stack{gap:.55em}
 }
+.searchDesk [data-results] h2 svg,.searchDesk>section>.stack>.row:first-child svg{width:1.13em;height:1.13em;margin-right:.42em;vertical-align:middle;color:var(--accent)}
+.searchDesk aside .row label:has([name=noticeAge]){flex:1 1 7em}
+.searchDesk aside [data-action=readAllNotices]{text-align:left;color:var(--accent);white-space:normal;justify-self:start}
+.searchDesk aside .noticeLine .between{gap:.15em .7em;flex-wrap:wrap}
+.searchDesk>section>.stack>.row:first-child label{flex:1 1 10em}
+@media(min-width:1200px){
+ .searchDesk [data-results] h2{margin-bottom:.35em}
+ .searchDesk [data-results] .scroll{max-height:8.3em}
+ .searchDesk>section>.stack{gap:.74em}
+ .searchDesk aside .stack{gap:.68em}
+ .searchDesk .noticeLine{padding:.69em}
+}

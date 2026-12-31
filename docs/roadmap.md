@@ -1947,3 +1947,7 @@ Po Esc w zamkniętym oknie pozostawał przycisk Anuluj. W przebiegu 7bdf21d test
 ### F3 · formularz A3 w próbnej wersji 59
 
 Foundation e2dab44 zakończyło 9/9 zadań. Po dodaniu API dla 158c058 oba zadania frontendowe zgłosiły zmianę kontraktu. Zastosowano różnice OpenAPI i TypeScript wygenerowane w GitHub Actions. Nowa próba w Chromium obejmuje błąd strefy, konflikt dwóch kart, odrzucenie własnych zmian i próbę zapisu po przełączeniu konta. Formularz pobiera token przy odczycie profilu i nie zapisuje danych w magazynie prototypu. Oczekuje na CI.
+
+### F2 · 58 · filtrowanie powiadomień
+
+Filtr okresu działa z rodzajem i stanem przeczytania. Dziś i wczoraj dotyczą dnia demonstracyjnego. Ukrycie alertu pozostawia zadanie eksportu. W Chromium sprawdzono 13 szerokości. Udział dużych różnic w lokalnym porównaniu wyniósł 13,29%. [Backend 158c058](https://github.com/Lipskus/MailLido/actions/runs/52878078464/job/163699763681) potwierdził 413 testów, łącznie z odmową zapisu ustawień po zmianie konta.

@@ -312,7 +312,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -1686,7 +1686,7 @@ document.addEventListener('input',e=>{
  }
  if(!team&&!limited()&&[1,66].includes(id)&&!currentId()&&['forward','forwardTo','draft'].includes(name))paired?.changed()
  if(!s.workspace&&id===14&&['sender','locale'].includes(name))signaturePreview()
- if(id===58&&name==='noticeKind'){s.noticeKind=value;persist();render();field(name)?.focus();return}
+ if(id===58&&['noticeKind','noticeAge'].includes(name)){s[name]=value;persist();render();field(name)?.focus();return}
  if(id===46&&name==='sampleKind'){s.sampleKind=value;persist()}
  if(id===46&&['sender','locale'].includes(name)){
   const key=val('sender')+'|'+val('locale')
@@ -4109,29 +4109,30 @@ function operationsReport(){
  return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
 function workNotifications(){
- const items=[['mail','mail',link(1,'Odpowiedź Marty'),esc(people[0][2])]]
+ const items=[['mail','mail',link(1,'Odpowiedź Marty'),esc(people[0][2]),'Dzisiaj',people[0][3]]]
  for(const i of jobList()){
   const t=conversation(i).task
   items.push(['call-'+i+'-'+t.key+(t.result?'-done':''),'phone',
-   btn('agendaJob:'+i,esc(callTitle(i)),'flat'),esc(t.result?'Zapisano wynik':t.owner+' · '+t.when)])
+   btn('agendaJob:'+i,esc(callTitle(i)),'flat'),esc(t.result?'Zapisano wynik':t.owner+' · '+t.when),'Dzisiaj'])
  }
  if(!s.exportRetry)items.push([s.withdrawn?'revoked':'failed','file',link(10,'Eksport kontaktów'),
-  s.withdrawn?'Delegacja cofnięta':'Błąd połączenia'])
+  s.withdrawn?'Delegacja cofnięta':'Błąd połączenia',s.withdrawn?'Dzisiaj':'Wczoraj'])
  const seen=new Set(s.seenNotices||[])
  const kinds={'Wszystkie rodzaje':'','Wiadomości':'mail','Telefony':'phone','Eksport':'file'}
  const active=items.filter(([key])=>!s.removedNotices?.includes(key))
  const unread=active.filter(([key])=>!seen.has(key))
- const shown=(s.unreadOnly?unread:active).filter(([,kind])=>!kinds[s.noticeKind]||kinds[s.noticeKind]===kind)
+ const shown=(s.unreadOnly?unread:active).filter(([,kind,,,day])=>
+  (!kinds[s.noticeKind]||kinds[s.noticeKind]===kind)&&(!s.noticeAge||s.noticeAge==='Cały okres'||day===s.noticeAge))
  const filters=row(...['Wszystkie','Nieprzeczytane'].map((label,i)=>
   btn('noticeFilter:'+i,label,i===Number(!!s.unreadOnly)?'current':'flat')
    .replace('<button','<button aria-pressed="'+(i===Number(!!s.unreadOnly))+'"')))
- const lines=shown.map(([key,symbol,action,detail])=>'<div class="noticeLine" data-new="'+!seen.has(key)+'">'+
-  icon(symbol)+stack(action,'<small>'+detail+'</small>')+
+ const lines=shown.map(([key,symbol,action,detail,day,time])=>'<div class="noticeLine" data-new="'+!seen.has(key)+'">'+
+  icon(symbol)+stack(between(action,'<small>'+day+(time?' · '+esc(time):'')+'</small>'),'<small>'+detail+'</small>')+
   row(seen.has(key)?'':btn('readNotice:'+items.findIndex(item=>item[0]===key),'Oznacz jako przeczytane','flat'),
    btn('removeNotice:'+items.findIndex(item=>item[0]===key),'Usuń z listy','flat'))+'</div>')
  return {items,active,view:stack(heading('Powiadomienia ('+unread.length+')'),filters,
-  row(select('noticeKind','Rodzaj',Object.keys(kinds),s.noticeKind),unread.length?btn('readAllNotices','Oznacz wszystkie jako przeczytane','flat'):''),...lines,
-  shown.length?'':'Brak nowych powiadomień.')}
+  row(select('noticeKind','Rodzaj',Object.keys(kinds),s.noticeKind),select('noticeAge','Okres',['Cały okres','Dzisiaj','Wczoraj'],s.noticeAge)),unread.length?btn('readAllNotices','Oznacz wszystkie jako przeczytane','flat'):'',...lines,
+  shown.length?'':active.length?'Brak powiadomień dla wybranych filtrów.':'Brak nowych powiadomień.')}
 }
 function searchDesk(log){
  const jobs=jobList().map(i=>{
@@ -4164,8 +4165,8 @@ function searchDesk(log){
   ['Szablony','Nazwa|Grupa|Wersja',templateLibrary().map(t=>[btn('foundTemplate:'+t.index,esc(t.current.name),'flat'),esc(t.group),'v'+t.current.version])]
  ]
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
- const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(name+' <span></span>')+table(columns,rows)+'</section>')
- return grid(stack(row(input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
+ const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(icon(['building','contacts','mail','file','date','send','send','file'][i])+name+' <span></span>')+table(columns,rows)+'</section>')
+ return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
