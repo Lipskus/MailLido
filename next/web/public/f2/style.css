@@ -1143,7 +1143,7 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  main[data-screen="5"] .crmList .tabs{padding-inline:0;gap:.45em;min-height:2.45em}
  main[data-screen="5"] .crmList .tabs a{padding:.32em .45em}
  main[data-screen="5"] .crmList>section>.stack>.row:not(.selectionTools){align-items:end}
- main[data-screen="5"] .crmList .selectionTools{padding-block:.35em}
+ main[data-screen="5"] .crmList .selectionTools{padding-block:.4em}
 }
 main:not([data-screen="66"])>header.restrictedNav{display:flex;justify-content:flex-end;gap:1em}
 main>header.restrictedNav>a:first-child{margin-right:auto}
@@ -2504,7 +2504,7 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  main[data-screen="6"] .grid.crmList{grid-template-columns:69.5% 30.5%}
  main[data-screen="6"] .crmList>.bar{padding-block:1.6em}
  main[data-screen="6"] .crmList>section th{height:3.15em}
- main[data-screen="6"] .crmList>section td{height:2.99em}
+ main[data-screen="6"] .crmList>section td{height:3.1em}
  main[data-screen="6"] .crmList>.bar h1{font-size:1.85em}
  main[data-screen="6"] .crmList>aside>.stack>h2:first-child{font-size:1.75em;letter-spacing:-.025em}
  main[data-screen="6"] .crmList>aside>.stack>h2:not(:first-child){padding-top:1.05em;border-top:1px solid var(--line)}
@@ -3973,3 +3973,6 @@ main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;
  main[data-screen="67"] .nightDesk>aside .agendaNavigation button{padding-inline:.72em}
  main[data-screen="67"] .nightDesk>aside .agendaHeadline{line-height:1.24}
 }
+
+.ownerPreview{max-height:32dvh;overflow:auto;line-height:1.75;overflow-wrap:anywhere}
+.crmList .selectionTools button svg{width:1.2em;height:1.2em;vertical-align:-.22em}

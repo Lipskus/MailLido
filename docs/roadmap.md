@@ -2625,3 +2625,9 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
 - [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 598/598 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+
+### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
+
+- [Prototyp 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581, rejestr obejmuje 503 testy w 113 plikach. Ten sam wynik na [f4721fc](https://github.com/Lipskus/MailLido/actions/runs/52927259499).
+- 05, próba 08 · zmiana opiekuna pokazuje imienną listę osób i liczbę zaznaczeń poza filtrem. Ukryte wiersze zachowują opiekuna i zaznaczenie. Karta i poczta pokazują zmianę bez przenoszenia zadań, uprawnień ani szans. Korekta odstępów nad listą i wierszy firm na 06.
+- [Backend da2b98f](https://github.com/Lipskus/MailLido/actions/runs/52928715829/job/163866007686) · 598 przeszło, 3 błędne założenia testu o możliwości zapisu przy blokadzie. Poprawione przypadki PostgreSQL rozdzielają zmianę przed kontrolą od próby uzyskania zajętej blokady i ponowienia po zakończeniu transakcji.

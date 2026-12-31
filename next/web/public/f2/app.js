@@ -757,7 +757,7 @@ function inbox(){
  const context=person?row(ava(i?person[0]:directoryName()),'<div><b>'+esc(i?person[0]:directoryName())+'</b><p>'+(i?recordLink(7,i,person[1]):currentEmployer())+'</p></div>',
   i?recordLink(2,i,'Otwórz kartę ↗'):link(2,'Otwórz kartę ↗','small')):''
  const top=id===66?title(link(1,'← '+(s.taskLanguage==='Deutsch'?'Post':'Poczta')),spacer,btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','flat')):title('Poczta',select('inboxAccount','',['Wszystkie skrzynki',...mailboxes().map(esc)],esc(s.inboxAccount),'Wybierz skrzynkę'),'<span class="green desk">✓　10:42</span>',spacer,link(14,'✎　Napisz','primary'))
- return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+adam+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,s.taskLanguage==='Deutsch'?'Zur Aufgabe ↗':'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
+ return top+'<div class="grid inbox '+(listMode?'listMode':taskMode?'taskMode':'')+'"><nav class="side">'+side+'</nav><section class="list flush">'+list+'</section>'+thread+'<aside class="task stack">'+context+(person?'<hr><div class="desk stack">'+(i?esc(contactMail(i)):between('Szansa',link(31,offer)) +between('Opiekun','<b>'+esc(personOwner(0))+'</b>') )+'</div><hr>'+box(taskForm(i))+(c.task?link(32,s.taskLanguage==='Deutsch'?'Zur Aufgabe ↗':'Przejdź do zadania ↗','jobLink'):'')+'<div class="threadExtras">'+threadTools(i,c)+(i?'':extraPanel(1))+'</div>':'')+'</aside></div>'
 }
 function directoryName(){
  return [s.fields[5]?.firstName,s.fields[5]?.lastName].filter(Boolean).join(' ')||marta
@@ -782,7 +782,7 @@ function card(){
  const moved=s.affiliation&&s.affiliation!=='Port'
  const phoneEvent=s.task?event('Telefon · '+esc(s.task.owner),icon('date')+' '+esc(s.task.when)+(s.task.result?'<br>'+esc(s.task.result):''),'10:41',false,'date'):''
  const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).map((body,i)=>body&&event(s.replyAuthors?.[i]===ewa?'Ewa Lis wysłała odpowiedź':s.replyAuthors?.[i]===adam?'Adam Kowalski wysłał odpowiedź':'Wysłano odpowiedź',esc(body),'10:42',false,'send')).reverse().join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true,'mail')+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15',false,'send')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',btn('openMaterial:0',offerFile[0],'flat')+' ('+offerFile[3]+')','16:27',false,'file')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04',false,'file')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20',false,'send')
- const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',adam],['send','Źródło','Polecenie']]
+ const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',personOwner(0)],['send','Źródło','Polecenie']]
  if(s.fields[5]?.alternate)details.splice(1,0,['mail','Dodatkowy e-mail',s.fields[5].alternate])
  if(s.fields[5]?.street)details.push(['pin','Adres główny',s.fields[5].street])
  const profile=row(ava(directoryName(),'big'),'<div>'+heading(esc(directoryName()))+esc(s.position||'Kierowniczka zakupów')+' · '+esc(s.affiliation||'Port')+'</div>')+
@@ -1216,6 +1216,9 @@ function directoryIdentity(i){
  const index=i-people.length
  if(index<s.contacts.length)return 'local:'+index
  return 'import:'+s.importRows[index-s.contacts.length][3].trim().toLowerCase()
+}
+function personOwner(i){
+ return s.personOwners?.[directoryIdentity(i)]||s.importRows?.[i-people.length-s.contacts.length]?.[9]||adam
 }
 function groupPicker(i,name){
  const key=directoryIdentity(i)
@@ -2903,7 +2906,7 @@ function directoryCard(k){
  stack(heading('Powiązania'),recordLink(2,k,r.name),recordLink(7,k,r.company),tag(r.status),heading('Notatki wewnętrzne'),...conversation(k).notes.map(esc),link(3,'Wróć do odbiorców')))
 
  return title(link(3,'← Odbiorcy')+' / '+(person?r.name:r.company),spacer,tag('Symulacja'))+
- grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],...(person?[['Adres e-mail',esc(contactMail(k))]]:[]),['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
+ grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],...(person?[['Adres e-mail',esc(contactMail(k))],['Opiekun',esc(personOwner(k))]]:[]),['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
   k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':r.sent?recordLink(1,k,'Otwórz wątek'):'Brak powiązanej rozmowy'),
   stack(heading('Notatka wewnętrzna'),area('recordMemo','Treść',''),btn('recordNote:'+k,'Zapisz notatkę','primary'),link(3,'Wróć do odbiorców')))
 }
@@ -3399,7 +3402,7 @@ function directory(crm){
   const label=g?esc(g.name):'Wszystkie'
   return btn('directoryGroup:'+(index-1),label+' ('+count+')','flat').replace('<button','<button aria-pressed="'+(active===index-1)+'"')
  }).join('')+link(8,'Grupy i segmenty')+'</div>'
- const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+btn('selectionClear','Odznacz')+'</div>'
+ const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+(limited()||delegate||s.withdrawn?'':btn('selectionOwner',icon('user')+' Zmień opiekuna'))+btn('selectionClear','Odznacz')+'</div>'
  const right=stack(between(heading('Edytuj kontakt'),link(2,'Karta osoby')),
   row(input('firstName','Imię','Marta'),input('lastName','Nazwisko','Nowak')),
   input('affiliation','Pracodawca',s.affiliation||'Port'),
@@ -5637,11 +5640,11 @@ function screen(n){
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
  return intro+(sections.side?'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+content+'</div>':nav+content)
 }
- const crm=table(n===8?'Kontakt|Firma|Kraj|Język|E-mail|Telefon':'Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked,importCountry,importOwner],i)=>{
+ const crm=table(n===8?'Kontakt|Firma|Kraj|Język|E-mail|Telefon':'Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked,importCountry],i)=>{
   const country=i>=people.length?importCountry||'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?importLang||'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
   return [row(n===5?groupPicker(i,i?name:directoryName()):'',ava(i?name:directoryName()),i?(i<people.length?recordLink(2,i,name):'<span class="directoryName">'+esc(name)+'</span><small>'+esc([n===8?'':phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,esc(directoryName()))),!i?currentEmployer():i<people.length?recordLink(7,i,co):esc(co),country,lang,
-   n===8?esc(segmentAddress(i)||'—'):row(ava(importOwner||adam),esc(importOwner||adam)),
+   n===8?esc(segmentAddress(i)||'—'):row(ava(personOwner(i)),esc(personOwner(i))),
    n===8?esc((!i?s.phone:i>=people.length?phoneValue:'')||'—'):i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
  const sender=select('sender','Skrzynka',accounts())
@@ -5986,6 +5989,25 @@ function extra(a,k){
  case 'selectionClear':
   for(const el of root.querySelectorAll('[data-contact-key]'))el.checked=false
   selectionStatus();persist();return
+ case 'selectionOwner':case 'applyOwner':{
+  if(id!==5||limited()||delegate||s.withdrawn)return notice('Nie masz prawa zmieniać opiekuna.')
+  const chosen=[...root.querySelectorAll('.crmList tr:not([hidden]) input[data-contact-key]:checked')]
+  if(!chosen.length)return notice('Zaznacz osoby widoczne w bieżącym filtrze.')
+  const keys=chosen.map(el=>el.dataset.contactKey)
+  const snapshot=JSON.stringify(keys)
+  if(a==='selectionOwner')return show(stack(heading('Zmień opiekuna kontaktów'),
+   '<p>Widoczne osoby: '+keys.length+' · pominięte poza filtrem: '+(s.contactSelection.length-keys.length)+'. Zadania, szanse i dostęp do poczty pozostają bez zmian.</p>',
+   '<ul class="ownerPreview" data-keys="'+esc(snapshot)+'">'+chosen.map(el=>'<li>'+esc(el.getAttribute('aria-label').replace(/^Wybierz: /,''))+' · '+esc(personOwner(+el.closest('tr').dataset.source))+'</li>').join('')+'</ul>',
+   select('nextPersonOwner','Nowy opiekun',[adam,ewa],ewa),btn('applyOwner','Potwierdź zmianę','primary')))
+  const owner=dialog.querySelector('[name=nextPersonOwner]')?.value
+  if(![adam,ewa].includes(owner)||dialog.querySelector('.ownerPreview')?.dataset.keys!==snapshot)return notice('Sprawdź zaznaczenie jeszcze raz.')
+  s.personOwners??={}
+  for(const key of keys)s.personOwners[key]=owner
+  s.contactSelection=s.contactSelection.filter(key=>!keys.includes(key))
+  dialog.close()
+  msg='Opiekun: '+owner+' · liczba kontaktów: '+keys.length
+  break
+ }
  case 'selectionGroup':
   if(!s.contactSelection?.length)return
   return show(stack(heading('Dodaj do grupy'),esc($('#selectedCount').textContent),

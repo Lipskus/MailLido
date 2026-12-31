@@ -13,7 +13,7 @@ from email.parser import BytesParser
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from django.db import connection, transaction
+from django.db import OperationalError, connection, transaction
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -1457,8 +1457,9 @@ def test_local_revocation_during_remote_check_prevents_claim(
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
-def test_other_connection_commits_grant_change_before_public_response(
-    prepared_review, local_receiver, monkeypatch, kind
+@pytest.mark.parametrize("phase", ["before", "during"])
+def test_other_connection_revokes_or_observes_locked_grant(
+    prepared_review, local_receiver, monkeypatch, kind, phase
 ):
     if connection.vendor != "postgresql":
         pytest.skip("The competing writer requires PostgreSQL row locks")
@@ -1471,32 +1472,44 @@ def test_other_connection_commits_grant_change_before_public_response(
     review(user, intent.pk, "CRM-59", audience=audience.pk if audience else None)
     original = edge.call
     mailbox_id = intent.campaign.mailbox_id
-    changed = []
+    Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+    if kind == "cold":
+        reserve_first_contact(user, Person.objects.get(owner=user).pk, intent.pk)
+    observed = []
 
     def revoke():
-        # Simulate an independent committed change to the grant row, not
-        # grant_access(), which serializes with the directory workspace lock.
         try:
-            with transaction.atomic(), connection.cursor() as cursor:
-                cursor.execute("SET LOCAL lock_timeout = '3s'")
-                count = MailboxGrant.objects.filter(user_id=user.pk, mailbox_id=mailbox_id).update(
-                    can_send=False
+            with transaction.atomic():
+                grant = MailboxGrant.objects.select_for_update(nowait=True).get(
+                    user_id=user.pk, mailbox_id=mailbox_id
                 )
-            return count
+                grant.can_send = False
+                grant.save(update_fields=["can_send"])
+            return "revoked"
+        except OperationalError as error:
+            return error.__cause__.sqlstate
         finally:
             connection.close()
 
     def before_response(operation, data):
         response = original(operation, data)
         if operation == "check":
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                changed.append(pool.submit(revoke).result(timeout=8))
+            observed.append(pool.submit(revoke).result(timeout=8))
+            # The public link expires while the grant is locked.
+            return {**response, "expired": True}
         return response
 
-    monkeypatch.setattr(edge, "call", before_response)
-    assert start_reviewed(intent, edge) == "permission_denied"
-    assert changed == [1]
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        monkeypatch.setattr(edge, "call", before_response)
+        if phase == "during":
+            assert deliver(intent.pk, edge) == "marketing_blocked"
+            assert observed == ["55P03"]  # PostgreSQL lock_not_available
+            assert MailboxGrant.objects.get(user=user, mailbox_id=mailbox_id).can_send
+        assert pool.submit(revoke).result(timeout=8) == "revoked"
+        observed.clear()
+        assert deliver(intent.pk, edge) == "contact_blocked"
+        assert not observed
     assert not MailboxGrant.objects.get(user=user, mailbox_id=mailbox_id).can_send
     intent.refresh_from_db()
-    assert intent.state == "queued"
+    assert intent.state == "blocked"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
