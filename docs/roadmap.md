@@ -1791,3 +1791,7 @@ Zakładki K8 rozdzielają plan, kontrolę przed wysyłką, przyjęte listy, pomi
 ### F2 · 53 oraz F3 · U6 · 16, 31, 59
 
 Nieznany i powtórzony zakres linku nie udostępnia formularza. Ponowienie po symulowanej niedostępności wraca do tej samej decyzji bez jej zapisania. W Chromium sprawdzono 15 języków przy 360 px. Próba integracyjna otwiera strony przez GET na dwóch procesach i sprawdza brak nowych zdarzeń. [U4 61b0e72](https://github.com/Lipskus/MailLido/actions/runs/52867893114) zakończyło 9/9 zadań z podglądem zależności konta.
+
+### F2 · 51–52 · próby 24 i 25
+
+Przed odłączeniem widać skutki dla kolejki, rezygnacji, otwarć i kliknięć. W symulacji TLS prywatny CRM odrzuca HTTP-01. Własny zestaw, proxy, Origin i ACME mają oddzielne warunki. Przełączenie wymaga udanego testu bieżącego zestawu. Próba z błędnym kluczem nie zastępuje poprzedniego certyfikatu. Lokalnie sprawdzono zmianę domeny, powrót i szerokości obu ekranów. Bez prawdziwych kluczy i zmian DNS. Nowe próby czekają na CI.

@@ -56,3 +56,13 @@ test('25 · przerwa obejmuje dwie różne decyzje, ponowienie nie zmienia liczni
  await expect(panel).not.toContainText('@')
  await expect(panel.locator('aside')).toContainText('Wstrzymana')
 })
+
+test('25 · widok skutków nie odłącza synchronizacji i rozróżnia starsze linki',async({page})=>{
+ await page.goto('/f2/#/siec-i-uslugi-publiczne')
+ const impact=page.locator('.linkImpact')
+ await impact.locator('summary').click()
+ for(const label of ['Rezygnacje','Otwarcia','Kliknięcia']){
+  await expect(impact.getByText(label,{exact:true})).toBeVisible()
+ }
+ await expect(page.locator('[data-action=edge]')).toHaveText('Odłącz synchronizację')
+})

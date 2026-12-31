@@ -1556,7 +1556,7 @@ document.addEventListener('input',e=>{
   $('#releaseTimeError').textContent=releaseTime(s.releaseWindow.date,s.releaseWindow.time).error||''
   persist()
  }
- if(id===52&&name==='mode')tlsOptions()
+ if(id===52&&['mode','tlsSet','tlsPort'].includes(name))tlsOptions()
  if(id===47&&name==='selector')previewDkim()
  if(id===56&&name==='restorePair'&&!dialog.open&&!limited()&&!delegate&&backupPairIds().includes(value)){
   s.backupKey=value
@@ -4057,39 +4057,59 @@ function previewDkim(){
 const tlsDomains=[
  ['link.zespol.example','DNS-01','18.04.2025'],['mail.zespol.example','HTTP-01','03.02.2025'],
  ['port.example','Własny','15.07.2025'],['marina.example','DNS-01','28.01.2025'],
- ['keeper.example','HTTP-01','19.05.2025'],['sales.port.example','DNS-01','01.07.2025']
+ ['keeper.example','HTTP-01','19.05.2025'],['sales.port.example','DNS-01','01.07.2025'],['crm.zespol.example','Własny','18.04.2025']
 ]
-const tlsMethods=['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat']
+const tlsMethods=['Let’s Encrypt · DNS-01','Let’s Encrypt · HTTP-01','Własny certyfikat','Cloudflare Origin','Własne proxy']
+const tlsChecks=['Brak pliku','Niepełny łańcuch','Inna nazwa domeny','Po terminie','Niezgodny klucz','Poprawny zestaw testowy']
 function tlsDesk(intro){
  const k=s.tlsIndex||0
  const [domain,method,until]=tlsDomains[k]
  const attempts=s.tlsHistory?.[k]||[]
  const last=attempts[0]
  const mode=last?.mode||tlsMethods[['DNS-01','HTTP-01','Własny'].indexOf(method)]
- const state=i=>i===3?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
- const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,esc(d).replaceAll('.','.<wbr>'),i===k?'current':'flat'),m,end,state(i)])
+ const active=s.tlsActive?.[k]
+ const state=i=>i===3&&!s.tlsActive?.[i]?'<span class="tag mailProblem">Wygasa (7 dni)</span>':tag('Ważny')
+ const tableRows=tlsDomains.map(([d,m,end],i)=>[btn('pickTls:'+i,esc(d).replaceAll('.','.<wbr>'),i===k?'current':'flat'),s.tlsActive?.[i]?.method||m,s.tlsActive?.[i]?.until||end,state(i)])
  const records=attempts.map(item=>{
   const label=' · próba #'+item.n
   const dns=item.mode===tlsMethods[0]
   return '<section class="tlsAttempt">'+between(heading(item.mode+label),esc(item.at))+
    (dns?event('TXT','Dodano TXT'+label):'')+
-   event('Wynik',item.failed?'Błąd walidacji · nie odnowiono':item.mode===tlsMethods[2]?'Brak pliku · nie wykonano walidacji':'Zweryfikowano · symulacja')+
+   event('Wynik',item.problem?esc(item.problem)+' · nie wykonano walidacji':item.failed?'Błąd walidacji · nie odnowiono':item.mode===tlsMethods[2]&&!item.valid?'Brak pliku · nie wykonano walidacji':'Zweryfikowano · symulacja')+
    (dns?event('TXT','Usunięto własny TXT'+label):'')+'</section>'
  })
- const editor=stack(between(heading(domain),state(k)),row('Aktywny certyfikat',method,until),
+ const editor=stack(between(heading(domain),state(k)),'<div class="tlsCurrent">'+row('Aktywny certyfikat',active?.method||method,active?.until||until)+'</div>',
+  between(k===6?'Prywatny CRM · VPN':k===0?'Usługa publiczna':'Domena zespołu',active?.method==='Origin'?'Cloudflare → serwer':'TLS'),
+  active?.method==='Origin'?'Przeglądarka → Cloudflare · osobny certyfikat':'',
   heading('Metoda wystawienia'),select('mode','Metoda',tlsMethods,mode),
   '<div id="tlsDns">'+select('token','Poświadczenie',['Cloudflare · DNS zespołu'])+heading('Walidacja DNS (TXT)')+esc('_acme-challenge.'+domain)+'</div>',
+  '<div id="tlsHttp">'+(k===6?'Prywatny CRM pozostaje zamknięty. Wybierz DNS-01.':check('tlsPort','Testowa ścieżka dostępna na porcie 80',true))+'</div>',
+  '<div id="tlsFiles">'+select('tlsSet','Symulacja · certyfikat, łańcuch i klucz',tlsChecks,last?.fixture)+'</div>',
+  '<div id="tlsOrigin">Cloudflare → serwer · wymaga aktywnego proxy Cloudflare. Certyfikat przeglądarki pozostaje osobny.</div>',
+  '<div id="tlsProxy">TLS i odnowienie po stronie własnego proxy.</div>',
   row(btn('test','Testuj walidację'),btn('failDns','Symuluj nieudane odnowienie')),
-  last?.failed?'<p class="warning">Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat</p>':last?'Symulacja · aktywny certyfikat bez zmian':'',
+  last?.valid&&active?.n!==last.n?btn('useCertificate','Przełącz po teście','primary'):'',
+  last?.problem?'<p class="warning">'+esc(last.problem)+' · zachowano certyfikat</p>':last?.failed?'<p class="warning">Walidacja nieudana · usunięto testowy TXT · zachowano certyfikat</p>':last?'Symulacja · aktywny certyfikat bez zmian':'',
   heading('Dziennik walidacji'),...(records.length?records:['Brak prób dla tej domeny.']),
   heading('Pozostałe rekordy TXT'),tag('Zachowano · weryfikacja domeny #12'))
  const related=stack(heading('Powiązane'),link(47,'Domeny'),link(51,'Sieć i usługi publiczne'),link(43,'Skrzynki'),heading('Opiekun'),row(ava(adam),adam))
  return intro+'<div class="workspace tlsDesk"><nav class="side stack">'+panels(52).side+'</nav><section class="stack">'+heading('Certyfikaty TLS')+table('Domena|Metoda|Wygasa|Stan',tableRows)+'</section><section class="stack">'+editor+'</section><aside class="stack">'+related+'</aside></div>'
 }
 function tlsOptions(){
- const dns=val('mode')===tlsMethods[0]
+ const choice=tlsMethods.indexOf(val('mode')),dns=choice===0
+ $('#tlsHttp').hidden=choice!==1
+ $('#tlsFiles').hidden=choice!==2&&choice!==3
+ $('#tlsOrigin').hidden=choice!==3
+ $('#tlsProxy').hidden=choice!==4
+ const apply=$('[data-action=useCertificate]')
+ if(apply)apply.hidden=!candidateMatches()
  $('#tlsDns').hidden=!dns
  root.querySelector('[data-action=failDns]').hidden=!dns
+}
+function candidateMatches(){
+ const k=s.tlsIndex||0,last=s.tlsHistory?.[k]?.[0]
+ return last?.valid&&last.mode===val('mode')&&(!last.fixture||last.fixture===val('tlsSet'))&&
+  (last.mode!==tlsMethods[1]||!!$('[name=tlsPort]')?.checked)
 }
 function validateTls(failed){
  const k=s.tlsIndex||0,mode=val('mode')
@@ -4098,7 +4118,10 @@ function validateTls(failed){
  const attempts=s.tlsHistory[k]??=[]
  const n=(s.tlsAttempt||17)+1
  s.tlsAttempt=n
- attempts.unshift({mode,failed,n,at:new Date().toLocaleTimeString('pl-PL')})
+ const fixture=[tlsMethods[2],tlsMethods[3]].includes(mode)?val('tlsSet'):null
+ const problem=mode===tlsMethods[1]&&!$('[name=tlsPort]')?.checked?'Niedostępny port 80':
+  mode===tlsMethods[3]&&k!==0?'Brak proxy Cloudflare':fixture&&fixture!==tlsChecks[5]?fixture:''
+ attempts.unshift({mode,failed,n,fixture,problem,valid:!failed&&!problem&&tlsMethods.includes(mode),at:new Date().toLocaleTimeString('pl-PL')})
  attempts.length=Math.min(attempts.length,6)
 }
 function pendingDecisions(){
@@ -4127,7 +4150,8 @@ function networkView(intro,log){
  const status=s.edgeOff?'Brak połączenia':'HTTP 200'
  const left=stack(heading('Dostęp i połączenia'),heading('Prywatny CRM'),between('VPN · NetBird',tag('Połączono')),between('Cloudflare Access',tag('Aktywny')),
   heading('Publiczny punkt końcowy'),between('Usługa publiczna',s.edgeOff?status:tag(status)),between('Adres publiczny','link.zespol.example'),
-  between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',pendingDecisions()),extraPanel(51),btn('test','Sprawdź ponownie'),log)
+  between('Ostatnie potwierdzenie',esc(s.lastDecisionAt||'—')),between('Zaległe zdarzenia',pendingDecisions()),'<div class="linkImpact">'+heading('Starsze linki')+'Odłączenie zatrzymuje zależne wysyłki. Dotychczasowe linki nadal obsługuje usługa publiczna.'+
+  '<details><summary>Sprawdź skutki odłączenia</summary>'+stack(between('Rezygnacje','Zapis lokalny'),between('Otwarcia','Odbiór zdarzeń'),between('Kliknięcia','Przekierowania'),'Po ponownym połączeniu pobierz zaległe decyzje i sprawdź kolejkę. Wyłączenie pomiarów dla nowych kampanii nie wyłącza dawnych linków.')+'</details></div>',heading('Szybkie akcje'),btn('test','Sprawdź ponownie'),extraPanel(51),log)
  const center=stack(heading('Ostatnie zdarzenia'),table('Godzina|Zdarzenie|Szczegóły',events),
   heading('Testy połączeń'),table('Test|Wynik|Czas',[
    ['Publiczny punkt końcowy',status,s.edgeOff?'—':'142 ms'],['VPN (NetBird)','OK','48 ms'],['Cloudflare Access','OK','71 ms'],['DNS (link.zespol.example)','OK','18 ms']]),
@@ -4759,6 +4783,13 @@ function extra(a,k){
  case 'withdraw':revokeDelegation();break
  case 'domainRow':if(senderDomains[+k]){s.domainIndex=+k;delete s.log[47]}break
  case 'pickTls':if(tlsDomains[+k])s.tlsIndex=+k;break
+ case 'useCertificate':{
+  if(!candidateMatches())return notice('Ponów walidację po zmianie parametrów.')
+  const index=s.tlsIndex||0,attempt=s.tlsHistory[index][0]
+  s.tlsActive??={}
+  s.tlsActive[index]={n:attempt.n,method:['DNS-01','HTTP-01','Własny','Origin','Proxy'][tlsMethods.indexOf(attempt.mode)],until:'18.07.2025'}
+  break
+ }
  case 'failDns':validateTls(true);break
  case 'restoreSchedule':
   if(id!==55||limited()||delegate||s.withdrawn||!s.backupDraft)return
