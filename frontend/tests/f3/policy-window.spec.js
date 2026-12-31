@@ -3,6 +3,8 @@ import {randomUUID} from 'node:crypto'
 import {createInterface} from 'node:readline'
 import {test,expect} from '@playwright/test'
 
+test.use({trace:'off',screenshot:'off',video:'off'})
+
 test('42 · real directory window protects two tabs, revoked rights and local drafts',async({page,context})=>{
  test.setTimeout(90000)
  const password=randomUUID()
@@ -171,4 +173,43 @@ test('22 · klucz w jednej skrzynce, druga sesja i odwołanie po przeładowaniu'
   await expect(page.locator('[data-key-pilot] [role=status]')).toContainText('Aktywne klucze: 0')
   expect((await read()).status()).toBe(403)
  }finally{server.kill();await second.close()}
+})
+
+test.describe('03 · pusta instalacja',()=>{
+ test('błąd w terminalu, pierwszy właściciel i pusty CRM po odświeżeniu',async({page,context})=>{
+  test.setTimeout(90000)
+  const password=randomUUID()
+  const server=spawn('../backend/.venv/bin/python',['tests/f3/first_install.py'],{
+   env:{...process.env,PILOT_PASSWORD:password},stdio:['ignore','pipe','inherit']
+  })
+  try{
+   let origin
+   for await(const line of createInterface({input:server.stdout})){
+    if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+   }
+   expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+   await page.goto(origin+'/crm/')
+   await page.locator('#login [name=username]').fill('owner')
+   await page.locator('#login [name=password]').fill(password)
+   await page.locator('#login button').click()
+   for(const width of [1440,360]){
+    await page.setViewportSize({width,height:810})
+    await expect(page.locator('header strong')).toHaveText('Port')
+    await expect(page.locator('main h1')).toHaveText('Kontakty')
+    await expect(page.locator('tbody tr')).toHaveCount(0)
+    await expect(page.locator('footer')).toContainText('0 z 0')
+    await expect(page.locator('main')).toContainText('Brak wyników w tym widoku.')
+    const setup=await context.request.get(origin+'/api/v1/system/setup/')
+    expect(setup.status()).toBe(200)
+    expect(await setup.json()).toMatchObject({
+     visible_mailboxes:0,verified_mailboxes:0,mfa_confirmed:false,has_contacts:false,
+     has_campaigns:false,recipient_initialized:false,recipient_paused:true
+    })
+    if(width===1440)await page.reload()
+   }
+   await page.locator('[data-do=logout]').click()
+   await expect(page.locator('#login')).toBeVisible()
+   await expect(page.locator('header')).toHaveCount(0)
+  }finally{server.kill()}
+ })
 })

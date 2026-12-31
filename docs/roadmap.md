@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [41b4dfc](https://github.com/Lipskus/MailLido/actions/runs/52868641120) · 451/451 prób prototypu, **0/67 identycznych PNG**. [Foundation f502a64](https://github.com/Lipskus/MailLido/actions/runs/52869600725) · 9/9 zadań, 398 testów backendu oraz 13 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [41b4dfc](https://github.com/Lipskus/MailLido/actions/runs/52868641120) · 451/451 prób prototypu, **0/67 identycznych PNG**. [Foundation b9a0bb7](https://github.com/Lipskus/MailLido/actions/runs/52870981829) · 9/9 zadań, 400 testów backendu oraz 13 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1839,3 +1839,7 @@ Podgląd scalenia oznacza zachowane adresy, grupy i obie wartości. Historia prz
 ### F2 · 04 i 67 · próba 27 · wersja niemiecka
 
 Menu inicjałów → Agenda · Deutsch. W obu widokach agenda zmienia podpisy filtrów, działań, tabel i nagłówka. Wartości filtrów, kolejność i tekst użytkownika są wspólne. Lokalnie 360, 390, 720, 1280, 1440 i 1920 px, w tym zapis priorytetu i ponowne otwarcie. Tłumaczenie dotyczy agendy, nie wszystkich okien aplikacji. [Backend po poprawieniu próby zmiany domeny](https://github.com/Lipskus/MailLido/actions/runs/52870981829/job/163676079914) 400/400.
+
+### F3 · 03 · próba od pustej bazy do logowania
+
+Dodano próbę Chromium z osobną, świeżo zmigrowaną bazą SQLite. Terminal sprawdza odrzucenie słabego hasła i ponowne wprowadzenie bez echa. CRM ma pokazać jednego właściciela, pustą listę i brak gotowości do wysyłki, również po przeładowaniu. Próba nie używa danych z repozytorium użytkownika ani serwera docelowego. Wynik w toku.
