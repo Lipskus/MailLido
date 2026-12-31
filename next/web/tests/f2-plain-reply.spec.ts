@@ -26,3 +26,17 @@ test('02 · edit just the marked lines, keep plain text in both reply editors an
  await page.reload()
  await expect(draft).toHaveValue(result)
 })
+
+test('02 · cała akcja odpowiedzi mieści się na ekranie po zmianie proporcji',async({page})=>{
+ await page.goto('/f2/#/poczta/marta')
+ await page.evaluate(()=>document.fonts.ready.then(()=>true))
+ const send=page.locator('.draftBar [data-action=send]')
+ const draft=page.locator('main [name=draft]')
+ await draft.fill('Zachowaj odpowiedź')
+ for(const [width,height] of [[1280,720],[1366,768],[1440,810],[1536,864],[1586,992],[1600,900],[1920,900],[1920,1080]]){
+  await page.setViewportSize({width,height})
+  await expect(send).toBeInViewport({ratio:.99})
+  await expect(draft).toHaveValue('Zachowaj odpowiedź')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+ }
+})

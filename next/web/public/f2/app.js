@@ -1124,7 +1124,7 @@ function results(){
  const nextSlot=r=>{
   if(!inPlan)return 'Zatrzymano'
   if(r.status==='Wysłano')return 'Krok '+(r.sent+1)+' · po kontroli'
-  if(r.status==='Odpowiedź')return 'Zatrzymano'
+  if(r.status==='Odpowiedź')return 'Po odpowiedzi'
   if(r.status==='Zwrot')return 'Sprawdź adres'
   if(r.status==='Automat')return 'Sprawdź automat'
   if(r.status==='Odmowa'||r.status==='Sprzeciw')return 'Bez kolejnych prób'

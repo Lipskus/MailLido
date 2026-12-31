@@ -2695,3 +2695,9 @@ W kolejnej zmianie skorygowano odstępy na 01–03 i powrót do edycji reguły n
 - F3 · ponowne sprawdzenie decyzji po zdalnej kontroli śledzenia, przed próbą nadania. Wynik CI do sprawdzenia.
 
 Po korekcie 14–15 kontrola 268 układów nie zgłosiła problemów. W próbie lokalnej 30/34, cztery testy EML nie znalazły pliku odbiornika w kopii roboczej. Po pobraniu z repozytorium `tests/smtp_capture.py` cały zestaw EML przeszedł 15/15 z odbiornikiem na pętli lokalnej.
+
+### 31.12.2026 · Poprawki po kontroli odpowiedzi i kampanii
+
+[Chromium c709ac4](https://github.com/Lipskus/MailLido/actions/runs/52934463648) · 591/593. Na 1366 × 768 częściowo znikała akcja wysłania odpowiedzi. Nowe odstępy w wątku zależą od wysokości i proporcji okna. W kampanii przywrócono przyczynę zatrzymania „Po odpowiedzi”. Lokalnie przeszło 37/37 prób z odbiornikiem EML i po ostatecznej korekcie 17/17 prób wątku i kampanii. Nowa próba sprawdza widoczność całego przycisku i treść szkicu w ośmiu rozmiarach od 1280 × 720 do 1920 × 1080.
+
+[Backend 0f188fc](https://github.com/Lipskus/MailLido/actions/runs/52936195493/job/163890847178) · 645/645, w tym ponowne sprawdzenie decyzji po zdalnej kontroli śledzenia dla promocji i newslettera.

@@ -2781,7 +2781,7 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  main[data-screen="1"] .thread>details .avatar{background:#94a9c2;font-size:.8em}
 }
 @media(max-width:760px){.replyTools button.flat{padding:.65em}}
-@media(min-width:1051px) and (max-height:820px){
+@media(min-width:1051px) and (max-height:820px), (min-width:1301px) and (max-height:950px) and (min-aspect-ratio:13/8){
  main[data-screen="1"] .thread.stack>*+*{margin-top:.38em}
  main[data-screen="1"] .thread>.mailtext{min-height:0;padding-block:.2em}
  main[data-screen="1"] .thread .reply>*+*{margin-top:.26em}
@@ -4031,9 +4031,11 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
 }
 @media(max-width:600px){.ruleSearch{grid-template-columns:1fr}}
 
-@media(min-width:1200px){
+@media(min-width:1200px) and (min-height:900px) and (max-aspect-ratio:13/8){
  main[data-screen="1"] .thread.stack>*+*{margin-top:.7em}
  main[data-screen="1"] .thread>.mailtext{padding-block:.75em}
+}
+@media(min-width:1200px){
  main[data-screen="2"] .contact>aside:first-child dl{row-gap:.25em}
  main[data-screen="2"] .contact>aside:first-child hr{margin-block:.72em}
  main[data-screen="2"] .contact>section.stack>.row{margin-block:1em}
@@ -4087,4 +4089,8 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="14"] .grid.letterDesk>section{padding-top:1.35em}
  main[data-screen="14"] .letterHistory{padding-top:.81em}
  main[data-screen="15"] .triple>section:nth-child(2){padding-top:.4em}
+}
+
+@media(min-width:1301px) and (min-aspect-ratio:13/8){
+ main[data-screen="1"] .inbox>.thread{font-size:clamp(14px,1.9dvh,1em)}
 }
