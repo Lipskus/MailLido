@@ -255,3 +255,42 @@ test('27 · strzałki w ciemnym widoku uwzględniają filtry, sortowanie i osobn
  await expect(note).toHaveValue('Tylko pierwsza sprawa')
  await expect(back).toBeDisabled()
 })
+
+test('27 · niemiecka agenda zachowuje kolejność, zaznaczenie, E-Mail i notatkę',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ const toggle=async()=>{
+  await page.locator('header [data-action=menu]').click()
+  await page.locator('dialog [data-action=agendaLocale]').click()
+ }
+ const order=()=>page.locator('tr [data-agenda]').evaluateAll(els=>els.map(el=>el.getAttribute('data-agenda')))
+ const initial=await order()
+ const body=page.locator('main')
+ const note=page.locator('[name=agendaNote]')
+ await note.fill('Kontakt · Dzisiaj · Firma')
+ await page.locator('[data-agenda="0"]').check()
+ await toggle()
+ await expect(body).toHaveAttribute('lang','de')
+ await expect(page.locator('[data-agenda="0"]')).toBeChecked()
+ await expect(page.locator('.agendaContact')).toContainText('marta@port.example')
+ await expect(page.locator('.agendaHeadline')).toContainText('Marta anrufen')
+ await page.getByRole('button',{name:'Priorität ändern'}).click()
+ await page.locator('dialog [name=bulkPriority]').selectOption({label:'Hoch'})
+ await page.getByRole('button',{name:'Prioritäten speichern'}).click()
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  await page.reload()
+  expect(await order()).toEqual(initial)
+  await expect(page.locator('.bar h1')).toHaveText('Heute')
+  await expect(note).toHaveValue('Kontakt · Dzisiaj · Firma')
+  await expect(page.locator('[data-action="rank:0"]')).toHaveText('Priorität · Hoch')
+  for(const width of [360,720,1440,1920]){
+   await page.setViewportSize({width,height:810})
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+ }
+ await page.locator('[name=agendaType]').selectOption({label:'Nachrichten'})
+ await toggle()
+ await expect(body).toHaveAttribute('lang','pl')
+ await expect(page.locator('[name=agendaType]')).toHaveValue('Wiadomości')
+ await expect(page.locator('[data-agenda="0"]')).toHaveCount(0)
+})

@@ -1835,3 +1835,7 @@ Przycisk „Zapisz decyzję” dziedziczył zielony tekst na zielonym tle (1,03:
 ### F2 · 13 i 29 · próby 09, 19, 31
 
 Podgląd scalenia oznacza zachowane adresy, grupy i obie wartości. Historia przechowuje nazwę pola z chwili scalenia i odróżnia ją od późniejszej nazwy. Sprawdzono lokalnie zmianę nazwy, zachowanie wartości 120 i 125 oraz położenie ostatniej pary i wiersza blokad przy trzech szerokościach. Karty szans pokazują tytuł, kontakt i firmę, datę, kwotę oraz opiekuna. [454/454](https://github.com/Lipskus/MailLido/actions/runs/52869961222) w poprzednim zestawie z nawigacją w agendzie. [9/9 dla 72e76a6](https://github.com/Lipskus/MailLido/actions/runs/52870459422), w tym 46 testów strony publicznej.
+
+### F2 · 04 i 67 · próba 27 · wersja niemiecka
+
+Menu inicjałów → Agenda · Deutsch. W obu widokach agenda zmienia podpisy filtrów, działań, tabel i nagłówka. Wartości filtrów, kolejność i tekst użytkownika są wspólne. Lokalnie 360, 390, 720, 1280, 1440 i 1920 px, w tym zapis priorytetu i ponowne otwarcie. Tłumaczenie dotyczy agendy, nie wszystkich okien aplikacji. [Backend po poprawieniu próby zmiany domeny](https://github.com/Lipskus/MailLido/actions/runs/52870981829/job/163676079914) 400/400.

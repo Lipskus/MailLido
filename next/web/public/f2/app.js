@@ -1,3 +1,4 @@
+import {agendaGerman} from './agenda-de.js'
 import {connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
@@ -318,14 +319,25 @@ function switchPreviewRole(){
   if(own.log)s.log[59]=own.log
  }
 }
+function agendaDE(){
+ return (id===4||id===67)&&s.agendaDE&&!delegate&&!limited()&&!s.workspace
+}
+function agendaText(label){
+ return agendaDE()&&Object.hasOwn(agendaGerman,label)?agendaGerman[label]:label
+}
+function agendaSelect(key,label,items,value,accessible){
+ if(!agendaDE())return select(key,label,items,value,accessible)
+ return '<label>'+agendaText(label)+'<select name="'+key+'" aria-label="'+agendaText(accessible||label)+'">'+items.map(item=>
+  '<option value="'+item+'" '+(item===value?'selected':'')+'>'+agendaText(item)+'</option>').join('')+'</select></label>'
+}
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
   link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
-  const label=(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
+  const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
   return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
- }).join('')+iconBtn('search','search','Szukaj')+btn('new','＋ Nowe','primary')+iconBtn('notify','bell','Powiadomienia')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
+ }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+iconBtn('notify','bell',agendaText('Powiadomienia'))+btn('menu',ava(s.role,'user'),'flat')+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
@@ -898,7 +910,7 @@ function render(){
  root.className=id===67||s.dark?'dark':''
  root.classList.toggle('roomy',s.fields[59]?.density==='Wygodna')
  const auth=id===53||id>=60&&id<=64
- if(s.workspace){root.innerHTML=id===64?screen(64):emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
+ if(s.workspace){root.lang='pl';root.innerHTML=id===64?screen(64):emptyOrg().view();root.dataset.screen=String(id);document.title=names[id-1]+" · MailLido";return}
  root.innerHTML=(delegate&&peerPage())||(auth?'':header())+(denied?'<div class="blank">Brak dostępu · '+link(32,'Moje zadania')+'</div>':replyPerson()?audienceReply(record):[1,2,7].includes(id)&&audience[record]&&record?directoryCard(record):id===1||id===66?inbox():id===2?card():id===3?results():id===32?tasks():screen(id))
  document.title=names[id-1]+' · MailLido F2'
  if(!denied&&!replyPerson()&&id!==45&&id!==28&&s.fields[id])for(const [key,value] of Object.entries(s.fields[id])){
@@ -949,6 +961,11 @@ function render(){
  if(id===46&&!denied)previewSender()
  if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
+ root.lang=agendaDE()?'de':'pl'
+ if(agendaDE()){
+  document.title='Heute · MailLido F2'
+  root.querySelector('.skipNavigation').textContent='Zum Inhalt'
+ }
  root.dataset.screen=String(id)
  attachPanelReturn()
  if(id===63)resetCountdown()
@@ -1210,8 +1227,15 @@ function action(a,k){
   return beginProfiles(code).catch(()=>notice('Sprawdź kod i dostępność lokalnego serwera Vite.'))
  }
  case 'closeProfiles':return team?.remote&&team.close()
+ case 'agendaLocale':
+  if(![4,67].includes(id)||delegate||limited())return
+  dialog.close()
+  s.agendaDE=!s.agendaDE
+  render()
+  root.querySelector('header [data-action=menu]')?.focus()
+  return
  case 'menu':if(limited()&&!delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),btn('role','Wróć do widoku Adama')))
- if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -1339,7 +1363,7 @@ function action(a,k){
  case 'openJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'step':s.activities[k].done=!s.activities[k].done;break
  case 'recordNote':
-  if(!val('recordMemo'))return notice('Wpisz treść notatki.')
+  if(!val('recordMemo'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
   conversation(+k).notes.unshift(val('recordMemo'));break
  case 'clearCases':
   for(const name of ['caseSearch','caseOwner','casePriority']){
@@ -3055,7 +3079,7 @@ function syncAgendaPicker(){
 }
 function clearAgendaSelection(){
  if(!agendaSelection().length)return true
- if(!confirm('Zmiana widoku wyczyści zaznaczenie spraw. Kontynuować?'))return false
+ if(!confirm(agendaDE()?'Beim Wechsel wird die Auswahl aufgehoben. Fortfahren?':'Zmiana widoku wyczyści zaznaczenie spraw. Kontynuować?'))return false
  delete s.agendaSelection
  return true
 }
@@ -3066,7 +3090,7 @@ function agendaMeetings(){
 }
 function upcomingMeetings(){
  const links=agendaMeetings().slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
- return '<div class="nextMeetings">'+stack(heading('Najbliższe spotkania'),...(links.length?links:['Brak zaplanowanych spotkań.']),link(33,'Otwórz kalendarz'))+'</div>'
+ return '<div class="nextMeetings">'+stack(heading(agendaText('Najbliższe spotkania')),...(links.length?links:[agendaText('Brak zaplanowanych spotkań.')]),link(33,agendaText('Otwórz kalendarz')))+'</div>'
 }
 function agendaDeadline(when){
  const local=when.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/)
@@ -3118,17 +3142,21 @@ function agendaEntries(){
 const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
 function agendaAssignment(x,dark){
  const owner='<td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td>'
- const when='<td title="'+esc(x.group)+'">'+esc(x.when)+'</td>'
+ const when='<td title="'+esc(agendaText(x.group))+'">'+esc(agendaTime(x.when))+'</td>'
  return dark?owner+when:when+owner
 }
+function agendaTime(value){
+ return agendaDE()?String(value).replace(/^Pt, /,'Fr., '):value
+}
 function daily(){
+ const t=agendaText,de=agendaDE()
  const dark=id===67
  const filter=s.daily||'Zespół'
  const entries=agendaEntries()
  const team=agendaTeam(entries)
  if(filter!=='Zespół'||!team.includes(s.dailyOwner))delete s.dailyOwner
  const scoped=entries.filter(x=>filter==='Zespół'?(!s.dailyOwner||x.owner===s.dailyOwner):(filter==='Moje'?x.owner===s.role:!x.owner))
- const ownerPicker=filter==='Zespół'?select('dailyOwner','Zespół',['Wszystkie osoby',...team.map(esc)],esc(s.dailyOwner||''),'Osoba w zespole'):''
+ const ownerPicker=filter==='Zespół'?agendaSelect('dailyOwner','Zespół',['Wszystkie osoby',...team.map(esc)],esc(s.dailyOwner||''),'Osoba w zespole'):''
  const matchesGroup=x=>!s.dailyGroup||x.group===s.dailyGroup||s.dailyGroup==='Bez terminu'&&x.group==='Do ustalenia'
  if(s.dailyGroup&&s.dailyGroup!=='Bez terminu'&&!scoped.some(matchesGroup))delete s.dailyGroup
  const work=s.agendaType
@@ -3143,8 +3171,8 @@ function daily(){
  const order=['Zaległe','Do odpowiedzi','Dzisiaj','Nadchodzące','Do ustalenia','Bez terminu','Odłożone','Wykonane']
  const lines=order.map(group=>{
   const batch=groupRows(group)
-  const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+group+' · '+batch.length+'</th></tr>'
-  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="Zaznacz sprawę · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+x.priority+'</span></td>':'')+'</tr>').join(''):''
+  const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+t(group)+' · '+batch.length+'</th></tr>'
+  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(de&&(x.task||!x.i)?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  if(!groups.includes('Bez terminu'))groups.push('Bez terminu')
@@ -3154,71 +3182,71 @@ function daily(){
  const addresses=mailboxes()
  const online=addresses.filter(a=>!inactiveAccount(a)).length
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
- const last=s.broken?' · ostatni sukces '+esc(s.lastCheck?.[email]||'10:42'):''
- const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">wtorek, 21 stycznia 2025</time>':''
- const health=[link(43,icon('mail')+' Skrzynki '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' Problemy '+problems,'agendaHealth')]
- const dates=row(...[-1,0,1].map(delta=>btn('agendaDate:'+delta,delta?delta<0?'‹':'›':'Dzisiaj','small').replace('<button','<button aria-label="Kalendarz · '+['wczoraj','dzisiaj','jutro'][delta+1]+'"')))
- const head=title('Dzisiaj',stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,t+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,select('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),...(dark?[dates]:health),btn('menu','Wszystkie widoki'))
- const controls='<div class="agendaControls">'+row(select('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),select('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),select('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag('Widoczne: '+visible.length))+'</div>'
- const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>Zaznaczono: '+chosen.length+'</b>',btn('agendaBatch','Zmień priorytet'),btn('clearAgenda','Wyczyść'))+'</div>'
+ const last=s.broken?(de?' · zuletzt erfolgreich ':' · ostatni sukces ')+esc(s.lastCheck?.[email]||'10:42'):''
+ const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">'+(de?'Dienstag, 21. Januar 2025':'wtorek, 21 stycznia 2025')+'</time>':''
+ const health=[link(43,icon('mail')+' '+t('Skrzynki')+' '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' '+t('Problemy')+' '+problems,'agendaHealth')]
+ const dates=row(...[-1,0,1].map(delta=>btn('agendaDate:'+delta,delta?delta<0?'‹':'›':t('Dzisiaj'),'small').replace('<button','<button aria-label="'+t('Kalendarz')+' · '+(de?['gestern','heute','morgen']:['wczoraj','dzisiaj','jutro'])[delta+1]+'"')))
+ const head=title(t('Dzisiaj'),stamp,...['Moje','Nieprzypisane','Zespół'].map(t=>btn('daily:'+t,agendaText(t)+(t==='Nieprzypisane'?' ('+free+')':''),t===filter?'current':'flat')),spacer,ownerPicker,agendaSelect('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie'),...(dark?[dates]:health),btn('menu',t('Wszystkie widoki')))
+ const controls='<div class="agendaControls">'+row(agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
+ const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>'+(de?'Ausgewählt: ':'Zaznaczono: ')+chosen.length+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
  const undated=entries.filter(x=>x.group==='Bez terminu'||x.group==='Do ustalenia')
  const emptyMine=filter==='Moje'&&!scoped.some(x=>['Zaległe','Dzisiaj','Do odpowiedzi'].includes(x.group))
  const next=scoped.filter(x=>x.group==='Nadchodzące').sort((a,b)=>a.when.localeCompare(b.when,'pl'))[0]
- const shortcuts=filter==='Moje'?row(emptyMine?'Brak własnych zaległości na dziś.'+(next?' Kolejny termin · '+esc(next.when):''):'',btn('agendaUndated','Bez terminu ('+undated.length+')','small'),link(32,'Wszystkie zadania')):''
- const left=controls+shortcuts+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="Zaznacz wszystkie widoczne sprawy"> Zadanie / Wątek</th><th>'+(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>Właściciel</th><th>Termin</th>':'<th>Termin</th><th>Przypisane</th>')+(dark?'<th>Priorytet</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
+ const shortcuts=filter==='Moje'?row(emptyMine?(de?'Heute keine Rückstände.':'Brak własnych zaległości na dziś.')+(next?(de?' Nächster Termin · ':' Kolejny termin · ')+esc(agendaTime(next.when)):''):'',btn('agendaUndated',t('Bez terminu')+' ('+undated.length+')','small'),link(32,t('Wszystkie zadania'))):''
+ const left=controls+shortcuts+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="'+(de?'Alle sichtbaren Vorgänge auswählen':'Zaznacz wszystkie widoczne sprawy')+'"> '+t('Zadanie / Wątek')+'</th><th>'+t(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>'+t('Właściciel')+'</th><th>Termin</th>':'<th>Termin</th><th>'+t('Przypisane')+'</th>')+(dark?'<th>'+t('Priorytet')+'</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
  const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
  const totals=['EUR','PLN'].map(unit=>money(deals.filter(d=>d.unit===unit).reduce((sum,d)=>sum+d.value,0),unit))
- const summary=stack(heading('Agenda zespołu'),
-  row(icon('date'),link(32,'Otwarte zadania'),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
-  row(icon('mail'),link(1,'Do odpowiedzi'),spacer,tag(mailbox('Do odpowiedzi').length)),
-  row(icon('archive'),link(29,'Szanse aktywne'),spacer,tag(deals.length)),
-  row(icon('archive'),'Wartość szans',spacer,stack(...totals)),
-  row(icon('user'),'Sprawy',spacer,tag(entries.length)),
-  '<hr>',heading('Zespół'),...team.map(name=>{
+ const summary=stack(heading(t('Agenda zespołu')),
+  row(icon('date'),link(32,t('Otwarte zadania')),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
+  row(icon('mail'),link(1,t('Do odpowiedzi')),spacer,tag(mailbox('Do odpowiedzi').length)),
+  row(icon('archive'),link(29,t('Szanse aktywne')),spacer,tag(deals.length)),
+  row(icon('archive'),t('Wartość szans'),spacer,stack(...totals)),
+  row(icon('user'),t('Sprawy'),spacer,tag(entries.length)),
+  '<hr>',heading(t('Zespół')),...team.map(name=>{
    const owned=entries.filter(x=>x.owner===name)
-   return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>Otwarte zadania · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
+   return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>'+t('Otwarte zadania')+' · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
   }),'<hr>',upcomingMeetings(),'<hr>',...health)
- const nav=row(link(32,'Zadania ('+jobList().length+')'),link(33,'Spotkania ('+agendaMeetings().length+')'),link(1,'Wiadomości ('+mailbox('Do odpowiedzi').length+')'),link(29,'Szanse ('+deals.length+')'))
- let detail='Brak spraw w tym widoku'
+ const nav=row(link(32,t('Zadania')+' ('+jobList().length+')'),link(33,t('Spotkania')+' ('+agendaMeetings().length+')'),link(1,t('Wiadomości')+' ('+mailbox('Do odpowiedzi').length+')'),link(29,t('Szanse')+' ('+deals.length+')'))
+ let detail=t('Brak spraw w tym widoku')
  if(current){
   const {i,name,company,subject,when,owner,task}=current,c=conversation(i)
-  const thread='<a href="'+mailURL(i)+'">Otwórz wątek ↗</a>'
+  const thread='<a href="'+mailURL(i)+'">'+t('Otwórz wątek')+' ↗</a>'
   const person=i?recordLink(2,i,name):link(2,esc(name))
   const companyLink=i?recordLink(7,i,company):currentEmployer()
   const phone=task?.number||(!i?s.phone:'')
-  const status=task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja'
+  const status=t(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
   if(dark){
-   facts.push(['date','Termin',esc(when)])
+   facts.push(['date','Termin',esc(agendaTime(when))])
    if(!i)facts.push(['archive','Powiązane',relatedOffer()])
-   facts.push(['archive','Kategoria',task||!i?'Telefon':'Wiadomość'],['date','Status',status])
+   facts.push(['archive','Kategoria',t(task||!i?'Telefon':'Wiadomość')],['date','Status',status])
   }
-  const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
-  const rank=btn('rank:'+i,'Priorytet · '+current.priority,'rank rank'+levels.indexOf(current.priority))
-  const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+' Oznacz jako wykonane'):''
-  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,'Przejmij','primary'):'',phone?btn('agendaCall:'+i,'Zadzwoń','primary'):'','<a href="'+mailURL(i)+'">Odpowiedz</a>',i?'':link(34,'Zaplanuj spotkanie'),task?btn('agendaJob:'+i,'Otwórz zadanie','primary'):i&&!s.withdrawn?btn('manageCase:'+i,'Obsłuż sprawę'):'',dark?'':finish)+'</div>'
+  const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+t(label)+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
+  const rank=btn('rank:'+i,t('Priorytet')+' · '+t(current.priority),'rank rank'+levels.indexOf(current.priority))
+  const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+(de?' Als erledigt markieren':' Oznacz jako wykonane')):''
+  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,t('Przejmij'),'primary'):'',phone?btn('agendaCall:'+i,t('Zadzwoń'),'primary'):'','<a href="'+mailURL(i)+'">'+t('Odpowiedz')+'</a>',i?'':link(34,t('Zaplanuj spotkanie')),task?btn('agendaJob:'+i,t('Otwórz zadanie'),'primary'):i&&!s.withdrawn?btn('manageCase:'+i,t('Obsłuż sprawę')):'',dark?'':finish)+'</div>'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
-  const planBox=stack(list(['Przypisane',esc(owner||'Nieprzypisane')],['Termin',esc(when)],['Stan',status]),link(32,'Zadania'),link(33,'Kalendarz'))
+  const planBox=stack(list([t('Przypisane'),esc(owner||t('Nieprzypisane'))],['Termin',esc(agendaTime(when))],[t('Stan'),status]),link(32,t('Zadania')),link(33,t('Kalendarz')))
   const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
-  const sections=[['thread','Wątek ('+(1+responses.length)+')',history],['plan','Plan działania',planBox],['details','Szczegóły',list(['Rodzaj',task||!i?'Telefon':'Wiadomość'],['Priorytet',current.priority],['Grupa',current.group])],['links','Powiązania',related],['notes','Notatki','']]
+  const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||!i?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
-  const identity=row(ava(owner||name),'<strong>'+esc(owner||'Nieprzypisane')+'</strong>',spacer,link(33,icon('date')+' Kalendarz'))
-  const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(subject)+'</h2>'
-  const timeLine=row(tag(esc(when)),tag(status),rank)
+  const identity=row(ava(owner||name),'<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',spacer,link(33,icon('date')+' '+t('Kalendarz')))
+  const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(de&&(task||!i)?callTitle(i,true):subject)+'</h2>'
+  const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
   const ordered=order.flatMap(groupRows)
   const position=ordered.indexOf(current)
   const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
-  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),spacer,navigate(-1,'Poprzednia sprawa'),navigate(1,'Następna sprawa'))+'</div>'
-  detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,icon('date'),esc(when)):subjectLine,dark?identity:timeLine,
-  dark?contact:description,dark?row(thread,link(32,'Plan działania')):contact,
-  dark?stack(heading('Opis'),description,threadHistory(c)):tabs,
-  actions,c.closedReason&&c.folder==='Archiwum'?mint('Zamknięto · '+esc(c.closedReason)):'',
-  (dark?between(heading('Notatki ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="Nowa notatka w sprawie"')):heading('Notatki ('+c.notes.length+')')),...c.notes.map(note=>event('Notatka wewnętrzna',esc(note))),
-  row(input('agendaNote','Notatka wewnętrzna',s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,'Dodaj notatkę')),task?.result?mint(esc(task.result)):'')
+  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),spacer,navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
+  detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,icon('date'),esc(agendaTime(when))):subjectLine,dark?identity:timeLine,
+  dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
+  dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
+  actions,c.closedReason&&c.folder==='Archiwum'?mint((de?'Geschlossen · ':'Zamknięto · ')+esc(c.closedReason)):'',
+  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map(note=>event(t('Notatka wewnętrzna'),esc(note))),
+  row(input('agendaNote',t('Notatka wewnętrzna'),s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,t('Dodaj notatkę'))),task?.result?mint(esc(task.result)):'')
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
@@ -5174,7 +5202,7 @@ function extra(a,k){
   s.dealActivity=['Wszystkie','E-maile','Rozmowy','Notatki'][+k];break
  case 'saveDealNote':
   if(id!==31||limited()||delegate||s.withdrawn||!field('opportunityNote'))return
-  if(!val('opportunityNote'))return notice('Wpisz treść notatki.')
+  if(!val('opportunityNote'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
   s.dealNotes??=[]
   s.dealNotes.unshift({author:s.role,text:val('opportunityNote'),time:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
   s.dealNoteDraft='';break
@@ -5842,7 +5870,7 @@ function extra(a,k){
  case 'agendaBatch':{
   const ids=agendaSelection()
   if(!ids.length)return
-  return show(stack(heading('Priorytet · '+ids.length+' spraw'),...ids.map(i=>esc(customer(i))+' · '+agendaPriority(i)),select('bulkPriority','Nowy priorytet',agendaLevels,'Średni'),'Zmieni się tylko priorytet zaznaczonych spraw.',btn('saveAgendaBatch','Zapisz priorytety','primary')))
+  return show(stack(heading(agendaText('Priorytet')+' · '+ids.length+(agendaDE()?' Vorgänge':' spraw')),...ids.map(i=>esc(customer(i))+' · '+agendaText(agendaPriority(i))),agendaSelect('bulkPriority','Nowy priorytet',agendaLevels,'Średni'),agendaDE()?'Nur die Priorität der ausgewählten Vorgänge ändert sich.':'Zmieni się tylko priorytet zaznaczonych spraw.',btn('saveAgendaBatch',agendaText('Zapisz priorytety'),'primary')))
  }
  case 'saveAgendaBatch':{
   const priority=val('bulkPriority')
@@ -5856,7 +5884,7 @@ function extra(a,k){
   }
   dialog.close()
   delete s.agendaSelection
-  notice('Zapisano priorytet dla '+ids.length+' spraw.')
+  notice(agendaDE()?'Prioritäten gespeichert: '+ids.length:'Zapisano priorytet dla '+ids.length+' spraw.')
   break
  }
  case 'agendaPanel':{
@@ -5905,7 +5933,7 @@ function extra(a,k){
  }
  case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyOwner;delete s.dailyGroup;break
  case 'agendaNote':{
-  if(!val('agendaNote'))return notice('Wpisz treść notatki.')
+  if(!val('agendaNote'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
   conversation(+k).notes.push(val('agendaNote'))
   if(s.dailyDrafts)delete s.dailyDrafts[k]
   break
