@@ -2219,3 +2219,7 @@ W [907f99e](https://github.com/Lipskus/MailLido/actions/runs/52893670820) backen
 ### F2 · 19 i F3 · A3
 
 Na 29 karta oddziela kontrahenta od tytułu i nie powtarza firmy z nazwy szansy. Na 30 można wybrać przedział wartości w walucie każdej szansy. Przejście z tablicy zeruje przedział, aby filtr nie ukrył wskazanej karty. W e12b582 polecenie CI wybrało tylko dwa testy z konkretnego pliku. Próbę A3 przeniesiono bezpośrednio do tego pliku z wyłączonymi nagraniami i śladami. Wynik dwóch prób nie obejmował zmiany hasła.
+
+### F3 · A3 · walidacja podobieństwa
+
+[Próba 4922b8c](https://github.com/Lipskus/MailLido/actions/runs/52894727780/job/163755027045) wykazała odpowiedź 400 przy zmianie hasła w oddzielnym procesie. Login i nowe hasło losowano wcześniej w tym samym formacie UUID. Test wysyła teraz najpierw login jako hasło, wymaga odmowy i wyczyszczenia pól. Następnie ponawia zmianę z innym alfabetem. Walidatory i ograniczenie liczby prób działają bez zmian.

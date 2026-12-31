@@ -117,7 +117,8 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
 
 test('A3 · an ordinary member changes their password and returns with the new one',async({page})=>{
  const operator=account('member')
- const next=randomUUID()
+ // The login is a hex UUID. Use a disjoint alphabet to avoid random similarity rejections.
+ const next='Z!'+randomUUID().replaceAll('-','').split('').map(c=>'ghijklmnopqrstuv'[parseInt(c,16)]).join('')
  const button=name=>page.getByRole('button',{name,exact:true})
  const login=async secret=>{
   await page.getByLabel('Nazwa użytkownika').fill(operator.name)
@@ -137,10 +138,18 @@ test('A3 · an ordinary member changes their password and returns with the new o
  await form.locator('[name=repeat]').fill(randomUUID())
  await button('Zmień hasło i wyloguj').click()
  await expect(page.getByText('Nowe hasła różnią się.')).toBeVisible()
- await form.locator('[name=repeat]').fill(next)
- const result=page.waitForResponse(r=>r.url().endsWith('/api/v1/auth/password/')&&r.request().method()==='POST',{timeout:8000})
- await button('Zmień hasło i wyloguj').click()
- expect((await result).status()).toBe(204)
+ const change=async()=>{
+  const response=page.waitForResponse(r=>r.url().endsWith('/api/v1/auth/password/')&&r.request().method()==='POST')
+  await button('Zmień hasło i wyloguj').click()
+  return (await response).status()
+ }
+ for(const name of ['replacement','repeat'])await form.locator('[name='+name+']').fill(operator.name)
+ expect(await change()).toBe(400)
+ await expect(page.getByText('Sprawdź obecne hasło i siłę nowego hasła.')).toBeVisible()
+ await expect(form.locator('[name=current]')).toHaveValue('')
+ await form.locator('[name=current]').fill(operator.secret)
+ for(const name of ['replacement','repeat'])await form.locator('[name='+name+']').fill(next)
+ expect(await change()).toBe(204)
  await expect(page.locator('[role=alert]').first()).toHaveText('Hasło zmienione. Zaloguj się ponownie.')
  await expect(page.locator('#login [name=password]')).toHaveValue('')
  await login(next)
