@@ -3203,3 +3203,20 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  .searchDesk [data-results] td{padding-block:.24em}
  .searchDesk [data-results] h2{margin-block:.36em .25em}
 }
+
+@media(min-width:840px){
+ main[data-screen="66"] .taskMode>.task .stack:has(>.callIdentity){
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:.6em;row-gap:.36em
+ }
+ main[data-screen="66"] .taskMode>.task .stack:has(>.callIdentity)>*{grid-column:1/-1;margin-block:0}
+ main[data-screen="66"] .taskMode>.task .stack>.callIdentity{grid-column:1;align-self:center;flex-wrap:wrap}
+ main[data-screen="66"] .taskMode>.task .stack>.callIdentity+label:has([name=number]){
+  grid-column:2;display:flex;align-items:center;gap:.45em;font-size:.86em;flex-wrap:wrap
+ }
+ main[data-screen="66"] .taskMode>.task .callIdentity+label input{flex:1 1 11em;min-width:0;color:var(--accent);font-weight:600}
+ main[data-screen="66"] .taskMode>.task .stack:has(>.callIdentity) :is(input,textarea,select){padding-block:.32em}
+ main[data-screen="66"] .taskMode>.task .stack:has(>.callIdentity) textarea{min-height:3em;height:3.1em}
+ main[data-screen="66"] .taskMode>.task .phoneSave{padding-top:.48em}
+ main[data-screen="66"] .phoneConversation .phoneRelations{font-size:.87em}
+ main[data-screen="66"] .phoneConversation .phoneRelations>.row{gap:.65em}
+}

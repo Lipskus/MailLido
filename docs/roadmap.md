@@ -2289,3 +2289,7 @@ Dodano trafność i porządek alfabetyczny w każdej grupie. Trafność preferuj
 ### F2 · kontrola raportu oraz regresja starszego importera
 
 W 879d5d4 przeszło 517 testów, lecz powtórzona nazwa zmiennej przerwała raport wariantów. Rozdzielono listę brakujących ekranów i plików. W osobnym przebiegu starszy importer CSV po natychmiastowym odświeżeniu sporadycznie odczytywał poprzednią wartość. Edycja wiersza kończy teraz zapis przed wyjściem ze zdarzenia. Test nadal odświeża stronę natychmiast.
+
+### F2 · 04 i 27 · kod oraz zadanie na telefonie
+
+W 7f56ca5 nowy test czasu oczekiwania przeszedł, a wcześniejszy test klawiatury próbował zatwierdzić poprawiony kod jeszcze w czasie blokady. Teraz sprawdza odmowę przed końcem odliczania, zachowanie wpisanej poprawki i przyjęcie jej po odblokowaniu. Na 66 dodano obsługę strzałek, Home i End w zakładkach rozmowy. W szerokim układzie numer znajduje się obok kontaktu. Test wymaga zachowania notatki, wykonawcy i widocznego zapisu.

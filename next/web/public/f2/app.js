@@ -1919,6 +1919,12 @@ document.addEventListener('input',e=>{
  persist()
 })
 document.addEventListener('keydown',e=>{
+ if(id===66&&!dialog.open&&!e.defaultPrevented&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.target.matches('.phoneTabs button')){
+  const choices=[...root.querySelectorAll('.phoneTabs button')]
+  const at=choices.indexOf(e.target)
+  const next={Home:0,End:choices.length-1,ArrowRight:(at+1)%choices.length,ArrowLeft:(at+choices.length-1)%choices.length}[e.key]
+  if(Number.isInteger(next)){e.preventDefault();choices[next].click();choices[next].focus();return}
+ }
  if(!e.defaultPrevented&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&
   !dialog.open&&!s.workspace&&!delegate&&!limited()&&s.shortcuts!==false&&
   !e.target.closest('input,textarea,select,[contenteditable],[role=textbox]')&&['/','n'].includes(e.key)){
