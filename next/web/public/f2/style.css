@@ -3889,3 +3889,47 @@ main[data-screen="45"]>.bar h1 small svg{width:1.24em;height:1.24em;vertical-ali
  main[data-screen="30"] .dealList section [type=checkbox]{width:1.2em;height:1.2em}
  main[data-screen="30"] .dealList section td:first-child [type=checkbox]{margin-left:.22em}
 }
+
+.threadMarks{display:inline-flex;align-items:center;gap:.22em}
+.threadMarks button{display:inline-flex;align-items:center;justify-content:center;min-height:2.45em;min-width:2.45em;padding:.35em}
+.threadMarks svg{width:1.38em;height:1.38em}
+.threadMarks [aria-pressed=true] svg{fill:#ffc857;color:#684300}
+.threadMarkText:empty{display:none}
+.threadMarkText,.threadMarkText .tag,[data-inbox-mark] .tag{overflow-wrap:anywhere;white-space:normal}
+.starred{margin-inline:.4em;color:var(--warn)}
+.phoneConversation>.stack>.between:first-child h2{flex:1 1 11em;overflow-wrap:anywhere}
+.phoneConversation>.stack>.between:first-child>.row{margin-left:auto;gap:.1em}
+@media(max-width:600px){.threadMarks button{min-width:40px;min-height:40px}}
+@media(min-width:1200px) and (min-height:840px){
+ main[data-screen="53"]>.auth h1{margin-bottom:1.07em}
+ main[data-screen="60"]>.auth h1{font-size:1.85em}
+ main[data-screen="60"] .auth .setup{padding-top:1.58em}
+ main[data-screen="61"]>.auth .loginLanguage{top:1.02em;width:7.45em}
+ main[data-screen="61"]>.auth img{width:13.6em;margin-bottom:1.55em}
+ main[data-screen="61"]>.auth{padding-top:.08em}
+ main[data-screen="62"]>.auth{padding-top:1.15em}
+ main[data-screen="62"]>.auth h1{margin-bottom:.31em}
+ main[data-screen="62"]>.auth button.primary{margin-top:2.9em}
+ main[data-screen="63"]>.auth:not(:has(.mint)){padding-bottom:2.16em}
+ main[data-screen="63"]>.auth img{margin-bottom:1.58em}
+ main[data-screen="64"]>.auth img{width:12.4em;margin-bottom:1.06em}
+ main[data-screen="64"]>.auth h1{margin-bottom:.36em}
+ main[data-screen="64"]>.auth>.stack{margin-top:1.14em}
+ main[data-screen="64"]>.auth .inviteInfo{margin-top:1.26em;padding-block:.85em}
+ main[data-screen="64"]>.auth .primary{margin-top:1.26em}
+}
+@media(min-width:760px) and (max-width:1050px){
+ main[data-screen="66"]>.bar{min-height:2em;padding-block:.12em}
+ main[data-screen="66"] .phoneConversation>.stack>*+*{margin-top:.64em}
+ main[data-screen="66"] .phoneConversation>.stack>.between h2{font-size:1.4em}
+ main[data-screen="66"] .phoneConversation .phoneRelations{font-size:.91em}
+}
+main[data-screen="1"] .tools .threadMarks{margin-left:auto}
+main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;padding:.23em}
+
+@media(min-width:1450px){
+ main[data-screen="1"] .inbox .thread>.tools{padding-block:0;gap:.92em}
+ main[data-screen="1"] .thread>.tools>button{padding:.32em .45em}
+ main[data-screen="1"] .thread>.tools>button svg{width:1.55em;height:1.55em}
+ main[data-screen="1"] .thread>.tools>button:is([data-action=list],[data-action=next]){font-size:1.34em;padding:.1em .2em}
+}

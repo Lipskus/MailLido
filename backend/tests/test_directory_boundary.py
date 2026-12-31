@@ -11,6 +11,7 @@ from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from directory.history import affiliation_history
 from directory.inboxes import register_inbox
+from directory.legacy import map_legacy_contacts
 from directory.models import Affiliation, Audience, Person, PersonAddress, Receipt
 from recipient_control.models import Suppression
 
@@ -440,3 +441,112 @@ def test_history_rechecks_current_permissions_and_never_returns_actor_or_contact
     get_user_model().objects.filter(pk=user.pk).update(is_active=False)
     with pytest.raises(PermissionDenied):
         affiliation_history(user, identifier)
+
+
+@pytest.mark.parametrize("change", ["role", "membership", "account", "version", "export"])
+def test_discard_directory_page_when_access_changes_during_serialization(monkeypatch, change):
+    from directory import views
+
+    org = Organization.objects.create(name="Port")
+    user, browser = operator(org, "adam")
+    other, _ = operator(org, "ewa")
+    member = Membership.objects.filter(user=user)
+    member.update(role="admin")
+    if change == "export":
+        member.update(role="member", can_export=True)
+    owner = user if change == "export" else other
+    Person.objects.create(owner=owner, name="Private directory entry")
+    represent = views.PersonOutput.to_representation
+    seen = []
+
+    def revoke(serializer, person):
+        data = represent(serializer, person)
+        seen.append(person.pk)
+        if change == "role":
+            member.update(role="viewer")
+        elif change == "membership":
+            member.update(active=False)
+        elif change == "account":
+            get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+        elif change == "version":
+            member.update(security_version=2)
+        else:
+            member.update(can_export=False)
+        return data
+
+    with monkeypatch.context() as patch:
+        patch.setattr(views.PersonOutput, "to_representation", revoke)
+        url = base + "export/" if change == "export" else base
+        result = browser.get(url, {"q": "Private"})
+    assert len(seen) == 1
+    assert result.status_code == 403
+    assert b"Private directory entry" not in result.content
+    assert b"next_offset" not in result.content
+    assert not AuditEvent.objects.filter(action="directory.export").exists()
+    if change == "role":
+        assert browser.get(base).json()["total"] == 0
+
+
+def test_mapped_csv_preserves_v1_history_and_v2_address_scope_across_rollback():
+    org = Organization.objects.create(name="Port")
+    actor, client = operator(org, "adam")
+    Membership.objects.filter(user=actor).update(role="admin")
+    colleague, second = operator(org, "ewa")
+    csv = (
+        "email,name,company,language\n"
+        "anna@port.example,Anna Nowak,Port,pl\n"
+        "anna@marina.example,Anna Nowak,Marina,pl\n"
+    )
+    with override_settings(ROOT_URLCONF="config.urls"):
+        response = client.post(
+            "/api/v1/contacts/import/apply/",
+            {"csv": csv, "request_key": str(uuid.uuid4())},
+            content_type="application/json",
+        )
+        assert response.json()["created"] == 2
+        contacts = list(Contact.objects.order_by("-identity__email"))
+        primary, alternate = contacts
+        Suppression.objects.create(recipient_key=primary.pk)
+        OutboundBlock.objects.create(identity_id=alternate.pk, updated_by=actor, note="Internal")
+        paths = [f"/api/v1/contacts/{row.pk}/history/" for row in contacts]
+        for index, path in enumerate(paths):
+            note = {"text": f"Rozmowa {index}"}
+            assert client.post(path, note, content_type="application/json").status_code == 201
+        original = [client.get(path).json() for path in paths]
+
+    office = register_inbox(actor, primary.company_record_id, "office@port.example")
+    plan = [[(row.pk, Contact.objects.get(pk=row.pk).revision) for row in contacts]]
+    counts = map_legacy_contacts(actor, plan)
+    assert counts == {
+        "people": 1,
+        "addresses": 2,
+        "affiliations": 2,
+        "notes": 2,
+        "blocks": 1,
+        "opt_outs": 1,
+    }
+    assert client.get(base).json()["total"] == 0
+    with transaction.atomic():
+        assert map_legacy_contacts(actor, plan, commit=True) == counts
+        result = client.get(base, {"q": "anna@marina.example"}).json()
+        assert result["total"] == 1
+        entry = result["items"][0]
+        assert [row["id"] for row in entry["addresses"]] == [str(row.pk) for row in contacts]
+        assert [row["blocked"] for row in entry["addresses"]] == [False, True]
+        assert [row["opted_out"] for row in entry["addresses"]] == [True, False]
+        assert len(entry["affiliations"]) == 2
+        assert not PersonAddress.objects.filter(identity_id=office.pk).exists()
+        assert second.get(base).json()["total"] == 0
+        Membership.objects.filter(user=colleague).update(role="admin")
+        assert second.get(base, {"q": "Marina"}).json() == result
+        Membership.objects.filter(user=colleague).update(role="viewer")
+        assert second.get(base, {"q": "Marina"}).json()["total"] == 0
+        with override_settings(ROOT_URLCONF="config.urls"):
+            assert [client.get(path).json() for path in paths] == original
+        transaction.set_rollback(True)
+    assert client.get(base).json()["total"] == 0
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    with override_settings(ROOT_URLCONF="config.urls"):
+        assert [client.get(path).json() for path in paths] == original
+    assert map_legacy_contacts(actor, plan, commit=True) == counts
+    assert client.get(base, {"q": "anna@port.example"}).json()["total"] == 1

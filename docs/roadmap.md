@@ -2602,3 +2602,13 @@ Największe wzrosty względem 76b4600 dotyczą 45 (+2,01 pp.) i 16 (+1,76 pp.). 
 W nawigacji desktopowej aktywny moduł ma mocniejsze wyróżnienie od pozostałych. Na 29 liczba szans jest pod etapem, a każdy etap ma osobne sumy dla walut. Po zamknięciu panelu na 30 można go ponownie otworzyć z tablicy przez „Ustaw etapy”. Licznik etapu na 30 filtruje listę po zmianie kolejności, z zachowaniem filtra waluty. Po ponownym kliknięciu wracają wszystkie etapy.
 
 Lokalne porównanie w tym samym Chromium obejmuje 67 tras. Udział dużych różnic spadł na 60 ekranach ze wspólną belką. W 53, 60–64 i 66 pozostał bez zmian. W 29 spadł z 17,26% do 15,90%, a w 30 z 19,35% do 19,02%. Lokalny raster fontu różni się od GitHub Actions. Oficjalne liczby w tabeli pochodzą nadal z artefaktu CI.
+
+### F2 · 01, 53 i 60–66 · F3 · 05 i 22
+
+[Prototyp a8d6998](https://github.com/Lipskus/MailLido/actions/runs/52925352455) · 579/579, w tym 501 testów przypisanych do rejestru. [Foundation a8d6998](https://github.com/Lipskus/MailLido/actions/runs/52925352532) · 9/9. Obejmuje kosz i synchronizację. Późniejsze zmiany mają oddzielne przebiegi.
+
+01 i 66 · Własna etykieta i oznaczenie ważnej rozmowy współdzielone przez mobilną i szeroką pocztę. Nie zmieniają szkicu telefonu ani innego wątku. W 53 i 60–64 poprawiono odstępy, położenie nagłówków i przycisków. W 66 poprawiono wysokość belki i położenie kontaktu.
+
+Lokalne porównanie dwóch serii zmian w tym samym Chromium i przy wymiarach makiet obejmuje 67 tras. Przed zmianami nawigacji, sprzedaży, logowania i rozmowy średnia dużych różnic wyniosła 13,32%, po nich 13,20%. Spadek odnotowano na wszystkich 67 trasach. Wynik nie oznacza odbioru. Liczby w tabeli pochodzą z odrębnego pomiaru w CI.
+
+F3 · Dodatkowa kontrola na końcu odczytu katalogu i eksportu. Dodano pięć przypadków utraty uprawnień w trakcie składania odpowiedzi i próbę przypisania CSV z v1 z odczytem historii w v1 oraz kontrolą widoczności osób w obu sesjach v2. [Zakres prób](product-pl/f3.md).

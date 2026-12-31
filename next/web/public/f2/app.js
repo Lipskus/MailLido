@@ -35,6 +35,8 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ star:'M12 2l3.08 6.25L22 9.25l-5 4.86 1.18 6.89L12 17.75 5.82 21 7 14.11 2 9.25l6.92-1z',
+ label:'M3 3h9l10 10-9 9L3 12zM7 7h1v1H7z',
  caution:'M12 3 2 21h20L12 3zM12 9v5M12 17v1',
  secure:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  upload:'M4 16v4h16v-4M12 16V3m-6 6 6-6 6 6',
@@ -356,7 +358,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','searchOrder','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['mailMarks','directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','searchOrder','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -673,6 +675,16 @@ const mobileText=(pl,de)=>phoneDE()?de:pl
 function phoneActions(){
  return row(btn('archive',mobileText('Archiwizuj','Archivieren')),btn('delay',mobileText('Odłóż','Zurückstellen')),btn('trash',mobileText('Do kosza','In den Papierkorb')),btn('next',mobileText('Następny wątek','Nächste Unterhaltung')),btn('quickMenu',mobileText('Działania','Aktionen')))
 }
+function threadMarkers(i){
+ const mark=s.mailMarks?.[i]||{}
+ const name=mobileText('Etykieta rozmowy','Unterhaltung beschriften')
+ return '<span class="threadMarks">'+iconBtn('markLabel','label',name).replace('<button','<button aria-haspopup="dialog"')+
+  iconBtn('markStar','star',mobileText('Ważna rozmowa','Wichtige Unterhaltung')).replace('<button','<button aria-pressed="'+!!mark.star+'"')+'</span>'
+}
+function threadBadge(i){
+ const mark=s.mailMarks?.[i]
+ return (mark?.star?'<span class="starred" aria-label="'+mobileText('Ważna rozmowa','Wichtige Unterhaltung')+'">★</span>':'')+(mark?.label?tag(esc(mark.label)):'')
+}
 function mobileConversation(i,c,person,thread){
  const name=i?person[0]:directoryName()
  const firm=i?recordLink(7,i,person[1]):currentEmployer()
@@ -681,7 +693,7 @@ function mobileConversation(i,c,person,thread){
  const labels=de?['Unterhaltung','Details','Verknüpfungen']:['Wątek','Szczegóły','Powiązania']
  const count=1+Number(!c.removedLetter)+(c.messages||[c.sent]).filter(Boolean).length
  const tabs=labels.map((label,j)=>btn('phoneTab:'+j,label+(j?'':' ('+count+')'),'flat').replace('<button','<button aria-pressed="'+(j===0)+'" aria-controls="phonePanel'+j+'"')).join('')
- const lead=stack(between(heading(esc(person[2])),btn('otherActions',de?'Mehr':'Więcej','flat')),
+ const lead=stack(between(heading(esc(person[2])),row(threadMarkers(i),btn('otherActions',de?'Mehr':'Więcej','flat'))),'<div class="threadMarkText">'+threadBadge(i)+'</div>',
   '<div class="phoneIdentity">'+ava(name)+stack(row('<b>'+profile+'</b>','/',firm),row(icon('mail'),esc(contactMail(i)),i?'':row(icon('phone'),esc(s.phone))))+'</div>',
   '<div class="phoneRelations">'+row(i?'':link(3,icon('archive')+' Porty'),i?'':link(31,stack(offer,primaryValue())),row(icon('user'),adam),c.task&&c.task.owner!==adam?row(icon('phone'),esc(c.task.owner)):'')+'</div>',
   '<div class="phoneTabs">'+tabs+'</div>')
@@ -733,8 +745,8 @@ function inbox(){
  const c=conversation(s.thread)
  const side=folders.map((t,j)=>(j===6?'<hr>':'')+btn('folder:'+j,icon(['chat','user','user','clock','user','clock','mail','send','mail','clock','archive','bin'][j])+' '+t+'<span>'+(mailbox(t).length+(j===7?letters.length:0)||'')+'</span>','flat '+(folder===t?'current':''))).join('')
  const size=s.mailSize||12,page=Math.max(0,Math.floor(visible.indexOf(i)/size))
- const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),iconBtn('findInFolder','search','Szukaj w folderze'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?letters.map(({letter,k})=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="'+mailURL(k)+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'</div></a>').join('')
- const tools=person?'<div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>'):''
+ const list='<div class="pad">'+between(btn('mailSize',size+' / str.','flat small'),iconBtn('findInFolder','search','Szukaj w folderze'),btn('folders',folder+' ▾','flat small'))+'</div>'+(folder==='Wysłane'?letters.map(({letter,k})=>btn('letter:'+k,stack(esc(letter.to),'<b>'+esc(letter.subject)+'</b>',esc(letter.body.slice(0,55))),'item flat full')).join(''):'')+(size<visible.length?between(page?btn('mailPage:'+(page-1),'←'):'','Strona '+(page+1),(page+1)*size<visible.length?btn('mailPage:'+(page+1),'→'):''):'')+visible.slice(page*size,(page+1)*size).map(k=>'<a class="item '+(k===i?'selected':'')+'" href="'+mailURL(k)+'">'+ava(people[k][0])+'<div class="grow"><time>'+people[k][3]+'</time><strong>'+people[k][0]+'</strong><b class="small">'+people[k][2]+'</b><small>'+(info[k]||people[k][1])+'</small>'+tag('Porty')+'<span data-inbox-mark="'+k+'">'+threadBadge(k)+'</span></div></a>').join('')
+ const tools=person?'<div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+threadMarkers(i)+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+'<div class="threadMarkText">'+threadBadge(i)+'</div>':''
  const body=person?
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?mobileText('Wczoraj','Gestern'):mobileText('21 sty, 10:15','21. Jan., 10:15'))+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter',mobileText('Usuń tylko tę wiadomość','Nur diese Nachricht löschen'))+'</details><hr>')+
  row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
@@ -1692,6 +1704,27 @@ function action(a,k){
    if(!val('threadNote'))return notice('Wpisz notatkę.')
    appendCaseNote(c,val('threadNote'),true);notice('Notatka dodana do rozmowy');break
  case 'returnMail':wakeConversation(c);s.view=c.folder;break
+ case 'markLabel':case 'markSave':case 'markStar':{
+  if(![1,66].includes(id)||delegate||limited()||s.withdrawn||!mailIds.includes(i)||!inMailbox(threadMailbox(i)))return
+  const mark=s.mailMarks?.[i]||{}
+  if(a==='markLabel')return show(stack(heading(mobileText('Etykieta rozmowy','Unterhaltung beschriften')),
+   esc(people[i][2]),input('threadLabel',mobileText('Moja etykieta','Meine Beschriftung'),mark.label||'','text','maxlength="32"'),
+   '<small>'+mobileText('Puste pole usuwa etykietę.','Ein leeres Feld entfernt die Beschriftung.')+'</small>',
+   row(btn('close',mobileText('Anuluj','Abbrechen')),btn('markSave:'+i,mobileText('Zapisz etykietę','Speichern'),'primary'))))
+  if(a==='markSave'){
+   if(!dialog.open||i!==+k||!field('threadLabel'))return
+   mark.label=val('threadLabel').trim()
+   dialog.close()
+  }else mark.star=!mark.star
+  s.mailMarks??={}
+  if(!mark.star&&!mark.label)delete s.mailMarks[i]
+  else s.mailMarks[i]=mark
+  persist()
+  for(const badge of root.querySelectorAll('.threadMarkText,[data-inbox-mark="'+i+'"]'))badge.innerHTML=threadBadge(i)
+  root.querySelector('[data-action=markStar]')?.setAttribute('aria-pressed',String(!!mark.star))
+  root.querySelector(a==='markStar'?'[data-action=markStar]':'[data-action=markLabel]')?.focus({preventScroll:true})
+  return
+ }
  case 'otherActions':return show((id===66?phoneActions():'')+$('.threadExtras').innerHTML)
  case 'task':if([2,35,36].includes(id))return show(taskForm());taskMode=true;break
  case 'focusContact':field('name')?.focus();return

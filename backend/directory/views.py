@@ -143,9 +143,22 @@ class Result(serializers.Serializer):
 
 
 def scope(user):
-    member = membership_for(user)
+    return _member_scope(membership_for(user))
+
+
+def _member_scope(member):
     qs = Person.objects.filter(merged_into=None)
-    return qs if member.role in ("admin", "owner") else qs.filter(owner=user)
+    return qs if member.role in ("admin", "owner") else qs.filter(owner_id=member.user_id)
+
+
+def _read_scope(member):
+    return (
+        member.pk,
+        member.organization_id,
+        member.role,
+        member.security_version,
+        member.can_export,
+    )
 
 
 def parse(cls, data):
@@ -168,7 +181,8 @@ def page(request):
         )
         .order_by("-primary", "identity_id")
     )
-    people = scope(request.user)
+    member = membership_for(request.user)
+    people = _member_scope(member)
     term = data["q"]
     if term:
         # Keep one row per person even when several addresses and companies match.
@@ -199,9 +213,14 @@ def page(request):
         people = filter_people(request.user, people, data["audience"])
     total = people.count()
     start = data["offset"]
+    items = PersonOutput(people[start : start + 50], many=True).data
+    # The count and prefetches are separate queries. Never deliver a page
+    # assembled under an earlier membership, even when it contains no rows.
+    if _read_scope(membership_for(request.user)) != _read_scope(member):
+        raise PermissionDenied("Directory access changed")
     return Response(
         {
-            "items": PersonOutput(people[start : start + 50], many=True).data,
+            "items": items,
             "total": total,
             "next_offset": start + 50 if start + 50 < total else None,
         }
