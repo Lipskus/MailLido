@@ -3551,7 +3551,7 @@ function agendaEntries(){
   const owner=task?.owner||c.agendaOwner||(!i?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
   const group=!task&&c.closedReason&&c.folder==='Archiwum'?'Wykonane':!task&&c.remindAt&&c.folder==='Odłożone'?'Odłożone':task?.result?'Wykonane':task?agendaDeadline(task.when||''):proposed?'Nadchodzące':c.reopened||!i?'Do odpowiedzi':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
   const priority=agendaPriority(i)
-  return {i,name,company,priority,subject:task||proposed?callTitle(i):subject,when:task?.when||(c.remindAt?new Date(c.remindAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
+  return {i,name,company,priority,call:!!task||proposed,subject:task||proposed?callTitle(i):subject,when:task?.when||(c.remindAt?new Date(c.remindAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
 }
 const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
@@ -3577,7 +3577,7 @@ function daily(){
  const work=s.agendaType
  const levels=agendaLevels
  const visible=scoped.filter(x=>(!s.priorityFilter||s.priorityFilter==='Wszystkie'||s.priorityFilter===x.priority)&&matchesGroup(x)&&
-  (!work||work==='Wszystkie'||(work==='Telefony'?x.task||!x.i:!x.task&&x.i)))
+  (!work||work==='Wszystkie'||(work==='Telefony'?x.call:!x.call)))
  if(s.agendaSort==='Firma')visible.sort((a,b)=>a.company.localeCompare(b.company,'pl'))
  if(s.agendaSort==='Priorytet')visible.sort((a,b)=>levels.indexOf(a.priority)-levels.indexOf(b.priority))
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
@@ -3587,7 +3587,7 @@ function daily(){
  const lines=order.map(group=>{
   const batch=groupRows(group)
   const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+t(group)+' · '+batch.length+'</th></tr>'
-  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i&&x.group==='Nadchodzące'?'phone':'mail')+esc(de&&(x.task||!x.i&&x.group==='Nadchodzące')?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
+  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.call?'phone':'mail')+esc(de&&(x.call)?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  if(!groups.includes('Bez terminu'))groups.push('Bez terminu')
@@ -3641,7 +3641,7 @@ function daily(){
   const person=i?recordLink(2,i,name):link(2,esc(name))
   const companyLink=i?recordLink(7,i,company):currentEmployer()
   const phone=task?.number||(!i?s.phone:'')
-  const proposed=!task&&!i&&current.group==='Nadchodzące'
+  const proposed=!task&&current.call
   const status=t(task?.result?'Wykonane':task?'Do wykonania':proposed?'Propozycja':current.group)
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
   if(dark){

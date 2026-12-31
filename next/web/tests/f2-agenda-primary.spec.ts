@@ -34,3 +34,24 @@ test('27 · primary conversation wakes on time, reopens on reply and retains tra
  await expect(page.locator('[data-agenda="0"]')).toHaveCount(1)
  await expect(page.locator('[data-action="agendaJob:0"]')).toHaveCount(0)
 })
+
+test('27 · primary conversation changes from a proposed call to a message after transfer',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ const item=page.locator('[data-action="agendaItem:0"]')
+ const kind=page.locator('[name=agendaType]')
+ await kind.selectOption('Telefony')
+ await item.click()
+ await page.locator('[data-action="manageCase:0"]').click()
+ await page.locator('[data-action="caseTransfer:0"]').click()
+ await expect(item).toHaveCount(0)
+ await kind.selectOption('Wiadomości')
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  await page.reload()
+  await expect(item).toHaveText('Re: Wdrożenie Marina Keeper')
+  await expect(page.locator('tr.chosen')).toContainText('Adam Kowalski')
+  await kind.selectOption('Telefony')
+  await expect(item).toHaveCount(0)
+  await kind.selectOption('Wiadomości')
+ }
+})

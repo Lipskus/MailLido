@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation d5ce80b](https://github.com/Lipskus/MailLido/actions/runs/52884835096) · 9/9 zadań, 434 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [be03e4c](https://github.com/Lipskus/MailLido/actions/runs/52885103493) · 493/493 prób prototypu, **0/67 identycznych PNG**. [Foundation c2ec040](https://github.com/Lipskus/MailLido/actions/runs/52886344616) · 9/9 zadań, 435 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1982,7 +1982,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 
 ### F3 · potwierdzenie 22 · b3298cf
 
-[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [434/434 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [435/435 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
 
 ### F2 · 54 · Dzisiaj i kolejka
 
@@ -2107,3 +2107,13 @@ Testowe API v2 wymaga przy PUT ustawień nagłówka X-Profile-Scope z odczytu fo
 ### F2 · 09 i 31 · historia scalenia na ekranach 02 i 13
 
 Zmiana nazwiska, firmy lub telefonu po scaleniu nie nadpisuje danych widocznych w porównaniu źródeł. Blokada wynikająca ze scalenia nie tworzy wstecz sprzeciwu na pierwszym rekordzie. Nagłówki porównania wskazują źródła. Sprawdzono lokalnie zmianę imienia i telefonu po scaleniu oraz widoczność ostatniego wiersza nad paskiem akcji przy szerokościach 1440, 1586 i 1920 px. [Test](../next/web/tests/f2-merge-address.spec.ts) oczekuje na CI.
+
+### F3 · potwierdzenie sesji formularza · c2ec040
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52886344616) · [435/435 Django](https://github.com/Lipskus/MailLido/actions/runs/52886344616/job/163727361478), 15/15 CRM i 2/2 odzyskiwania szkicu. Serwer odrzucił zapis poprzedniej sesji również z aktualnym tokenem CSRF drugiej osoby. Kontrola dostępu nie odczytuje opcji osobistych.
+
+### F2 · pomiar be03e4c i kolejne poprawki 04/67
+
+[493/493](https://github.com/Lipskus/MailLido/actions/runs/52885103493/job/163723137949) · 67 porównań z makietami, 134 widoki i kontrola elementów dla 360, 390, 1440 i 1920 px bez zgłoszeń. Średni udział pikseli o różnicy kanału powyżej 32 wynosi 13,87%. Żaden obraz nie jest identyczny z F1. Stan 59 prób po powrocie zgodny, obrazy po wygaśnięciu komunikatu identyczne dla 58 prób, w 47 różni się 8 pikseli o jeden poziom. Na listach 03/05/06 mieści się po 15 pełnych wierszy.
+
+Po tym pomiarze ujednolicono filtr telefonu i wiadomości z rodzajem sprawy w panelu. Po przekazaniu propozycja telefonu przechodzi do wiadomości, sprawdzono lokalnie w obu motywach. W ciemnym widoku wyrównano filtry, opisy i odstępy. Testy późniejszych zmian są osobnymi przebiegami.

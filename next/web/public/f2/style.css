@@ -3032,3 +3032,19 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{margin-block:.5em;padding-block:.42em}
  main[data-screen="13"] .mergeDesk .module>aside .mergeRelations .between{padding-block:.16em}
 }
+
+@media(min-width:1201px){
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding:.69em .91em}
+ .nightDesk>section:nth-child(2) .agendaControls>.row{gap:.47em;align-items:center}
+ .nightDesk>section:nth-child(2) .agendaControls>.row>label{display:grid;grid-template-columns:1fr;gap:.18em;min-width:0;flex:1 1 9.5em}
+ .nightDesk>section:nth-child(2) .agendaControls>.row>label:last-of-type{flex-grow:1.55}
+ .nightDesk>section:nth-child(2) .agendaControls>.row>label>select{width:100%;margin:0;min-width:0}
+ .nightDesk>section:nth-child(2) .agendaControls>.row>.grow{flex:0}
+ .nightDesk>section:nth-child(2) .agendaControls>.row>.tag{align-self:flex-end;margin-bottom:.3em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding:.32em .45em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{padding-block:.25em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact dd{font-weight:550}
+ .nightDesk>aside .agendaContact :is(a,dd){line-height:1.3}
+ .nightDesk>section:first-child .agendaScopes{padding-bottom:.42em}
+ main[data-screen="67"] .nightDesk>section:first-child>.stack>.row{padding-block:.13em}
+}
