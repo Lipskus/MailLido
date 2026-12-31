@@ -28,6 +28,8 @@
 
 **F2 · pola własne 11, próby 09 i 51.** Zmiana filtra i odświeżenie zachowują szkic wraz z numerem wersji. Zapis nazwy nie zapisuje zakresu. Poprzedni filtr nie zastępuje nowego po zapisie pola. W edytorze klucz jest obok etykiety, opis walidacji poprzedza zakres, a ostrzeżenie i zapis są poniżej przykładu. Lokalnie 58/58 prób, w tym 12 szerokości. Chromium potwierdził powrót szkicu, wykrycie konfliktu po zmianie wersji w drugiej karcie oraz osobny zapis etykiety na telefonie.
 
+**F2 · karta szansy 31, próby 19 i 20.** Karta EUR pokazuje propozycję telefonu z agendy. Przed zapisem nie ma zadania na tablicy. Lista uczestników rozdziela opiekuna i wykonawcę telefonu. Poprawiono też układ paska etapów przy 901–1100 px. Lokalnie 61/61 prób. Trwa próba karty EUR w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|
