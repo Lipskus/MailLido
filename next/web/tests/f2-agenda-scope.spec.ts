@@ -344,3 +344,24 @@ test('27 · numer w szczegółach agendy otwiera tę samą rozmowę w obu motywa
   await expect(page.locator('.thread')).toContainText('marta@port.example')
  }
 })
+
+test('27 · sortowanie zadań według terminu uwzględnia dzień i godzinę obu formatów',async({page})=>{
+ for(const [id,date] of ['01.02.2025 09:00','2025-01-24T12:45','24.01.2025 09:00'].entries()){
+  await page.goto('/f2/#/poczta/marta?list='+id)
+  await page.locator('[name=number]').fill('55512345'+id)
+  await page.locator('[name=when]').fill(date)
+  await page.locator('[data-action=saveTask]').click()
+ }
+ await page.goto('/f2/#/dzisiaj')
+ await page.locator('[data-action="agendaItem:1"]').click()
+ await page.locator('[name=agendaNote]').fill('Po rozmowie')
+ await page.locator('[name=agendaSort]').selectOption('Termin')
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  await page.reload()
+  const dates=page.locator('tr[data-agenda-group="Nadchodzące"] [data-agenda]')
+  expect(await dates.evaluateAll(items=>items.map(x=>x.getAttribute('data-agenda')))).toEqual(['2','1','0'])
+  await expect(page.locator('tr.chosen [data-agenda]')).toHaveAttribute('data-agenda','1')
+  await expect(page.locator('[name=agendaNote]')).toHaveValue('Po rozmowie')
+ }
+})

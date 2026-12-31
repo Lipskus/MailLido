@@ -3767,3 +3767,30 @@ main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid
 .folderMatch:not([hidden]){display:block;padding:.85em;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;overflow-wrap:anywhere}
 .folderMatch:is(:hover,:focus-visible){background:var(--sel);outline-offset:-3px}
 .folderMatch small{color:var(--accent)}
+
+@media(min-width:1350px){
+ main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child a{font-size:1.13em;padding:.79em .4em .72em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll th{padding-block:.88em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.36em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait .avatar{width:2.28em;height:2.28em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(2){width:24%}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.88em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen .agendaSubject button{font-weight:600}
+}
+@media(forced-colors:none){
+ .nightDesk input[data-agenda],.nightDesk #agendaAll{appearance:none;display:inline-grid;place-content:center;background:transparent;border:1.6px solid #becbd6;border-radius:.24em;cursor:pointer}
+ .nightDesk #agendaAll{height:1.24em;width:1.24em;vertical-align:middle}
+ .nightDesk input[data-agenda]:checked,.nightDesk #agendaAll:is(:checked,:indeterminate){border-color:var(--accent);background:var(--sel)}
+ .nightDesk :is(input[data-agenda],#agendaAll):checked::before{content:"";width:.32em;height:.62em;border:solid var(--accent);border-width:0 .16em .16em 0;transform:translateY(-.05em) rotate(45deg)}
+ .nightDesk #agendaAll:indeterminate::before{content:"";width:.67em;height:.14em;background:var(--accent);border:0;transform:none}
+}
+
+@media(min-width:1200px){
+ .ops .opsChart>aside>.stack>*+*,.ops .opsChart>section>.stack>*+*{margin-top:.48em}
+ .ops .opsChart .opsStorage .stack>*+*{margin-top:.35em}
+ .ops .opsChart .opsWaiting{padding-block:.6em;gap:.45em .7em}
+ .ops .opsChart .opsWaiting>*{margin-top:0}
+ .ops .opsChart td,.ops .opsChart th{padding-block:.56em}
+ .ops .opsTeam .stack>.scroll{margin-top:.42em}
+ .ops .opsTeam td,.ops .opsTeam th{padding-block:.5em}
+}

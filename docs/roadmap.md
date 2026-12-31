@@ -2557,3 +2557,9 @@ Szkic wyniku rozmowy zapisuje się przy wybranym kontakcie. Po zamknięciu okna 
 ### F2 · raport operacyjny na telefonie
 
 [afd62aa](https://github.com/Lipskus/MailLido/actions/runs/52919477157) i [21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694001) · 565/565 testów, 487 z rejestru. W obu przebiegach próba 16 przeszła, ale kontrola wizualna zatrzymała zadanie. Ekran 38 przy szerokości 360 px zostawiał 104 px na podpis i pole wyboru wykonawcy. Przy 390 px pozostawały 134 px. Podpis przeniesiono nad listę. Nowa próba mierzy liczbę wierszy tekstu, odstęp i prawą krawędź pola. Do czasu potwierdzenia pozostaje poprzedni pełny wynik.
+
+### F2 · terminy na 04 i 67, obciążenie na 38
+
+Wybór „Termin” porządkuje zadania w obrębie grupy według daty i godziny. Ten sam sposób porównania stosuje się do najbliższego terminu. Wcześniej porównanie napisów stawiało 1 lutego przed 24 stycznia. Próba obejmuje obydwa formaty daty, utrzymanie szkicu i wybranego telefonu po zmianie motywu. Na 67 zmieniono wysokość wierszy i pola zaznaczenia. Na 38 zmniejszono pionowe odstępy na dużych ekranach.
+
+[7f79470](https://github.com/Lipskus/MailLido/actions/runs/52919945908) · 566/566 testów, w tym godzina próby obu kopii i jej wycofanie. W tym przebiegu nadal występuje podział podpisu na ekranie 38. Poprawkę sprawdza [2123668](https://github.com/Lipskus/MailLido/actions/runs/52921336916).

@@ -3979,14 +3979,31 @@ function upcomingMeetings(){
  const links=agendaMeetings().slice(0,3).map(m=>btn('meet:'+m.key,row(icon('date'),'<time>'+shortDate(m.date)+' · '+esc(m.time)+'</time>',esc(m.subject)),'flat full'))
  return '<div class="nextMeetings">'+stack(heading(agendaText('Najbliższe spotkania')),...(links.length?links:[agendaText('Brak zaplanowanych spotkań.')]),link(33,agendaText('Otwórz kalendarz')))+'</div>'
 }
-function agendaDeadline(when){
+function agendaDayKey(when){
  const local=when.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/)
  const iso=when.match(/\b(\d{4})-(\d{2})-(\d{2})(?=T|\b)/)
- if(!local&&!iso)return 'Do ustalenia'
+ if(!local&&!iso)return ''
  const [year,month,day]=local?[local[3],local[2],local[1]]:iso.slice(1)
  const date=[year,month.padStart(2,'0'),day.padStart(2,'0')].join('-')
  const value=new Date(date+'T00:00:00Z')
- if(!Number.isFinite(value.getTime())||value.toISOString().slice(0,10)!==date)return 'Do ustalenia'
+ return Number.isFinite(value.getTime())&&value.toISOString().slice(0,10)===date?date:''
+}
+function agendaTimeKey(entry){
+ const when=entry.when||''
+ if(!entry.task&&entry.call)return '2025-01-24T12:30'
+ if(entry.group==='Odłożone'&&conversation(entry.i).remindAt)return new Date(conversation(entry.i).remindAt).toISOString()
+ const day=agendaDayKey(when)
+ const clock=when.match(/(?:^|[T\s])([01]?\d|2[0-3]):([0-5]\d)\b/)
+ if(!day&&(entry.task||!clock))return '~'
+ return (day||agendaDate)+'T'+(clock?clock[1].padStart(2,'0')+':'+clock[2]:'23:59')
+}
+function agendaByTime(a,b){
+ const left=agendaTimeKey(a),right=agendaTimeKey(b)
+ return left===right?a.i-b.i:left<right?-1:1
+}
+function agendaDeadline(when){
+ const date=agendaDayKey(when)
+ if(!date)return 'Do ustalenia'
  return date===agendaDate?'Dzisiaj':date<agendaDate?'Zaległe':'Nadchodzące'
 }
 let reminderTimer
@@ -4062,6 +4079,7 @@ function daily(){
  const levels=agendaLevels
  const visible=scoped.filter(x=>(!s.priorityFilter||s.priorityFilter==='Wszystkie'||s.priorityFilter===x.priority)&&matchesGroup(x)&&
   (!work||work==='Wszystkie'||(work==='Telefony'?x.call:!x.call)))
+ if(s.agendaSort==='Termin')visible.sort(agendaByTime)
  if(s.agendaSort==='Firma')visible.sort((a,b)=>a.company.localeCompare(b.company,'pl'))
  if(s.agendaSort==='Priorytet')visible.sort((a,b)=>levels.indexOf(a.priority)-levels.indexOf(b.priority))
  const current=visible.find(x=>x.i===s.agendaId)||visible[0]
@@ -4097,11 +4115,11 @@ function daily(){
  const groupPicker=agendaSelect('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie')
  const menu=btn('menu',t('Wszystkie widoki'))
  const head=dark?title(t('Dzisiaj'),stamp,spacer,ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,...health,menu)
- const controls='<div class="agendaControls">'+row(groupPicker,agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
+ const controls='<div class="agendaControls">'+row(groupPicker,agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet','Termin'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>'+(de?'Ausgewählt: ':'Zaznaczono: ')+chosen.length+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
  const undated=entries.filter(x=>x.group==='Bez terminu'||x.group==='Do ustalenia')
  const emptyMine=filter==='Moje'&&!scoped.some(x=>['Zaległe','Dzisiaj','Do odpowiedzi'].includes(x.group))
- const next=scoped.filter(x=>x.group==='Nadchodzące').sort((a,b)=>a.when.localeCompare(b.when,'pl'))[0]
+ const next=scoped.filter(x=>x.group==='Nadchodzące').sort(agendaByTime)[0]
  const shortcuts=filter==='Moje'?row(emptyMine?(de?'Heute keine Rückstände.':'Brak własnych zaległości na dziś.')+(next?(de?' Nächster Termin · ':' Kolejny termin · ')+esc(agendaTime(next.when)):''):'',btn('agendaUndated',t('Bez terminu')+' ('+undated.length+')','small'),link(32,t('Wszystkie zadania'))):''
  const left=controls+shortcuts+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="'+(de?'Alle sichtbaren Vorgänge auswählen':'Zaznacz wszystkie widoczne sprawy')+'"> '+t('Zadanie / Wątek')+'</th><th>'+t(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>'+t('Właściciel')+'</th><th>Termin</th>':'<th>Termin</th><th>'+t('Przypisane')+'</th>')+(dark?'<th>'+t('Priorytet')+'</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
  const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
