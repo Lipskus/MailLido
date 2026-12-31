@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [8bf7ab3](https://github.com/Lipskus/MailLido/actions/runs/53035898253) · 703/703 prób prototypu, **0/67 identycznych PNG**, średnio 13,40% dużych różnic. [Foundation 8bf7ab3](https://github.com/Lipskus/MailLido/actions/runs/53035898251) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [776edba](https://github.com/Lipskus/MailLido/actions/runs/53038822093) · 704/704 prób prototypu, **0/67 identycznych PNG**, średnio 13,40% dużych różnic. [Foundation 776edba](https://github.com/Lipskus/MailLido/actions/runs/53038822158) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Dwa pakiety prac
 
@@ -31,7 +31,7 @@ Dla wersji e792995 w porównaniu z [d025464](https://github.com/Lipskus/MailLido
 
 **Co pozostaje do odbioru**
 
-- **F2, wygląd.** Największy udział dużych różnic względem PNG mają ekrany 67 (21,17%), 30 (19,58%), 55 (19,36%), 13 (17,82%), 26 (17,66%). Przy ocenie obowiązują [korekty F1](product-pl/f1/przeglad.md). Sam pomiar pikseli nie odróżnia ich od błędów układu.
+- **F2, wygląd.** Największy udział dużych różnic względem PNG mają ekrany 67 (21,17%), 30 (19,57%), 55 (19,35%), 13 (17,83%), 26 (17,67%). Przy ocenie obowiązują [korekty F1](product-pl/f1/przeglad.md). Sam pomiar pikseli nie odróżnia ich od błędów układu.
 - **F2, zachowanie.** [Rejestr prób](product-pl/f2-proby.md) oddziela sprawdzone warianty od dalszych integracji. Wynik powrotów dotyczy widoku po ustabilizowaniu. Weryfikacja rzeczywistych dostawców i urządzeń pozostaje poza symulacją.
 - **F3.** Podstawy potwierdzone w CI. [Katalog v2](product-pl/f3.md) jest w środowisku testowym. Przełączenie rzeczywistych danych pozostaje otwarte.
 - **F4.** Pilotaż dodawania i cofania CSV na 09–10 działa w izolacji. Pozostają mapowanie w interfejsie i korekta istniejących danych.
@@ -3049,3 +3049,7 @@ Dodatkowo lokalnie sprawdzono 114 układów po interakcji. Na 04 i 67 zaznaczono
 ### F2 · pomiar 8bf7ab3
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/53035898253) · 703/703 testów. W 113 plikach z rejestru scenariuszy wykonano 625 testów. Sprawdzono 228 odnośników, 59 stabilnych powrotów i 268 układów kontrolek. Średni udział dużych różnic to 13,40%. Po dodaniu akcji i oznaczeń udział dużych różnic wzrósł z 13,4000% do 13,4019%. Wzrost na pięciu ekranach wynosi od 0,002 do 0,068 p.p., na 62 ekranach wynik się nie zmienił. Nadal 0/67 identycznych obrazów. [Szczegóły zmian](product-pl/f2-pomiary.md).
+
+### F2 · pomiar 776edba
+
+[Chromium](https://github.com/Lipskus/MailLido/actions/runs/53038822093) · 704/704 testów. W 113 plikach z rejestru scenariuszy wykonano 626 testów. Sprawdzono 228 odnośników, 59 stabilnych powrotów i 268 układów kontrolek. Średni udział dużych różnic to 13,40%. Przycisk „Nowe” ma ikonę SVG. Na 04 i 67 klawiatura obsługuje przejście między sprawami i powrót do wiersza. Względem 8bf7ab3 niższy udział dużych różnic ma 41 widoków, wyższy 19. Nadal 0/67 identycznych obrazów. [Szczegóły zmian](product-pl/f2-pomiary.md).
