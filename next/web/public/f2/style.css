@@ -3434,3 +3434,23 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  .apiDesk .keyPermissions label{grid-template-columns:1.55em 1fr}
  .apiDesk .keyPermissions label span{grid-column:2}
 }
+
+.dispatchRows input[name=queueChoice]{margin-right:.6em;vertical-align:middle}
+.dispatchRows .scroll td button[data-action^="batch:"]:before{display:none}
+@media(min-width:1301px){
+ main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child{gap:.52em;align-items:center;font-size:.95em}
+ .dispatchRows>section .row:has([name=queueTerm]) :is(input,select){margin-top:0}
+ .dispatchRows>section .row:has([name=queueTerm]) [name=queueSender]{max-width:13.8em}
+ main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child label:has([name=queueTerm]){flex:1 1 9.5em}
+ main[data-screen="26"] .dispatchRows [name=queueChoice]{width:1.12em;height:1.12em;margin:0 1.65em 0 .25em;vertical-align:middle;accent-color:var(--accent);cursor:pointer}
+ main[data-screen="26"] .dispatchRows>section .scroll td button[data-action^="batch:"]:before{display:none}
+ main[data-screen="26"] .dispatchRows>section .scroll:has([data-action^="batch:"]) th:first-child{padding-left:3.85em}
+ main[data-screen="26"] .dispatchRows>section .scroll:has([data-action^="batch:"]) td{height:2.48em}
+ main[data-screen="26"] .dispatchRows>aside>.stack:first-child{padding:.75em}
+ main[data-screen="26"] .dispatchRows aside>.stack>.stack>.scroll td{padding-block:.27em}
+ main[data-screen="26"] .dispatch .weekPlan td{height:7.25em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{height:3.2em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.8em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaName{line-height:1.26}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{gap:1em}
+}

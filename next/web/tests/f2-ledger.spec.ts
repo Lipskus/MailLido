@@ -204,3 +204,18 @@ test('40 · pojemność i przejście do diagnostyki dotyczą wyłącznie wybrane
  await page.locator('.ops a').filter({hasText:'Sprawdź połączenie'}).click()
  await expect(page.locator('.accountDesk .inspector')).toContainText('Diagnostyka · hello@zespol.example')
 })
+
+test('34 · Enter w filtrze kolejki zachowuje fokus i pozwala wrócić do partii',async({page})=>{
+ await page.goto('/f2/#/kolejka-wysylek')
+ const search=page.locator('[name=queueTerm]')
+ await search.fill('nieznany-odbiorca')
+ await search.press('Enter')
+ await expect(search).toBeFocused()
+ await expect(page.locator('.dispatchRows>section')).toContainText('Brak nowych udziałów')
+ await search.clear()
+ await search.press('Enter')
+ const choice=page.locator('.dispatchRows [name=queueChoice]').nth(1)
+ await choice.click()
+ await expect(choice).toBeChecked()
+ await expect(page.locator('.dispatchRows [data-action^="batch:"]').nth(1)).toHaveAttribute('aria-pressed','true')
+})

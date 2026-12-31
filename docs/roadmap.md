@@ -800,7 +800,7 @@ Podgląd scalenia pokazuje firmę, właściwy wątek, telefon po utworzeniu zada
 
 W b141cc1 przeszło [294/294 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52806656669) i [8/8 zadań Foundation](https://github.com/Lipskus/MailLido/actions/runs/52806656706). Chromium przy powiększeniu 2× zmienił szerokość z 1440 do 720 CSS px, wysokość wyniosła 406, dokument miał 720 px szerokości. Działają powrót z diagnostyki i wybór jednego odsyłacza do wątku.
 
-U4 wymaga przyjęcia przekazania własności. Dodano usługę w wydzielonym katalogu i testy na sesjach Django. Dotychczasowy mechanizm produkcyjny v1 pozostaje jednostronny. Zmiana nie włącza produkcyjnego API ani nie przekazuje własności instalacji.
+U4 wymaga przyjęcia przekazania własności. Dodano usługę w wydzielonym katalogu i testy na sesjach Django. Na tym etapie mechanizm v1 był jednostronny. Zmianę v1 zweryfikowano później na 205ed19. Zmiana nie włącza produkcyjnego API ani nie przekazuje własności instalacji.
 
 ### F2 · 48 i 59 · propozycja zmiany właściciela
 
@@ -2387,3 +2387,7 @@ Dodano wyszukiwanie członków po nazwie, adresie i roli, osobną kolumnę obsza
 ### F2 · 41 · zakresy tokenu
 
 Formularz zaczyna się na wysokości zakładek. Każdy z dziesięciu zakresów ma widoczny kod i opis. Szukanie po kodzie działa także w tabeli. Anulowanie wymiany czyści pola bez unieważnienia poprzedniego klucza. Test 22 sprawdza filtr i uprawnienia po anulowaniu. Kodów używa wyłącznie symulacja F2.
+
+### F2 · 26 i 67 · kolejka i agenda
+
+W kolejce przesunięto zaznaczenie do kolumny terminu, zmniejszono odstępy w szczegółach i zmieniono układ filtrów. Enter w wyszukiwaniu ma zachowywać fokus. W ciemnej agendzie dostosowano wysokość wierszy i odstęp od pola wyboru. Plan i dane pozostają wspólne z jasnym widokiem.
