@@ -343,14 +343,14 @@ def alias_refusal(intent):
     return linked_address_refusal(intent.contact_id)
 
 
-def linked_address_refusal(identity_id):
+def linked_address_refusal(identity_id, *, reviewed=None):
     """Check current personal links, including changes during the public round trip."""
     people = list(
         PersonAddress.objects.filter(identity_id=identity_id, person__merged_into=None).values_list(
             "person_id", flat=True
         )[:2]
     )
-    if len(people) != 1:
+    if len(people) != 1 or (reviewed is not None and people[0] != reviewed):
         return True
     aliases = (
         PersonAddress.objects.filter(person_id=people[0])

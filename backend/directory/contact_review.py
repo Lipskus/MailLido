@@ -117,8 +117,11 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         or not intent.recipient_link_id
         or not intent.unsubscribe_url
         or intent.unsubscribe_url not in intent.text
-        or not scope(user).filter(addresses__identity_id=intent.contact_id).exists()
     ):
+        raise Conflict()
+    linked = scope(user).filter(addresses__identity_id=intent.contact_id)
+    people = list(linked.values_list("pk", flat=True)[:2])
+    if len(people) != 1:
         raise Conflict()
     if intent.step:
         previous = intent.predecessor
@@ -153,7 +156,9 @@ def fingerprint(user, member, intent, subscription, basis, payload=None):
         raise Conflict() from error
     if payload is not None:
         payload["files"] = files
+        payload["person_id"] = people[0]
     fields = [
+        str(people[0]),
         [(item["name"], hashlib.sha256(item["data"]).hexdigest()) for item in files],
         member.role,
         intent.sender_name,

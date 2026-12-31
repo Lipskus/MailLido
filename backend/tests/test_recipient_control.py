@@ -1552,3 +1552,46 @@ def test_alias_change_during_final_public_status(prepared_review, local_receiver
     assert seen == ["status"]
     assert deliver(intent.pk, edge) == "not_claimed"
     assert len(local_receiver.messages) == SendAttempt.objects.count() == int(allowed)
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+@pytest.mark.parametrize("phase", ["before", "during"])
+def test_review_does_not_follow_address_to_another_person(
+    prepared_review, local_receiver, kind, phase
+):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="Marina")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    person = Person.objects.get(owner=user)
+    Campaign.objects.filter(pk=intent.campaign_id).update(state="running")
+    if kind == "cold":
+        reserve_first_contact(user, person.pk, intent.pk)
+    other = Person.objects.create(owner=user, name="Inna osoba")
+    original = edge.call
+    seen = []
+
+    def reassign():
+        addresses = PersonAddress.objects.filter(person=person, identity=contact.identity)
+        assert addresses.update(person=other) == 1
+
+    def status(operation, data):
+        response = original(operation, data)
+        if operation == "status":
+            seen.append(operation)
+            if phase == "during":
+                reassign()
+        return response
+
+    if phase == "before":
+        reassign()
+    edge.call = status
+    assert deliver(intent.pk, edge) == "contact_blocked"
+    assert seen == (["status"] if phase == "during" else [])
+    assert deliver(intent.pk, edge) == "not_claimed"
+    intent.refresh_from_db()
+    assert intent.state == "blocked"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()

@@ -1112,9 +1112,9 @@ function tasks(){return workQueue()}
 function show(html){dialog.innerHTML=stack(between('<b>MailLido</b>',btn('close',mobileText('Zamknij ×','Schließen ×'))),html);if(!dialog.open)dialog.showModal()}
 let timer
 function notice(msg){
- const live=dialog.open&&dialog.querySelector('.newRecord [role=alert]')
+ const live=dialog.open&&dialog.querySelector('.newRecord [role=alert],.ruleError')
  if(live){live.textContent=msg;return}
- clearTimeout(timer);$('[role=status]').textContent=msg;timer=setTimeout(()=>$('[role=status]').textContent='',3500)}
+ clearTimeout(timer);$('body > [role=status]').textContent=msg;timer=setTimeout(()=>$('body > [role=status]').textContent='',3500)}
 const field=k=>document.querySelector((dialog.open?'dialog ':'main ')+'[name="'+k+'"]')
 const val=k=>field(k)?.value.trim()||''
 function render(){
@@ -4492,16 +4492,45 @@ function decisionDesk(intro){
  return intro+'<nav class="ruleViews">'+row(...controls,link(35,'Reguły automatyzacji'))+'</nav>'+
   '<div class="decisionDesk'+(work?'':' journalOnly')+'">'+(work?queue+proposal:'')+history('ok')+history('error')+'</div>'
 }
+const ruleTriggers=['Potwierdzono zainteresowanie','Zapis na listę','Brak odpowiedzi','Zmiana etapu']
+const draftActions=['Zleć telefon','Zaproponuj przypomnienie','Powiadom opiekuna']
+function ruleDrafts(){
+ return s.ruleDrafts??[
+  {name:'Seria powitalna Marina Keeper',trigger:ruleTriggers[1],action:draftActions[2]},
+  {name:'Reaktywacja nieaktywnych kontaktów',trigger:ruleTriggers[2],action:draftActions[1]}]
+}
+function editAutomation(index){
+ const draft=index==='new'?{}:ruleDrafts()[index]
+ if(!draft)return
+ show(stack(heading(draft.name?'Edytuj wersję roboczą':'Nowa automatyzacja'),
+  input('automationName','Nazwa automatyzacji',draft.name,'text','maxlength="80"'),
+  select('automationTrigger','Wyzwalacz',ruleTriggers,draft.trigger),
+  select('automationAction','Akcja',draftActions,draft.action),
+  'Wersja robocza nie wykonuje akcji.','<div class="ruleError" role="alert"></div>',btn('saveAutomation:'+index,'Zapisz wersję roboczą','primary')))
+}
 function automation(){
- const head=title('Automatyzacje',spacer,link(36,'Decyzje i wykonania'),btn('menu','Wszystkie widoki'))
- const events=s.ruleEvents||[]
- const left=stack(heading('Automatyzacje'),row(tag(s.rulePaused?'Wstrzymane (1)':'Aktywne (1)'),link(36,'Decyzje ('+Number(!s.ruleApplied&&!s.rejected)+')')),
-  table('Nazwa|Wyzwalacz|Wykonania',[[stack('<b>Telefon po odpowiedzi</b>',tag(s.rulePaused?'Wstrzymana':'Dostępna')),'Potwierdzono zainteresowanie',events.filter(e=>e.kind==='ok').length]]),
-  heading('Ostatnia decyzja'),events.length?event(esc(events[0].result),esc(events[0].person)+' · '+esc(events[0].employer),esc(events[0].when)):'Brak decyzji',panels(35).main)
- const middle=stack(heading('Kiedy potwierdzono zainteresowanie'),tag(s.rulePaused?'Wstrzymana':'Dostępna'),...[['Kiedy','Potwierdzono zainteresowanie'],['Jeśli','Kampania Porty'],['Wtedy','Zleć telefon'],['Przed zapisem','Sprawdź istniejące zadanie']].map(([k,v])=>box(heading(k),v)),btn('simulate','Symuluj regułę','primary'),s.log[35]?mint(esc(s.log[35])):'')
- const right=stack(heading('Ustawienia'),extraPanel(35),heading('Kontrola przed wykonaniem'),list(['Kontakt',esc(directoryName())],['Firma',currentEmployer()],['Wynik',esc(ruleSummary())]),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
+ const head=title('<small>Narzędzia / Automatyzacje</small>Automatyzacje',spacer,btn('newAutomation:new','+ Nowa automatyzacja','primary'),btn('menu','Wszystkie widoki'))
+ const events=s.ruleEvents||[],drafts=ruleDrafts()
+ const left=stack(row(btn('ruleTab:live',(s.rulePaused?'Wstrzymane':'Aktywne')+' (1)',s.showRuleDrafts?'flat':'current'),btn('ruleTab:drafts','Wersje robocze ('+drafts.length+')',s.showRuleDrafts?'current':'flat')),
+  '<div class="ruleSearch"><input type="search" aria-label="Szukaj automatyzacji" placeholder="Szukaj automatyzacji…">'+select('triggerFilter','',['Wszystkie wyzwalacze',...ruleTriggers],null,'Filtr wyzwalaczy')+'</div>',
+  '<div class="ruleList">'+table('Automatyzacja|Wyzwalacz|Uruchomienia',s.showRuleDrafts?drafts.map((d,i)=>[btn('newAutomation:'+i,esc(d.name),'flat')+'<small>'+esc(d.action)+'</small>',esc(d.trigger),'–']):[[stack('<b>Telefon po odpowiedzi</b>',tag(s.rulePaused?'Wstrzymana':'Dostępna')),icon('mail')+' Potwierdzono zainteresowanie',events.filter(e=>e.kind==='ok').length]])+'<p aria-live="polite" hidden>Brak pasujących automatyzacji</p></div>',
+  panels(35).main,heading('Ostatnia decyzja'),events.length?event(esc(events[0].result),esc(events[0].person)+' · '+esc(events[0].employer),esc(events[0].when)):'Brak decyzji')
+ const middle=stack(heading('Kiedy potwierdzono zainteresowanie'),row(tag(s.rulePaused?'Wstrzymana':'Aktywna'),link(36,'Decyzje i wykonania')),
+  ...[['send','Kiedy','Potwierdzono zainteresowanie'],['label','Jeśli','Kampania Porty'],['date','Utwórz zadanie','Zleć telefon · '+ewa],['check','Sprawdź istniejące','Sprawdź istniejące zadanie']].map(([key,k,v])=>box(icon(key),heading(k),v)),
+  heading('Przykładowy wynik'),row(icon('user'),esc(directoryName()),currentEmployer()))
+ const right=stack(heading('Ustawienia'),extraPanel(35),heading('Kontrola przed wykonaniem'),list(['Kontakt',esc(directoryName())],['Firma',currentEmployer()],['Wynik',esc(ruleSummary())]),btn('simulate','Symuluj regułę','primary'),s.log[35]?mint(esc(s.log[35])):'',heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+document.addEventListener('input',e=>{
+ if(!e.target.closest('.ruleSearch'))return
+ const q=root.querySelector('.ruleSearch input').value.trim().toLocaleLowerCase('pl')
+ const filter=root.querySelector('.ruleSearch select')
+ const list=root.querySelector('.ruleList')
+ for(const tr of list.querySelectorAll('tbody tr')){
+  tr.hidden=!tr.cells[0].textContent.toLocaleLowerCase('pl').includes(q)||(filter.selectedIndex>0&&tr.cells[1].textContent.trim()!==filter.value)
+ }
+ list.querySelector('[aria-live]').hidden=!!list.querySelector('tbody tr:not([hidden])')
+})
 const historicalPair=key=>['20261227','20261226','20261225'].includes(key)
 function transferredPair(key){
  return historicalPair(key)||!!s.pairSent?.[key]
@@ -6584,6 +6613,18 @@ function extra(a,k){
   if(!val('manual')||!Number.isInteger(+val('manual'))||+val('manual')<0)return notice('Wpisz poprawną liczbę wiadomości.')
   if(+val('manual')<(s.manualAccepted?.[email]||0))return notice('Liczba nie może być mniejsza niż liczba przyjętych wiadomości.')
   s.manual=+val('manual');s.queuePage=0;delete s.openBatch;if(s.fields[24])delete s.fields[24].manual;shareState();break
+ case 'ruleTab':if(id!==35)return;s.showRuleDrafts=k==='drafts';break
+ case 'newAutomation':if(id===35)editAutomation(k);return
+ case 'saveAutomation':{
+  if(id!==35||!dialog.open)return
+  const name=val('automationName'),trigger=val('automationTrigger'),action=val('automationAction')
+  if(!name||name.length>80)return notice('Wpisz nazwę automatyzacji do 80 znaków.')
+  const drafts=ruleDrafts().slice()
+  if(!ruleTriggers.includes(trigger)||!draftActions.includes(action)||(k!=='new'&&!drafts[k]))return
+  if(drafts.some((d,i)=>String(i)!==k&&d.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl')))return notice('Ta nazwa wersji roboczej jest zajęta.')
+  drafts[k==='new'?drafts.length:k]={name,trigger,action}
+  s.ruleDrafts=drafts;s.showRuleDrafts=true;dialog.close();break
+ }
  case 'toggleRule':s.rulePaused=!s.rulePaused;break
  case 'ruleHistory':{
   if(id!==36||!['all','ok','error','pending'].includes(k))return

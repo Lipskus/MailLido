@@ -312,7 +312,8 @@ def deliver(intent_id, edge=None, transport=submit):
             }:
                 from directory.acquisition import linked_address_refusal
 
-                if linked_address_refusal(intent.contact_id):
+                reviewed = reviewed_payload.get("person_id")
+                if reviewed is None or linked_address_refusal(intent.contact_id, reviewed=reviewed):
                     intent.state = "blocked"
                     intent.save(update_fields=["state"])
                     audit(campaign.created_by, "directory.contact_blocked", intent.pk)

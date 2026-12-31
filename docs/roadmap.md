@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 7b9a370](https://github.com/Lipskus/MailLido/actions/runs/52931623222) · 9/9 zadań, 627 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534660) · 9/9 zadań, 627 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2667,3 +2667,11 @@ Względem a8d6998 udział dużych różnic spadł na wszystkich 67 ekranach. Śr
 W F2 dostęp Ewy do rozmowy Marty na 01–02 nie otwiera już tej rozmowy pod adresem innego rekordu. Zadanie 32 z numerem Klausa nie daje dostępu do korespondencji. Pełna blokada po przygotowaniu odpowiedzi zatrzymuje obie próby w drugim profilu, także po przeładowaniu, z zachowaniem szkicu. Test 48 sprawdza osobno wystawienie i wygaśnięcie zaproszenia po błędzie w [przebiegu 8bea18a](https://github.com/Lipskus/MailLido/actions/runs/52930617370). Lokalnie przeszły 33/33 próby. Pełny przebieg F2 do sprawdzenia.
 
 W F3 Foundation 7b9a370 potwierdziło w PostgreSQL odczyt po zatwierdzeniu migracji CSV i ponownym połączeniu, zachowanie historii v1, izolację drugiego użytkownika i blokady poszczególnych adresów. Trasy pilota v2 nadal są wyłączone w konfiguracji produkcyjnej.
+
+### 31.12.2026 · Wersje robocze i zmiana przypisania adresu
+
+- F2 · 35 i próba 21. Dodano wyszukiwanie i filtr wyzwalaczy, zapis i edycję szkiców oraz komunikaty wewnątrz formularza. Szkic nie uruchamia reguły. Komunikat o archiwizacji trafia do powiadomień aplikacji. Poprawiono też odstępy na 30, 57 i 67.
+- [Przebieg 7b9a370](https://github.com/Lipskus/MailLido/actions/runs/52931623228) zakończył się wynikiem 586/587. Jedyny błąd dotyczył obu terminów w teście 48. Poprawka jest w aafb67d. [Foundation aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534660) przeszło 9/9 zadań, w tym 627 testów backendu.
+- F3 · w pilocie v2 związano decyzję o wiadomości z konkretną osobą. Sześć przypadków zmiany przypisania adresu oczekuje na CI. Zmiana unieważnia decyzje pilota sprzed rozszerzenia weryfikacji. Bez uruchamiania pilota w produkcji.
+
+Lokalnie przeszło 21/21 prób listy szans, etapów i reguł wraz z kontrolą widoczności na 360, 390, 1440 i 1920 px. Brak zgłoszeń dla 268 układów. To nie jest odbiór wizualny.

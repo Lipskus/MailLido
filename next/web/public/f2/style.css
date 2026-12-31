@@ -2915,8 +2915,8 @@ main[data-screen="31"] [data-action=won]{color:var(--accent);border-color:var(--
 .releaseDesk #releaseTimeError:empty{display:none}
 @media(min-width:1200px){
  main[data-screen="57"] .releaseDesk{padding-top:1.6em;font-size:1em}
- main[data-screen="57"] .releaseDesk>.stack>.box{padding:1.24em 1.16em}
- main[data-screen="57"] .releaseDesk>.stack:first-child>.box:nth-child(2) :is(td,th){border:1px solid var(--line);padding:.84em .65em}
+ main[data-screen="57"] .releaseDesk>.stack>.box{padding:.96em 1.16em}
+ main[data-screen="57"] .releaseDesk>.stack:first-child>.box:nth-child(2) :is(td,th){border:1px solid var(--line);padding:.9em .65em}
  .releaseDesk>.stack:first-child .box:first-child button{align-self:flex-start;padding-inline:1.75em}
  .releaseDesk>.stack:nth-child(2)>.box:last-child{font-size:.92em}
  .releaseDesk>.stack:nth-child(2) .mint .stack>*+*{margin-top:.18em}
@@ -3774,7 +3774,7 @@ main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid
  main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child a{font-size:1.13em;padding:.79em .4em .72em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll th{padding-block:.88em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.36em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait .avatar{width:2.28em;height:2.28em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait .avatar{width:2.28em;height:2.28em;font-size:.8em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) table td:nth-child(2){width:24%}
  main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.88em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen .agendaSubject button{font-weight:600}
@@ -3873,14 +3873,14 @@ main[data-screen="45"]>.bar h1 small svg{width:1.24em;height:1.24em;vertical-ali
  main[data-screen="30"] #pipelinePanel>.stack>.stack>.between:first-child+small{margin-top:.18em}
  main[data-screen="30"] .dealList .stageSettings .stageCount{line-height:1.04}
  main[data-screen="30"] .dealList .stageSetting{gap:.93em}
- main[data-screen="30"] .dealList aside .stageSettings{gap:.34em}
+ main[data-screen="30"] .dealList aside .stageSettings{gap:.41em}
  main[data-screen="30"] .dealList .stageSetting .stageLabel:before{width:.9em;height:.9em}
 }
 @media(min-width:1301px){
  main[data-screen="30"] .dealList section>.stack>.row:first-child{padding-block:1.04em .6em;border-bottom:0}
- main[data-screen="30"] .dealList section>.stack>.dealSelection[hidden]+.scroll{margin-top:1.13em}
+ main[data-screen="30"] .dealList section>.stack>.dealSelection[hidden]+.scroll{margin-top:.9em}
  main[data-screen="30"] .dealList section :is(td,th)+:is(td,th){border-left:1px solid var(--line)}
- main[data-screen="30"] .dealList section th{padding-block:.48em}
+ main[data-screen="30"] .dealList section th{padding-block:.56em}
  main[data-screen="30"] .dealList section td{height:4.26em;padding-block:.41em}
  main[data-screen="30"] .dealList section td:first-child .row{gap:1.12em}
  main[data-screen="30"] .dealList section td:nth-child(4),main[data-screen="30"] .dealList section td:nth-child(6){font-weight:500}
@@ -3970,7 +3970,7 @@ main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.44em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaName{font-weight:550}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaCompany{font-weight:450}
- main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10em minmax(0,1fr);padding-block:.27em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10em minmax(0,1fr);padding-block:.22em}
  main[data-screen="67"] .nightDesk>aside .agendaNavigation button{padding-inline:.72em}
  main[data-screen="67"] .nightDesk>aside .agendaHeadline{line-height:1.24}
 }
@@ -4008,3 +4008,25 @@ main[data-screen="48"]:has(>.teamPath)>.bar{border-bottom:0;min-height:0;padding
  main[data-screen="18"] .campaignDirectory section>.stack>.row>label{min-width:0}
  main[data-screen="18"] .campaignDirectory section>.stack>.row :is(input,select){width:100%;margin-top:.28em}
 }
+
+/* Edytor reguły i katalog wersji roboczych */
+main[data-screen="35"] .bar h1 small{display:block;font-size:.48em;font-weight:500;margin-bottom:.6em}
+.ruleSearch{display:grid;grid-template-columns:1.5fr 1fr;gap:.65em;align-items:end}
+.ruleSearch>*{min-width:0}
+.ruleList tr[hidden]{display:none}
+.ruleList button{white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:19em}
+.ruleList small{display:block}
+.ruleList tr:has(.tag){background:var(--sel)}
+main[data-screen="35"] .triple>section:nth-child(2){background:var(--bg)}
+main[data-screen="35"] .triple>section:nth-child(2) .box svg{position:absolute;left:-.87em;top:.82em;background:var(--sel);color:var(--accent);width:2em;height:2em;padding:.35em;border-radius:.38em}
+main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
+@media(min-width:1100px){
+ main[data-screen="35"]>.bar{padding:1.42em 1.8em}
+ main[data-screen="35"]>.bar h1{font-size:2em}
+ main[data-screen="35"] .triple>section:nth-child(2){padding:1.42em 1.65em}
+ main[data-screen="35"] .triple>section:nth-child(2) .box{padding:.34em 1.65em;margin-left:2.1em;border-left:1px solid var(--line);border-radius:.32em}
+ main[data-screen="35"] .triple>section:nth-child(2) .box h2{font-size:1.08em}
+ main[data-screen="35"] .triple>section:nth-child(2) .box+.box{margin-top:1.32em}
+ main[data-screen="35"] .triple>section:last-child{padding-top:8.25em}
+}
+@media(max-width:600px){.ruleSearch{grid-template-columns:1fr}}
