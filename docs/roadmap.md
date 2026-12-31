@@ -1819,3 +1819,7 @@ Do strony serwera publicznego dodano wybór języka i anulowanie bez skryptów i
 ### Próby 16, 24–25 i 59
 
 [453/453 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52869201002), w tym rozdzielenie certyfikatów przy błędzie i widok skutków odłączenia. [Dwa procesy](https://github.com/Lipskus/MailLido/actions/runs/52870311809/job/163673826984) potwierdziły we wszystkich 15 językach, że otwarcie, anulowanie i niejednoznaczny POST nie tworzą decyzji. Osobne zadanie usługi publicznej zatrzymało się na formatowaniu deklaracji funkcji. Poprawiono łamanie linii, ponowna próba w toku.
+
+### F3 · U6 · ochrona wcześniejszych linków rezygnacji
+
+Przed zmianą domeny można uruchomić w prywatnym CRM `python manage.py inspect_recipient_links --origin https://nowa.example`. Licznik grupuje wiadomości i przypomnienia z tym samym linkiem. Zgłasza niespójność i najpóźniejszy wymagany termin obsługi, bez ujawniania adresów ani tokenów. Tuż przed próbą nadania CRM porównuje zapisany link z domeną i właściwym identyfikatorem. Rozbieżność pozostawia wiadomość w kolejce. Kontrola lokalna nie sprawdza działania DNS, nie zmienia konfiguracji i nie obejmuje pomiarów kliknięć. Dodane próby oczekują na CI.

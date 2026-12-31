@@ -4,7 +4,6 @@ from datetime import timedelta
 from datetime import timezone as datetime_timezone
 from email.utils import make_msgid
 from html import escape
-from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from django.apps import apps
@@ -25,6 +24,7 @@ from recipient_control.models import Suppression
 from recipient_control.services import create_link, marketing_allowed, provision
 
 from .html import clean
+from .link_scope import matches_recipient_link, recipient_origin
 from .models import Campaign, SendAttempt, SenderSignature, SendIntent
 
 
@@ -139,16 +139,7 @@ def prepare(campaign_id, user, edge=None):
             for contact in contacts
         ]
         if campaign.purpose == "marketing":
-            origin = urlsplit(settings.PUBLIC_RECIPIENT_ORIGIN)
-            if (
-                origin.scheme != "https"
-                or not origin.hostname
-                or origin.username
-                or origin.password
-                or origin.query
-                or origin.fragment
-                or origin.path not in {"", "/"}
-            ):
+            if not recipient_origin(settings.PUBLIC_RECIPIENT_ORIGIN):
                 raise ValidationError("A verified HTTPS recipient origin is required")
             edge = edge or public_client()
         for contact, messages in rendered:
@@ -293,6 +284,8 @@ def deliver(intent_id, edge=None, transport=submit):
                     intent.state = "suppressed"
                     intent.save(update_fields=["state"])
                 return "marketing_blocked"
+            if not matches_recipient_link(intent, settings.PUBLIC_RECIPIENT_ORIGIN):
+                return "configuration_changed"
         if campaign.tracking_enabled:
             from .tracking import refresh
 

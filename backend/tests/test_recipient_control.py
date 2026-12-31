@@ -1138,3 +1138,43 @@ def test_personal_alias_checked_after_review(prepared_review, local_receiver, ki
         len(local_receiver.messages) == SendAttempt.objects.count() == int(expected == "accepted")
     )
     assert ListSubscription.objects.count() == int(kind == "newsletter")
+
+
+def test_changed_origin_keeps_queued_message_out_of_transport(
+    prepared_review, local_receiver, settings
+):
+    user, _, edge, draft = prepared_review
+    intent = draft("promotion")
+    review(user, intent.pk, "CRM-22")
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://new.example"
+    assert start_reviewed(intent, edge) == "configuration_changed"
+    intent.refresh_from_db()
+    assert intent.state == "queued"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example/"
+    assert deliver(intent.pk, edge) == "accepted"
+    assert len(local_receiver.messages) == 1
+
+
+def test_inventory_counts_shared_handles_without_disclosing_urls(prepared_review):
+    from io import StringIO
+
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    from campaigns.link_scope import link_inventory
+
+    _, _, _, draft = prepared_review
+    intent = draft("cold", followup=True)
+    stream = StringIO()
+    call_command("inspect_recipient_links", stdout=stream)
+    assert stream.getvalue().strip() == "active=1 require_review=0"
+    new = "https://new.example"
+    stream = StringIO()
+    with pytest.raises(CommandError, match="Retain old link handling") as error:
+        call_command("inspect_recipient_links", origin=new, stdout=stream)
+    assert stream.getvalue().strip() == "active=1 require_review=1"
+    assert str(intent.recipient_link_id) not in str(error.value)
+    assert intent.recipient not in str(error.value)
+    RecipientLink.objects.filter(pk=intent.recipient_link_id).update(expires_at=timezone.now())
+    assert link_inventory(new) == {"active": 0, "require_review": 0, "retain_until": None}
