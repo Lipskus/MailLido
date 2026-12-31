@@ -3285,3 +3285,34 @@ main[data-screen="50"]>.row .auditRange label{min-width:9.1em}
  main[data-screen="50"] .auditDesk>section td .current{background:transparent;border-color:transparent}
  main[data-screen="50"] .auditDesk>section td:first-child{width:17%}
 }
+
+.roleDesk #rolePreview,.roleDesk .delegationImpact{border:1px solid var(--line);border-radius:.5em;padding:.9em;background:var(--bg);line-height:1.4;overflow-wrap:anywhere}
+.roleDesk #rolePreview h3{margin:0 0 .62em}
+.roleDesk #rolePreview.changed{border-color:var(--accent);background:var(--sel)}
+.roleDesk #rolePreview ul,.roleDesk .delegationImpact p{margin:.26em 0}
+.roleDesk #rolePreview ul{padding-left:1.1em}
+.roleDesk #rolePreview .between{margin-bottom:.55em;flex-wrap:wrap}
+.roleDesk .delegationImpact{background:var(--amber)}
+.roleDesk .delegationImpact svg{color:var(--warn)}
+@media(min-width:1301px){
+ main[data-screen="49"] .grid.roleDesk{grid-template-columns:20.75% 54.05% 25.2%}
+ .roleDesk>aside,.roleDesk>nav{background:var(--bg)}
+ .roleDesk>aside{font-size:.91em}
+ .roleDesk>aside p{margin-block:.35em}
+ .roleDesk>section .scroll{border:1px solid var(--line);border-radius:.38em}
+ .roleDesk>section :is(td,th){border-inline-end:1px solid var(--line);padding:.43em .65em}
+ .roleDesk>section th{background:var(--soft)}
+ .roleDesk>section td:has(:checked){background:var(--sel)}
+ .roleDesk>section td input{margin:0;vertical-align:middle}
+}
+
+@media(min-width:1301px){
+ main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll table{table-layout:fixed}
+ main[data-screen="48"] .teamDesk>aside .scroll{border:1px solid var(--line);border-radius:.5em}
+ main[data-screen="48"] .teamDesk>aside td{padding:.68em .57em;line-height:1.28;overflow-wrap:anywhere}
+ main[data-screen="48"] .teamDesk>aside td time{font-size:.94em}
+ main[data-screen="48"] .teamDesk>aside :is(td,th){border-inline-end:1px solid var(--line)}
+ main[data-screen="48"] .teamDesk>aside td .avatar{width:2.55em;font-size:1.03em}
+ main[data-screen="48"] .teamDesk>section .scroll td{padding-block:.82em}
+ main[data-screen="48"] .teamDesk>section .scroll td:first-child{width:49%;font-weight:600}
+}

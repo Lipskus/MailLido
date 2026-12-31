@@ -60,7 +60,7 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[46](f1/46-nadawca-i-podpis.png)|U2|`/f2/#/nadawca-i-podpis`|32|1586 × 992|68.16%|11.80%|+1.15|Dziewięć języków. Podgląd bez HTML i logo dla zwykłego tekstu. Stopka zależy od kategorii wiadomości.|
 |[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|46.08%|12.87%|+2.02|Ostrzeżenie o DKIM oraz test lokalnego rekordu demo. Danych DNS z makiety nie użyto.|
 |[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|35|1586 × 992|47.58%|15.90%|+0.35|Zaproszenie z wybraną skrzynką trafia do 64. Odnowienie unieważnia stary odnośnik. To stan prototypu.|
-|[49](f1/49-role-i-uprawnienia.png)|U4|`/f2/#/role-i-uprawnienia`|35, 57|1586 × 992|79.83%|10.99%|+0.06|Macierz ma mniej wierszy niż wzorzec. Brakuje równie czytelnego wyróżnienia skutków zmiany praw.|
+|[49](f1/49-role-i-uprawnienia.png)|U4|`/f2/#/role-i-uprawnienia`|35, 57|1586 × 992|79.83%|10.99%|+0.06|Podgląd przed zapisem wyróżnia dodane i odebrane prawa oraz skutki cofnięcia delegacji. Macierz pomija faktury i obszary spoza F1.|
 |[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|22|1586 × 992|78.68%|14.67%|+0.21|Dodano daty, obiekt i kolejność czasu. Krótsza historia niż w PNG. Sprawdzenie nowych filtrów w toku.|
 |[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|78.92%|15.42%|-0.25|Trzy kolumny. Zdarzenia i stan połączeń pośrodku. Animacja obejmuje cały widok. Telemetria jest symulowana.|
 |[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|46.76%|11.65%|+0.67|Sześć domen. Edytor TLS obok listy i wybór rodzaju certyfikatu widoczne na pierwszym ekranie przy 1440, 1586 i 1920 px.|

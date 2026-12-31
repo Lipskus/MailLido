@@ -2321,3 +2321,7 @@ W agendzie po sortowaniu pozostaje otwarta ta sama sprawa ze szkicem, także prz
 Dziennik umożliwia wybór obu granic daty lub jednej z nich, obiektu, wykonawcy, operacji i wyniku razem z tekstem. Odwrócony zakres zatrzymuje filtr i kieruje fokus do daty końcowej. Test obejmuje jeden dzień, pustą listę i sortowanie po przeładowaniu.
 
 [Próba e9e4a5a](https://github.com/Lipskus/MailLido/actions/runs/52901378094) · 520 z 521. Przeszło sortowanie odbiorców. Nowa szerokość porównania na ekranie 13 spowodowała przycięcie ostatniego wiersza. Usunięto poszerzenie tabeli poza obszar przewijania i zmniejszono odstępy. Warunek pełnej widoczności pozostaje bez zmian.
+
+### F2 · 48–49 · uprawnienia, aktywność i zaproszenie
+
+Macierz roli pokazuje dodawane i odbierane prawa Ewy oraz wynik dla firm przed zapisem. Uprawnienie do wątku i skutki cofnięcia delegacji Adama są osobne. Zapisany szkic zaproszenia pokazuje „Nie wysłano”. Wysłana w symulacji wersja ma czas wystawienia. Ostatnia aktywność w wierszu użytkownika pochodzi z dziennika wykonawcy. Brak wpisu oznaczono kreską. Dodano sprawdzenie porzucenia zmian i rozszerzono próby zaproszeń o czas oraz przyjęcie. Weryfikacja w toku.

@@ -1187,6 +1187,13 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===49&&e.target.matches('.roleDesk input[type=checkbox]')){
+  const matrix=Object.fromEntries([...root.querySelectorAll('.roleDesk input[type=checkbox]')].map(control=>[control.name,control.checked]))
+  const preview=root.querySelector('#rolePreview')
+  preview.innerHTML=rolePreview(roleRights(matrix))
+  preview.classList.toggle('changed',roleRights(matrix).join()!==roleRights().join())
+  return
+ }
  if(id===1&&e.target.name==='inboxAccount'){
   const account=e.target.value
   s.inboxAccount=mailboxes().includes(account)?account:''
@@ -4749,6 +4756,17 @@ function ownershipDialog(operation){
  check('recentOwner','Symulacja ponownego potwierdzenia tożsamości · '+s.role),
  '<p role="alert"></p>',btn('confirmOwnership:'+operation,labels[operation],'primary')))
 }
+function rolePreview(next){
+ const saved=roleRights()
+ const add=next.filter(right=>!saved.includes(right))
+ const drop=saved.filter(right=>!next.includes(right))
+ const company=next.filter(right=>right.startsWith('Firmy · ')).map(right=>right.split(' · ')[1])
+ const listRights=(title,rights)=>rights.length?'<div><b>'+title+'</b><ul>'+rights.map(right=>'<li>'+esc(right)+'</li>').join('')+'</ul></div>':''
+ return '<h3>'+icon('shield')+' '+(add.length||drop.length?'Po zapisaniu zmian':'Bieżące uprawnienia')+'</h3>'+
+  between('Firmy',esc(company.join(', ')||'Brak dostępu'))+
+  listRights('Ewa uzyska',add)+listRights('Ewa utraci',drop)+
+  '<small>Skrzynka i delegacja Adama pozostaną bez zmian.</small>'
+}
 function permissionsDesk(intro,log){
  const rows=permissionAreas.map((name,i)=>[name,...permissionActions.map((right,j)=>
   '<input type="checkbox" aria-label="'+name+' · '+right+'" name="p'+i+j+'" '+(i<3&&j===0?'checked':'')+'>')])
@@ -4756,12 +4774,17 @@ function permissionsDesk(intro,log){
  const main=stack(between(heading('Sprzedaż · Ewa Lis'),save('Zapisz zmiany')),log,
  table('Obszar|'+permissionActions.join('|'),rows),heading('Skrzynki'),s.shareMail?'Udostępniono rozmowę z Martą':'Brak dostępu',extraPanel(49))
  const rights=roleRights()
+ const impact='<div id="rolePreview" aria-live="polite" aria-atomic="true">'+rolePreview(rights)+'</div>'
+ const delegation='<div class="delegationImpact">'+icon('caution')+' <b>'+(s.withdrawn?'Delegacja cofnięta':'Po cofnięciu delegacji')+'</b><p>'+
+  (s.withdrawn?'Adam nie może tworzyć szans ani pobierać eksportów.':'Adam straci możliwość tworzenia szans i pobierania eksportów.')+
+  (s.exportJob&&!s.withdrawn?' Eksport „'+esc(s.exportJob.scope)+'” zostanie zablokowany.':'')+'</p></div>'
  const detail=stack(heading('Zapisany zakres roli'),rights.length?rights.map(x=>'<p>'+esc(x)+'</p>').join(''):'Brak uprawnień',
- '<hr>',heading('Wpływ na pracę'),s.exportJob?between('Eksport Adama',esc(s.exportJob.state)):'Brak zlecenia eksportu',s.shareMail&&!s.lockPeer?'Rozmowa z Martą · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):'Rozmowa z Martą · brak dostępu','Dostęp do rozmowy ustawiasz osobno.',link(50,'Historia zmian'))
+ impact,'<hr>',heading('Wpływ na pracę'),s.exportJob?between('Eksport Adama',esc(s.exportJob.state)):'Brak zlecenia eksportu',s.shareMail&&!s.lockPeer?'Rozmowa z Martą · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):'Rozmowa z Martą · brak dostępu','Dostęp do rozmowy ustawiasz osobno.',delegation,link(50,'Historia zmian'))
  return intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
 }
 function issueDemoInvite(draft){
- return {...draft,code:crypto.randomUUID(),expires:Date.now()+48*3600000}
+ const issuedAt=Date.now()
+ return {...draft,code:crypto.randomUUID(),issuedAt,expires:issuedAt+48*3600000}
 }
 function inviteCode(){
  return new URLSearchParams(location.hash.split('?')[1]).get('invitation')
@@ -5156,19 +5179,24 @@ function screen(n){
  case 47:return domainDesk(intro)
  case 48:{
   const joined=s.joinedTeam||[]
+  const lastActivity=actor=>{
+   const latest=s.changes?.find(change=>change.actor===actor)
+   return latest?stack('<time>'+esc(latest.day)+' '+esc(latest.time)+'</time>','<small>'+esc(latest.action)+'</small>'):'—'
+  }
   const pending=(s.pendingTeam||[]).map((p,i)=>{
    const open=p.code&&p.expires>Date.now()
    return [esc(p.invite),esc(p.role),p.access?esc(p.teamMailbox||email):'Bez skrzynki',
     open?stack(tag('Oczekuje'),'<small>Ważne do '+esc(new Date(p.expires).toLocaleString('pl-PL'))+'</small>'):tag('Wygasło'),
+    p.issuedAt?'<time>'+esc(new Date(p.issuedAt).toLocaleString('pl-PL'))+'</time>':'—',
     row(open?'<a class="invitePreview" href="'+url(64)+'?invitation='+encodeURIComponent(p.code)+'">Otwórz próbnie</a>':'',
      btn('repeatTeam:'+i,'Ponów'),btn('revokeTeam:'+i,'Wycofaj zaproszenie'))]
   })
   const organization=stack(heading('Organizacja'),list(['Nazwa','Porty'],['Strefa czasowa','Europe/Warsaw'],['Język','Polski']),heading('Szczegóły organizacji'),between(link(43,'Skrzynki zespołu'),tag(mailboxes().length)),between(link(51,'Sieć i dostęp'),tag(s.edgeOff?'Przerwa':'Dostępna')),link(50,'Historia zmian'),heading('Wdrożenie'),between(link(54,'Stan systemu'),tag('Symulacja')),between(link(57,'Aktualizacje'),tag('1.0')),heading('Bezpieczeństwo'),link(49,'Zmień uprawnienia'),link(59,'Ustawienia konta'),heading('Pozyskiwanie klientów'),btn('contactPeriod','Odstęp kontaktu: '+contactPeriod()),ownershipPanel())
-  const team=stack(between(heading('Zespół'),tag((2+joined.length)+' użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek',[[row(ava(adam),adam),'adam@zespol.example',s.workspaceOwner===ewa?'Administrator':'Administrator · Właściciel',email],[row(ava(ewa),ewa),'ewa@zespol.example',s.workspaceOwner===ewa?'Właściciel':s.workspaceOwner===adam?'Administrator':'Sprzedaż','Brak'],
-    ...joined.map(p=>[row(ava(p.invite),esc(p.invite.split('@')[0])),esc(p.invite),esc(p.role),p.access?esc(p.teamMailbox):'Brak'])]),
+  const team=stack(between(heading('Zespół'),tag((2+joined.length)+' użytkowników')),table('Osoba|E-mail|Rola|Dostęp do skrzynek|Ostatnia aktywność',[[row(ava(adam),adam),'adam@zespol.example',s.workspaceOwner===ewa?'Administrator':'Administrator · Właściciel',email,lastActivity(adam)],[row(ava(ewa),ewa),'ewa@zespol.example',s.workspaceOwner===ewa?'Właściciel':s.workspaceOwner===adam?'Administrator':'Sprzedaż',s.shareMail&&!s.lockPeer?'Tylko rozmowa z Martą':'Brak',lastActivity(ewa)],
+    ...joined.map(p=>[row(ava(p.invite),esc(p.invite.split('@')[0])),esc(p.invite),esc(p.role),p.access?esc(p.teamMailbox):'Brak',lastActivity(p.invite)])]),
    heading('Zaproś użytkownika do zespołu'),row(input('invite','E-mail','','email'),select('role','Rola',['Sprzedaż','Administrator']),check('access','Dostęp do skrzynki'),select('teamMailbox','Skrzynka po nadaniu dostępu',accounts()),save('Utwórz zaproszenie')),
-   s.fields[48]?between(stack(esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(s.fields[48].teamMailbox||email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
-   log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Akcja',pending):'Brak zaproszeń',panels(48).main)
+   s.fields[48]?between(stack(tag('Nie wysłano'),esc(s.fields[48].invite),esc(s.fields[48].role),s.fields[48].access?esc(s.fields[48].teamMailbox||email):'Bez skrzynki'),btn('invite','Wyślij zaproszenie')):'',
+   log,heading('Oczekujące zaproszenia'),pending.length?table('E-mail|Rola|Dostęp|Stan|Wystawiono|Akcja',pending):'Brak zaproszeń',panels(48).main)
   return intro+grid(organization,team,'teamDesk')
  }
  case 49:return permissionsDesk(intro,log)
