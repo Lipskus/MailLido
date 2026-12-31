@@ -30,6 +30,8 @@
 
 **F2 · karta szansy 31, próby 19 i 20.** Karta EUR pokazuje propozycję telefonu z agendy. Przed zapisem nie ma zadania na tablicy. Lista uczestników rozdziela opiekuna i wykonawcę telefonu. Poprawiono też układ paska etapów przy 901–1100 px. Lokalnie 61/61 prób. Chromium potwierdził, że Esc nie tworzy zadania, zapis przenosi rozmowę do kalendarza i na tablicę, a zmiana opiekuna nie przenosi telefonu. Wszystkie etapy mieszczą się na 10 szerokościach.
 
+**F2 · kalendarz 33, próba 20.** W trybie dnia liczniki i dane spotkań dotyczą wybranej daty. Lista pokazuje aktualne imię i wykonawcę telefonu. Zakres tygodnia zawiera polskie nazwy miesięcy. Skrócony kalendarz pomija całe tygodnie spoza miesiąca. Lokalnie 56/56 prób. Trwa próba kalendarza w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

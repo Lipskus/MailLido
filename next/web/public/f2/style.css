@@ -1539,6 +1539,7 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .monthCells .otherMonth{color:var(--ink);opacity:.7}
 .monthCells .marked::after{content:'';position:absolute;bottom:.11em;left:45%;background:currentColor;width:.28em;height:.28em;border-radius:50%}
 .monthCells [aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:bold}
+.planner .monthCells button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
 .planner th.selectedDate{background:var(--sel);border-bottom:2px solid var(--accent)}
 .planner .monthPicker button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .planner>section>.stack>.row{padding-block:.65em;border-bottom:1px solid var(--line)}
@@ -4277,7 +4278,16 @@ main>.auth .passwordLine input{padding-right:3.1em}
 @media(min-width:1200px){
  main[data-screen="33"] .planner>section{padding-top:1.22em;padding-inline:1.24em}
  main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) th:first-child{width:6em}
- main[data-screen="33"] .planner>aside{padding-inline:.9em}
+ main[data-screen="33"] .planner>aside{padding-inline:1.28em;background:var(--bg)}
+ main[data-screen="33"] .planner>aside .mint{border-left:3px solid var(--accent);padding:.66em .75em;font-size:1em;line-height:1.26}
+ main[data-screen="33"] .planner>aside .mint h2{font-size:1.12em;margin-bottom:.3em}
+ main[data-screen="33"] .planner>section .periodStep+h2{font-size:1.38em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) .mint{border-left:3px solid var(--accent);padding:.42em .36em;font-weight:600}
+ main[data-screen="33"] .planner>aside>.box h2{font-size:1.14em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) th[scope="row"]{text-align:center;vertical-align:middle;background:var(--bg);font-variant-numeric:tabular-nums}
+ main[data-screen="33"] .planner .monthCells{gap:.15em 0}
+ main[data-screen="33"] .planner .monthCells button{font-weight:550;border-radius:.32em}
+ main[data-screen="33"] .planner .monthCells .marked:not([aria-pressed=true]){background:var(--sel);color:var(--accent)}
  main[data-screen="33"] .planner button.proposedCall{line-height:1.16;font-weight:550}
 }
 

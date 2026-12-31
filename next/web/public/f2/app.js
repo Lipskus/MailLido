@@ -2557,6 +2557,7 @@ function monthPicker(day){
  const title=new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))
  const names=['Pn','Wt','Śr','Cz','Pt','So','Nd']
  const dates=Array.from({length:42},(_,i)=>shiftDate(start,i))
+ while(dates.length>28&&dates.at(-7).slice(0,7)!==first.slice(0,7))dates.splice(-7)
  const marks=new Set()
  for(const meeting of [teamMeeting,...(s.meetings||[])]){
   marks.add(meeting.date)
@@ -2626,7 +2627,7 @@ function calendar(){
  const selected=days.includes(s.calendarDate)?s.calendarDate:start
  const mode=s.plannerMode||'week'
  const month=mode==='month',first=selected.slice(0,8)+'01'
- const inRange=date=>month?date.slice(0,7)===first.slice(0,7):days.includes(date)
+ const inRange=date=>month?date.slice(0,7)===first.slice(0,7):mode==='day'?date===selected:days.includes(date)
  const spans=[teamMeeting,...(s.meetings||[])].flatMap(m=>{
   const [h,min]=m.time.split(':').map(Number)
   const remaining=1440-h*60-min
@@ -2652,25 +2653,38 @@ function calendar(){
  const switcher=[['day','Dzień'],['week','Tydzień'],['month','Miesiąc'],['list','Lista']].map(([key,label])=>btn('plannerMode:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
  const step=mode==='day'?1:7
  const jump=sign=>btn('week:'+(step*sign),sign<0?'‹':'›','periodStep').replace('<button','<button aria-label="'+(sign<0?'Poprzedni':'Następny')+(step===1?' dzień':' tydzień')+'"')
- const dates=mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])
+ const range=new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+ const dates=mode==='day'?shortDate(selected):'Tydzień '+range.formatRange(new Date(start+'T12:00Z'),new Date(days[6]+'T12:00Z'))
  const header=month?between(heading(new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))),
   row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(row(jump(-1),jump(1),heading('<span aria-live="polite">'+dates+'</span>')),row(btn('week:0','Dzisiaj'),...switcher))
- const agenda=events.filter(e=>mode!=='day'||e.date===selected).sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
- const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),e.suggested?'':esc(e.time),e.suggested?proposedCall():e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
+ const agenda=events.slice().sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
+ const phoneLabel=k=>esc(k?customer(k):directoryName())+' · '+esc(conversation(k).task.owner)
+ const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),e.suggested?'':esc(e.time),e.suggested?proposedCall():e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+phoneLabel(e.k)))),agenda.length?'':'Brak terminów')
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
  const shortMonth=new Intl.DateTimeFormat('pl-PL',{month:'short',timeZone:'UTC'})
  const cols=days.map((d,i)=>'<th class="'+(d===selected?'selectedDate':'')+'">'+btn('meet:'+d,'<span class="plannerDay">'+dayNames[i]+'</span> '+d.slice(8)+'<span class="plannerMonth"> '+shortMonth.format(new Date(d+'T12:00Z'))+'</span> ＋','flat small')+'</th>').join('')
  const eventLabel=e=>e.suggested?proposedCall():e.companyStep?stack(esc(e.time),stepLink(e)):e.key==='team'?mint(e.time+' · '+e.subject):e.key?
    btn('meet:'+e.key,esc(e.time+' · '+e.subject)+'<br>'+esc(e.len)+' min','meeting'):
-   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+esc(e.k?customer(e.k):directoryName())+' · '+esc(conversation(e.k).task.owner),'meeting phone')
- const body=month?'':hours.map(h=>'<tr><th>'+h+':00</th>'+days.map(d=>{
+   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+phoneLabel(e.k),'meeting phone')
+ const body=month?'':hours.map(h=>'<tr><th scope="row">'+String(h).padStart(2,'0')+':00</th>'+days.map(d=>{
   const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(eventLabel)
   return '<td>'+cells.join('')+'</td>'
  }).join('')+'</tr>').join('')
- return '<div class="planner"><aside class="stack">'+monthPicker(selected)+heading(month?'Mój miesiąc':'Mój tydzień')+btn('meet:'+selected,'＋ Spotkanie','primary')+
-  tag('Spotkania: '+items.length)+tag('Telefony: '+taskEvents.length)+(steps.length?tag('Działania firmy: '+steps.length):'')+'<hr>'+heading('Terminy')+
-  items.map(m=>m.key==='team'?box(heading(m.subject),row(icon('date'),shortDate(m.date)+' · '+m.time),row(icon('clock'),m.len+' min · Europe/Warsaw'),row(icon('contacts'),'Spotkanie zespołu')):box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):'')).join('')+
-  (items.length?'':'Kliknij datę w tabeli, aby dodać termin.')+'<hr>'+link(32,'Przejdź do zadań')+cancelledCalendarItems()+'</aside><section class="stack">'+header+
+ const current=items.find(m=>m.date===selected)
+ const detail=m=>m.key==='team'?
+  stack(mint(heading(m.subject)+'<div>'+shortDate(m.date)+' · '+m.time+'</div>'),
+   row(icon('contacts'),'Spotkanie zespołu'),row(icon('clock'),m.len+' min · Europe/Warsaw')):
+  box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),
+   m.invited?'Zaproszono · symulacja':'Bez zaproszeń',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):'')
+ const others=items.filter(m=>m!==current)
+ const empty=mode==='day'||mode==='list'?'Brak spotkań. Użyj przycisku „＋ Spotkanie”, aby dodać termin.':'Kliknij datę w tabeli, aby dodać termin.'
+ return '<div class="planner"><aside class="stack">'+monthPicker(selected)+
+  (current?heading('Szczegóły spotkania')+detail(current)+'<hr>':'')+
+  heading(month?'Mój miesiąc':mode==='day'?'Mój dzień':'Mój tydzień')+
+  row(tag('Spotkania: '+items.length),tag('Telefony: '+taskEvents.length),steps.length?tag('Działania firmy: '+steps.length):'')+
+  btn('meet:'+selected,'＋ Spotkanie','primary')+
+  (others.length?heading(current?'Pozostałe terminy':'Terminy')+others.map(detail).join(''):current?'':'<p>'+empty+'</p>')+
+  '<hr>'+link(32,'Przejdź do zadań')+cancelledCalendarItems()+'</aside><section class="stack">'+header+
   (month?monthGrid(first,selected,events,eventLabel):mode==='week'?'<div class="scroll"><table><thead><tr><th>Godzina</th>'+cols+'</tr></thead><tbody>'+body+'</tbody></table></div>':flat)+'</section></div>'
 }
 
