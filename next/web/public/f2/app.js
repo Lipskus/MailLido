@@ -1283,6 +1283,11 @@ function filterSegment(){
  }).join(''):'Brak wyników. Zmień kraj lub język.'
 }
 document.addEventListener('change',e=>{
+ if(id===16&&e.target.matches('#pastAll,[data-past-check]')){
+  if(e.target.id==='pastAll')for(const el of pastBoxes())el.checked=e.target.checked
+  updatePastSelection()
+  return
+ }
  if(id===49&&e.target.matches('.roleDesk input[type=checkbox]')){
   const matrix=Object.fromEntries([...root.querySelectorAll('.roleDesk input[type=checkbox]')].map(control=>[control.name,control.checked]))
   const preview=root.querySelector('#rolePreview')
@@ -1735,13 +1740,35 @@ function action(a,k){
   s.archiveFolder=+k===1&&!mailIds.some(j=>conversation(j).folder==='Kosz'||conversation(j).removedLetter)?4:+k
   break
  case 'archFilter':s.archiveFolder=+k;break
- case 'pastPick':s.pastPick=+k;break
+ case 'pastPick':{
+  const keys=pastMarked()
+  s.pastPick=+k
+  persist();render()
+  for(const el of pastBoxes())el.checked=keys.includes(Number(el.dataset.pastCheck))
+  updatePastSelection()
+  root.querySelector('[data-action="pastPick:'+k+'"]')?.focus({preventScroll:true})
+  return
+ }
+ case 'reviewPast':case 'confirmPast':{
+  if(id!==16||delegate||limited()||s.withdrawn)return notice('Przywrócenie wymaga dostępu do skrzynki.')
+  const keys=pastMarked()
+  if(!keys.length||keys.some(key=>!pastLetters[key]||conversation(pastLetters[key][0]).recovered?.includes(key)))return notice('Sprawdź zaznaczenie.')
+  if(a==='reviewPast')return show(stack(heading('Przywrócić zaznaczone listy?'),
+   'Każdy list wróci do własnej rozmowy. Foldery i zadania pozostaną bez zmian.',
+   ...keys.map(key=>{const [person,day,subject]=pastLetters[key];return between(esc(customer(person))+' · '+day+' sty',esc(subject))}),
+   row(btn('close','Anuluj'),btn('confirmPast:'+keys.join('_'),'Przywróć listy ('+keys.length+')','primary'))))
+  if(!dialog.open||keys.join('_')!==k)return
+  dialog.close()
+  keys.forEach(recoverLetter)
+  s.archiveFolder=4
+  delete s.pastPick
+  notice('Przywrócono listy: '+keys.length)
+  break
+ }
  case 'pastRange':s.pastRange=+k;break
  case 'recoverPast':{
   if(id!==16||delegate||limited()||s.withdrawn||!pastLetters[+k])return notice('Przywrócenie wymaga dostępu do skrzynki.')
-  const [person]=pastLetters[+k],thread=conversation(person)
-  thread.recovered??=[]
-  if(!thread.recovered.includes(+k))thread.recovered.push(+k)
+  recoverLetter(+k)
   s.archiveFolder=4
   delete s.pastPick
   notice('Przywrócono list w rozmowie. Folder i zadania bez zmian.')
@@ -2965,7 +2992,7 @@ function mailboxSettings(n){
  const selected=selectedMailbox(),bad=inactiveAccount(selected),limits=accountLimits(selected)
  const down=receivingOffline(selected)
  const last=address=>s.mailTests?.[address]||s.lastCheck?.[address]||((s.inactiveAddresses||[]).includes(address)?'Brak testu':address===email?'10:42':'10:39')
- const caption=title(names[n-1],link(43,'Ustawienia / Skrzynki'),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
+ const caption=n===45?title('<small>'+icon('settings')+' '+link(43,'Ustawienia / Skrzynki')+' / '+esc(selected)+'</small>'+esc(names[n-1]),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki')):title(names[n-1],link(43,'Ustawienia / Skrzynki'),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const page=body=>caption+'<div class="workspace"><nav class="side stack">'+panels(n).side+'</nav><section class="accountDesk stack">'+body+'</section></div>'
  const log=s.log[n]?mint(esc(s.log[n])):''
  const providers=['SMTP / IMAP','Google','Microsoft']
@@ -2989,8 +3016,10 @@ function mailboxSettings(n){
  if(n===45)return caption+grid(stack(
   row(ava(selected),heading(esc(selected)),statusBadge(state,down),spacer,check,repair),
   '<div class="syncDates">'+between(row(icon('archive'),'Import historii'),'Od 01.01.2024')+between(row(icon('date'),'Tryb aktywny'),'Od 01.03.2024')+'</div>',
-  between('Status synchronizacji',down?'Pobieranie wstrzymane':Math.floor(count/12)+'%'),
-  '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
+  '<div class="syncStatus">'+row(icon('clock'),'Status synchronizacji')+stack(
+   between(down?'Pobieranie wstrzymane':count===1200?'Import zakończony':count?'Trwa import historii':'Historia do pobrania',Math.floor(count/12)+'%'),
+   '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
+   '<small>'+count+' z 1200 wiadomości · historia bez automatyzacji</small>')+'</div>',
   table('Folder|Stan|Uwagi',[['Wysłane',bad?'Nieaktywna':'Tylko odczyt','Historia bez wysyłki'],['Reply-To',down?'Nieaktualny':'Monitorowany',down?'Sprawdź połączenie':'Odbiór odpowiedzi']]),
   heading('Limity wysyłki'),'<div class="limitFields">'+input('limit','Dzienny limit',limits.limit,'number')+input('reserve','Rezerwa dzienna',limits.reserve,'number')+input('hour','Na godzinę',limits.hour,'number')+save('Zapisz limity')+'</div>',
   '<p id="capacityPreview" aria-live="polite"></p>',log,'<hr>',extraPanel(45)),stack(
@@ -3359,6 +3388,23 @@ function pastLetter(key){
  return stack(heading(esc(subject)),row(icon('mail'),'Wiadomość z lokalnego kosza'),'<hr>',row(ava(customer(i)),stack('<b>'+esc(customer(i))+'</b>',esc(i?contactMail(i):'marta@port.example')),spacer,day+' sty'),
   '<div class="mailtext">Dzień dobry,<br><br>'+esc(text)+'<br><br>Pozdrawiam,<br>'+esc(customer(i))+'</div>')
 }
+const pastBoxes=()=>[...root.querySelectorAll('input[data-past-check]')]
+const pastMarked=()=>pastBoxes().filter(el=>el.checked).map(el=>Number(el.dataset.pastCheck))
+function updatePastSelection(){
+ const all=root.querySelector('#pastAll')
+ if(!all)return
+ const count=pastMarked().length
+ all.checked=!!count&&count===pastBoxes().length
+ all.indeterminate=!!count&&!all.checked
+ const recover=root.querySelector('[data-action=reviewPast]')
+ recover.hidden=!count
+ recover.textContent='Przywróć zaznaczone ('+count+')'
+}
+function recoverLetter(key){
+ const thread=conversation(pastLetters[key][0])
+ thread.recovered??=[]
+ if(!thread.recovered.includes(key))thread.recovered.push(key)
+}
 function archiveView(){
  const folders=['Bieżące','Kosz','Archiwum','Odłożone']
  const items=mailIds.flatMap(i=>{
@@ -3378,18 +3424,20 @@ function archiveView(){
   const matching=past.filter(k=>15-pastLetters[k][1]<=range)
   const key=matching.includes(s.pastPick)?s.pastPick:matching[0]
   const [i,day]=pastLetters[key]||[]
-  rows=stack(between(row(...[30,7].map(n=>btn('pastRange:'+n,n+' dni',n===range?'current':'flat'))),tag(matching.length+' w koszu')),...matching.map(k=>{
+  const selectable=matching.length&&!s.withdrawn
+  rows=stack(between(row(selectable?'<input type="checkbox" id="pastAll" aria-label="Zaznacz wszystkie widoczne listy">':'',...[30,7].map(n=>btn('pastRange:'+n,n+' dni',n===range?'current':'flat'))),tag(matching.length+' w koszu')),selectable?'<button type="button" class="primary full" data-action="reviewPast" hidden>Przywróć zaznaczone</button>':'',...matching.map(k=>{
    const [person,date,subject,body]=pastLetters[k]
-   return btn('pastPick:'+k,row(ava(customer(person)),stack(between('<b>'+esc(customer(person))+'</b>',date+' sty'),'<strong>'+esc(subject)+'</strong>','<small>'+esc(body)+'</small>')),k===key?'current full pastMail':'flat full pastMail')
+   const preview=btn('pastPick:'+k,row(ava(customer(person)),stack(between('<b>'+esc(customer(person))+'</b>',date+' sty'),'<strong>'+esc(subject)+'</strong>','<small>'+esc(body)+'</small>')),k===key?'current full pastMail':'flat full pastMail')
+   return '<div class="pastRow">'+(selectable?'<input type="checkbox" data-past-check="'+k+'" aria-label="Zaznacz list · '+esc(subject)+'">':'')+preview+'</div>'
   }))
   if(!matching.length){
    message=stack(heading('Brak listów w tym okresie'),btn('pastRange:30','Pokaż ostatnie 30 dni'))
   }else{
   message=pastLetter(key)
-  action=stack(heading('Odzyskiwanie wiadomości'),list(['Folder','Kosz'],['Odebrano',day+' stycznia 2025'],['Zakres do','14 stycznia 2025']),
+  action=stack(heading('Odzyskiwanie wiadomości'),'<div class="pastInfo">'+row(icon('clock'),'Odebrano '+day+' stycznia 2025')+'<small>Zakres do 14 stycznia 2025 · '+range+' dni</small></div>',
    limited()||s.withdrawn||delegate?'Brak prawa do przywracania':btn('recoverPast:'+key,'Przywróć','primary full'),
    '<p class="archiveHint">Przywrócenie dotyczy tylko tej instalacji. Oryginał u dostawcy bez zmian.</p>',heading('Powiązania CRM'),
-   list(['Kontakt',recordLink(2,i,i?customer(i):directoryName())],['Firma',i?recordLink(7,i,people[i][1]):currentEmployer()]),
+   '<div class="pastLinks">'+row(icon('user'),stack('Kontakt',recordLink(2,i,i?customer(i):directoryName())))+row(icon('building'),stack('Firma',i?recordLink(7,i,people[i][1]):currentEmployer()))+'</div>',
    i?'':relatedOffer(),heading('Zadania i notatki'),link(32,'Zadania'),tag('Notatki: '+conversation(i).notes.length),'<a href="'+url(1)+'?list='+i+'">Otwórz pocztę</a>',
    !items.length?'<small>Nie ma odłożonych ani usuniętych rozmów z bieżącej sesji.</small>':'')
   }

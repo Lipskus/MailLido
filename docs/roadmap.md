@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6f67bc9](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · 574/574 prób prototypu, **0/67 identycznych PNG**. [Foundation 6f67bc9](https://github.com/Lipskus/MailLido/actions/runs/52922601776) · 9/9 zadań, 571 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6f67bc9](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · 574/574 prób prototypu, **0/67 identycznych PNG**. [Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493) · 9/9 zadań, 577 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2538,7 +2538,7 @@ Kolejna kontrola obejmuje dane firm przypisanych do adresów, ich skrzynki ogól
 
 Obie tabele otrzymują datę i godzinę ostatniej kontroli pary w strefie Warszawy. Oś odtwarzania pokazuje niezgodność, częściowe porównanie i wynik sprawdzenia usunięć oraz prób wysyłki. Zmiana dziennika usuwa poprzedni wynik i jego godzinę. Zgodność w izolacji nie uruchamia kolejki. Próba 26 obejmuje przejście między ekranami, odświeżenie i zmianę dnia w Warszawie.
 
-[Foundation 21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694003) · 9/9 zadań. Przeszło 571/571 testów backendu z 18 przypadkami rozbieżności w danych firmy i dzienniku, 46/46 usługi publicznej, 16/16 CRM i 5/5 odzyskiwania. Integracja potwierdziła uzgodnienie bez SMTP.
+[Foundation 21b5501](https://github.com/Lipskus/MailLido/actions/runs/52919694003) · 9/9 zadań. Przeszło 577/577 testów backendu z 18 przypadkami rozbieżności w danych firmy i dzienniku, 46/46 usługi publicznej, 16/16 CRM i 5/5 odzyskiwania. Integracja potwierdziła uzgodnienie bez SMTP.
 
 ### F2 · pierwsza instalacja i powrót do blokad
 
@@ -2584,3 +2584,11 @@ Wybór „Termin” porządkuje zadania w obrębie grupy według daty i godziny.
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · 574/574 testów, w tym 496 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 14,04% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
 
 Największe wzrosty względem 76b4600 dotyczą 45 (+2,01 pp.) i 16 (+1,76 pp.). Ekrany 38 i 60 poprawiły się o 0,38 i 0,59 pp. Pomiar obejmuje również inne dane i obowiązkowe odstępstwa F1. Zmiany po 6f67bc9 sprawdzają [prototyp ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555395) i [Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493).
+
+### F2 · 16 i 45 · F3 · kontrola adresów
+
+16 · W koszu można zaznaczyć widoczne listy i przed przywróceniem sprawdzić nadawcę, dzień i temat. Podgląd innego listu zachowuje zaznaczenie, zmiana zakresu je czyści. Każdy list wraca do własnej rozmowy. W panelu po prawej usunięto powtórzone nagłówki tabel.
+
+45 · Ścieżka skrzynki nad tytułem, status i pasek obok etykiety, liczba pobranych wiadomości oraz kolejne kroki naprawy. Próba czterech partii po 300 z odświeżeniem po każdej. Lokalnie w Chromium przeszło 37/37 prób w czterech plikach dla 13, 16, 26, 30 i 45. Pełny pomiar 67 ekranów jest liczony w GitHub Actions.
+
+[Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493) · 9/9 zadań i 577/577 testów backendu. Zaliczone konflikty adresu osoby ze skrzynką firmy przed mapowaniem i w jego trakcie.
