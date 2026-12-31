@@ -11,7 +11,7 @@ from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from directory.history import affiliation_history
 from directory.inboxes import register_inbox
-from directory.legacy import map_legacy_contacts
+from directory.legacy import apply_legacy_review, review_legacy_contacts
 from directory.models import Affiliation, Audience, Person, PersonAddress, Receipt
 from directory.views import Conflict
 from recipient_control.models import Suppression
@@ -519,7 +519,7 @@ def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decisio
 
     office = register_inbox(actor, primary.company_record_id, "office@port.example")
     plan = [[(row.pk, Contact.objects.get(pk=row.pk).revision) for row in contacts]]
-    counts = map_legacy_contacts(actor, plan)
+    counts, confirmation = review_legacy_contacts(actor, plan)
     assert counts == {
         "people": 1,
         "addresses": 2,
@@ -530,7 +530,7 @@ def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decisio
     }
     assert client.get(base).json()["total"] == 0
     with transaction.atomic():
-        assert map_legacy_contacts(actor, plan, commit=True) == counts
+        assert apply_legacy_review(actor, plan, confirmation) == counts
         result = client.get(base, {"q": "anna@marina.example"}).json()
         assert result["total"] == 1
         entry = result["items"][0]
@@ -551,7 +551,7 @@ def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decisio
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
     with override_settings(ROOT_URLCONF="config.urls"):
         assert [client.get(path).json() for path in paths] == original
-    assert map_legacy_contacts(actor, plan, commit=True) == counts
+    assert apply_legacy_review(actor, plan, confirmation) == counts
     assert client.get(base, {"q": "anna@port.example"}).json()["total"] == 1
 
     # A committed pilot must still see later v1 decisions after a reconnect.
@@ -575,7 +575,7 @@ def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decisio
     assert [row["blocked"] for row in addresses] == [late_decision == "absolute", True]
     assert [row["opted_out"] for row in addresses] == [True, late_decision == "stop"]
     with pytest.raises(Conflict):
-        map_legacy_contacts(actor, plan, commit=True)
+        apply_legacy_review(actor, plan, confirmation)
     assert Person.objects.count() == 1
     assert PersonAddress.objects.count() == 2
     assert Affiliation.objects.count() == 2

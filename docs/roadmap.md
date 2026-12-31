@@ -2707,3 +2707,11 @@ Po korekcie 14–15 kontrola 268 układów nie zgłosiła problemów. W próbie 
 W widoku 19 przy rodzaju kampanii widać format i wymóg zapisu. Sprawdzanie nazw obejmuje też katalog demonstracyjny. Po zmianie rodzaju i odrzuceniu zajętej nazwy zostają opis i prowadzący. Kwalifikacja wyświetla opiekuna wybranej osoby po powrocie z karty i po zmianie filtra blokad. Dodano odnośniki do tych prób w 01 i 08.
 
 W lokalnym Chromium na 1586 × 992 udział pikseli z różnicą ponad 32 zmalał we wszystkich 12 parach względem wcześniejszej wersji lokalnej, w tym 21 z 15,09% do 14,63% i 25 z 12,62% do 11,61%. Pozostają różnice w treści i rozmieszczeniu. Lokalne serie 57/57 i 39/39 obejmowały m.in. filtry, szkice, EML, kwalifikację i tablicę. Po nich dopracowano odstępy 21 i 29 i ponownie porównano oba obrazy. Pełny przebieg GitHub Actions dla tej zmiany do sprawdzenia.
+
+### 31.12.2026 · F2 · 30–40 i F3 · podgląd przypisania adresów
+
+[Chromium 0f188fc](https://github.com/Lipskus/MailLido/actions/runs/52936195494) · 595/597. [Ponowienie 66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598, w tym przycisk wysyłki i powód zatrzymania po odpowiedzi. Rejestr sprawdził 520 testów w 113 plikach i 70 odnośników do definicji. [Foundation 04ccdac](https://github.com/Lipskus/MailLido/actions/runs/52937645510) · 9/9.
+
+W 33 dodano pełny miesiąc, wejście do dnia i obsługę działań z firmy. Spotkanie z przełomu dni zachowuje godzinę rozpoczęcia w panelu tygodnia, a z kontynuacji można otworzyć oryginał. Dopracowano układ 30–40. Lokalne porównanie 11 par na 1586 × 992 wykazało mniejsze różnice względem poprzedniej wersji roboczej. Próby lokalne 41/41 i po korekcie odstępów kalendarza 7/7. Sprawdzono cztery szerokości 30–40. Wynik nie oznacza odbioru makiet.
+
+F3 · [próba przeniesienia CSV](product-pl/f3.md) wymaga zgodności źródeł z podglądem także pomiędzy transakcjami. Dziesięć wariantów do sprawdzenia w CI. Bez przełączenia produkcji.

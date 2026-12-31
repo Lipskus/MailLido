@@ -574,8 +574,11 @@ function selectedJob(ids=jobList()){
  if(!ids.includes(s.activeJob))s.activeJob=ids[0]||0
  return s.activeJob
 }
+function visibleCompanySteps(){
+ return (s.activities||[]).map((a,k)=>({a,k})).filter(({a})=>!limited()||a.owner===ewa)
+}
 function companySteps(){
- return (s.activities||[]).map((a,k)=>({a,k})).filter(({a})=>!limited()||a.owner===ewa).map(({a,k})=>box(
+ return visibleCompanySteps().map(({a,k})=>box(
   between(heading('Port · '+esc(a.step)),tag(a.done?'Wykonano':'Do wykonania')),
   shortDate(a.date)+' · '+esc(a.time)+' · '+esc(a.owner),
   btn('step:'+k,a.done?'Otwórz ponownie':'Oznacz jako wykonane')
@@ -1736,18 +1739,28 @@ function action(a,k){
  case 'week':
   s.calendarDate=+k?shiftDate(s.calendarDate||s.week||'2025-01-20',+k):'2025-01-21'
   s.week=monday(s.calendarDate);delete s.monthPage;break
- case 'monthPage':{
+ case 'plannerMonth':case 'monthPage':{
   const cur=s.monthPage||((s.calendarDate||s.week||'2025-01-20').slice(0,8)+'01')
   const target=new Date(cur+'T12:00Z')
   target.setUTCMonth(target.getUTCMonth()+Number(k))
   if(target.getUTCFullYear()<2||target.getUTCFullYear()>9998)return
   s.monthPage=dateKey(target)
-  render();root.querySelector('[data-action="monthPage:'+k+'"]')?.focus();return
+  if(s.plannerMode==='month'){
+   s.calendarDate=s.monthPage;s.week=monday(s.calendarDate)
+  }
+  render();root.querySelector('[data-action="'+a+':'+k+'"]')?.focus();return
  }
  case 'calendarDate':
   s.calendarDate=k;s.week=monday(k);delete s.monthPage
   render();root.querySelector('[data-action="calendarDate:'+k+'"]')?.focus();return
- case 'plannerMode':s.plannerMode=k;break
+ case 'plannerDay':
+  s.calendarDate=k;s.week=monday(k);delete s.monthPage;s.plannerMode='day'
+  render();root.querySelector('[data-action="plannerMode:day"]')?.focus();return
+ case 'plannerMode':
+  if(k==='month'&&s.monthPage){
+   s.calendarDate=s.monthPage;s.week=monday(s.calendarDate)
+  }
+  s.plannerMode=k;break
  case 'meet':openMeeting(k);break
  case 'openJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'step':s.activities[k].done=!s.activities[k].done;break
@@ -2425,45 +2438,65 @@ function cancelledCalendarItems(){
   btn('cancelledFile:'+m.key,'Pobierz odwołanie ICS'),
   m.late?tag('Pominięto spóźnioną zgodę · termin odwołany'):btn('lateCancelled:'+m.key,'Symuluj zgodę na v'+m.previousInvite))))
 }
+function monthGrid(first,selected,events,label){
+ const start=monday(first)
+ const cells=Array.from({length:42},(_,i)=>shiftDate(start,i)).map(day=>{
+  if(day.slice(0,7)!==first.slice(0,7))return '<td class="outside"></td>'
+  const open=btn('plannerDay:'+day,Number(day.slice(8)),'flat').replace('<button','<button aria-label="Otwórz dzień '+shortDate(day)+'"')
+  return '<td data-date="'+day+'" class="'+(day===selected?'selectedDate':'')+'">'+open+
+   events.filter(e=>e.date===day).map(label).join('')+'</td>'
+ })
+ const weeks=[]
+ while(cells.length)weeks.push('<tr>'+cells.splice(0,7).join('')+'</tr>')
+ return '<div class="scroll"><table class="monthPlan"><thead><tr>'+
+  ['Pon','Wt','Śr','Czw','Pt','Sob','Nd'].map(name=>'<th scope="col">'+name+'</th>').join('')+
+  '</tr></thead><tbody>'+weeks.filter(w=>w.includes('data-date')).join('')+'</tbody></table></div>'
+}
 function calendar(){
  const start=s.week||'2025-01-20'
  const days=Array.from({length:7},(_,i)=>shiftDate(start,i))
  const selected=days.includes(s.calendarDate)?s.calendarDate:start
  const mode=s.plannerMode||'week'
+ const month=mode==='month',first=selected.slice(0,8)+'01'
+ const inRange=date=>month?date.slice(0,7)===first.slice(0,7):days.includes(date)
  const spans=[teamMeeting,...(s.meetings||[])].flatMap(m=>{
   const [h,min]=m.time.split(':').map(Number)
   const remaining=1440-h*60-min
   return +m.len<=remaining?[m]:[{...m,len:remaining},{...m,date:shiftDate(m.date,1),time:'00:00',len:+m.len-remaining,subject:'Kontynuacja · '+m.subject}]
- }).filter(m=>days.includes(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
- const items=[...new Map(spans.map(m=>[m.key,m])).values()]
+ }).filter(m=>inRange(m.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+ const items=spans.filter((m,i)=>spans.findIndex(e=>e.key===m.key)===i)
  const taskEvents=jobList().flatMap(k=>{
   const job=conversation(k).task
   const match=job.when.match(/(?:^|\s)(\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2})[T ]([01]?\d|2[0-3]):([0-5]\d)$/)
   if(!match||job.result||agendaDeadline(match[1])==='Do ustalenia')return []
   const date=match[1].split('.').reverse().map(v=>v.padStart(2,'0')).join('-')
   const time=match[2].padStart(2,'0')+':'+match[3]
-  return days.includes(date)?[{date,time,k}]:[]
+  return inRange(date)?[{date,time,k}]:[]
  })
- const events=[...spans,...taskEvents]
+ const steps=visibleCompanySteps().filter(({a})=>!a.done&&inRange(a.date))
+  .map(({a})=>({date:a.date,time:a.time,companyStep:a}))
+ const stepLink=e=>link(7,'Port · '+esc(e.companyStep.step)+'<br>'+esc(e.companyStep.owner),'meeting companyStep')
+ const events=[...spans,...taskEvents,...steps].sort((a,b)=>a.time.localeCompare(b.time))
  const hours=Array.from(new Set([...Array.from({length:10},(_,i)=>i+8),...events.map(e=>parseInt(e.time))])).sort((a,b)=>a-b)
- const switcher=[['day','Dzień'],['week','Tydzień'],['list','Lista']].map(([key,label])=>btn('plannerMode:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
- const header=between(heading(mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])),row(btn('week:-7','← Tydzień'),btn('week:0','Dzisiaj'),btn('week:7','Tydzień →'),...switcher))
+ const switcher=[['day','Dzień'],['week','Tydzień'],['month','Miesiąc'],['list','Lista']].map(([key,label])=>btn('plannerMode:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
+ const header=month?between(heading(new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))),
+  row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(heading(mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])),row(btn('week:-7','← Tydzień'),btn('week:0','Dzisiaj'),btn('week:7','Tydzień →'),...switcher))
  const agenda=events.filter(e=>mode!=='day'||e.date===selected).sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
- const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),esc(e.time),e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
+ const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),esc(e.time),e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
  const cols=days.map((d,i)=>'<th class="'+(d===selected?'selectedDate':'')+'">'+btn('meet:'+d,dayNames[i]+' '+d.slice(8)+' ＋','flat small')+'</th>').join('')
- const body=hours.map(h=>'<tr><th>'+h+':00</th>'+days.map(d=>{
-  const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(e=>e.key==='team'?mint(e.time+' · '+e.subject):e.key?
+ const eventLabel=e=>e.companyStep?stack(esc(e.time),stepLink(e)):e.key==='team'?mint(e.time+' · '+e.subject):e.key?
    btn('meet:'+e.key,esc(e.time+' · '+e.subject)+'<br>'+esc(e.len)+' min','meeting'):
-   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+customer(e.k),'meeting phone'))
-  
+   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+customer(e.k),'meeting phone')
+ const body=month?'':hours.map(h=>'<tr><th>'+h+':00</th>'+days.map(d=>{
+  const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(eventLabel)
   return '<td>'+cells.join('')+'</td>'
  }).join('')+'</tr>').join('')
- return '<div class="planner"><aside class="stack">'+monthPicker(selected)+heading('Mój tydzień')+btn('meet:'+selected,'＋ Spotkanie','primary')+
-  tag('Spotkania: '+items.length)+tag('Telefony: '+taskEvents.length)+'<hr>'+heading('Terminy')+
-  items.map(m=>m.key==='team'?box(heading(m.subject),shortDate(m.date)+' · '+m.time,'Spotkanie zespołu'):box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):'')).join('')+
+ return '<div class="planner"><aside class="stack">'+monthPicker(selected)+heading(month?'Mój miesiąc':'Mój tydzień')+btn('meet:'+selected,'＋ Spotkanie','primary')+
+  tag('Spotkania: '+items.length)+tag('Telefony: '+taskEvents.length)+(steps.length?tag('Działania firmy: '+steps.length):'')+'<hr>'+heading('Terminy')+
+  items.map(m=>m.key==='team'?box(heading(m.subject),row(icon('date'),shortDate(m.date)+' · '+m.time),row(icon('clock'),m.len+' min · Europe/Warsaw'),row(icon('contacts'),'Spotkanie zespołu')):box(btn('meet:'+m.key,esc(m.subject),'flat'),shortDate(m.date)+' · '+esc(m.time),esc(m.where),m.invited?'Zaproszono · symulacja':'Bez zaproszeń',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):'')).join('')+
   (items.length?'':'Kliknij datę w tabeli, aby dodać termin.')+'<hr>'+link(32,'Przejdź do zadań')+cancelledCalendarItems()+'</aside><section class="stack">'+header+
-  (mode==='week'?'<div class="scroll"><table><thead><tr><th>Godzina</th>'+cols+'</tr></thead><tbody>'+body+'</tbody></table></div>':flat)+'</section></div>'
+  (month?monthGrid(first,selected,events,eventLabel):mode==='week'?'<div class="scroll"><table><thead><tr><th>Godzina</th>'+cols+'</tr></thead><tbody>'+body+'</tbody></table></div>':flat)+'</section></div>'
 }
 
 function capacity(snapshot=sharedCapacity()){

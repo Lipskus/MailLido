@@ -8,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, ContactNote, OutboundBlock, RecipientIdentity
-from directory.legacy import map_legacy_contacts
+from directory.legacy import apply_legacy_review, map_legacy_contacts, review_legacy_contacts
 from directory.models import Affiliation, AffiliationChange, CompanyInbox, Person, PersonAddress
 from directory.views import Conflict, scope
 from recipient_control.models import RecipientLink, Suppression
@@ -472,3 +472,46 @@ def test_mapping_rejects_mismatched_employer_before_writing(sample, commit, defe
     assert not AffiliationChange.objects.exists()
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
     assert Contact.objects.count() == 3
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["order", "groups", "email", "note", "employer", "block", "stop", "actor", "rights", "empty"],
+)
+def test_review_rejects_drift_between_transactions(sample, change):
+    user, plan = sample
+    counts, confirmation = review_legacy_contacts(user, plan)
+    assert counts["addresses"] == 3
+    assert len(confirmation) == 64
+    key = plan[0][0][0]
+    if change == "order":
+        plan[0].reverse()
+    elif change == "groups":
+        plan[0][1], plan[1][0] = plan[1][0], plan[0][1]
+    elif change == "email":
+        RecipientIdentity.objects.filter(pk=key).update(email="new@port.example")
+    elif change == "note":
+        ContactNote.objects.filter(contact_id=key).update(text="Po rozmowie")
+    elif change == "employer":
+        Company.objects.update(name="Marina", name_key="marina")
+    elif change == "block":
+        OutboundBlock.objects.update(note="Zmiana powodu")
+    elif change == "stop":
+        Suppression.objects.all().delete()
+        Suppression.objects.create(recipient_key=key)
+    elif change == "actor":
+        user = get_user_model().objects.create_user(username="second")
+        Membership.objects.create(user=user, organization=Organization.objects.get(), role="admin")
+    elif change == "rights":
+        Membership.objects.filter(user=user).update(security_version=2)
+    else:
+        confirmation = ""
+    with pytest.raises(Conflict):
+        apply_legacy_review(user, plan, confirmation)
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    fresh, confirmation = review_legacy_contacts(user, plan)
+    assert fresh == counts
+    assert apply_legacy_review(user, plan, confirmation) == fresh
