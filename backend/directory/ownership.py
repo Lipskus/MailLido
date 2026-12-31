@@ -35,9 +35,12 @@ def authenticated_member(request):
     session = LoginSession.objects.select_for_update().filter(
         user=user, session_key=request.session.session_key, revoked=False
     )
-    if not session.exists() or not StoredSession.objects.filter(
-        session_key=request.session.session_key, expire_date__gt=timezone.now()
-    ).exists():
+    if (
+        not session.exists()
+        or not StoredSession.objects.filter(
+            session_key=request.session.session_key, expire_date__gt=timezone.now()
+        ).exists()
+    ):
         raise PermissionDenied()
     require_recent(request)
     return member

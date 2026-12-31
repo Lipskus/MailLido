@@ -75,7 +75,9 @@ def sign_in(request):
             key = "login:" + hashlib.sha256(subject.encode()).hexdigest()
             cache.add(key, 0, timeout=300)
             if cache.incr(key) > 15:
-                return JsonResponse({"error": {"code": "rate_limited"}}, status=429)
+                response = JsonResponse({"error": {"code": "rate_limited"}}, status=429)
+                response["Retry-After"] = "300"
+                return response
     except Exception:
         return JsonResponse({"error": {"code": "auth_unavailable"}}, status=503)
     user = authenticate(request, username=username, password=password)

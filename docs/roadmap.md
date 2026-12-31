@@ -2251,3 +2251,7 @@ W [83f7454](https://github.com/Lipskus/MailLido/actions/runs/52895665486) przesz
 ### F3 · U4 · równoległe ścieżki zmiany właściciela
 
 W pilotażu oczekującej propozycji nie można ominąć przez starszy formularz, również po wskazaniu innej osoby. Przy decyzji ponownie sprawdzamy, czy istnieje niewygasła sesja Django. Do testów dodano wygaśnięcie i usunięcie sesji w trakcie propozycji, akceptacji, anulowania i odmowy. Starsza ścieżka bez propozycji nadal jest jednostronna i po zmianie unieważnia sesje obu stron. Bez przełączenia produkcji na katalog próbny.
+
+### F3 · A1 i U4 · czas ponowienia
+
+W 30b05ac kontrola formatowania zatrzymała backend przed testami. Poprawiono dwa miejsca zgodnie z raportem Ruff. Przy ograniczeniu prób logowania CRM pokazuje bezpieczny czas ponowienia 5 minut. API podaje 300 sekund niezależnie od istnienia konta. Dodano dwie próby porównujące odpowiedź dla znanej i nieznanej nazwy.

@@ -744,7 +744,7 @@ async function run(action,form){
    root.querySelector('[role=alert]').insertAdjacentHTML('beforeend',btn('reload','Pobierz aktualne dane'))
   }else if(e.code===422)tell('Kontakt z tym adresem już istnieje. Nie zmieniono jego danych.')
   else if(e.code===400)tell('Sprawdź wymagane pola, format danych i powtórzoną nazwę firmy.')
-  else if(e.code===429)tell('Za dużo prób. Spróbuj później.')
+  else if(e.code===429)tell(action==='login'?'Za dużo prób logowania. Spróbuj ponownie za 5 minut.':'Za dużo prób. Spróbuj później.')
   else{
    reset()
    root.innerHTML='<section class="auth">'+logo+'<p role="alert">Nie udało się potwierdzić stanu danych. Sprawdź listę przed ponowieniem zapisu.</p>'+btn('init','Połącz ponownie')+'</section>'

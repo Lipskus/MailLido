@@ -391,7 +391,9 @@ def transfer(request):
         target.role = "owner"
         target.security_version += 1
         target.save()
-        LoginSession.objects.filter(user_id__in=[actor.user_id, target.user_id]).update(revoked=True)
+        LoginSession.objects.filter(user_id__in=[actor.user_id, target.user_id]).update(
+            revoked=True
+        )
         audit(request.user, "ownership.transferred", target.pk)
     return Response({"status": "ok"})
 

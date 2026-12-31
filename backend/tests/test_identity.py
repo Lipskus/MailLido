@@ -679,3 +679,14 @@ def test_password_change_fails_closed_on_audit_error_and_throttles(owner):
     for _ in range(4):
         assert post(client, PASSWORD_URL, password_form("weak")).status_code == 400
     assert post(client, PASSWORD_URL, password_form()).status_code == 429
+
+
+@pytest.mark.parametrize("username", ["owner", "unknown"])
+def test_login_rate_limit_returns_same_safe_retry_delay(owner, username):
+    client = Client()
+    with patch("accounts.views.cache.incr", return_value=16):
+        response = password_login(client, username)
+    assert response.status_code == 429
+    assert response["Retry-After"] == "300"
+    assert response.json() == {"error": {"code": "rate_limited"}}
+    assert not LoginSession.objects.exists()
