@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) · 463/463 prób prototypu, **0/67 identycznych PNG**. [Foundation ee625e3](https://github.com/Lipskus/MailLido/actions/runs/52878382531) · 9/9 zadań, 413 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation ee625e3](https://github.com/Lipskus/MailLido/actions/runs/52878382531) · 9/9 zadań, 413 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1963,3 +1963,7 @@ Nieznany wynik wysyłki do Marty lub jawnie wstrzymana decyzja dla innego adresa
 ### F2 · 26 · kopie i test celu na ekranie 55
 
 W symulacji można wybrać S3, magazyn zgodny z S3, SFTP i FTPS. Błędny certyfikat lub odcisk zatrzymuje próbę przed zapisem. Rozróżniono brak zapisu, błąd odczytu i nieusuniętą próbkę. Ponowienie częściowego transferu sprawdza cel zapisany z parą, nie podmienia miejsca archiwum. Cztery ścieżki przeszły lokalnie w Chromium. Bez połączeń z usługodawcami. Pomiar lokalny PNG dla 55 wyniósł 19,27% dużych różnic. Wcześniejsza próba szerokości 159e1c1 bez zmian ekranu 55 objęła 871 widoków i nie wskazała przepełnienia.
+
+### F2 · 4ef6573 · wynik po ponowieniu prób widoków i aktualizacji
+
+[Chromium](https://github.com/Lipskus/MailLido/actions/runs/52877955267/job/163699339570) zakończyło 472/472 prób. Przeliczono 67 porównań z F1, 134 pomiary szerokości i 59 powrotów. Przy natychmiastowych zrzutach zmienia się 35 par. Po zniknięciu komunikatów i odsunięciu kursora 59/59 par jest identycznych. Osobno potwierdzono zgodność widocznej treści, akcji, pól i paneli po odświeżeniu. Żaden wynik nie oznacza odbioru pikselowego F1.
