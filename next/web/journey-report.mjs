@@ -41,6 +41,20 @@ for(let id=1;id<=59;id++){
  }
  tests.push({number,line,screenIds,end,status,changed,pixels})
 }
+// Compare the published list with actual visits, including redirects and new tabs.
+const matrix=readFileSync('../../docs/product-pl/f2-pomiary.md','utf8').split('\n')
+ .filter(line=>line.startsWith('|[')&&line.includes(' × '))
+const scenarioSource=readFileSync('tests/f2-scenarios.spec.ts','utf8').split('\n')
+if(matrix.length!==67)throw Error('Missing scenario matrix')
+for(const screen of screens){
+ const row=matrix[screen.id-1].split('|')
+ const expected=row[4].split(', ')
+ const line=Number(specs[screen.id-1].match(/f2-scenarios\.spec\.ts#L(\d+)/)?.[1])
+ const assertion=scenarioSource[line-1]?.match(/toHaveAttribute\(['"]data-screen['"],\s*['"](\d+)['"]\)/)
+ if(Number(assertion?.[1])!==screen.id||!row[1].startsWith('['+screen.id+']('))throw Error('Stale assertion link for '+screen.id)
+ for(const n of expected)if(!screen.scenarios.includes(n))throw Error('Missing visit to '+screen.id+' in '+n)
+}
+console.log('F2 verified scenario links:',matrix.length)
 const sha=process.env.GITHUB_SHA||'local'
 writeFileSync('evidence/f2/journeys.json',JSON.stringify({sha,screens,tests},null,2))
 const link=(url,title)=>'<a href="'+escape(url)+'">'+escape(title)+'</a>'

@@ -2293,3 +2293,7 @@ W 879d5d4 przeszło 517 testów, lecz powtórzona nazwa zmiennej przerwała rapo
 ### F2 · 04 i 27 · kod oraz zadanie na telefonie
 
 W 7f56ca5 nowy test czasu oczekiwania przeszedł, a wcześniejszy test klawiatury próbował zatwierdzić poprawiony kod jeszcze w czasie blokady. Teraz sprawdza odmowę przed końcem odliczania, zachowanie wpisanej poprawki i przyjęcie jej po odblokowaniu. Na 66 dodano obsługę strzałek, Home i End w zakładkach rozmowy. W szerokim układzie numer znajduje się obok kontaktu. Test wymaga zachowania notatki, wykonawcy i widocznego zapisu.
+
+### F2 · powiązanie wszystkich 67 ekranów z asercjami
+
+Rejestr wskazywał bezpośrednią kontrolę numeru na 48 ekranach. Trzy dalsze asercje już były w kodzie. Dodano 17 kontroli na pozostałych 16 ekranach, w tym dwie dla 23. Tabela pomiarów i mapa kontroli prowadzą do konkretnych prób oraz linii w kodzie. Raport sprawdza poprawność odnośników do asercji i obecność każdej zadeklarowanej wizyty w przebiegu danej próby. Przeliczono również odnośniki do 59 testów i powrotów.
