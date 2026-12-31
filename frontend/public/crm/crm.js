@@ -445,6 +445,26 @@ async function checkPreview(){
  }finally{checkingPreview=false}
 }
 setInterval(checkPreview,15000)
+function changedSession(fresh,active){
+ return !fresh||fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role
+}
+let pollingSession=false
+async function checkOpenSession(){
+ if(pollingSession||!user||busy||verifying||document.hidden||suspended)return
+ const active=user,version=sessionVersion
+ const current=()=>version===sessionVersion&&user===active&&!verifying&&!suspended
+ pollingSession=true
+ try{
+  const fresh=await api('session/')
+  if(current()&&changedSession(fresh,active))endLocalSession()
+ }catch(e){
+  if(current()){
+   if(e instanceof TypeError||e.code===429||e.code>=500)suspendPreview()
+   else endLocalSession()
+  }
+ }finally{pollingSession=false}
+}
+setInterval(checkOpenSession,15000)
 async function refreshAgenda(focused){
  const form=root.querySelector('#agenda')
  if(!form||!shown.some(task=>task.thread_id))return
@@ -769,7 +789,7 @@ async function verifySession(){
  root.style.visibility='hidden'
  try{
   const fresh=await api('session/')
-  if(active===user&&(fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role))endLocalSession()
+  if(active===user&&changedSession(fresh,active))endLocalSession()
   else if(active===user)focusTarget=section==='tasks'?await refreshAgenda(focused):await refreshMail()
   if(active===user&&suspended){
    resumePreview()

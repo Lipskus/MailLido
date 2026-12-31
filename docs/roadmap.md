@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533787) · 510/510 prób prototypu, **0/67 identycznych PNG**. [Foundation 0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533683) · 9/9 zadań, 470 testów backendu oraz 16 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0ef0e73](https://github.com/Lipskus/MailLido/actions/runs/52892533787) · 510/510 prób prototypu, **0/67 identycznych PNG**. [Foundation a62416b](https://github.com/Lipskus/MailLido/actions/runs/52895062639) · 9/9 zadań, 476 testów backendu oraz 16 CRM i 3 odzyskiwania szkicu oraz zmiany hasła.
 
 ## Kolejność i warunki przejścia
 
@@ -719,7 +719,7 @@ W F3 przeszły 233 testy backendu oraz 9 prób interfejsu CRM. Nadal wymagają p
 
 - Wspólny limit kampanii uwzględnia siedem godzin 09:00–16:00 oraz rezerwę i ręczne wiadomości. W planie odbiorcy widać godzinę wynikającą z miejsca w kolejce. Lokalnie sprawdzono 48 kombinacji limitu godzinowego, priorytetu i liczby ręcznych wiadomości.
 - Przy utracie szansy w EUR z listy albo karty wymagany jest powód. Ponowne otwarcie przywraca poprzedni etap i pozostawia historię, także gdy istnieje druga oferta w PLN. Testy prototypu w toku.
-- [12/12 testów CRM i 2/2 próby odzyskania szkicu w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
+- [12/12 testów CRM i 3/3 próby odzyskania szkicu i zmiany hasła w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52800344303/job/163435917519) przeszło, w tym ponowne logowanie i odczyt szkicu w pełnym edytorze po odwołaniu sesji. Kontrakt katalogu zgodny z generatorem.
 
 ### F2 · 42 i F3 · 22
 
@@ -2229,3 +2229,7 @@ Na 29 karta oddziela kontrahenta od tytułu i nie powtarza firmy z nazwy szansy.
 [907f99e](https://github.com/Lipskus/MailLido/actions/runs/52893670795) przeszedł 512/512 testów prototypu. Na 390 i 1440 px dzwonek prowadzi do powiadomień, a lupa do pola wyszukiwania. Po odświeżeniu 58 z 59 ustabilizowanych par było identycznych. W 47 zmieniło się 8 pikseli, największa różnica w kanale wyniosła 2. Raport porównuje teraz także położenie dłuższych linii podziału ekranów i wierszy F1 oraz F2.
 
 W [a62416b](https://github.com/Lipskus/MailLido/actions/runs/52895062639/job/163756125616) przeszły 3/3 próby odzyskiwania. Trzecia sprawdziła rozbieżne pola, odmowę dla loginu użytego jako hasło, poprawienie danych i ponowne logowanie po zmianie.
+
+### F3 · A3 · otwarta sesja w drugim profilu
+
+W a62416b przeszły próby ważności sesji i 2FA po zmianie hasła, wycofania zapisu przy błędzie dziennika oraz ponownego logowania. Kolejna próba sprawdza widoczną listę kontaktów w drugim profilu. CRM co 15 sekund sprawdza sesję bez przeładowywania formularza. Odmowa zamyka widok. Błąd połączenia ukrywa dane do ponownego sprawdzenia. Odpowiedź dotycząca poprzedniej sesji nie może zamknąć nowej.

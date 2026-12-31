@@ -115,7 +115,8 @@ MailboxGrant.objects.create(user=user,mailbox=box,can_send=True)
  }finally{await peer.close()}
 }
 
-test('A3 · an ordinary member changes their password and returns with the new one',async({page})=>{
+test('A3 · an ordinary member changes their password and returns with the new one',async({page,browser})=>{
+ test.setTimeout(60000)
  const operator=account('member')
  // The login is a hex UUID. Use a disjoint alphabet to avoid random similarity rejections.
  const next='Z!'+randomUUID().replaceAll('-','').split('').map(c=>'ghijklmnopqrstuv'[parseInt(c,16)]).join('')
@@ -130,6 +131,14 @@ test('A3 · an ordinary member changes their password and returns with the new o
  }
  await page.goto('/crm/')
  await login(operator.secret)
+ const peer=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
+ try{
+ await peer.goto('/crm/')
+ await peer.getByLabel('Nazwa użytkownika').fill(operator.name)
+ await peer.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+ await peer.getByRole('button',{name:'Zaloguj się',exact:true}).click()
+ const contacts=peer.getByRole('button',{name:'Kontakty',exact:true})
+ await expect(contacts).toBeVisible()
  await button('Sesje').click()
  await page.getByText('Zmiana hasła',{exact:true}).click()
  const form=page.locator('#changePassword')
@@ -149,8 +158,14 @@ test('A3 · an ordinary member changes their password and returns with the new o
  await expect(form.locator('[name=current]')).toHaveValue('')
  await form.locator('[name=current]').fill(operator.secret)
  for(const name of ['replacement','repeat'])await form.locator('[name='+name+']').fill(next)
+ await expect(contacts).toBeVisible()
  expect(await change()).toBe(204)
  await expect(page.locator('[role=alert]').first()).toHaveText('Hasło zmienione. Zaloguj się ponownie.')
  await expect(page.locator('#login [name=password]')).toHaveValue('')
  await login(next)
+ await expect(peer.locator('#login')).toBeVisible({timeout:24000})
+ await expect(contacts).toHaveCount(0)
+ expect((await peer.request.get('/api/v1/session/')).status()).toBe(403)
+ await expect(button('Kontakty')).toBeVisible()
+ }finally{await peer.close()}
 })
