@@ -217,3 +217,35 @@ test('27 · format daty konta obejmuje tydzień na granicy miesięcy, listę i d
  await page.locator('[data-action="plannerMode:day"]').click()
  await expect(range).toHaveText('01/27/2025')
 })
+
+import {inspectContrast} from './f2-contrast'
+
+test('27 · czytelność inicjałów, podglądu PDF, śladu SMTP i błędów w obu motywach',async({page})=>{
+ await page.setViewportSize({width:1440,height:960})
+ for(const dark of [false,true]){
+  await page.goto('/f2/#/moje-konto')
+  await page.locator('[name=dark]').setChecked(dark)
+  await page.locator('main [data-action=save]').click()
+  for(const [route,selectors] of [
+   ['poczta/marta',['.thread>details .avatar','.thread>.row>.avatar']],
+   ['kontakty/marta',['.contact aside .big']],
+   ['materialy',['.fileRows button.current small','.offerSheet .mint .between span','.offerSheet>small']],
+   ['kwalifikacja-odbiorcow',['main>.metrics small']],
+   ['tresc-i-kroki',['.current small','#copyStatus']],
+   ['integracje',['.integrationOption.selected small']],
+   ['nieznany-wynik-wysylki',['.smtpTrace li:first-child span']],
+   ['dziennik-audytu',['.auditDesk section .tag.mailProblem']]
+  ] as const){
+   await page.goto('/f2/#/'+route)
+   await expect(page.locator('main')).toBeVisible()
+   expect(await page.locator('main').evaluate(el=>el.classList.contains('dark'))).toBe(dark)
+   for(const selector of selectors){
+    const labels=page.locator(selector)
+    await expect(labels.first()).toBeVisible()
+    const scores=await labels.evaluateAll(inspectContrast)
+    expect(scores).toHaveLength(await labels.count())
+    expect(Math.min(...scores.map(item=>item.ratio)),route+' '+selector+' dark='+dark).toBeGreaterThanOrEqual(4.5)
+   }
+  }
+ }
+})

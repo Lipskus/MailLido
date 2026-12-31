@@ -17,7 +17,7 @@ dialog{width:min(560px,96vw);border:1px solid var(--line);border-radius:12px;pad
 .side button{font-weight:400;font-size:.96em;padding:.57em .4em;gap:.45em}.side button.current{font-weight:700}.side button span{margin-left:auto}
 .inbox .mailtext{padding:.5em;min-height:10.4em}.thread.stack>*+*{margin-top:.65em}.thread hr{margin-bottom:0}.thread .box{padding:.6em}.thread details summary{padding:.38em}.thread .reply textarea{height:6.4em}.thread .reply{padding:.55em}.thread .reply>*+*{margin-top:.5em}.thread>.mint{font-size:.94em}
 .contact aside .stack>a:not(:first-child),.contact aside .stack.actions>a{display:block;width:100%;border:1px solid var(--line);border-radius:5px;padding:.26em .65em;text-decoration:none;color:inherit;margin-top:.4em}.contact aside .stack>a:hover{background:var(--sel)}
-.item .avatar,.results .avatar{background:#d3ebff;color:#174e83}.item:nth-of-type(3n) .avatar,tr:nth-child(3n) .avatar{background:#fce0e7;color:#9c1d47}.item:nth-of-type(4n) .avatar,tr:nth-child(4n) .avatar{background:#e5e0ff;color:#4e3395}.item.selected .avatar,.contact aside .big,.thread .avatar,.task .avatar{background:#26a76d;color:white}
+.item .avatar,.results .avatar{background:#d3ebff;color:#174e83}.item:nth-of-type(3n) .avatar,tr:nth-child(3n) .avatar{background:#fce0e7;color:#9c1d47}.item:nth-of-type(4n) .avatar,tr:nth-child(4n) .avatar{background:#e5e0ff;color:#4e3395}.item.selected .avatar,.contact aside .big,.thread .avatar,.task .avatar{background:#117d50;color:white}
 .results .event{padding-block:.28em}.results aside .stack>*+*{margin-top:.65em}.results aside a.primary{display:block;text-align:center;padding:.68em;width:100%;border-radius:6px;text-decoration:none}
 @media(min-width:1051px){.inbox{height:calc(100dvh - 7.6em);min-height:0}.inbox>*{overflow-y:auto;scrollbar-width:thin}.inbox .item{padding-block:.49em}.inbox .list>.pad{position:sticky;top:0;background:var(--bg);z-index:1}.contact>aside{padding:1.1em}.contact .stack>*+*{margin-top:.78em}}
 @media(max-width:760px){.auth{overflow-wrap:anywhere}.bar h1{font-size:1.32em}.tabs{font-size:.94em}.stack,.between,.row,.tools{overflow-wrap:anywhere}.inbox .task .box{border:0}.grid .stack>button{max-width:100%}.bar>*{max-width:100%}}
@@ -1375,9 +1375,10 @@ main.dark .agendaHealth.offline{color:#ffafa2}
 .offerSheet{background:#fff;color:#152239;border:1px solid #d5dce1;border-radius:.28em;padding:1.55em;box-shadow:0 .2em .8em #18263b12;line-height:1.6}
 .offerSheet h2{margin-top:1.65em;font-size:1.4em}
 .offerSheet>.between{border-bottom:.25em solid #05845c;padding-bottom:.7em}
+.offerSheet .mint{--sel:#e1f8ee;color:#152239}
 .offerSheet .tag{background:#dbf6ed;color:#08573b}
 .offerSheet li{margin-bottom:.55em}
-.offerSheet small{display:block;color:#546374;border-top:1px solid #e1e6eb;padding-top:.85em}
+.offerSheet small{opacity:1;display:block;color:#546374;border-top:1px solid #e1e6eb;padding-top:.85em}
 .fileRows .current{font-weight:bold;background:none}
 .fileRows tr:has(.current){background:var(--sel)}
 main[data-screen="15"] .triple>section:nth-child(2)>.row{align-items:flex-end}
@@ -1424,7 +1425,8 @@ main[data-screen="15"] .triple [hidden]{display:none}
 .materialMeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;border-block:1px solid var(--line);padding-block:1em;margin-block:1em;overflow-wrap:anywhere}
 .fileRows td,.fileRows th{padding:.44em .38em}
 .fileRows button{padding:.25em;text-align:left}
-.fileRows button small{border:1px solid currentColor;color:#bc3134;border-radius:.2em;font-size:.74em;padding:.2em;margin-right:.45em}
+.fileRows button small{opacity:1;border:1px solid currentColor;color:#bc3134;border-radius:.2em;font-size:.74em;padding:.2em;margin-right:.45em}
+main.dark .fileRows button small{color:#ffb6b0}
 .fileRows button.current{color:inherit}
 main[data-screen="15"] .triple>section:first-child button{text-align:left}
 main[data-screen="15"] .triple>section:first-child .between{width:100%;align-items:center}
@@ -2316,7 +2318,7 @@ main[data-screen="31"] .triple .offerPeople .avatar.offerMember{background:#6940
 }
 .smtpTrace{list-style:none;padding:0}
 .smtpTrace li{display:grid;grid-template-columns:1.3em 3.5em 1fr;gap:.45em;align-items:baseline;padding:.24em 0}
-.smtpTrace li span{background:var(--accent);color:white;border-radius:50%;text-align:center;line-height:1.3em}
+.smtpTrace li span{background:var(--accent);color:var(--bg);border-radius:50%;text-align:center;line-height:1.3em}
 .smtpTrace li:last-child span{background:#ffde91;color:#6b3800;font-weight:700}
 .smtpTrace time{font-variant-numeric:tabular-nums}
 .attempts aside .row:has([data-action=resolve]) button{flex:1;padding:.7em}
@@ -2806,7 +2808,7 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  main[data-screen="1"] .thread .reply textarea{height:6.5em}
  main[data-screen="1"] .thread .reply{margin-top:1em}
  main[data-screen="1"] .inbox .item{padding-block:.42em}
- main[data-screen="1"] .thread>details .avatar{background:#94a9c2;font-size:.8em}
+ main[data-screen="1"] .thread>details .avatar{background:#94a9c2;color:#101929;font-size:.8em}
 }
 @media(max-width:760px){.replyTools button.flat{padding:.65em}}
 @media(min-width:1051px) and (max-height:820px), (min-width:1301px) and (max-height:950px) and (min-aspect-ratio:13/8){
@@ -4580,6 +4582,7 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
  main[data-screen="50"] .auditDesk>aside{background:var(--bg);border-left:1px solid var(--line)}
  main[data-screen="50"] .auditDesk>aside .changePair .box:first-child{background:var(--soft)}
  main[data-screen="50"] .auditDesk>section .tag{padding-inline:0;background:transparent}
+ main.dark[data-screen="50"] .auditDesk>section .tag.mailProblem{color:#ffb6b0}
 }
 .auditDesk aside:has(.mailProblem) .changePair .box:last-child{background:var(--amber);color:var(--warn)}
 .networkDesk>section [data-action=test],.networkDesk>section [data-action=edge]{width:100%;justify-content:center;border-color:var(--accent);color:var(--accent);background:var(--bg)}
@@ -4808,3 +4811,7 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
 .mergeReview td:has(button[aria-pressed=true]){font-weight:600}
 .mergeReview td button[aria-pressed=true]{font-weight:inherit}
 .dispatchRows tr:has([name=queueChoice]:checked) td:first-child{box-shadow:inset .22em 0 var(--accent)}
+
+/* Keep status text at full contrast on tinted surfaces. */
+small.warning,.integrationOption.selected small,main[data-screen="21"]>.metrics small,
+main[data-screen="22"] .current small,#copyStatus{opacity:1}
