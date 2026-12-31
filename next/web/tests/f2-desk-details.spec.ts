@@ -555,3 +555,22 @@ test('30 · wyszukiwanie telefonu na liście szans nie ujawnia danych dawnego ko
  await expect(rows.first()).toContainText('Dawny kontakt')
  await expect(rows.first()).not.toContainText('000 000 123')
 })
+
+test('26 · fokus pozostaje w archiwum do wyboru pary i zachowuje szkic celu',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ const path=page.locator('[name=backupPath]')
+ await path.fill('/backup/test')
+ const archives=page.locator('.pairArchive')
+ for(const archive of [archives.first(),archives.last()]){
+  const dates=archive.locator('[data-action^="pickPair:"]')
+  await dates.first().press('End')
+  await expect(dates.last()).toBeFocused()
+  await expect(dates.first()).toHaveAttribute('aria-pressed','true')
+  await dates.last().press('ArrowUp')
+  await expect(dates.nth(2)).toBeFocused()
+ }
+ await page.keyboard.press('Enter')
+ await expect(archives.locator('[data-action="pickPair:20261226"][aria-pressed=true]')).toHaveCount(2)
+ await expect(path).toHaveValue('/backup/test')
+ await expect(page.locator('.pairSummary')).toContainText('CRM-20261226')
+})

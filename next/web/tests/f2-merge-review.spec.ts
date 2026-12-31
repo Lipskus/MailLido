@@ -308,3 +308,19 @@ test('09 · profil z samym telefonem nie obiecuje zachowania dwóch adresów',as
  await expect(review.locator('tr').filter({hasText:'Telefon'}).locator('.mergeKept')).toHaveText('+48 000 000 123')
  await expect(review).toContainText('Blokada marketingowa')
 })
+
+test('09 · przegląd pól strzałkami nie zmienia źródła bez zatwierdzenia',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ for(const key of ['mergeChoice','mergeCapacity']){
+  const left=page.locator('[data-action="'+key+':0"]'),right=page.locator('[data-action="'+key+':1"]')
+  const confirm=page.locator('[name=confirm]')
+  await confirm.check()
+  await left.press('ArrowRight')
+  await expect(right).toBeFocused()
+  await expect(left).toHaveAttribute('aria-pressed','true')
+  await expect(confirm).toBeChecked()
+  await right.press('Space')
+  await expect(right).toHaveAttribute('aria-pressed','true')
+  await expect(confirm).not.toBeChecked()
+ }
+})

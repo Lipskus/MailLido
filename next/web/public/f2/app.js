@@ -2251,6 +2251,7 @@ document.addEventListener('click',e=>{
   if(origin)panelOrigin=null
   // A refresh replaces these controls. Keep keyboard navigation on the new node.
   const keepFocus=(id===55&&name==='sortPairs')||
+   (id===30&&['sortDeals','findDeals','clearDeals'].includes(name))||
    (id===13&&['mergeCapacity','mergeChoice'].includes(name))||
    (id===26&&name==='pickBatch'&&!origin)
   const focusAction=keepFocus?button.dataset.action:null
@@ -2444,7 +2445,34 @@ document.addEventListener('input',e=>{
  }
  persist()
 })
+// Move focus only. Enter or Space still performs the normal selection,
+ // including any confirmation, draft checks and return to the source row.
+const rowNavigation={
+ 4:['[data-action^="agendaItem:"]','tbody'],
+ 13:['.mergeReview button[aria-pressed]','tr',true],
+ 26:['.weekPlan [data-action^="queueDay:"]','tr',true],
+ 30:['[data-action^="pickDeal:"]','tbody'],
+ 55:['[data-action^="pickPair:"]','tbody'],
+ 67:['[data-action^="agendaItem:"]','tbody']
+}
+function moveRowFocus(e){
+ const rule=rowNavigation[id]
+ if(!rule||dialog.open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return false
+ const [selector,container,horizontal]=rule
+ if(!e.target.matches(selector))return false
+ const group=e.target.closest(container)
+ if(!group)return false
+ const items=[...group.querySelectorAll(selector)].filter(el=>!el.disabled&&el.getClientRects().length)
+ const index=items.indexOf(e.target)
+ if(index<0)return false
+ const target={Home:0,End:items.length-1,[horizontal?'ArrowLeft':'ArrowUp']:index-1,[horizontal?'ArrowRight':'ArrowDown']:index+1}[e.key]
+ if(!Number.isInteger(target))return false
+ e.preventDefault()
+ items[target]?.focus()
+ return true
+}
 document.addEventListener('keydown',e=>{
+ if(moveRowFocus(e))return
  if(!dialog.open&&!e.defaultPrevented&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.key==='Enter'&&
   (id===26&&e.target.matches('[name=queueTerm]')||id===30&&e.target.matches('[name=salesText]'))){
   e.preventDefault()
@@ -4026,8 +4054,13 @@ function weeklyPlan(priority=s.priority){
    const position=(priority?Math.min(25,budget):0)+index
    hours.set(r.i,String(9+Math.floor(position/hourly)).padStart(2,'0')+':00')
   }
+  const past=s.nextDay&&d===0
   const start=batch.length?hours.get(batch[0].i):'—'
+  const finish=batch.length?hours.get(batch.at(-1).i):''
+  const range=finish&&finish!==start?start+'–'+finish:start
+  const description=day+' '+(20+d)+' sty · '+(past?'Doba zamknięta':batch.length?'Porty · '+batch.length+' · '+range:'Brak zaplanowanych wysyłek')
   return btn('queueDay:'+d,'<b>'+start+'</b><br>Porty · '+batch.length+'<progress aria-label="Porty · '+day+' '+(20+d)+' sty" value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
+   .replace('<button','<button aria-pressed="'+(s.queueWeekday===d)+'" aria-description="'+description+'" title="'+description+'"')
  })
  return {daily,reserve,limit,active,waiting,limitPorty,schedule,hours,days,slots}
 }
@@ -4640,7 +4673,7 @@ function daily(){
  const lines=order.map(group=>{
   const batch=groupRows(group)
   const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+t(group)+' · '+batch.length+'</th></tr>'
-  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.call?'phone':'mail')+esc(de&&(x.call)?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
+  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.call?'phone':'mail')+esc(de&&(x.call)?callTitle(x.i,true):x.subject),'flat').replace('<button','<button aria-pressed="'+(x===current)+'" aria-description="'+esc(t(group)+' · '+x.name)+'"')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  if(!groups.includes('Bez terminu'))groups.push('Bez terminu')
@@ -5442,7 +5475,16 @@ function salesDesk(n){
    return text.join(' ').toLocaleLowerCase('pl').includes(search)||
     (byPhone&&number.replace(/\D/g,'').includes(digits))
   }
-  const rows=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&(!s.salesBand||(s.salesBand==='Poniżej 5 000'?r.value<5000:s.salesBand==='5 000–9 999'?r.value>=5000&&r.value<10000:r.value>=10000))&&(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&matchesDeal(r))
+  const matchesAmount=r=>{
+   if(!s.salesBand)return true
+   if(s.salesBand==='Nieznana')return r.value==null
+   if(r.value==null)return false
+   if(s.salesBand==='Poniżej 5 000')return r.value<5000
+   if(s.salesBand==='5 000–9 999')return r.value>=5000&&r.value<10000
+   return r.value>=10000
+  }
+  const scope=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&matchesAmount(r)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&matchesDeal(r))
+  const rows=scope.filter(r=>!s.salesFilter||r.stage===s.salesFilter)
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
    const value=r=>{
@@ -5475,14 +5517,14 @@ function salesDesk(n){
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const toggle=hide=>btn(hide?'hidePipeline':'showPipeline',hide?'×':'Ustawienia lejka','pipelineToggle'+(hide?' flat':'')).replace('<button','<button aria-controls="pipelinePanel" aria-expanded="'+hide+'" aria-label="'+(hide?'Zamknij':'Pokaż')+' ustawienia lejka"')
-  const controls=row(input('salesText',icon('search'),s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…" title="Szukaj szansy, firmy lub kontaktu po nazwie, adresie e-mail lub telefonie"'),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),'<span class="dealActions">'+btn('findDeals','Filtruj')+btn('clearDeals','Wyczyść')+'</span>',toggle(false))
+  const controls=row(input('salesText',icon('search'),s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…" title="Szukaj szansy, firmy lub kontaktu po nazwie, adresie e-mail lub telefonie"'),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000','Nieznana'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),'<span class="dealActions">'+btn('findDeals','Filtruj')+btn('clearDeals','Wyczyść')+'</span>',toggle(false))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
    '<div class="stageRule">'+icon('check')+'<span>Wygrana · 100% · data i wartość końcowa lub brak kwoty</span></div>',
    '<div class="stageRule">'+icon('check')+'<span>Przegrana · 0% · wymagany powód utraty</span></div>')
   const sidebar=stack(between(heading('Ustawienia lejka sprzedaży'),toggle(true)),
    '<small>Zmiana kolejności dotyczy całego lejka. Nie przenosi szans między etapami.</small>',
-   heading('Etapy szansy'),stageSettings(data),rules,
+   between(heading('Etapy szansy'),'<small class="stageScopeTotal">W filtrach · '+scope.length+'</small>'),stageSettings(scope),rules,
    target?stack(heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),between('Źródło',esc(origin(target))),
    target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':
    stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników · zmień filtry')
@@ -5494,7 +5536,7 @@ function salesDesk(n){
    const email=past?'Dawny kontakt · Port':contactMail(r.i)
    const phoneLine=!r.i&&!past&&s.phone?'<small>'+esc(s.phone)+'</small>':''
    const check='<input type="checkbox" data-compare-deal="'+r.key+'" aria-label="Porównaj: '+esc(r.name)+'" '+(s.comparedDeals?.includes(r.key)?'checked':'')+'>'
-   return [row(check,btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat')),
+   return [row(check,btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat').replace('<button','<button aria-pressed="'+(r===target)+'"')),
     row(ava(people[r.i][1]),esc(people[r.i][1])),
     row(ava(dealContactName(r)),stack('<b>'+esc(dealContactName(r))+'</b>','<small>'+esc(email||'Brak adresu')+'</small>'+phoneLine)),
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',

@@ -422,3 +422,20 @@ test('38 · wykluczenie regionalne zgadza się z prognozą po odświeżeniu',asy
  await expect(page.locator('.senderWindow')).toContainText('Brak wykluczeń')
  await expect(monday).toHaveText(initial)
 })
+
+test('38 · czas planu i przechodzenie między dniami po zamknięciu doby',async({page})=>{
+ const plan='/f2/#/kolejka-wysylek'
+ await page.goto(plan)
+ const days=page.locator('.weekPlan [data-action^="queueDay:"]')
+ await expect(days.first()).toHaveAttribute('title',/25 · 09:00–11:00/)
+ await days.first().press('ArrowRight')
+ await expect(days.nth(1)).toBeFocused()
+ await expect(days.first()).toHaveAttribute('aria-pressed','false')
+ await days.nth(1).press('Enter')
+ await expect(days.nth(1)).toHaveAttribute('aria-pressed','true')
+ await page.goto('/f2/#/nadawcy-i-czas')
+ await page.locator('[data-action=advanceDay]').click()
+ await page.goto(plan)
+ await expect(days.first()).toHaveAttribute('title',/Doba zamknięta/)
+ await expect(days.nth(1)).toHaveAttribute('title',/25 · 09:00–11:00/)
+})

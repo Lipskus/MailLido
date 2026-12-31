@@ -21,6 +21,8 @@ Dla wersji e792995 w porównaniu z [d025464](https://github.com/Lipskus/MailLido
 
 **Geometria 67 ekranów.** Po sprawdzeniu wersji b72b29b skorygowano szerokości paneli. Dodano [96 pomiarów](../next/web/tests/f2-task-locale.spec.ts#L253) na 67 trasach w wymiarach makiet. Test porównuje położenie krawędzi i osi formularzy z tolerancją 3 px. Lokalnie przeszło 131/131 prób oraz 11/11 kontroli układu i kontrastu. GitHub potwierdził 96/96 pomiarów. Osobno przeszło lokalnie 59/59 prób podstawowych przy 1920 × 1080. Położenie kolumn nie rozstrzyga o zgodności treści, wysokości i kolorów.
 
+**Filtrowanie i klawiatura.** Na 30 można wybrać szanse z nieznaną kwotą. Liczby obok etapów obejmują wszystkie strony po zastosowaniu pozostałych filtrów. Na 04, 13, 26, 30, 55 i 67 strzałki oraz Home i End przesuwają fokus bez zmiany wyboru. Zatwierdzenie odbywa się przez Enter lub spację. Plan tygodnia pokazuje pierwszą i ostatnią godzinę przydziału w opisie dnia. Trwa kontrola filtrów w CI.
+
 **Co pozostaje do odbioru**
 
 - **F2, wygląd.** Największy udział dużych różnic względem PNG mają ekrany 67 (21,12%), 30 (19,49%), 55 (19,34%), 26 (17,95%), 13 (17,77%). Przy ocenie obowiązują [korekty F1](product-pl/f1/przeglad.md). Sam pomiar pikseli nie odróżnia ich od błędów układu.

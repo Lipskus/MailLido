@@ -383,3 +383,22 @@ test('27 · na granicy listy fokus przechodzi na powrót zamiast akcji sprawy',a
   await expect(items.nth(index+dir)).toBeFocused()
  }
 })
+
+test('27 · sam fokus wiersza nie przełącza sprawy ani jej notatki',async({page})=>{
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  const rows=page.locator('[data-action^="agendaItem:"]')
+  const note=page.locator('[name=agendaNote]')
+  await note.fill('Robocza '+route)
+  const open=page.locator('tr.chosen [data-agenda]')
+  const id=await open.getAttribute('data-agenda')
+  await rows.first().press('ArrowDown')
+  await expect(rows.nth(1)).toBeFocused()
+  await rows.nth(1).press('End')
+  await expect(rows.last()).toBeFocused()
+  await rows.last().press('Home')
+  await expect(rows.first()).toBeFocused()
+  await expect(open).toHaveAttribute('data-agenda',id!)
+  await expect(note).toHaveValue('Robocza '+route)
+ }
+})
