@@ -411,6 +411,20 @@ function reminders(){
   (closed.length?'<details class="closedChecks"><summary>Kontrole zamknięte odpowiedzią · '+closed.length+'</summary>'+closed.map(l=>box(esc(l.subject),esc(l.to),esc(l.remind),'Odpowiedź · '+localClock(l.closedByReply,'Europe/Warsaw'))).join('')+'</details>':'')
 }
 const mailIds=people.slice(0,12).map((_,i)=>i)
+function appendCaseNote(thread,text,prepend=false){
+ // Preserve the text array used in contact and mail history. Never invent authors for legacy rows.
+ const metadata=thread.noteMetadata??=Array(thread.notes.length).fill(null)
+ const method=prepend?'unshift':'push'
+ thread.notes[method](text)
+ metadata[method]({author:s.role,at:new Date().toISOString()})
+}
+function agendaNoteRow(thread,n,label,de){
+ const meta=thread.noteMetadata?.[n]
+ const text=esc(thread.notes[n])
+ if(!meta?.author||!Number.isFinite(Date.parse(meta.at)))return event(label,text)
+ const date=new Intl.DateTimeFormat(de?'de-DE':'pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:operatorZone()}).format(new Date(meta.at))
+ return '<article class="caseNote">'+ava(meta.author)+'<div><strong>'+esc(meta.author)+'</strong><time datetime="'+esc(meta.at)+'">'+esc(date)+'</time><p>'+text+'</p></div></article>'
+}
 function conversation(i){
  if(!i)return s
  s.threads??={}
@@ -585,7 +599,7 @@ function commitQuick(i,n,c){
  default:return
  }
  c.quick??={};c.quick[n]=summary
- c.notes.unshift(quickKinds[n]+' · '+summary)
+ appendCaseNote(c,quickKinds[n]+' · '+summary,true)
  dialog.close();render();notice('Zapisano · bez wysyłki')
 }
 const phoneDE=()=>id===66&&s.taskLanguage==='Deutsch'
@@ -1502,7 +1516,7 @@ function action(a,k){
  case 'step':s.activities[k].done=!s.activities[k].done;break
  case 'recordNote':
   if(!val('recordMemo'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
-  conversation(+k).notes.unshift(val('recordMemo'));break
+  appendCaseNote(conversation(+k),val('recordMemo'),true);break
  case 'clearCases':
   for(const name of ['caseSearch','caseOwner','casePriority']){
    delete s[name]
@@ -1517,7 +1531,7 @@ function action(a,k){
  case 'job':s.activeJob=+k;break
  case 'threadNote':
    if(!val('threadNote'))return notice('Wpisz notatkę.')
-   c.notes.unshift(val('threadNote'));notice('Notatka dodana do rozmowy');break
+   appendCaseNote(c,val('threadNote'),true);notice('Notatka dodana do rozmowy');break
  case 'returnMail':wakeConversation(c);s.view=c.folder;break
  case 'otherActions':return show((id===66?phoneActions():'')+$('.threadExtras').innerHTML)
  case 'task':if([2,35,36].includes(id))return show(taskForm());taskMode=true;break
@@ -1600,7 +1614,7 @@ function action(a,k){
  case 'ack':s.changed=false;break
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
- case 'note':if(!val('memo'))return notice('Wpisz notatkę.');s.notes.unshift(dialog.open?'Rozmowa · '+val('memo'):val('memo'));delete s[dialog.open?'callMemo':'cardMemo'];break
+ case 'note':if(!val('memo'))return notice('Wpisz notatkę.');appendCaseNote(s,dialog.open?'Rozmowa · '+val('memo'):val('memo'),true);delete s[dialog.open?'callMemo':'cardMemo'];break
  case 'pause':if(!s.campaign&&maintenanceLocked())return notice('Zakończ kontrolę aktualizacji przed wznowieniem.');s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;delete s.checkedBatch;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
@@ -3597,7 +3611,7 @@ function agendaEntries(){
 }
 const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
 function agendaAssignment(x,dark){
- const owner='<td>'+(x.owner?'<div class="row agendaAssignee" title="'+esc(x.owner)+'">'+ava(x.owner)+'<span>'+esc(x.owner)+'</span></div>':'—')+'</td>'
+ const owner='<td>'+(x.owner?'<div class="row agendaAssignee" title="'+esc(x.owner)+'">'+ava(x.owner,x.owner===ewa?'assigneeGreen':'assigneeSlate')+'<span>'+esc(x.owner)+'</span></div>':'—')+'</td>'
  const when='<td title="'+esc(agendaText(x.group))+'">'+esc(agendaTime(x.when))+'</td>'
  return dark?owner+when:when+owner
 }
@@ -3686,7 +3700,7 @@ function daily(){
   const status=t(task?.result?'Wykonane':task?'Do wykonania':proposed?'Propozycja':current.group)
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
   if(dark){
-   facts.push(['date','Termin',esc(agendaTime(when))])
+   facts.push(['user','Właściciel',esc(owner||t('Nieprzypisane'))])
    if(!i)facts.push(['archive','Powiązane',relatedOffer()])
    facts.push(['archive','Kategoria',t(task||proposed?'Telefon':'Wiadomość')],['date','Status',status])
   }
@@ -3711,11 +3725,11 @@ function daily(){
   const position=ordered.indexOf(current)
   const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
   const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
-  detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,icon('date'),esc(agendaTime(when))):subjectLine,dark?identity:timeLine,
+  detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,link(33,icon('date')+' '+esc(agendaTime(when))).replace('<a ','<a aria-label="'+t('Kalendarz')+' · '+esc(agendaTime(when))+'" ')):subjectLine,...(dark?[]:[timeLine]),
   dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
   dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
   actions,c.closedReason&&c.folder==='Archiwum'?mint((de?'Geschlossen · ':'Zamknięto · ')+esc(c.closedReason)):'',
-  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map(note=>event(t('Notatka wewnętrzna'),esc(note))),
+  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map((_,n)=>agendaNoteRow(c,n,t('Notatka wewnętrzna'),de)),
   row(input('agendaNote',t('Notatka wewnętrzna'),s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,t('Dodaj notatkę'))),task?.result?mint(esc(task.result)):'')
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
@@ -5262,7 +5276,7 @@ function extra(a,k){
   if(phone&&(!val('number')||!val('when')))return notice('Uzupełnij telefon i termin.')
   if(deal&&(!val('bundleDeal')||!val('bundleDate')))return notice('Podaj nazwę i termin szansy.')
   for(const kind of order.startsWith('Szansa')?['deal','phone']:['phone','deal']){
-   if(kind==='deal'&&deal){s.quick??={};s.quick[0]=val('bundleDeal')+' · '+val('bundleDate');s.notes.unshift('Szansa · '+s.quick[0])}
+   if(kind==='deal'&&deal){s.quick??={};s.quick[0]=val('bundleDeal')+' · '+val('bundleDate');appendCaseNote(s,'Szansa · '+s.quick[0],true)}
    if(kind==='phone'&&phone){s.task={key:crypto.randomUUID(),number:val('number'),when:val('when'),owner:val('owner'),note:val('note')};publishTasks()}
   }
   s.bundlePreview=false;break
@@ -6556,7 +6570,7 @@ function extra(a,k){
  case 'agendaResult':{
   const summary=val('callSummary').trim()
   if(!summary)return notice('Uzupełnij wynik rozmowy.')
-  conversation(+k).notes.push('Telefon · '+summary)
+  appendCaseNote(conversation(+k),'Telefon · '+summary)
   dialog.close()
   break
  }
@@ -6594,7 +6608,7 @@ function extra(a,k){
   }else if(a==='caseFinish'){
    const reason=val('caseReason')
    if(!reason||reason.length>300)return error(de?'Grund für den Abschluss angeben.':'Podaj powód zamknięcia.')
-   c.closedReason=reason;c.folder='Archiwum';c.notes.push('Zamknięto · '+reason)
+   c.closedReason=reason;c.folder='Archiwum';appendCaseNote(c,'Zamknięto · '+reason)
    recordChange('Zamknięcie sprawy',x.name,x.group,'Archiwum')
   }else{
    wakeConversation(c)
@@ -6686,7 +6700,7 @@ function extra(a,k){
  case 'daily':if(!clearAgendaSelection())return;s.daily=k;delete s.dailyOwner;delete s.dailyGroup;break
  case 'agendaNote':{
   if(!val('agendaNote'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
-  conversation(+k).notes.push(val('agendaNote'))
+  appendCaseNote(conversation(+k),val('agendaNote'))
   if(s.dailyDrafts)delete s.dailyDrafts[k]
   break
  }

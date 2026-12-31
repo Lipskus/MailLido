@@ -2185,3 +2185,7 @@ Pola własne, kampanie, kwalifikacja, szablony, lista szans i stan systemu otrzy
 ### F3 · U4 · 5788f3e · wynik kontroli dziennika
 
 [9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52891054029). [466/466 Django](https://github.com/Lipskus/MailLido/actions/runs/52891054029/job/163742879836), [16/16 CRM z kontrolą OpenAPI i typów](https://github.com/Lipskus/MailLido/actions/runs/52891054029/job/163742879860) oraz [2/2 próby odzyskania szkicu](https://github.com/Lipskus/MailLido/actions/runs/52891054029/job/163742879908). Potwierdzono sumowanie warunków filtra przed paginacją, granice doby ze zmianą czasu i odmowę odczytu po stronie API. W Chromium administrator wyszukał logowanie, poprawił odwrócone daty i przywrócił pełny dziennik.
+
+### F2 · 04 i 67 · notatki w obu motywach
+
+W panelu ciemnym właściciel trafia do danych kontaktu, a termin do odnośnika kalendarza obok priorytetu. Nowe notatki zachowują autora i czas zapisu. Brakujących danych starych wpisów nie dopisujemy. [Próba](../next/web/tests/f2-agenda-authors.spec.ts) sprawdza dwa jednakowe teksty, zmianę sprawy, motywu i odświeżenie. Czeka na CI.

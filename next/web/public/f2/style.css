@@ -3125,3 +3125,19 @@ main[data-screen="6"] .crmList>section tbody tr:nth-child(3n+2) .avatar{backgrou
  .salesBoard.fiveStages>.stack>.box+.box{margin-top:.46em}
  .salesBoard.fiveStages .box>.stack>.row:nth-child(4){font-size:.92em}
 }
+
+.caseNote{display:flex;gap:.78em;align-items:flex-start;padding:.67em 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.caseNote .avatar{background:#304955;color:#fff;flex:none;margin:0}
+.caseNote>div{min-width:0;flex:1}
+.caseNote time{display:inline-block;font-size:.92em;margin-left:.72em;color:var(--ink)}
+.caseNote p{line-height:1.36;white-space:pre-wrap;margin:.28em 0 0}
+.nightDesk .agendaAssignee .assigneeSlate{background:#304955;color:white}
+.nightDesk .agendaAssignee .assigneeGreen{background:#106848;color:white}
+.nightDesk .agendaHeadline+.row a{display:inline-flex;gap:.5em;align-items:center;color:inherit;text-decoration:none}
+.nightDesk .agendaHeadline+.row a:hover{text-decoration:underline}
+@media(min-width:1200px){
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10.15em minmax(0,1fr)}
+ main[data-screen="67"] .nightDesk>aside .agendaContact dd{font-weight:500}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div:nth-child(-n+2) a{color:inherit;text-decoration:none}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div:nth-child(-n+2) a:hover{text-decoration:underline}
+}
