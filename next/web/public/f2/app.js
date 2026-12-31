@@ -4994,7 +4994,7 @@ function screen(n){
   const ledger=importLedger()
   const source=stack(heading('Źródła odbiorców'),link(10,'Porty · import CSV<small>'+ledger.rows.length+' wierszy</small>'),link(8,'Grupy i segmenty<small>Sprawdź skład grup</small>'),'<hr>',heading('Podsumowanie importu'),list(['Wiersze w pliku',ledger.rows.length],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],[link(12,'Blokady'),5]))
   const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
-  const rows=[[person(directoryName(),btn('qualificationRow:0',esc(directoryName())+'<small>'+esc(s.mail||'Brak adresu')+'</small>','flat').replace('<button','<button aria-pressed="true"')),esc(s.affiliation||'Port'),tag(decision),'Otwarta szansa<br>'+offer],
+  const rows=[[person(directoryName(),btn('qualificationRow:0',esc(directoryName())+'<small id="qualificationAddress">'+esc(s.mail||'Brak adresu')+'</small>','flat').replace('<button','<button aria-label="'+esc(directoryName())+'" aria-describedby="qualificationAddress" aria-pressed="true"')),esc(s.affiliation||'Port'),tag(decision),'Otwarta szansa<br>'+offer],
    ...excluded.map(([address,reason,result],i)=>{
     const customer=i===5
     const flag=result==='Blokada'?'2':'1'

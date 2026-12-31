@@ -43,3 +43,6 @@ const cases=table(['Próba','Ekrany w kolejności pierwszego otwarcia','Koniec',
 ])))
 writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'</html>')
 console.log('F2 journeys:',tests.length,'visited screens:',screens.filter(s=>s.scenarios.length).length)
+
+const missing=screens.filter(s=>!s.scenarios.length).map(s=>s.id)
+if(missing.length)throw Error('Missing F2 screens in scenario journeys: '+missing.join(', '))
