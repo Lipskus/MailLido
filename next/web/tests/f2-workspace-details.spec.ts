@@ -287,3 +287,22 @@ for(const route of ['dzisiaj','tryb-ciemny']){
   await expect(page.locator('[data-agenda="2"]')).toBeChecked()
  })
 }
+
+test('21 · reload restores a specific block and a note without approving the group',async({page})=>{
+ await page.goto('/f2/#/kwalifikacja-odbiorcow')
+ const note=page.locator('[name=reason]')
+ await note.fill('Pytanie o ofertę')
+ await page.locator('[name=exception]').check()
+ await page.locator('[name=reviewBase]').check()
+ await hit(page,'qualificationTab:2')
+ await hit(page,'qualificationRow:4')
+ await page.reload()
+ await expect(page.locator('.qualificationReview tbody tr:visible')).toHaveCount(5)
+ await expect(page.locator('.ruleDetails')).toContainText('adres3@port.example')
+ await expect(note).toBeHidden()
+ await hit(page,'qualificationReturn')
+ await expect(note).toHaveValue('Pytanie o ofertę')
+ await expect(page.locator('[name=exception]')).not.toBeChecked()
+ await expect(page.locator('[name=reviewBase]')).not.toBeChecked()
+ await expect(page.locator('.qualificationReview tbody tr').first()).toContainText('Czeka na decyzję')
+})

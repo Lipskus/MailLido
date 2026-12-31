@@ -34,6 +34,10 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ upload:'M4 16v4h16v-4M12 16V3m-6 6 6-6 6 6',
+ copies:'M9 8h12v13H9zM5 16H3V3h12v2',
+ excluded:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12h8',
+ invalid:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9l6 6m0-6-6 6',
  check:'M4 12l5 5L20 6',
  settings:'M9 3l1-2h4l1 3 2 1 3-1 2 4-2 2v4l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-4L2 8l2-4 3 1z M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
  database:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0',
@@ -706,7 +710,7 @@ function applyPeriod(days,saved){
    const before=contactPeriod()
    s.contactDays=days
    if(saved)recordChange('Odstęp kontaktu','Organizacja',before,contactPeriod())
-   delete s.fields[21];delete s.previewSignature
+   delete s.fields[21];delete s.qualificationDraft;delete s.previewSignature
    persist()
   }
   if(saved)dialog.close()
@@ -917,6 +921,12 @@ function render(){
  const el=root.querySelector('[name="'+key+'"]')
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
+ }
+ if(id===21&&!denied&&$('.qualificationReview')){
+  const {tab,index}=s.qualificationView||{}
+  if(s.qualificationDraft?.mail===s.mail)field('reason').value=s.qualificationDraft.reason
+  if(tab)action('qualificationTab',String(tab))
+  if(index)action('qualificationRow',String(index))
  }
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
@@ -1515,6 +1525,8 @@ function action(a,k){
   const index=Number(k)
   const rows=area.querySelectorAll('tbody tr')
   if(!rows[index]||rows[index].hidden)return
+  s.qualificationView={tab:s.qualificationView?.tab||0,index}
+  persist()
   rows.forEach((tr,i)=>tr.querySelector('button').setAttribute('aria-pressed',String(i===index)))
   $('.qualification .opportunity').hidden=index!==0
   $('.qualification .ruleDetails').hidden=index===0
@@ -1527,6 +1539,7 @@ function action(a,k){
  }
  case 'qualificationReturn':$('.qualificationReview [data-action="qualificationTab:0"]').click();$('.qualificationReview [data-action="qualificationRow:0"]').focus();return
  case 'qualificationTab':{
+  s.qualificationView={tab:Number(k)}
   const area=$('.qualificationReview')
   area.querySelectorAll('button[data-action^="qualificationTab:"]').forEach((b,i)=>{b.classList.toggle('current',i===+k);b.setAttribute('aria-pressed',String(i===+k))})
   area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.querySelector('[data-exclusion]')?.dataset.exclusion!==k)
@@ -2364,8 +2377,8 @@ function companyOverview(){
 function firmPanel(){
  return stack(row(ava('Port','big'),stack(heading('Port'),'port.example')),tag('Centrala'),list(['Branża','Porty'],['Pracownicy','51–200'],['Adres','ul. Portowa 12, Gdańsk'],['Telefon',phone],['Ogólny e-mail','biuro@port.example'],['Opiekun',adam],['Zespół',ewa]),row(tag('Porty'),tag('B2B')),link(6,'Wszystkie firmy'))
 }
-function metrics(items){
- return '<div class="metrics">'+items.map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div>'
+function metrics(items,icons=[]){
+ return '<div class="metrics">'+items.map(([label,value],i)=>'<div>'+(icons[i]?icon(icons[i]):'')+'<small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div>'
 }
 function campaignReportScope(){
  return reportData(s.narrow,accounts().includes(s.reportSender)?s.reportSender:'')
@@ -4383,7 +4396,7 @@ function screen(n){
    })]
   const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Domena lub firma|Decyzja|Powód',rows))+'</div>'
   const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),link(2,esc(s.affiliation||'Port')+' · Otwórz kartę'),list(['Telefon',esc(s.phone)],['E-mail',esc(s.mail)]),'<hr>',heading('Otwarta szansa'),offer,adam,check('exception','Zezwól na wyjątek dla szansy'),area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),save('Zapisz decyzję'),log,link(22,'Treść i kroki'))+'</div>'
-  return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
+  return intro+row(link(20,'Kampania · Porty'),link(3,'Odbiorcy'))+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]],['upload','copies','invalid','contacts','excluded','shield'])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return intro+contactRules(preview)
@@ -4592,7 +4605,7 @@ function extra(a,k){
  case 'human':
   s.incoming='Odpowiedź człowieka · kontrola zamknięta'
   for(const l of sentLetters())if(l.remind&&!l.done&&l.to.trim().toLowerCase()===s.mail.toLowerCase()){l.done=true;l.closedByReply=Date.now();delete l.alertAt}
-  s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];break
+  s.folder=s.view='Do odpowiedzi';s.exception=false;s.personPaused=true;delete s.fields[21];delete s.qualificationDraft;break
  case 'blockFile':case 'unblockFile':
   s.blockedFile=a==='blockFile';paired?.changed()
   if(dialog.open){
@@ -5027,7 +5040,7 @@ function extra(a,k){
  case 'replyFailure':
   s.replyDown=!s.replyDown;invalidateContent()
   if(!s.replyDown&&s.replyWaiting){
-   s.replyWaiting=false;s.replyProcessed=true;s.personPaused=true;s.exception=false;s.folder='Do odpowiedzi';delete s.fields[21]
+   s.replyWaiting=false;s.replyProcessed=true;s.personPaused=true;s.exception=false;s.folder='Do odpowiedzi';delete s.fields[21];delete s.qualificationDraft
   }
   break
  case 'replyWaiting':if(s.replyDown)s.replyWaiting=true;break
@@ -5202,7 +5215,7 @@ function extra(a,k){
  case 'archivePerson':
   recordRestriction(s.archived?'Przywrócenie bez wznowienia':'Archiwizacja kontaktu')
   s.archived=!s.archived;s.personPaused=s.dePaused=true
-  s.approved=s.exception=false;delete s.fields[21];break
+  s.approved=s.exception=false;delete s.fields[21];delete s.qualificationDraft;break
  case 'resumeDE':case 'resumePerson':
   if(s.stop||s.archived||s.unsub)return notice('Blokada kontaktu nie pozwala wznowić udziału.')
   recordRestriction(a==='resumeDE'?'Wznowienie · Mariny DE':'Wznowienie · Porty')
@@ -5399,7 +5412,7 @@ function extra(a,k){
    s.remind=shortDate(val('date'))+' · '+val('time')
   }
   if(id===17){
-   if(val('match')===marta){s.personPaused=true;s.exception=false;s.approved=false;delete s.fields[21];delete s.previewSignature}
+   if(val('match')===marta){s.personPaused=true;s.exception=false;s.approved=false;delete s.fields[21];delete s.qualificationDraft;delete s.previewSignature}
   }
   if(id===5||id===6){delete values.local;delete values.directoryLang;delete values.unassigned;delete values.openDeals}
   if(id===5){
@@ -5462,8 +5475,10 @@ function extra(a,k){
   }
   if(id===24){delete values.manual;delete values.year;delete values.region}
   if(id===21){
+   if($('.qualification .opportunity').hidden)return
    if(checked('exception')&&(!val('reason').trim()||['Blokada','Pomiń · pauza','Brak adresu'].includes(campaignDecision())))return notice('Wymagany powód. Blokady nie można ominąć.')
    s.baseTest=false
+   delete s.qualificationDraft
    s.exception=checked('exception')
   }
   if(id===28){
@@ -5625,14 +5640,14 @@ function extra(a,k){
    s.pairMerges??={}
    s.pairMerges[person]=snapshot
    s.blockedPeople=[...new Set([...(s.blockedPeople||[]),person])]
-   delete s.fields[21];delete s.previewSignature
+   delete s.fields[21];delete s.qualificationDraft;delete s.previewSignature
    msg='Scalono · blokady zachowane';break
   }
   s.mergedData=snapshot
   s.position=records[choice].role
   if(s.fields[5])s.fields[5].position=s.position
   s.stop=true;s.approved=false;s.exception=false;s.merged=true
-  delete s.fields[21];delete s.previewSignature
+  delete s.fields[21];delete s.qualificationDraft;delete s.previewSignature
   msg='Scalono · blokady zachowane';break
  }
  case 'detach':s.oldFile=false;s.attached=false;msg='Załącznik usunięty';break
@@ -6194,6 +6209,10 @@ function extra(a,k){
 document.addEventListener('input',e=>{
  if(e.target.closest('dialog .newRecord'))return
  const {name,value}=e.target
+ if(id===21&&name==='reason'&&e.target.closest('.opportunity')){
+  s.qualificationDraft={mail:s.mail,reason:value}
+  persist()
+ }
  if(id===32&&!limited()&&['caseSearch','caseOwner','casePriority'].includes(name)){
   s[name]=value;filterCases();persist();return
  }
