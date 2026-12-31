@@ -20,6 +20,8 @@
 
 **F2 · 29 i 31.** Telefon i najbliższe spotkanie pojawiają się w kolejności terminów przy właściwej szansie. Po odwołaniu jednego wpisu drugi pozostaje dostępny. Liczba szans jest pod nazwą etapu na tablicy pięciokolumnowej. Lokalnie 24 testy funkcji oraz 12 szerokości dla obu widoków. Chromium potwierdził kolejność telefonu i spotkania po zmianie godziny, odświeżeniu i odwołaniu.
 
+**F2 · 50, scenariusz 22.** Po filtrze „System” zmiana sortowania przełączała szczegóły na inny wpis. Zachowano wybór po Enter i odświeżeniu. Panel pokazuje źródło, wykonawcę i obiekt. Lokalnie 18 prób funkcji i nawigacji oraz 12 szerokości. Trwa próba dziennika w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

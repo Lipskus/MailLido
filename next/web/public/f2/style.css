@@ -4500,16 +4500,36 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
 .domainDesk section .scroll td:nth-child(2),.domainDesk section .scroll td:nth-child(n+4):not(:last-child){color:var(--accent)}
 .auditDesk section tr:has(.current),.domainDesk section tr:has(.current),.tlsDesk tr:has(.current){background:var(--sel)}
 .auditDesk aside .changePair .box{overflow-wrap:anywhere}
+.auditFacts{display:grid;grid-template-columns:34% 1fr;gap:.56em .32em;align-items:center;font-size:.92em;overflow-wrap:anywhere;border-top:1px solid var(--line);padding-top:.6em}
+.auditFacts dd{margin:0}
+.auditFacts dd .avatar{width:1.75em;height:1.75em;font-size:.81em}
+.auditDesk>aside .auditFacts{margin-block:.65em 0}
+.auditDesk>aside .auditFacts+hr{margin-block:.62em 0}
+.auditDesk>aside .auditFacts+hr+h2,.auditDesk>aside .changePair h2{font-size:1.05em}
+.auditFacts dd :is(svg,.avatar){margin-inline-end:.65em;vertical-align:middle}
+.auditFacts dd svg{width:1.26em;height:1.26em}
+.auditDesk .avatar.auditLead{background:#153758;color:white}
+.auditDesk .avatar.auditMember{background:#6940ac;color:white}
+.auditDesk :is(h2,td,.tag) svg{width:1.04em;height:1.04em;vertical-align:-.16em;flex:none}
+.auditDesk :is(td:nth-child(4),h2)>svg{margin-inline-end:.48em}
+.auditDesk h2>svg{color:var(--accent)}
+.auditDesk .tag{display:inline-flex;align-items:center;gap:.32em}
+.auditDesk section td:nth-child(3) button{display:inline-flex;align-items:center;gap:.5em;max-width:100%}
+@media(min-width:1301px){
+ main[data-screen="50"] .auditDesk>aside{background:var(--bg);border-left:1px solid var(--line)}
+ main[data-screen="50"] .auditDesk>aside .changePair .box:first-child{background:var(--soft)}
+ main[data-screen="50"] .auditDesk>section .tag{padding-inline:0;background:transparent}
+}
 .auditDesk aside:has(.mailProblem) .changePair .box:last-child{background:var(--amber);color:var(--warn)}
 .networkDesk>section [data-action=test],.networkDesk>section [data-action=edge]{width:100%;justify-content:center;border-color:var(--accent);color:var(--accent);background:var(--bg)}
 .networkDesk>section [data-action=test]{background:var(--accent);color:var(--bg)}
 @media(min-width:1301px){
  main[data-screen="50"]>.bar{min-height:3.2em;padding-block:.46em}
- main[data-screen="50"]>.row{padding-block:.55em .92em}
- main[data-screen="50"] .auditDesk>section td{padding-block:.31em}
- main[data-screen="50"] .auditDesk>section td:first-child{width:20%;white-space:nowrap}
+ main[data-screen="50"]>.row{padding-block:.32em .45em}
+ main[data-screen="50"] .auditDesk>section td{padding-block:.23em}
+ main[data-screen="50"] .auditDesk>section td:first-child{width:17%;white-space:nowrap}
  main[data-screen="50"] .auditDesk>section td .row{flex-wrap:nowrap}
- main[data-screen="50"] .auditDesk>aside td{padding-block:.55em}
+ main[data-screen="50"] .auditDesk>aside .changePair{gap:1.5em}
  main[data-screen="50"] .auditDesk>aside .changePair .box{min-height:6em}
  main[data-screen="47"] .domainDesk aside .between{padding-block:.22em}
  main[data-screen="47"] .domainDesk aside .stack>*+*{margin-top:.64em}

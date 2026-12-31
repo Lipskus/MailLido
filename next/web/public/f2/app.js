@@ -5783,7 +5783,7 @@ function auditTarget(item){
  if(item.source==='mailbox'&&mailboxes().includes(item.object))return btn('boxLimits:'+mailboxes().indexOf(item.object),'Synchronizacja i limity')
  return ''
 }
-function auditDesk(intro){
+function auditSelection(){
  const history=[...(s.changes||[]),
   {time:'10:41',actor:adam,action:'Zlecenie telefonu',object:ewa,before:'Brak zadania',after:'Telefon do Marty',result:'Zapisano'},
   {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
@@ -5795,7 +5795,6 @@ function auditDesk(intro){
  const keys={actor:'Wykonawca',object:'Obiekt',action:'Operacja',result:'Wynik'}
  const {from,to}=s.auditFilters||{}
  const dateKey=item=>(item.day||'21.01.2025').split('.').reverse().map(v=>v.padStart(2,'0')).join('-')
- const choices=Object.entries(keys).map(([key,label])=>select('audit_'+key,label,['Wszystkie',...new Set(history.map(item=>esc(item[key])))],esc(s.auditFilters?.[key]||'')))
  const shown=history.map((item,i)=>({...item,i})).filter(item=>
   (!from||dateKey(item)>=from)&&(!to||dateKey(item)<=to)&&
   Object.keys(keys).every(key=>!s.auditFilters?.[key]||s.auditFilters[key]==='Wszystkie'||s.auditFilters[key]===item[key])&&
@@ -5803,12 +5802,25 @@ function auditDesk(intro){
  const sortKey=item=>dateKey(item)+'T'+item.time.padEnd(8,':00')
  shown.sort((a,b)=>sortKey(a).localeCompare(sortKey(b))*(s.auditOldest?1:-1))
  const active=shown.find(item=>item.i===(s.auditIndex??1))||shown[0]
- const outcome=result=>['Odmowa','Cofnięto','Wycofano','Błąd usuwania','Błąd','Ostrzeżenie'].includes(result)?'<span class="tag mailProblem">'+esc(result)+'</span>':tag(esc(result))
- const data=shown.map(x=>[esc(x.day||'21.01.2025')+' '+esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),outcome(x.result)])
+ return {shown,active,keys,history,from,to,query}
+}
+function auditDesk(intro){
+ const {shown,active,keys,history,from,to,query}=auditSelection()
+ const choices=Object.entries(keys).map(([key,label])=>select('audit_'+key,label,['Wszystkie',...new Set(history.map(item=>esc(item[key])))],esc(s.auditFilters?.[key]||'')))
+ const activityIcon=item=>icon(({network:'world',domain:'shield',mailbox:'mail'})[item.source]||
+  (item.action==='Zlecenie telefonu'?'phone':item.action.includes('uprawnie')||item.action==='Uprawnienia Ewy'?'shield':'settings'))
+ const outcome=result=>['Odmowa','Cofnięto','Wycofano','Błąd usuwania','Błąd','Ostrzeżenie'].includes(result)?'<span class="tag mailProblem">'+icon('caution')+esc(result)+'</span>':tag(icon('check')+esc(result))
+ const actorBadge=item=>ava(item.actor,item.actor===adam?'auditLead':item.actor===ewa?'auditMember':'')
+ const objectIcon=item=>icon([adam,ewa].includes(item.object)?'user':item.source==='mailbox'?'mail':'label')
+ const data=shown.map(x=>[esc(x.day||'21.01.2025')+' '+esc(x.time),row(actorBadge(x),esc(x.actor)),'<button type="button" class="'+(x===active?'current':'flat')+'" data-action="auditItem:'+x.i+'" aria-pressed="'+(x===active)+'">'+activityIcon(x)+esc(x.action)+'</button>',objectIcon(x)+esc(x.object),outcome(x.result)])
  const range='<div class="auditRange">'+input('audit_from','Od',from,'date')+input('audit_to','Do',to,'date')+'</div>'
  const filters=row(range,...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
  const inspection=active?.source&&active.action!=='Zmiana limitów'
- const detail=active?stack(between(heading(esc(active.action)),outcome(active.result)),list(['Data',esc(active.day||'21.01.2025')],['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
+ const detail=active?stack(between(heading(activityIcon(active)+esc(active.action)),outcome(active.result)),
+  '<dl class="auditFacts"><dt>Data i godzina</dt><dd>'+esc(active.day||'21.01.2025')+' '+esc(active.time)+'</dd>'+
+  '<dt>Wykonawca</dt><dd>'+actorBadge(active)+esc(active.actor)+'</dd>'+
+  '<dt>Obiekt</dt><dd>'+objectIcon(active)+esc(active.object)+'</dd>'+
+  '<dt>Źródło</dt><dd>'+icon('settings')+(({network:'Sieć',domain:'Domeny',mailbox:'Skrzynki',tls:'Certyfikaty TLS'})[active.source]||'Aplikacja MailLido')+'</dd></dl>',
   '<hr>',heading(inspection?'Szczegóły kontroli':'Zakres zmian'),'<div class="changePair">'+box(heading(inspection?'Kontrola':'Przed'),esc(active.before))+box(heading(inspection?'Wynik':'Po'),esc(active.after))+'</div>',auditTarget(active),active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,heading('Powiązane ustawienia'),row(link(49,'Role'),link(41,'Dostęp API'))),'module auditDesk')
 }
@@ -8148,7 +8160,7 @@ function extra(a,k){
  case 'salesAmount':s.salesAmount=k;break
  case 'clearAmount':delete s.salesAmount;break
  case 'revenue':s.revenue=!s.revenue;break
- case 'auditOrder':s.auditOldest=!s.auditOldest;break
+ case 'auditOrder':s.auditIndex=auditSelection().active?.i??null;s.auditOldest=!s.auditOldest;break
  case 'auditSearch':{
   const from=val('audit_from'),to=val('audit_to')
   if(from&&to&&from>to){
