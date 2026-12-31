@@ -2749,3 +2749,7 @@ F3 · [zadania i szanse](product-pl/f3.md) ponownie sprawdzają konto i wersję 
 [Prototyp 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408480) przeszedł 605/605 prób. [Foundation f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920856) zakończyło 9/9 zadań, w tym 679/679 testów backendu z 24 próbami zmiany praw do zadań i szans. W poprzednim podsumowaniu F3 zaniżono liczbę zaliczonych testów backendu dla 97b59b3. Log potwierdza 655/655.
 
 W 26 plan Porty pokazuje liczbę zaplanowanych wiadomości i pojemność pozostałych dni roboczych osobno dla każdej skrzynki. Po zmianie doby wczorajszy przydział znika. Lokalnie 35/35 testów kolejki i pracy w CRM, w tym ograniczenie godzinowe, zmiana priorytetu i powrót do zamkniętego dnia. F3 rozszerza kontrolę praw po uzyskaniu blokady w katalogu testowym. Wynik dziesięciu nowych prób wymaga sprawdzenia w CI.
+
+### F2 · 33–34 i 43 · spotkanie i propozycja telefonu
+
+[28b5db1](https://github.com/Lipskus/MailLido/actions/runs/52940179680) · przeszło 606 z 607 prób. Test otwarcia zapisanego spotkania wskazał również propozycję telefonu. [Test kalendarza](../next/web/tests/f2.spec.ts#L199) rozróżnia przyciski spotkania i propozycji, sprawdza widoczność obu oraz tytuł ponownie otwartego spotkania przed zaproszeniem. Próby kolizji, odrzucenia niezapisanych zmian i przejścia do pustego tygodnia pozostają. Lokalnie 4/4 z dwoma profilami, anulowaniem i wynikiem telefonu. Wcześniejsze uruchomienia f983a05 i 049e7ea zawierają poprzedni selektor.
