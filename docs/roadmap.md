@@ -1911,3 +1911,7 @@ Wąska belka ma podpis „Więcej”. Menu pozwala otworzyć podstawowe obszary,
 ### F2 · 05 i 06 · zapisane widoki list
 
 Nazwy, kopie, przypięcie i kryteria są osobne dla kontaktów i firm. Przed zastosowaniem widoku z zaznaczeniem użytkownik decyduje, czy odznaczyć wiersze. Brak ręcznej grupy zatrzymuje zmianę. W lokalnym Chromium wróciły sortowanie i filtr DE, a szkic imienia pozostał w edytorze. Udostępnianie innemu użytkownikowi pozostaje oddzielną próbą. [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) potwierdził 463/463 testy wraz z obiema osobnymi wiadomościami bez usługi publicznej. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52875252660) zakończyło 9/9 zadań.
+
+### F2 · przejście 56 → 57
+
+W [b96fe74](https://github.com/Lipskus/MailLido/actions/runs/52875500578) przeszło 463/464 prób. Po kliknięciu odsyłacza test odczytał pustą listę przed zmianą widoku. Teraz czeka na dokładny zestaw czterech wartości. Lokalnie potwierdzono przejście przez odsyłacze, błąd wydania, przywrócenie kopii oraz różnicę między planem a faktycznym zatrzymaniem kolejki. Ponowna próba w CI w toku.
