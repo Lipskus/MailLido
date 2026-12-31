@@ -241,3 +241,23 @@ test('27 · kwota właściwej szansy w planie dnia po zmianie motywu i języka',
  await deal.click()
  await expect(page.locator('main')).toHaveAttribute('data-screen','31')
 })
+
+for(const width of [1440,1586,1920,2560])test('27 · adres w planie dnia mieści się w jednym wierszu przy '+width,async({page})=>{
+ await page.setViewportSize({width,height:1000})
+ await page.goto('/f2/#/dzisiaj')
+ const address=page.locator('.agendaContact .agendaAddress')
+ await expect(address).toHaveText('marta@port.example')
+ for(const german of [false,true]){
+  if(german){
+   await page.locator('header [data-action=menu]').first().click()
+   await page.locator('[data-action=agendaLocale]').click()
+   await expect(page.locator('.agendaContact')).toContainText('Hafendienstleistungen')
+  }
+  expect(await address.evaluate(node=>{
+   const range=document.createRange()
+   range.selectNodeContents(node)
+   return range.getClientRects().length
+  })).toBe(1)
+  await expect(address).toBeInViewport()
+ }
+})

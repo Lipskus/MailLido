@@ -4276,3 +4276,6 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="55"] .backupDesk aside .pairArchive :is(td,th):first-child button{padding-left:.95em}
  main[data-screen="67"] .nightDesk>aside .agendaContact>div{padding-block:.22em}
 }
+
+/* Keep contact details in at most two columns, even on a wide agenda. */
+.todayDesk>aside .agendaContact{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(17em,45%)),1fr))}

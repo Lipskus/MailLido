@@ -2763,3 +2763,7 @@ Na 04 i 67 kwota prowadzi do właściwej szansy, a branża dotyczy aktualnej fir
 ### F3 · potwierdzenie zmian między podglądem i zatwierdzeniem
 
 [Próba 31](product-pl/f3.md) korzysta z tego samego dwuetapowego przypisania co pilotaż. Dodano cztery warianty zdarzenia w trakcie podglądu, oprócz czterech po kwalifikacji. Sprawdzamy ponowienie zdarzenia, odrzucenie nieaktualnego planu, powtórne przypisanie i odróżnienie osób o tym samym nazwisku. Wynik oczekuje na CI.
+
+### F2 · 04 i 27 · szeroki pulpit
+
+Kontrola geometrii po dodaniu branży i szansy wykazała, że przy 1920 px adres zawijał ostatnią literę do drugiego wiersza. Karta pokazuje maksymalnie dwie kolumny. [Test](../next/web/tests/f2-phone-context.spec.ts#L245) sprawdza widoczność oraz liczbę wierszy adresu w PL i DE przy 1440, 1586, 1920 oraz 2560 px. Wszystkie cztery przypadki przeszły lokalnie. Oczekujemy na kontrolę GitHub Actions.
