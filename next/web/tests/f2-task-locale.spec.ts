@@ -351,6 +351,18 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
   [67,'tryb-ciemny','.nightDesk>:nth-child(2)',324],
   [67,'tryb-ciemny','.nightDesk>:nth-child(3)',1126]
  ]
+ // Vertical bounds measured independently of the column dividers.
+ // The second coordinate is the first data row when the PNG shows a clear rule.
+ const tables:Record<number,[string,number,number?][]>={
+  3:[['.results>section table',374,411]],
+  5:[['.crmList>section table',300,348]],
+  13:[['.mergeReview table',225]],
+  25:[['.batchChecks table',339]],
+  26:[['.weekPlan table',270,328],['.dispatchRows>section table',609,645]],
+  30:[['.dealList>section table',229,267]],
+  55:[['.pairArchive:first-child table',193,229],['.pairArchive+.pairArchive table',530,565]],
+  67:[['.nightDesk>section:nth-child(2) table',253,299]]
+ }
  expect(new Set(references.map(([id])=>id)).size).toBe(67)
  await page.emulateMedia({reducedMotion:'reduce'})
  let current=0
@@ -361,6 +373,13 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
    await page.goto('/f2/#/'+route)
    await expect(page.locator('main')).toHaveAttribute('data-screen',String(id))
    current=id
+   for(const [table,top,first] of tables[id]||[]){
+    const grid=page.locator('main '+table)
+    await expect(grid).toBeVisible()
+    const ys=await grid.evaluate(node=>[node,node.querySelector('tbody tr')!].map(e=>Math.round(e.getBoundingClientRect().top)))
+    expect.soft(Math.abs(ys[0]-top),route+' '+table+' top '+ys[0]+' vs '+top).toBeLessThanOrEqual(3)
+    if(first!==undefined)expect.soft(Math.abs(ys[1]-first),route+' '+table+' first row '+ys[1]+' vs '+first).toBeLessThanOrEqual(3)
+   }
   }
   const divider=page.locator('main '+selector)
   await expect(divider).toBeVisible()

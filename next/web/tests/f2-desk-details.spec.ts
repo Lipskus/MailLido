@@ -574,3 +574,26 @@ test('26 · fokus pozostaje w archiwum do wyboru pary i zachowuje szkic celu',as
  await expect(path).toHaveValue('/backup/test')
  await expect(page.locator('.pairSummary')).toContainText('CRM-20261226')
 })
+
+test('26 · opis przy wyborze kopii rozróżnia transfer, weryfikację pliku i odtworzenie',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ const core=page.getByRole('table',{name:'Kopie prywatnego CRM'})
+ const edge=page.getByRole('table',{name:'Kopie usługi rezygnacji'})
+ for(const table of [core,edge]){
+  await expect(table.locator('[data-action="pickPair:20261228"]')).toHaveAccessibleDescription(/Weryfikacja pliku · ✓ Poprawna\. Próba odtworzenia · 36 brakujących usunięć 09:21/)
+ }
+ await hit(page,'save')
+ await hit(page,'makePair')
+ await hit(page,'partialTransfer')
+ const chosen='[data-action="pickPair:DEMO-001"]'
+ await expect(core.locator(chosen)).toHaveAccessibleDescription(/✓ Poprawna\. Próba odtworzenia · Nie sprawdzono/)
+ const failed=/Błąd transferu\. Weryfikacja pliku · Tylko lokalnie\. Próba odtworzenia · Nie sprawdzono/
+ await expect(edge.locator(chosen)).toHaveAccessibleDescription(failed)
+ await expect(edge.locator('[data-action="pairInfo:EDGE-DEMO-001"]')).toHaveAccessibleDescription(failed)
+ await hit(page,'sortPairs:EDGE')
+ await page.reload()
+ await expect(edge.locator(chosen)).toHaveAccessibleDescription(failed)
+ await hit(page,'transferPair')
+ await expect(edge.locator(chosen)).toHaveAccessibleDescription(/✓ Poprawna\. Próba odtworzenia · Nie sprawdzono/)
+ await expect(edge.locator(chosen)).not.toHaveAttribute('title',/Błąd transferu/)
+})

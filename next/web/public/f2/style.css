@@ -4899,3 +4899,23 @@ main[data-screen="22"] .module aside>.stack>.between:first-child{gap:.35em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) tbody tr.chosen td:first-child{border-inline-start:1px solid var(--accent)}
  main[data-screen="67"] .nightDesk>section:nth-child(2) tbody tr.chosen td:last-child{border-inline-end:1px solid var(--accent)}
 }
+
+/* Keep the table headings and first rows aligned with the wide layouts. */
+@media (min-width:1440px){
+ main[data-screen="3"] .results>section.stack>.scroll{margin-top:1.35em}
+ main[data-screen="5"] .crmList>section>.stack>.scroll{margin-top:0.13em}
+ main[data-screen="5"] .crmList>section table th{padding-block:0.86em}
+ main[data-screen="5"] .crmList>section table td{height:2.65em}
+ main[data-screen="13"] .mergeDesk .mergeReview>small{margin-bottom:0}
+ main[data-screen="13"] .mergeDesk .mergeReview>small+.scroll{margin-top:0}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding-block:0.99em}
+ main[data-screen="25"] .batchDesk>section .stack>.batchChecks{margin-top:0.44em}
+ main[data-screen="25"] .batchDesk>section .batchChecks td{padding-block:0.59em}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) tr td{padding-block:0.42em}
+ main[data-screen="26"] .dispatch .weekPlan{padding-top:0.23em}
+ main[data-screen="30"] .dealList section>.stack>.dealSelection[hidden]+.scroll{margin-top:0.15em}
+ main[data-screen="30"] .dealList section td{height:4.4em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:0.15em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr th{padding-block:0.75em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr td{padding-block:0.48em}
+}

@@ -1326,7 +1326,21 @@ function render(){
   if(editingBackup)for(const name of scheduleFields)if(s.backupDraft?.[name]!=null)root.querySelector('[name="'+name+'"]').value=s.backupDraft[name]
   backupProbeStatus()
   backupWeekday()
-  root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
+  // Describe both actions from the displayed row. A verified file can still
+  // have a failed restore, or belong to an incomplete transfer.
+  for(const archive of root.querySelectorAll('.pairArchive')){
+   const table=archive.querySelector('table')
+   table.setAttribute('aria-label',archive.getAttribute('aria-label'))
+   for(const tr of table.tBodies[0].rows){
+    const summary=['Przesłano','Weryfikacja pliku','Próba odtworzenia'].map((title,i)=>
+     title+' · '+Array.from(tr.cells[i+2].childNodes,node=>node.textContent.trim()).filter(Boolean).join(' ')
+    ).join('. ')
+    for(const action of tr.querySelectorAll('button')){
+     action.setAttribute('aria-description',summary)
+     action.title=summary
+    }
+   }
+  }
  }
  if(id===15&&!denied)filterMaterials()
  if(id===11&&!denied){previewBounds();definitionOrder()}
