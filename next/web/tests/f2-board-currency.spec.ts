@@ -195,3 +195,24 @@ test('19 · menu innego wiersza nie gubi filtra, wyboru do porównania ani szkic
  await expect(chance).toHaveValue('38')
  await expect(page.locator('[name=salesText]')).toHaveValue('Port')
 })
+
+for(const width of [320,720])test('19 · po sortowaniu cały nagłówek i fokus pozostają widoczne · '+width,async({page})=>{
+ await page.setViewportSize({width,height:900})
+ await page.goto('/f2/#/szanse-lista-i-etapy')
+ const name=page.locator('button[data-action="sortDeals:name"]')
+ await expect(name).toHaveAccessibleName('Szansa')
+ await expect(name.locator('svg')).toHaveAttribute('aria-hidden','true')
+ const selected=page.locator('[data-compare-deal=primary]')
+ await selected.check()
+ for(const key of ['contact','owner','name']){
+  const button=page.locator('button[data-action="sortDeals:'+key+'"]')
+  for(const order of ['ascending','descending']){
+   await button.press('Enter')
+   await expect(page.locator('.dealList th[aria-sort]')).toHaveCount(1)
+   await expect(button.locator('..')).toHaveAttribute('aria-sort',order)
+   await expect(button).toBeFocused()
+   await expect(button).toBeInViewport({ratio:.99})
+   await expect(selected).toBeChecked()
+  }
+ }
+})

@@ -2314,7 +2314,12 @@ document.addEventListener('click',e=>{
    (id===26&&name==='pickBatch'&&!origin)
   const focusAction=keepFocus?button.dataset.action:null
   action(name,key)
-  if(focusAction)root.querySelector('[data-action="'+CSS.escape(focusAction)+'"]')?.focus()
+  if(focusAction){
+   const replacement=root.querySelector('[data-action="'+CSS.escape(focusAction)+'"]')
+   replacement?.focus()
+   // Rendering the new order recreates the horizontally scrollable table.
+   if(name==='sortDeals')replacement?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
   if(origin&&(!source||!dialog.open)){
    // A pointer can scan recipients in place. Enter opens the inspector for keyboard users.
    const scanRecipients=id===3&&name==='person'&&e.detail>0&&matchMedia('(min-width:761px)').matches

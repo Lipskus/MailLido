@@ -5027,3 +5027,5 @@ main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;str
  main[data-screen="30"] .dealList section th:nth-child(7){padding-inline-start:.93em}
  main[data-screen="13"] .mergeDesk .mergeReview th>.row{align-items:flex-start}
 }
+
+.dealList th [data-action^="sortDeals:"]{scroll-margin-inline:.45em}
