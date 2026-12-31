@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testy backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2533,3 +2533,7 @@ Przekazanie własności mogło pozostawić zaproszenie administratora w stanie o
 [Foundation 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343) · 9/9 zadań, 553 testy backendu, 46 usługi publicznej, 16 CRM, 5 odzyskiwania. Po uzgodnieniu dwóch sprzeciwów w teście integracji kolejka pozostała wstrzymana bez prób SMTP.
 
 Kolejna kontrola obejmuje dane firm przypisanych do adresów, ich skrzynki ogólne, tożsamości, sprzeciwy, blokady i powiązania linków. Adres ogólny nie wchodzi do liczników adresów osobistych. Każda nowa osoba wymaga dokładnie jednego wpisu o mapowaniu z właściwym operatorem i celem. 18 prób sprawdza skutki rozbieżności w podglądzie i zapisie katalogu testowego.
+
+### F2 · 55–56 · wynik przypisany do pary kopii
+
+Obie tabele otrzymują datę i godzinę ostatniej kontroli pary w strefie Warszawy. Oś odtwarzania pokazuje niezgodność, częściowe porównanie i wynik sprawdzenia usunięć oraz prób wysyłki. Zmiana dziennika usuwa poprzedni wynik i jego godzinę. Zgodność w izolacji nie uruchamia kolejki. Próba 26 obejmuje przejście między ekranami, odświeżenie i zmianę dnia w Warszawie.

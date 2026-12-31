@@ -4420,8 +4420,9 @@ function trialResult(key){
  const result=reconcileDecisions(key)
  if(!result)return 'Nie sprawdzono'
  const check=pairChecks(key)
- if(check?.ok)return tag('Próba zgodna · izolacja')
- if(check)return '<span class="restoreWarning">Rozbieżności · usunięcia: '+check.removed.length+' · próby: '+check.unknown.length+'</span>'
+ const stamp=Number.isFinite(s.pairChecks?.[key]?.checkedAt)?'<small class="trialTime">'+savedDate(s.pairChecks[key].checkedAt)+' · '+localClock(s.pairChecks[key].checkedAt,'Europe/Warsaw').slice(-5)+'</small>':''
+ if(check?.ok)return tag('Próba zgodna · izolacja')+stamp
+ if(check)return '<span class="restoreWarning">Rozbieżności · usunięcia: '+check.removed.length+' · próby: '+check.unknown.length+'</span>'+stamp
  return result.equal?tag('Decyzje zgodne · pauza'):'<span class="restoreWarning">Brak decyzji · pauza</span>'
 }
 function trialDetails(key){
@@ -4528,11 +4529,20 @@ function restoreDesk(){
   ['Kontrola spójności','Porównanie dzienników i wyników operacji.','09:21'],
   ['Decyzja operatora','Zablokowano wznowienie kolejki.','—']
  ]
- const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:pairChecks(key)?.ok?['Izolacja aktywna','Porównano dane próbne CRM','Porównano rezygnacje','Zgodne dane próbne','Wysyłka wyłączona'][i]:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
+ const checked=pairChecks(key),stamp=s.pairChecks?.[key]?.checkedAt
+ const discrepancy=known||checked&&!checked.ok||trial&&!trial.equal
+ const stepClass=known?'recorded':checked?.ok?'verified':checked?'recorded':trial&&!trial.equal?'mismatch':'pending'
+ const checksDone=['Izolacja aktywna','Porównano dane próbne CRM','Porównano rezygnacje',
+  checked?.ok?'Zgodne dane próbne':'Brakujące usunięcia: '+(checked?.removed.length||0)+' · nierozliczone próby: '+(checked?.unknown.length||0),'Wysyłka wyłączona']
+ const steps=stages.map(([name,detail,time],i)=>{
+  const progress=checked?checksDone[i]:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje'
+  const at=i===3&&Number.isFinite(stamp)?localClock(stamp,'Europe/Warsaw').slice(-5):''
+  return event(name,known?detail:progress,known?time:at,discrepancy&&i===3)
+ })
  const picker='<select name="restorePair" aria-label="Wybrana para do odtworzenia">'+backupPairIds().map(k=>'<option value="'+esc(k)+'" '+(key===k?'selected':'')+'>CRM-'+esc(k)+' ↔ EDGE-'+esc(k)+'</option>').join('')+'</select>'
  const source=stack(heading('Wybrana para do odtworzenia'),picker,
   '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Utworzono',esc(pairTransfer(key,true).created)],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
-  '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>',link(55,'Zmień parę')))
+  '<div class="restoreSteps '+stepClass+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>',link(55,'Zmień parę')))
  const warn=t=>'<span class="restoreWarning">'+t+'</span>'
  const checks=table('Obszar|Oczekiwano|Odczytano|Wynik',[
   ['Dziennik usunięć',2314,2278,'<span class="restoreFailure">Brakuje 36 usunięć</span>'],
@@ -6164,7 +6174,7 @@ function extra(a,k){
   if(id!==56||!transferredPair(key)||!reconcileDecisions(key)?.equal||!['loss','clean'].includes(k))return
   const loss=k==='loss'
   s.pairChecks??={}
-  s.pairChecks[key]={expected:['D1','D2'],removed:loss?['D1']:['D1','D2'],attempts:[{id:'P1',state:loss?'unknown':'accepted'}]}
+  s.pairChecks[key]={checkedAt:Date.now(),expected:['D1','D2'],removed:loss?['D1']:['D1','D2'],attempts:[{id:'P1',state:loss?'unknown':'accepted'}]}
   if(s.spaceCheck?.key===key)delete s.spaceCheck
   const check=pairChecks(key)
   pairEvent(key,check.ok?'Info':'Błąd',check.ok?'Zakończono kontrolę obu kopii w izolacji.':'Braki w dzienniku usunięć i niepewne wyniki nadania.')
@@ -7847,10 +7857,10 @@ function filterTemplates(){
  }
  $('#templateTotal').textContent=total?'Wyniki: '+total:'Brak pasujących szablonów.'
 }
-function savedDate(v){
- if(!Number.isFinite(v.savedAt))return '—'
- const [date,time]=localClock(v.savedAt,'Europe/Warsaw').split('T')
- return '<time datetime="'+new Date(v.savedAt).toISOString()+'" title="'+time+' · Warszawa">'+date.split('-').reverse().join('.')+'</time>'
+function savedDate(ms){
+ if(!Number.isFinite(ms))return '—'
+ const [date,time]=localClock(ms,'Europe/Warsaw').split('T')
+ return '<time datetime="'+new Date(ms).toISOString()+'" title="'+time+' · Warszawa">'+date.split('-').reverse().join('.')+'</time>'
 }
 function templateScreen(intro){
  const library=templateLibrary()
@@ -7864,8 +7874,8 @@ function templateScreen(intro){
  s.libraryIndex=index
  const draft=s.templateDrafts?.[index]||current
  const cards=items.map(t=>'<div class="templateEntry" data-template="'+t.index+'">'+btn('libraryPick:'+t.index,stack('<b>'+esc(t.current.name)+'</b>','<small>'+esc(t.current.body.replace(/^Dzień dobry[^\n]*\n+/,'').slice(0,55))+'</small>'),t.index===index?'current':'flat')+
-  '<span>PL</span><span>v'+t.current.version+'</span><span>'+savedDate(t.current)+'</span>'+btn('libraryStar:'+t.index,starred.includes(t.index)?'★':'☆','flat').replace('<button','<button aria-label="Ulubione · '+esc(t.current.name)+'" aria-pressed="'+starred.includes(t.index)+'"')+'</div>')
- const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'),'PL','v'+v.version,v===current?'Aktualna':'Historia',savedDate(v)])
+  '<span>PL</span><span>v'+t.current.version+'</span><span>'+savedDate(t.current.savedAt)+'</span>'+btn('libraryStar:'+t.index,starred.includes(t.index)?'★':'☆','flat').replace('<button','<button aria-label="Ulubione · '+esc(t.current.name)+'" aria-pressed="'+starred.includes(t.index)+'"')+'</div>')
+ const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'),'PL','v'+v.version,v===current?'Aktualna':'Historia',savedDate(v.savedAt)])
  const filters='<div class="templateFilters">'+input('templateSearch','',s.templateQuery||'','search','aria-label="Szukaj szablonu" placeholder="Szukaj nazwy lub treści…"')+select('templateOrder','Sortuj',['Kolejność','Nazwa','Wersja','Zapisano'],s.templateOrder)+btn('clearTemplateSearch','Wyczyść','flat')+'</div>'
  const middle=stack(filters,between(heading('Szablony zespołu'),'<small id="templateTotal" aria-live="polite"></small>'),'<div class="templateLegend"><b>Nazwa szablonu</b><b>Język</b><b>Wersja</b><b>Zapisano</b></div><div id="templateResults">'+cards.join('')+'</div>',heading('Wszystkie wersje · '+esc(current.name)),input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan|Zapisano',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
  const editor=stack(between(heading(esc(current.name)),tag('PL · v'+current.version)),row(icon('user'),'Zespół',icon('file'),esc(items.find(t=>t.index===index).group),spacer,btn('compareTemplate','Porównaj wersje','flat')),input('name','Nazwa',draft.name),area('body','Treść',draft.body),row(save('Zapisz nową wersję'),btn('resetTemplate','Odrzuć szkic')),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))

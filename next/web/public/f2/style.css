@@ -3734,3 +3734,9 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  .systemDesk td{padding:.69em .48em}
  .systemDesk .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.restoreDesk .restoreSteps.verified .event:nth-child(-n+4):before{content:"✓";background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.restoreDesk .restoreSteps.mismatch .event:nth-child(4):before{content:"!";color:var(--warn);background:var(--amber);border-color:var(--warn)}
+.restoreDesk .restoreSteps .event:last-child:before{content:"";background:var(--soft);border-color:var(--line)}
+.trialTime{display:block;font-variant-numeric:tabular-nums;margin-top:.18em}
+.pairArchive td .restoreWarning{padding:.12em .45em;background:var(--amber);border-radius:.5em}
