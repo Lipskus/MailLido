@@ -49,22 +49,23 @@ def _source_records(rows):
     ]
 
 
+def _profile(record):
+    # JSON booleans and numbers are distinct even though True == 1 in Python.
+    return record.name, record.language, record.tags, json.dumps(record.custom, sort_keys=True)
+
+
 def _verify_assignments(user, assignments, rows):
     """Read back the exact links while the migration transaction is still open."""
     saved = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None, revision=1)
     # v1 does not provide a personal phone or country. Neither can be
     # inferred from a company, a mailbox or a different contact.
-    people = {
-        person.pk: (person.name, person.language, person.tags, person.custom)
-        for person in saved.filter(phone="", country="")
-    }
+    people = {person.pk: _profile(person) for person in saved.filter(phone="", country="")}
     expected_addresses = set()
     expected_links = set()
     expected_history = {}
     for person_id, group in assignments.items():
         source = rows[group[0][0]]
-        expected = (source.name, source.language, source.tags, source.custom)
-        if people.get(person_id) != expected:
+        if people.get(person_id) != _profile(source):
             raise Conflict("Stored assignments differ from the reviewed mapping")
         employers = {}
         for index, (identity, _) in enumerate(group):
@@ -199,14 +200,10 @@ def _map(user, groups, *, commit, review=False, confirmation=None):
             tags=source.tags,
             custom=source.custom,
         )
+        expected = _profile(source)
         for index, (key, _) in enumerate(group):
             row = rows[key]
-            if (
-                row.name != source.name
-                or row.language != source.language
-                or row.tags != source.tags
-                or row.custom != source.custom
-            ):
+            if _profile(row) != expected:
                 raise Conflict("Resolve inconsistent contact attributes before mapping")
             PersonAddress.objects.create(person=person, identity_id=key, primary=index == 0)
             company = row.company_record_id
@@ -225,7 +222,9 @@ def _map(user, groups, *, commit, review=False, confirmation=None):
         "blocks": OutboundBlock.objects.filter(identity_id__in=rows, active=True).count(),
         "opt_outs": Suppression.objects.filter(recipient_key__in=rows).count(),
     }
-    if _source_records(rows) != original:
+    if json.dumps(_source_records(rows), default=str, sort_keys=True) != json.dumps(
+        original, default=str, sort_keys=True
+    ):
         raise Conflict("Legacy records changed during mapping")
     if not commit:
         transaction.set_rollback(True)

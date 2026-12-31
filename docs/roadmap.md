@@ -22,6 +22,8 @@
 
 **F2 · 50, scenariusz 22.** Po filtrze „System” zmiana sortowania przełączała szczegóły na inny wpis. Zachowano wybór po Enter i odświeżeniu. Panel pokazuje źródło, wykonawcę i obiekt. Lokalnie 18 prób funkcji i nawigacji oraz 12 szerokości. Po filtrowaniu i zmianie sortowania Chromium potwierdził zachowanie zdarzenia oraz źródła. Większa różnica obrazu dziennika pozostaje otwarta.
 
+**F3 · pola własne przy przenoszeniu kontaktów.** Katalog próbny odróżnia wartość logiczną od liczby przy łączeniu adresów, odczycie osoby i końcowej kontroli źródła. Trwa weryfikacja 13 prób w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

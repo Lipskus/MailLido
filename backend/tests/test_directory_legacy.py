@@ -551,3 +551,47 @@ def test_mapping_rechecks_writer_at_lock(sample, monkeypatch, change, commit):
     assert not PersonAddress.objects.exists()
     assert not Affiliation.objects.exists()
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("value", [True, False])
+@pytest.mark.parametrize("change", ["second_address", "stored_person", "legacy_contact"])
+def test_mapping_preserves_boolean_fields(sample, monkeypatch, commit, value, change):
+    from directory import legacy
+
+    user, plan = sample
+    Contact.objects.update(custom={"parking": value})
+    second = Contact.objects.filter(pk=plan[0][1][0])
+    number = {"parking": int(value)}
+    original = legacy.record_affiliations
+
+    def change_after_write(actor, person, operation, before):
+        original(actor, person, operation, before)
+        if change == "stored_person":
+            Person.objects.filter(pk=person.pk).update(custom=number)
+        elif change == "legacy_contact":
+            second.update(custom=number)
+
+    if change == "second_address":
+        second.update(custom=number)
+    monkeypatch.setattr(legacy, "record_affiliations", change_after_write)
+    with pytest.raises(Conflict):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    if change != "second_address":
+        assert second.get().custom["parking"] is value
+
+
+def test_mapping_keeps_boolean_and_number_distinct_regardless_of_key_order(sample):
+    user, plan = sample
+    Contact.objects.update(custom={"parking": True, "berths": 1})
+    Contact.objects.filter(pk=plan[0][1][0]).update(custom={"berths": 1, "parking": True})
+    counts, confirmation = review_legacy_contacts(user, plan)
+    assert apply_legacy_review(user, plan, confirmation) == counts
+    assert Person.objects.count() == 2
+    for person in Person.objects.all():
+        assert person.custom["parking"] is True
+        assert type(person.custom["berths"]) is int
