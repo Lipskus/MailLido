@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 457/457 prób prototypu, **0/67 identycznych PNG**. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) · 463/463 prób prototypu, **0/67 identycznych PNG**. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1915,3 +1915,7 @@ Nazwy, kopie, przypięcie i kryteria są osobne dla kontaktów i firm. Przed zas
 ### F2 · przejście 56 → 57
 
 W [b96fe74](https://github.com/Lipskus/MailLido/actions/runs/52875500578) przeszło 463/464 prób. Po kliknięciu odsyłacza test odczytał pustą listę przed zmianą widoku. Teraz czeka na dokładny zestaw czterech wartości. Lokalnie potwierdzono przejście przez odsyłacze, błąd wydania, przywrócenie kopii oraz różnicę między planem a faktycznym zatrzymaniem kolejki. Ponowna próba w CI w toku.
+
+### F2 · pomiary 7dcfee9
+
+463/463 prób. Niezależnie przeliczono 67 porównań z F1, 134 pomiary szerokości i 59 powrotów. Po wygaśnięciu komunikatów 56/59 identycznych par przed i po odświeżeniu. W 16, 25 i 30 różniło się 3344 pikseli na samym dole widoku. Treść, pola, panele i akcje były zgodne w 59 próbach.
