@@ -2795,4 +2795,12 @@ F3 · [próby podstaw](product-pl/f3.md) potwierdzono bez przełączania produkc
 - 25 i 26 · podczas przerwy synchronizacji operator przechodzi do kopii obu usług, następnie do próby w izolacji i siedmiu nierozliczonych prób. Tylko odczyt, kolejka pozostaje wstrzymana.
 - 59 · po potwierdzeniu dopuszczalności na 19 można otworzyć treść, zasady i kontrolę pojedynczej próby na 22, 23 i 25. Próbna wiadomość pozostaje osobna od partii Porty. Porównanie odebranego EML z podglądem PL i DE, STOP na 17, blokada na 12. Próby na 360 px obejmują zmianę nadawcy i STOP po zatwierdzeniu. Drugi profil bez delegacji nie otrzymuje podglądu ani oryginału.
 
-Lokalne serie przeszły 34/34, 2/2, 9/9, 1/1 i 2/2. Połączenia wyłącznie w środowisku testowym. Weryfikacja całego rejestru w GitHub Actions w toku.
+Lokalne serie przeszły 34/34, 2/2, 9/9, 1/1 i 2/2. Połączenia wyłącznie w środowisku testowym. [GitHub 23b094c](https://github.com/Lipskus/MailLido/actions/runs/52946569253) potwierdził 627/627 testów, 549 z rejestru, 155 odnośników w 59 próbach i otwarcie 76 par obrazów w Chromium.
+
+### F2 · 19 i 23 · lista szans i naprawa odbioru
+
+W widoku 30 pola dopasowują się do wybranej wartości, a przyciski filtra pozostają razem. Próba obejmuje szerokości 1350, 1440, 1586 i 1920 px, zmianę opiekuna i kwoty, ukrycie panelu oraz reset. Na 55 skrócono odstęp nad szczegółami pary kopii. W 67 zmieniono odstępy w filtrach, zachowując kolejność agendy z 04. Do rejestru weszła też sekwencja 44 → 43 → 45 przy 360 i 1440 px. Nieaktywna skrzynka zachowuje zero wiadomości. Dopiero po ponowieniu testu i aktywacji można pobrać 300 pozycji w symulacji.
+
+[F3 · Foundation 23b094c](https://github.com/Lipskus/MailLido/actions/runs/52946569239) · 9/9 zadań, 693 testy backendu, 46 usługi publicznej, 16 CRM i 5 odzyskiwania oraz przekazania własności. [Kontrola powiązań i sprzeciwów](product-pl/f3.md) obejmuje też wycofanie zmian na danych testowych.
+
+Lokalnie przeszły 74/74 testy, w tym ponowna kontrola przycisków i pól. Z 67 ponownie wyrenderowanych widoków zmieniły się trzy. Na tym samym lokalnym Chromium udział dużych różnic spadł na 30 z 18,758% do 18,567%, na 55 z 18,660% do 18,632% i na 67 z 20,254% do 20,229%. GitHub używa własnego środowiska pomiarowego. Wyniki lokalne nie zastępują raportu z CI.

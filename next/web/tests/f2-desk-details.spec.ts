@@ -497,3 +497,37 @@ test('19 · źródło, waluta i wyszukiwanie szansy klawiaturą',async({page})=>
  await expect(source).toHaveValue('Wszystkie')
  await expect(rows).toHaveCount(10)
 })
+
+test('19 · filtry szans pokazują wybór waluty i dłuższe wartości obok siebie',async({page})=>{
+ await page.goto('/f2/#/szanse-lista-i-etapy')
+ const filters=page.locator('.dealList section').locator('label:has([name=salesText])').locator('..')
+ const field=(name:string)=>filters.locator('[name="'+name+'"]')
+ const verify=async()=>{
+  const geometry=await filters.evaluate(el=>{
+   const rect=(selector:string)=>el.querySelector(selector)!.getBoundingClientRect()
+   return {
+    actions:Math.abs(rect('[data-action=findDeals]').top-rect('[data-action=clearDeals]').top)<2,
+    overflow:el.scrollWidth>el.clientWidth+1,
+    clipped:[...el.querySelectorAll('select')].filter(s=>{
+     const ctx=document.createElement('canvas').getContext('2d')!
+     ctx.font=getComputedStyle(s).font
+     return ctx.measureText(s.selectedOptions[0].text).width+16>s.clientWidth
+    }).map(s=>s.name)
+   }
+  })
+  expect(geometry).toEqual({actions:true,overflow:false,clipped:[]})
+ }
+ for(const width of [1350,1440,1586,1920]){
+  await page.setViewportSize({width,height:992})
+  await verify()
+  await field('salesOwner').selectOption('Adam Kowalski')
+  await field('salesFilter').selectOption('Negocjacje')
+  await field('salesBand').selectOption('Poniżej 5 000')
+  await verify()
+  await hit(page,'hidePipeline')
+  await verify()
+  await hit(page,'showPipeline')
+  await hit(page,'clearDeals')
+  await expect(field('salesUnit')).toHaveValue('Wszystkie')
+ }
+})

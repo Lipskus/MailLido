@@ -4279,3 +4279,19 @@ main>.auth .passwordLine input{padding-right:3.1em}
 
 /* Keep contact details in at most two columns, even on a wide agenda. */
 .todayDesk>aside .agendaContact{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(17em,45%)),1fr))}
+
+/* Filtry szans, wybrana para kopii i agenda na szerokim ekranie. */
+.dealActions{display:contents}
+@media(min-width:1350px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{display:flex;flex-wrap:wrap;padding-block:1.32em .32em;gap:.42em}
+ main[data-screen="30"] .dealList .dealActions{display:inline-flex;gap:.45em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label:has([name=salesText]){flex:1 0 11.6em;min-width:0}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label:has(select){flex:none;padding-left:.56em;max-width:none}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label select{field-sizing:content;flex:none;width:auto;padding-inline:.35em}
+ main[data-screen="55"] .backupDesk aside .pairSummary{margin-top:.12em;grid-template-columns:1fr 1fr 1.12fr auto}
+ main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding-inline:1.21em}
+ main[data-screen="30"] .dealList section td{height:4.22em}
+ main[data-screen="30"] .dealList section td:first-child .row{gap:1.4em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:.51em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls>.row>label{gap:.1em}
+}
