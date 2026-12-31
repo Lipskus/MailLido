@@ -405,7 +405,8 @@ def invite(request, invitation_id=None):
     if data.validated_data["role"] == "admin" and actor.role != "owner":
         raise PermissionDenied("Owner required")
     email = data.validated_data["email"]
-    if get_user_model().objects.filter(email__iexact=email).exists():
+    account = Q(email__iexact=email) | Q(username__iexact=email)
+    if get_user_model().objects.filter(account).exists():
         raise APIValidationError("Account already exists")
     pending = Invitation.objects.select_for_update().filter(
         email__iexact=email, accepted_at__isnull=True, revoked=False, expires_at__gt=timezone.now()
@@ -472,7 +473,10 @@ def accept_invitation(request):
                 )
                 .first()
             )
-            if not inv or get_user_model().objects.filter(email__iexact=inv.email).exists():
+            taken = Q(email__iexact=candidate.email) | Q(username__iexact=candidate.email)
+            if "@" in user.username:
+                taken |= Q(email__iexact=user.username) | Q(username__iexact=user.username)
+            if not inv or get_user_model().objects.filter(taken).exists():
                 raise APIValidationError("Invitation unavailable")
             creator = Membership.objects.filter(
                 user=inv.created_by, active=True, user__is_active=True

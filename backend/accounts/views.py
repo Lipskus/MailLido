@@ -1,9 +1,10 @@
 import hashlib
 import json
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.cache import cache
 from django.db import connection
+from django.db.models import Q
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect
@@ -53,6 +54,20 @@ def sign_in(request):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         return JsonResponse({"error": {"code": "invalid_request"}}, status=400)
+    # Resolve only a unique address. Never guess which account an old duplicate denotes.
+    if "\x00" in username:
+        return JsonResponse({"error": {"code": "invalid_request"}}, status=400)
+    ambiguous = False
+    if "@" in username:
+        address = username.strip()
+        matches = list(
+            get_user_model()
+            .objects.filter(Q(email__iexact=address) | Q(username__iexact=address))
+            .values_list("username", flat=True)[:2]
+        )
+        ambiguous = len(matches) > 1
+        if len(matches) == 1:
+            username = matches[0]
     # Account and source limits. Do not trust caller-supplied forwarding headers.
     subjects = ["account:" + username.casefold(), "source:" + request.META.get("REMOTE_ADDR", "")]
     try:
@@ -64,7 +79,7 @@ def sign_in(request):
     except Exception:
         return JsonResponse({"error": {"code": "auth_unavailable"}}, status=503)
     user = authenticate(request, username=username, password=password)
-    if user is None or not Membership.objects.filter(user=user, active=True).exists():
+    if ambiguous or user is None or not Membership.objects.filter(user=user, active=True).exists():
         return JsonResponse({"error": {"code": "invalid_credentials"}}, status=401)
     login(request, user)
     establish_session(request, user, Membership.objects.get(user=user))

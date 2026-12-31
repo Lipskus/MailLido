@@ -2193,3 +2193,7 @@ W panelu ciemnym właściciel trafia do danych kontaktu, a termin do odnośnika 
 ### F2 · niezależne przeliczenie w GitHub Actions
 
 W `evidence/f2/independent.json` drugi odczyt PNG sprawdza piksele 67 ekranów, 9 stanów i 59 par po wygaśnięciu komunikatu. Odczytuje RGB i RGBA bez skalowania. Raport rozdziela każdy ekran na dziewięć obszarów, żeby wskazać położenie różnic. Wszystkie piksele pozostają w wyniku. Pierwszy wynik oczekuje na CI.
+
+### F3 · A1 · ponowne logowanie zaproszonej osoby
+
+Zaproszona osoba może wpisać własny login lub jednoznaczny adres e-mail. Konto zachowuje dotychczasowe wymaganie 2FA i wspólny licznik prób dla obu identyfikatorów. Niejednoznaczny adres powoduje ogólną odmowę. Zaproszenie nie pozwala zająć cudzego adresu jako loginu. Testy obejmują ponowne logowanie, konflikt istniejących danych, ponowienie przyjęcia po zmianie loginu i wymaganie 2FA. Wynik w trakcie sprawdzania.

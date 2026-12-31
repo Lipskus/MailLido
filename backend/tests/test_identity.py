@@ -553,3 +553,68 @@ def test_audit_invalid_filters_do_not_return_unfiltered_rows(owner, filters):
     client = Client()
     assert password_login(client).status_code == 200
     assert client.get("/api/v1/security/audit/", filters).status_code == 400
+
+
+def test_invited_user_can_return_with_email_and_keeps_the_same_account(owner):
+    admin = Client(enforce_csrf_checks=True)
+    assert password_login(admin).status_code == 200
+    invitation = post(
+        admin, "/api/v1/team/invitations/", {"email": "Sales@port.example", "role": "member"}
+    ).json()
+    data = {
+        "token": invitation["token"],
+        "username": "sales-desk",
+        "password": "a-strong-fixture-password-782",
+    }
+    accepted = Client(enforce_csrf_checks=True)
+    assert post(accepted, "/api/v1/auth/invitations/accept/", data).status_code == 201
+    for login in ("sales-desk", "sales@PORT.example", " Sales@port.example "):
+        client = Client(enforce_csrf_checks=True)
+        credentials = {"username": login, "password": data["password"]}
+        assert post(client, "/api/v1/auth/login/", credentials).status_code == 200
+        assert client.get("/api/v1/session/").json()["username"] == "sales-desk"
+
+
+def test_ambiguous_email_never_selects_an_account(owner):
+    owner.email = "admin@port.example"
+    owner.save()
+    other = get_user_model().objects.create_user(
+        username="admin@port.example", password="test-password-only"
+    )
+    Membership.objects.create(user=other, organization=owner.membership.organization, role="member")
+    client = Client()
+    denied = password_login(client, other.username)
+    assert denied.status_code == 401
+    assert denied.json() == password_login(client, "unknown@port.example").json()
+    assert not LoginSession.objects.exists()
+    assert password_login(client).status_code == 200
+
+
+def test_invitation_cannot_take_an_existing_email_as_a_username(owner):
+    owner.email = "admin@port.example"
+    owner.save()
+    admin = Client()
+    assert password_login(admin).status_code == 200
+    invitation = post(
+        admin, "/api/v1/team/invitations/", {"email": "new@port.example", "role": "member"}
+    ).json()
+    data = {
+        "token": invitation["token"],
+        "username": "Admin@port.example",
+        "password": "a-strong-fixture-password-782",
+    }
+    client = Client()
+    path = "/api/v1/auth/invitations/accept/"
+    assert post(client, path, data).status_code == 400
+    assert Invitation.objects.get().accepted_at is None
+    assert post(client, path, {**data, "username": "new"}).status_code == 201
+
+
+def test_email_login_preserves_mfa_prompt_and_does_not_log_the_alias(owner):
+    owner.email = "secure@port.example"
+    owner.save()
+    enrolled(owner)
+    client = Client()
+    assert password_login(client, "SECURE@PORT.EXAMPLE").status_code == 200
+    assert client.get("/api/v1/session/").json() == {"mfa_required": True, "mfa_enrolled": True}
+    assert not AuditEvent.objects.filter(target_id__icontains=owner.email).exists()

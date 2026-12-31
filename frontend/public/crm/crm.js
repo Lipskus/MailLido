@@ -121,7 +121,7 @@ function auth(mfa=false,message=''){
  reset()
  root.innerHTML='<section class="auth">'+logo+'<h1>'+(mfa?'Weryfikacja dwuetapowa':'Logowanie')+'</h1><form id="'+(mfa?'mfa':'login')+'">'+
  (mfa?input('token','Kod weryfikacyjny','','type="password" maxlength="128" required autocomplete="one-time-code"')+'<label><input type="checkbox" name="recovery"> Kod zapasowy</label>':
- input('username','Nazwa użytkownika','','required autocomplete="username"')+input('password','Hasło','','required type="password" autocomplete="current-password"'))+
+ input('username','Nazwa użytkownika','','placeholder="E-mail lub login" required autocomplete="username"')+input('password','Hasło','','required type="password" autocomplete="current-password"'))+
  error+submit(mfa?'Potwierdź':'Zaloguj się')+'</form>'+(mfa?btn('logout','Wyloguj'):'<a href="/">Wróć do MailLido</a>')+'</section>'
  tell(message)
 }
