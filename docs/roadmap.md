@@ -2091,3 +2091,7 @@ Archiwalne pary z 25–27 grudnia pozwalają po uzgodnieniu decyzji osobno spraw
 ### F2 · 18 · przegląd prób o nieznanym wyniku
 
 Na ekranie 27 można wybrać kilka prób i przeglądać je po kolei po odświeżeniu. Operator kopiuje sam Message-ID. Ustalenia i decyzje są nadal osobne. Zaznaczenie nie ponawia wiadomości, w podglądzie kopii nie ma wspólnego zaznaczenia. Lokalnie potwierdzono wybór dwóch prób, zmianę bieżącej pozycji, powrót do właściwych notatek i pustą listę. [Test](../next/web/tests/f2-attempts.spec.ts) oczekuje na CI.
+
+### F2 · 18, 38, 40 · liczniki kolejki
+
+Zakładki ekranu 26 liczą próby w toku, przyjęte listy, pominięte dalsze kroki i nierozliczone wyniki. Filtr na liście nie zmienia sumy w zakładce. „Problemy” otwierają tylko nierozliczone pozycje, również po wcześniejszym zaznaczeniu podzbioru. Lokalnie po rozliczeniu bez ponowienia liczba problemów spadła z 12 do 11, liczba przyjętych listów pozostała równa 140. Dodano [test powrotu](../next/web/tests/f2-queue-filter.spec.ts).

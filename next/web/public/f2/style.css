@@ -2981,3 +2981,21 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="27"] .attempts>aside>.stack>*+*{margin-top:.76em}
  main[data-screen="27"] .attempts aside .smtpTrace li{padding:.31em 0}
 }
+
+.queueTabs .queueCount{font-size:.87em;padding:.1em .45em;margin-left:.5em;min-width:1.55em;text-align:center;border-radius:1em;background:var(--soft);font-weight:650;font-variant-numeric:tabular-nums}
+.queueTabs .queueProblems .queueCount{background:var(--amber);color:var(--warn)}
+.dispatchRows .batchState{display:inline-flex;gap:.45em;align-items:center;white-space:nowrap}
+.dispatchRows .batchState:before{content:"";width:.69em;height:.69em;border-radius:50%;border:2px solid currentColor;color:var(--accent)}
+.dispatchRows .batchState[data-held=true]:before{color:var(--warn);background:var(--amber)}
+.dispatchMeter progress{height:.88em}
+@media(min-width:1200px){
+ main[data-screen="26"] .dispatch .weekPlan td{height:6.42em}
+ main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){white-space:normal;padding-inline:1.08em}
+ main[data-screen="26"] .dispatch .weekPlan td button{padding:.75em .46em;font-size:1.02em}
+ main[data-screen="26"] .dispatch .weekPlan tbody td:first-child{width:19%;font-weight:650}
+ main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.42em}
+ main[data-screen="26"] .dispatchRows .scroll tr td button{padding-block:.36em}
+ main[data-screen="26"] .dispatchRows aside>.stack>.stack>.between h2{font-size:1.34em}
+ main[data-screen="26"] .dispatchRows aside>.stack>.stack>.scroll td{padding-block:.65em}
+ main[data-screen="26"] .dispatchRows aside .warning svg{margin-right:.4em}
+}
