@@ -106,3 +106,24 @@ def test_expiration_during_read_prevents_use_and_disclosure(owner, monkeypatch):
         read_subject(secret, thread.pk)
     assert MailboxReadKey.objects.get(pk=identifier).last_used_at is None
     assert not AuditEvent.objects.filter(action="directory.read_key_used").exists()
+
+
+def test_audit_failure_rolls_back_issuance_usage_and_revocation(owner, monkeypatch):
+    member, thread = owner
+    expiry = timezone.now() + timedelta(days=1)
+    identifier, secret = issue(member.user, thread.mailbox_id, "Current", expiry)
+
+    def unavailable(*args):
+        raise RuntimeError("Audit unavailable")
+
+    monkeypatch.setattr("directory.read_keys.audit", unavailable)
+    with pytest.raises(RuntimeError, match="Audit unavailable"):
+        issue(member.user, thread.mailbox_id, "New", expiry)
+    with pytest.raises(RuntimeError, match="Audit unavailable"):
+        read_subject(secret, thread.pk)
+    with pytest.raises(RuntimeError, match="Audit unavailable"):
+        revoke(member.user, identifier)
+    key = MailboxReadKey.objects.get()
+    assert key.pk == identifier
+    assert key.last_used_at is None
+    assert key.revoked_at is None

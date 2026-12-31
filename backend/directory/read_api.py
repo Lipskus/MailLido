@@ -39,7 +39,9 @@ def create(request):
     identifier, secret = read_keys.issue(
         request.user, values["mailbox"], values["label"], values["expires_at"]
     )
-    return Response({"id": identifier, "secret": secret}, status=201)
+    return Response(
+        {"id": identifier, "secret": secret}, status=201, headers={"Cache-Control": "no-store"}
+    )
 
 
 @extend_schema(request=None, responses={204: None})
@@ -70,4 +72,4 @@ class SubjectAccess(BasePermission):
 @authentication_classes([])
 @permission_classes([SubjectAccess])
 def subject(request, thread_id):
-    return Response({"subject": request.mail_subject})
+    return Response({"subject": request.mail_subject}, headers={"Cache-Control": "no-store"})

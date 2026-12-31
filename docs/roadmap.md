@@ -1799,3 +1799,7 @@ Przed odłączeniem widać skutki dla kolejki, rezygnacji, otwarć i kliknięć.
 ### F2 · weryfikacja 1f3ae10 i db0ed00
 
 [447/447](https://github.com/Lipskus/MailLido/actions/runs/52867726239) obejmuje odzyskanie harmonogramu po zmianie pary kopii, oddzielne wyniki odtworzenia i wycofanie aktualizacji. Ponownie przeliczone 67 par PNG oraz 59 powrotów. W 39 powrotach zmienił się obraz, w żadnym nie zmieniły się badane pola, panele, akcje ani tekst. Średnia dużych różnic z F1 wynosi 13,86%. [449/449](https://github.com/Lipskus/MailLido/actions/runs/52868311898) po dodaniu rozdzielnych filtrów wysłanych i pominiętych oraz sprawdzania partii przed wznowieniem.
+
+### F3 · 22 · dostęp do tematów w jednej skrzynce
+
+W lokalnej konfiguracji Django ekran 41 wystawia klucz na 15 minut. Po zmianie ekranu czyści jednorazową wartość. Po odświeżeniu właściciel może odwołać klucz po identyfikatorze. Odpowiedzi zawierające sekret lub temat mają Cache-Control no-store. Dodano próby z dwoma profilami przeglądarki i z awarią dziennika w czasie wystawienia, odczytu i odwołania. Wynik oczekuje na CI. Zwykły prototyp nadal pracuje na przykładowych danych, a API produkcyjne pozostaje bez zmian.

@@ -116,3 +116,59 @@ test('U4 · owner and successor need separate sessions and both must sign in aft
   expect((await state.json()).owner).toBe(true)
  }finally{server.kill();await second.close()}
 })
+
+test('22 · klucz w jednej skrzynce, druga sesja i odwołanie po przeładowaniu',async({page,context,browser})=>{
+ test.setTimeout(90000)
+ const password=randomUUID()
+ const server=spawn('../backend/.venv/bin/python',['tests/f3/policy_fixture.py'],{
+  env:{...process.env,PILOT_PASSWORD:password},stdio:['ignore','pipe','inherit']
+ })
+ const second=await browser.newContext()
+ try{
+  let origin
+  for await(const line of createInterface({input:server.stdout})){
+   if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+  }
+  expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+  for(const [ctx,username] of [[context,'owner'],[second,'ewa']]){
+   const {csrfToken}=await (await ctx.request.get(origin+'/api/v1/auth/csrf/')).json()
+   const response=await ctx.request.post(origin+'/api/v1/auth/login/',{
+    headers:{'X-CSRFToken':csrfToken},data:{username,password}
+   })
+   expect(response.ok()).toBeTruthy()
+  }
+  const route=origin+'/f2/#/dostep-api'
+  const peer=await second.newPage()
+  await peer.goto(route)
+  await expect(peer.locator('[data-key-pilot] [role=status]')).toContainText('sprawdź dostęp')
+  await expect(peer.locator('[data-issue]')).toBeDisabled()
+  await page.goto(route)
+  const pending=page.waitForResponse(r=>r.url()===origin+'/api/v2/read-keys/'&&r.request().method()==='POST')
+  await page.locator('[data-issue]').click()
+  expect((await pending).headers()['cache-control']).toContain('no-store')
+  const once=page.locator('[data-once] code')
+  await expect(once).toBeVisible()
+  const token=await once.textContent()
+  expect(token?.length).toBe(43)
+  const {readScope}=await (await context.request.get(origin+'/pilot/member/')).json()
+  const path=origin+'/api/v2/integration/threads/'+readScope.thread+'/subject/'
+  const read=()=>context.request.get(path,{headers:{Authorization:'Bearer '+token}})
+  const first=await read()
+  expect(first.status()).toBe(200)
+  expect(first.headers()['cache-control']).toContain('no-store')
+  expect(await first.json()).toEqual({subject:'Raport testowy'})
+  expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,history.state,location.href]).includes(document.querySelector('[data-once] code').textContent))).toBe(false)
+  const detached=await once.elementHandle()
+  await page.goto(origin+'/f2/#/organizacja-i-zespol')
+  await expect(page.locator('[data-owner-pilot]')).toBeVisible()
+  expect(await detached.evaluate(node=>node.textContent.length)).toBe(0)
+  await page.goto(route)
+  await page.reload()
+  const revoke=page.getByRole('button',{name:/Unieważnij · Raporty/})
+  await expect(revoke).toBeVisible()
+  await expect(once).toBeEmpty()
+  await revoke.click()
+  await expect(page.locator('[data-key-pilot] [role=status]')).toContainText('Aktywne klucze: 0')
+  expect((await read()).status()).toBe(403)
+ }finally{server.kill();await second.close()}
+})

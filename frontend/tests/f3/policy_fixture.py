@@ -27,7 +27,11 @@ with tempfile.TemporaryDirectory() as folder:
     from accounts import views
     from accounts.models import Membership, Organization
     from directory.policy import contact_window
-    from directory import departure, ownership
+    from directory import departure, ownership, read_api
+    from directory.models import MailboxReadKey
+    from mailboxes.models import Mailbox, MailboxGrant
+    from conversations.models import Thread
+    from django.utils import timezone
     from directory.models import Person
     from django.db import transaction
     from rest_framework.decorators import api_view
@@ -41,7 +45,16 @@ with tempfile.TemporaryDirectory() as folder:
         target = Membership.objects.filter(
             organization=actor.organization, active=True, user__username="ewa"
         ).exclude(pk=actor.pk).first() if is_owner else None
+        permitted = is_owner and MailboxGrant.objects.filter(user=actor.user, mailbox=box).exists()
+        active = MailboxReadKey.objects.filter(
+            membership=actor, grant__mailbox=box, security_version=actor.security_version,
+            revoked_at=None, expires_at__gt=timezone.now()
+        ).order_by("created_at")
         response = Response({
+            "readScope": {
+                "mailbox": box.pk, "thread": thread.pk,
+                "keys": list(active.values("id", "label")),
+            } if permitted else None,
             "member": actor.pk, "owner": is_owner,
             "successor": target.pk if target else None,
         })
@@ -64,6 +77,9 @@ with tempfile.TemporaryDirectory() as folder:
         path("api/v2/ownership/", ownership.offers),
         path("api/v2/ownership/resolve/", ownership.decision),
         path("api/v2/team/<int:member_id>/departure/", departure.preview),
+        path("api/v2/read-keys/", read_api.create),
+        path("api/v2/read-keys/<uuid:identifier>/revoke/", read_api.revoke),
+        path("api/v2/integration/threads/<uuid:thread_id>/subject/", read_api.subject),
         path("pilot/member/", principal),
     ]
     call_command("migrate", verbosity=0, interactive=False)
@@ -71,6 +87,9 @@ with tempfile.TemporaryDirectory() as folder:
     for role in ["owner", "viewer", "member"]:
         user = get_user_model().objects.create_user(username='ewa' if role == 'member' else role, password=os.environ["PILOT_PASSWORD"])
         Membership.objects.create(user=user, organization=org, role=role)
+    box = Mailbox.objects.create(organization=org, name="Port")
+    MailboxGrant.objects.create(user=get_user_model().objects.get(username="owner"), mailbox=box, can_send=False)
+    thread = Thread.objects.create(mailbox=box, subject="Raport testowy")
     Person.objects.create(owner=get_user_model().objects.get(username="ewa"), name="Private directory entry")
     with make_server("127.0.0.1", 0, get_wsgi_application()) as server:
         print("PILOT_URL=http://127.0.0.1:" + str(server.server_port), flush=True)

@@ -148,3 +148,68 @@ export async function connectOwnership(panel){
   if(owner&&Number.isSafeInteger(successor)&&panel.closest('[data-screen="48"]'))departurePreview(panel,successor)
  }catch{failure()}
 }
+
+// Only the loopback fixture supplies the permitted test mailbox and key IDs.
+export async function connectReadKeys(panel){
+ if(!policyPilot||!panel)return
+ const once=panel.querySelector('[data-once]'),secret=once.querySelector('code')
+ const status=panel.querySelector('[role=status]'),keys=panel.querySelector('[data-keys]')
+ const issue=panel.querySelector('[data-issue]')
+ const hide=()=>{secret.textContent='';once.hidden=true}
+ once.querySelector('button').onclick=hide
+ const dispose=()=>{
+  hide()
+  window.removeEventListener('pagehide',dispose)
+  panel.disposeKeys=null
+ }
+ panel.disposeKeys=dispose
+ window.addEventListener('pagehide',dispose,{once:true})
+ const reset=()=>{
+  hide()
+  keys.replaceChildren()
+  issue.disabled=true
+ }
+ const failure=()=>{
+  reset()
+  status.textContent='Nie potwierdzono operacji. Odśwież listę i sprawdź dostęp do skrzynki.'
+ }
+ const reload=async()=>{
+  reset()
+  const response=await fetch('/pilot/member/',{cache:'no-store'})
+  if(!response.ok)throw new Error('session')
+  const {readScope}=await response.json()
+  if(!panel.isConnected||!readScope)throw new Error('scope')
+  for(const key of readScope.keys){
+   const revoke=document.createElement('button')
+   revoke.type='button'
+   revoke.textContent='Unieważnij · '+key.label+' · '+key.id.slice(0,8)
+   revoke.onclick=()=>change(readScope.mailbox,key.id)
+   keys.append(revoke)
+  }
+  status.textContent='Aktywne klucze: '+readScope.keys.length
+  issue.disabled=false
+  issue.onclick=()=>change(readScope.mailbox)
+  return readScope
+ }
+ async function change(mailbox,id){
+  if(issue.disabled)return
+  reset()
+  status.textContent='Zapisywanie…'
+  try{
+   const csrf=await readToken()
+   if(!panel.isConnected)return
+   const response=await fetch('/api/v2/read-keys/'+(id?encodeURIComponent(id)+'/revoke/':''),{
+    method:'POST',cache:'no-store',headers:{'X-CSRFToken':csrf,'Content-Type':'application/json'},
+    body:id?undefined:JSON.stringify({mailbox,label:'Raporty',expires_at:new Date(Date.now()+900000).toISOString()})
+   })
+   if(response.status!==(id?204:201))throw new Error('write')
+   const created=id?null:await response.json()
+   const scope=await reload()
+   if(created&&scope.mailbox===mailbox&&scope.keys.some(key=>key.id===created.id)){
+    secret.textContent=created.secret
+    once.hidden=false
+   }
+  }catch{failure()}
+ }
+ try{await reload()}catch{failure()}
+}

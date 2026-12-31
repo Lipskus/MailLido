@@ -1,4 +1,4 @@
-import {connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
+import {connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -883,6 +883,7 @@ function notice(msg){
 const field=k=>document.querySelector((dialog.open?'dialog ':'main ')+'[name="'+k+'"]')
 const val=k=>field(k)?.value.trim()||''
 function render(){
+ root.querySelector('[data-key-pilot]')?.disposeKeys?.()
  refreshReminders()
  const oldScreen=id
  const active=document.activeElement
@@ -920,7 +921,10 @@ function render(){
  }
  if(id===15&&!denied)filterMaterials()
  if(id===11&&!denied)previewBounds()
- if(id===41&&!denied)filterKeys()
+ if(id===41&&!denied){
+  if(policyPilot)connectReadKeys(root.querySelector('[data-key-pilot]'))
+  else filterKeys()
+ }
  if(id===34&&!denied)previewMeeting()
  if(id===52&&!denied)tlsOptions()
  if(id===47&&!denied)previewDkim()
@@ -4020,6 +4024,12 @@ function filterKeys(){
  $('#keyCount').textContent=count?'Widoczne: '+count+' z '+keys.length:'Brak kluczy dla tych filtrów'
 }
 function apiDesk(intro,log){
+ if(policyPilot)return intro+'<section class="stack box" data-key-pilot>'+heading('Dostęp do tematów · Port')+
+  '<p>Środowisko testowe · tylko odczyt tematu w jednej skrzynce. Klucz wygasa po 15 minutach.</p>'+
+  '<p role="status">Sprawdzanie dostępu…</p><div data-keys class="stack"></div>'+
+  '<button type="button" disabled data-issue>Utwórz klucz odczytu</button>'+
+  '<div data-once hidden><p>Skopiuj teraz. Po zamknięciu klucz zniknie.</p><code style="overflow-wrap:anywhere"></code>'+
+  '<button type="button">Ukryj klucz</button></div></section>' 
  const keys=apiKeys()
  const rows=keys.map((key,i)=>[stack(row(icon('file'),esc(key.label)),key.description?'<small>'+esc(key.description)+'</small>':''),'••••'+esc(key.mask),esc(key.scope),esc(s.lastKeyUse?.[i]||'—'),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
   stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),btn('checkKey:'+i,'Sprawdź')])
