@@ -11,7 +11,7 @@ from contacts.models import Company, Contact, ContactNote, OutboundBlock, Recipi
 from directory.legacy import map_legacy_contacts
 from directory.models import Affiliation, AffiliationChange, CompanyInbox, Person, PersonAddress
 from directory.views import Conflict, scope
-from recipient_control.models import Suppression
+from recipient_control.models import RecipientLink, Suppression
 
 pytestmark = pytest.mark.django_db
 
@@ -212,7 +212,7 @@ def test_overlapping_plans_cannot_split_a_reviewed_assignment(sample):
 
 
 @pytest.mark.parametrize("commit", [False, True])
-@pytest.mark.parametrize("defect", ["address", "company", "primary", "owner"])
+@pytest.mark.parametrize("defect", ["address", "company", "primary", "owner", "name", "custom"])
 def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, commit, defect):
     from directory import legacy
 
@@ -234,6 +234,10 @@ def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, comm
         elif defect == "primary":
             saved[0].addresses.filter(primary=True).update(primary=False)
             saved[0].addresses.filter(identity_id=plan[0][1][0]).update(primary=True)
+        elif defect == "name":
+            Person.objects.filter(pk=person.pk).update(name="Another person")
+        elif defect == "custom":
+            Person.objects.filter(pk=person.pk).update(custom={"new": True})
         else:
             Person.objects.filter(pk=person.pk).update(owner=other)
         assert PersonAddress.objects.count() == 3
@@ -251,3 +255,42 @@ def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, comm
     assert OutboundBlock.objects.get().identity_id == plan[0][1][0]
     assert Suppression.objects.get().recipient_key == plan[1][0][0]
     assert ContactNote.objects.get().contact_id == plan[0][0][0]
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["email", "contact", "note", "block", "opt_out", "link"])
+def test_mapping_rejects_source_drift_without_count_changes(sample, monkeypatch, commit, defect):
+    from django.utils import timezone
+
+    from directory import legacy
+
+    user, plan = sample
+    first = plan[0][0][0]
+    last = plan[1][0][0]
+    link = RecipientLink.objects.create(
+        recipient_key=first, token_ciphertext="fixture", expires_at=timezone.now()
+    )
+    original = legacy.record_affiliations
+    before = legacy._source_records([key for group in plan for key, _ in group])
+
+    def inject(actor, person, operation, previous):
+        original(actor, person, operation, previous)
+        if defect == "email":
+            RecipientIdentity.objects.filter(pk=first).update(email="different@port.example")
+        elif defect == "contact":
+            Contact.objects.filter(pk=first).update(language="de")
+        elif defect == "note":
+            ContactNote.objects.update(contact_id=last)
+        elif defect == "block":
+            OutboundBlock.objects.update(identity_id=last)
+        elif defect == "opt_out":
+            Suppression.objects.update(recipient_key=first)
+        else:
+            RecipientLink.objects.filter(pk=link.pk).update(recipient_key=last)
+
+    monkeypatch.setattr(legacy, "record_affiliations", inject)
+    with pytest.raises(Conflict, match="Legacy records changed"):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert legacy._source_records([key for group in plan for key, _ in group]) == before
+    assert not Person.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()

@@ -2391,3 +2391,7 @@ Formularz zaczyna się na wysokości zakładek. Każdy z dziesięciu zakresów m
 ### F2 · 26 i 67 · kolejka i agenda
 
 W kolejce przesunięto zaznaczenie do kolumny terminu, zmniejszono odstępy w szczegółach i zmieniono układ filtrów. Enter w wyszukiwaniu ma zachowywać fokus. W ciemnej agendzie dostosowano wysokość wierszy i odstęp od pola wyboru. Plan i dane pozostają wspólne z jasnym widokiem.
+
+### F3 · 05, 31, 42 i 59 · zgodność źródeł przy przypisywaniu osób
+
+Oprócz liczby i przypisania adresów oraz firm katalog testowy sprawdza imię, język, tagi i pola własne zapisanych osób. Przed zakończeniem transakcji porównuje źródłowe adresy, kontakty, notatki, blokady, sprzeciwy i powiązania linków z odbiorcami. Porównanie odbywa się w pamięci, bez pobierania sekretów linków. Dodano 16 przypadków zmiany danych przy zachowanych licznikach, po połowie w próbie wycofywanej i przy zapisie. Weryfikacja w CI w toku.

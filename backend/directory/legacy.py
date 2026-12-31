@@ -9,19 +9,44 @@ from accounts.models import Organization
 from accounts.permissions import membership_for, require_workspace_admin
 from accounts.security import audit
 from contacts.models import Contact, ContactNote, OutboundBlock, RecipientIdentity
-from recipient_control.models import Suppression
+from recipient_control.models import RecipientLink, Suppression
 
 from .history import record_affiliations
 from .models import Affiliation, CompanyInbox, Person, PersonAddress
 from .views import Conflict, writer
 
 
+def _source_records(rows):
+    """Compare v1 rows in memory only. Do not fetch or expose link credentials."""
+    links = RecipientLink.objects.filter(recipient_key__in=rows).values_list(
+        "handle", "recipient_key", "locale", "expires_at", "provisioned"
+    )
+    return [
+        list(query.order_by("pk"))
+        for query in (
+            RecipientIdentity.objects.filter(pk__in=rows).values_list(),
+            Contact.objects.filter(pk__in=rows).values_list(),
+            ContactNote.objects.filter(contact_id__in=rows).values_list(),
+            OutboundBlock.objects.filter(identity_id__in=rows).values_list(),
+            Suppression.objects.filter(recipient_key__in=rows).values_list(),
+            links,
+        )
+    ]
+
+
 def _verify_assignments(user, assignments, rows):
     """Read back the exact links while the migration transaction is still open."""
-    people = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None).count()
+    saved = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None)
+    people = {
+        person.pk: (person.name, person.language, person.tags, person.custom) for person in saved
+    }
     expected_addresses = set()
     expected_links = set()
     for person_id, group in assignments.items():
+        source = rows[group[0][0]]
+        expected = (source.name, source.language, source.tags, source.custom)
+        if people.get(person_id) != expected:
+            raise Conflict("Stored assignments differ from the reviewed mapping")
         employers = {}
         for index, (identity, _) in enumerate(group):
             expected_addresses.add((person_id, identity, index == 0))
@@ -36,13 +61,12 @@ def _verify_assignments(user, assignments, rows):
     actual_addresses = set(addresses.values_list("person_id", "identity_id", "primary"))
     actual_links = set(links.values_list("person_id", "company_id", "primary"))
     if (
-        people != len(assignments)
-        or actual_addresses != expected_addresses
+        actual_addresses != expected_addresses
         or actual_links != expected_links
         or PersonAddress.objects.filter(identity_id__in=rows).count() != len(rows)
     ):
         raise Conflict("Stored assignments differ from the reviewed mapping")
-    return people, len(actual_addresses), len(actual_links)
+    return len(people), len(actual_addresses), len(actual_links)
 
 
 @transaction.atomic
@@ -85,6 +109,7 @@ def map_legacy_contacts(user, groups, *, commit=False):
             raise Conflict()
         if row.company and not row.company_record_id:
             raise Conflict()
+    original = _source_records(rows)
     assignments = {}
     for group in groups:
         source = rows[group[0][0]]
@@ -122,6 +147,8 @@ def map_legacy_contacts(user, groups, *, commit=False):
         "blocks": OutboundBlock.objects.filter(identity_id__in=rows, active=True).count(),
         "opt_outs": Suppression.objects.filter(recipient_key__in=rows).count(),
     }
+    if _source_records(rows) != original:
+        raise Conflict("Legacy records changed during mapping")
     if not commit:
         transaction.set_rollback(True)
     return counts
