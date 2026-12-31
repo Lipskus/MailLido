@@ -5091,3 +5091,7 @@ main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;str
  main[data-screen="43"] .accountDesk>.stack>.scroll th:nth-child(3){width:15%}
  main[data-screen="43"] .accountDesk td [data-action^="inspectBox:"]{padding-inline:.15em;overflow-wrap:anywhere}
 }
+
+/* Keep whole mailbox states and actions readable inside the table scroller. */
+main[data-screen="43"] .accountDesk>.stack>.scroll th{overflow-wrap:normal;word-break:normal;hyphens:none}
+main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowrap;min-width:max-content}

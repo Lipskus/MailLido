@@ -93,7 +93,7 @@ for(const width of [360,1440])test('23 · 44 → 43 → 45 · historia dopiero p
  await expect(page.locator('progress')).toHaveAttribute('value','300')
 })
 
-for(const width of [360,1586])test('23 · diagnostyka zbiorcza otwiera wybraną skrzynkę bez testu ani wysyłki · '+width,async({page})=>{
+for(const width of [360,761,1586])test('23 · diagnostyka zbiorcza otwiera wybraną skrzynkę bez testu ani wysyłki · '+width,async({page})=>{
  await page.setViewportSize({width,height:992})
  await page.goto('/f2/#/skrzynki')
  const open=page.getByRole('button',{name:'Diagnostyka zbiorcza'})
@@ -130,4 +130,24 @@ test('23 · diagnostyka zbiorcza odróżnia nieaktywną skrzynkę od pozostałyc
  await expect(summary.locator('section').filter({hasText:'Połączona'})).toHaveCount(2)
  await failed.locator('button').click()
  await expect(page.locator('.inspector [data-action=repairMailbox]')).toBeVisible()
+})
+
+test('23 · pełne etykiety skrzynek przy przejściu między telefonem i tabletem',async({page})=>{
+ await page.goto('/f2/#/skrzynki')
+ const labels=page.locator('.accountDesk th,[data-action^="boxLimits:"]')
+ await expect(labels).toHaveCount(10)
+ for(const width of [760,761,780,800,850,851,901,980,1024,1050,1051,1200,1350]){
+  await page.setViewportSize({width,height:900})
+  const split=await labels.evaluateAll(items=>items.flatMap(el=>{
+   const node=el.firstChild!
+   const text=node.textContent||''
+   return [...text.matchAll(/\p{L}+/gu)].filter(word=>{
+    const range=document.createRange()
+    range.setStart(node,word.index!)
+    range.setEnd(node,word.index!+word[0].length)
+    return range.getClientRects().length!==1
+   }).map(word=>word[0])
+  }))
+  expect(split,'szerokość '+width).toEqual([])
+ }
 })
