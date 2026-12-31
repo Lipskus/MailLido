@@ -306,3 +306,18 @@ test('21 · reload restores a specific block and a note without approving the gr
  await expect(page.locator('[name=reviewBase]')).not.toBeChecked()
  await expect(page.locator('.qualificationReview tbody tr').first()).toContainText('Czeka na decyzję')
 })
+
+test('18 · counters separate messages and people, reply opens the correct contact',async({page})=>{
+ await page.setViewportSize({width:1440,height:900})
+ await page.goto('/f2/#/kampanie')
+ const scope=page.locator('.campaignDirectory')
+ await expect(scope.locator('section tbody tr').nth(14)).toBeInViewport({ratio:0.99})
+ await expect(scope.locator('aside .metrics strong')).toHaveText(['200','140','80','5'])
+ await expect(scope.locator('aside progress')).toHaveAttribute('value','80')
+ await expect(scope.locator('aside progress')).toHaveAttribute('max','200')
+ await scope.getByRole('link',{name:'Odbiorca 17'}).click()
+ await expect(page.locator('main')).toHaveAttribute('data-screen','2')
+ await expect(page.locator('main')).toContainText('Odbiorca 17')
+ await page.goBack()
+ await expect(scope.locator('aside')).toContainText('5 / 80')
+})

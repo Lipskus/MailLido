@@ -2936,10 +2936,21 @@ function campaignDirectory(){
  if(!matches.includes(current))current=first
  const data=matches.map((c,index)=>{
   const progress='<progress aria-label="Rozpoczęto" value="'+c.sent+'" max="'+(c.total||1)+'"></progress> '+c.sent+'/'+c.total
-  return [index+1,btn(c.edit===undefined?'campaignRow:'+entries.indexOf(c):'editCampaign:'+c.edit,esc(c.name),c===current?'current':'flat'),c.kind,row(ava(c.owner||adam),esc(c.owner||adam)),tag(c.state),progress,c.sent?c.replies+' / '+c.sent:'—',c===entries[0]?link(26,next):'—']
+  return [index+1,btn(c.edit===undefined?'campaignRow:'+entries.indexOf(c):'editCampaign:'+c.edit,esc(c.name),c===current?'current':'flat'),row(icon('send'),c.kind),row(ava(c.owner||adam),esc(c.owner||adam)),tag(c.state),progress,c.sent?c.replies+' / '+c.sent:'—',c===entries[0]?link(26,next):'—']
  })
- const panel=!first?'Brak wyników':stack(heading(esc(current.name)),tag(current.state),current.kind,row(ava(current.owner||adam),esc(current.owner||adam)),metrics([['Odbiorcy',current.total],['Rozpoczęto',current.sent],['Odpowiedzi',current.replies]]),
- current===entries[0]?stack(list(['Wysłane',stats.letters],['Odpowiedzi',stats.rate],['Następna partia',next]),heading('Powiązania'),link(2,marta),link(30,offer),link(20,'Przegląd kampanii'),link(3,'200 odbiorców'),link(37,'Raport'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'),panels(18).detail):current.edit!==undefined?stack(esc(current.description),btn('openDraft:'+current.edit,'Otwórz szkic')):'Przykład z katalogu demonstracyjnego')
+ const primary=current===entries[0]
+ const person=primary?stats.scope.find(r=>r.i===0):null
+ const panel=!first?'Brak wyników':stack(between(heading(esc(current.name)),tag(current.state)),
+  row(icon('send'),current.kind,ava(current.owner||adam),esc(current.owner||adam)),
+  metrics([['Odbiorcy',current.total],...(primary?[['Wysłane',stats.letters]]:[]),['Rozpoczęto',current.sent],['Odpowiedzi',current.replies]]),
+  '<progress aria-label="Postęp kampanii" value="'+current.sent+'" max="'+(current.total||1)+'"></progress>',
+  primary?stack(heading('Najważniejsze informacje'),row(icon('contacts'),'Odbiorcy',spacer,link(3,stats.total+' odbiorców')),
+   row(icon('date'),'Następna partia',spacer,link(26,next)),row(icon('send'),'Odpowiedzi',spacer,stats.rate),
+   heading('Powiązania'),person?stack(row(icon('user'),stack(recordLink(2,0,person.name),esc(s.mail)),spacer,esc(s.phone)),
+    row(icon('building'),currentEmployer()),row(icon('file'),link(30,offer),spacer,tag(primaryValue()))):'',
+   between(heading('Odpowiedzi odbiorców'),link(37,'Raport')),
+   ...stats.replied.slice(0,3).map(r=>row(ava(r.name),stack(recordLink(2,r.i,r.name),esc(r.company)),spacer,'Odpowiedzi · '+r.replies)),
+   stats.replied.length?'':'Brak odpowiedzi',row(link(20,'Przegląd kampanii'),btn('pause',s.campaign?'Wstrzymaj':'Wznów')),panels(18).detail):current.edit!==undefined?stack(esc(current.description),btn('openDraft:'+current.edit,'Otwórz szkic')):'Przykład z katalogu demonstracyjnego')
  return title('Kampanie',link(26,'Kolejka'),link(28,'Szablony'),spacer,btn('freshCampaign','＋ Nowa kampania','primary'),btn('menu','Wszystkie widoki'))+
  grid(stack(controls,data.length?table('#|Nazwa kampanii|Typ|Właściciel|Status|Postęp|Odpowiedzi|Następna partia',data):'Brak kampanii dla tych filtrów.'),panel,'module campaignDirectory')
 }

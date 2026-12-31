@@ -2675,3 +2675,31 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
 .viewManager .box button.flat{font-weight:700;color:var(--accent);text-align:left;padding:.3em;overflow-wrap:anywhere}
 .viewManager .box .row:last-child{gap:.4em;font-size:.92em}
 .viewManager :is(h2,small){overflow-wrap:anywhere}
+
+.campaignDirectory aside .row{min-width:0}
+.campaignDirectory aside .row>.stack{gap:.15em}
+.campaignDirectory aside .row>svg,.campaignDirectory td svg{width:1.18em;height:1.18em;flex:none}
+.campaignDirectory aside :is(a,h2){overflow-wrap:anywhere}
+.campaignDirectory aside>.stack>.stack>h2{border-top:1px solid var(--line);padding-top:.75em}
+.campaignDirectory aside .metrics{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:0;padding-bottom:0}
+.campaignDirectory aside .metrics>div{display:flex;flex-direction:column-reverse;align-items:center;padding:0 .2em;text-align:center}
+.campaignDirectory aside .metrics strong{font-size:1.4em}
+.campaignDirectory aside progress{height:1em}
+.campaignDirectory section td:nth-child(2) button{font-weight:650}
+.campaignDirectory section td .row{gap:.35em}
+.campaignDirectory tr:has(.current) td:first-child{box-shadow:inset 3px 0 var(--accent)}
+@media(min-width:1350px){
+ .campaignDirectory section table{font-size:1em}
+ .campaignDirectory section td{height:2.8em;padding-block:.25em}
+ .campaignDirectory section th{height:2.88em}
+ .campaignDirectory aside{padding:1.55em}
+ .campaignDirectory aside>.stack{gap:1em}
+ .campaignDirectory aside>.stack>.between h2{font-size:1.7em}
+}
+@media(max-width:1349px){.campaignDirectory aside .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}}
+@media(min-width:1350px){
+ .campaignDirectory section>.stack{gap:.65em}
+ .campaignDirectory aside>.stack>.stack>.row{padding-block:.12em}
+ .campaignDirectory aside>.stack>.stack{gap:.65em}
+ .campaignDirectory aside>.stack>.stack>.stack{gap:.55em}
+}

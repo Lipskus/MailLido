@@ -1931,3 +1931,7 @@ W katalogu próbnym ustawienia mają własną rewizję na członkostwo. Dwie ses
 ### F3 · ponowienie kontroli A3
 
 Pierwszy przebieg ee89fcb zatrzymał się na błędzie składni testu po zmianie formatowania. Poprawiona wersja testu przechodzi lokalną kompilację. Wynik Django pozostaje otwarty.
+
+### F2 · ekran 18 · kampanie
+
+Na 1440 × 900 mieści się 15 pełnych wierszy. Panel rozdziela 200 odbiorców, 140 listów, 80 rozpoczętych kontaktów i 5 odpowiadających. Próba otwiera kartę odbiorcy 17 z listy odpowiedzi. Lokalny pomiar całego ekranu 1586 × 992 zmienił udział dużych różnic z 16,38% do 15,45%. Weryfikacja w CI w toku.
