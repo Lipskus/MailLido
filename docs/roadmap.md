@@ -2145,3 +2145,7 @@ Pominięcie w Portach i odłożenie decyzji mają osobne stany. Anulowanie przyw
 ### F3 · U4 · zmiana uprawnień w trakcie operacji
 
 Po uzyskaniu blokady organizacji serwer ponownie sprawdza konto, członkostwo, rolę, wersję zabezpieczeń, sesję i czas ostatniego potwierdzenia tożsamości. Dotyczy edycji zespołu, przekazania własności w v1 i zaproszeń. Dodano 15 prób wymuszonej zmiany stanu między kontrolami. Oczekują na wynik Django. Dwuetapowe przyjęcie własności pozostaje w katalogu v2.
+
+### F2 · 06 · wskazanie kilku podobnych firm
+
+Formularz oznacza każdy pasujący wiersz i podaje przyczynę zgodności. Nazwa, domena i ogólny adres mogą prowadzić do różnych firm. [Próba](../next/web/tests/f2-firm-matches.spec.ts) obejmuje sortowanie, odświeżenie i powrót z istniejącej firmy do szkicu nowej. Lokalny pomiar 1586 × 992 wyniósł 15,87% pikseli powyżej progu 32.

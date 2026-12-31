@@ -2853,10 +2853,10 @@ function companyDirectory(){
  const firmRows=items.map((name,i)=>{
   const details=s.firmDetails?.['company:'+name]||{}
   const co=i<people.length?recordLink(7,i,esc(name)):btn('firm:'+i,esc(name),'flat')
-  return [row(ava(name),co),esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—')),esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(details.firmOwner||adam),esc(details.firmOwner||adam))]
+  return [row(ava(name),co),'<span class="firmDomain">'+esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—'))+'</span>',esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(details.firmOwner||adam),esc(details.firmOwner||adam))]
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
- const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa *',details?chosen:''),row(input('phone','Telefon',details?.phone),select('firmOwner','Opiekun',[adam,ewa],details?.firmOwner)),row(input('domain','Domena',details?.domain),select('country','Kraj',['PL','DE','GB','CY','TR','IT','FR','LT','LV'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
+ const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa firmy *',details?chosen:''),row(input('phone','Telefon',details?.phone),select('firmOwner','Opiekun',[adam,ewa],details?.firmOwner)),row(input('domain','Domena',details?.domain),select('country','Kraj',['PL','DE','GB','CY','TR','IT','FR','LT','LV'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
  return directoryLayout(title('Firmy','<input class="grow" name="local" type="search" aria-label="Szukaj firmy" placeholder="Szukaj firmy, domeny, e-maila lub telefonu">',check('unassigned','Bez pracowników'),check('openDeals','Z otwartą szansą'),'<span id="directoryCount" aria-live="polite"></span>',btn('viewManager','Widoki'),btn('newFirm','＋ Nowa firma','primary')),table('Nazwa|Domena|Kraj|Osoby|Ostatni kontakt|Opiekun',firmRows),form)
 }
 const annaAddresses=['zakupy@port.example','anna@port.example','anna@marina.example']
@@ -2939,15 +2939,26 @@ function filterDirectory(){
 }
 function firmMatch(){
  const norm=x=>(x||'').trim().toLowerCase().replace(/^www\./,'').replace(/\.$/,'')
- const company=norm(val('company')),domain=norm(val('domain'))
+ const company=val('company').toLowerCase(),domain=norm(val('domain')),mail=val('general').toLowerCase()
  const items=[...people.map(p=>p[1]),...s.companies]
- const index=items.findIndex((name,i)=>{
-  const known=i<people.length?i?'marina'+i+'.example':'port.example':s.firmDetails?.['company:'+name]?.domain
-  return i!==s.firmIndex&&((company&&company===norm(name))||(domain&&domain===norm(known)))
+ const matches=new Map()
+ items.forEach((name,i)=>{
+  if(i===s.firmIndex)return
+  const details=s.firmDetails?.['company:'+name]
+  const known=i<people.length?i?'marina'+i+'.example':'port.example':details?.domain
+  const shared=i===0?'biuro@port.example':details?.general
+  const reasons=[]
+  if(company&&company===name.toLowerCase())reasons.push('nazwa')
+  if(domain&&domain===norm(known))reasons.push('domena')
+  if(mail&&mail===shared?.trim().toLowerCase())reasons.push('adres ogólny')
+  if(reasons.length)matches.set(i,reasons)
  })
- root.querySelectorAll('.crmList>section tbody tr').forEach(tr=>tr.classList.toggle('firmCandidate',Number(tr.dataset.source)===index))
- const match=index<0?'':index<people.length?recordLink(7,index,items[index]):btn('firm:'+index,esc(items[index]),'flat')
- $('#firmMatch').innerHTML=match?'<div class="warning"><b>Podobna firma już istnieje</b> · '+match+'</div>':''
+ root.querySelectorAll('.crmList>section tbody tr').forEach(tr=>tr.classList.toggle('firmCandidate',matches.has(Number(tr.dataset.source))))
+ const links=[...matches].map(([i,reasons])=>{
+  const link=i<people.length?recordLink(7,i,esc(items[i])):btn('firm:'+i,esc(items[i]),'flat')
+  return '<div>'+link+' · '+reasons.join(', ')+'</div>'
+ })
+ $('#firmMatch').innerHTML=links.length?'<div class="warning"><b>Podobna firma już istnieje</b>'+links.join('')+'</div>':''
 }
 function directory(crm){
  const groups=s.manualGroups||[]
@@ -6928,7 +6939,7 @@ document.addEventListener('input',e=>{
   s.directoryDrafts[directoryKey()][name]=value
   persist()
  }
- if(!s.workspace&&id===6&&['company','domain'].includes(name))firmMatch()
+ if(!s.workspace&&id===6&&['company','domain','general'].includes(name))firmMatch()
  if(!s.workspace&&[5,6].includes(id)&&['local','directoryLang','unassigned','openDeals'].includes(name)){
   s.directoryFilters??={}
   s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked,openDeals:field('openDeals')?.checked}

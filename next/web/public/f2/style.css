@@ -3102,3 +3102,13 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  .qualificationReview td .avatar{flex-shrink:0;font-size:1.16em}
  .qualification .opportunity>.stack>*+*{margin-top:.5em}
 }
+
+#firmMatch .warning{background:#fff3dc;color:#5e400a;border:1px solid #e8c37d;padding:.78em 1em}
+#firmMatch .warning>div{margin-top:.28em}
+#firmMatch .warning button{padding:0;text-align:left;color:var(--accent)}
+main[data-screen="6"] .crmList>section td .firmDomain{color:var(--accent)}
+main[data-screen="6"] .crmList>section td[data-column="0"] :is(a,button){font-weight:600;color:inherit;text-decoration:none}
+main[data-screen="6"] .crmList>section td[data-column="0"] :is(a,button):hover{text-decoration:underline}
+main[data-screen="6"] .crmList>section td[data-column="0"] .avatar{border-radius:30%}
+main[data-screen="6"] .crmList>section tbody tr:nth-child(3n+1) .avatar{background:#deedff;color:#185598}
+main[data-screen="6"] .crmList>section tbody tr:nth-child(3n+2) .avatar{background:#f0e5ff;color:#753c92}
