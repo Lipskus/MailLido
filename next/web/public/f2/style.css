@@ -3454,3 +3454,20 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaName{line-height:1.26}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{gap:1em}
 }
+
+@media(min-width:1301px){
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child button:not(.current){color:var(--ink)}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:first-child button{padding-left:.65em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child button{font-variant-numeric:tabular-nums}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(3){font-variant-numeric:tabular-nums}
+ main[data-screen="55"] .backupDesk aside .pairArchive td .tag{background:color-mix(in srgb,var(--sel) 84%,var(--bg));padding:.13em .55em}
+ main[data-screen="55"] .backupDesk aside .pairArchive tr:has(.current) td:first-child{box-shadow:none}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{margin-bottom:.85em}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div{border-right:0;gap:.22em;line-height:1.26}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div+div{padding-left:.8em;border-left:1px solid var(--line)}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div:last-of-type{border-right:1px solid var(--line)}
+ main[data-screen="55"] .backupDesk aside .pairSummary .between{grid-template-columns:6em 1fr}
+ main[data-screen="55"] .backupDesk aside .pairSummary .between>*{justify-self:start}
+ main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding:.92em 1.15em}
+ main[data-screen="55"] .backupDesk>section .pairCommands .primary{padding-block:.8em}
+}

@@ -1835,7 +1835,9 @@ document.addEventListener('click',e=>{
   const origin=source||(selector&&root.contains(button)&&([11,18,21,28,30,54].includes(id)||matchMedia('(max-width:760px)').matches)?
    {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null)
   if(origin)panelOrigin=null
+  const sortSource=id===55&&name==='sortPairs'?button.dataset.action:null
   action(name,key)
+  if(sortSource)root.querySelector('[data-action="'+sortSource+'"]')?.focus({preventScroll:true})
   if(origin&&(!source||!dialog.open)){
    panelOrigin=origin;attachPanelReturn(true)
    if(source&&!root.querySelector('.detailBack'))root.querySelector(source.selector)?.scrollIntoView({block:'nearest'})
@@ -4222,12 +4224,12 @@ function backupDesk(){
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
   const note=core?'Poczta, konta, kontakty, firmy i kampanie.':'Tylko losowe identyfikatory i zdarzenia. Bez danych CRM.<br>Oddzielna usługa rezygnacji. Bazy nie wymieniają danych kontaktowych.'
-  return '<section class="pairArchive">'+heading(icon(core?'database':'shield')+description)+'<small>'+note+'</small>'+
+  return '<section class="pairArchive" aria-label="'+description+'">'+heading(icon(core?'database':'shield')+description)+'<small>'+note+'</small>'+
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
     const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
     return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat').replace('<button','<button aria-pressed="'+(k===key)+'"'),size,esc(sent),verification,trialResult(k),details]
-   }))+'</section>'
+   })).replace('<th>','<th aria-sort="'+(s.oldestPairFirst?'ascending':'descending')+'">')+'</section>'
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
  const transfer=verified.startsWith('DEMO-')?s.pairSent[verified]:'28.12.2026 02:06'
@@ -4237,7 +4239,7 @@ function backupDesk(){
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
  const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint(row(icon('secure'),stack('<b>Szyfrowanie kopii · symulacja</b>','Klucz odzyskiwania przechowuj oddzielnie.'))),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'28 rezygnacji do uzgodnienia · 7 prób bez wyniku':historicalPair(key)?'Para archiwalna':'')+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'<div>28 rezygnacji do uzgodnienia · 7 prób bez wyniku</div>':historicalPair(key)?'Para archiwalna':'')+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function pairEvent(key,level,message){
  const time=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})

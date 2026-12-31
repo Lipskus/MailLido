@@ -2394,4 +2394,8 @@ W kolejce przesunięto zaznaczenie do kolumny terminu, zmniejszono odstępy w sz
 
 ### F3 · 05, 31, 42 i 59 · zgodność źródeł przy przypisywaniu osób
 
-Oprócz liczby i przypisania adresów oraz firm katalog testowy sprawdza imię, język, tagi i pola własne zapisanych osób. Przed zakończeniem transakcji porównuje źródłowe adresy, kontakty, notatki, blokady, sprzeciwy i powiązania linków z odbiorcami. Porównanie odbywa się w pamięci, bez pobierania sekretów linków. Dodano 16 przypadków zmiany danych przy zachowanych licznikach, po połowie w próbie wycofywanej i przy zapisie. Weryfikacja w CI w toku.
+Oprócz liczby i przypisania adresów oraz firm katalog testowy sprawdza imię, język, tagi i pola własne zapisanych osób. Przed zakończeniem transakcji porównuje źródłowe adresy, kontakty, notatki, blokady, sprzeciwy i powiązania linków z odbiorcami. Porównanie odbywa się w pamięci, bez pobierania sekretów linków. Dodano 16 przypadków zmiany danych przy zachowanych licznikach, po połowie w próbie wycofywanej i przy zapisie. [Backend 5f90536](https://github.com/Lipskus/MailLido/actions/runs/52910022815/job/163804967916) · 524/524.
+
+### F2 · 55 · wspólne sortowanie pary
+
+Oba nagłówki daty wskazują kierunek sortowania. Po użyciu Enter fokus wraca do tej samej tabeli. Próba 26 sprawdza zaznaczenie, kolejność i szczegóły po sortowaniu z obu tabel. Skorygowano ustawienie dat, etykiet weryfikacji i podział kolumn szczegółów.

@@ -460,3 +460,18 @@ test('26 · storage probe is independent of schedule, transfer and restore',asyn
  await expect(desk).toContainText('Ostatni pełny transfer · DEMO-001')
  await expect(page.locator('.pairSummary')).toContainText('Nie sprawdzono')
 })
+
+test('26 · obie tabele kopii zachowują zaznaczoną parę i fokus sortowania',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ await hit(page,'pickPair:20261227')
+ for(const [archive,direction,first] of [['EDGE','ascending','20261225'],['CRM','descending','20261228']]){
+  const sort=page.locator('[data-action="sortPairs:'+archive+'"]')
+  await sort.focus()
+  await sort.press('Enter')
+  await expect(sort).toBeFocused()
+  await expect(page.locator('.pairArchive th[aria-sort="'+direction+'"]')).toHaveCount(2)
+  await expect(page.locator('.pairArchive tbody tr:first-child [data-action="pickPair:'+first+'"]')).toHaveCount(2)
+  await expect(page.locator('.pairArchive [data-action="pickPair:20261227"][aria-pressed=true]')).toHaveCount(2)
+  await expect(page.locator('.pairSummary')).toContainText('EDGE-20261227')
+ }
+})
