@@ -557,14 +557,19 @@ function taskForm(i=0){
 }
 
 const quickKinds=['Zainteresowanie','Telefon','Materiały','Odmowa','Sprzeciw','Polecenie']
+function quickDocuments(i){
+ const files=libraryFiles()
+ return [0,6,5,7,4,3,1].filter(index=>files[index][2]==='Zespół'&&materialRecipientsAllowed(index,contactMail(i)))
+  .map(index=>({file:files[index][0],label:files[index][0]+' · '+files[index][1]+' · '+files[index][3]}))
+}
 function quickDialog(i,n,c){
  const done=c.quick?.[n]
  if(s.withdrawn&&!done)return show(heading('Delegacja cofnięta · działanie niedostępne'))
- const consequences=['Nowa szansa z terminem. Bez wysyłki.','Jedno zadanie telefoniczne.','Oferta_Port_v2.pdf · wersja 2. Dopisanie do szkicu, bez wysyłki.','Zakończ udział w Porty. Inne szanse bez zmian.','Zablokuj marketing dla jednego adresu. Źródło: odpowiedź w wątku.','Nowy kontakt bez udziału w kampanii.']
+ const consequences=['Nowa szansa z terminem. Bez wysyłki.','Jedno zadanie telefoniczne.','Wybierz wersję dokumentu. Dopisanie do szkicu, bez wysyłki.','Zakończ udział w Porty. Inne szanse bez zmian.','Zablokuj marketing dla jednego adresu. Źródło: odpowiedź w wątku.','Nowy kontakt bez udziału w kampanii.']
  const fields=[
  ()=>input('dealName','Nazwa szansy')+input('quickWhen','Termin','','date'),
  ()=>input('quickPhone','Numer','','tel')+input('quickWhen','Termin','','datetime-local')+select('quickOwner','Wykonawca',[adam,ewa]),
- ()=>area('quickBody','Dopisz do szkicu','Przesyłam materiały zgodnie z ustaleniami.'),
+ ()=>select('quickDocument','Dokument i wersja',quickDocuments(i).map(item=>item.label))+area('quickBody','Dopisz do szkicu','Przesyłam materiały zgodnie z ustaleniami.'),
  ()=>input('quickReason','Powód odmowy'),
  ()=>input('quickReason','Treść sprzeciwu'),
  ()=>input('quickName','Imię i nazwisko')+input('quickEmail','E-mail','','email')]
@@ -584,11 +589,15 @@ function commitQuick(i,n,c){
   c.task={key:crypto.randomUUID(),number:val('quickPhone'),when,owner:val('quickOwner'),note:'Telefon po odpowiedzi'}
   summary=c.task.owner+' · '+when
   publishTasks();break
- case 2:
-  if(s.retired||s.blockedPeople?.includes(i)||!val('quickBody'))return notice('Sprawdź dostępność materiału i treść.')
+ case 2:{
+  const doc=quickDocuments(i).find(item=>item.label===val('quickDocument'))
+  if(!doc||s.blockedPeople?.includes(i)||!val('quickBody'))return notice('Sprawdź dostępność materiału i treść.')
+  if(c.pendingMaterial&&c.pendingMaterial!==doc.file)return notice('W szkicu jest już inny dokument. Zachowano dotychczasową wersję.')
   c.draft=[c.draft,val('quickBody')].filter(Boolean).join('\n\n')
-  c.pendingMaterial='Oferta_Port_v2.pdf'
-  summary='Wersja 2 · szkic';break
+  c.pendingMaterial=doc.file
+  c.pendingAddress=contactMail(i)
+  summary=doc.label+' · szkic';break
+ }
  case 3:case 4:
   if(!reason)return notice('Podaj uzasadnienie.')
   summary=reason
@@ -1513,7 +1522,7 @@ function action(a,k){
   return show(stack(heading(esc(letter.subject)),tag('Wysłane · symulacja'),list(['Od',esc(letter.sender)],['Reply-To',esc(letter.reply||letter.sender)],['Do',esc(letter.to)],['DW',esc(letter.cc||'—')],['UDW',esc(letter.bcc||'—')]),'<p class="messageBody">'+esc(letter.body)+'</p>',esc(letter.signature),letter.attachment?attachmentLink(letter):'',letter.remind?mint(esc(letter.done?'Kontrola zamknięta':letter.remind)):''))
  }
  case 'replyText':return editReply(k)
- case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),area('draft','Treść',c.draft),replyTools(),btn('send','Wyślij','primary')))
+ case 'expand':return show(stack(heading('Odpowiedź · '+customer(i)),list(['Od',esc(threadMailbox(i))],['Do',esc(contactMail(i))]),c.pendingMaterial?tag(esc(c.pendingMaterial)):'',area('draft','Treść',c.draft),replyTools(),btn('send','Wyślij','primary')))
  case 'agendaDate':
   s.calendarDate=shiftDate(agendaDate,+k)
   s.week=monday(s.calendarDate);delete s.monthPage
@@ -1626,12 +1635,14 @@ function action(a,k){
    if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}
    if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
    if(!c.draft.trim()){field('draft').focus();return notice('Wpisz treść odpowiedzi.')}
-   if(c.pendingMaterial&&(s.retired||s.withdrawn||s.blockedPeople?.includes(i)))return notice('Materiał niedostępny. Sprawdź uprawnienia.')
+   if(c.pendingMaterial&&(s.withdrawn||s.blockedPeople?.includes(i)||
+     (c.pendingAddress&&contactMail(i)!==c.pendingAddress)||
+     (c.pendingMaterial==='Cennik_v2.pdf'?s.retired:!quickDocuments(i).some(item=>item.file===c.pendingMaterial))))return notice('Materiał niedostępny. Sprawdź uprawnienia.')
    if(c.pendingMaterial==='Cennik_v2.pdf'){
     if(s.blockedPeople?.includes(i))return notice('Sprawdź blokadę kontaktu.')
     c.priceSent=c.pendingMaterial
    }
-   if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial}
+   if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial;delete c.pendingAddress}
    deliver(c,c.draft);if(!i)paired?.changed();shareState();break
  case 'ack':s.changed=false;break
  case 'contactLog':root.querySelector('#contactLog').focus();return

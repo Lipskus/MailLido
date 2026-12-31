@@ -2233,3 +2233,7 @@ W [a62416b](https://github.com/Lipskus/MailLido/actions/runs/52895062639/job/163
 ### F3 · A3 · otwarta sesja w drugim profilu
 
 W a62416b przeszły próby ważności sesji i 2FA po zmianie hasła, wycofania zapisu przy błędzie dziennika oraz ponownego logowania. Kolejna próba sprawdza widoczną listę kontaktów w drugim profilu. CRM co 15 sekund sprawdza sesję bez przeładowywania formularza. Odmowa zamyka widok. Błąd połączenia ukrywa dane do ponownego sprawdzenia. Odpowiedź dotycząca poprzedniej sesji nie może zamknąć nowej.
+
+### F2 · 47 · materiały w szybkiej odpowiedzi
+
+Szybkie działanie proponowało ofertę Portu także w wątku innej firmy. Teraz lista dokumentów korzysta z uprawnień biblioteki i listy adresów właściwej dla oferty. Wybrana wersja i adres pozostają przy szkicu. Przed symulowanym wysłaniem następuje ponowna kontrola. Test na stronie trzeciej sprawdza brak cudzej oferty, plików prywatnych i kwarantanny, wybór prezentacji i ponowne otwarcie szkicu bez wysłania.
