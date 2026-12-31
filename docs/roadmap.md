@@ -2403,3 +2403,7 @@ Oba nagłówki daty wskazują kierunek sortowania. Po użyciu Enter fokus wraca 
 ### F2 · 41 · korekta wyboru uprawnień
 
 [Przebieg a22cb60](https://github.com/Lipskus/MailLido/actions/runs/52909391956) wykrył dwa błędy testu 22. Opis trafił do argumentu zaznaczenia i włączał wszystkie zakresy. Po korekcie sprawdzono wygenerowany HTML (10 nazw, 0 zaznaczeń). Ponowna próba w Chromium w toku. Na [8077144](https://github.com/Lipskus/MailLido/actions/runs/52909135408) 531/531, duże różnice na ekranie 49 spadły z 14,93% do 13,49%.
+
+### F2 · 27 · odmowa zapisu i konflikt na 67 trasach
+
+Dwie próby prowadzą od szkicu przez wszystkie ekrany przy szerokości 360 px do ponownego odczytu po odświeżeniu. Sprawdzają ostrzeżenie, przycisk ponawiania z klawiatury, zachowanie obcej wersji i odzyskanie własnego wpisu po usunięciu przyczyny. Raporty retry-quota i retry-conflict nie zawierają treści szkicu. To test wspólnej pamięci karty. Nie sprawdza konfliktów biznesowych poszczególnych formularzy. Wynik w toku.

@@ -145,3 +145,69 @@ test('03/09 · keyboard labels identify recipients and source columns after filt
   await expect(page.getByRole('combobox',{name:'Pole docelowe: '+field,exact:true})).toHaveValue(field)
  }
 })
+
+for(const mode of ['quota','conflict']){
+ test('27 · zapis sesji na 67 trasach i powrót do szkicu · '+mode,async({page})=>{
+  test.setTimeout(120000)
+  const errors:string[]=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  await page.setViewportSize({width:1440,height:900})
+  await page.goto('/f2/#/poczta/marta')
+  await page.locator('header [data-action=menu]').click()
+  const routes=await page.locator('dialog a').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')!))
+  expect(new Set(routes).size).toBe(67)
+  await page.keyboard.press('Escape')
+  const original=await page.evaluate(mode=>{
+   const key='maillido-f2'
+   const previous=sessionStorage.getItem(key)
+   if(mode==='conflict')sessionStorage.setItem(key,'{"version":"other"}')
+   else{
+    const set=Storage.prototype.setItem
+    Storage.prototype.setItem=function(this:Storage,name:string,value:string){
+     if(this===sessionStorage&&name===key)throw new DOMException('Full','QuotaExceededError')
+     return set.call(this,name,value)
+    }
+    Object.assign(window,{restoreStorage:()=>{Storage.prototype.setItem=set}})
+   }
+   return previous
+  },mode)
+  const draft=page.locator('main [name=draft]').first()
+  const value='Robocza odpowiedź bez wysyłki · '+mode
+  await draft.fill(value)
+  const warning=page.locator('.saveWarning')
+  await expect(warning).toContainText(mode==='conflict'?'Nie nadpisano':'Nie udało się zapisać')
+  const retry=warning.getByRole('button',{name:'Ponów zapis'})
+  await page.setViewportSize({width:360,height:780})
+  const report=[]
+  for(const [index,route] of routes.entries()){
+   await page.goto('/f2/'+route)
+   await expect(page.locator('main')).toHaveAttribute('data-screen',String(index+1))
+   await retry.focus()
+   await retry.press('Enter')
+   await expect(retry).toBeFocused()
+   const state=await retry.evaluate(el=>{
+    const rect=el.getBoundingClientRect()
+    return {visible:rect.left>=0&&rect.right<=innerWidth&&el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)),saved:sessionStorage.getItem('maillido-f2')}
+   })
+   expect(state.visible,'Retry on screen '+(index+1)).toBe(true)
+   expect(state.saved).toBe(mode==='conflict'?'{"version":"other"}':original)
+   report.push({screen:index+1,visible:state.visible,unchanged:true})
+  }
+  await page.goto('/f2/#/poczta/marta')
+  await page.setViewportSize({width:1440,height:900})
+  await expect(draft).toHaveValue(value)
+  await page.evaluate(({original,mode})=>{
+   if(mode==='quota')(window as Window & typeof globalThis & {restoreStorage:()=>void}).restoreStorage()
+   else if(original===null)sessionStorage.removeItem('maillido-f2')
+   else sessionStorage.setItem('maillido-f2',original)
+  },{original,mode})
+  await retry.click()
+  await expect(warning).toHaveCount(0)
+  await expect(page.locator('main')).toBeFocused()
+  await page.reload()
+  await expect(draft).toHaveValue(value)
+  expect(errors).toEqual([])
+  mkdirSync('evidence/f2',{recursive:true})
+  writeFileSync('evidence/f2/retry-'+mode+'.json',JSON.stringify(report))
+ })
+}

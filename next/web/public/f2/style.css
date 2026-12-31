@@ -3471,3 +3471,9 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding:.92em 1.15em}
  main[data-screen="55"] .backupDesk>section .pairCommands .primary{padding-block:.8em}
 }
+
+/* Keep retry reachable above the fixed mobile task editor. */
+@media(max-width:760px){
+ body:has(.saveWarning) main[data-screen="66"] .inbox.taskMode>.task{position:relative;max-height:none;inset:auto}
+}
+.rolePeople p[role=status]:not(:empty){position:static;color:var(--ink);background:var(--soft);padding:.75em}

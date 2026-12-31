@@ -2,7 +2,7 @@
 // to detect writes from another same-origin frame or history entry.
 export function openWorkspace(key,initial){
  let state=structuredClone(initial)
- let last,warning
+ let last,warning,origin
  try{
   last=sessionStorage.getItem(key)
   if(last!==null){
@@ -19,6 +19,7 @@ export function openWorkspace(key,initial){
  }
  function report(conflict){
   if(!warning){
+   origin=document.activeElement
    warning=document.createElement('section')
    warning.className='sessionProblem saveWarning'
    warning.setAttribute('role','alert')
@@ -38,8 +39,13 @@ export function openWorkspace(key,initial){
    if(next!==last)sessionStorage.setItem(key,next)
   }catch{return report(false)}
   last=next
+  const retry=warning?.contains(document.activeElement)
   warning?.remove()
-  warning=null
+  if(retry){
+   const target=origin?.isConnected&&origin!==document.body?origin:document.querySelector('main')
+   target?.focus({preventScroll:true})
+  }
+  origin=warning=null
   return true
  }
  return {state,blocked:false,save}
