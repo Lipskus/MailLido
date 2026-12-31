@@ -2635,3 +2635,8 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .releaseDesk>.stack:first-child>.box:last-child .row>.tag{font-size:1.08em}
  .releaseDesk>.stack:first-child>.box:last-child .row+.row{padding-block:.42em}
 }
+
+.sessionProblem{max-width:44em;margin:10vh auto;padding:1.35em;display:grid;gap:1em;background:var(--amber);color:var(--ink);border:1px solid var(--warn);border-radius:.6em}
+.sessionProblem button{width:fit-content;border-color:currentColor}
+.sessionProblem.saveWarning{max-width:none;margin:0;padding:.6em 1em;border-radius:0;display:flex;align-items:center;gap:.45em 1.1em;flex-wrap:wrap;font-size:.95em}
+.sessionProblem.saveWarning button{margin-left:auto}

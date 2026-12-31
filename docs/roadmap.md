@@ -1895,3 +1895,7 @@ W oczekiwanym podpisie po zmianie pozostała dodatkowa kropka. Lokalnie porówna
 ### F2 · 57 · lista kontrolna aktualizacji i powroty do 12
 
 Cztery wskaźniki wynikają ze stanu próbki, wersji obu usług, wybranej pary kopii i miejsca. Zmiana pary wymaga nowej kontroli miejsca. Plan nie zmienia stanu kolejki, dopiero rozpoczęcie próby przełącza ją na pauzę. Przećwiczono lokalnie także awarię po zmianie schematu i wycofanie obu usług. Wejście bez aktywnego elementu nie przenosi już fokusu na całą stronę. Przy powrocie do blokad klawisz Tab nadal otwiera skrót do treści.
+
+### F2 · 67 ekranów · awaria zapisu sesji
+
+Po odmowie zapisu widok pozostaje dostępny z ostrzeżeniem i przyciskiem ponowienia. Nieczytelna sesja nie jest zastępowana danymi startowymi. Wykrycie innej zapisanej wersji zatrzymuje nadpisanie. Lokalne próby objęły 67 tras przy 360 px, odzyskanie notatki po ponowieniu i konflikt z inną kopią w tej samej sesji. Moduł nie odzyskuje automatycznie zmian po zamknięciu karty.

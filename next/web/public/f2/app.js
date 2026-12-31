@@ -1,3 +1,4 @@
+import {openWorkspace} from './session-store.js'
 import {agendaGerman} from './agenda-de.js'
 import {connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
@@ -70,15 +71,16 @@ const remoteRoom=params.get('profiles')
 const room=remoteRoom||params.get('room')
 const delegate=params.get('view')==='ewa'
 const shared=room&&/^[a-z0-9-]{8,48}$/i.test(room)
-const team=remoteRoom?localTeam(remoteRoom,delegate,()=>notice('Nie potwierdzono operacji w profilu demonstracyjnym.')):shared?new BroadcastChannel('ml-tasks-'+room):null
 const sessionKey='maillido-f2'+(shared?':'+room+':'+(delegate?'ewa':'adam'):'')
-const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null')||structuredClone(initial)
+const session=openWorkspace(sessionKey,initial)
+const s=session.state
+const team=session.blocked?null:remoteRoom?localTeam(remoteRoom,delegate,()=>notice('Nie potwierdzono operacji w profilu demonstracyjnym.')):shared?new BroadcastChannel('ml-tasks-'+room):null
 // Older F2 sessions stored either a weekday or a recipient appointment in slot.
 if(s.slot && typeof s.slot==='object' && Number.isFinite(s.slot.ms))s.recipientSlot??=s.slot
 if(Number.isInteger(s.slot))s.queueWeekday??=s.slot
 delete s.slot
 if(delegate)s.role=ewa
-const persist=()=>sessionStorage.setItem(sessionKey,JSON.stringify(s))
+const persist=session.save
 function publishTasks(){
  if(!team||delegate||s.lockPeer)return
  team.postMessage({kind:'tasks',items:mailIds.flatMap(i=>{
@@ -1182,7 +1184,7 @@ function navigate(){
  if([4,67].includes(id)&&[26,27,43].includes(previous))root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.focus()
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
 }
-window.onhashchange=navigate
+if(!session.blocked)window.onhashchange=navigate
 window.addEventListener('pagehide',()=>{
  const thread=$('.inbox>.thread')
  if(id!==1||!thread||!thread.clientHeight||delegate||limited())return
@@ -1259,7 +1261,8 @@ function action(a,k){
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
   if(!shared){
-   sessionStorage.setItem('maillido-f2:'+token+':adam',JSON.stringify(s))
+   try{sessionStorage.setItem('maillido-f2:'+token+':adam',JSON.stringify(s))}
+   catch{return notice('Nie udało się zapisać profilu. Nie otwarto drugiej karty.')}
    location.replace(address+location.hash)
   }
   window.open(address+'&view=ewa'+url(32),'_blank','noopener')
@@ -6476,7 +6479,9 @@ function panels(n){
  return {main,detail,side}
 }
  
-if(!remoteRoom&&!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
-navigate()
-recoverMailScroll()
-connectTeam()
+if(!session.blocked){
+ if(!remoteRoom&&!team&&!delegate&&['localhost','127.0.0.1'].includes(location.hostname))paired=pairedDrafts({state:s,render,persist,notice,dialog,show,btn,input,area,heading,stack,esc})
+ navigate()
+ recoverMailScroll()
+ connectTeam()
+}
