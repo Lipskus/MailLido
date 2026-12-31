@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation c597a30](https://github.com/Lipskus/MailLido/actions/runs/52884076409) · 9/9 zadań, 434 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation d5ce80b](https://github.com/Lipskus/MailLido/actions/runs/52884835096) · 9/9 zadań, 434 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -2083,3 +2083,11 @@ Testowy ekran 59 stosuje motyw i gęstość po odpowiedzi serwera. Pokazuje przy
 ### F2 · 26 · kopie i odtwarzanie 55–57
 
 Archiwalne pary z 25–27 grudnia pozwalają po uzgodnieniu decyzji osobno sprawdzić usunięcia i nierozliczone próby. Plan naprawy wskazuje identyfikatory brakujących wpisów. Próba lokalna objęła każdą parę, błąd, ponowną kontrolę i przeładowanie. Archiwum nie odblokowuje kolejki ani aktualizacji. Uzupełniono [powiązania prób z testami](product-pl/f2-proby.md). Trwa kontrola GitHub Actions.
+
+### F3 · potwierdzenie A3 · d5ce80b
+
+[Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/52884835096) · 434/434 Django, [15/15 CRM](https://github.com/Lipskus/MailLido/actions/runs/52884835096/job/163722244874) i 2/2 odzyskiwania szkicu. Obie karty usunęły podgląd wcześniejszego profilu po zmianie sesji. Zapis, konflikt i ponowne pobranie ustawień działają w testowym ekranie konta. Próba nie obejmuje zastosowania ustawień na pozostałych stronach CRM.
+
+### F2 · 18 · przegląd prób o nieznanym wyniku
+
+Na ekranie 27 można wybrać kilka prób i przeglądać je po kolei po odświeżeniu. Operator kopiuje sam Message-ID. Ustalenia i decyzje są nadal osobne. Zaznaczenie nie ponawia wiadomości, w podglądzie kopii nie ma wspólnego zaznaczenia. Lokalnie potwierdzono wybór dwóch prób, zmianę bieżącej pozycji, powrót do właściwych notatek i pustą listę. [Test](../next/web/tests/f2-attempts.spec.ts) oczekuje na CI.

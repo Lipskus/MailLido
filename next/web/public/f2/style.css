@@ -2961,3 +2961,23 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="56"] .restoreDesk .restoreSteps .event{padding-block:.12em}
  main[data-screen="56"] .restoreDesk .restoreSteps .event>div{padding-block:.46em}
 }
+
+.attemptProof{display:flex;align-items:center;border:1px solid var(--line);border-radius:.5em;background:var(--soft)}
+.attemptProof button{flex:none}
+.attempts .attemptProof code{border:0;flex:1;overflow-wrap:anywhere;min-width:0}
+.attempts td .row:has([data-mark-attempt]){flex-wrap:nowrap}
+.attempts td [data-mark-attempt]{flex:none;margin:0 .25em}
+.attempts td .row button[data-action^="attempt:"]{overflow-wrap:anywhere;min-width:0;white-space:normal}
+@media(min-width:1051px){
+ main[data-screen="27"] .attempts>section td:first-child{width:30%}
+ main[data-screen="27"] .attempts>section td:first-child .avatar{width:2.45em;height:2.45em;flex:none}
+ main[data-screen="27"] .attempts>section td:first-child button{font-weight:650}
+ main[data-screen="27"] .attempts>section td:first-child small{font-size:.87em}
+ main[data-screen="27"]>.bar{min-height:3.35em;padding-block:.12em;border:0}
+ main[data-screen="27"] .attemptPath{padding-block:.04em}
+ main[data-screen="27"] .attempts>section td{height:4.08em}
+ main[data-screen="27"] .attempts>aside{padding-top:.63em}
+ main[data-screen="27"] .attempts>aside .warning{padding:.68em .85em}
+ main[data-screen="27"] .attempts>aside>.stack>*+*{margin-top:.76em}
+ main[data-screen="27"] .attempts aside .smtpTrace li{padding:.31em 0}
+}

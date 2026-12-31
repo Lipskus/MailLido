@@ -4288,10 +4288,11 @@ function attemptReview(){
   name,firm,subject,time:i?time:'10:43',address:i?contactMail(i):isolated?'marta@port.example':s.attemptTo||s.mail,
   ref:(isolated?'#R-':'#P-')+(1042-i),done:isolated?null:i?s.reviewed?.[i]:s.resolution
  }))
+ const marked=isolated?[]:s.markedAttempts||[]
  const filter=isolated?'all':s.attemptFilter||'all'
- const visible=tries.map((t,i)=>({...t,i})).filter(t=>filter==='all'||(filter==='done')===!!t.done)
+ const visible=tries.map((t,i)=>({...t,i})).filter(t=>filter==='marked'?marked.includes(t.i):filter==='all'||(filter==='done')===!!t.done)
  const t=visible.find(t=>t.i===picked)||visible[0]
- const controls=isolated?row(link(56,'← Wróć do weryfikacji'),tag('Izolacja · 7 prób · tylko odczyt')):'<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
+ const controls=isolated?row(link(56,'← Wróć do weryfikacji'),tag('Izolacja · 7 prób · tylko odczyt')):'<div class="tabs">'+link(26,'Kolejka wysyłek')+[['all','Wszystkie ('+tries.length+')'],['open','Problemy ('+tries.filter(t=>!t.done).length+')'],['done','Rozliczone ('+tries.filter(t=>t.done).length+')'],['marked','Zaznaczone ('+marked.length+')']].map(([key,label])=>btn('attemptFilter:'+key,label,filter===key?'current':'flat')).join('')+'</div>'
  if(!t)return controls+'<p class="pad">Brak prób w tym widoku.</p>'
  picked=t.i
  if(!isolated)s.attemptIndex=t.i
@@ -4306,7 +4307,7 @@ function attemptReview(){
    row('<button disabled>Ponów</button>',btn('resolve','Zapisz decyzję','primary')))
 
  const entries=visible.map(x=>[
-  row(ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
+  row(isolated?'':'<input type="checkbox" data-mark-attempt="'+x.i+'" aria-label="Zaznacz próbę '+x.ref+'" '+(marked.includes(x.i)?'checked':'')+'>',ava(x.name),btn('attempt:'+x.i,esc(x.name)+'<small>'+esc(x.address)+'</small>','flat')),
   esc(x.firm),esc(x.subject),'Dzisiaj, '+x.time,x.done?tag('Rozliczono'):'<span class="uncertain">⚠ Nieznany</span>'
  ])
  const report=table('Odbiorca|Firma|Temat|Ostatnia próba|Wynik',entries)
@@ -4314,7 +4315,7 @@ function attemptReview(){
   t.done?mint('Rozliczono '+t.ref+'<br>'+esc(t.done)):'<div class="warning">⚠ Brak końcowej odpowiedzi serwera. Przed decyzją sprawdź zapis próby.</div>',
   '<dl>'+['Wiadomość','Identyfikator','Ostatnia próba','Nadawca','Odbiorca','Firma'].map((key,i)=>'<dt>'+icon(['mail','file','clock','user','user','building'][i])+key+'</dt><dd>'+esc([t.subject,t.ref,t.time,email,t.address,t.firm][i])+'</dd>').join('')+'</dl>',
   heading('Oś czasu (SMTP)'),'<ol class="smtpTrace">'+['Połączono z serwerem','Nadawca i odbiorca zaakceptowani · 250','Przekazano treść · po 354','Zerwanie połączenia · brak potwierdzenia przyjęcia'].map((step,i)=>'<li><span aria-hidden="true">'+(i===3?'!':'✓')+'</span><time>'+esc(t.time)+'</time>'+step+'</li>').join('')+'</ol>',
-  heading('Dowód techniczny'),'<code>Message-ID: &lt;'+t.ref.slice(1)+'@zespol.example&gt;<br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>',
+  heading('Dowód techniczny'),'<div class="attemptProof"><code>Message-ID: <span data-message-id>&lt;'+t.ref.slice(1)+'@zespol.example&gt;</span><br>MAIL 250 · RCPT 250 · DATA 354 · EOF · brak końcowego 250</code>'+iconBtn('copyAttemptId','file','Kopiuj Message-ID')+'</div>',
   options,isolated?'':picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div>'+controls+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
@@ -6245,6 +6246,22 @@ function extra(a,k){
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!additionalBatch().ready)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
  case 'start':if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break
+ case 'copyAttemptId':{
+  const target=root.querySelector('[data-message-id]')
+  if(id!==27||!target)return
+  const fallback=()=>{
+   if(!target.isConnected)return
+   const range=document.createRange()
+   range.selectNodeContents(target)
+   const selection=window.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+   notice('Zaznaczono Message-ID. Skopiuj zaznaczenie.')
+  }
+  if(!navigator.clipboard?.writeText)return fallback()
+  navigator.clipboard.writeText(target.textContent).then(()=>{if(target.isConnected)notice('Skopiowano Message-ID.')},fallback)
+  return
+ }
  case 'attemptFilter':s.attemptFilter=k;break
  case 'attempt':if(restoreAttempts())s.restoreAttempt=+k;else s.attemptIndex=+k;break
  case 'checkRetry':case 'confirmRetry':{
@@ -6820,6 +6837,17 @@ document.addEventListener('input',e=>{
  if(id===34&&name==='extraGuest'){
   root.querySelectorAll('.guest')[2].hidden=!e.target.checked
   $('#guestTotal').textContent=e.target.checked?'(3)':'(2)'
+ }
+ if(id===27&&!restoreAttempts()&&e.target.matches('[data-mark-attempt]')){
+  const index=Number(e.target.dataset.markAttempt)
+  const marked=new Set(s.markedAttempts||[])
+  if(e.target.checked)marked.add(index)
+  else marked.delete(index)
+  s.markedAttempts=[...marked]
+  persist()
+  if(s.attemptFilter==='marked')render()
+  else root.querySelector('[data-action="attemptFilter:marked"]').textContent='Zaznaczone ('+marked.size+')'
+  return
  }
  if(id===27&&name==='verdict'){s.verdictDrafts??={};s.verdictDrafts[s.attemptIndex||0]=value;persist()}
  if(id===27&&name==='evidence'){s.reviewNotes??={};s.reviewNotes[s.attemptIndex||0]=value;persist()}
