@@ -3543,3 +3543,27 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  .grid.letterDesk>section>.stack>.row:last-child{padding-block:.9em;border-top:1px solid var(--line)}
  .grid.letterDesk [data-action=compose]{order:-1;min-width:8.5em}
 }
+
+.templates .templateEntry[hidden]{display:none}
+.templates .templateFilters{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}
+.templateFilters label:first-child{flex:1 1 11em;min-width:0}
+.templateFilters label:has(select){display:flex;align-items:center;gap:.4em}
+.templateFilters :is(input,select){margin:0}
+.templates .templateEntry button:first-child{min-width:0}
+.templates #templateResults{border-top:1px solid var(--line)}
+.templates #templateResults .templateEntry{gap:.65em}
+.templates .templateEntry button:first-child small{margin-top:.22em}
+.templates .side button.current{border-color:transparent;background:var(--sel)}
+.templates .grid.module>aside>.stack>.row{gap:.6em;flex-wrap:wrap}
+.compareCopies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18em,100%),1fr));gap:1em}
+.compareCopies p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.limitsDesk .syncDates>.between{padding:.75em .35em;border-bottom:1px solid var(--line)}
+.limitsDesk .limitFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:.8em 1.3em;padding-block:.85em;border-block:1px solid var(--line)}
+.limitsDesk .limitFields label{display:flex;align-items:center;gap:.5em;justify-content:space-between}
+.limitsDesk .limitFields input{margin:0;width:42%;min-width:0}
+.limitsDesk .syncHelp{padding-left:1.55em}
+.limitsDesk .syncHelp li{margin-block:.65em;line-height:1.45;overflow-wrap:anywhere}
+.limitsDesk .syncAccess{max-width:60%;text-align:right}
+.limitsDesk #capacityPreview{font-weight:550;line-height:1.45}
+@media(max-width:1020px){.limitsDesk .limitFields{grid-template-columns:minmax(0,1fr)}}

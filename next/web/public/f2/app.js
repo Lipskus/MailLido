@@ -1118,6 +1118,8 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(id===45&&!denied)limitPreview()
+ if(id===28&&!denied&&field('templateSearch'))filterTemplates()
  if(id===22&&!denied&&!dialog.open)displayCopy()
  if(id===21&&!denied&&$('.qualificationReview')){
   const {tab,index}=s.qualificationView||{}
@@ -2871,6 +2873,13 @@ function accountLimits(address){
 function mailboxConfig(){
  return Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]))
 }
+function limitPreview(){
+ const panel=$('#capacityPreview')
+ if(!panel)return
+ const daily=Number(val('limit')),held=Number(val('reserve')),hour=Number(val('hour'))
+ panel.textContent=[daily,held,hour].every(Number.isInteger)&&daily>0&&held>=0&&held<daily&&hour>0&&hour<=daily&&val('reserve')?
+  'Dla kampanii do '+(daily-held)+' dziennie · do '+Math.min(daily-held,hour)+' na godzinę przed pozostałymi ograniczeniami.':'Sprawdź limit dzienny, rezerwę i limit godzinowy.'
+}
 function mailboxSettings(n){
  const selected=selectedMailbox(),bad=inactiveAccount(selected),limits=accountLimits(selected)
  const down=receivingOffline(selected)
@@ -2894,14 +2903,18 @@ function mailboxSettings(n){
  const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(lastMailboxSuccess(selected))],['Pobrane wiadomości',count+' / 1200'],['Stan',statusBadge(state,down)]),
   attempts.length?'<details class="boxChecks"><summary>Historia kontroli ('+attempts.length+')</summary>'+attempts.map(t=>between(esc(t.at),esc(t.result))).join('')+'</details>':'')
  const check=btn('test',n===43?'Ponów test':'Sprawdź odbiór')
+ const shared=selected===email&&!s.lockPeer
+ const access=[shared&&s.shareSchedule?'Stan odbioru i obciążenie':'',shared&&s.shareMail?'Wątek Marty · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):''].filter(Boolean)
  if(n===45)return caption+grid(stack(
   row(ava(selected),heading(esc(selected)),statusBadge(state,down),spacer,check,repair),
-  list(['Historia','Od 01.01.2024'],['Tryb aktywny','Od 01.03.2024'],['Wysłane','Tylko odczyt'],['Reply-To',down?'Nieaktualny':'Monitorowany']),
+  '<div class="syncDates">'+between(row(icon('archive'),'Import historii'),'Od 01.01.2024')+between(row(icon('date'),'Tryb aktywny'),'Od 01.03.2024')+'</div>',
   between('Status synchronizacji',down?'Pobieranie wstrzymane':Math.floor(count/12)+'%'),
   '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
   table('Folder|Stan|Uwagi',[['Wysłane',bad?'Nieaktywna':'Tylko odczyt','Historia bez wysyłki'],['Reply-To',down?'Nieaktualny':'Monitorowany',down?'Sprawdź połączenie':'Odbiór odpowiedzi']]),
-  extraPanel(45),heading('Limity wysyłki'),input('limit','Dzienny limit',limits.limit,'number'),input('reserve','Rezerwa',limits.reserve,'number'),input('hour','Na godzinę',limits.hour,'number'),save('Zapisz limity'),log),stack(
-  heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'Bez dostępu'),link(49,'Zmień uprawnienia'),checks,link(43,'Wróć do skrzynek')),'module limitsDesk')
+  heading('Limity wysyłki'),'<div class="limitFields">'+input('limit','Dzienny limit',limits.limit,'number')+input('reserve','Rezerwa dzienna',limits.reserve,'number')+input('hour','Na godzinę',limits.hour,'number')+save('Zapisz limity')+'</div>',
+  '<p id="capacityPreview" aria-live="polite"></p>',log,'<hr>',extraPanel(45)),stack(
+  heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'<span class="syncAccess">'+esc(access.join(' · ')||'Bez dostępu')+'</span>'),link(49,'Zmień uprawnienia'),checks,
+  heading('Naprawa synchronizacji'),'<ol class="syncHelp"><li>Sprawdź ustawienia IMAP i dostęp do skrzynki.</li><li>Zweryfikuj odbiór Reply-To pod adresem '+esc(identity(selected,'PL').reply)+'.</li><li>Sprawdź odbiór bez wysyłania listu. Po udanej kontroli pobierz historię. Archiwalne listy nie uruchamiają automatyzacji.</li></ol>',link(43,'Wróć do skrzynek')),'module limitsDesk')
  const rows=mailboxes().map((address,i)=>{
   const off=inactiveAccount(address),failed=receivingOffline(address)
   const l=accountLimits(address)
@@ -5885,8 +5898,15 @@ function extra(a,k){
   s.custom=val('custom')
   if(s.fields[22])s.fields[22].custom=s.custom
   invalidateContent();break
- case 'libraryAll':s.libraryGroup='Wszystkie';break
- case 'libraryGroup':s.libraryGroup=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione'][+k];break
+ case 'clearTemplateSearch':
+  delete s.templateQuery
+  field('templateSearch').value=''
+  filterTemplates()
+  field('templateSearch').focus()
+  persist()
+  return
+ case 'libraryAll':delete s.templateQuery;s.libraryGroup='Wszystkie';break
+ case 'libraryGroup':delete s.templateQuery;s.libraryGroup=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione','Wersje robocze'][+k];break
  case 'libraryPick':s.libraryIndex=+k;delete s.log[28];break
  case 'resetTemplate':if(s.templateDrafts)delete s.templateDrafts[s.libraryIndex||0];break
  case 'libraryStar':{
@@ -5894,6 +5914,16 @@ function extra(a,k){
   if(stars.has(+k))stars.delete(+k)
   else stars.add(+k)
   s.templateStars=[...stars];break
+ }
+ case 'compareTemplate':{
+  const history=templateVersions()
+  const draft=field('body').value
+  const baseline=history[0].body===draft&&history[1]?history[1]:history[0]
+  show(stack(heading('Porównanie wersji'),'<div class="compareCopies">'+
+   box(heading('v'+baseline.version+' · '+esc(baseline.name)),'<p>'+esc(baseline.body)+'</p>')+
+   box(heading('Edytor · '+esc(field('name').value)),'<p>'+esc(draft)+'</p>')+'</div>',
+   baseline.body===draft&&baseline.name===field('name').value?'Bez zmian':'Wersje różnią się'))
+  return
  }
  case 'readTemplate':{
   const v=templateVersions().find(t=>t.version===+k)
@@ -7259,7 +7289,7 @@ function extra(a,k){
  case 'foundTemplate':
   if(id!==58||limited()||delegate||!templateLibrary()[+k])return
   s.libraryIndex=+k
-  delete s.libraryGroup
+  delete s.libraryGroup;delete s.templateQuery
   location.hash=url(28);break
  case 'forgetResults':if(id===58&&!limited()&&!delegate)delete s.recentSearch;break
  case 'scopeSearch':s.searchScope=+k;break
@@ -7517,6 +7547,17 @@ document.addEventListener('input',e=>{
  if(id===20&&name==='overviewStatus'){s.overviewStatus=value;s.overviewOffset=0;persist();render();field(name)?.focus();return}
  if(id===28&&!s.workspace&&['name','body'].includes(name))rememberTemplate()
  if(id===28&&name==='body')$('#templatePreview').textContent=value
+ if(id===45&&['limit','reserve','hour'].includes(name))limitPreview()
+ if(id===28&&name==='templateSearch'){
+  s.templateQuery=value
+  filterTemplates()
+  persist()
+ }
+ if(id===28&&name==='templateOrder'){
+  s.templateOrder=value
+  filterTemplates()
+  persist()
+ }
  if(id===28&&name==='versionFilter'){
   const versions=templateVersions()
   const rows=[...root.querySelectorAll('.templates tbody tr')]
@@ -7599,27 +7640,53 @@ function templateLibrary(){
  })
 }
 function templateVersions(){return templateLibrary()[s.libraryIndex||0].versions}
+function filterTemplates(){
+ const library=templateLibrary()
+ const query=(s.templateQuery||'').trim().toLocaleLowerCase('pl')
+ const cards=[...root.querySelectorAll('.templateEntry')]
+ const compare=new Intl.Collator('pl',{numeric:true})
+ const item=card=>library[+card.dataset.template]
+ const byName=(a,b)=>compare.compare(item(a).current.name,item(b).current.name)
+ cards.sort((a,b)=>s.templateOrder==='Nazwa'?byName(a,b):s.templateOrder==='Wersja'?
+  item(b).current.version-item(a).current.version||byName(a,b):item(a).index-item(b).index)
+ let total=0
+ for(const card of cards){
+  const {current,index}=item(card)
+  const draft=s.templateDrafts?.[index]
+  const sources=[current,draft].filter(Boolean)
+  card.hidden=!sources.some(t=>(t.name+' '+t.body).toLocaleLowerCase('pl').includes(query))
+  if(!card.hidden)total++
+  $('#templateResults').append(card)
+ }
+ $('#templateTotal').textContent=total?'Wyniki: '+total:'Brak pasujących szablonów.'
+}
 function templateScreen(intro){
  const library=templateLibrary()
  const group=s.libraryGroup||'Wszystkie'
- const groups=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione']
+ const groups=['Wszystkie','Oferty','Spotkania','Obsługa','Ulubione','Wersje robocze']
  const starred=s.templateStars||[]
- const items=library.filter(t=>group==='Wszystkie'||group===t.group||group==='Ulubione'&&starred.includes(t.index))
- const side=stack(heading('Moje kolekcje'),...groups.map((label,k)=>btn('libraryGroup:'+k,label+' · '+(k===0?library.length:k===4?starred.length:library.filter(t=>t.group===label).length),group===label?'current':'flat')),'<hr>',heading('Powiązania'),link(22,'Treść kampanii'),link(15,'Materiały'),link(20,'Porty · przegląd'))
- if(!items.length)return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+stack(heading('Ulubione'), 'Brak ulubionych szablonów.',btn('libraryAll','Wszystkie szablony'))+'</div>'
+ const items=library.filter(t=>group==='Wszystkie'||group===t.group||group==='Ulubione'&&starred.includes(t.index)||group==='Wersje robocze'&&s.templateDrafts?.[t.index])
+ const side=stack(heading('Moje kolekcje'),...groups.map((label,k)=>btn('libraryGroup:'+k,label+' · '+(k===0?library.length:k===4?starred.length:k===5?library.filter(t=>s.templateDrafts?.[t.index]).length:library.filter(t=>t.group===label).length),group===label?'current':'flat')),'<hr>',heading('Powiązania'),link(22,'Treść kampanii'),link(15,'Materiały'),link(20,'Porty · przegląd'))
+ if(!items.length)return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+stack(heading(group),group==='Ulubione'?'Brak ulubionych szablonów.':'Brak wersji roboczych.',btn('libraryAll','Wszystkie szablony'))+'</div>'
  const {index,versions,current}=items.find(t=>t.index===(s.libraryIndex||0))||items[0]
  s.libraryIndex=index
  const draft=s.templateDrafts?.[index]||current
- const cards=items.map(t=>'<div class="templateEntry">'+btn('libraryPick:'+t.index,stack('<b>'+esc(t.current.name)+'</b>','<small>'+esc(t.current.body.replace(/^Dzień dobry[^\n]*\n+/,'').slice(0,55))+'</small>'),t.index===index?'current':'flat')+
+ const cards=items.map(t=>'<div class="templateEntry" data-template="'+t.index+'">'+btn('libraryPick:'+t.index,stack('<b>'+esc(t.current.name)+'</b>','<small>'+esc(t.current.body.replace(/^Dzień dobry[^\n]*\n+/,'').slice(0,55))+'</small>'),t.index===index?'current':'flat')+
   tag('PL · v'+t.current.version)+btn('libraryStar:'+t.index,starred.includes(t.index)?'★':'☆','flat').replace('<button','<button aria-label="Ulubione · '+esc(t.current.name)+'" aria-pressed="'+starred.includes(t.index)+'"')+'</div>')
  const rows=versions.map(v=>[btn('readTemplate:'+v.version,esc(v.name),'flat'),'PL','v'+v.version,v===current?'Aktualna':'Historia'])
- const middle=stack(heading('Szablony zespołu'),cards.join(''),heading('Wszystkie wersje · '+esc(current.name)),input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
- const editor=stack(between(heading(esc(current.name)),tag('PL · v'+current.version)),input('name','Nazwa',draft.name),area('body','Treść',draft.body),row(save('Zapisz nową wersję'),btn('resetTemplate','Odrzuć szkic')),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))
+ const filters='<div class="templateFilters">'+input('templateSearch','',s.templateQuery||'','search','aria-label="Szukaj szablonu" placeholder="Szukaj nazwy lub treści…"')+select('templateOrder','Sortuj',['Kolejność','Nazwa','Wersja'],s.templateOrder)+btn('clearTemplateSearch','Wyczyść','flat')+'</div>'
+ const middle=stack(filters,between(heading('Szablony zespołu'),'<small id="templateTotal" aria-live="polite"></small>'),'<div id="templateResults">'+cards.join('')+'</div>',heading('Wszystkie wersje · '+esc(current.name)),input('versionFilter','Szukaj w nazwach i treści'),table('Nazwa|Język|Wersja|Stan',rows),'<p hidden id="noTemplate">Brak pasujących wersji.</p>',heading('Porównanie wersji'),'<div id="versionRead" aria-live="polite"></div>')
+ const editor=stack(between(heading(esc(current.name)),tag('PL · v'+current.version)),row(icon('user'),'Zespół',icon('file'),esc(items.find(t=>t.index===index).group),spacer,btn('compareTemplate','Porównaj wersje','flat')),input('name','Nazwa',draft.name),area('body','Treść',draft.body),row(save('Zapisz nową wersję'),btn('resetTemplate','Odrzuć szkic')),box(heading('Podgląd · zwykły tekst'),'<p id="templatePreview">'+esc(draft.body)+'</p>'))
  return intro+'<div class="workspace templates"><nav class="side stack">'+side+'</nav>'+grid(middle,editor,'module')+'</div>'
 }
 function rememberTemplate(){
  s.templateDrafts??={}
- s.templateDrafts[s.libraryIndex||0]={name:field('name').value,body:field('body').value}
+ const name=field('name').value,body=field('body').value
+ const saved=templateVersions()[0]
+ if(saved.name===name&&saved.body===body)delete s.templateDrafts[s.libraryIndex||0]
+ else s.templateDrafts[s.libraryIndex||0]={name,body}
+ const drafts=root.querySelector('[data-action="libraryGroup:5"]')
+ if(drafts)drafts.textContent='Wersje robocze · '+Object.keys(s.templateDrafts).length
  persist()
 }
 function panels(n){

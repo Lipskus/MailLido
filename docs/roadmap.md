@@ -2473,3 +2473,9 @@ W starym formularzu CSV ślad pokazuje pierwotną wartość już po wpisaniu, pr
 W oknie wiadomości rozdzielono DW i UDW, rozszerzono kartę i historię adresata o jego zadania, notatki i wysłane listy. Zmiana adresu przełącza kontekst. W edytorze kroku wybór PL/DE oraz A/B przełącza temat, treść i podgląd tekstowy. Każda kombinacja zachowuje własny szkic po odświeżeniu. Zapis alternatywy nie podmienia wspólnej wersji PL-A ani nie dopuszcza jej do partii. To nie jest eksperyment na rzeczywistych adresatach.
 
 W F3 kontrola migracji obejmuje rolę w firmie i odczyt historii dla każdej osoby. Dodano 12 prób przerwania transakcji po zmianie historii oraz przypadek bez firmy. Oczekują na wynik PostgreSQL.
+
+### F2 · 28 i 45, F3 · odczyt historii w PostgreSQL
+
+[Prototyp dce28df](https://github.com/Lipskus/MailLido/actions/runs/52914582660) przeszedł 548/548 testów. W rejestrze 59 scenariuszy jest 470 testów, stabilne powroty są zgodne w 59/59 przypadków. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52914582688) zakończyło się powodzeniem. [Próby backendu abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801238/job/163823892858) przeszły 540/540, w tym 13 nowych przypadków historii powiązań.
+
+W 28 wyszukiwanie obejmuje treść i nazwę szablonu oraz jego szkic. Dodano porządkowanie, kolekcję wersji roboczych i porównanie z wersją zapisaną. W 45 podgląd pokazuje skutek rezerwy jeszcze przed zapisem. Rozróżnia przyznany wgląd w obciążenie i stan odbioru od dostępu do pojedynczej rozmowy. Instrukcja diagnostyki odwołuje się do wybranej skrzynki. Kontrola widoków w toku.
