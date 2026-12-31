@@ -1843,3 +1843,7 @@ Menu inicjałów → Agenda · Deutsch. W obu widokach agenda zmienia podpisy fi
 ### F3 · 03 · próba od pustej bazy do logowania
 
 Dodano próbę Chromium z osobną, świeżo zmigrowaną bazą SQLite. Terminal sprawdza odrzucenie słabego hasła i ponowne wprowadzenie bez echa. CRM ma pokazać jednego właściciela, pustą listę i brak gotowości do wysyłki, również po przeładowaniu. Próba nie używa danych z repozytorium użytkownika ani serwera docelowego. Wynik w toku.
+
+### F2 · 59 powrotów · dodatkowy pomiar
+
+W największych różnicach 10, 31, 20 i 52 widać podświetlone wiersze lub komunikaty chwilowe. Oprócz dotychczasowych zrzutów test zapisuje teraz osobną parę po naturalnym zniknięciu komunikatu i przesunięciu wskaźnika do lewego górnego rogu. Nie usuwa elementów, nie zmienia fokusu ani przewinięcia. Porównanie RGBA obejmuje zmiany wysokości. Wyniki w `evidence/scenarios/NN-settled.json`. Nie zmienia kryterium porównania z makietą F1.

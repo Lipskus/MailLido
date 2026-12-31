@@ -53,3 +53,40 @@ export async function readSurface(page:Page):Promise<Record<string,string>>{
   }
  })
 }
+
+
+// Supplement the original action screenshots. Do not mask controls, blur an
+// editor, change stored data, reposition scroll containers or inject styles.
+export async function settledSurface(page:Page,nr:string,phase:'before'|'after'){
+ await page.mouse.move(0,0)
+ await expect(page.locator('body > [role=status]')).toBeEmpty({timeout:8000})
+ await page.evaluate(async()=>{await document.fonts.ready})
+ const name='evidence/scenarios/'+nr+'-settled-'+phase
+ const pixels=await page.screenshot({path:name+'.png',fullPage:true,animations:'disabled'})
+ return {surface:await readSurface(page),pixels}
+}
+
+export async function compareSettled(page:Page,nr:string,before:Buffer,after:Buffer){
+ const result=await page.evaluate(async images=>{
+  const frames=await Promise.all(images.map(async source=>{
+   const image=new Image()
+   image.src='data:image/png;base64,'+source
+   await image.decode()
+   const canvas=document.createElement('canvas')
+   canvas.width=image.naturalWidth
+   canvas.height=image.naturalHeight
+   const ctx=canvas.getContext('2d')!
+   ctx.drawImage(image,0,0)
+   return ctx.getImageData(0,0,canvas.width,canvas.height)
+  }))
+  const [a,b]=frames
+  if(a.width!==b.width)throw Error('Different widths on reload')
+  let pixels=a.width*Math.abs(a.height-b.height)
+  for(let i=0;i<Math.min(a.data.length,b.data.length);i+=4){
+   if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2]||a.data[i+3]!==b.data[i+3])pixels++
+  }
+  return {width:a.width,heights:[a.height,b.height],pixels}
+ },[before.toString('base64'),after.toString('base64')])
+ writeFileSync('evidence/scenarios/'+nr+'-settled.json',JSON.stringify({nr,...result}))
+ console.log('F2-SETTLED',nr,result.pixels)
+}

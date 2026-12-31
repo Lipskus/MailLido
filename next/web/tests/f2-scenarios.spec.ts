@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test'
 import {mkdirSync,writeFileSync} from 'node:fs'
-import {readSurface,verifyNarrowReturn} from './narrow-return'
+import {settledSurface,compareSettled,verifyNarrowReturn} from './narrow-return'
 // The standard screenshot records the result before reload. Keep a second
 // capture to distinguish transient feedback from the restored work surface.
 const durable:Record<string,string>={
@@ -66,14 +66,14 @@ test.afterEach(async({page},info)=>{
  const address=page.url()
  const failures:string[]=[]
  page.on('pageerror',err=>failures.push(err.message))
- const before=await readSurface(page)
+ const {surface:before,pixels:first}=await settledSurface(page,nr,'before')
  await page.reload({timeout:15000})
  await expect(page).toHaveURL(address)
  await expect(main).toHaveAttribute('data-screen',previous)
  await expect(main).toBeVisible()
  await expect(main).not.toContainText('undefined')
  if(durable[nr])await expect(main).toContainText(durable[nr])
- const after=await readSurface(page)
+ const {surface:after,pixels:second}=await settledSurface(page,nr,'after')
  const changed=Object.keys(before).filter(key=>before[key]!==after[key])
  writeFileSync('evidence/scenarios/'+nr+'-surface.json',JSON.stringify({nr,changed}))
  if(nr==='04'){
@@ -95,7 +95,7 @@ test.afterEach(async({page},info)=>{
  if(nr==='33')await expect(page.getByRole('button',{name:'Ponów',exact:true})).toBeDisabled()
  if(nr==='52')await expect(main).not.toContainText('Prezentacja Marina Keeper')
  await page.screenshot({path:'evidence/scenarios/'+nr+'-reload.png',animations:'disabled',fullPage:true})
- await verifyNarrowReturn(page,nr,previous,address,failures)
+ await verifyNarrowReturn(page,nr,previous,address,failures);await compareSettled(page,nr,first,second)
 })
 
 test('Próba 01 · Import, wyjątek i próbka',async({page})=>{
