@@ -72,4 +72,5 @@ const report={controlFlags,screens,returns,surfaces,narrow,extremes,rows,keyboar
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))
 
+await import("./journey-report.mjs")
 if(controlFlags.length)throw Error("Review clipped, split or covered controls: "+JSON.stringify(controlFlags))

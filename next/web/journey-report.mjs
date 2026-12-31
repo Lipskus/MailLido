@@ -1,0 +1,45 @@
+import {readFileSync,writeFileSync} from "node:fs"
+const read=path=>JSON.parse(readFileSync('evidence/'+path,'utf8'))
+const pad=n=>String(n).padStart(2,'0')
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const specs=readFileSync('../../docs/product-pl/f2.md','utf8').split('## Mapa kontroli').at(-1).split('\n').filter(l=>l.startsWith('|['))
+const screens=read('f2/comparison/metrics.json').map((screen,index)=>{
+ const id=index+1
+ const row=specs[index]?.split('|')
+ if(!row||!row[1].startsWith('['+id+'](')||!row[1].includes(screen.name)||!row[3].includes(screen.route))throw Error('Missing F2 reference '+id)
+ return {id,requirement:row[2],name:screen.name,route:screen.route,large:screen.large,pixels:screen.width*screen.height,scenarios:[]}
+})
+if(screens.length!==67||specs.length!==67)throw Error('Missing F2 screens')
+const tests=[]
+for(let id=1;id<=59;id++){
+ const n=pad(id),path='scenarios/'+n
+ const {number,screenIds,status,line}=read(path+'-journey.json')
+ const end=Number(read(path+'-360.json').screen)
+ const changed=read(path+'-surface.json').changed
+ const pixels=read(path+'-settled.json').pixels
+ if(number!==n||status!=='passed'||!Number.isInteger(line)||!screenIds.includes(end)||new Set(screenIds).size!==screenIds.length)throw Error('Incomplete journey '+n)
+ for(const i of screenIds){
+  if(!Number.isInteger(i)||!screens[i-1])throw Error('Invalid screen in '+n)
+  screens[i-1].scenarios.push(n)
+ }
+ tests.push({number,line,screenIds,end,status,changed,pixels})
+}
+const sha=process.env.GITHUB_SHA||'local'
+writeFileSync('evidence/f2/journeys.json',JSON.stringify({sha,screens,tests},null,2))
+const link=(url,title)=>'<a href="'+escape(url)+'">'+escape(title)+'</a>'
+const table=(labels,rows)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'
+const row=(id,data)=>'<tr id="'+id+'">'+data.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+const title='MailLido · F2 · ekrany i przebiegi'
+const intro='<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+'</title><style>body{font:15px/1.5 system-ui;color:#112336;margin:2em auto;padding:0 1em;max-width:1260px}a{color:#00634a;text-underline-offset:.2em}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.6em;border-bottom:1px solid #dfe7ea}th{position:sticky;top:0;background:#eff4f7}tr:target{background:#d6faeb}tr{scroll-margin:5em}h2{margin-top:2em}</style><h1>'+title+'</h1><p>'+escape(sha)+' · '+link('#cases','Przejdź do prób')+'</p>'
+const views=table(['Ekran','Wymaganie','Porównanie','Różnica >32','Odwiedzony w próbach'],screens.map(s=>row('screen'+s.id,[
+ link('comparison/'+s.name,pad(s.id)+' · '+s.route.slice(2)),escape(s.requirement),
+ [link('f1-'+s.name,'F1'),link('comparison/'+s.name,'F2'),link('390-'+s.id+'.png','390'),link('1440-'+s.id+'.png','1440')].join(' · '),
+ (100*s.large/s.pixels).toFixed(2)+'%',s.scenarios.map(n=>link('#case'+n,n)).join(' ')||'Poza głównymi próbami'
+])))
+const cases=table(['Próba','Ekrany w kolejności pierwszego otwarcia','Koniec','Stan po odświeżeniu','Zmienione piksele'],tests.map(t=>row('case'+t.number,[
+ link('https://github.com/Lipskus/MailLido/blob/'+sha+'/next/web/tests/f2-scenarios.spec.ts#L'+t.line,t.number),
+ t.screenIds.map(i=>link('#screen'+i,pad(i))).join(' · '),link('../scenarios/'+t.number+'.png',pad(t.end)),
+ t.changed.length?escape(t.changed.join(', ')):'Bez zmian',link('../scenarios/'+t.number+'-settled-before.png','Przed')+' · '+link('../scenarios/'+t.number+'-settled-after.png','Po')+' · '+t.pixels
+])))
+writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'</html>')
+console.log('F2 journeys:',tests.length,'visited screens:',screens.filter(s=>s.scenarios.length).length)

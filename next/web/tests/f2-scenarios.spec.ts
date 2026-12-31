@@ -1,4 +1,4 @@
-import {test, expect} from '@playwright/test'
+import {test, expect} from './scenario-journey'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {settledSurface,compareSettled,verifyNarrowReturn} from './narrow-return'
 // The standard screenshot records the result before reload. Keep a second
