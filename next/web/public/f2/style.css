@@ -4030,3 +4030,15 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="35"] .triple>section:last-child{padding-top:8.25em}
 }
 @media(max-width:600px){.ruleSearch{grid-template-columns:1fr}}
+
+@media(min-width:1200px){
+ main[data-screen="1"] .thread.stack>*+*{margin-top:.7em}
+ main[data-screen="1"] .thread>.mailtext{padding-block:.75em}
+ main[data-screen="2"] .contact>aside:first-child dl{row-gap:.25em}
+ main[data-screen="2"] .contact>aside:first-child hr{margin-block:.72em}
+ main[data-screen="2"] .contact>section.stack>.row{margin-block:1em}
+ main[data-screen="2"] .contact aside:last-child>.mint{padding-block:1.72em}
+ main[data-screen="3"] .results .tools{padding-block:.8em}
+ main[data-screen="3"] .results .participantTrail>.event{padding-bottom:.65em}
+ main[data-screen="3"] .results aside>.stack>h3{margin-top:1em}
+}

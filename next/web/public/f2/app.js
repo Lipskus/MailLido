@@ -824,17 +824,17 @@ function cohort(ignoreBulkPause=false){
  const humans=[0,6,16,30,50]
  const records=audience.map(person=>{
   const i=person.i
-  const started=i<total
-  const sent=started?1+Number(phase==='complete'?i<150:i<60):0
+  const sent=s.frozenCounts?.[i]??(i<total?1+Number(phase==='complete'?i<150:i<60):0)
+  const started=sent>0
   const replies=started&&humans.includes(i)?1+Number(phase==='complete'&&[0,6].includes(i)):0
-  const automatic=phase==='complete'&&[12,25,56].includes(i)
+  const automatic=started&&phase==='complete'&&[12,25,56].includes(i)
   let status=!started?'Zaplanowano':replies?'Odpowiedź':automatic?'Automat':person.status==='Zaplanowano'?'Wysłano':person.status
   if((!ignoreBulkPause&&s.paused?.includes(i))||i===0&&(s.archived||s.personPaused))status='Pauza'
   if((i?s.threads?.[i]:s)?.quick?.[3]||s.outcomes?.[i]?.kind==='Odmowa')status='Odmowa'
   if(s.blockedPeople?.includes(i)||i===0&&(s.stop||s.unsub))status='Sprzeciw'
   return {...person,sent,replies,automatic,status}
  })
- return {phase,total,records}
+ return {phase,total:records.filter(r=>r.sent).length,records}
 }
 function reportData(narrow=false,sender=''){
  const {phase,records}=cohort()
@@ -1063,9 +1063,16 @@ function advance(action){
  const {phase}=cohort()
  const next={freshBase:['active','draft'],baseApprove:['draft','approved'],baseStart:['approved','running'],baseFirst:['running','active'],baseFinish:['active','complete']}[action]
  if(phase!==next[0])return
- if(action==='freshBase'){delete s.baseSamples;s.baseTest=false;s.outcomes={};s.narrow=false;delete s.reportSender;s.bulk=[];s.page=1}
+ if(action==='freshBase'){delete s.frozenCounts;delete s.baseSamples;s.baseTest=false;s.outcomes={};s.narrow=false;delete s.reportSender;s.bulk=[];s.page=1}
  else if(!s.campaign||s.broken||s.replyDown||s.edgeOff||s.withdrawn||s.unknown)return notice('Wstrzymano · sprawdź odbiór i uprawnienia.')
  if(['baseApprove','baseStart'].includes(action)&&(s.translationHold||!s.exception||s.stop||s.unsub||s.archived||s.personPaused||!sampleReady()))return notice('Potwierdź wyjątek, kontynuację i próbkę.')
+ if(['baseFirst','baseFinish'].includes(action)){
+  // Odbiór kolejnej partii wyników nie dopisuje listów wstrzymanym osobom.
+  const excluded=new Set([...(s.paused||[]),...(s.blockedPeople||[])])
+  if(s.personPaused||s.archived||s.stop||s.unsub)excluded.add(0)
+  const previous=cohort().records
+  s.frozenCounts=Object.fromEntries(previous.filter(r=>excluded.has(r.i)||r.status==='Odmowa').map(r=>[r.i,r.sent]))
+ }
  delete s.checkedBatch;s.phase=next[1];shareState()
  const label={freshBase:'Nowa próba',baseApprove:'Zatwierdzono',baseStart:'Uruchomiono',baseFirst:'Pierwsze wyniki',baseFinish:'Zakończono'}[action]
  recordCampaignEvent(label,'Wersja 2 · '+reportData().started+'/200')
@@ -1092,7 +1099,7 @@ function results(){
  const nextSlot=r=>{
   if(!inPlan)return 'Zatrzymano'
   if(r.status==='Wysłano')return 'Krok '+(r.sent+1)+' · po kontroli'
-  if(r.status==='Odpowiedź')return 'Po odpowiedzi'
+  if(r.status==='Odpowiedź')return 'Zatrzymano'
   if(r.status==='Zwrot')return 'Sprawdź adres'
   if(r.status==='Automat')return 'Sprawdź automat'
   if(r.status==='Odmowa'||r.status==='Sprzeciw')return 'Bez kolejnych prób'
@@ -1104,7 +1111,8 @@ function results(){
  const picker=check('selectRecipientPage','',chosen>0&&chosen===visible.length,'Zaznacz odbiorców na tej stronie')
  const data=table(picker+'|Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',nextSlot(r)]))
  const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),stack(heading(x.name),'<small>'+esc(x.company)+'</small>','<small>'+esc(contactMail(x.i))+'</small>'),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),'<hr><h3>Przebieg wysyłki</h3>',!x.sent?stack(tag(x.status),between('Następna akcja',nextSlot(x)),link(26,'Plan wysyłek')):x.i?stack(tag(x.status),between('Następna akcja',nextSlot(x)),x.status==='Zwrot'?link(27,'Sprawdź zwrot'):x.status==='Sprzeciw'?link(12,'Sprawdź blokady'):'',x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):'<div class="participantTrail">'+event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi')+'</div>','<hr><p>'+icon('file')+' Zwykły tekst</p><p>'+icon('excluded')+' Śledzenie wyłączone</p>',x.i?'':icon('date')+' '+taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
- return title(link(18,'← Kampanie','clean')+' / Porty',tag(s.campaign?'Aktywna':'Wstrzymana'),'Cold mailing　 ·　 Adam Kowalski',spacer,btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
+ const versionState=({draft:'Szkic',approved:'Zatwierdzona',complete:'Zakończona'})[stats.phase]
+ return title(link(18,'← Kampanie','clean')+' / Porty',tag(versionState||(s.campaign?'Aktywna':'Wstrzymana')),'Cold mailing　 ·　 Adam Kowalski',spacer,versionState?link(20,'Przegląd wersji'):btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
  '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →','warning')+'</div>'+
  grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw','Odmowa'],s.status,'Stan odbiorcy')+select('lang','',['PL + DE','PL','DE'],s.lang,'Język odbiorców')+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',pager)),detail,'results')
 }
@@ -4500,13 +4508,13 @@ function ruleDrafts(){
   {name:'Reaktywacja nieaktywnych kontaktów',trigger:ruleTriggers[2],action:draftActions[1]}]
 }
 function editAutomation(index){
- const draft=index==='new'?{}:ruleDrafts()[index]
+ const draft=s.ruleEdits?.[index]??(index==='new'?{}:ruleDrafts()[index])
  if(!draft)return
- show(stack(heading(draft.name?'Edytuj wersję roboczą':'Nowa automatyzacja'),
+ show(stack(heading(index==='new'?'Nowa automatyzacja':'Edytuj wersję roboczą'),
   input('automationName','Nazwa automatyzacji',draft.name,'text','maxlength="80"'),
   select('automationTrigger','Wyzwalacz',ruleTriggers,draft.trigger),
   select('automationAction','Akcja',draftActions,draft.action),
-  'Wersja robocza nie wykonuje akcji.','<div class="ruleError" role="alert"></div>',btn('saveAutomation:'+index,'Zapisz wersję roboczą','primary')))
+  'Wersja robocza nie wykonuje akcji.','<div class="ruleError" role="alert"></div>',row(btn('saveAutomation:'+index,'Zapisz wersję roboczą','primary'),btn('discardAutomation:'+index,'Porzuć zmiany'))))
 }
 function automation(){
  const head=title('<small>Narzędzia / Automatyzacje</small>Automatyzacje',spacer,btn('newAutomation:new','+ Nowa automatyzacja','primary'),btn('menu','Wszystkie widoki'))
@@ -4522,6 +4530,16 @@ function automation(){
  return head+triple(left,middle,right)
 }
 document.addEventListener('input',e=>{
+ if(id===35&&dialog.open&&['automationName','automationTrigger','automationAction'].includes(e.target.name)){
+  const save=dialog.querySelector('[data-action^="saveAutomation:"]')
+  if(!save)return
+  const index=save.dataset.action.split(':')[1]
+  s.ruleEdits??={}
+  s.ruleEdits[index]={name:field('automationName').value,trigger:val('automationTrigger'),action:val('automationAction')}
+  dialog.querySelector('.ruleError').textContent=''
+  persist()
+  return
+ }
  if(!e.target.closest('.ruleSearch'))return
  const q=root.querySelector('.ruleSearch input').value.trim().toLocaleLowerCase('pl')
  const filter=root.querySelector('.ruleSearch select')
@@ -6615,6 +6633,10 @@ function extra(a,k){
   s.manual=+val('manual');s.queuePage=0;delete s.openBatch;if(s.fields[24])delete s.fields[24].manual;shareState();break
  case 'ruleTab':if(id!==35)return;s.showRuleDrafts=k==='drafts';break
  case 'newAutomation':if(id===35)editAutomation(k);return
+ case 'discardAutomation':
+  if(id!==35||!dialog.open)return
+  if(s.ruleEdits)delete s.ruleEdits[k]
+  persist();dialog.close();return
  case 'saveAutomation':{
   if(id!==35||!dialog.open)return
   const name=val('automationName'),trigger=val('automationTrigger'),action=val('automationAction')
@@ -6623,6 +6645,7 @@ function extra(a,k){
   if(!ruleTriggers.includes(trigger)||!draftActions.includes(action)||(k!=='new'&&!drafts[k]))return
   if(drafts.some((d,i)=>String(i)!==k&&d.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl')))return notice('Ta nazwa wersji roboczej jest zajęta.')
   drafts[k==='new'?drafts.length:k]={name,trigger,action}
+  if(s.ruleEdits)delete s.ruleEdits[k]
   s.ruleDrafts=drafts;s.showRuleDrafts=true;dialog.close();break
  }
  case 'toggleRule':s.rulePaused=!s.rulePaused;break
