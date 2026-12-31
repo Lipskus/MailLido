@@ -2543,3 +2543,9 @@ Obie tabele otrzymują datę i godzinę ostatniej kontroli pary w strefie Warsza
 ### F2 · pierwsza instalacja i powrót do blokad
 
 Na zrzucie 60 z [b4aa8b9](https://github.com/Lipskus/MailLido/actions/runs/52918735898) wskaźnik wyboru zasłaniał pierwsze litery obu opcji. Zmieniono odstęp i dodano kontrolę fragmentu tekstu względem krawędzi kółka przy 360, 390, 1440 i 1920 px. Instalacja sprawdza strefę czasową i dokładne powtórzenie hasła, także ze spacją na końcu. Po odświeżeniu prób 09, 16, 25 i 50 kontrolowany jest powód STOP w wierszu osoby.
+
+### F2 · 01 i 03 · folder oraz historia kampanii
+
+01 · wyszukiwanie rozmów według osoby, firmy, tematu i adresu w aktualnym folderze wybranej skrzynki. Przejście do wątku zachowuje wybór skrzynki. 03, 20, 37 · historia Portów otwierana w oknie z czasem warszawskim i wykonawcą. Wstrzymanie i wznowienie udziałów zapisuje liczbę zmienionych i pominiętych odbiorców. Nowe próby w f2-ledger sprawdzają powrót do szkicu, filtra, strony i zaznaczenia.
+
+[0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140278) · przeszły próby historii automatyzacji i filtra obciążenia. Łącznie 563/564, pozostał błąd odczytu STOP z opcji filtra. Poprawkę zawiera afd62aa.

@@ -3753,3 +3753,12 @@ main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid
  main[data-screen="60"] .auth .setup .stack>*+*{margin-top:.48em}
  main[data-screen="60"] .auth .setup .passwordHelp{margin-top:.22em}
 }
+
+.tabs button.campaignLog{flex:none;padding:.55em;font-weight:400;border:0;border-bottom:4px solid transparent;border-radius:0}
+.tabs button.campaignLog:hover{border-color:var(--accent)}
+.inbox .list button[data-action=findInFolder]{padding:.32em;flex:none}
+.inbox .list button[data-action=findInFolder] svg{width:1em;height:1em;vertical-align:middle}
+.folderMatches{max-height:48dvh;overflow:auto}
+.folderMatch:not([hidden]){display:block;padding:.85em;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;overflow-wrap:anywhere}
+.folderMatch:is(:hover,:focus-visible){background:var(--sel);outline-offset:-3px}
+.folderMatch small{color:var(--accent)}
