@@ -1863,3 +1863,7 @@ Na ekranie 06 wyszukiwanie obejmuje telefon i ogólny adres Portu. Ostrzeżenie 
 ### F2 · 21 i 41 · wybór blokady
 
 Podsumowanie importu ma sześć ikon, tabela i panel decyzji mieszczą się na wysokości makiety. Po odświeżeniu wracają filtr, wybrana blokada i tekst powodu dla tego adresu. Niezapisane zaznaczenia wyjątku i kontroli grupy nie działają jako decyzje. Próba lokalna objęła 13 szerokości. F3 · 59 potwierdzono w [9/9 zadaniach](https://github.com/Lipskus/MailLido/actions/runs/52872868439).
+
+### F3 · 22 · otwarty podgląd klucza
+
+W pilotażu kontrola co dwie sekundy działa tylko podczas jednorazowego wyświetlania. W razie utraty sesji, błędu odczytu lub odwołania w innej karcie panel usuwa wartość. Kontrola pyta o identyfikatory dostępne w sesji. Nie przekazuje ponownie sekretu. Próba w Chromium otwiera drugą kartę i odwołuje klucz bez przeładowania pierwszej.

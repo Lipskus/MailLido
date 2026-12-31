@@ -155,9 +155,32 @@ export async function connectReadKeys(panel){
  const once=panel.querySelector('[data-once]'),secret=once.querySelector('code')
  const status=panel.querySelector('[role=status]'),keys=panel.querySelector('[data-keys]')
  const issue=panel.querySelector('[data-issue]')
- const hide=()=>{secret.textContent='';once.hidden=true}
+ let timer,disposed=false,shown=null
+ const hide=()=>{
+  clearTimeout(timer)
+  shown=null
+  secret.textContent=''
+  once.hidden=true
+ }
+ const verify=async current=>{
+  if(disposed||shown!==current)return
+  try{
+   const response=await fetch('/pilot/member/',{cache:'no-store',signal:AbortSignal.timeout(4000)})
+   if(!response.ok)throw new Error('session')
+   const {readScope}=await response.json()
+   if(disposed||shown!==current)return
+   if(readScope?.mailbox!==current.mailbox||!readScope.keys.some(key=>key.id===current.id)){
+    await reload()
+    return
+   }
+   timer=setTimeout(()=>verify(current),2000)
+  }catch{
+   if(!disposed&&(shown===current||(!shown&&issue.disabled)))failure()
+  }
+ }
  once.querySelector('button').onclick=hide
  const dispose=()=>{
+  disposed=true
   hide()
   window.removeEventListener('pagehide',dispose)
   panel.disposeKeys=null
@@ -178,7 +201,7 @@ export async function connectReadKeys(panel){
   const response=await fetch('/pilot/member/',{cache:'no-store'})
   if(!response.ok)throw new Error('session')
   const {readScope}=await response.json()
-  if(!panel.isConnected||!readScope)throw new Error('scope')
+  if(disposed||!panel.isConnected||!readScope)throw new Error('scope')
   for(const key of readScope.keys){
    const revoke=document.createElement('button')
    revoke.type='button'
@@ -205,9 +228,11 @@ export async function connectReadKeys(panel){
    if(response.status!==(id?204:201))throw new Error('write')
    const created=id?null:await response.json()
    const scope=await reload()
-   if(created&&scope.mailbox===mailbox&&scope.keys.some(key=>key.id===created.id)){
+   if(!disposed&&created&&scope.mailbox===mailbox&&scope.keys.some(key=>key.id===created.id)){
     secret.textContent=created.secret
     once.hidden=false
+    const current=shown={id:created.id,mailbox}
+    timer=setTimeout(()=>verify(current),2000)
    }
   }catch{failure()}
  }

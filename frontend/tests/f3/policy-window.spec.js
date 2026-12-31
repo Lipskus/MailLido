@@ -172,6 +172,17 @@ test('22 · klucz w jednej skrzynce, druga sesja i odwołanie po przeładowaniu'
   await revoke.click()
   await expect(page.locator('[data-key-pilot] [role=status]')).toContainText('Aktywne klucze: 0')
   expect((await read()).status()).toBe(403)
+  // Revoke from another tab while the one-time value is still visible.
+  await page.locator('[data-issue]').click()
+  await expect(once).toBeVisible()
+  const other=await context.newPage()
+  await other.goto(route)
+  await expect(other.locator('[data-once] code')).toBeEmpty()
+  await other.getByRole('button',{name:/Unieważnij · Raporty/}).click()
+  await expect(other.locator('[data-key-pilot] [role=status]')).toContainText('Aktywne klucze: 0')
+  await expect(once).toBeEmpty({timeout:10000})
+  await expect(page.locator('[data-key-pilot] [role=status]')).toContainText('Aktywne klucze: 0')
+  await expect(revoke).toHaveCount(0)
  }finally{server.kill();await second.close()}
 })
 
