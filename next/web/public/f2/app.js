@@ -318,7 +318,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','searchOrder','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -4621,7 +4621,7 @@ function searchDesk(log){
  ]
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(icon(['building','contacts','mail','file','date','send','send','file'][i])+name+' <span></span>')+table(columns,rows)+'</section>')
- return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
+ return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść'),select('searchOrder','Sortuj',['Trafność','Nazwa A–Z','Nazwa Z–A'],s.searchOrder)),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
@@ -4629,18 +4629,32 @@ function searchDesk(log){
   s.exportRetry||s.withdrawn?'':btn('test','Ponów eksport'),log),'module searchDesk')
 }
 function filterResults(){
- const tokens=val('local').toLocaleLowerCase('pl').split(/\s+/)
+ const phrase=val('local').toLocaleLowerCase('pl')
+ const tokens=phrase.split(/\s+/)
+ const order=val('searchOrder')
+ const collator=new Intl.Collator('pl',{numeric:true,sensitivity:'base'})
  const active=s.searchScope||0
  let total=0,visible=0
  root.querySelectorAll('[data-results]').forEach(block=>{
   let count=0
-  for(const tr of block.querySelectorAll('tbody tr')){
+  const ranked=[]
+  for(const [index,tr] of [...block.querySelectorAll('tbody tr')].entries()){
+   tr.dataset.initial??=String(index)
    const content=[...tr.cells].map(td=>td.textContent).join(' ').toLocaleLowerCase('pl')
    const phone=tr.cells[block.dataset.results==='1'?4:3]?.textContent||''
    const digits=['1','2'].includes(block.dataset.results)?phone.replace(/\D/g,''):''
    tr.hidden=!tokens.every(term=>content.includes(term)||(/^\+?\d{3,}$/.test(term)&&digits.includes(term.replace(/^\+/,''))))
-   if(!tr.hidden)count++
+   if(tr.hidden)continue
+   count++
+   const title=(tr.cells[0].querySelector('a,button')||tr.cells[0]).textContent.trim().toLocaleLowerCase('pl')
+   const rank=!phrase?0:title===phrase?0:[...tr.cells].some(cell=>cell.textContent.trim().toLocaleLowerCase('pl')===phrase)?1:title.startsWith(phrase)?2:title.includes(phrase)?3:4
+   ranked.push({tr,title,rank,index:Number(tr.dataset.initial)})
   }
+  ranked.sort((a,b)=>(order==='Nazwa A–Z'?collator.compare(a.title,b.title):order==='Nazwa Z–A'?collator.compare(b.title,a.title):a.rank-b.rank)||a.index-b.index)
+  const tbody=block.querySelector('tbody')
+  for(const item of ranked)tbody.append(item.tr)
+  const scroll=block.querySelector('.scroll')
+  if(scroll)scroll.scrollTop=0
   const i=+block.dataset.results
   block.hidden=!count||!!active&&i!==active
   if(!block.hidden)visible+=count
@@ -7067,7 +7081,7 @@ document.addEventListener('input',e=>{
   s.directoryFilters??={}
   s.directoryFilters[id]={local:field('local').value,lang:field('directoryLang')?.value,unassigned:field('unassigned')?.checked,openDeals:field('openDeals')?.checked}
   filterDirectory();persist()
- }else if(id===58&&name==='local'&&!s.workspace){s.searchText=value;filterResults();persist()}
+ }else if(id===58&&['local','searchOrder'].includes(name)&&!s.workspace){if(name==='local')s.searchText=value;else s.searchOrder=value;filterResults();persist()}
  else if(id===15&&name==='local'&&!s.workspace){s.materialQuery=value;filterMaterials();persist()}
  else if(name==='local')root.querySelectorAll('.module>section tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(value.toLowerCase()))
  if((id===4||id===67)&&name==='agendaNote'){

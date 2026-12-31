@@ -2277,3 +2277,7 @@ Użytkownik może odwołać pozostałe sesje po potwierdzeniu. Serwer sprawdza a
 ### F3 · A3 · potwierdzenie przed odwołaniem sesji
 
 Po upływie pięciu minut użytkownik potwierdza tożsamość w widoku sesji i sam wskazuje operację ponownie. Potwierdzenie nie powtarza wcześniejszego żądania. Test Django wygasza czas uwierzytelnienia. Test przeglądarkowy podstawia jedną odmowę i wykonuje ponowne uwierzytelnienie oraz odwołanie na serwerze testowym. Poprawiono formatowanie próby innego użytkownika zgłoszone przez Ruff.
+
+### F2 · 05 · wyszukiwanie na ekranie 58
+
+Dodano trafność i porządek alfabetyczny w każdej grupie. Trafność preferuje dokładną nazwę i dopasowanie całego pola. Wybór pozostaje po powrocie z rekordu. Poprawiono też przypisanie testu dzwonka do próby 05, która otwiera ekran 58. Próba 58 dotyczy kalendarzy zewnętrznych. Skorygowano podziały paneli na ekranach 35, 40, 57 i 58 według ostatnich pomiarów.
