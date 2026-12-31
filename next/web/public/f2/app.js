@@ -3340,7 +3340,7 @@ function extraPanel(n){
 
  case 45:return stack(heading('Pierwsze pobranie'),between('Do odpowiedzi',inboxWork(selectedMailbox())),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',pendingDecisions()?'Oczekujące decyzje: '+pendingDecisions():'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
- case 12:return stack(heading(esc(directoryName())),esc(s.mail),link(2,'Karta kontaktu'),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
+ case 12:return stack(heading(esc(directoryName())),esc(s.affiliation||'Port'),esc(s.mail),link(2,'Karta kontaktu'),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
  table('Kampania|Stan udziału',[
  ['Porty',participation(s.personPaused,'resumePerson')],
  ['Mariny DE',participation(s.dePaused,'resumeDE')]]))

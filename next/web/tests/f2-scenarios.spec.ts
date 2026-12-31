@@ -893,7 +893,7 @@ test('Próba 30 · Zmiana pracodawcy',async({page})=>{
   await expect(main).toContainText("sprawdź pracodawcę")
   await page.goto('/f2/#/blokady-i-archiwum')
   await expect(main).toHaveAttribute('data-screen','12')
-  await expect(main).toContainText("Udział wstrzymany")
+  await page.locator('[data-archive-contact]').click();await expect(main).toContainText('NowaFirma');await expect(main).toContainText("Udział wstrzymany")
   await expect(main).not.toBeEmpty()
   expect(errors).toEqual([])
   mkdirSync('evidence/scenarios',{recursive:true})
