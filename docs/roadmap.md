@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [41b4dfc](https://github.com/Lipskus/MailLido/actions/runs/52868641120) · 451/451 prób prototypu, **0/67 identycznych PNG**. [Foundation b9a0bb7](https://github.com/Lipskus/MailLido/actions/runs/52870981829) · 9/9 zadań, 400 testów backendu oraz 13 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [9118793](https://github.com/Lipskus/MailLido/actions/runs/52870900901) · 455/455 prób prototypu, **0/67 identycznych PNG**. [Foundation 8fac071](https://github.com/Lipskus/MailLido/actions/runs/52872448374) · 9/9 zadań, 400 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1855,3 +1855,7 @@ Lokalny odbiornik SMTP potwierdził 30 oryginałów w 15 językach. Tekst i HTML
 ### F3 · 59 · zwykła odpowiedź na newsletter
 
 Próba łączy odpowiedź z Message-ID z lokalnego odbiornika SMTP. Sprawdza jednokrotny zapis po podwójnym pobraniu, aktywną listę A, odmowę dla B i brak kolejnego kroku po terminie. Wynik wymaga potwierdzenia w Actions.
+
+### F2 · firmy i F3 · pierwsze uruchomienie
+
+Na ekranie 06 wyszukiwanie obejmuje telefon i ogólny adres Portu. Ostrzeżenie o podobnej firmie wskazuje wiersz po sortowaniu i odświeżeniu. Skorygowano szerokości paneli i nagłówek tabeli. Lokalnie sprawdzono 13 szerokości. Pomiar 9118793 obejmuje 67 porównań i 59 powrotów przed tą zmianą. W [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52872448374/job/163680990761) odrzucono słabe hasło w terminalu, utworzono pierwszego właściciela i otwarto pustą bazę w Chromium.

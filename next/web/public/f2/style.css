@@ -2496,3 +2496,17 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  .salesBoard.fiveStages>.stack>.box{padding:.65em .78em}
  .salesBoard.fiveStages>.stack>.box .between{margin-top:.4em}
 }
+
+.crmList .firmCandidate{background:var(--sel)}
+.crmList .firmCandidate td:first-child{box-shadow:inset 3px 0 var(--accent)}
+@media(min-width:1201px){
+ main[data-screen="6"] .grid.crmList{grid-template-columns:69.5% 30.5%}
+ main[data-screen="6"] .crmList>.bar{padding-block:1.6em}
+ main[data-screen="6"] .crmList>section th{height:3.15em}
+ main[data-screen="6"] .crmList>section td{height:2.99em}
+ main[data-screen="6"] .crmList>.bar h1{font-size:1.85em}
+ main[data-screen="6"] .crmList>aside>.stack>h2:first-child{font-size:1.75em;letter-spacing:-.025em}
+ main[data-screen="6"] .crmList>aside>.stack>h2:not(:first-child){padding-top:1.05em;border-top:1px solid var(--line)}
+ main[data-screen="6"] .crmList>aside :is(input,textarea,select){background:var(--bg);border-color:var(--line)}
+ main[data-screen="6"] .crmList>section td .avatar{font-size:1em}
+}

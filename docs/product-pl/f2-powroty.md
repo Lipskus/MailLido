@@ -1,10 +1,10 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 41b4dfc](https://github.com/Lipskus/MailLido/actions/runs/52868641120) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 9118793](https://github.com/Lipskus/MailLido/actions/runs/52870900901) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
-W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 39 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
+W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload.png, oraz 11.txt z adresem. Różnica dotyczy całej strony w RGBA. Piksele poza wspólnym obszarem liczą się jako zmienione. Obrazy zmieniły się w 38 z 59 prób. Podświetlenie wiersza, przewinięcie i chwilowe powiadomienia też wpływają na wynik. Pomiar nie rozstrzyga o trwałości całego obiektu ani o uprawnieniach drugiego konta.
 
 |Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGBA|
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L472)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L493)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L520)|Pierwszeństwo kampanii|03|„Pauza”|0.967%|
-|[18](../../next/web/tests/f2-scenarios.spec.ts#L544)|Nieznany wynik|27|„Rozliczono #P-1042”|1.570%|
+|[18](../../next/web/tests/f2-scenarios.spec.ts#L544)|Nieznany wynik|27|„Rozliczono #P-1042”|1.550%|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L570)|Dwie waluty|31|„Ponownie otwarta”|0.479%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L591)|Spotkanie nocne|33|„Kontynuacja”|2.897%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L613)|Pauza reguły|32|„Telefon po odpowiedzi”|0.656%|
@@ -40,7 +40,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L826)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
 |[31](../../next/web/tests/f2-scenarios.spec.ts#L848)|Scalenie i stary link|12|„Udział wstrzymany”|7.803%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L874)|Awaria odbioru|43|„Połączona”|1.398%|
-|[33](../../next/web/tests/f2-scenarios.spec.ts#L906)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0.853%|
+|[33](../../next/web/tests/f2-scenarios.spec.ts#L906)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L933)|Zatwierdzenie partii|26|„20 odbiorców”|0.106%|
 |[35](../../next/web/tests/f2-scenarios.spec.ts#L961)|Cofnięcie delegacji|25|Blokada startu partii|0%|
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L989)|Zadanie przed regułą|32|„Omówić ofertę”|0.656%|

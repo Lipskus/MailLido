@@ -99,3 +99,25 @@ test('48 · the three company files fit the original desktop frame',async({page}
  await expect(files).toHaveCount(3)
  await expect(files.last()).toBeInViewport({ratio:1})
 })
+
+test('06 · company search and duplicate hint point to the same record after sorting and reload',async({page})=>{
+ await page.goto('/f2/#/firmy')
+ const search=page.locator('main [name=local]')
+ const domain=page.locator('main [name=domain]')
+ const candidate=page.locator('.crmList tr.firmCandidate')
+ for(const query of ['BIURO@port.example','48000000123']){
+  await search.fill(query)
+  await expect(page.locator('.crmList tbody tr:visible')).toHaveCount(1)
+  await expect(page.locator('.crmList tbody tr:visible')).toContainText('port.example')
+ }
+ await search.fill('')
+ await page.locator('[data-action=sortDirectory]').click()
+ await domain.fill('WWW.PORT.EXAMPLE.')
+ await expect(candidate).toContainText('port.example')
+ await page.reload()
+ await expect(candidate).toHaveCount(1)
+ await expect(candidate.locator('a')).toHaveAttribute('href',await page.locator('#firmMatch a').getAttribute('href')||'missing')
+ await domain.fill('other.example')
+ await expect(candidate).toHaveCount(0)
+ await expect(page.locator('#firmMatch')).toBeEmpty()
+})

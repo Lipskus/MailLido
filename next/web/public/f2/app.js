@@ -951,8 +951,9 @@ function render(){
   const filters=s.directoryFilters?.[id]||{}
   field('local').value=filters.local||''
   if(id===5)field('directoryLang').value=filters.lang||'Wszystkie'
-  else{field('unassigned').checked=!!filters.unassigned;field('openDeals').checked=!!filters.openDeals;firmMatch()}
+  else{field('unassigned').checked=!!filters.unassigned;field('openDeals').checked=!!filters.openDeals}
   sortDirectory();filterDirectory()
+  if(id===6)firmMatch()
  }
  if(id===8&&!denied)filterSegment()
  if(id===58&&!denied)filterResults()
@@ -2600,8 +2601,10 @@ function filterDirectory(){
  rows.forEach(tr=>{
   const i=Number(tr.dataset.source)
   const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate,s.phone].join(' '):i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]):''
-  const detail=id===6&&i>=people.length?s.firmDetails?.['company:'+s.companies[i-people.length]]:null
-  const matches=[tr.textContent,extra,detail?.general,detail?.phone].join(' ').toLocaleLowerCase('pl').includes(query)
+  const detail=id!==6?null:i===0?{general:'biuro@port.example',phone}:s.firmDetails?.['company:'+s.companies[i-people.length]]
+  const digits=query.replace(/[^0-9]/g,'')
+  const matches=[tr.textContent,extra,detail?.general,detail?.phone].join(' ').toLocaleLowerCase('pl').includes(query)||
+   (digits.length>=3&&/^[+()0-9 .-]+$/.test(query)&&detail?.phone?.replace(/[^0-9]/g,'').includes(digits))
   tr.hidden=!matches||(members&&!members.has(directoryIdentity(i)))||(openOnly&&!companies.has(i))||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
   if(!tr.hidden)count++
  })
@@ -2616,8 +2619,9 @@ function firmMatch(){
   const known=i<people.length?i?'marina'+i+'.example':'port.example':s.firmDetails?.['company:'+name]?.domain
   return i!==s.firmIndex&&((company&&company===norm(name))||(domain&&domain===norm(known)))
  })
+ root.querySelectorAll('.crmList>section tbody tr').forEach(tr=>tr.classList.toggle('firmCandidate',Number(tr.dataset.source)===index))
  const match=index<0?'':index<people.length?recordLink(7,index,items[index]):btn('firm:'+index,esc(items[index]),'flat')
- $('#firmMatch').innerHTML=match?'<div class="warning">Podobna firma już istnieje · '+match+'</div>':''
+ $('#firmMatch').innerHTML=match?'<div class="warning"><b>Podobna firma już istnieje</b> · '+match+'</div>':''
 }
 function directory(crm){
  const groups=s.manualGroups||[]
