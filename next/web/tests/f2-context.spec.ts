@@ -6,7 +6,7 @@ test('Segment · podgląd, przecięcie filtrów i zachowanie zatwierdzonego skł
  await expect(page.locator('#segmentCount')).toHaveText('Dopasowane kontakty: 5')
  await hit('localeFilter:PL')
  await expect(page.locator('tbody tr:visible')).toHaveCount(3)
- await expect(page.locator('#segmentSample')).toContainText('kontakt4@port.example')
+ await expect(page.locator('#segmentSample')).toContainText(/kontakt4@marina4\.example[\s\S]*kontakt6@marina6\.example[\s\S]*kontakt8@marina8\.example/)
  await hit('freeze')
  await page.reload()
  await hit('preset:PL')

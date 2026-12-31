@@ -4,7 +4,7 @@ const action=(p:Page,key:string)=>p.locator('[data-action="'+key+'"]').first()
 const row=(p:Page,label:string)=>p.locator('tr').filter({has:p.getByRole('cell',{name:label,exact:true})}).first()
 
 test('10 · restore without resuming either series, then resume one',async({page})=>{
- await page.goto('/f2/#/blokady-i-archiwum')
+ await page.goto('/f2/#/blokady-i-archiwum');await page.locator('[data-archive-contact]').click()
  await action(page,'archivePerson').click()
  await page.reload()
  await expect(row(page,'Porty')).toContainText('Archiwum')
@@ -16,7 +16,7 @@ test('10 · restore without resuming either series, then resume one',async({page
  await expect(row(page,'Porty')).toContainText('Bez pauzy')
  await expect(row(page,'Mariny DE')).toContainText('Pauza')
  await page.goto('/f2/#/do-powiazania')
- await action(page,'stop').click()
+ await action(page,'stop').click();await page.locator('[data-archive-contact]').click()
  await action(page,'resumeDE').click()
  await expect(page.getByRole('status')).toContainText('Blokada')
  await expect(row(page,'Mariny DE')).toContainText('Sprzeciw')
