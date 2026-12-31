@@ -980,7 +980,7 @@ function render(){
   field('local').value=filters.local||''
   if(id===5)field('directoryLang').value=filters.lang||'Wszystkie'
   else{field('unassigned').checked=!!filters.unassigned;field('openDeals').checked=!!filters.openDeals}
-  sortDirectory();filterDirectory()
+  sortDirectory();applyDirectoryColumns();filterDirectory()
   if(id===6)firmMatch()
  }
  if(id===8&&!denied)filterSegment()
@@ -2574,18 +2574,67 @@ function slotPanel(){
  const t=s.recipientSlot
  return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'),t?mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),t.zone+' · '+localClock(t.ms,t.zone),'Operator · Europe/London · '+localClock(t.ms,'Europe/London'))):'Nie wybrano terminu')
 }
+function directoryColumns(settings=s.directoryColumns?.[id]){
+ const labels=id===5?['Kontakt','Firma','Kraj','Język','Opiekun','Następny krok']:['Nazwa','Domena','Kraj','Osoby','Ostatni kontakt','Opiekun']
+ const order=[...new Set([0,...(settings?.order||[]),1,2,3,4,5])].filter(i=>Number.isInteger(i)&&i>=0&&i<labels.length)
+ const hidden=order.filter(i=>i&&settings?.hidden?.includes(i))
+ return {labels,order,hidden}
+}
+function applyDirectoryColumns(){
+ const {order,hidden}=directoryColumns()
+ for(const tr of root.querySelectorAll('.crmList>section table tr')){
+  const cells=[...tr.cells]
+  order.forEach(i=>{
+   const cell=cells[i]
+   cell.dataset.column=i
+   cell.hidden=hidden.includes(i)
+   tr.append(cell)
+  })
+ }
+}
+function editColumns(action,key){
+ const {labels,order,hidden}=directoryColumns()
+ if(action==='viewColumns'){
+  show('<section class="viewManager" data-columns>'+stack(heading('Układ kolumn'),labels[0]+' pozostaje na początku.',
+   ...order.slice(1).map(i=>'<div class="row" data-column-row="'+i+'">'+check('column'+i,labels[i],!hidden.includes(i))+spacer+
+   ['Up','Down'].map((direction,j)=>btn('column'+direction+':'+i,j?'↓':'↑').replace('<button','<button aria-label="'+labels[i]+(j?' niżej':' wyżej')+'"')).join('')+'</div>'),
+   row(btn('viewManager','Anuluj'),btn('columnReset','Domyślny układ'),btn('columnApply','Zastosuj','primary')))+'</section>')
+  field('column'+order[1]).focus()
+  return
+ }
+ const list=dialog.querySelector('[data-columns]')
+ if(!list||!dialog.open)return
+ const rows=[...list.querySelectorAll('[data-column-row]')]
+ if(action==='columnApply'||action==='columnReset'){
+  const indices=rows.map(r=>Number(r.dataset.columnRow))
+  s.directoryColumns??={}
+  s.directoryColumns[id]=action==='columnReset'?null:{order:[0,...indices],hidden:indices.filter(i=>!field('column'+i).checked)}
+  dialog.close()
+  render()
+  root.querySelector('[data-action=viewManager]')?.focus()
+  return
+ }
+ const pos=rows.findIndex(r=>r.dataset.columnRow===key)
+ const up=action==='columnUp'
+ const other=rows[pos+(up?-1:1)]
+ if(pos<0||!other)return
+ if(up)other.before(rows[pos])
+ else other.after(rows[pos])
+ rows[pos].querySelector('[data-action="'+action+':'+key+'"]').focus()
+}
 function savedDirectoryView(action,key){
  if(![5,6].includes(id)||delegate||limited()||s.workspace)return
+ if(action==='viewColumns'||action.startsWith('column'))return editColumns(action,key)
  const views=s.directoryViews?.[id]||[]
  const index=Number(key),entry=views[index]
- const active=()=>({filters:{...s.directoryFilters?.[id]},group:id===5?s.directoryGroup||'':'',order:s.directoryOrder?.[id]||0})
- const describe=({filters,group,order})=>esc([filters.local,group,filters.lang!=='Wszystkie'&&filters.lang,
+ const active=()=>({columns:structuredClone(s.directoryColumns?.[id]||null),filters:{...s.directoryFilters?.[id]},group:id===5?s.directoryGroup||'':'',order:s.directoryOrder?.[id]||0})
+ const describe=({filters,group,order,columns})=>esc([columns&&'Własny układ kolumn',filters.local,group,filters.lang!=='Wszystkie'&&filters.lang,
   filters.openDeals&&'Z otwartą szansą',filters.unassigned&&'Bez pracowników',
   order===1?'A–Z':order===-1?'Z–A':'Kolejność domyślna'].filter(Boolean).join(' · '))
  const open=()=>{
   const listing=views.map((view,i)=>({view,i})).sort((a,b)=>Number(!!b.view.pinned)-Number(!!a.view.pinned))
   show('<section class="viewManager">'+stack(heading(id===5?'Moje widoki kontaktów':'Moje widoki firm'),
-   'Zapisujesz filtry i kolejność. Zaznaczenie wierszy i edytowany formularz pozostają osobno.',
+   btn('viewColumns','Kolumny i kolejność'),'Zapisujesz filtry, sortowanie i układ kolumn. Zaznaczenie wierszy i edytowany formularz pozostają osobno.',
    row(input('viewName','Nazwa widoku','','text','maxlength="60"'),btn('viewAdd','Zapisz bieżący widok','primary')),
    '<small>'+describe(active())+'</small>','<div role="alert"></div>',
    ...listing.map(({view,i})=>box(row(btn('viewLoad:'+i,esc(view.name),'flat'),view.pinned?tag('Przypięty'):''),
@@ -2609,7 +2658,7 @@ function savedDirectoryView(action,key){
   const copy=action==='viewCopy'
   return show('<section class="viewManager">'+stack(heading(copy?'Kopia widoku':'Zmień widok'),
    input('viewName','Nazwa widoku',entry.name+(copy?' · kopia':''),'text','maxlength="60"'),
-   '<small>'+describe(entry)+'</small>',copy?'':check('replaceFilters','Zastąp filtry i kolejność bieżącymi'),
+   '<small>'+describe(entry)+'</small>',copy?'':check('replaceFilters','Zastąp filtry, sortowanie i kolumny bieżącymi'),
    '<div role="alert"></div>',row(btn('viewManager','Anuluj'),btn((copy?'viewDuplicate:':'viewChange:')+index,'Zapisz','primary')))+'</section>')
  }
  if(['viewAdd','viewChange','viewDuplicate'].includes(action)){
@@ -2635,6 +2684,8 @@ function savedDirectoryView(action,key){
   s.directoryOrder??={}
   s.directoryFilters[id]={...entry.filters}
   s.directoryOrder[id]=entry.order
+  s.directoryColumns??={}
+  s.directoryColumns[id]=structuredClone(entry.columns||null)
   dialog.close()
   render()
   root.querySelector('[data-action=viewManager]')?.focus()
@@ -2725,7 +2776,8 @@ function filterDirectory(){
   const digits=query.replace(/[^0-9]/g,'')
   const matches=[tr.textContent,extra,detail?.general,detail?.phone].join(' ').toLocaleLowerCase('pl').includes(query)||
    (digits.length>=3&&/^[+()0-9 .-]+$/.test(query)&&detail?.phone?.replace(/[^0-9]/g,'').includes(digits))
-  tr.hidden=!matches||(members&&!members.has(directoryIdentity(i)))||(openOnly&&!companies.has(i))||(emptyOnly&&tr.cells[3].textContent!=='0')||(lang!=='Wszystkie'&&tr.cells[3].textContent!==lang)
+  const filterValue=tr.querySelector('[data-column="3"]').textContent
+  tr.hidden=!matches||(members&&!members.has(directoryIdentity(i)))||(openOnly&&!companies.has(i))||(emptyOnly&&filterValue!=='0')||(lang!=='Wszystkie'&&filterValue!==lang)
   if(!tr.hidden)count++
  })
  if(id===5)selectionStatus()
@@ -4802,6 +4854,7 @@ function extra(a,k){
  }
  case 'choose':if(s.fields[14]?.body||s.attached){if(!confirm('Zastąpić bieżący szkic i usunąć załącznik?'))return}
   s.fields[14]={to:annaAddresses[k],subject:''};s.compose='';s.attached=false;s.oldFile=false;delete s.remind;delete s.log[14];location.hash=url(14);break
+ case 'viewColumns':case 'columnReset':case 'columnApply':case 'columnUp':case 'columnDown':
  case 'viewManager':case 'viewAdd':case 'viewLoad':case 'viewPin':case 'viewRemove':
  case 'viewDelete':case 'viewApply':case 'viewEdit':case 'viewCopy':case 'viewChange':
  case 'viewDuplicate':return savedDirectoryView(a,k)

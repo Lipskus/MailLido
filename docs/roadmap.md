@@ -1919,3 +1919,7 @@ W [b96fe74](https://github.com/Lipskus/MailLido/actions/runs/52875500578) przesz
 ### F2 · pomiary 7dcfee9
 
 463/463 prób. Niezależnie przeliczono 67 porównań z F1, 134 pomiary szerokości i 59 powrotów. Po wygaśnięciu komunikatów 56/59 identycznych par przed i po odświeżeniu. W 16, 25 i 30 różniło się 3344 pikseli na samym dole widoku. Treść, pola, panele i akcje były zgodne w 59 próbach.
+
+### F2 · A0 · kolumny 05 i 06
+
+Moje widoki przechowują widoczność i kolejność pól. Nazwa zostaje na początku. Układ można przywrócić do domyślnego. Filtr nadal korzysta z właściwego pola po jego ukryciu lub przesunięciu. Lokalnie potwierdzono powrót do 7 kontaktów DE i pustej listy firm bez pracowników. Dwie próby Chromium do sprawdzenia w CI.

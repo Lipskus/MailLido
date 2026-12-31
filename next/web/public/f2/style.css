@@ -1096,10 +1096,10 @@ main :is(h1,h2)[tabindex="-1"]:focus-visible{outline:2px solid var(--accent);out
  .crmList>section table{font-size:.98em}
  .crmList>section :is(td,th){padding-inline:.5em}
  .crmList>section td .row .avatar{font-size:.84em}
- .crmList>section td:nth-child(2){color:inherit}
- main[data-screen="6"] .crmList>section td:nth-child(2){color:var(--accent)}
+ .crmList>section td[data-column="1"]{color:inherit}
+ main[data-screen="6"] .crmList>section td[data-column="1"]{color:var(--accent)}
  main[data-screen="6"] .crmList>section td{height:3.34em}
- main[data-screen="6"] .crmList>section td:nth-child(4){text-align:center}
+ main[data-screen="6"] .crmList>section td[data-column="3"]{text-align:center}
  main[data-screen="5"] .crmList>section td{height:2.87em}
  .crmList>aside{padding:1.25em 1.4em}
  .crmList>aside>h2:first-child{font-size:1.64em;letter-spacing:-.025em}
