@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation d2e4b16](https://github.com/Lipskus/MailLido/actions/runs/52942156914) · 9/9 zadań, 689 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation a229b0d](https://github.com/Lipskus/MailLido/actions/runs/52943359423) · 9/9 zadań, 693 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2767,3 +2767,9 @@ Na 04 i 67 kwota prowadzi do właściwej szansy, a branża dotyczy aktualnej fir
 ### F2 · 04 i 27 · szeroki pulpit
 
 Kontrola geometrii po dodaniu branży i szansy wykazała, że przy 1920 px adres zawijał ostatnią literę do drugiego wiersza. Karta pokazuje maksymalnie dwie kolumny. [Test](../next/web/tests/f2-phone-context.spec.ts#L245) sprawdza widoczność oraz liczbę wierszy adresu w PL i DE przy 1440, 1586, 1920 oraz 2560 px. Wszystkie cztery przypadki przeszły lokalnie. Oczekujemy na kontrolę GitHub Actions.
+
+### F3 · potwierdzenie prób 25, 31, 59 oraz lokalna kontrola F2
+
+[Foundation a229b0d](https://github.com/Lipskus/MailLido/actions/runs/52943359423) zakończyło 9/9 zadań. [Backend](https://github.com/Lipskus/MailLido/actions/runs/52943359423/job/163914794561) 693/693 po rozszerzeniu próby starego linku. CRM 16/16, odzyskiwanie 5/5, obsługa publiczna 46/46, ponowienie zdarzeń po awarii i 15 języków. Zero prób SMTP dotyczy testu integracji rezygnacji. Osobne testy dostarczania używają lokalnego odbiornika.
+
+Lokalnie po zmianie kolumn na 04 przeszło 18/18 prób. Przy 360, 390, 1440 i 1920 px kontrola 67 tras nie wykazała przycięcia, podziału słowa ani przesłonięcia środka kontrolki. W tym samym lokalnym Chromium średnia dużych różnic spadła z 13,12% dla aafb67d do 12,69%. Wynik lokalny jest odrębny od raportu GitHub Actions.
