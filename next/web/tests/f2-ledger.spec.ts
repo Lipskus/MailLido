@@ -261,6 +261,7 @@ test('11 · wyszukiwanie w folderze respektuje skrzynkę i zostawia szkic przy n
  await search.click()
  await query.fill('Marta')
  await page.keyboard.press('Escape')
+ await expect(page.locator('dialog')).not.toBeVisible()
  await expect(search).toBeFocused()
  await expect(draft).toHaveValue('Odpowiedź tylko dla Marty')
 })

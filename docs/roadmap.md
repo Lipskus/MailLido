@@ -2563,3 +2563,9 @@ Szkic wyniku rozmowy zapisuje się przy wybranym kontakcie. Po zamknięciu okna 
 Wybór „Termin” porządkuje zadania w obrębie grupy według daty i godziny. Ten sam sposób porównania stosuje się do najbliższego terminu. Wcześniej porównanie napisów stawiało 1 lutego przed 24 stycznia. Próba obejmuje obydwa formaty daty, utrzymanie szkicu i wybranego telefonu po zmianie motywu. Na 67 zmieniono wysokość wierszy i pola zaznaczenia. Na 38 zmniejszono pionowe odstępy na dużych ekranach.
 
 [7f79470](https://github.com/Lipskus/MailLido/actions/runs/52919945908) · 566/566 testów, w tym godzina próby obu kopii i jej wycofanie. W tym przebiegu nadal występuje podział podpisu na ekranie 38. Poprawkę sprawdza [2123668](https://github.com/Lipskus/MailLido/actions/runs/52921336916).
+
+### F2 · wyszukiwanie i szablon w korespondencji
+
+[2868655](https://github.com/Lipskus/MailLido/actions/runs/52920795413) i [7e54b13](https://github.com/Lipskus/MailLido/actions/runs/52921045869) wykazały brak powrotu do lupy po Esc przy wpisanym zapytaniu. Obsługa Esc zamyka okno i ustawia fokus przy wyszukiwaniu. W historii kampanii zachowano zaznaczenie i stronę odbiorców. Zapisany szkic telefonu jest wspólny dla karty i planu dnia.
+
+14 → Szablony · można obejrzeć aktualną wersję, wrócić do listy, anulować i wstawić kopię na końcu wiadomości. Wstawienie nie zmienia adresów, załączników ani roboczej wersji w bibliotece. Bez wysłania. Dodano próbę w f2-template-history.

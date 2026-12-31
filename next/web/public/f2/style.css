@@ -3794,3 +3794,7 @@ main[data-screen="60"] .auth .installChoices>.box:focus-within{outline:2px solid
  .ops .opsTeam .stack>.scroll{margin-top:.42em}
  .ops .opsTeam td,.ops .opsTeam th{padding-block:.5em}
 }
+
+.letterTemplates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.35em}
+.letterTemplates button{text-align:left;overflow-wrap:anywhere;border-bottom:1px solid var(--line);border-radius:0}
+.letterExample{white-space:pre-wrap;overflow-wrap:anywhere;max-height:46dvh;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:.5em;padding:1em}

@@ -215,7 +215,7 @@ function handlePeer(data){
   }
   shareState()
   team.postMessage({kind:'receipt',token:data.token,message})
-  if(data.action==='send'&&id===1||data.action==='match'&&id===2||data.action==='withdraw'&&([10,25,49,58].includes(id)||id===1&&dialog.querySelector('[name=folderQuery]'))){
+  if(data.action==='send'&&id===1||data.action==='match'&&id===2||data.action==='withdraw'&&([10,25,49,58].includes(id)||id===1&&dialog.open&&dialog.querySelector('[name=folderQuery]')||id===14&&dialog.open&&dialog.querySelector('.letterTemplates,.letterExample'))){
    dialog.close();render()
   }
   if(data.action==='withdraw'&&s.withdrawn&&[1,66].includes(id)){
@@ -2135,6 +2135,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.isComposing&&!dialog.open&&e.target.matches('.auth input')){
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
+ }
+ if(e.key==='Escape'&&!e.isComposing&&dialog.open&&dialog.querySelector('[name=folderQuery]')){
+  e.preventDefault()
+  dialog.close()
+  root.querySelector('[data-action=findInFolder]')?.focus({preventScroll:true})
+  return
  }
  if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&panelOrigin&&(root.querySelector('.detailBack')?.parentElement||root.querySelector(panelOrigin.selector))?.contains(e.target)){
   e.preventDefault();return returnToRecord()
@@ -5555,7 +5561,7 @@ function screen(n){
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
- case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(btn('letterTemplates','Szablony'),s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
  case 16:return archiveView()
  case 17:{
@@ -7098,6 +7104,31 @@ function extra(a,k){
   location.hash=url(1)+'?person='+key
   notice('Wiadomość zapisana w Wysłanych · symulacja')
   break
+ }
+ case 'letterTemplates':{
+  if(id!==14||s.withdrawn||limited()||delegate)return notice('Brak dostępu do szablonów.')
+  const list=templateLibrary().map(({index,current})=>btn('letterPreview:'+index,esc(current.name)+' · PL · v'+current.version,'flat')).join('')
+  return show(stack(heading('Szablony zespołu'),'<div class="letterTemplates">'+list+'</div>',link(28,'Zarządzaj szablonami')))
+ }
+ case 'letterPreview':case 'letterInsert':{
+  if(!dialog.open||id!==14||limited()||delegate||s.withdrawn)return notice('Brak dostępu do szablonów.')
+  const version=templateLibrary()[+k]?.current
+  if(!version)return
+  if(a==='letterPreview'){
+   show(stack(heading(esc(version.name)+' · PL · v'+version.version),'<p class="letterExample">'+esc(version.body)+'</p>',
+    'Wstawisz kopię na końcu wiadomości. Sprawdź powitanie, podpis i adresy.',
+    row(btn('letterTemplates','Wróć do listy'),btn('letterInsert:'+k,'Wstaw na końcu','primary'))))
+   dialog.querySelector('[data-action=letterTemplates]').focus()
+   return
+  }
+  if(!dialog.querySelector('.letterExample')||dialog.querySelector('.letterExample').textContent!==version.body)return notice('Otwórz aktualny podgląd.')
+  dialog.close()
+  const body=field('body')
+  body.value+=(body.value?'\n\n':'')+version.body
+  body.dispatchEvent(new Event('input',{bubbles:true}))
+  body.focus()
+  body.setSelectionRange(body.value.length,body.value.length)
+  return
  }
  case 'compose':{
   if(!accounts().includes(val('sender'))||inactiveAccount(val('sender')))return notice('Skrzynka jest nieaktywna.')
