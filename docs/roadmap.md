@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956) · 680/680 prób prototypu, **0/67 identycznych PNG**, średnio 13,41% dużych różnic. [Foundation e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807923) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · 685/685 prób prototypu, **0/67 identycznych PNG**, średnio 13,44% dużych różnic. [Foundation b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058119) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Dwa pakiety prac
 
@@ -17,7 +17,9 @@
 
 Dla wersji e792995 w porównaniu z [d025464](https://github.com/Lipskus/MailLido/actions/runs/53010821691) zmalał udział dużych różnic na 13, 26, 30, 55 i 67. Po zwiększeniu kontrastu wzrósł na 01, 02, 15, 21, 22, 40 i 66, najwyżej o 0,081 punktu procentowego na 02. Na pozostałych 55 ekranach liczba dużych różnic się nie zmieniła.
 
-**Kampanie 22–25.** Edytor rozróżnia Martę i centralę. Reguły kontaktu pokazują zapisany wyjątek, a kontrola treści odrzuca m.in. słowo NONSTOP i zmienioną ścieżkę rezygnacji. Harmonogram pokazuje wykluczenie regionalne i ostatnią synchronizację skrzynek. Przed próbą i po uruchomieniu można porównać cztery kopie z dwóch kont w PL i DE. Trwa próba kampanii w CI.
+**Kampanie 22–25.** Edytor rozróżnia Martę i centralę. Reguły kontaktu pokazują zapisany wyjątek, a kontrola treści odrzuca m.in. słowo NONSTOP i zmienioną ścieżkę rezygnacji. Harmonogram pokazuje wykluczenie regionalne i ostatnią synchronizację skrzynek. Przed próbą i po uruchomieniu można porównać cztery kopie z dwóch kont w PL i DE. Sprawdzono rozdzielenie treści Marty i centrali, rezygnację, harmonogram regionalny i cztery wersje przed próbą oraz po starcie.
+
+**Geometria 67 ekranów.** Po sprawdzeniu wersji b72b29b skorygowano szerokości paneli. Dodano [96 pomiarów](../next/web/tests/f2-task-locale.spec.ts#L253) na 67 trasach w wymiarach makiet. Test porównuje położenie krawędzi i osi formularzy z tolerancją 3 px. Lokalnie przeszło 131/131 prób oraz 11/11 kontroli układu i kontrastu. Trwa weryfikacja geometrii w CI.
 
 **Co pozostaje do odbioru**
 
@@ -36,7 +38,7 @@ Dla wersji e792995 w porównaniu z [d025464](https://github.com/Lipskus/MailLido
 |F0.1 · tekst|Rozstrzygnięcia A0–U8, poprawione 01 i 02, próby 03–40|Przejście tekstowe 01, 02a i 02b ujawniło potrzeby opisane w F0.2.|
 |F0.2 · specyfikacja|[19 decyzji i przypisanie do prób](product-pl/README.md), cztery rodzaje K5, poprawione 01–02 i nowe 41–59|Zakres zaakceptowany. Zachować w F1 próby 01, 02a/b i 59: kolizja kontaktu, przekazanie i powrót zadania, brak odpowiedzi, zwykły tekst bez subskrypcji, sprzeciw. Odbiór produktu pozostaje otwarty.|
 |F1 · kierunek przyjęty|[Galeria i stan ekranów](product-pl/f1/galeria.md). Wzorzec: poczta z zadaniem, relacja z historią i planem, kampania z partiami. 04–13 praca i CRM, 14–28 poczta i kampanie, 29–42 sprzedaż, plan, raporty i integracje, 43–67 ustawienia, dostęp i warianty. [Korekty obowiązujące w F2](product-pl/f1/przeglad.md).|Bez podpowiedzi wskaż adresata i firmę, opiekuna, rodzaj zapisu, kolejny krok i termin lub powód pauzy oraz powrót. Oceń gęstość według A0. Porównaj błędy i powroty z Sekaro.|
-|F2 · w toku · [59 prób, 67 ekranów, 680 testów](https://github.com/Lipskus/MailLido/actions/runs/53018807956) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
+|F2 · w toku · [59 prób, 67 ekranów, 685 testów](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
 |F3 · próby podstawowe zaliczone w CI · katalog v2 tylko w testach|[Wyniki i pozostałe prace](product-pl/f3.md) · A0–A3, U4–U6: organizacja, prawa, dziennik, tożsamość osoby i adresu, granica CRM/publiczna, blokady, historia zmian|03–05, 22, 25, podstawy uprawnień i blokad dla 41–42, 59. Dwie sesje, utrata prawa w trakcie, izolacja, wykrycie rozbieżności i ponowienie zdarzeń, bez pełnego odtwarzania hostów. Bez otwierania produkcyjnej wysyłki.|
 |F4 · praca bez kampanii|C1–C9, P1–P5, S1–S4, U1–U3. Przed wysyłką: K9, limity K6, blokady i prawa; marketing niedostępny do F5. SMTP/IMAP, skrzynka wspólna, pliki, sprzedaż i przypomnienia|02, 05–13, 18 dla P3, 19–20, 23, 29, 33, 35, 37, 39, 43–44, 47–48, 50, 52. Delegowanie, kontrola odpowiedzi, aktywności, cofanie importu, zaproszenia, biblioteka P4 i rezerwa U1. Tydzień pracy również bez usługi publicznej, trwałe dane po restarcie i rzeczywisty odbiornik testowy.|
 |F5 · kampanie|K1–K10, R3, U5–U6. Korespondencja, Cold mailing, Marketing i Newsletter. Wersje, skład, języki, testy, wieloskrzynkowa kolejka, kontrola odpowiedzi i rezygnacji|01, 08, 10, 14–19, 25, 30–32, 34, 38, 40–42, 45–46, 51, 53–56, 59. Dwa równoległe procesy, awaria przy wysyłce, zgodność podglądu z listem i wyników z dowodami.|
@@ -3013,3 +3015,7 @@ W [próbie 8647e01](https://github.com/Lipskus/MailLido/actions/runs/53014407895
 ### F2 · pomiar e792995
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/53018807956) · 680/680 testów, w tym 602 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,41% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
+
+### F2 · pomiar b72b29b
+
+[Chromium](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · 685/685 testów, w tym 607 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,44% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.

@@ -1,23 +1,23 @@
 # MailLido · porównanie 67 ekranów i 59 scenariuszy
 
-[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956)
+[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061)
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [8e128f0](https://github.com/Lipskus/MailLido/actions/runs/53016669950). Średni udział dużych różnic wynosi 13.41%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956). Średni udział dużych różnic wynosi 13.44%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
 
-Dla e792995 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 32 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 973.4 px, ekran 5 — 983.8 px, ekran 6 — 1006.9 px.
+Dla b72b29b CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 32 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 973.4 px, ekran 5 — 983.8 px, ekran 6 — 1006.9 px.
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Asercje obejmują 67 tras. Raport przeglądarkowy dodatkowo rejestruje kolejność pierwszych wejść. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
-Na tle [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,41%. Udział dużych różnic spadł na 55 ekranach. Wzrósł na ekranach 6, 14, 18, 33, 37, 38, 39, 43, 47, 50, 51, 52. Na 64 ekranach wzrósł w co najmniej jednej części.
+Na tle [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,44%. Udział dużych różnic spadł na 52 ekranach. Wzrósł na ekranach 6, 14, 18, 22, 23, 25, 33, 37, 38, 39, 43, 47, 50, 51, 52. Na 64 ekranach wzrósł w co najmniej jednej części.
 
-Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych różnic w siatce 3 × 3. Procent obok nazwy dotyczy tylko tej części. Oddzielnie porównano całe obrazy z poprzednim pomiarem. Mniejszy udział dużych różnic ma 0 ekranów, większy 7, identyczny 60. Porównanie wykorzystuje liczbę pikseli przed zaokrągleniem.
+Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych różnic w siatce 3 × 3. Procent obok nazwy dotyczy tylko tej części. Oddzielnie porównano całe obrazy z poprzednim pomiarem. Mniejszy udział dużych różnic ma 1 ekranów, większy 3, identyczny 63. Porównanie wykorzystuje liczbę pikseli przed zaokrągleniem.
 
 |PNG|Wymaganie|Trasa|Próby|Wymiar|Różne|Duże|Δ p.p.|Obszar|Obserwacja z porównania pierwszego widoku|
 |---|---|---|---|---|---:|---:|---:|---|---|
-|[1](f1/01-poczta.png)|P1 P2|`/f2/#/poczta/marta`|11, 12, 13, 18, 27, 33, 36, 37, 41, 43, 44, 47, 57|1586 × 992|69.01%|13.43%|+0.03|środkowa lewa · 22.59%|Wyszukiwanie w obrębie folderu respektuje skrzynkę. Listy pochodzą z danych demonstracyjnych. F1 wymaga zwykłego tekstu, więc edytor pomija formatowanie HTML z PNG. Przycisk wysyłki i zachowanie szkicu sprawdzono przy ośmiu rozmiarach okna.|
-|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|68.77%|14.75%|+0.08|środkowa prawa · 21.58%|Rozmowa telefoniczna ma osobny szkic dostępny również w planie dnia. Własne wpisy zachowują autora i czas. Rozmowa i telefon pojawiają się w historii po wykonaniu czynności. Po zmianie opiekuna karta pokazuje nową osobę. Zakładka Historia mieści się przy 320 px.|
+|[1](f1/01-poczta.png)|P1 P2|`/f2/#/poczta/marta`|11, 12, 13, 18, 27, 33, 36, 37, 41, 43, 44, 47, 57|1586 × 992|69.01%|13.43%|0.00|środkowa lewa · 22.59%|Wyszukiwanie w obrębie folderu respektuje skrzynkę. Listy pochodzą z danych demonstracyjnych. F1 wymaga zwykłego tekstu, więc edytor pomija formatowanie HTML z PNG. Przycisk wysyłki i zachowanie szkicu sprawdzono przy ośmiu rozmiarach okna.|
+|[2](f1/02-karta-klienta.png)|C2|`/f2/#/kontakty/marta`|29|1586 × 992|68.77%|14.75%|0.00|środkowa prawa · 21.58%|Rozmowa telefoniczna ma osobny szkic dostępny również w planie dnia. Własne wpisy zachowują autora i czas. Rozmowa i telefon pojawiają się w historii po wykonaniu czynności. Po zmianie opiekuna karta pokazuje nową osobę. Zakładka Historia mieści się przy 320 px.|
 |[3](f1/03-kampania.png)|K2 K3|`/f2/#/kampanie/porty`|05, 17|1586 × 992|67.52%|14.31%|0.00|środkowa lewa · 18.54%|Historia kampanii otwiera się bez opuszczania strony odbiorców. Zapisuje skutki operacji grupowych. Dane kolejnych uczestników i terminy wynikają z kwalifikacji. Udziały zatrzymane przed startem pozostają poza liczbą rozpoczętych wysyłek.|
 |[4](f1/04-dzisiaj.png)|A2|`/f2/#/dzisiaj`|04|1586 × 992|69.11%|15.40%|0.00|środkowa lewa · 23.22%|Wątek pokazuje nadawcę i temat. Pasek akcji pod krótką rozmową mieści się u dołu kadru. Karta pokazuje branżę aktualnej firmy, numer telefonu i kwotę powiązanej szansy. Maksymalnie dwie kolumny. Adres sprawdzany po polsku i niemiecku. Grupy wynikają z rzeczywistych terminów próby.|
 |[5](f1/05-kontakty-i-edycja-osoby.png)|C1 C3|`/f2/#/kontakty-i-edycja-osoby`|06, 08, 30, 50|1586 × 992|72.58%|16.28%|0.00|środek · 23.35%|Nazwane widoki zachowują filtr, sortowanie i układ kolumn. Formularz kontaktu i dane w tabeli różnią się od koncepcji. Zmiana opiekuna obejmuje tylko widoczne zaznaczenia. Filtr rozpoznaje też numer zapisany bez spacji i kontakt lokalny bez e-maila.|
@@ -37,10 +37,10 @@ Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych r
 |[19](f1/19-nowa-kampania.png)|K1 K5|`/f2/#/nowa-kampania`|59|1586 × 992|34.74%|11.13%|0.00|środkowa lewa · 16.88%|Nazwa musi być odróżnialna od istniejących kampanii. Wybór rodzaju pokazuje format i warunki newslettera. Piętnaście języków ma osobne próbki.|
 |[20](f1/20-porty-przeglad.png)|K2|`/f2/#/porty-przeglad`|01|1586 × 992|76.79%|15.09%|0.00|środkowa prawa · 27.31%|Środek pokazuje postęp, najbliższe wysyłki, wyjątki i odpowiedzi. Dwie karty w prawej kolumnie porównują wyniki. Historia zawiera zdarzenia kampanii.|
 |[21](f1/21-kwalifikacja-odbiorcow.png)|K3|`/f2/#/kwalifikacja-odbiorcow`|01, 41|1586 × 992|67.65%|15.46%|0.00|środkowa lewa · 19.31%|Opiekun odnosi się do osoby. Podgląd wykluczenia zachowuje szkic decyzji dla Marty. Dodano wiersz z otwartą szansą i kontrolę K5.|
-|[22](f1/22-tresc-i-kroki.png)|K4|`/f2/#/tresc-i-kroki`|14, 15, 45|1586 × 992|70.06%|10.84%|0.00|środkowa prawa · 16.27%|Niezależne szkice PL i DE oraz A/B. Zmiana treści wpływa na podgląd. Narzędzia HTML pominięto dla zwykłego tekstu. Położenie podglądu odbiega od koncepcji.|
-|[23](f1/23-zasady-kontaktu.png)|K5|`/f2/#/zasady-kontaktu`|41|1586 × 992|73.06%|14.17%|0.00|dolna prawa · 16.04%|Blokada całej wysyłki ma pierwszeństwo przed wyjątkiem. Po prawej wynik reguł i powiązana szansa. Zasady obowiązkowe pokazano bez przełączników.|
-|[24](f1/24-nadawcy-i-czas.png)|K6|`/f2/#/nadawcy-i-czas`|17, 38, 46, 55, 56|1586 × 992|60.63%|13.16%|0.00|górna lewa · 15.46%|Prognoza PL i DE przelicza się z planu. Do 850 px karta odróżnia skrzynkę i Reply-To. Dane i kolumny pozostały inne niż w PNG.|
-|[25](f1/25-kontrola-i-start.png)|K7|`/f2/#/kontrola-i-start`|01, 32, 34, 35|1586 × 992|81.14%|12.86%|0.00|dolna lewa · 17.04%|Ocena gotowości i cztery próbki PL i DE dla dwóch nadawców. Zakres kontroli jest szerszy niż na PNG.|
+|[22](f1/22-tresc-i-kroki.png)|K4|`/f2/#/tresc-i-kroki`|14, 15, 45|1586 × 992|39.68%|11.52%|+0.67|środkowa prawa · 17.26%|Podgląd Marty i centrali, osobne warianty PL i DE. Widoczne pole wyboru kontaktu i zasady postępowania z brakiem danych. Brak narzędzi HTML zgodnie z F1.|
+|[23](f1/23-zasady-kontaktu.png)|K5|`/f2/#/zasady-kontaktu`|41|1586 × 992|73.08%|14.57%|+0.40|dolna prawa · 17.81%|Wynik kontaktu pokazuje przyczynę wymaganej decyzji i zapisany wyjątek. Odstępy i zawartość karty różnią się od koncepcji.|
+|[24](f1/24-nadawcy-i-czas.png)|K6|`/f2/#/nadawcy-i-czas`|17, 38, 46, 55, 56|1586 × 992|48.79%|13.08%|-0.08|górna lewa · 15.42%|Konta pokazują ostatnią synchronizację, limit i rezerwę. Prognoza PL i DE odzwierciedla wyłączenie poniedziałku. Kolumny różnią się od PNG.|
+|[25](f1/25-kontrola-i-start.png)|K7|`/f2/#/kontrola-i-start`|01, 32, 34, 35|1586 × 992|81.10%|13.25%|+0.39|dolna lewa · 17.41%|Wybór jednej z czterech wersji PL i DE przed próbą i po zatwierdzeniu. Szkic +20 zgodnie z F1. Podgląd i treść sekcji startowej różnią się od makiety.|
 |[26](f1/26-kolejka-wysylek.png)|K8|`/f2/#/kolejka-wysylek`|34, 42|1586 × 992|69.34%|17.94%|0.00|dolna lewa · 28.21%|Na górze widać daty w dwóch wierszach i wykorzystanie limitu każdej skrzynki. W podglądzie są godziny lub przyczyna wstrzymania. Po zmianie kolejności podgląd pozostaje przy wybranym odbiorcy. Każda skrzynka pokazuje zaplanowaną liczbę wiadomości Porty i pojemność do końca tygodnia, z uwzględnieniem limitów i rezerwy. W zamkniętym dniu nie ma nowych przydziałów. Zmiana dnia zachowuje filtry. Strzałki zmieniają zaznaczoną partię i jej podgląd bez przenoszenia fokusu. Pole wyszukiwania zostawia miejsce na ikonę.|
 |[27](f1/27-nieznany-wynik-wysylki.png)|K9|`/f2/#/nieznany-wynik-wysylki`|18, 33|1586 × 992|69.48%|16.25%|0.00|środkowa lewa · 23.07%|Zerwanie po przekazaniu treści, wynik nieznany. Cztery decyzje w formularzu. Zaznaczenie i kopiowanie identyfikatora działają również w widoku telefonu. Widok kopii ma siedem wydzielonych prób bez zapisu.|
 |[28](f1/28-szablony.png)|K10|`/f2/#/szablony`|14|1586 × 992|71.73%|12.83%|0.00|środkowa lewa · 18.50%|Lista z nazwą, językiem, wersją i datą zapisu. Brak czasu starszej wersji oznaczono kreską. Własne szkice, filtr i porównanie dostępne bez nadpisywania źródła.|
@@ -84,11 +84,11 @@ Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych r
 |[66](f1/66-widok-mobilny.png)|A0|`/f2/#/widok-mobilny`|27|992 × 1586|46.31%|12.47%|0.00|środkowa lewa · 22.61%|Gwiazdka i etykieta wątku są wspólne z pocztą. Rozwinięte zadanie zachowuje dostęp do rozmowy i zakładek. Kontrola uwzględnia przewijanie wnętrza panelu.|
 |[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.30%|21.17%|0.00|dolna środkowa · 29.50%|Filtry są nad agendą. Kolor opiekuna jest niezależny od kolejności zadań. Zaznaczenie, kolejność i szkic wspólne z widokiem jasnym. Kwota prowadzi do właściwej szansy. Pozycja telefonu zależy od terminu. Konto Marty z makiety pominięto zgodnie z F1. Licznik pokazuje pozycję sprawy w bieżącym widoku. Na końcu listy fokus przechodzi na strzałkę powrotu. Esc przywraca wybrany wiersz.|
 
-## Wynik odbioru e792995
+## Wynik odbioru b72b29b
 
-Względem [8e128f0](https://github.com/Lipskus/MailLido/actions/runs/53016669950) udział dużych różnic zmienił się dla następujących widoków — ekran 1 (+0,034 p.p.), ekran 2 (+0,081 p.p.), ekran 15 (+0,002 p.p.), ekran 21 (+0,002 p.p.), ekran 22 (+0,001 p.p.), ekran 40 (+0,001 p.p.), ekran 66 (+0,001 p.p.). W obu motywach potwierdzono kontrast wybranych elementów na 01, 02, 15, 21, 22, 27, 40 i 50.
+Względem [e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956) udział dużych różnic zmienił się dla następujących widoków — ekran 22 (+0,674 p.p.), ekran 23 (+0,403 p.p.), ekran 24 (-0,083 p.p.), ekran 25 (+0,390 p.p.). Sprawdzono rozdzielenie treści Marty i centrali, rezygnację, harmonogram regionalny i cztery wersje przed próbą oraz po starcie.
 
-W porównaniu z 8e128f0 zmieniła się liczba dużych różnic w jednym z dziewięciu stanów po interakcji (02-delegated.png). Tabela na dole strony porównuje je z pierwszym widokiem w tej samej wersji.
+W dziewięciu stanach po interakcji liczba dużych różnic nie zmieniła się względem e792995. Tabela na dole strony porównuje je z pierwszym widokiem w tej samej wersji.
 
 - F1 wymaga wspólnego menu według ekranów 01–03, jednego znaku produktu, poprawnych danych demonstracyjnych i edytora tekstowego. Test kontroluje położenie ośmiu pozycji menu przy 1586 px z tolerancją 2 px. Ekran mobilny 66 i sześć stron bez menu mają inny układ.
 - Na 14 podpis jest pod treścią. Na 25 makieta przedstawia zatwierdzoną kampanię, a pierwsze wejście do symulacji pokazuje dodatkową partię przed zatwierdzeniem. Po jej uruchomieniu osobno widać kolejkę i liczbę wysyłek pierwszego kroku.
@@ -102,7 +102,7 @@ Poniżej pięć największych lokalnych wzrostów na różnych ekranach. Ostatni
 |---|---|---:|---:|
 |10|środkowa prawa|+7.07|-1.19|
 |51|dolna lewa|+6.87|1.31|
-|25|dolna prawa|+5.02|-0.37|
+|25|dolna prawa|+6.63|0.02|
 |50|środkowa lewa|+4.64|2.70|
 |38|środkowa prawa|+3.90|0.57|
 
@@ -150,7 +150,7 @@ Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany.
 |[64](f1/64-zaproszenie-do-zespolu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
 |[66](f1/66-widok-mobilny.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 
-## Dodatkowe stany po interakcji · pomiar [e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956)
+## Dodatkowe stany po interakcji · pomiar [b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061)
 
 W katalogu evidence/f2/states są osobne ujęcia. Tu Δ oznacza zmianę względem otwarcia tej samej trasy w tym samym przebiegu, przy tym samym rozmiarze. W obu przypadkach wzorcem jest oryginalny PNG. Stan po akcji nie zastępuje bazowego. Plik 27-keyboard.png dotyczy próby 27 na ekranie poczty i nie jest porównywany z makietą 27.
 

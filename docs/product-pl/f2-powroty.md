@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -21,7 +21,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[11](../../next/web/tests/f2-scenarios.spec.ts#L401)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.501%|
 |[12](../../next/web/tests/f2-scenarios.spec.ts#L422)|Szkic przekazania|01|„Przekazano w symulacji”|<0.001%|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L449)|Archiwum i nowa odpowiedź|16|„Nie ma odłożonych”|0%|
-|[14](../../next/web/tests/f2-scenarios.spec.ts#L475)|Brak tłumaczenia IT|22|„Brak tłumaczenia”|0.153%|
+|[14](../../next/web/tests/f2-scenarios.spec.ts#L475)|Brak tłumaczenia IT|22|„Brak tłumaczenia”|0.159%|
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L501)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L522)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L549)|Pierwszeństwo kampanii|03|„Pauza”|0.950%|
@@ -52,8 +52,8 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[42](../../next/web/tests/f2-scenarios.spec.ts#L1211)|Rezerwacja kontaktu|26|„Sprzeciw”|0%|
 |[43](../../next/web/tests/f2-scenarios.spec.ts#L1235)|Przekazanie telefonu|32|„Ustalono”|0.835%|
 |[44](../../next/web/tests/f2-scenarios.spec.ts#L1260)|Automat i odpowiedź|32|Brak otwartego przypomnienia|1.110%|
-|[45](../../next/web/tests/f2-scenarios.spec.ts#L1291)|Personalizacja|22|„Brak pola”|0.153%|
-|[46](../../next/web/tests/f2-scenarios.spec.ts#L1311)|Rezerwa ręczna|24|„38”|0.292%|
+|[45](../../next/web/tests/f2-scenarios.spec.ts#L1291)|Personalizacja|22|„Brak pola”|0.159%|
+|[46](../../next/web/tests/f2-scenarios.spec.ts#L1311)|Rezerwa ręczna|24|„38”|0.253%|
 |[47](../../next/web/tests/f2-scenarios.spec.ts#L1338)|Zachowanie szkicu|01|„Klaus Weber”|1.580%|
 |[48](../../next/web/tests/f2-scenarios.spec.ts#L1363)|Telefon centrali|32|„Oferta”|0%|
 |[49](../../next/web/tests/f2-scenarios.spec.ts#L1386)|Źródło sprzedaży|39|„Wdrożenie”|0.176%|
@@ -63,7 +63,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[53](../../next/web/tests/f2-scenarios.spec.ts#L1496)|Wycofanie materiału|01|„Wysłane”|1.519%|
 |[54](../../next/web/tests/f2-scenarios.spec.ts#L1525)|Stan odbioru|45|„Nieaktualny”|2.615%|
 |[55](../../next/web/tests/f2-scenarios.spec.ts#L1553)|Brak strefy|24|Europe/Berlin|0%|
-|[56](../../next/web/tests/f2-scenarios.spec.ts#L1572)|Kalendarz regionu|24|„Brak kalendarza”|0.302%|
+|[56](../../next/web/tests/f2-scenarios.spec.ts#L1572)|Kalendarz regionu|24|„Brak kalendarza”|0.264%|
 |[57](../../next/web/tests/f2-scenarios.spec.ts#L1594)|Zestaw po utracie praw|32|„Omówić ofertę”|0.588%|
 |[58](../../next/web/tests/f2-scenarios.spec.ts#L1618)|Synchronizacja kalendarza|33|„Prezentacja”|0%|
 |[59](../../next/web/tests/f2-scenarios.spec.ts#L1647)|Cztery rodzaje|19|„Zakaz całej”|0.315%|
@@ -76,4 +76,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[e792995](https://github.com/Lipskus/MailLido/actions/runs/53018807956) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[b72b29b](https://github.com/Lipskus/MailLido/actions/runs/53022058061) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).

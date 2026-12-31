@@ -376,13 +376,13 @@ main.dark .nightDesk{background:#0d141e;--bg:#0d141e;--soft:#141e2b;--line:#2c39
  main[data-screen="8"] .module{grid-template-columns:73% 27%}
  main[data-screen="8"] table{font-size:.88em}
  main[data-screen="8"] .side button{text-align:left}
- .grid.letterDesk{grid-template-columns:54% 46%}
- .letterDesk>aside.stack{display:grid;grid-template-columns:46.5% 53.5%;align-content:start;padding:0}
+ .grid.letterDesk{grid-template-columns:55.5% 44.5%}
+ .letterDesk>aside.stack{display:grid;grid-template-columns:44.7% 55.3%;align-content:start;padding:0}
  #recipientPanel{display:contents}
  #recipientPanel>.stack:first-child,.letterDesk>aside.stack>:not(#recipientPanel){grid-column:1;padding:1em}
  .letterHistory{grid-column:2;grid-row:1/span 5;border-left:1px solid var(--line);min-height:calc(100dvh - 9em)}
  main[data-screen="19"] .grid.module{grid-template-columns:45.7% 54.3%}
- main[data-screen="23"] .workspace{grid-template-columns:22.9% 77.1%}
+ main[data-screen="23"] .workspace{grid-template-columns:23.1% 76.9%}
  main[data-screen="23"] .workspace .module{grid-template-columns:59% 41%}
  main[data-screen="43"] .workspace{grid-template-columns:16.4% 83.6%}
  main[data-screen="44"] .workspace{grid-template-columns:23% 77%}
@@ -704,29 +704,29 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  main[data-screen="9"] .module table td{padding:.68em}
  .grid.importDesk{grid-template-columns:26.9% 46.2% 26.9%}
  .grid.definitionDesk>aside{padding:1.32em}
- .grid.module.restrictions{grid-template-columns:66.7% 33.3%}
+ .grid.module.restrictions{grid-template-columns:66.8% 33.2%}
  main[data-screen="13"] .workspace{grid-template-columns:23.4% 76.6%}
  main[data-screen="13"] .workspace .module{grid-template-columns:56.2% 43.8%}
  .grid.letterDesk>section{padding-inline:1.65em}
- main[data-screen="15"] .triple{grid-template-columns:17.4% 51.5% 31.1%}
+ main[data-screen="15"] .triple{grid-template-columns:17.4% 51.6% 31%}
  .archiveGrid{grid-template-columns:16.1% 26% 35% 22.9%}
  main[data-screen="17"] .workspace{grid-template-columns:25.3% 74.7%}
  main[data-screen="17"] .module{grid-template-columns:59.2% 40.8%}
  .grid.campaignDirectory{grid-template-columns:70.75% 29.25%}
  main[data-screen="19"] .grid.module{grid-template-columns:45.85% 54.15%}
- .workspace.overview{grid-template-columns:23% 77%}
- .overview .grid.module{grid-template-columns:59.5% 40.5%}
+ .workspace.overview{grid-template-columns:23.1% 76.9%}
+ .overview .grid.module{grid-template-columns:59.55% 40.45%}
  .grid.qualification{grid-template-columns:19% 53.9% 27.1%}
  main[data-screen="22"] .workspace{grid-template-columns:23.7% 76.3%}
  main[data-screen="22"] .workspace .module{grid-template-columns:55.1% 44.9%}
  main[data-screen="22"] textarea[name=text]{min-height:17em}
- main[data-screen="23"] .workspace .module{grid-template-columns:59.1% 40.9%}
+
  main[data-screen="24"] .grid.scheduleDesk{grid-template-columns:71.3% 28.7%}
- main[data-screen="25"] .grid.module{grid-template-columns:61.35% 38.65%}
- main[data-screen="26"] .dispatchRows{grid-template-columns:69.4% 30.6%}
+ main[data-screen="25"] .grid.module{grid-template-columns:61.45% 38.55%}
+ main[data-screen="26"] .dispatchRows{grid-template-columns:69.6% 30.4%}
  main[data-screen="27"] .grid.attempts{grid-template-columns:58.65% 41.35%}
- .workspace.templates{grid-template-columns:16.9% 83.1%}
- .templates .grid.module{grid-template-columns:50% 50%}
+ .workspace.templates{grid-template-columns:17% 83%}
+ .templates .grid.module{grid-template-columns:48.6% 51.4%}
  .salesBoard{gap:.65em;padding:.65em}
  main[data-screen="30"] .grid.salesDesk{grid-template-columns:70% 30%}
  main[data-screen="31"] .triple{grid-template-columns:29.65% 39.15% 31.2%}
@@ -739,8 +739,8 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
  .grid.performance{grid-template-columns:79.1% 20.9%}
  .grid.performance .trend{max-height:10em}
  main[data-screen="38"] .workspace{grid-template-columns:14.5% 85.5%}
- main[data-screen="39"] .grid.salesDesk{grid-template-columns:58.5% 41.5%}
- main[data-screen="40"] .workspace{grid-template-columns:30.8% 69.2%}
+ main[data-screen="39"] .grid.salesDesk{grid-template-columns:58.4% 41.6%}
+ main[data-screen="40"] .workspace{grid-template-columns:31% 69%}
  main[data-screen="40"] .workspace .module{grid-template-columns:54.9% 45.1%}
  main[data-screen="41"] .grid.apiDesk{grid-template-columns:68.95% 31.05%}
  .workspace.calendarDesk{grid-template-columns:26.9% 73.1%}
@@ -1398,7 +1398,8 @@ main[data-screen="15"] .triple [hidden]{display:none}
 @media(min-width:1200px){
  main[data-screen="59"]>.grid.accountSettings{grid-template-columns:42.5% 57.5%;background:var(--soft)}
  .accountSettings>section,.accountSettings>aside{padding:1.3em;background:transparent;border:none}
- .accountSettings>section{padding-right:.4em}
+ .accountSettings>section{padding-inline:1.72em .25em}
+ .accountSettings>aside{padding-left:1.05em}
  .accountSettings aside td{padding:.75em}
  .accountSettings>section label{font-weight:600}
  .accountSettings>section label+:is(label,button){margin-top:1em}
@@ -1554,7 +1555,7 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .integrationDesk th{background:var(--soft)}
 @media(min-width:1051px){
  .workspace.integrationDesk{grid-template-columns:26% minmax(0,1fr)}
- .integrationDesk .hookData{grid-template-columns:1fr 1fr}
+ .integrationDesk .hookData{grid-template-columns:53.6% 46.4%}
 }
 .apiDesk>section>.stack>.row:has([name=keyQuery]){align-items:flex-end}
 .apiDesk label:has([name=keyQuery]){flex:1 1 14em;min-width:0}
@@ -1669,7 +1670,7 @@ main[data-screen="53"]>.optOut button{font-size:clamp(17px,1.95vw,33px);line-hei
 .releaseDesk label{flex:1 1 8em}
 .releaseDesk [role=alert]{color:var(--warn);background:var(--amber);padding:.8em}
 @media(max-width:1050px){.releaseDesk{grid-template-columns:1fr;padding:.8em}}
-.decisionDesk{display:grid;grid-template-columns:44% 56%;background:var(--soft)}
+.decisionDesk{display:grid;grid-template-columns:44.2% 55.8%;background:var(--soft)}
 .decisionDesk>.stack{background:var(--bg);padding:1.05em;border:1px solid var(--line);margin:.42em;border-radius:.5em;overflow-wrap:anywhere}
 .decisionDesk svg{width:1.25em;height:1.25em;color:var(--accent)}
 .decisionDesk td,.decisionDesk th{white-space:normal}
@@ -2242,7 +2243,7 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
 .dispatchRows th [data-action=queueOrder]:hover{text-decoration:underline}
 .dispatchRows tr:has(.current){background:var(--sel)}
 @media(min-width:1301px){
- main[data-screen="7"] .workspace{grid-template-columns:22.9% 77.1%}
+ main[data-screen="7"] .workspace{grid-template-columns:23% 77%}
  main[data-screen="7"] .workspace .module>section{padding:.45em 1em}
  main[data-screen="7"] .module>section .stack>*+*{margin-top:.38em}
  main[data-screen="7"] .module>section>.stack>.tabs{padding-inline:.25em}
@@ -2289,7 +2290,7 @@ main[data-screen="31"] .triple .offerPeople .avatar.offerMember{background:#6940
  main[data-screen="31"]>.bar{min-height:6.25em;padding-block:.84em;padding-inline:2em}
  main[data-screen="31"]>.bar h1{font-size:1.8em}
  main[data-screen="31"]>.bar .dealValue{margin-left:1.3em}
- main[data-screen="31"] .triple:has(.offerPeople){grid-template-columns:30% 39% 31%}
+ main[data-screen="31"] .triple:has(.offerPeople){grid-template-columns:29.75% 39.15% 31.1%}
  main[data-screen="31"] .triple .offerPeople{border-top:1px solid var(--line)}
  main[data-screen="31"] .triple .offerPeople .avatar{width:2.32em;height:2.32em}
  main[data-screen="31"]>.bar h1 small{display:block;font-size:.54em;letter-spacing:0;font-weight:400}
@@ -2338,7 +2339,7 @@ main[data-screen="31"] .triple .offerPeople .avatar.offerMember{background:#6940
  .identities .signatureSheet{padding:.9em;min-height:8.5em}
  .identities .side button{padding:.76em .7em}
  .identities .side .stack>.stack{gap:.45em}
- main[data-screen="35"] .triple{grid-template-columns:38.7% 36.3% 25%}
+ main[data-screen="35"] .triple{grid-template-columns:38.4% 36.65% 24.95%}
  main[data-screen="35"] .triple>section:nth-child(2) .box{padding:.95em 1.15em;margin-left:1.55em;border-radius:.65em}
  main[data-screen="35"] .triple>section:nth-child(2) .box:after{content:'';position:absolute;top:1em;left:-1.85em;width:1em;height:1em;background:var(--sel);border:2px solid var(--accent);border-radius:.25em}
  main[data-screen="65"] .steps{padding:1.55em;grid-template-columns:34% 1fr}
@@ -2537,7 +2538,7 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
 .crmList .firmCandidate{background:var(--sel)}
 .crmList .firmCandidate td:first-child{box-shadow:inset 3px 0 var(--accent)}
 @media(min-width:1201px){
- main[data-screen="6"] .grid.crmList{grid-template-columns:69.5% 30.5%}
+ main[data-screen="6"] .grid.crmList{grid-template-columns:69.7% 30.3%}
  main[data-screen="6"] .crmList>.bar{padding-block:1.6em}
  main[data-screen="6"] .crmList>section th{height:3.15em}
  main[data-screen="6"] .crmList>section td{height:3.1em}
@@ -3223,7 +3224,7 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="43"] .accountDesk .inspector{grid-template-columns:62.6% 37.4%}
  main[data-screen="27"] .attempts>section{padding-top:1.63em}
  main[data-screen="55"] .backupDesk{grid-template-columns:24.77% 75.23%}
- main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.68% 50.5% 28.82%}
+ main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.55% 50.55% 28.9%}
 }
 
 .searchDesk>section>.stack>.row:first-child label:has([name=searchOrder]){flex:0 0 auto;white-space:nowrap;max-width:100%}
@@ -4648,7 +4649,7 @@ main[data-screen="64"] .passwordHelp{text-align:left}
  main[data-screen="64"]>.auth>.stack{margin-top:1.12em}
  main[data-screen="64"]>.auth>.stack input{padding-block:.42em}
  main[data-screen="64"]>.auth button.primary{padding-block:.65em;margin-top:1.38em}
- main[data-screen="65"] .steps{padding:2.48em 1.02em 2.25em;gap:.61em;grid-template-columns:35.1% 1fr}
+ main[data-screen="65"] .steps{padding:2.48em 1.02em 2.25em;gap:.72em;grid-template-columns:34.5% 1fr}
  main[data-screen="65"] .steps>aside{padding:1.62em 1.5em}
  main[data-screen="65"] .steps>aside>.stack>.row:first-child{margin-bottom:2.04em}
  main[data-screen="65"] .steps>aside input{padding-block:.56em}
@@ -4831,8 +4832,6 @@ main[data-screen="22"] .current small,#copyStatus{opacity:1}
 .senderWindow td:first-child{font-weight:600}
 @media(min-width:1051px){
 
- main[data-screen="22"] .workspace{grid-template-columns:24% 76%}
- main[data-screen="22"] .workspace .module{grid-template-columns:55% 45%}
  main[data-screen="22"] .workspace :is(.side,aside){background:var(--bg)}
 
  main[data-screen="22"] .side button .stack{gap:.28em}
@@ -4841,7 +4840,7 @@ main[data-screen="22"] .current small,#copyStatus{opacity:1}
  main[data-screen="22"] aside label{display:flex;align-items:center;gap:.55em}
  main[data-screen="22"] .copyEnvelope{margin:0}
  main[data-screen="22"] #liveText{margin:0}
- main[data-screen="24"] .scheduleDesk{grid-template-columns:71% 29%}
+
  main[data-screen="24"] .scheduleDesk aside{background:var(--bg)}
  main[data-screen="24"] .scheduleDesk aside td{padding-block:.42em}
  main[data-screen="24"] .scheduleDesk>section>.stack:first-child td{padding-block:.8em}
@@ -4878,7 +4877,7 @@ main[data-screen="22"] .module aside>.stack>.between:first-child{gap:.35em}
  main[data-screen="23"] .policyDesk nav.side>.stack>.between{padding-block:.16em}
  main[data-screen="23"] .policyDesk nav.side .current{background:var(--sel);padding:.56em .7em;font-weight:600}
  main[data-screen="23"] .policyDesk .module>section td{padding:.85em .65em}
- main[data-screen="25"] .batchDesk{grid-template-columns:62% 38%}
+
  main[data-screen="25"] .batchDesk>section{gap:.45em}
  main[data-screen="25"] .batchDesk>section>.stack{gap:.58em}
  main[data-screen="25"] .batchDesk>aside>.stack>*+*{margin-top:.45em}

@@ -249,3 +249,125 @@ test('27 · czytelność inicjałów, podglądu PDF, śladu SMTP i błędów w o
   }
  }
 })
+
+test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',async({page})=>{
+ // Reference x-coordinates in the original PNGs. For centered forms use
+ // their axis instead of the left edge. Allow the border and pixel rounding.
+ const references:[number,string,string,number,'center'?][]=[
+  [1,'poczta/marta','.inbox>:nth-child(2)',232],
+  [1,'poczta/marta','.inbox>:nth-child(3)',597],
+  [1,'poczta/marta','.inbox>:nth-child(4)',1195],
+  [2,'kontakty/marta','.contact>:nth-child(2)',388],
+  [2,'kontakty/marta','.contact>:nth-child(3)',1104],
+  [3,'kampanie/porty','.results>:nth-child(2)',1077],
+  [4,'dzisiaj','.todayDesk>:nth-child(2)',812],
+  [5,'kontakty-i-edycja-osoby','.crmList>aside',1090],
+  [6,'firmy','.crmList>aside',1104],
+  [7,'karta-firmy','.workspace>.module',363],
+  [7,'karta-firmy','.module>aside',1198],
+  [8,'grupy-segmenty-i-tagi','.workspace>:nth-child(2)',290],
+  [8,'grupy-segmenty-i-tagi','.workspace>.module>:nth-child(2)',1234],
+  [9,'import-i-mapowanie','.mappingDesk>:nth-child(2)',1142],
+  [10,'kontrola-importu-i-eksport','.importDesk>:nth-child(2)',427],
+  [10,'kontrola-importu-i-eksport','.importDesk>:nth-child(3)',1160],
+  [11,'pola-wlasne','.definitionDesk>:nth-child(2)',888],
+  [12,'blokady-i-archiwum','.restrictions>aside',1058],
+  [13,'scalanie-duplikatow','.mergeDesk>.module>:nth-child(2)',1055],
+  [14,'nowa-wiadomosc','.letterDesk>aside',879],
+  [14,'nowa-wiadomosc','.letterHistory',1195],
+  [15,'materialy','.triple>:nth-child(2)',274],
+  [15,'materialy','.triple>:nth-child(3)',1093],
+  [16,'kosz-i-archiwum','.archiveGrid>:nth-child(2)',254],
+  [16,'kosz-i-archiwum','.archiveGrid>:nth-child(4)',1221],
+  [17,'do-powiazania','.matchDesk>:nth-child(2)',401],
+  [17,'do-powiazania','.matchDesk>.module>:nth-child(2)',1102],
+  [18,'kampanie','.campaignDirectory>:nth-child(2)',1120],
+  [19,'nowa-kampania','.newCampaignDesk>:nth-child(2)',726],
+  [20,'porty-przeglad','.overview>.module',365],
+  [20,'porty-przeglad','.overview .module>aside',1091],
+  [21,'kwalifikacja-odbiorcow','.qualification>:nth-child(2)',301],
+  [21,'kwalifikacja-odbiorcow','.qualification>:nth-child(3)',1156],
+  [22,'tresc-i-kroki','.workspace>.module',374],
+  [22,'tresc-i-kroki','.module>aside',1042],
+  [23,'zasady-kontaktu','.policyDesk>.module',365],
+  [23,'zasady-kontaktu','.policyDesk .module>aside',1085],
+  [24,'nadawcy-i-czas','.scheduleDesk>aside',1129],
+  [25,'kontrola-i-start','.batchDesk>aside',973],
+  [26,'kolejka-wysylek','.dispatchRows>:nth-child(2)',1103],
+  [27,'nieznany-wynik-wysylki','.attempts>:nth-child(2)',930],
+  [28,'szablony','.templates>.module',268],
+  [28,'szablony','.templates .module>aside',907],
+  [29,'sprzedaz','.salesBoard>:nth-child(2)',316],
+  [29,'sprzedaz','.salesBoard>:nth-child(3)',637],
+  [29,'sprzedaz','.salesBoard>:nth-child(4)',956],
+  [29,'sprzedaz','.salesBoard>:nth-child(5)',1269],
+  [30,'szanse-lista-i-etapy','.dealList>:nth-child(2)',1148],
+  [31,'szansa-sprzedazy','.triple>:nth-child(2)',470],
+  [31,'szansa-sprzedazy','.triple>:nth-child(3)',1091],
+  [32,'zadania','.grid>:nth-child(2)',1013],
+  [33,'kalendarz','.planner>:nth-child(2)',338],
+  [34,'spotkanie-i-zaproszenia','.meeting>:nth-child(2)',860],
+  [35,'automatyzacje','.triple>:nth-child(2)',610],
+  [35,'automatyzacje','.triple>:nth-child(3)',1188],
+  [36,'decyzje-i-wykonania','.decisionDesk>:nth-child(2)',711],
+  [37,'raport-kampanii','.performance>:nth-child(2)',1254],
+  [38,'raporty-operacyjne','.workspace>:nth-child(2)',228],
+  [39,'raport-sprzedazy','.salesDesk>:nth-child(2)',924],
+  [40,'integracje','.integrationDesk>:nth-child(2)',489],
+  [40,'integracje','.hookData>aside',1074],
+  [41,'dostep-api','.apiDesk>:nth-child(2)',1093],
+  [42,'kalendarze-zewnetrzne','.calendarDesk>:nth-child(2)',425],
+  [42,'kalendarze-zewnetrzne','.calendarDesk>.module>:nth-child(2)',1124],
+  [43,'skrzynki','.workspace>:nth-child(2)',260],
+  [44,'dodaj-skrzynke','.workspace>:nth-child(2)',366],
+  [45,'synchronizacja-i-limity','.limitsDesk>:nth-child(2)',1010],
+  [46,'nadawca-i-podpis','.identities>:nth-child(2)',390],
+  [46,'nadawca-i-podpis','.identities>.module>:nth-child(2)',1039],
+  [47,'domeny','.domainDesk>:nth-child(2)',1071],
+  [48,'organizacja-i-zespol','.teamDesk>:nth-child(2)',463],
+  [49,'role-i-uprawnienia','.roleDesk>:nth-child(2)',329],
+  [49,'role-i-uprawnienia','.roleDesk>:nth-child(3)',1186],
+  [50,'dziennik-audytu','.auditDesk>:nth-child(2)',1046],
+  [51,'siec-i-uslugi-publiczne','.grid.module>:nth-child(2)',1029],
+  [52,'certyfikaty-tls','.tlsDesk>:nth-child(2)',247],
+  [52,'certyfikaty-tls','.tlsDesk>:nth-child(3)',695],
+  [52,'certyfikaty-tls','.tlsDesk>:nth-child(4)',1286],
+  [53,'rezygnacja','.auth',793,'center'],
+  [54,'stan-systemu','.systemDesk>:nth-child(2)',708],
+  [55,'kopie-zapasowe','.backupDesk>:nth-child(2)',392],
+  [56,'odtwarzanie','.restoreDesk>:nth-child(2)',516],
+  [57,'aktualizacje','.releaseDesk>:nth-child(2)',555],
+  [57,'aktualizacje','.releaseDesk>:nth-child(3)',1089],
+  [58,'wyszukiwanie-i-powiadomienia','.searchDesk>:nth-child(2)',1119],
+  [59,'moje-konto','.accountSettings>section>.stack',31],
+  [59,'moje-konto','.accountSettings>aside>.stack',693],
+  [60,'pierwsze-uruchomienie','.setup>:nth-child(2)',793],
+  [61,'logowanie','.auth',793,'center'],
+  [62,'weryfikacja-dwuetapowa','.auth',793,'center'],
+  [63,'odzyskiwanie-hasla','.auth',793,'center'],
+  [64,'zaproszenie-do-zespolu','.auth',793,'center'],
+  [65,'pierwszy-dzien','.steps>aside',572],
+  [66,'widok-mobilny','.phoneConversation',0],
+  [67,'tryb-ciemny','.nightDesk>:nth-child(2)',324],
+  [67,'tryb-ciemny','.nightDesk>:nth-child(3)',1126]
+ ]
+ expect(new Set(references.map(([id])=>id)).size).toBe(67)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ let current=0
+ for(const [id,route,selector,x,axis] of references){
+  if(current!==id){
+   const size=id===55?[1587,991]:id===66?[992,1586]:[1586,992]
+   await page.setViewportSize({width:size[0],height:size[1]})
+   await page.goto('/f2/#/'+route)
+   await expect(page.locator('main')).toHaveAttribute('data-screen',String(id))
+   current=id
+  }
+  const divider=page.locator('main '+selector)
+  await expect(divider).toBeVisible()
+  const pos=await divider.evaluate((el,center)=>{
+   const box=el.getBoundingClientRect()
+   return Math.round(box.left+(center?box.width/2:0))
+  },axis==='center')
+  expect.soft(Math.abs(pos-x),route+' '+selector+' at '+pos+' vs '+x).toBeLessThanOrEqual(3)
+ }
+})
