@@ -80,3 +80,20 @@ test('18 · reviewing a subset keeps evidence per attempt and copies just the se
  await expect(page.locator('[data-mark-attempt]')).toHaveCount(0)
  await expect(page.locator('.attempts tbody tr')).toHaveCount(7)
 })
+
+test('18 · narrow review list keeps every mailbox intact and reaches the last attempt',async({page})=>{
+ await page.goto('/f2/#/nieznany-wynik-wysylki')
+ const list=page.locator('.attempts>section .scroll')
+ for(const width of [320,360,390,720,1024]){
+  await page.setViewportSize({width,height:800})
+  expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
+  expect(await list.locator('td button small').evaluateAll(nodes=>nodes.map(node=>{
+   const range=document.createRange()
+   range.selectNodeContents(node)
+   return range.getClientRects().length
+  }))).toEqual(Array(12).fill(1))
+ }
+ await page.setViewportSize({width:360,height:800})
+ await list.locator('[data-action="attempt:11"]').click()
+ await expect(page.locator('.attempts aside')).toContainText('#P-1031')
+})

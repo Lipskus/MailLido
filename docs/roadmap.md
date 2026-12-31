@@ -2117,3 +2117,7 @@ Zmiana nazwiska, firmy lub telefonu po scaleniu nie nadpisuje danych widocznych 
 [493/493](https://github.com/Lipskus/MailLido/actions/runs/52885103493/job/163723137949) · 67 porównań z makietami, 134 widoki i kontrola elementów dla 360, 390, 1440 i 1920 px bez zgłoszeń. Średni udział pikseli o różnicy kanału powyżej 32 wynosi 13,87%. Żaden obraz nie jest identyczny z F1. Stan 59 prób po powrocie zgodny, obrazy po wygaśnięciu komunikatu identyczne dla 58 prób, w 47 różni się 8 pikseli o jeden poziom. Na listach 03/05/06 mieści się po 15 pełnych wierszy.
 
 Po tym pomiarze ujednolicono filtr telefonu i wiadomości z rodzajem sprawy w panelu. Po przekazaniu propozycja telefonu przechodzi do wiadomości, sprawdzono lokalnie w obu motywach. W ciemnym widoku wyrównano filtry, opisy i odstępy. Testy późniejszych zmian są osobnymi przebiegami.
+
+### F2 · 18 · naprawa listy na telefonie
+
+[494/494](https://github.com/Lipskus/MailLido/actions/runs/52885313530) dla kopii 55–57. [495/495 prób funkcjonalnych](https://github.com/Lipskus/MailLido/actions/runs/52885656640) z zaznaczeniem niepewnych nadań, ale kontrola wyglądu wykryła podział tekstu 11 kontrolek na ekranie 27 przy 360 i 390 px. Karty na telefonie i tablecie pokazują osobno adres, firmę, wynik, temat oraz termin. W Chromium sprawdzono 12 adresów przy 11 szerokościach 320–1920 px, każdy zmieścił się w jednym wierszu. Trwa ponowna próba na GitHubie.

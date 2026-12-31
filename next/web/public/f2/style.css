@@ -3048,3 +3048,21 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  .nightDesk>section:first-child .agendaScopes{padding-bottom:.42em}
  main[data-screen="67"] .nightDesk>section:first-child>.stack>.row{padding-block:.13em}
 }
+
+@media(max-width:1050px){
+ main[data-screen="27"]>.tabs{flex-wrap:wrap;gap:.22em .55em;padding-block:.35em}
+ main[data-screen="27"]>.tabs>*{padding:.51em .46em}
+ main[data-screen="27"] .grid.attempts{display:flex;flex-direction:column;font-size:1em}
+ main[data-screen="27"] .attempts>section .scroll{max-height:36dvh}
+ main[data-screen="27"] .attempts>section table{display:block;width:100%;min-width:0}
+ .attempts>section thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .attempts>section tbody{display:block}
+ .attempts>section tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3em .6em;border-bottom:1px solid var(--line);padding:.7em}
+ .attempts>section tbody tr td:nth-child(n){width:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;border:0;padding:0}
+ .attempts>section tbody tr td:first-child,.attempts>section tbody tr td:nth-child(3){grid-column:1/-1}
+ .attempts>section tbody tr td:nth-child(5){grid-row:2;grid-column:2}
+ .attempts>section tbody tr td:nth-child(4){grid-column:1/-1;font-size:.92em}
+ .attempts>section tbody tr td:first-child .row{flex-wrap:nowrap;gap:.48em}
+ .attempts>section tbody tr td:first-child .row .avatar{flex:none}
+ .attempts>section tbody tr td:first-child .row button{flex:1;min-width:0;padding:.24em;text-align:left;font-weight:650}
+}
