@@ -2,8 +2,9 @@ import {test,expect} from '@playwright/test'
 
 test('19 · owner and currency recalculate each board column after returning from the list',async({page})=>{
  await page.goto('/f2/#/sprzedaz')
- const column=page.locator('.salesBoard>.stack').filter({has:page.getByRole('heading',{name:/^Oferta ·/})})
+ const column=page.locator('.salesBoard>.stack').filter({has:page.getByRole('heading',{name:/^Oferta \d+ szans/})})
  const header=column.locator(':scope > .between')
+ await expect(header.getByRole('heading')).toHaveAccessibleName('Oferta 6 szans')
  await expect(header).toContainText('43 000 EUR')
  await expect(header).toContainText('8 000 PLN')
  await page.locator('[name=boardOwner]').selectOption('Ewa Lis')
@@ -92,7 +93,7 @@ test('19 · five board columns fit the desktop, the first loss adds a visible si
  await page.goto('/f2/#/sprzedaz')
  await page.reload()
  await expect(columns).toHaveCount(6)
- await expect(columns.last()).toContainText('Przegrane · 1')
+ await expect(columns.last().getByRole('heading')).toHaveAccessibleName('Przegrane 1 szansa')
  await expect(columns.last().locator('.box')).toContainText('12 000 EUR')
  await expect(port).toHaveCount(1)
  await port.click()

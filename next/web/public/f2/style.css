@@ -3859,7 +3859,8 @@ main[data-screen="45"]>.bar h1 small svg{width:1.24em;height:1.24em;vertical-ali
 .dealList section td .avatar.salesNavy{background:#203659;color:white}
 @media(min-width:1301px){
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.between{padding:.96em 1.24em .55em;border-radius:.6em .6em 0 0;background:var(--soft)}
- .salesBoard.fiveStages .boardCount{display:block;font-size:.85em;margin-top:.1em;font-weight:450}
+ .salesBoard.fiveStages .boardCount{display:block;font-size:.88em;margin-top:.05em;font-weight:450;color:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+ .salesBoard.fiveStages>.stack>.between .boardSum+.boardSum{font-weight:450}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{padding:.62em .91em;min-height:9.78em}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack{min-height:8.52em;gap:.24em}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>.between .avatar{width:1.88em;height:1.88em}

@@ -18,6 +18,8 @@
 
 **F2 · plan tygodnia 26.** Rozdzielono dzień i datę w nagłówkach. Obie skrzynki pokazują procent zajętych przez Porty miejsc na kampanie, po uwzględnieniu limitu, rezerwy i zamkniętych dni. Kontrola szkicu jest obok odnośnika do ustawień nadawców. Lokalnie 83/83 próby. Test w Chromium potwierdził zmianę pojemności po zamknięciu doby, zerowe wykorzystanie po pauzie oraz układ dni.
 
+**F2 · 29 i 31.** Telefon i najbliższe spotkanie pojawiają się w kolejności terminów przy właściwej szansie. Po odwołaniu jednego wpisu drugi pozostaje dostępny. Liczba szans jest pod nazwą etapu na tablicy pięciokolumnowej. Lokalnie 24 testy funkcji oraz 12 szerokości dla obu widoków. Trwa próba sprzedaży w CI.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

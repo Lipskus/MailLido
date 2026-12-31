@@ -4708,6 +4708,21 @@ function opportunityMeetings(){
  // The meeting editor binds these records to the EUR offer. Team events live separately.
  return [...(s.meetings||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
 }
+function upcomingOfferActivities(){
+ const meeting=opportunityMeetings().find(m=>m.date>=agendaDate)
+ const items=[]
+ if(meeting)items.push({at:meeting.date+'T'+meeting.time,meeting})
+ if(s.task&&!s.task.result&&!s.employerChanged){
+  items.push({at:agendaTimeKey({task:s.task,when:s.task.when}),call:s.task})
+ }
+ return items.sort((a,b)=>a.at===b.at?0:a.at<b.at?-1:1)
+}
+function boardActivity({meeting,call}){
+ const action=meeting?'meet:'+meeting.key:'openJob:0'
+ const label=meeting?meeting.subject+' · '+shortDate(meeting.date)+' '+meeting.time:
+  callTitle()+' · '+call.when+' · '+call.owner
+ return btn(action,row(icon(meeting?'date':'phone'),'<span>'+esc(label)+'</span>'),'flat boardMeeting')
+}
 function meetingEntry(m){
  const status=m.invited?'Zaproszono · '+esc(m.answers?.[0]||'Brak odpowiedzi'):'Bez zaproszeń'
  return event('Spotkanie · '+esc(m.subject),
@@ -4771,8 +4786,12 @@ function dealPage(){
  const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
  const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],[s.employerChanged?'Dawny kontakt':'Kontakt',link(2,esc(directoryName()))],...(s.employerChanged?[]:[['E-mail',esc(s.mail)],['Telefon',esc(s.phone)]]),['Produkt',offer],['Wartość',primaryValue()],['Opiekun',btn('assignPrimary',esc(s.assignedDeals?.primary||adam)+' ▾','full')],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),s.employerChanged?'':row(ava(directoryName()),link(2,esc(directoryName()))),row(ava(ewa),ewa))
  const middle=stack(heading('Aktywności sprzedażowe'),dealActivity(),stageHistory('primary'),heading('Materiały'),btn('openMaterial:0','Oferta_Port_v2.pdf','flat'),resendBlock()?'<div class="warning">'+resendBlock()+'</div>':btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Powiąż również Mariny DE',s.supported),select('mainSource','Źródło główne',['Porty','Mariny DE'],s.mainSource),btn('support','Zapisz źródła'))
- const meeting=opportunityMeetings().find(m=>m.date>=agendaDate)
- const right=stack(heading('Najbliższa aktywność'),meeting?box(between(icon('date')+' '+esc(meeting.subject),btn('meet:'+meeting.key,'Edytuj','small')),shortDate(meeting.date)+' · '+esc(meeting.time),meeting.invited?'Zaproszono':'Bez zaproszeń'):'',s.employerChanged?'Kontakt zmienił firmę. Sprawdź dane Portu.':taskLine(),row(link(32,'Zadania'),link(34,'Zaplanuj spotkanie','newOfferMeeting')),row(link(1,'E-mail'),link(33,'Spotkania')),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
+ const upcoming=upcomingOfferActivities().map(({meeting})=>meeting?
+  box(between(icon('date')+' '+esc(meeting.subject),btn('meet:'+meeting.key,'Edytuj','small')),shortDate(meeting.date)+' · '+esc(meeting.time),meeting.invited?'Zaproszono':'Bez zaproszeń'):
+  box(taskLine(),btn('openJob:0','Otwórz zadanie telefonu','flat')))
+ const right=stack(heading('Najbliższa aktywność'),...(upcoming.length?upcoming:['']),
+  s.employerChanged?'Kontakt zmienił firmę. Sprawdź dane Portu.':!s.task||s.task.result?taskLine():'',
+  row(link(32,'Zadania'),link(34,'Zaplanuj spotkanie','newOfferMeeting')),row(link(1,'E-mail'),link(33,'Spotkania')),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
  return head+progress+triple(left,middle,right)
 }
 function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
@@ -5278,10 +5297,10 @@ function salesDesk(n){
    const cards=shown.filter(d=>d.stage===stage)
    const count=cards.length
    const noun=count===1?'szansa':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'szanse':'szans'
-   return stack(between(heading(esc(stage)+'<span class="boardCount"> · '+count+' '+noun+'</span>'),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
+   return stack(between(heading(esc(stage)+' <span class="boardCount">'+count+' '+noun+'</span>'),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
-    const meeting=r.key==='primary'&&!f.closed&&opportunityMeetings().find(m=>m.date>=agendaDate)
-    const next=meeting?btn('meet:'+meeting.key,row(icon('date'),'<span>'+esc(meeting.subject)+' · '+shortDate(meeting.date)+' '+esc(meeting.time)+'</span>'),'flat boardMeeting'):
+    const activities=r.key==='primary'&&!f.closed?upcomingOfferActivities():[]
+    const next=activities.length?activities.map(boardActivity).join(''):
      f.closed?row(icon('check'),r.stage+(s.wins?.[r.key]?.date?' · '+shortDate(s.wins[r.key].date):'')):
      row(icon('date'),f.close?'<span title="Planowane zamknięcie">Plan · '+shortDate(f.close)+'</span>':'Brak daty zamknięcia')
     const firm=people[r.i][1]
