@@ -112,3 +112,38 @@ for(const ready of [false,true]){
   await expect(page.locator('main')).toContainText('Plik niedostępny')
  })
 }
+
+test('39 · wznowienie odbioru, licznik Ewy i ograniczony odczyt archiwum',async({page})=>{
+ const peer=await page.context().newPage()
+ try{
+  await go(page,'role-i-uprawnienia')
+  await go(peer,'skrzynki',true)
+  await expect(peer.locator('main')).toContainText('Brak dostępu')
+  await click(page,'grantSchedule')
+  await expect(peer.locator('main')).toContainText('0 / 1200')
+  const work=peer.locator('.between').filter({hasText:'Do odpowiedzi'}).last()
+  const before=await work.innerText()
+  await go(page,'synchronizacja-i-limity')
+  await click(page,'fetchHistory')
+  await expect(peer.locator('main')).toContainText('300 / 1200')
+  await page.reload()
+  for(let i=2;i<=4;i++){
+   await click(page,'fetchHistory')
+   await expect(peer.locator('main')).toContainText((300*i)+' / 1200')
+  }
+  await expect(work).toHaveText(before)
+  await expect(page.locator('[data-action=fetchHistory]')).toHaveCount(0)
+  await go(peer,'poczta/marta',true)
+  await expect(peer.locator('main')).toContainText('Brak dostępu')
+  await go(page,'role-i-uprawnienia')
+  await click(page,'grantMail')
+  await peer.locator('.sharedArchive summary').click()
+  await expect(peer.locator('.sharedArchive')).toContainText('Proszę o przesłanie warunków')
+  await expect(peer.locator('main')).not.toContainText('Dziękujemy za dokumentację')
+  await click(page,'grantMail')
+  await expect(peer.locator('.sharedArchive')).toHaveCount(0)
+  await expect(peer.locator('main')).toContainText('Brak dostępu')
+  await go(page,'zadania')
+  await expect(page.locator('main')).toContainText('Telefony · 0')
+ }finally{await peer.close()}
+})

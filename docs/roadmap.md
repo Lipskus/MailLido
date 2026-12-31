@@ -2413,3 +2413,12 @@ Dwie próby prowadzą od szkicu przez wszystkie ekrany przy szerokości 360 px d
 Na tablicy wyrównano nagłówki i stopki kart, dodano ikony listy i ustawień etapów. W liście doszedł filtr źródła i obsługa Enter z powrotem do wyszukiwarki. Źródło wynika z przypisania oglądanej szansy do kampanii lub utworzenia z poczty. Nieprzypisane pozycje mają stan „Nieustalone”. Waluty pozostają rozdzielone.
 
 [Foundation 5f90536](https://github.com/Lipskus/MailLido/actions/runs/52910022815) · 9/9, backend 524/524, CRM 16/16, odzyskiwanie i przekazanie 5/5, usługa publiczna 46/46. Próba integracji objęła 15 języków i wznowienie synchronizacji bez próby SMTP.
+
+### F2 · 14, 39, 51 i 57 · dodatkowe warianty
+
+- 14 · po zmianie wersji zastępczej na pominięcie odbiorcy kontrola poprzedniej partii musi wygasnąć.
+- 39 · po wznowieniu odbioru Ewa z prawem do stanu skrzynki widzi postęp i liczbę bieżących spraw. Starszą wiadomość Marty może otworzyć dopiero po odrębnym udostępnieniu rozmowy. Cofnięcie dostępu zamyka podgląd.
+- 51 · import uwzględnia cudzysłowy, separatory w nazwach i nowe wiersze wewnątrz pól. Próba ponawia tę samą partię jako TSV i sprawdza liczbę szkiców.
+- 57 · po zamknięciu podglądu nie ma zadania. Zestaw obejmujący wyłącznie odebraną czynność nie może utworzyć innego obiektu.
+
+Próby przeglądarkowe oczekują na wynik.

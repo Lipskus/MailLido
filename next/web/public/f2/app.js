@@ -113,6 +113,14 @@ function sharedCapacity(){
  const allocation=s.priority?[available-first,first]:[first,available-first]
  return {daily,reserve,manual,available,allocation,day:s.nextDay?21:20}
 }
+const historySamples=['Proszę o przesłanie warunków współpracy.','Dziękujemy za dokumentację.','Potwierdzam spotkanie w środę.','Proszę o nową wycenę.']
+function inboxWork(address){
+ return mailIds.filter(i=>threadMailbox(i)===address&&conversation(i).folder==='Do odpowiedzi').length
+}
+function sharedArchive(mail){
+ return mail?.archive?'<details class="box sharedArchive"><summary>Otwórz starszą wiadomość · Marta</summary>'+
+  '<p>Import archiwalny · bez tworzenia zadania</p><p>'+esc(mail.archive)+'</p></details>':''
+}
 function shareState(){
  if(!team||delegate)return
  persist()
@@ -121,9 +129,9 @@ function shareState(){
  team.postMessage({kind:'snapshot',locked:!!s.lockPeer,access,canReply:access&&!!s.allowReply,
   report:!s.lockPeer&&['limited','all'].includes(s.reportAccess)?sharedReport():null,
   capacity:scheduling?sharedCapacity():null,
-  health:scheduling?{broken:!!s.broken,last:s.lastCheck?.[email]||'10:42'}:null,
+  health:scheduling?{broken:!!s.broken,last:s.lastCheck?.[email]||'10:42',current:inboxWork(email),archiveCount:s.mailHistory?.[email]||0}:null,
   change:access&&s.employerChanged?s.employmentLog?.[0]:null,
-  mail:access?{version:s.sequence||0,messages:s.messages||[],unknown:s.unknown,mail:s.mail}:null,
+  mail:access?{version:s.sequence||0,messages:s.messages||[],unknown:s.unknown,mail:s.mail,archive:s.mailHistory?.[email]?historySamples[0]:null}:null,
   field:s.lockPeer?null:s.sharedField||{name:'Liczba miejsc',revision:0},
   records:access?s.external||[]:[],exportStatus:s.lockPeer?'':s.exportJob?.state,blocked:!!s.withdrawn})
 }
@@ -236,16 +244,16 @@ function peerPage(){
   const h=peerState.health
   return title(id===43?'Skrzynki':'Stan systemu',spacer,link(32,'Moje zadania'))+
    grid(stack(heading('Odbiór odpowiedzi'),table('Skrzynka|Stan|Ostatni sukces',[[email,h.broken?'Błąd odbioru':'Połączona',esc(h.last)]])),
-    stack(heading('Dostępne skrzynki: 1'),id===43?link(54,'Wróć do stanu systemu'):link(43,'Sprawdź skrzynkę'),link(24,'Obciążenie konta')),'module')
+    stack(heading('Dostępne skrzynki: 1'),between('Do odpowiedzi',String(h.current??0)),between('Historia · bez zadań',String(h.archiveCount??0)+' / 1200'),peerState.access?link(1,'Rozmowa z Martą'):'',id===43?link(54,'Wróć do stanu systemu'):link(43,'Sprawdź skrzynkę'),link(24,'Obciążenie konta')),'module')
  }
  if(id===1&&team?.remote&&peerState?.access&&!peerState.canReply){
   const m=peerState.mail
-  return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),tag('Tylko odczyt'))
+  return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),sharedArchive(m),tag('Tylko odczyt'))
  }
  if(id===1&&peerState?.access){
   const m=peerState.mail
   return title('Poczta · '+marta,spacer,link(32,'Moje zadania'))+grid(
-   stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),m.unknown?tag('Nieznany wynik #P-1042'):''),
+   stack(heading(offer),esc(m.mail),quote,...m.messages.map(v=>box(esc(v))),sharedArchive(m),m.unknown?tag('Nieznany wynik #P-1042'):''),
    stack(heading('Odpowiedź · '+ewa),area('peerDraft','Prywatny szkic',s.peerDraft||''),btn('peerSend','Wyślij','primary'),btn('refreshPeer','Sprawdź stan')))
  }
  if(id===2&&peerState?.access)return stack(heading('Zarejestrowane listy'),peerState.change?box(heading('Udział wstrzymany · zmiana firmy'),esc(peerState.change),'Sprawdź dokumenty przed wysyłką'):'',...peerState.records.map((r,i)=>box(esc(r.body),r.matched?'Dopasowano do poczty':btn('peerMatch:'+i,'Potwierdź dopasowanie'))))
@@ -2608,7 +2616,7 @@ function extraPanel(n){
  }
  case 40:return serviceQueue()
 
- case 45:return stack(heading('Pierwsze pobranie'),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
+ case 45:return stack(heading('Pierwsze pobranie'),between('Do odpowiedzi',inboxWork(selectedMailbox())),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',pendingDecisions()?'Oczekujące decyzje: '+pendingDecisions():'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
  case 12:return stack(heading(esc(directoryName())),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
  table('Kampania|Stan udziału',[
@@ -3621,6 +3629,38 @@ function mappedContact({line,email}){
  const read=target=>source[columns.indexOf(target)]||''
  return [read('Imię')||email,read('Firma')||'—',read('Telefon'),email,false,read('Język'),'',
   false,read('Kraj'),s.mapping?.owner||adam]
+}
+function pastedRows(text){
+ // The header determines one separator. Ignore separators inside quoted fields.
+ const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'')
+ const candidates=['\t',';',',']
+ const seen=new Set()
+ let quoted=false
+ for(const char of lines){
+  if(char==='"')quoted=!quoted
+  if(!quoted&&char==='\n')break
+  if(!quoted&&candidates.includes(char))seen.add(char)
+ }
+ const sep=candidates.find(v=>seen.has(v))||';'
+ const out=[]
+ let row=[],value='',closed=false
+ quoted=false
+ for(let i=0;i<=lines.length;i++){
+  const char=lines[i]??'\n'
+  if(quoted){
+   if(char!=='"')value+=char
+   else if(lines[i+1]==='"'){value+='"';i++}
+   else{quoted=false;closed=true}
+  }else if(char===sep||char==='\n'){
+   row.push(value.trim());value='';closed=false
+   if(char==='\n'){out.push(row);row=[]}
+  }else if(char==='"'&&!closed&&!value.trim()){
+   value='';quoted=true
+  }else if(closed||char==='"'){
+   if(char.trim())return null
+  }else value+=char
+ }
+ return quoted?null:out
 }
 function importLedger(){
  const errors=[12,38,89],duplicates=[102,112,117,127,148,174,197,208]
@@ -5613,18 +5653,19 @@ function extra(a,k){
  }
  case 'pasteTable':{
   s.paste=val('paste')
-  const [head,...rows]=s.paste.split(/\r?\n/)
-  const cols=head.split(/[;\t,]/).map(h=>h.trim().toLowerCase())
   delete s.pasteBatch
-  const company=val('companyHeader').toLowerCase(),address=val('addressHeader').toLowerCase()
+  const parsed=pastedRows(s.paste)
+  if(!parsed){s.pasteResult='Sprawdź cudzysłowy w tabeli';break}
+  const [head,...rows]=parsed
+  const cols=head.map(h=>h.toLowerCase())
+  const company=val('companyHeader').trim().toLowerCase(),address=val('addressHeader').trim().toLowerCase()
   if(!company||!address||company===address){s.pasteResult='Wybierz dwie różne kolumny';break}
   const missing=[address,company].filter(h=>!cols.includes(h))
   if(missing.length)s.pasteResult='Brak kolumn: '+missing.join(', ')
-  else if(!rows.length||rows.some(r=>r.split(/[;\t,]/).length!==cols.length))s.pasteResult='Sprawdź liczbę kolumn'
+  else if(!rows.length||rows.some(r=>r.length!==cols.length))s.pasteResult='Sprawdź liczbę kolumn'
   else if(new Set(cols).size!==cols.length||cols.includes(''))s.pasteResult='Nagłówki muszą być unikalne i pełne'
   else {
-   const batch=rows.map(r=>{
-    const parts=r.split(/[;\t,]/).map(x=>x.trim())
+   const batch=rows.map(parts=>{
     return {company:parts[cols.indexOf(company)],address:parts[cols.indexOf(address)].toLowerCase()}
    })
    if(batch.some(r=>!r.company||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.address)))s.pasteResult='Popraw firmę lub adres'
@@ -5634,7 +5675,7 @@ function extra(a,k){
   break
  }
  case 'draftBatch':{
-  if(!s.pasteBatch||s.paste!==val('paste')||s.sourceMap?.company!==val('companyHeader').toLowerCase()||s.sourceMap?.address!==val('addressHeader').toLowerCase())return notice('Ponownie sprawdź nagłówki.')
+  if(!s.pasteBatch||s.paste!==val('paste')||s.sourceMap?.company!==val('companyHeader').trim().toLowerCase()||s.sourceMap?.address!==val('addressHeader').trim().toLowerCase())return notice('Ponownie sprawdź nagłówki.')
   s.campaignDrafts??=[]
   const signature=JSON.stringify(s.pasteBatch)
   let index=s.campaignDrafts.findIndex(d=>d.batch&&JSON.stringify(d.batch)===signature)
@@ -6001,7 +6042,7 @@ function extra(a,k){
  }
  case 'reserveContact':s.reserved=true;break
  case 'acceptFirst':if(s.reserved&&!s.stop&&!s.unsub&&!s.archived&&!s.personPaused)s.firstAccepted=true;break
- case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Import archiwalny · bez tworzenia zadania',esc(['Proszę o przesłanie warunków współpracy.','Dziękujemy za dokumentację.','Potwierdzam spotkanie w środę.','Proszę o nową wycenę.'][k])))
+ case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Import archiwalny · bez tworzenia zadania',esc(historySamples[k])))
  case 'slot':scheduleOne();return
  case 'restoreMonday':
   delete s.holiday;delete s.openBatch;delete s.windowResult;s.queuePage=0;s.queueWeekday=null
@@ -6109,7 +6150,7 @@ function extra(a,k){
   const address=selectedMailbox()
   if(inactiveAccount(address))return notice('Najpierw aktywuj skrzynkę.')
   if(address===failedReplyAddress())return notice('Przywróć synchronizację przed pobraniem historii.')
-  s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);break
+  s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);shareState();break
  }
  case 'edge':
   s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]
