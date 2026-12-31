@@ -1879,3 +1879,7 @@ Pierwsze wejście pozostawia domyślny fokus przeglądarki. Przejście między w
 ### F2 · 04 i 67 · agenda na telefonie
 
 Na obu ekranach sprawy mieszczą się bez przewijania w bok. Po wybraniu sprawy fokus przechodzi do szczegółów. Powrót po użyciu strzałki prowadzi do nowej sprawy. Lokalnie potwierdzono 320, 360, 390 i 720 px, powrót klawiszem Escape i zmianę języka. Na ekranie 67 nagłówek zawiera wybór osoby i dnia, lista pokazuje inicjały kontaktu, a panel zespołu liczbę nadchodzących spotkań. [Kontrola odwołania klucza](https://github.com/Lipskus/MailLido/actions/runs/52873661124/job/163685072572) przeszła w Chromium.
+
+### F3 · 25 i 59 · dwie niezależne decyzje podczas awarii
+
+Rozszerzona próba mTLS obejmuje dwa oczekujące zlecenia z różnych skrzynek. Podczas awarii oba pozostają w kolejce. Formularz i One-Click powtarzają decyzje w odwrotnej kolejności. Po ponownym połączeniu test wymaga dwóch blokad, braku trzeciej blokady, zachowania pauzy i zera prób SMTP. Sprawdza też brak obu adresów, kluczy CRM i pełnych tokenów w publicznej bazie.

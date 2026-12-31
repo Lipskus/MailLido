@@ -54,6 +54,20 @@ def queued_messages(client):
         yield intent, link, token
 
 
+def outage_message(client, source, address, locale):
+    identity = RecipientIdentity.objects.create(email=address)
+    contact = Contact.objects.create(identity=identity)
+    link = create_link(contact.pk, locale)
+    token = provision(client, link)
+    intent = SendIntent.objects.create(
+        campaign=source.campaign, contact=contact, recipient_link=link,
+        sender=source.sender, recipient=address, language=locale,
+        mailbox_configuration_version=source.mailbox_configuration_version,
+        message_id=str(uuid.uuid4()),
+    )
+    return intent, link, token
+
+
 def forbid_transport(*args, **kwargs):
     raise AssertionError("A blocked message must never reach SMTP")
 
@@ -141,8 +155,10 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         with urllib.request.urlopen(request,timeout=3) as response:
             assert response.status==200
         assert client.call("track-check", {"handles":[str(handle)]})["results"][0]["observed_at"]
-        second=create_link(uuid.uuid4())
-        second_token = provision(client, second)
+        waiting, second, second_token = outage_message(client, first, "anna@port.example", "pl")
+        pending, third, third_token = outage_message(client, other, "stefan@port.example", "de")
+        third_url = f"http://127.0.0.1:{public_port}/u/{third.handle}/{third_token}/"
+        assert marketing_allowed(client, third)
         second_url = f"http://127.0.0.1:{public_port}/u/{second.handle}/{second_token}/"
         assert marketing_allowed(client, second)
         untouched = create_link(uuid.uuid4())
@@ -182,15 +198,27 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         processes[0].wait(timeout=10)
         assert not marketing_allowed(client,second)
         assert SyncState.objects.get().paused
-        # A new recipient opts out while the private mTLS endpoint is offline.
+        with override_settings(CORE_SENDING_ENABLED=True):
+            for message in (waiting, pending):
+                assert deliver(message.pk, client, transport=forbid_transport) == "marketing_blocked"
+                message.refresh_from_db()
+                assert message.state == "queued"
+        # Separate recipients decide while the control service is down.
         with urllib.request.urlopen(second_url, timeout=3) as response:
             assert response.status == 200
-        for body in (b"confirm=yes", b"List-Unsubscribe=One-Click"):
-            request = urllib.request.Request(second_url, data=body, method="POST")
+        for destination, body in (
+            (second_url, b"confirm=yes"),
+            (third_url, b"List-Unsubscribe=One-Click"),
+            (second_url, b"List-Unsubscribe=One-Click"),
+            (third_url, b"confirm=yes"),
+        ):
+            request = urllib.request.Request(destination, data=body, method="POST")
             with urllib.request.urlopen(request, timeout=3) as response:
                 assert response.status == 200
         assert SyncState.objects.get().cursor == 1
         assert not Suppression.objects.filter(recipient_key=second.recipient_key).exists()
+        assert not Suppression.objects.filter(recipient_key=third.recipient_key).exists()
+        assert not SendAttempt.objects.exists()
         # Check the logical contents, including any committed rows still in SQLite's WAL.
         database = sqlite3.connect((folder / "public.sqlite3").as_uri() + "?mode=ro", uri=True)
         try:
@@ -198,10 +226,12 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         finally:
             database.close()
         assert second.handle.hex in snapshot or str(second.handle) in snapshot
-        for item in (link, alternate, second, untouched):
+        assert third.handle.hex in snapshot or str(third.handle) in snapshot
+        for item in (link, alternate, second, third, untouched):
             assert item.recipient_key.hex not in snapshot
             assert str(item.recipient_key) not in snapshot
-        assert second_token.lower() not in snapshot
+        assert second_token.lower() not in snapshot and third_token.lower() not in snapshot
+        assert waiting.recipient not in snapshot and pending.recipient not in snapshot
         assert first.recipient not in snapshot and other.sender not in snapshot
 
         restored = subprocess.Popen(
@@ -213,11 +243,19 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         for _ in range(2):
             assert retry_paused(client)
             state = SyncState.objects.get()
-            assert state.cursor == 2 and state.paused
+            assert state.cursor == 3 and state.paused
+            assert Suppression.objects.filter(recipient_key=third.recipient_key).count() == 1
             assert Suppression.objects.filter(recipient_key=second.recipient_key).count() == 1
             assert not Suppression.objects.filter(recipient_key=untouched.recipient_key).exists()
             assert not marketing_allowed(client, untouched)
-        print("PASS: new opt-out during outage, mTLS recovery, one decision and continued pause")
+        with override_settings(CORE_SENDING_ENABLED=True):
+            for message in (waiting, pending):
+                assert deliver(message.pk, client, transport=forbid_transport) == "marketing_blocked"
+                message.refresh_from_db()
+                assert message.state == "suppressed"
+                assert deliver(message.pk, client, transport=forbid_transport) == "not_claimed"
+        assert not SendAttempt.objects.exists()
+        print("PASS: two outage opt-outs, mTLS replay, continued pause and zero SMTP attempts")
     finally:
         for process in processes:
             if process.poll() is None:
