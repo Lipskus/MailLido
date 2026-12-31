@@ -2035,3 +2035,7 @@ Poprawiono pomijanie pierwszego rekordu przy odłożeniu i powrocie. Przeniesien
 ### F3 · 06 i 31 · konflikty przypisania w katalogu próbnym
 
 Przed zapisem mapowania adresów v1 sprawdzamy strukturę planu i każdą parę identyfikatora oraz rewizji. Nowe próby obejmują zmianę adresu na skrzynkę firmy po podglądzie oraz jednoczesne zatwierdzenie przez dwóch administratorów różnych planów z jednym wspólnym adresem. Sprawdzenie obejmuje też pierwotne przypisanie notatki, blokady i sprzeciwu. Oczekuje na Foundation. Bez zmiany danych produkcyjnych.
+
+### F2 · 32 i 54 · awaria osobnej skrzynki odpowiedzi
+
+Zmiana podpisu i Reply-To nie przenosi awarii na zdrową skrzynkę. Pulpity 04 i 67 pokazują ostatni sukces uszkodzonej skrzynki i otwierają jej diagnostykę. Liczba sprawnych skrzynek i czas sukcesu na 54 uwzględniają awarię osobnego odbioru. Lokalnie potwierdzono 1/2, 10:39, powrót do wiersza i 2/2 po synchronizacji. [15485ce](https://github.com/Lipskus/MailLido/actions/runs/52881498431) przeszedł 483/483 prób, w tym odpowiedź na ekranie 01.

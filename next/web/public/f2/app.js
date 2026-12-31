@@ -1671,6 +1671,10 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.skipNavigation'))return focusContent()
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
  if(anchor){
+ if(anchor.matches('.agendaHealth.offline')&&anchor.hash===url(43)){
+  const failed=failedReplyAddress()||mailboxes().find(receivingOffline)
+  if(failed){s.selectedMailbox=failed;persist()}
+ }
  if(anchor.matches('.agendaHealth[data-day-view]')&&s.queueHistory){delete s.queueHistory[anchor.dataset.dayView];persist()}
  if(anchor.matches('.agendaHealth')&&anchor.hash===url(27)){s.attemptFilter='open';persist()}
  if(anchor.matches('.item'))s.afterSend=null
@@ -2561,6 +2565,15 @@ function selectedMailbox(){
 function inactiveAccount(address){
  return address===email?!!s.broken:(s.inactiveAddresses||[]).includes(address)
 }
+function failedReplyAddress(){
+ return s.replyDown?(s.replyFailureAddress||s.routeReply):null
+}
+function receivingOffline(address){
+ return inactiveAccount(address)||address===failedReplyAddress()
+}
+function lastMailboxSuccess(address){
+ return s.lastCheck?.[address]||(address===email?'10:42':address==='biuro@zespol.example'?'10:39':'—')
+}
 function accountLimits(address){
  return (address===email?s.fields[45]:s.otherLimits?.[address])||{limit:50,reserve:10,hour:10}
 }
@@ -2569,7 +2582,7 @@ function mailboxConfig(){
 }
 function mailboxSettings(n){
  const selected=selectedMailbox(),bad=inactiveAccount(selected),limits=accountLimits(selected)
- const down=bad||s.replyDown&&selected===s.routeReply
+ const down=receivingOffline(selected)
  const last=address=>s.mailTests?.[address]||s.lastCheck?.[address]||((s.inactiveAddresses||[]).includes(address)?'Brak testu':address===email?'10:42':'10:39')
  const caption=title(names[n-1],link(43,'Ustawienia / Skrzynki'),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))
  const page=body=>caption+'<div class="workspace"><nav class="side stack">'+panels(n).side+'</nav><section class="accountDesk stack">'+body+'</section></div>'
@@ -2587,7 +2600,7 @@ function mailboxSettings(n){
  const count=s.mailHistory?.[selected]||0
  const attempts=s.boxAttempts?.[selected]||[]
  const details=(...items)=>stack(...items.map(([a,b])=>between(a,b)))
- const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(s.lastCheck?.[selected]||(!bad&&selected===email?'10:42':!bad&&selected==='biuro@zespol.example'?'10:39':'—'))],['Pobrane wiadomości',count+' / 1200'],['Stan',statusBadge(state,down)]),
+ const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(lastMailboxSuccess(selected))],['Pobrane wiadomości',count+' / 1200'],['Stan',statusBadge(state,down)]),
   attempts.length?'<details class="boxChecks"><summary>Historia kontroli ('+attempts.length+')</summary>'+attempts.map(t=>between(esc(t.at),esc(t.result))).join('')+'</details>':'')
  const check=btn('test',n===43?'Ponów test':'Sprawdź odbiór')
  if(n===45)return caption+grid(stack(
@@ -2599,7 +2612,7 @@ function mailboxSettings(n){
   extraPanel(45),heading('Limity wysyłki'),input('limit','Dzienny limit',limits.limit,'number'),input('reserve','Rezerwa',limits.reserve,'number'),input('hour','Na godzinę',limits.hour,'number'),save('Zapisz limity'),log),stack(
   heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'Bez dostępu'),link(49,'Zmień uprawnienia'),checks,link(43,'Wróć do skrzynek')),'module limitsDesk')
  const rows=mailboxes().map((address,i)=>{
-  const off=inactiveAccount(address),failed=off||s.replyDown&&address===s.routeReply
+  const off=inactiveAccount(address),failed=receivingOffline(address)
   const l=accountLimits(address)
   return [row(ava(s.boxNames?.[address]||address),btn('inspectBox:'+i,esc(s.boxNames?.[address]||address)+(s.boxNames?.[address]?'<small>'+esc(address)+'</small>':''),address===selected?'current':'flat')),
   off?statusBadge('Nieaktywna',true):tag('OK')+'<small>SMTP · wysyłka</small>',failed?statusBadge('Błąd',true):tag('OK')+'<small>IMAP · odbiór</small>',esc(last(address)),
@@ -2614,8 +2627,8 @@ function mailboxSettings(n){
    stack(checks,mailHealth(),log,link(46,'Nadawca i podpis'),link(47,'Sprawdź domenę')),'inspector')))
 }
 function mailHealth(){
- const address=s.routeReply||selectedMailbox()
- return stack(heading('Odbiór odpowiedzi'),esc(address||email),address&&address===s.routeReply&&address!==email?stack(
+ const address=failedReplyAddress()||s.routeReply||selectedMailbox()
+ return stack(heading('Odbiór odpowiedzi'),esc(address||email),address&&(address===failedReplyAddress()||address===s.routeReply)&&address!==email?stack(
   s.replyDown?'<span class="tag mailProblem">Synchronizacja przerwana</span>':tag('Odbiór działa'),
   btn('replyFailure',s.replyDown?'Przywróć synchronizację':'Symuluj utratę odbioru'),
   s.replyDown?btn('replyWaiting','Dodaj odpowiedź Marty do zaległości'):'',
@@ -3495,9 +3508,12 @@ function daily(){
  const plan=weeklyPlan()
  const {today,held}=agendaQueue(plan)
  const addresses=mailboxes()
- const online=addresses.filter(a=>!inactiveAccount(a)).length
+ const offline=addresses.filter(receivingOffline)
+ const online=addresses.length-offline.length
+ const problem=failedReplyAddress()||offline[0]
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
- const last=s.broken?(de?' · zuletzt erfolgreich ':' · ostatni sukces ')+esc(s.lastCheck?.[email]||'10:42'):''
+ const success=problem?lastMailboxSuccess(problem):''
+ const last=!problem?'':success==='—'?(de?' · noch kein Empfang':' · brak udanego odbioru'):(de?' · zuletzt erfolgreich ':' · ostatni sukces ')+esc(success)
  const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">'+(de?'Dienstag, 21. Januar 2025':'wtorek, 21 stycznia 2025')+'</time>':''
  const dispatchLink=(key,label,count)=>'<a class="agendaHealth" data-day-view="'+key+'" href="'+url(26)+'?view='+key+'">'+label+' · '+count+'</a>'
  const health=[link(43,icon('mail')+' '+t('Skrzynki')+' '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),
@@ -4844,8 +4860,8 @@ function screen(n){
   const restart=index===2?stack(heading('Restart procesu zadań'),s.unknown?'Wynik nieznany · bez automatycznego ponowienia':'Restart nie ponawia wysyłek.',
    s.workerRestarts?'Restarty w symulacji: '+s.workerRestarts:'',btn('restartWorker','Symuluj restart procesu')):''
   const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),indicator(i),s.controls?.[i]||'10:24',notes[i]])
-  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!inactiveAccount(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
-   stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(s.lastCheck?.[email]||'10:42'):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
+  return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!receivingOffline(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
+   stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(lastMailboxSuccess(failedReplyAddress()||email)):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return serviceTitle('Kopie zapasowe')+backupDesk()
  case 56:return serviceTitle('Odtwarzanie w izolacji')+restoreDesk()
@@ -5445,6 +5461,8 @@ function extra(a,k){
   shareState();location.hash=url(43);break
  }
  case 'replyFailure':
+  if(s.replyDown)delete s.replyFailureAddress
+  else s.replyFailureAddress=s.routeReply
   s.replyDown=!s.replyDown;invalidateContent()
   if(!s.replyDown&&s.replyWaiting){
    s.replyWaiting=false;s.replyProcessed=true;s.personPaused=true;s.exception=false;s.folder='Do odpowiedzi';delete s.fields[21];delete s.qualificationDraft
@@ -5605,7 +5623,7 @@ function extra(a,k){
  case 'fetchHistory':{
   const address=selectedMailbox()
   if(inactiveAccount(address))return notice('Najpierw aktywuj skrzynkę.')
-  if(s.replyDown&&address===s.routeReply)return notice('Przywróć synchronizację przed pobraniem historii.')
+  if(address===failedReplyAddress())return notice('Przywróć synchronizację przed pobraniem historii.')
   s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);break
  }
  case 'edge':
@@ -6508,7 +6526,7 @@ function extra(a,k){
   }
   if(id===43||id===45){
    const address=selectedMailbox()
-   const failed=inactiveAccount(address)||s.replyDown&&address===s.routeReply
+   const failed=receivingOffline(address)
    s.boxVerified??={};s.boxVerified[address]=!failed
    s.mailTests??={};s.mailTests[address]=new Date().toLocaleString('pl-PL')
    s.boxAttempts??={}
