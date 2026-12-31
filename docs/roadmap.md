@@ -1987,3 +1987,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 ### F2 · 54 · Dzisiaj i kolejka
 
 04 i 67 obliczają plan dla 21 stycznia w strefie konta. Licznik przyjętych obejmuje całą dostępną historię, także archiwalne kroki bez godziny. Wstrzymane dotyczą planu tygodniowego. Każdy odsyłacz otwiera własny wynik. W obu wariantach lokalna próba Asia/Nicosia wykazała 25 pozycji od 10:00, 140 przyjętych listów i 0 wstrzymanych. Powrót zachował fokus i zaznaczenie. Weryfikacja CI w toku.
+
+### F2 · 19 · kolumny szans i reguły etapów na 30
+
+Szanse można sortować po firmie, kontakcie, wartości, etapie, prawdopodobieństwie i opiekunie. Kwoty w EUR i PLN pozostają w oddzielnych grupach w obu kierunkach. Brak prognozy trafia na koniec. Lokalnie potwierdzono wybór po odświeżeniu, przeciąganie etapów i widoczność dziesięciu wierszy z paginacją przy 1440 × 900. Pomiar lokalny pikseli z różnicą ponad 32 wynosi 19,51%. Trwa weryfikacja na GitHubie.

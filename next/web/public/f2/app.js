@@ -4034,11 +4034,25 @@ function salesDesk(n){
   const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
-   const value=r=>s.dealOrder==='close'?forecastFor(r).close:r.name
+   const value=r=>{
+    switch(s.dealOrder){
+     case 'close':return forecastFor(r).close
+     case 'contact':return customer(r.i)
+     case 'firm':return people[r.i][1]
+     case 'owner':return r.owner
+     case 'amount':return r.value
+     case 'stage':return stageOrder().indexOf(r.stage)
+     case 'chance':return forecastFor(r).chance
+     default:return r.name
+    }
+   }
+   const missing=v=>v==null||v===''
+   const numeric=['amount','stage','chance'].includes(s.dealOrder)
    rows.sort((a,b)=>{
     const x=value(a),y=value(b)
-    if(!x||!y)return Number(!x)-Number(!y)
-    return x.localeCompare(y,'pl',{numeric:true})*(s.dealReverse?-1:1)
+    if(s.dealOrder==='amount'&&a.unit!==b.unit)return a.unit.localeCompare(b.unit)
+    if(missing(x)||missing(y))return Number(missing(x))-Number(missing(y))
+    return (numeric?Number(x)-Number(y):x.localeCompare(y,'pl',{numeric:true}))*(s.dealReverse?-1:1)
    })
   }
   const size=s.dealSize||10
@@ -4052,8 +4066,8 @@ function salesDesk(n){
   const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
-   row(icon('check'),'Wygrana · 100% · data i wartość końcowa lub brak kwoty'),
-   row(icon('check'),'Przegrana · 0% · wymagany powód utraty'))
+   '<div class="stageRule">'+icon('check')+'<span>Wygrana · 100% · data i wartość końcowa lub brak kwoty</span></div>',
+   '<div class="stageRule">'+icon('check')+'<span>Przegrana · 0% · wymagany powód utraty</span></div>')
   const sidebar=stack(heading('Ustawienia lejka sprzedaży'),
    '<small>Zmiana kolejności dotyczy całego lejka. Nie przenosi szans między etapami.</small>',
    heading('Etapy szansy'),stageSettings(data),rules,
@@ -4074,11 +4088,11 @@ function salesDesk(n){
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
     chance==null||chance===''?'—':esc(chance)+'%',info?.close?esc(shortDate(info.close)):'—',owner]
   })
-  const pager=between(row('<span>Liczba: '+rows.length+'</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>'),
+  const pager=between(row(s.dealOrder==='amount'?'<small>Wartości w obrębie waluty</small>':'','<span>Liczba: '+rows.length+'</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>'),
    row(select('dealSize','Wierszy',['10','15','25'],String(size)),offset?btn('dealPage:'+(offset-size),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+size<rows.length?btn('dealPage:'+(offset+size),'Dalej'):''))
   const details=target?forecastFor(target):null
   const forecast=details?.closed?mint(between('Wynik · '+target.stage,details.chance+'%')+'<p>Prognozę można zmienić po ponownym otwarciu szansy.</p>'):target?stack(heading('Prognoza wybranej szansy'),row(input('chance','Szansa (%)',details?.chance??'','number','min="0" max="100" step="1"'),input('close','Zamknięcie',details?.close||'','date')),btn('forecast:'+target.key,'Zapisz prognozę')):''
-  return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('<input type="checkbox" id="compareVisible" aria-label="Porównaj widoczne szanse"> '+sortHead('name','Szansa')+'|Firma|Kontakt|Wartość|Etap|Prawd.|'+sortHead('close','Zamknięcie')+'|Opiekun',entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
+  return grid(stack(controls,'<div class="dealSelection" aria-live="polite" hidden></div>',table('<input type="checkbox" id="compareVisible" aria-label="Porównaj widoczne szanse"> '+sortHead('name','Szansa')+'|'+[sortHead('firm','Firma'),sortHead('contact','Kontakt'),sortHead('amount','Wartość'),sortHead('stage','Etap'),sortHead('chance','Prawd.'),sortHead('close','Zamknięcie'),sortHead('owner','Opiekun')].join('|'),entries),pager),stack(sidebar,forecast,target?stageHistory(target.key):''),'salesDesk dealList')
  }
  const won=s.stage==='Wygrane'
  const groups=[...salesStages,'Otwarte']
@@ -5627,7 +5641,7 @@ function extra(a,k){
   persist();return
  }
  case 'sortDeals':
-  if(!['name','close'].includes(k))return
+  if(!['name','close','contact','firm','owner','amount','stage','chance'].includes(k))return
   s.dealReverse=s.dealOrder===k&&!s.dealReverse
   s.dealOrder=k
   s.dealAnchor=root.querySelector('.dealList td button.current')?.dataset.action.slice('pickDeal:'.length)

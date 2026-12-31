@@ -2751,3 +2751,17 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .todayDesk .agendaControls label{gap:.3em}
  main[data-screen="67"] .nightDesk>section:first-child .agendaHealth{padding-block:.12em}
 }
+.dealList aside .stageRule{display:grid;grid-template-columns:1.35em minmax(0,1fr);align-items:start;gap:.55em}
+.dealList aside .stageRule svg{width:1.24em;height:1.24em;border-radius:.2em;color:var(--bg);background:var(--accent);stroke-width:2.5}
+.dealList th[aria-sort] button{color:var(--accent)}
+@media(min-width:1200px){
+ main[data-screen="30"] .dealList section{padding:.52em .7em}
+ main[data-screen="30"] .dealList section>.stack{gap:.52em}
+ main[data-screen="30"] .dealList section td{padding-block:.47em}
+ main[data-screen="30"] .dealList section th{padding-block:.6em}
+ main[data-screen="30"] .dealList section td:first-child .row{flex-wrap:nowrap}
+ main[data-screen="30"] .dealList section td:first-child .row button{min-width:0}
+ main[data-screen="30"] .dealList aside .stageSettings{gap:.26em}
+ main[data-screen="30"] .dealList aside .stageSetting{padding-block:.27em}
+ main[data-screen="30"] .dealList aside .stageRule{font-size:.96em}
+}
