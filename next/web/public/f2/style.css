@@ -5117,3 +5117,25 @@ main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowr
 .domainDesk .domainChecks td{overflow-wrap:anywhere}
 .domainDesk .domainChecks h2{overflow-wrap:anywhere}
 .domainDesk #dkimPreview:not(:empty){background:var(--soft)}
+
+/* Desktop record lists. Let long names wrap without forcing the same extra line on short names. */
+@media (min-width:1440px){
+ main[data-screen="13"] .mergeDesk .mergePair>a{min-height:3.98em;padding-block:.36em;padding-inline:0}
+ main[data-screen="13"] .mergeDesk .mergePair>a>.avatar+.avatar{margin-left:-.65em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding-inline:.15em;line-height:1.26}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3) small{line-height:1.14}
+ main[data-screen="13"] .mergeDesk .mergePair{grid-template-columns:1fr 1.65em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr:not(:has(.agendaAssignee)) td{padding-block:.34em;line-height:1.18}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaAssignee>.avatar{width:2em;height:2em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject svg{width:1.42em;height:1.42em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td:nth-child(2){padding-inline-end:.1em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait{margin-right:.3em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr:not(:has(.agendaAssignee)) td .agendaPortrait{display:none}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll tr:not(:has(.agendaAssignee)) td .agendaName{line-height:1.17}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaPortrait .avatar{width:2.28em;height:2.28em}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) tr td button[data-action^="batch:"]:not(.current){font-weight:500}
+ main[data-screen="26"] .dispatchRows .batchState[data-held=false]:before{width:1em;height:1em}
+ main[data-screen="30"] .dealList section td:nth-child(2) .avatar{width:2.52em;height:2.52em;flex:none}
+ main[data-screen="30"] .dealList section td:nth-child(3) .row{gap:.82em}
+ main[data-screen="30"] .dealList section td:nth-child(3) .avatar{width:2.52em;height:2.52em}
+}

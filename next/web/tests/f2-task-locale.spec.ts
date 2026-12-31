@@ -426,3 +426,48 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
   expect.soft(Math.abs(pos-x),route+' '+selector+' at '+pos+' vs '+x).toBeLessThanOrEqual(3)
  }
 })
+
+test('27 · pełne wiersze duplikatów, partii, szans i agendy w wymiarach F1',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ const lists=[
+  ['scalanie-duplikatow','.mergePair',8,790],
+  ['kolejka-wysylek','.dispatchRows tr:has([name=queueChoice])',7,941],
+  ['szanse-lista-i-etapy','.dealList>section tbody tr',10,890],
+  ['tryb-ciemny','.nightDesk tr[data-agenda-group]',12,945]
+ ] as const
+ for(const [route,selector,minimum,bottom] of lists){
+  await page.goto('/f2/#/'+route)
+  const rows=page.locator(selector)
+  await expect(rows.nth(minimum-1)).toBeVisible()
+  await page.evaluate(()=>document.fonts.ready)
+  const bounds=await rows.evaluateAll((items,n)=>items.slice(0,n).map(item=>{
+   const box=item.getBoundingClientRect()
+   return {top:box.top,bottom:box.bottom}
+  }),minimum)
+  expect(bounds,route).toHaveLength(minimum)
+  expect(bounds.at(-1)!.bottom,route).toBeLessThanOrEqual(bottom)
+  for(const [i,row] of bounds.entries())if(i)expect(row.top,route).toBeGreaterThanOrEqual(bounds[i-1].bottom-1)
+ }
+ const detail=page.locator('.agendaContact')
+ const last=page.locator('.nightDesk tr[data-agenda-group]').last()
+ await expect(last.locator('.agendaName')).toHaveText('Florian Schmidt')
+ await expect(last.locator('.agendaCompany')).toHaveText('Seehafen Bremen GmbH')
+ await last.locator('[data-action^="agendaItem:"]').press('Enter')
+ await expect(detail).toContainText('Florian Schmidt')
+ await expect(detail).toContainText('Seehafen Bremen GmbH')
+ await page.goto('/f2/#/dzisiaj')
+ await expect(page.locator('tr.chosen [data-agenda]')).toHaveAttribute('data-agenda','11')
+})
+
+test('26 · obie tabele rozdzielają dzień i godzinę oraz czas utworzenia i transferu',async({page})=>{
+ await page.setViewportSize({width:1587,height:991})
+ await page.goto('/f2/#/kopie-zapasowe')
+ const rows=page.locator('.pairArchive tr:has([aria-pressed=true])')
+ await expect(rows.locator('td:first-child button')).toHaveText(['28.12.2026, 02:00','28.12.2026, 02:00'])
+ await expect(rows.locator('td:nth-child(3)')).toHaveText(['28.12.2026, 02:06','28.12.2026, 02:04'])
+ await page.locator('[data-action="pickPair:20261227"]').last().press('Enter')
+ await page.reload()
+ await expect(rows.locator('td:nth-child(3)')).toHaveText(['27.12.2026, 02:06','27.12.2026, 02:04'])
+ await expect(page.locator('.pairSummary')).toContainText('CRM-20261227')
+ await expect(page.locator('.pairSummary')).toContainText('EDGE-20261227')
+})

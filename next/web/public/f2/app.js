@@ -5331,6 +5331,7 @@ function backupDesk(){
  const pairs=backupPairIds()
  const key=s.backupKey||pairs[0]
  if(s.oldestPairFirst)pairs.reverse()
+ const tableTime=value=>esc(value).replace(/^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2})$/,'$1, $2')
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
   const note=core?'Poczta, konta, kontakty, firmy i kampanie.':'Tylko losowe identyfikatory i zdarzenia. Bez danych CRM.<br>Oddzielna usługa rezygnacji. Bazy nie wymieniają danych kontaktowych.'
@@ -5338,9 +5339,9 @@ function backupDesk(){
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
     const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
-    const caption='<b>'+esc(created)+'</b>'+(k.startsWith('DEMO-')?'<small class="pairNumber">'+esc(k)+'</small>':'')
+    const caption='<b>'+tableTime(created)+'</b>'+(k.startsWith('DEMO-')?'<small class="pairNumber">'+esc(k)+'</small>':'')
     const label=esc(created+' · '+prefix+'-'+k)
-    return [btn('pickPair:'+k,caption,k===key?'current':'flat').replace('<button','<button aria-label="'+label+'" aria-pressed="'+(k===key)+'"'),size,esc(sent),verification,trialResult(k),details]
+    return [btn('pickPair:'+k,caption,k===key?'current':'flat').replace('<button','<button aria-label="'+label+'" aria-pressed="'+(k===key)+'"'),size,tableTime(sent),verification,trialResult(k),details]
    })).replace('<th>','<th aria-sort="'+(s.oldestPairFirst?'ascending':'descending')+'">')+'</section>'
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
