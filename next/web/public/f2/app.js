@@ -708,7 +708,7 @@ const audience=Array.from({length:200},(_,i)=>{
  return {i,name,company,lang:i%2?'DE':'PL',status}
 })
 // One synthetic ledger for the base cohort. The +20 draft is independent.
-function cohort(){
+function cohort(ignoreBulkPause=false){
  const phase=s.phase??'active'
  const total=phase==='complete'?200:phase==='active'?80:0
  const humans=[0,6,16,30,50]
@@ -719,7 +719,7 @@ function cohort(){
   const replies=started&&humans.includes(i)?1+Number(phase==='complete'&&[0,6].includes(i)):0
   const automatic=phase==='complete'&&[12,25,56].includes(i)
   let status=!started?'Zaplanowano':replies?'Odpowiedź':automatic?'Automat':person.status==='Zaplanowano'?'Wysłano':person.status
-  if(s.paused?.includes(i)||i===0&&(s.archived||s.personPaused))status='Pauza'
+  if((!ignoreBulkPause&&s.paused?.includes(i))||i===0&&(s.archived||s.personPaused))status='Pauza'
   if((i?s.threads?.[i]:s)?.quick?.[3]||s.outcomes?.[i]?.kind==='Odmowa')status='Odmowa'
   if(s.blockedPeople?.includes(i)||i===0&&(s.stop||s.unsub))status='Sprzeciw'
   return {...person,sent,replies,automatic,status}
@@ -952,10 +952,12 @@ function results(){
   const day=schedule.get(r.i)
   return day==null?'Poza planem':days[day]+' '+(20+day)+' sty, '+hours.get(r.i)
  }
- const data=table(' |Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',nextSlot(r)]))
- const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),stack(heading(x.name),'<small>'+esc(x.company)+'</small>','<small>'+esc(contactMail(x.i))+'</small>'),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),'<hr><h3>Przebieg wysyłki</h3>',!x.sent?stack(tag(x.status),between('Następna akcja',nextSlot(x)),link(26,'Plan wysyłek')):x.i?stack(tag(x.status),between('Następna akcja',nextSlot(x)),x.status==='Zwrot'?link(27,'Sprawdź zwrot'):x.status==='Sprzeciw'?link(12,'Sprawdź blokady'):'',x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):'<div class="participantTrail">'+event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi')+'</div>','<hr><p>Zwykły tekst</p><p>Śledzenie wyłączone</p>',x.i?'':taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
+ const chosen=visible.filter(r=>s.bulk.includes(r.i)).length
+ const picker=check('selectRecipientPage','',chosen>0&&chosen===visible.length,'Zaznacz odbiorców na tej stronie')
+ const data=table(picker+'|Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',nextSlot(r)]))
+ const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),stack(heading(x.name),'<small>'+esc(x.company)+'</small>','<small>'+esc(contactMail(x.i))+'</small>'),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),'<hr><h3>Przebieg wysyłki</h3>',!x.sent?stack(tag(x.status),between('Następna akcja',nextSlot(x)),link(26,'Plan wysyłek')):x.i?stack(tag(x.status),between('Następna akcja',nextSlot(x)),x.status==='Zwrot'?link(27,'Sprawdź zwrot'):x.status==='Sprzeciw'?link(12,'Sprawdź blokady'):'',x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):'<div class="participantTrail">'+event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi')+'</div>','<hr><p>'+icon('file')+' Zwykły tekst</p><p>'+icon('excluded')+' Śledzenie wyłączone</p>',x.i?'':icon('date')+' '+taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
  return title(link(18,'← Kampanie','clean')+' / Porty',tag(s.campaign?'Aktywna':'Wstrzymana'),'Cold mailing　 ·　 Adam Kowalski',spacer,btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
- '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →')+'</div>'+
+ '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →','warning')+'</div>'+
  grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw','Odmowa'],s.status,'Stan odbiorcy')+select('lang','',['PL + DE','PL','DE'],s.lang,'Język odbiorców')+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',pager)),detail,'results')
 }
 function tasks(){return workQueue()}
@@ -996,6 +998,10 @@ function render(){
   if(s.qualificationDraft?.mail===s.mail)field('reason').value=s.qualificationDraft.reason
   if(tab)action('qualificationTab',String(tab))
   if(index)action('qualificationRow',String(index))
+ }
+ if(id===3&&!denied&&field('selectRecipientPage')){
+  const toggle=field('selectRecipientPage')
+  toggle.indeterminate=!toggle.checked&&!!root.querySelector('.results tbody input:checked')
  }
  if(id===17&&!denied){previewMatch();root.querySelector('.matchItem')?.setAttribute('aria-current','true')}
  if([4,67].includes(id)&&!denied)syncAgendaPicker()
@@ -1573,8 +1579,9 @@ function action(a,k){
  case 'pause':if(!s.campaign&&maintenanceLocked())return notice('Zakończ kontrolę aktualizacji przed wznowieniem.');s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;delete s.checkedBatch;break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
-   const targets=s.bulk.filter(k=>['Zaplanowano','Wysłano'].includes(audience[k]?.status)&&paused.has(k)===(a==='resume'))
-   if(a==='resume'&&(!s.campaign||s.broken||s.replyDown||s.edgeOff))return notice('Sprawdź kampanię i odbiór.')
+   const {phase,records}=cohort(true)
+   const targets=s.bulk.filter(k=>phase!=='complete'&&['Zaplanowano','Wysłano'].includes(records[k]?.status)&&paused.has(k)===(a==='resume'))
+   if(a==='resume'&&(!s.campaign||s.broken||s.replyDown||s.edgeOff||s.withdrawn||s.unknown))return notice('Sprawdź kampanię i odbiór.')
    if(!targets.length)return notice('Brak kwalifikujących się odbiorców. Blokady pozostają aktywne.')
    targets.forEach(k=>a==='hold'?paused.add(k):paused.delete(k))
    s.paused=[...paused]
@@ -1781,6 +1788,16 @@ document.addEventListener('input',e=>{
   if(dialog.open)root.querySelector('[name=draft]').value=value
  }
  if(name==='owner'&&$('#access'))$('#access').hidden=value!==ewa
+ if(id===3&&name==='selectRecipientPage'){
+  const selection=new Set(s.bulk)
+  for(const entry of root.querySelectorAll('.results tbody input[name^=bulk]')){
+   const key=Number(entry.name.slice(4))
+   if(checked)selection.add(key)
+   else selection.delete(key)
+  }
+  s.bulk=[...selection]
+  render();field(name)?.focus({preventScroll:true})
+ }
  if(/^bulk[0-9]+$/.test(name)){const i=+name.slice(4);s.bulk=checked?[...s.bulk,i]:s.bulk.filter(n=>n!==i);render();field(name)?.focus({preventScroll:true})}
  if(id===3&&['search','lang','status'].includes(name)){
  s[name==='search'?'filter':name]=e.target.selectedIndex===0?'':value;s.page=1;s.bulk=[]

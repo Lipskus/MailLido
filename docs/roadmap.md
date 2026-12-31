@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation b3298cf](https://github.com/Lipskus/MailLido/actions/runs/52880000284) · 9/9 zadań, 418 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation 1a1db7a](https://github.com/Lipskus/MailLido/actions/runs/52881243767) · 9/9 zadań, 420 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1982,7 +1982,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 
 ### F3 · potwierdzenie 22 · b3298cf
 
-[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [418/418 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [420/420 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
 
 ### F2 · 54 · Dzisiaj i kolejka
 
@@ -2015,3 +2015,11 @@ Historia kontaktu i dokumenty prowadzą do wskazanej wersji bez odziedziczonego 
 ### F3 · potwierdzenie A3
 
 [4313108](https://github.com/Lipskus/MailLido/actions/runs/52881106730) zakończył 9/9 zadań. Próba automatycznego ukrywania danych dotyczy późniejszej wersji.
+
+### F3 · potwierdzenie kontroli sesji A3 · 1a1db7a
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52881243767), 420 testów Django, 15 CRM i 2 odzyskiwania szkicu. [Test dwóch kart](https://github.com/Lipskus/MailLido/actions/runs/52881243767/job/163710237172) potwierdził usunięcie danych poprzedniego profilu bez działania użytkownika oraz niezależną odmowę zapisu z drugiej karty.
+
+### F2 · 03 · masowe działania na odbiorcach
+
+Pole w nagłówku zaznacza wyłącznie bieżącą stronę, sygnalizuje częściowy wybór i zachowuje pozostałe strony. Pauza i wznowienie sprawdzają bieżące odpowiedzi, odmowy, sprzeciwy i zakończenie kampanii. Lokalnie 14 zmian i jedno pominięcie w obu kierunkach, 5 osób na ostatniej stronie. [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) przeszedł 481/481 prób przed tym rozszerzeniem.

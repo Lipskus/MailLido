@@ -2799,3 +2799,15 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  .contact>aside:first-child hr{margin:.66em 0}
  .contact>section.stack>.row{margin-block:.72em}
 }
+
+.results th:first-child label{display:flex;align-items:center}
+.results .stats .warning,main[data-screen="3"] .stats .warning{background:transparent;color:var(--warn)}
+.results .participantTrail .event:nth-child(3) p{font-style:italic}
+.results aside>.stack>p svg{margin-right:.52em}
+.results .participantTrail>.event:nth-child(3):before{color:var(--accent);border-color:var(--accent)}
+@media(min-width:1301px){
+ .results aside>.stack>.row:first-child .big{font-size:1.28em}
+ .results aside>.stack>.row:first-child>.stack>small:last-child{background:transparent}
+ .results .participantTrail>.event{padding-left:2.08em}
+ .results aside>.stack>h3{margin-top:.92em}
+}
