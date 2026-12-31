@@ -2359,3 +2359,7 @@ Dodano do raportu odnośniki do porównania każdej pary z regulowanym podziałe
 [Próba 563ab11](https://github.com/Lipskus/MailLido/actions/runs/52905007039) · 526/527. Po dodaniu listy wykluczeń starszy test wyszukiwał każdą rozwijaną sekcję. Teraz sprawdza jednocześnie, że Marty nie ma w zatwierdzonej grupie DE i że jest wśród wykluczonych.
 
 Raport operacyjny pokazuje przykładową pojemność głównej skrzynki i brak danych, gdy konto nie ma pomiaru. Zmiana okresu dotyczy wolumenu. Przejście do diagnostyki zachowuje wybrane konto i ostatni udany odbiór. Dodano sprawdzenie przejścia dla obu kont i powrotu do filtra.
+
+### F2 · 41 · wymiana klucza integracji
+
+Ekran symulacji pozwala wybrać dziesięć osobnych zakresów pracy na kontaktach, firmach, poczcie, kampaniach, sprzedaży i raportach. Domyślnie wszystkie są odznaczone. „Wymień” przygotowuje formularz z zakresem poprzednika i pustą datą. Stary klucz pozostaje aktywny do osobnego potwierdzenia. Test sprawdza ujawnienie sekretu raz, odczyt raportów na obu kluczach, odwołanie starego i odmowę dwóch nieprzyznanych operacji. To próba lokalna bez zmiany praw w API v1 lub katalogu testowym F3.

@@ -3376,3 +3376,11 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  .ops .volumes i,.ops .outVolume::before{background:color-mix(in srgb,var(--accent) 45%,var(--bg))}
  .ops table th{background:var(--soft)}
 }
+
+.keyPermissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.16em .5em}
+.apiDesk .keyPermissions label{display:flex;align-items:center;gap:.45em;font-size:.92em;line-height:1.28;padding-block:.3em;font-weight:500;overflow-wrap:anywhere}
+.keyPermissions input{flex:none}
+.apiDesk [name=keyOperation]{max-width:22em}
+.apiDesk>section .scroll{border:1px solid var(--line);border-radius:.5em}
+.apiDesk>section table td{border-inline-end:1px solid var(--line)}
+@media(max-width:620px){.keyPermissions{grid-template-columns:1fr}}

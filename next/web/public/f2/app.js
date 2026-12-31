@@ -4875,6 +4875,14 @@ function auditDesk(intro){
   '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>',active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
  return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
 }
+const keyPermissions={
+ read:'Odczyt kontaktów',write:'Edycja kontaktów',companyRead:'Odczyt firm',companyWrite:'Edycja firm',
+ mailRead:'Odczyt poczty',campaignRead:'Odczyt kampanii',campaignWrite:'Edycja kampanii',
+ salesRead:'Odczyt szans',salesWrite:'Edycja szans',reportsRead:'Odczyt raportów'
+}
+function permissionsOf(key){
+ return key.permissions||Object.entries(keyPermissions).filter(([,label])=>key.scope.split(', ').includes(label)).map(([id])=>id)
+}
 function apiKeys(){
  return [{label:'CRM',mask:'abcd',scope:'Odczyt kontaktów',expiry:'2027-03-31',owner:adam,read:true,revoked:s.revoked},...(s.localKeys||[])]
 }
@@ -4904,11 +4912,11 @@ function apiDesk(intro,log){
   '<button type="button">Ukryj klucz</button></div></section>' 
  const keys=apiKeys()
  const rows=keys.map((key,i)=>[stack(row(icon('file'),esc(key.label)),key.description?'<small>'+esc(key.description)+'</small>':''),'••••'+esc(key.mask),esc(key.scope),esc(s.lastKeyUse?.[i]||'—'),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
-  stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),btn('checkKey:'+i,'Sprawdź')])
+  stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),stack(btn('checkKey:'+i,'Sprawdź'),key.revoked?'':btn('replaceKey:'+i,'Wymień','flat'))])
  const filters=row('<input type="search" name="keyQuery" aria-label="Szukaj klucza, właściciela lub zakresu" placeholder="Szukaj klucza, właściciela lub zakresu" value="'+esc(s.keyQuery||'')+'">','<small id="keyCount" aria-live="polite"></small>',select('keyState','Stan',['Wszystkie','Aktywny','Wygasł','Unieważniony'],s.keyState),btn('resetKeys','Wyczyść'))
  const clock=row('Data symulacji · '+shortDate(s.keyDate||'2025-01-21'),btn('keyDay','Następny dzień'))
- return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(filters,table('Nazwa|Klucz|Zakres|Ostatnie użycie|Właściciel|Wygasa|Stan|Odczyt',rows),log,'<div id="tokenOnce" hidden></div>',clock),
-  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza *','','text','maxlength="80"'),input('description','Opis','','text','maxlength="120"'),heading('Zakres dostępu'),check('read','Odczyt kontaktów'),'<small>Lista i szczegóły widocznych osób</small>',check('write','Edycja kontaktów'),'<small>Edycja nie daje uprawnienia do odczytu.</small>',input('expiry','Wygasa','','date'),
+ return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(filters,select('keyOperation','Próba zakresu · bez zmiany danych',Object.values(keyPermissions),s.keyOperation),table('Nazwa|Klucz|Zakres|Ostatnie użycie|Właściciel|Wygasa|Stan|Próba',rows),log,'<div id="tokenOnce" hidden></div>',clock),
+  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza *','','text','maxlength="80"'),input('description','Opis','','text','maxlength="120"'),heading('Zakres dostępu'),'<div class="keyPermissions">'+Object.entries(keyPermissions).map(([field,label])=>check(field,label)).join('')+'</div>','<small>Edycja nie daje uprawnienia do odczytu. Obowiązują też prawa właściciela.</small>',input('expiry','Wygasa','','date'),
    '<div class="warning">Token testowy zobaczysz tylko raz. Wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
 }
 const senderDomains=['zespol.example','port.example','marina.example']
@@ -6410,13 +6418,14 @@ function extra(a,k){
   if(id===55&&!val('backupPath').trim())return notice('Podaj katalog dla symulacji kopii.')
   if(id===55&&(!val('time')||!Number.isInteger(+val('retention'))||+val('retention')<1))return notice('Uzupełnij godzinę i liczbę dni przechowywania.')
   if(id===41){
-   if(!checked('read')&&!checked('write'))return notice('Wybierz zakres.')
+   const permissions=Object.keys(keyPermissions).filter(name=>checked(name))
+   if(!permissions.length)return notice('Wybierz zakres.')
    if(!val('name')||!val('expiry')||val('expiry')<=(s.keyDate||'2025-01-21'))return notice('Podaj nazwę i datę po '+(s.keyDate?shortDate(s.keyDate):'21 stycznia 2025 r.')+' (dzień symulacji).')
    delete s.keyQuery;delete s.keyState
-   const scope=[checked('read')?'Odczyt kontaktów':'',checked('write')?'Edycja kontaktów':''].filter(Boolean).join(', ')
+   const scope=permissions.map(name=>keyPermissions[name]).join(', ')
    s.localKeys??=[]
    oneTimeToken='demo_'+crypto.randomUUID()
-   s.localKeys.push({label:val('name'),description:val('description'),scope,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:oneTimeToken.slice(-4)})
+   s.localKeys.push({label:val('name'),description:val('description'),scope,permissions,read:checked('read'),owner:s.role,expiry:val('expiry'),mask:oneTimeToken.slice(-4)})
    recordChange('Utworzenie klucza',val('name'),'Brak klucza',scope)
    delete s.fields[41];msg='Utworzono klucz testowy';break
   }
@@ -6923,13 +6932,32 @@ function extra(a,k){
   if(id!==41||limited()||delegate)return
   s.keyDate=shiftDate(s.keyDate||'2025-01-21',1)
   break
+ case 'replaceKey':{
+  const key=apiKeys()[+k]
+  if(id!==41||!key||key.owner!==s.role||key.revoked||s.withdrawn||limited()||delegate)return
+  const fields=Object.keys(keyPermissions)
+  if((val('name')||val('description')||val('expiry')||fields.some(name=>checked(name)))&&!confirm('Zastąpić niezapisane ustawienia nowego klucza?'))return
+  const once=$('#tokenOnce')
+  once.replaceChildren();once.hidden=true
+  field('name').value=(key.label.slice(0,66)+' · następca')
+  field('description').value=key.description||''
+  field('expiry').value=''
+  for(const name of fields)field(name).checked=permissionsOf(key).includes(name)
+  field('expiry').focus()
+  return notice('Wybierz termin i sprawdź nowy klucz przed unieważnieniem poprzedniego.')
+ }
  case 'checkKey':{
   const key=apiKeys()[+k]
   if(!key)return
-  const allowed=key.read&&keyState(key)==='Aktywny'&&!s.withdrawn
-  msg=allowed?'Próba odczytu · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':keyState(key)==='Wygasł'?'klucz wygasł':s.withdrawn?'dostęp cofnięty':'brak zakresu odczytu')
+  const operation=Object.keys(keyPermissions).find(name=>keyPermissions[name]===val('keyOperation'))
+  if(!operation||id!==41)return
+  s.keyOperation=keyPermissions[operation]
+  const owns=key.owner===s.role&&!s.withdrawn&&!limited()&&!delegate
+  const allowed=owns&&permissionsOf(key).includes(operation)&&keyState(key)==='Aktywny'
+  const testName=operation==='read'?'Próba odczytu':'Próba · '+s.keyOperation
+  msg=allowed?testName+' · dozwolona':'Odmowa · '+(key.revoked?'klucz unieważniony':keyState(key)==='Wygasł'?'klucz wygasł':!owns?'dostęp cofnięty':operation==='read'?'brak zakresu odczytu':'brak zakresu · '+s.keyOperation)
   if(allowed){s.lastKeyUse??={};s.lastKeyUse[k]=shortDate(s.keyDate||'2025-01-21')}
-  recordChange('Próba odczytu',key.label,'Bez zmian','Bez zmian',allowed?'Dozwolono':'Odmowa')
+  recordChange(testName,key.label,'Bez zmian','Bez zmian',allowed?'Dozwolono':'Odmowa')
   break
  }
  case 'revoke':{
