@@ -200,7 +200,7 @@ test.describe('03 · pusta instalacja',()=>{
    }
    expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
    await page.goto(origin+'/crm/')
-   await page.locator('#login [name=username]').fill('owner')
+   await page.locator('#login [name=username]').fill('owner@port.example')
    await page.locator('#login [name=password]').fill(password)
    await page.locator('#login button').click()
    for(const width of [1440,360]){

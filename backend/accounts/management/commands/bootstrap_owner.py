@@ -1,5 +1,6 @@
 import getpass
 import warnings
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import (
@@ -8,6 +9,7 @@ from django.contrib.auth.password_validation import (
 )
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
+from django.core.validators import validate_email
 from django.db import DatabaseError, transaction
 
 from accounts.models import Membership, Organization
@@ -17,7 +19,10 @@ class Command(BaseCommand):
     help = "Create the first Owner locally; MFA enrollment is optional in account settings."
 
     def add_arguments(self, parser):
-        parser.add_argument("--username", required=True)
+        parser.add_argument("--username")
+        parser.add_argument("--email", help="Owner email and default login")
+        parser.add_argument("--timezone", default="Europe/Warsaw")
+        parser.add_argument("--language", default="pl", choices=["pl", "en", "de", "ru"])
         parser.add_argument("--workspace", default="MailLido")
 
     def handle(self, *args, **options):
@@ -66,13 +71,35 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def bootstrap(self, options):
+        workspace = options["workspace"].strip()
+        zone = options["timezone"].strip()
+        language = options["language"]
+        if not workspace or len(workspace) > 160:
+            raise CommandError("Enter a workspace name of 1 to 160 characters.")
+        if language not in {"pl", "en", "de", "ru"}:
+            raise CommandError("Choose pl, en, de or ru.")
+        try:
+            if len(zone) > 64:
+                raise ValueError
+            ZoneInfo(zone)
+        except (ValueError, ZoneInfoNotFoundError):
+            raise CommandError("Choose an IANA time zone such as Europe/Warsaw.") from None
+        email = (options["email"] or "").strip()
+        if options["email"] is not None:
+            validate_email(email)
+            email = get_user_model().objects.normalize_email(email)
+        username = (options["username"] or email).strip()
+        if not username:
+            raise CommandError("Provide --username or --email.")
         organization, _ = Organization.objects.get_or_create(
-            pk=1, defaults={"name": options["workspace"]}
+            pk=1, defaults={"name": workspace, "timezone": zone, "language": language}
         )
-        Organization.objects.select_for_update().get(pk=organization.pk)
+        organization = Organization.objects.select_for_update().get(pk=organization.pk)
         if Membership.objects.exists():
             raise CommandError("Workspace is already initialized")
-        user = get_user_model()(username=options["username"])
+        if email and get_user_model().objects.filter(email__iexact=email).exists():
+            raise CommandError("An account already uses this email.")
+        user = get_user_model()(username=username, email=email)
         user.full_clean(exclude=["password"])
         user.set_password(self.read_password(user))
         user.save()

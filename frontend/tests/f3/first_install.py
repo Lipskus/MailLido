@@ -28,7 +28,13 @@ def bootstrap():
     pid, terminal = pty.fork()
     if pid == 0:
         try:
-            call_command("bootstrap_owner", username="owner", workspace="Port")
+            call_command(
+                "bootstrap_owner",
+                email="owner@port.example",
+                workspace="Port",
+                timezone="Asia/Nicosia",
+                language="de",
+            )
             sys.stdout.flush()
         except Exception:
             os._exit(1)
@@ -94,6 +100,9 @@ with tempfile.TemporaryDirectory() as folder:
         get_user_model().objects.count() != 1
         or Membership.objects.get().role != "owner"
         or Organization.objects.get().name != "Port"
+        or Organization.objects.get().timezone != "Asia/Nicosia"
+        or Organization.objects.get().language != "de"
+        or get_user_model().objects.get().email != "owner@port.example"
     ):
         raise RuntimeError("Expected one owner in a fresh installation")
     with make_server("127.0.0.1", 0, get_wsgi_application()) as server:

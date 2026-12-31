@@ -7,6 +7,7 @@ class Organization(models.Model):
     name = models.CharField(max_length=160)
     timezone = models.CharField(max_length=64, default="Europe/Warsaw")
     currency = models.CharField(max_length=3, default="EUR")
+    language = models.CharField(max_length=2, default="pl")
 
     class Meta:
         constraints = [models.CheckConstraint(condition=models.Q(id=1), name="one_organization")]

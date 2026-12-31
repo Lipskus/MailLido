@@ -209,3 +209,14 @@ def test_simultaneous_profile_writes_commit_one_complete_revision(sessions, exis
     assert read_preferences(other) == defaults
     assert AccountPreferences.objects.get().revision == version
     assert AuditEvent.objects.filter(action="account.preferences.updated").count() == version
+
+
+def test_new_profile_inherits_workspace_language_until_explicit_save(sessions):
+    first, second, other = sessions
+    Organization.objects.update(language="de")
+    defaults = read_preferences(first)
+    assert defaults["language"] == "de"
+    update_preferences(first, {**defaults, "language": "en"})
+    assert read_preferences(second)["language"] == "en"
+    assert read_preferences(other)["language"] == "de"
+    assert Organization.objects.get().language == "de"

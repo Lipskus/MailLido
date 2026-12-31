@@ -2121,3 +2121,7 @@ Po tym pomiarze ujednolicono filtr telefonu i wiadomości z rodzajem sprawy w pa
 ### F2 · 18 · naprawa listy na telefonie
 
 [494/494](https://github.com/Lipskus/MailLido/actions/runs/52885313530) dla kopii 55–57. [495/495 prób funkcjonalnych](https://github.com/Lipskus/MailLido/actions/runs/52885656640) z zaznaczeniem niepewnych nadań, ale kontrola wyglądu wykryła podział tekstu 11 kontrolek na ekranie 27 przy 360 i 390 px. Karty na telefonie i tablecie pokazują osobno adres, firmę, wynik, temat oraz termin. W Chromium sprawdzono 12 adresów przy 11 szerokościach 320–1920 px, każdy zmieścił się w jednym wierszu. Trwa ponowna próba na GitHubie.
+
+### F3 · 03 · pierwsze konto, język i strefa organizacji
+
+Na pustej bazie polecenie bootstrap_owner przyjmuje e-mail jako login, język PL/EN/DE/RU i strefę IANA. Dotychczasowy parametr --username działa nadal. Ustawienia istniejącej organizacji nie są nadpisywane. Migracja accounts 0007 dodaje język z wartością początkową pl. Nowy profil próbny dziedziczy język i strefę do pierwszego zapisu. Nie zmieniono języka całego CRM v1. Próby terminala i Chromium z adresem owner@port.example, strefą Asia/Nicosia i językiem de czekają na Foundation.

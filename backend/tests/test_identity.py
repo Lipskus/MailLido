@@ -400,3 +400,47 @@ def test_revocation_during_password_setup_prevents_invitation_acceptance(owner):
         assert post(guest, "/api/v1/auth/invitations/accept/", signup).status_code == 400
     assert not user_model.objects.filter(username="sales").exists()
     assert Invitation.objects.get().accepted_at is None
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"workspace": "   "},
+        {"workspace": "a" * 161},
+        {"timezone": "Moon/Port"},
+        {"language": "unknown"},
+        {"email": "not-an-address"},
+        {"email": ""},
+    ],
+)
+def test_invalid_owner_identity_is_rejected_before_password_entry(change):
+    options = {"email": "owner@port.example", **change}
+    with patch("getpass.getpass") as prompt, pytest.raises(CommandError):
+        call_command("bootstrap_owner", **options)
+    prompt.assert_not_called()
+    assert not get_user_model().objects.exists()
+    assert not Organization.objects.exists()
+
+
+def test_owner_email_login_with_localized_workspace_is_one_time():
+    cache.clear()
+    password = "test-password-only"
+    options = {
+        "email": "owner@port.example",
+        "workspace": "Port",
+        "timezone": "Asia/Nicosia",
+        "language": "de",
+    }
+    with patch("getpass.getpass", return_value=password) as prompt:
+        call_command("bootstrap_owner", **options)
+        with pytest.raises(CommandError, match="already initialized"):
+            call_command("bootstrap_owner", username="other")
+    assert prompt.call_count == 2
+    account = get_user_model().objects.get()
+    assert account.email == account.username == options["email"]
+    org = Organization.objects.get()
+    assert (org.name, org.timezone, org.language) == ("Port", "Asia/Nicosia", "de")
+    client = Client(enforce_csrf_checks=True)
+    response = password_login(client, account.email)
+    assert response.status_code == 200
+    assert client.get("/api/v1/session/").json()["workspace"] == "Port"

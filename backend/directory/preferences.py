@@ -44,7 +44,7 @@ class Preferences(serializers.Serializer):
 def snapshot(member):
     row = AccountPreferences.objects.filter(membership=member).first()
     defaults = {
-        "language": "pl",
+        "language": member.organization.language,
         "timezone": member.organization.timezone,
         "date_format": "DD.MM.YYYY",
         "theme": "system",
