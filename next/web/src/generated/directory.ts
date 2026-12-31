@@ -389,6 +389,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/preferences/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["preferences_retrieve"];
+        put: operations["preferences_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/read-keys/": {
         parameters: {
             query?: never;
@@ -715,6 +731,58 @@ export interface components {
             revision: number;
             addresses: components["schemas"]["AddressOutput"][];
             affiliations: components["schemas"]["CompanyOutput"][];
+        };
+        Preferences: {
+            revision: number;
+            first_name: string;
+            last_name: string;
+            /**
+             * @description * `pl` - pl
+             *     * `en` - en
+             *     * `de` - de
+             *     * `ru` - ru
+             * @enum {string}
+             */
+            language: "pl" | "en" | "de" | "ru";
+            timezone: string;
+            /**
+             * @description * `DD.MM.YYYY` - DD.MM.YYYY
+             *     * `YYYY-MM-DD` - YYYY-MM-DD
+             *     * `MM/DD/YYYY` - MM/DD/YYYY
+             * @enum {string}
+             */
+            date_format: "DD.MM.YYYY" | "YYYY-MM-DD" | "MM/DD/YYYY";
+            /**
+             * @description * `system` - system
+             *     * `light` - light
+             *     * `dark` - dark
+             * @enum {string}
+             */
+            theme: "system" | "light" | "dark";
+            /**
+             * @description * `compact` - compact
+             *     * `comfortable` - comfortable
+             * @enum {string}
+             */
+            density: "compact" | "comfortable";
+            /**
+             * @description * `today` - today
+             *     * `contacts` - contacts
+             *     * `mail` - mail
+             *     * `plan` - plan
+             * @enum {string}
+             */
+            start: "today" | "contacts" | "mail" | "plan";
+            in_app: boolean;
+            email: boolean;
+            /**
+             * @description * `off` - off
+             *     * `daily` - daily
+             *     * `weekly` - weekly
+             * @enum {string}
+             */
+            digest: "off" | "daily" | "weekly";
+            digest_hour: number;
         };
         Replacement: {
             name: string;
@@ -1535,6 +1603,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Outcome"][];
+                };
+            };
+        };
+    };
+    preferences_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+        };
+    };
+    preferences_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preferences"];
+                "application/x-www-form-urlencoded": components["schemas"]["Preferences"];
+                "multipart/form-data": components["schemas"]["Preferences"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
                 };
             };
         };

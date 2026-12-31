@@ -224,3 +224,67 @@ test.describe('03 · pusta instalacja',()=>{
   }finally{server.kill()}
  })
 })
+
+test('A3 · private settings reject stale changes and switched accounts',async({page,context})=>{
+ test.setTimeout(90000)
+ const password=randomUUID()
+ const server=spawn('../backend/.venv/bin/python',['tests/f3/policy_fixture.py'],{
+  env:{...process.env,PILOT_PASSWORD:password},stdio:['ignore','pipe','inherit']
+ })
+ try{
+  let origin
+  for await(const line of createInterface({input:server.stdout})){
+   if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+  }
+  expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+  const endpoint=origin+'/api/v2/preferences/'
+  const auth=async(action,username)=>{
+   const {csrfToken}=await (await context.request.get(origin+'/api/v1/auth/csrf/')).json()
+   const response=await context.request.post(origin+'/api/v1/auth/'+action+'/',{
+    headers:{'X-CSRFToken':csrfToken},data:username?{username,password}:{}
+   })
+   expect(response.ok()).toBeTruthy()
+  }
+  await auth('login','owner')
+  const peer=await context.newPage()
+  const field=(tab,name)=>tab.locator('[data-preference="'+name+'"]')
+  const status=tab=>tab.locator('[data-profile-pilot] [role=status]')
+  const save=async(tab,code)=>{
+   const response=tab.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='PUT')
+   await tab.getByRole('button',{name:'Zapisz ustawienia konta'}).click()
+   expect((await response).status()).toBe(code)
+  }
+  for(const tab of [page,peer]){
+   await tab.goto(origin+'/f2/#/moje-konto')
+   await expect(status(tab)).toHaveText('Pobrano · wersja 0')
+  }
+  await field(page,'first_name').fill('Pierwszy profil')
+  await field(page,'timezone').fill('Unknown/Zone')
+  await save(page,400)
+  await expect(status(page)).toContainText('Nie zapisano')
+  await field(page,'timezone').fill('Asia/Nicosia')
+  await field(page,'language').selectOption('de')
+  await save(page,200)
+  await expect(status(page)).toHaveText('Zapisano · wersja 1')
+  await field(peer,'first_name').fill('Inna wersja')
+  await save(peer,409)
+  await expect(status(peer)).toContainText('innej karcie')
+  await expect(field(peer,'first_name')).toHaveValue('Inna wersja')
+  await peer.getByRole('button',{name:'Odrzuć zmiany i pobierz ustawienia'}).click()
+  await expect(field(peer,'first_name')).toHaveValue('Pierwszy profil')
+  await expect(field(peer,'language')).toHaveValue('de')
+  await expect(field(peer,'timezone')).toHaveValue('Asia/Nicosia')
+  await page.reload()
+  await expect(field(page,'first_name')).toHaveValue('Pierwszy profil')
+  await auth('logout')
+  await auth('login','ewa')
+  await field(peer,'first_name').fill('Obca zmiana')
+  await save(peer,403)
+  await expect(field(peer,'first_name')).toHaveCount(0)
+  await page.reload()
+  await expect(status(page)).toHaveText('Pobrano · wersja 0')
+  await expect(field(page,'first_name')).toHaveValue('')
+  await expect(field(page,'timezone')).toHaveValue('Europe/Warsaw')
+  expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain('Pierwszy profil')
+ }finally{server.kill()}
+})

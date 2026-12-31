@@ -1,6 +1,6 @@
 import {openWorkspace} from './session-store.js'
 import {agendaGerman} from './agenda-de.js'
-import {connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
+import {connectPreferences,connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -989,6 +989,7 @@ function render(){
  if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
  if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
+ if(policyPilot&&!denied&&id===59)connectPreferences(root.querySelector("[data-profile-pilot]"))
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.lang=agendaDE()?'de':'pl'
  if(agendaDE()){
@@ -4205,6 +4206,7 @@ function recordChange(action,object,before,after,result='Zapisano',actor=s.role)
  s.auditIndex=0
 }
 function accountSettings(intro,log){
+ if(policyPilot)return intro+grid(stack(heading("Ustawienia konta"),"<div data-profile-pilot></div>"),stack(ownershipPanel(),"Profil próbny · zapis ustawień nie wysyła wiadomości."),"module accountSettings")
  const profile=stack(heading('Mój profil'),'<small>Dane podstawowe i ustawienia Twojego konta.</small>',
   input('name','Imię i nazwisko',s.role),
   input('profileEmail','Adres e-mail',limited()?'ewa@zespol.example':'adam@zespol.example','email','readonly'),

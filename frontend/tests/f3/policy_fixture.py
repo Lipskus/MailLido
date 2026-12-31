@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as folder:
     from accounts import views
     from accounts.models import Membership, Organization
     from directory.policy import contact_window
-    from directory import departure, ownership, read_api
+    from directory import departure, ownership, preferences, read_api
     from directory.models import MailboxReadKey
     from mailboxes.models import Mailbox, MailboxGrant
     from conversations.models import Thread
@@ -73,6 +73,7 @@ with tempfile.TemporaryDirectory() as folder:
         path("api/v1/auth/csrf/", views.csrf),
         path("api/v1/auth/login/", views.sign_in),
         path("api/v1/auth/logout/", views.sign_out),
+        path("api/v2/preferences/", preferences.account_preferences),
         path("api/v2/contact-window/", contact_window),
         path("api/v2/ownership/", ownership.offers),
         path("api/v2/ownership/resolve/", ownership.decision),

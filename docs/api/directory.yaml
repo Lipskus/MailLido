@@ -831,6 +831,45 @@ paths:
                 items:
                   $ref: '#/components/schemas/Outcome'
           description: ''
+  /api/v2/preferences/:
+    get:
+      operationId: preferences_retrieve
+      tags:
+      - preferences
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+          description: ''
+    put:
+      operationId: preferences_update
+      tags:
+      - preferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+          description: ''
   /api/v2/read-keys/:
     post:
       operationId: read_keys_create
@@ -1598,6 +1637,111 @@ components:
       - language
       - name
       - revision
+    Preferences:
+      type: object
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        language:
+          enum:
+          - pl
+          - en
+          - de
+          - ru
+          type: string
+          description: |-
+            * `pl` - pl
+            * `en` - en
+            * `de` - de
+            * `ru` - ru
+          x-spec-enum-id: 373ef0168c15a2e5
+        timezone:
+          type: string
+          maxLength: 64
+        date_format:
+          enum:
+          - DD.MM.YYYY
+          - YYYY-MM-DD
+          - MM/DD/YYYY
+          type: string
+          description: |-
+            * `DD.MM.YYYY` - DD.MM.YYYY
+            * `YYYY-MM-DD` - YYYY-MM-DD
+            * `MM/DD/YYYY` - MM/DD/YYYY
+          x-spec-enum-id: 4a6065940458d32a
+        theme:
+          enum:
+          - system
+          - light
+          - dark
+          type: string
+          description: |-
+            * `system` - system
+            * `light` - light
+            * `dark` - dark
+          x-spec-enum-id: a198322308f46a04
+        density:
+          enum:
+          - compact
+          - comfortable
+          type: string
+          description: |-
+            * `compact` - compact
+            * `comfortable` - comfortable
+          x-spec-enum-id: 60899cb1984d753a
+        start:
+          enum:
+          - today
+          - contacts
+          - mail
+          - plan
+          type: string
+          description: |-
+            * `today` - today
+            * `contacts` - contacts
+            * `mail` - mail
+            * `plan` - plan
+          x-spec-enum-id: 7d0cc950183e6f10
+        in_app:
+          type: boolean
+        email:
+          type: boolean
+        digest:
+          enum:
+          - 'off'
+          - daily
+          - weekly
+          type: string
+          description: |-
+            * `off` - off
+            * `daily` - daily
+            * `weekly` - weekly
+          x-spec-enum-id: 5d273adae5e5d4d8
+        digest_hour:
+          type: integer
+          maximum: 23
+          minimum: 0
+      required:
+      - date_format
+      - density
+      - digest
+      - digest_hour
+      - email
+      - first_name
+      - in_app
+      - language
+      - last_name
+      - revision
+      - start
+      - theme
+      - timezone
     Replacement:
       type: object
       properties:

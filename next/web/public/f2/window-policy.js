@@ -238,3 +238,97 @@ export async function connectReadKeys(panel){
  }
  try{await reload()}catch{failure()}
 }
+
+// Do not copy Django profile values into the standalone demo's session store.
+export function connectPreferences(host){
+ if(!policyPilot||!host)return
+ const endpoint='/api/v2/preferences/'
+ const form=document.createElement('form')
+ form.className='stack'
+ form.autocomplete='off'
+ const inputs=new Map()
+ const add=(key,label,options=null)=>{
+  const row=document.createElement('label')
+  row.textContent=label
+  const control=document.createElement(options?'select':'input')
+  control.dataset.preference=key
+  if(options)for(const [value,name] of Object.entries(options))control.add(new Option(name,value))
+  else if(['in_app','email'].includes(key))control.type='checkbox'
+  else if(key==='digest_hour'){control.type='number';control.min=0;control.max=23;control.required=true}
+  else control.maxLength=key==='timezone'?64:150
+  row.append(control)
+  form.append(row)
+  inputs.set(key,control)
+ }
+ add('first_name','Imię')
+ add('last_name','Nazwisko')
+ add('language','Język',{pl:'Polski',en:'English',de:'Deutsch',ru:'Русский'})
+ add('timezone','Strefa czasowa')
+ add('date_format','Format daty',{'DD.MM.YYYY':'31.12.2026','YYYY-MM-DD':'2026-12-31','MM/DD/YYYY':'12/31/2026'})
+ add('theme','Motyw',{system:'Systemowy',light:'Jasny',dark:'Ciemny'})
+ add('density','Gęstość',{compact:'Kompaktowa',comfortable:'Wygodna'})
+ add('start','Strona początkowa',{today:'Dzisiaj',contacts:'Kontakty',mail:'Poczta',plan:'Plan'})
+ add('in_app','Powiadomienia w aplikacji')
+ add('email','Powiadomienia e-mail')
+ add('digest','Zestawienie',{off:'Wyłączone',daily:'Codziennie',weekly:'Co tydzień'})
+ add('digest_hour','Godzina zestawienia w Twojej strefie')
+ const message=document.createElement('div')
+ message.setAttribute('role','status')
+ const save=document.createElement('button')
+ save.type='submit';save.className='primary';save.textContent='Zapisz ustawienia konta'
+ const reload=document.createElement('button')
+ reload.type='button';reload.textContent='Odrzuć zmiany i pobierz ustawienia'
+ form.append(message,save,reload)
+ host.replaceChildren(form)
+ let csrf,revision
+ const busy=state=>{for(const element of form.elements)element.disabled=state}
+ const request=async write=>{
+  if(!host.isConnected||save.disabled)return
+  const options={cache:'no-store'}
+  if(write){
+   if(!csrf)return
+   const data={revision}
+   for(const [key,input] of inputs)data[key]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value
+   Object.assign(options,{method:'PUT',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify(data)})
+  }
+  busy(true)
+  message.textContent=write?'Zapisywanie…':'Pobieranie…'
+  try{
+   const response=await fetch(endpoint,options)
+   if(!host.isConnected)return
+   if(response.status===403||response.status===401){
+    csrf=null
+    form.replaceChildren('Sesja lub dostęp do konta uległy zmianie. Otwórz konto ponownie.')
+    return
+   }
+   if(response.status===409){
+    message.textContent='Ustawienia zmieniono w innej karcie. Twoje wartości pozostały w formularzu.'
+    reload.disabled=false
+    return
+   }
+   if(response.status===400){
+    message.textContent='Nie zapisano. Sprawdź strefę czasową i godzinę zestawienia.'
+    busy(false)
+    return
+   }
+   if(!response.ok)throw new Error()
+   const data=await response.json()
+   csrf=response.headers.get('X-CSRFToken')
+   if(!csrf||!Number.isInteger(data.revision))throw new Error()
+   revision=data.revision
+   for(const [key,input] of inputs){
+    if(input.type==='checkbox')input.checked=data[key]
+    else input.value=data[key]
+   }
+   message.textContent=(write?'Zapisano':'Pobrano')+' · wersja '+revision
+   busy(false)
+  }catch{
+   message.textContent=write?'Nie potwierdzono zapisu. Sprawdź bieżące ustawienia.':'Nie pobrano ustawień konta.'
+   reload.disabled=false
+  }
+ }
+ form.onsubmit=e=>{e.preventDefault();request(true)}
+ form.oninput=()=>{message.textContent='Zmieniono'}
+ reload.onclick=()=>{save.disabled=false;request(false)}
+ request(false)
+}

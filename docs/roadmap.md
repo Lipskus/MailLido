@@ -1943,3 +1943,7 @@ Po Esc w zamkniętym oknie pozostawał przycisk Anuluj. W przebiegu 7bdf21d test
 ### F3 · A3 · interfejs konta
 
 [Backend e2dab44](https://github.com/Lipskus/MailLido/actions/runs/52877710227/job/163698543235) potwierdził 412/412 testów, w tym izolację preferencji, konflikt rewizji, odrzucenie po dezaktywacji i wycofanie zmiany po awarii audytu. Dodano GET i PUT /api/v2/preferences/ tylko w konfiguracji testowej. Osobna próba sprawdza zamianę sesji i brak tej trasy w v1. Trwa weryfikacja kontraktu.
+
+### F3 · formularz A3 w próbnej wersji 59
+
+Foundation e2dab44 zakończyło 9/9 zadań. Po dodaniu API dla 158c058 oba zadania frontendowe zgłosiły zmianę kontraktu. Zastosowano różnice OpenAPI i TypeScript wygenerowane w GitHub Actions. Nowa próba w Chromium obejmuje błąd strefy, konflikt dwóch kart, odrzucenie własnych zmian i próbę zapisu po przełączeniu konta. Formularz pobiera token przy odczycie profilu i nie zapisuje danych w magazynie prototypu. Oczekuje na CI.
