@@ -814,7 +814,7 @@ def test_saved_attachments_transfer_once_after_acceptance(campaign_fixture):
     assert transport.call_count == 1
 
 
-def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, client):
+def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, client, settings):
     import base64
     import hashlib
     import re
@@ -882,6 +882,10 @@ def test_tracking_opt_in_capsule_privacy_health_and_report(campaign_fixture, cli
     campaign.state = "running"
     campaign.save()
     transport = Mock(return_value={"state": "accepted", "code": "smtp_accepted"})
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://new.example.test"
+    assert deliver(intent.pk, edge=edge, transport=transport) == "configuration_changed"
+    transport.assert_not_called()
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://links.example.test"
     edge.available = False
     assert deliver(intent.pk, edge=edge, transport=transport) == "tracking_unavailable"
     transport.assert_not_called()

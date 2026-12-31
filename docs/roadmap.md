@@ -1827,3 +1827,7 @@ Przed zmianą domeny można uruchomić w prywatnym CRM `python manage.py inspect
 ### F2 · 27 · kontrast działań i lista prób
 
 Przycisk „Zapisz decyzję” dziedziczył zielony tekst na zielonym tle (1,03:1). Poprawiono kolor podpisu oraz tła głównych działań, linków i stanu wskazania. Wyrównano wysokość wierszy i położenie opisu próby SMTP. Lokalny pomiar 67 ekranów przy 390 i 1440 px nie wykazał kontrastu poniżej 4,5:1 dla badanych etykiet na jednolitym tle. Próba pomija kontrolki nieaktywne i przezroczyste warstwy z częściowym kryciem. CI w toku. [Usługa publiczna po poprawce](https://github.com/Lipskus/MailLido/actions/runs/52870459422/job/163674333165) 46/46.
+
+### F3 · U6 · niezależne warunki odmowy
+
+[399/400](https://github.com/Lipskus/MailLido/actions/runs/52870616049/job/163674870744). Dawna próba usuwała ustawienie domeny tuż po przygotowaniu listu. Nowa kontrola zatrzymała list przed sprawdzeniem pomiarów. Próba teraz wymaga odmowy po zmianie domeny, a po przywróceniu domeny osobno sprawdza niedostępność pomiarów oraz ich powrót. Obie odmowy wymagają zera wywołań transportu. Bez wyłączania kontroli domeny.
