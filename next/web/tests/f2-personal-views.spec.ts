@@ -4,7 +4,7 @@ test('05 · personal shortcuts restore only the view and stay out of a restricte
  await page.setViewportSize({width:320,height:800})
  await page.goto('/f2/#/firmy')
  const menu=page.locator('header [data-action=menu]')
- const hit=(key:string)=>page.locator('dialog [data-action="'+key+'"]').click()
+ const hit=(key:string)=>page.locator('dialog [data-action="'+key+'"]:visible').click()
  await expect(menu).toHaveAccessibleName('Więcej · Adam Kowalski')
  await menu.click()
  await expect(page.locator('dialog a')).toHaveCount(67)
@@ -30,7 +30,7 @@ test('05 · personal shortcuts restore only the view and stay out of a restricte
 })
 
 test('05 · named contact filters, copies and confirmation before clearing a selection',async({page})=>{
- const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click()
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]:visible').click()
  const name=page.locator('dialog [name=viewName]')
  const lang=page.locator('[name=directoryLang]')
  const chosen=page.locator('[data-contact-key]').first()
@@ -94,7 +94,7 @@ test('05 · named contact filters, copies and confirmation before clearing a sel
 
 for(const [route,column] of [['kontakty-i-edycja-osoby','Język'],['firmy','Osoby']]){
  test('05 · '+route+' · restore ordered columns without changing the meaning of filters',async({page})=>{
-  const hit=(key:string)=>page.locator('[data-action="'+key+'"]').click()
+  const hit=(key:string)=>page.locator('[data-action="'+key+'"]:visible').click()
   await page.goto('/f2/#/'+route)
   const headers=page.locator('.crmList th')
   const rows=page.locator('.crmList tbody tr:visible')

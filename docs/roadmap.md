@@ -1935,3 +1935,7 @@ Pierwszy przebieg ee89fcb zatrzymał się na błędzie składni testu po zmianie
 ### F2 · ekran 18 · kampanie
 
 Na 1440 × 900 mieści się 15 pełnych wierszy. Panel rozdziela 200 odbiorców, 140 listów, 80 rozpoczętych kontaktów i 5 odpowiadających. Próba otwiera kartę odbiorcy 17 z listy odpowiedzi. Lokalny pomiar całego ekranu 1586 × 992 zmienił udział dużych różnic z 16,38% do 15,45%. Weryfikacja w CI w toku.
+
+### F2 · 05 · powtórne otwarcie widoków
+
+Po Esc w zamkniętym oknie pozostawał przycisk Anuluj. W przebiegu 7bdf21d test znalazł ten przycisk oraz Moje widoki. Sprawdza teraz jednoznaczność widocznej akcji, także przy ustawianiu kolumn. Drugi błąd dotyczył oczekiwania na 57, poprawionego w 6e5b07a.
