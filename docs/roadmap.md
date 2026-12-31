@@ -2345,3 +2345,7 @@ Porównanie pokazuje stan wersji 2, liczbę osób, rozpoczętych udziałów i os
 W segmencie wybierasz wszystkie warunki lub dowolny. Puste kryteria nie zwiększają dopasowania w trybie alternatywy. Grupa ręczna nadal wyznacza zakres. Widać liczbę warunków oraz osoby poza filtrem z przyczynami. Pojedynczy warunek można wyczyścić bez utraty pozostałych. Próba porównuje wynik z wartościami kolumn, zapis i powrót.
 
 [Przebieg cea1573](https://github.com/Lipskus/MailLido/actions/runs/52903509705) · 524/525. Po porzuceniu zmian uprawnień test wskazał jednocześnie listę audytu i tabelę szczegółów. Ograniczono asercję do całej listy zdarzeń.
+
+### F2 · 59 powiązań wariantów i zakres segmentu
+
+Każdy z 59 wierszy ma odnośnik do definicji przynajmniej jednej dodatkowej próby. Raport porównuje lokalizację z wykonaniem Playwright i obejmuje wszystkie pliki testów przeglądarkowych z rejestru, także poza tabelą. Sprawdzono reakcję raportu na błędną linię i pominięty test. Dodatkowa próba 08 sprawdza, czy alternatywa warunków nie rozszerza grupy ręcznej ani nie nadpisuje zatwierdzonej listy. Wynik pełnego przebiegu w toku.

@@ -61,18 +61,25 @@ const link=(url,title)=>'<a href="'+escape(url)+'">'+escape(title)+'</a>'
 const table=(labels,rows)=>'<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'
 const row=(id,data)=>'<tr id="'+id+'">'+data.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
 const executed=read('f2/executed.json')
-const links=readFileSync('../../docs/product-pl/f2-proby.md','utf8').split('\n')
+const register=readFileSync('../../docs/product-pl/f2-proby.md','utf8')
+const links=register.split('\n')
  .filter(line=>line.startsWith('|[')).map((line,i)=>{
   const [,ref,cell]=line.split('|')
   const number=pad(i+1)
   if(!ref.startsWith('['+number+']('))throw Error('Missing scenario '+number)
-  const related=[...cell.matchAll(/\[([^\]]+)\]\(\.\.\/\.\.\/next\/web\/tests\/([^#)]+\.spec\.ts)(?:#[^)]*)?\)/g)]
-   .map(([,label,file])=>({label,file}))
-  if(!related.length)throw Error('No variant links for '+number)
+  const related=[...cell.matchAll(/\[([^\]]+)\]\(\.\.\/\.\.\/next\/web\/tests\/([^#)]+\.spec\.ts)(?:#L(\d+))?\)/g)]
+   .map(([,label,file,line])=>({label,file,line:Number(line)||null}))
+  if(!related.some(r=>r.line))throw Error('No direct variant link for '+number)
+  for(const item of related.filter(r=>r.line)){
+   const matches=executed.filter(t=>t.file===item.file&&t.line===item.line)
+   if(!matches.length)throw Error('Stale variant location for '+number+' '+item.file+'#L'+item.line)
+  }
   return {number,related}
  })
 if(links.length!==59)throw Error('Incomplete variant registry')
-const files=[...new Set(links.flatMap(l=>l.related.map(r=>r.file)))]
+const files=[...new Set([...register.matchAll(/\(\.\.\/\.\.\/next\/web\/tests\/([^#)]+\.spec\.ts)(?:#L\d+)?\)/g)].map(m=>m[1]))]
+const direct=links.flatMap(l=>l.related.filter(r=>r.line).map(r=>({...r,number:l.number})))
+console.log('F2 direct variant links:',direct.length,'in',links.length,'scenarios')
 const passed=t=>t.outcome==='expected'&&t.results.length>0&&t.results.every(s=>s==='passed')
 const missing=files.filter(file=>!executed.some(t=>t.file===file&&passed(t)))
 const relatedTests=executed.filter(t=>files.includes(t.file))
@@ -81,9 +88,10 @@ console.log('F2 variants:',links.length,'scenarios,',files.length,'files,',relat
 if(missing.length||incomplete.length)throw Error('Expected all linked browser files to run and pass')
 const variantTable=table(['Próba','Warianty opisane w rejestrze','Wykonane testy z powiązanych plików'],links.map(({number,related})=>{
  const results=relatedTests.filter(t=>related.some(r=>r.file===t.file))
+ const checked=results.filter(t=>related.some(r=>r.file===t.file&&r.line===t.line))
  const source='https://github.com/Lipskus/MailLido/blob/'+sha+'/next/web/tests/'
- return row('variants'+number,[link('#case'+number,number),related.map(r=>link(source+r.file,r.label)).join(' · '),
-  '<details><summary>'+results.length+' testów</summary>'+results.map(t=>'<div>'+link(source+t.file+'#L'+t.line,t.title)+'</div>').join('')+'</details>'])
+ return row('variants'+number,[link('#case'+number,number),related.map(r=>link(source+r.file+(r.line?'#L'+r.line:''),r.label)).join(' · '),
+  checked.map(t=>'<div>'+link(source+t.file+'#L'+t.line,t.title)+'</div>').join('')+'<details><summary>W powiązanych plikach · '+results.length+'</summary>'+results.map(t=>'<div>'+link(source+t.file+'#L'+t.line,t.title)+'</div>').join('')+'</details>'])
 }))
 writeFileSync('evidence/f2/variants.json',JSON.stringify({sha,links,tests:relatedTests},null,2))
 const title='MailLido · F2 · ekrany i przebiegi'
@@ -98,7 +106,7 @@ const cases=table(['Próba','Ekrany w kolejności pierwszego otwarcia','Koniec',
  t.screenIds.map(i=>link('#screen'+i,pad(i))).join(' · '),link('../scenarios/'+t.number+'.png',pad(t.end)),
  t.changed.length?escape(t.changed.join(', ')):'Bez zmian',link('../scenarios/'+t.number+'-settled-before.png','Przed')+' · '+link('../scenarios/'+t.number+'-settled-after.png','Po')+' · '+t.pixels
 ])))
-writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32. Dziewięć pól odpowiada częściom obrazu od lewego górnego rogu. Podziały to linie o długości co najmniej 20% szerokości lub 24% wysokości obrazu. Pozycje liczymy od lewej i górnej krawędzi. Przy różnicach treści linie mogą się przesunąć. Każde pole pokazuje odsetek różniących się pikseli w swoim obszarze.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'<h2>Warianty</h2><p>Plik testowy może obejmować kilka scenariuszy. Zestawienie potwierdza wykonanie plików podlinkowanych w rejestrze. Zakres poszczególnych asercji można odczytać z kodu testu.</p>'+variantTable+'</html>')
+writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32. Dziewięć pól odpowiada częściom obrazu od lewego górnego rogu. Podziały to linie o długości co najmniej 20% szerokości lub 24% wysokości obrazu. Pozycje liczymy od lewej i górnej krawędzi. Przy różnicach treści linie mogą się przesunąć. Każde pole pokazuje odsetek różniących się pikseli w swoim obszarze.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'<h2>Warianty</h2><p>Plik testowy może obejmować kilka scenariuszy. Przed rozwinięciem widać testy przypisane do konkretnych linii. Zestawienie sprawdza też wykonanie plików z całego rejestru. Zakres poszczególnych asercji można odczytać z kodu testu.</p>'+variantTable+'</html>')
 console.log('F2 journeys:',tests.length,'visited screens:',screens.filter(s=>s.scenarios.length).length)
 
 const missingScreens=screens.filter(s=>!s.scenarios.length).map(s=>s.id)
