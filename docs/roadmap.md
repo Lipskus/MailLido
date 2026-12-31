@@ -1763,3 +1763,7 @@ Przegląd szczegółów i sortowanie archiwów zachowują niezapisany harmonogra
 ### F3 · 05 · powrót z listy firmy
 
 Po odświeżeniu karty kontaktu otwartej z firmy CRM odczytuje bieżącą nazwę firmy z Django. W historii zapisuje identyfikator firmy i odwołanie do filtra, bez nazwy ani frazy. Próba w drugiej karcie obejmuje powrót do tej samej firmy i ustawienie fokusu na przycisku kontaktów. Test czeka na wynik GitHub Actions.
+
+### F3 · 22 · klucz odczytu jednej skrzynki
+
+W izolowanej konfiguracji URL v2 administrator z niedawno potwierdzoną sesją może utworzyć i odwołać klucz. Aplikacja integracyjna otrzymuje tylko temat konkretnego wątku. Próba odróżnia klucz od sesji, kontroluje drugą skrzynkę, odwołanie, dziennik i brak tras w v1. Weryfikacja CI trwa. [F2 9f36253](https://github.com/Lipskus/MailLido/actions/runs/52865605554) przeszło 442/442 testy z wariantami 27.

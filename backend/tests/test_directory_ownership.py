@@ -391,3 +391,50 @@ def test_departure_audit_error_rolls_back_key_export_and_account(members, monkey
     assert DirectoryExport.objects.get(pk=job).state == "scheduled"
     assert MailboxGrant.objects.filter(user=target.user, mailbox=box).exists()
     current(second)
+
+
+def test_subject_api_separates_browser_session_from_mailbox_key(members):
+    (owner, first), (_, second), _ = members
+    box = Mailbox.objects.create(organization=owner.organization, name="Team")
+    other = Mailbox.objects.create(organization=owner.organization, name="Other")
+    for mailbox in (box, other):
+        MailboxGrant.objects.create(user=owner.user, mailbox=mailbox, can_send=False)
+    thread = Thread.objects.create(mailbox=box, subject="Private title")
+    hidden = Thread.objects.create(mailbox=other, subject="Hidden title")
+    path = "/api/v2/read-keys/"
+    lookup = f"/api/v2/integration/threads/{thread.pk}/subject/"
+    restricted = f"/api/v2/integration/threads/{hidden.pk}/subject/"
+    data = {
+        "mailbox": str(box.pk),
+        "label": "Daily status",
+        "expires_at": (timezone.now() + timedelta(days=1)).isoformat(),
+    }
+    app = Client()
+    assert first.get(lookup).status_code == 404
+    assert first.post(path, data, content_type="application/json").status_code == 404
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        assert second.post(path, data, content_type="application/json").status_code == 403
+        extra = data | {"send": True}
+        assert first.post(path, extra, content_type="application/json").status_code == 400
+        created = first.post(path, data, content_type="application/json")
+        assert created.status_code == 201 and created["Cache-Control"] == "no-store"
+        assert set(created.json()) == {"id", "secret"}
+        secret = created.json()["secret"]
+        headers = {"HTTP_AUTHORIZATION": "Bearer " + secret}
+        assert first.get(lookup).status_code == 403
+        assert app.get(lookup + "?extra=1", **headers).status_code == 403
+        assert app.get(restricted, **headers).status_code == 403
+        assert app.post(path, data, content_type="application/json", **headers).status_code == 403
+        result = app.get(lookup, **headers)
+        assert result.json() == {"subject": thread.subject}
+        assert result["Cache-Control"] == "no-store"
+        revoke = path + created.json()["id"] + "/revoke/"
+        assert second.post(revoke).status_code == 403
+        assert first.post(revoke).status_code == 204
+        assert first.post(revoke).status_code == 204
+        assert app.get(lookup, **headers).status_code == 403
+        assert first.get(lookup, **headers).status_code == 403
+    assert AuditEvent.objects.filter(action="directory.read_key_used").count() == 1
+    assert AuditEvent.objects.filter(action="directory.read_key_revoked").count() == 1
+    assert secret not in str(list(AuditEvent.objects.values()))
+    assert secret not in str(list(MailboxReadKey.objects.values()))

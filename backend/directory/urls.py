@@ -2,9 +2,23 @@ from django.urls import path
 
 from mailboxes import views as legacy
 
-from . import audiences, calls, departure, export_api, history, mailbox, ownership, policy, views
+from . import (
+    audiences,
+    calls,
+    departure,
+    export_api,
+    history,
+    mailbox,
+    ownership,
+    policy,
+    read_api,
+    views,
+)
 
 urlpatterns = [
+    path("api/v2/read-keys/", read_api.create),
+    path("api/v2/read-keys/<uuid:identifier>/revoke/", read_api.revoke),
+    path("api/v2/integration/threads/<uuid:thread_id>/subject/", read_api.subject),
     path("api/v2/calls/<uuid:task_id>/outcome/", calls.outcome),
     path("api/v2/team/<int:member_id>/departure/", departure.preview),
     path("api/v2/exports/", export_api.request_export),
