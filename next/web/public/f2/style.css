@@ -3141,3 +3141,10 @@ main[data-screen="6"] .crmList>section tbody tr:nth-child(3n+2) .avatar{backgrou
  main[data-screen="67"] .nightDesk>aside .agendaContact>div:nth-child(-n+2) a{color:inherit;text-decoration:none}
  main[data-screen="67"] .nightDesk>aside .agendaContact>div:nth-child(-n+2) a:hover{text-decoration:underline}
 }
+
+header button[data-action="notify"]{position:relative}
+header button[data-action="notify"][data-unread]:not([data-unread="0"])::after{
+ content:"";position:absolute;top:.06em;right:.04em;width:.6em;height:.6em;
+ border-radius:50%;background:#ffbb16;border:1px solid var(--bg);pointer-events:none
+}
+.searchDesk aside h2[tabindex="-1"]:focus-visible{outline-offset:3px}

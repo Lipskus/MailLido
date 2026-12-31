@@ -378,6 +378,13 @@ function profileHome(){
  if(limited())return 32
  return ({Poczta:1,Kontakty:5,Firmy:6,Kalendarz:33,Zadania:32})[s.fields[59]?.landing]||4
 }
+function notificationButton(){
+ const button=iconBtn('notify','bell',agendaText('Powiadomienia'))
+ if(delegate||limited()||s.workspace)return button
+ const count=workNotifications(true)
+ const text=agendaDE()?'Ungelesen':'Nieprzeczytane'
+ return button.replace('<button','<button data-unread="'+count+'" aria-description="'+text+': '+count+'"')
+}
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
   link(32,'<img alt="MailLido" src="'+(darkPalette()?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+accountMenu()+'</header>'
@@ -385,7 +392,7 @@ function header(){
   const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
   return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
- }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+iconBtn('notify','bell',agendaText('Powiadomienia'))+accountMenu()+'</header>'
+ }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+notificationButton()+accountMenu()+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
@@ -1283,6 +1290,17 @@ function reveal(selector){
  void el.offsetWidth
  el.classList.add('arrive')
 }
+let searchTarget=''
+function focusSearchTarget(){
+ const dest=searchTarget
+ searchTarget=''
+ if(id!==58||!dest||delegate||limited()||s.workspace)return
+ const target=dest==='notify'?root.querySelector('.searchDesk aside h2'):field('local')
+ if(!target)return
+ if(dest==='notify')target.tabIndex=-1
+ target.focus({preventScroll:true})
+ target.scrollIntoView({block:'center',inline:'nearest'})
+}
 function navigate(){
  panelOrigin=null;const previous=id;dialog.close()
  const moveFocus=previous&&document.activeElement!==document.body
@@ -1297,6 +1315,7 @@ function navigate(){
  if(previous===14&&id===1)root.querySelector('a[href^="'+url(14)+'?person="]')?.focus()
  if([4,67].includes(id)&&[26,27,43].includes(previous))root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.focus()
  if([1,2,7,14].includes(previous)&&id===3)root.querySelector('.results tr.selected button')?.focus()
+ focusSearchTarget()
 }
 if(!session.blocked)window.onhashchange=navigate
 window.addEventListener('pagehide',()=>{
@@ -1454,7 +1473,10 @@ function action(a,k){
   if(!dialog.open||!mailIds.includes(target)||![0,1].includes(n)||limited()||delegate)return
   return commitQuick(target,n,conversation(target))
  }
- case 'search':case 'notify':location.hash=url(58);break
+ case 'search':case 'notify':
+  searchTarget=a
+  if(id===58)return focusSearchTarget()
+  location.hash=url(58);break
  case 'folders':return show($('.side').innerHTML)
  case 'folder':s.afterSend=null;s.view=['Do odpowiedzi','Nieprzypisane','Moje','Czekam na klienta','Czekam na zespół','Odłożone','Odebrane','Wysłane','Szkice','Zaplanowane','Archiwum','Kosz'][+k];s.thread=0;listMode=true;break
  case 'inbox':s.view='Odebrane';s.thread=0;break
@@ -4475,10 +4497,11 @@ function operationsReport(){
  const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
  return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
-function workNotifications(){
+function workNotifications(countOnly=false){
  const items=[['mail','mail',link(1,'Odpowiedź Marty'),esc(people[0][2]),'Dzisiaj',people[0][3]]]
- for(const i of jobList()){
-  const t=conversation(i).task
+ for(const i of mailIds){
+  const t=(i?s.threads?.[i]:s)?.task
+  if(!t)continue
   items.push(['call-'+i+'-'+t.key+(t.result?'-done':''),'phone',
    btn('agendaJob:'+i,esc(callTitle(i)),'flat'),esc(t.result?'Zapisano wynik':t.owner+' · '+t.when),'Dzisiaj'])
  }
@@ -4488,6 +4511,7 @@ function workNotifications(){
  const kinds={'Wszystkie rodzaje':'','Wiadomości':'mail','Telefony':'phone','Eksport':'file'}
  const active=items.filter(([key])=>!s.removedNotices?.includes(key))
  const unread=active.filter(([key])=>!seen.has(key))
+ if(countOnly)return unread.length
  const shown=(s.unreadOnly?unread:active).filter(([,kind,,,day])=>
   (!kinds[s.noticeKind]||kinds[s.noticeKind]===kind)&&(!s.noticeAge||s.noticeAge==='Cały okres'||day===s.noticeAge))
  const filters=row(...['Wszystkie','Nieprzeczytane'].map((label,i)=>

@@ -2201,3 +2201,11 @@ Zaproszona osoba może wpisać własny login lub jednoznaczny adres e-mail. Kont
 ### F3 · A3 · zmiana własnego hasła
 
 Formularz w Sesjach wymaga obecnego i dwukrotnie podanego nowego hasła. Django sprawdza uprawnienie do sesji, limity prób, siłę hasła i stan 2FA. Po zmianie wszystkie sesje tego konta wymagają ponownego logowania. Błąd dziennika ma cofnąć całą operację. Nie zmieniono haseł użytkowników poza izolowanymi testami. [Testy serwera](../backend/tests/test_identity.py) oraz [próba CRM](../frontend/tests/zz-directory.spec.js) oczekują na wynik.
+
+### F2 · 58 · wyszukiwanie i powiadomienia
+
+Dzwonek wskazuje nieprzeczytane pozycje i otwiera nagłówek powiadomień. Lupa prowadzi do wyszukiwarki na tym samym ekranie. Dodano [próby na telefonie i pulpicie](../next/web/tests/f2-bell.spec.ts). [510 testów](https://github.com/Lipskus/MailLido/actions/runs/52892005507/job/163746030684) przed zmianą dzwonka potwierdziło powroty w sześciu panelach oraz zapisywanie autora i czasu notatki. Różnica >32 w ciemnej agendzie spadła z 21,69% do 21,39%.
+
+### F3 · A3 · kontrola zmiany hasła
+
+[476 testów serwera](https://github.com/Lipskus/MailLido/actions/runs/52892960265/job/163749191395) przeszło, [próba CRM](https://github.com/Lipskus/MailLido/actions/runs/52892960265/job/163749191642) nie znalazła potwierdzenia po zmianie. Rozdzielono kontrolę odpowiedzi HTTP i komunikatu. Odbiór formularza pozostaje otwarty.
