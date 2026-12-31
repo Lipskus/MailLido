@@ -783,6 +783,27 @@ function reportData(narrow=false,sender=''){
  const rate=started?replied.length+' / '+started+' · '+(100*replied.length/started).toLocaleString('pl-PL',{maximumFractionDigits:2})+'%':'Brak podstaw do obliczenia'
  return {phase,scope,started,replied,rate,total:scope.length,letters:scope.reduce((a,r)=>a+r.sent,0),humans:replied.reduce((a,r)=>a+r.replies,0),automatic:scope.filter(r=>r.automatic).length}
 }
+function recordCampaignEvent(label,detail){
+ s.campaignHistory??=[]
+ s.campaignHistory.unshift({time:new Date().toLocaleString('pl-PL'),label,detail})
+}
+function versionOverview(controls,log){
+ const data=reportData()
+ const batch=additionalBatch()
+ const size=s.started?s.startedCount??20:batch.count
+ const phase=({draft:'Przygotowanie',approved:'Zatwierdzona',running:'Uruchomiona',active:'W toku',complete:'Zakończona'})[data.phase]
+ const state=s.started?'Uruchomiono partię':s.approved&&batch.current?'Zatwierdzona':'Szkic'
+ const card=(title,status,stats,action)=>'<section>'+heading(title)+tag(status)+stats+action+'</section>'
+ const base=card('Wersja 2',!s.campaign&&data.phase!=='complete'?'Pauza':phase,
+  stack(between('Odbiorcy',data.total),between('Rozpoczęto',data.started),between('Odpowiedzieli',data.replied.length)),link(37,'Wyniki'))
+ const extra=card('Osobna partia +'+size,state,
+  stack(between('Odbiorcy',size),between('Próba',s.started||batch.current?'4/4':'—'),between('Uruchomiono',s.started?size+'/'+size:'0/'+size)),link(25,'Kontrola'))
+ const events=s.campaignHistory||[]
+ const history=events.length?table('Data|Zdarzenie|Szczegóły',events.map(e=>[esc(e.time),esc(e.label),esc(e.detail)])):'Brak nowych zdarzeń w tej symulacji.'
+ return stack(heading('Porównanie wersji'),'<div class="versionCards">'+base+extra+'</div>',
+  link(25,'Sprawdź partię','primary'),log,heading('Historia kampanii'),history,
+  controls,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas'))
+}
 function overviewRecipients(){
  const records=cohort().records
  const statuses=['Wszyscy odbiorcy',...new Set(records.map(r=>r.status))]
@@ -969,6 +990,8 @@ function advance(action){
  else if(!s.campaign||s.broken||s.replyDown||s.edgeOff||s.withdrawn||s.unknown)return notice('Wstrzymano · sprawdź odbiór i uprawnienia.')
  if(['baseApprove','baseStart'].includes(action)&&(s.translationHold||!s.exception||s.stop||s.unsub||s.archived||s.personPaused||!sampleReady()))return notice('Potwierdź wyjątek, kontynuację i próbkę.')
  delete s.checkedBatch;s.phase=next[1];shareState()
+ const label={freshBase:'Nowa próba',baseApprove:'Zatwierdzono',baseStart:'Uruchomiono',baseFirst:'Pierwsze wyniki',baseFinish:'Zakończono'}[action]
+ recordCampaignEvent(label,'Wersja 2 · '+reportData().started+'/200')
 }
 
 function results(){
@@ -1664,7 +1687,7 @@ function action(a,k){
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
  case 'note':if(!val('memo'))return notice('Wpisz notatkę.');appendCaseNote(s,dialog.open?'Rozmowa · '+val('memo'):val('memo'),true);delete s[dialog.open?'callMemo':'cardMemo'];break
- case 'pause':if(!s.campaign&&maintenanceLocked())return notice('Zakończ kontrolę aktualizacji przed wznowieniem.');s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;delete s.checkedBatch;break
+ case 'pause':if(!s.campaign&&maintenanceLocked())return notice('Zakończ kontrolę aktualizacji przed wznowieniem.');s.openBatch=null;s.queueWeekday=null;s.queuePage=0;if(!s.campaign&&(s.broken||s.replyDown||s.edgeOff||pendingDecisions()||s.unknown||s.withdrawn))return notice('Sprawdź odbiór przed wznowieniem.');s.campaign=!s.campaign;delete s.checkedBatch;recordCampaignEvent(s.campaign?'Wznowiono':'Wstrzymano','Porty');break
  case 'hold':case 'resume':{
    const paused=new Set(s.paused||[])
    const {phase,records}=cohort(true)
@@ -5078,7 +5101,7 @@ function screen(n){
   return intro+'<div class="workspace identities"><nav class="side stack">'+boxes+'</nav>'+grid(left,log+right+sections.detail,'module')+'</div>'
  }
  if(n===8)sections.side=stack(heading('Grupy ręczne'),manualGroups(),link(5,'Wszystkie kontakty'),link(6,'Firmy'),'<hr>',heading('Segmenty dynamiczne'),btn('preset:all','Wszyscy'),btn('preset:PL','Polska'),btn('preset:DE','Niemcy'),'<hr>',heading('Język'),...['PL','EN','DE'].map(x=>btn('localeFilter:'+x,x)),btn('preset:all','Wyczyść filtry'))
- if(n===20)return title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,stack(heading('Porównanie wersji'),row(box('Wersja 2',tag('200 osób'),link(37,'Wyniki')),box('Osobna partia',tag('+20'),link(25,'Kontrola'))),log,right,link(26,'Plan wysyłek'),link(24,'Nadawcy i czas')),'module')+'</div>'
+ if(n===20)return '<div class="campaignPath">'+link(18,'Kampanie')+' / Porty</div>'+title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,versionOverview(right,log),'module')+'</div>'
  if(n===19)return intro+grid(stack(left,extraPanel(n)),stack(log,right),'module newCampaignDesk')
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
  if([25,37].includes(n))sections.side=''
@@ -5129,7 +5152,7 @@ function screen(n){
 
  case 18:return campaignDirectory()
  case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',Object.keys(sampleLanguages)),area('description','Cel i grupa odbiorców',''),s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter',tag('Śledzenie wyłączone'),save('Zapisz szkic'),link(18,'Wróć do kampanii')))
- case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList(),heading('Osobna partia +20'),s.started?'Uruchomiono partię':'0/20',link(25,'Sprawdź partię')))
+ case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList()))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
   const decision=campaignDecision()
@@ -6555,11 +6578,11 @@ function extra(a,k){
  case 'stop':recordRestriction('Sprzeciw · STOP');delete s.previewSignature;s.stop=true;s.approved=false;s.exception=false;location.hash=url(12);break
  case 'sample':if(id===43&&inactiveAccount(selectedMailbox())||id===46&&inactiveAccount(val('sender'))||id===25&&inactiveAccount(email))return notice('Skrzynka jest nieaktywna.');if(id===25&&s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(id===25){
    if(s.started||s.withdrawn)return notice('Próba niedostępna dla tej partii.')
-   s.batchSamples=additionalBatch().samples;s.tested=true;s.approved=false
+   s.batchSamples=additionalBatch().samples;s.tested=true;s.approved=false;recordCampaignEvent('Próbka 4/4','Partia +'+s.batchSamples.count)
   }
   msg='Próbka przyjęta · symulacja';break
- case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!additionalBatch().ready)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;msg='Partia zatwierdzona';break
- case 'start':if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;msg='Partia uruchomiona w symulacji';break
+ case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!additionalBatch().ready)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;recordCampaignEvent('Zatwierdzono','Partia +'+additionalBatch().count);msg='Partia zatwierdzona';break
+ case 'start':if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;recordCampaignEvent('Uruchomiono','Partia +'+s.startedCount);msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break
  case 'copyAttemptId':{
   const target=root.querySelector('[data-message-id]')

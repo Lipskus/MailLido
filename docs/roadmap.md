@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [74b2de1](https://github.com/Lipskus/MailLido/actions/runs/52902931742) · 524/524 prób prototypu, **0/67 identycznych PNG**. [Foundation ceebfe7](https://github.com/Lipskus/MailLido/actions/runs/52902008147) · 9/9 zadań, 498 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [74b2de1](https://github.com/Lipskus/MailLido/actions/runs/52902931742) · 524/524 prób prototypu, **0/67 identycznych PNG**. [Foundation 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563) · 9/9 zadań, 505 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
 
 ## Kolejność i warunki przejścia
 
@@ -2333,3 +2333,9 @@ W pilotażu katalogu drugi krok sprawdza spotkania i szanse tej samej osoby rów
 ### F2 · 74b2de1 · wyniki po poprawkach 13 i 58
 
 [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/52902931742) · 524/524, w tym 367 prób ze 101 plików powiązanych z 59 scenariuszami. Kontrola widoczności na 67 ekranach i czterech szerokościach przeszła. 33 pary różniły się bezpośrednio po odświeżeniu, po ustabilizowaniu 59/59 bez zmian. Zaktualizowano wszystkie wiersze pomiarów, w tym dziewięć dodatkowych stanów. Średnia dużych różnic względem F1 wynosi 13,77%, identycznych obrazów 0/67. Ekrany 13 i 67 nadal wymagają pracy nad układem. [Backend 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563/job/163785156753) · 505/505 wraz z siedmioma dodatkowymi wariantami drugiego kroku.
+
+### F2 · 20 · porównanie partii i historia kampanii
+
+Porównanie pokazuje stan wersji 2, liczbę osób, rozpoczętych udziałów i osób z odpowiedzią. Dodatkowa partia ma niezależny licznik 0/20 albo 0/19 po pominięciu tłumaczenia. Podgląd prowadzi do kontroli przed zatwierdzeniem. Historia zapisuje czas pauzy, wznowienia, próbki dodatkowej partii, zatwierdzeń, startu i wyników w sesji prototypu. Dodano test powrotu po pauzie.
+
+[Foundation 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563) · 9/9 zadań, 505/505 backend, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Testy drugiego kroku potwierdzają zatrzymanie po nowej rozmowie, spotkaniu lub zmianie szansy. Odbiornik działał lokalnie.

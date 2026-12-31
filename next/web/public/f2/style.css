@@ -3316,3 +3316,28 @@ main[data-screen="50"]>.row .auditRange label{min-width:9.1em}
  main[data-screen="48"] .teamDesk>section .scroll td{padding-block:.82em}
  main[data-screen="48"] .teamDesk>section .scroll td:first-child{width:49%;font-weight:600}
 }
+
+.overview .versionCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+.overview .versionCards section{border:1px solid var(--line);border-radius:.5em;display:grid;align-content:start;gap:.7em;padding:.84em;overflow-wrap:anywhere}
+.overview .versionCards section:first-child{border-color:var(--accent)}
+.overview .versionCards .stack{border-top:1px solid var(--line);padding-top:.6em}
+.overview .versionCards .between{gap:.4em;flex-wrap:wrap}
+.overview .versionCards .tag{justify-self:start}
+.overview .versionCards+a{display:block;text-align:center;padding:.68em;border-radius:.42em}
+.overview .versionCards h2{font-size:1.13em}
+@media(min-width:1301px){
+ .overview .module>aside{font-size:.92em}
+ .overview .module>aside .scroll{max-height:14em;overflow:auto}
+ .overview .module>aside :is(td,th){padding:.44em .52em}
+ .overview .module>aside th{background:var(--soft)}
+}
+@media(max-width:550px){.overview .versionCards{grid-template-columns:1fr}}
+
+.campaignPath{padding:.85em 1.3em 0;font-size:.95em}
+.campaignPath a{color:inherit;text-decoration:none}
+.campaignPath a:hover{text-decoration:underline}
+@media(min-width:1301px){
+ main[data-screen="20"]>.bar{padding-block:.24em;min-height:3.05em}
+ main[data-screen="20"] .overviewList td{padding:.58em .36em}
+ main[data-screen="20"] .overviewList th{background:var(--soft)}
+}
