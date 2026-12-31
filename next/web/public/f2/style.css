@@ -2728,3 +2728,17 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  main[data-screen="55"] .backupDesk .pairSummary{align-items:start}
  main[data-screen="55"] .backupDesk .pairSummary a.primary{align-self:center}
 }
+.accountSettings td svg{width:1.55em;height:1.55em;color:var(--accent);flex:none}
+.accountSettings td .stack,.accountSettings>section label .stack{gap:.1em}
+.accountSettings>section label small{font-weight:400}
+.accountSettings>section [name=dark]:disabled{opacity:.55}
+.accountSettings aside td button[data-action^="endDevice:"]{border:1px solid var(--accent);color:var(--accent);padding:.35em 1.15em}
+@media(min-width:1200px){
+ main[data-screen="59"] .accountSettings>section>.stack{gap:1em}
+ main[data-screen="59"] .accountSettings>section :is(input:not([type=checkbox]),select){font-size:1.06em;min-height:2.55em;border-color:var(--line)}
+ main[data-screen="59"] .accountSettings h2{font-size:1.53em;letter-spacing:-.02em}
+ main[data-screen="59"] .accountSettings>section label{margin-top:1em}
+ main[data-screen="59"] .accountSettings>section button.primary{margin-top:.78em}
+ main[data-screen="59"] .accountSettings aside td{padding:.49em .68em}
+ main[data-screen="59"] .accountSettings aside>.stack>.box{margin-top:0}
+}

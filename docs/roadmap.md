@@ -1967,3 +1967,7 @@ W symulacji można wybrać S3, magazyn zgodny z S3, SFTP i FTPS. Błędny certyf
 ### F2 · 4ef6573 · wynik po ponowieniu prób widoków i aktualizacji
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52877955267/job/163699339570) zakończyło 472/472 prób. Przeliczono 67 porównań z F1, 134 pomiary szerokości i 59 powrotów. Przy natychmiastowych zrzutach zmienia się 35 par. Po zniknięciu komunikatów i odsunięciu kursora 59/59 par jest identycznych. Osobno potwierdzono zgodność widocznej treści, akcji, pól i paneli po odświeżeniu. Żaden wynik nie oznacza odbioru pikselowego F1.
+
+### F2 · 27 · konto, motyw i logowanie
+
+W profilu można wybrać motyw systemowy, stronę po zalogowaniu i format daty w kalendarzu. Zmiana motywu nie przeładowuje formularza. Rosyjski jest czwartym językiem formularza logowania. Zmiana języka nie tłumaczy treści wiadomości. W Chromium sprawdzono błędną strefę, ponowny zapis, ciemny motyw i powrót do kalendarza. Lokalny wynik dla 59 wyniósł 11,83% dużych różnic przy 1586 × 992. Weryfikacja nowego wariantu w CI w toku.
