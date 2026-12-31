@@ -1927,3 +1927,7 @@ Moje widoki przechowują widoczność i kolejność pól. Nazwa zostaje na pocz�
 ### F3 · A3 · preferencje konta
 
 W katalogu próbnym ustawienia mają własną rewizję na członkostwo. Dwie sesje sprawdzają konflikt edycji, ponowne logowanie, brak zmiany strefy organizacji i odrzucenie zapisu po dezaktywacji. Błąd dziennika powinien cofnąć również zmianę nazwiska. Dotyczy warstwy Django, przed podłączeniem API i ekranu. Preferencje kanałów nie uruchamiają wysyłki. Wynik do sprawdzenia w Foundation.
+
+### F3 · ponowienie kontroli A3
+
+Pierwszy przebieg ee89fcb zatrzymał się na błędzie składni testu po zmianie formatowania. Poprawiona wersja testu przechodzi lokalną kompilację. Wynik Django pozostaje otwarty.

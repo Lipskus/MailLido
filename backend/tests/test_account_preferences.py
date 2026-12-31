@@ -91,7 +91,7 @@ def test_preferences_require_current_session_and_atomic_audit(sessions):
     with (
         patch("directory.preferences.audit", side_effect=RuntimeError),
         pytest.raises(RuntimeError),
-    )
+    ):
         update_preferences(first, body)
     assert read_preferences(second) == defaults
     Membership.objects.filter(user=first.user).update(active=False)
