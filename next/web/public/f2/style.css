@@ -2426,3 +2426,11 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  main[data-screen="56"] .restoreDesk aside .scroll:last-child td{padding-block:.12em}
  main[data-screen="56"] .restoreDesk .restoreSteps{margin-top:1.55em}
 }
+
+.queueHistory{padding:1.2em;min-width:0}
+.queueHistory>.stack{gap:1em}
+.queueHistory label{flex:0 1 19em;min-width:0}
+.queueHistory td{overflow-wrap:anywhere}
+.queueHistory .row:has([name=historySender]){align-items:flex-end}
+.queueTabs a[aria-current=page]{font-weight:700}
+@media(max-width:760px){.queueHistory table{min-width:74em}.queueHistory .scroll{overflow:auto}}

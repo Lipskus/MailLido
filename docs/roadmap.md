@@ -1783,3 +1783,7 @@ Przełączanie par CRM i EDGE bezpośrednio w widoku izolacji. Każda para zacho
 ### F3 · U4 · zależności konta w widoku 48
 
 W konfiguracji testowej Django właściciel może przed przekazaniem sprawdzić liczbę osób, otwartych zadań i szans, sesji, skrzynek, kluczy i eksportów Ewy. Próba w dwóch kontekstach Chromium sprawdza, czy odświeżenie po utracie uprawnień usuwa wcześniejsze liczby. Bez zmian kont na serwerze produkcyjnym. Lokalnie 67 tras F2 przy 13 szerokościach bez wykrytego przepełnienia dokumentu i badanych kontrolek.
+
+### F2 · 26 · warianty 38 i 40
+
+Zakładki K8 rozdzielają plan, kontrolę przed wysyłką, przyjęte listy, pominięte kroki i problemy. Filtry działają osobno. Historyczne kroki bez zapisanej godziny lub kopii nie dostają zastępczych danych. Symulacja kontroli 13 odbiorców nie podnosi liczby 140 przyjętych listów, a pauza usuwa kontrolę. Próby lokalne przeszły, CI w toku.
