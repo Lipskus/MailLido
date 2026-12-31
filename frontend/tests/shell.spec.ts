@@ -75,9 +75,16 @@ test("login, settings, theme and logout against the private API", async ({
     { encoding: "utf8" },
   ).trim();
   await page.getByLabel("Kod jednorazowy").fill(token);
-  await page
-    .getByRole("button", { name: "Potwierdź kod", exact: true })
-    .click();
+  const [verification] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/v1/auth/mfa/verify/" &&
+        response.request().method() === "POST",
+      { timeout: 30_000 },
+    ),
+    page.getByRole("button", { name: "Potwierdź kod", exact: true }).click(),
+  ]);
+  expect(verification.status()).toBe(200);
   await expect(
     page.getByRole("heading", { name: "Zapisz kody odzyskiwania" }),
   ).toBeVisible();

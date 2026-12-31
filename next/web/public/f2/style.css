@@ -4159,9 +4159,9 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
 .planner>section>.between{flex-wrap:wrap}
 .planner>section>.between>.row{flex-wrap:wrap}
 @media(min-width:1200px){
- main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) td{height:3.55em}
- main[data-screen="33"] .planner>aside>.box{padding:1.1em}
- main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) thead th{padding-block:.81em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) td{height:4em}
+ main[data-screen="33"] .planner>aside>.box{padding:1.3em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) thead th{padding-block:1.12em}
 }
 
 .protocolResult{display:grid;gap:.45em}
@@ -4186,6 +4186,8 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="49"] .roleDesk .stack>*+*{margin-top:1.1em}
  main[data-screen="50"] .auditDesk td{padding-block:1.12em}
  main[data-screen="50"] .auditDesk aside{padding-top:.64em}
+ main[data-screen="51"]>.bar{padding-block:.9em}
+ main[data-screen="51"] .networkDesk .stack>*+*{margin-top:1.1em}
  main[data-screen="51"] .networkDesk .module>section td{padding-block:.78em}
  main[data-screen="51"] .networkDesk .module>aside{padding-top:.51em}
  main[data-screen="51"] .networkDesk>section{padding-top:.9em}
@@ -4199,8 +4201,8 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="54"] .systemDesk aside{padding-top:1.26em}
  main[data-screen="54"] .systemDesk .stack>*+*{margin-top:.36em}
  main[data-screen="55"] .backupDesk aside{padding-top:1.12em}
- main[data-screen="56"] .restoreDesk>aside td{padding-block:.5em}
- main[data-screen="56"] .restoreDesk>aside{padding-top:.64em}
+ main[data-screen="56"] .restoreDesk>aside td{padding-block:.36em}
+ main[data-screen="56"] .restoreDesk>aside{padding-top:.51em}
  main[data-screen="56"] .restoreDesk>section{padding-top:.51em}
  main[data-screen="57"] .stack td{padding-block:.51em}
  main[data-screen="57"] .stack .stack>*+*{margin-top:.96em}
@@ -4233,4 +4235,10 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="66"] .phoneConversation>.stack>*+*{margin-top:.52em}
  main[data-screen="66"] .phoneConversation .phoneRelations{font-size:.89em}
  main[data-screen="66"] .phoneConversation>.stack>.between h2{font-size:1.27em}
+}
+
+.planner button.proposedCall{border:1px dashed var(--warn);border-left-width:3px}
+@media(min-width:1200px){
+ main[data-screen="33"] .planner>section{padding-top:1.22em}
+ main[data-screen="33"] .planner button.proposedCall{line-height:1.16;font-weight:550}
 }

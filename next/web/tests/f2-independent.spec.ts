@@ -346,3 +346,49 @@ test('59 · blokada po przygotowaniu odpowiedzi w drugim profilu zatrzymuje obie
   }
  }finally{await other.close()}
 })
+
+for(const cancel of [false,true])test('43 · propozycja telefonu w kalendarzu i nowa odpowiedź, anulowanie='+cancel,async({page,browser})=>{
+ const other=await browser.newPage({baseURL:'http://127.0.0.1:4179'})
+ try{
+  await connect(page,other)
+  await field(page,'draft').fill('Prywatny szkic z portu')
+  await open(page,'kalendarz')
+  const peer=other.locator('main')
+  const proposed=page.locator('.proposedCall')
+  await expect(proposed).toContainText('12:30')
+  await hit(page,'suggestedCall')
+  await expect(page.locator('dialog [name=owner]')).toHaveValue('Ewa Lis')
+  await page.keyboard.press('Escape')
+  await expect(peer).toContainText('Telefony · 0')
+  await hit(page,'suggestedCall')
+  await hit(page,'saveTask')
+  await expect(proposed).toHaveCount(0)
+  await expect(page.locator('[data-action="openJob:0"]')).toContainText('Ewa Lis')
+  await expect(peer).toContainText('Omówić ofertę')
+  await other.reload()
+  await expect(peer).not.toContainText('Prywatny szkic z portu')
+  await expect(peer).toContainText('12:30')
+  await open(page,'poczta/marta')
+  await hit(page,'delay')
+  await hit(page,'human')
+  await open(page,'kalendarz')
+  if(cancel){
+   await hit(page,'openJob:0')
+   await hit(page,'cancelTask')
+   await expect(peer).toContainText('Telefony · 0')
+   await open(page,'kalendarz')
+  }else{
+   await field(other,'outcome').fill('Rozmowa zakończona na nabrzeżu')
+   await hit(other,'result')
+   await expect(peer).toContainText('Zakończone')
+  }
+  await expect(page.locator('.planner section .phone')).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('.planner section .phone')).toHaveCount(0)
+  await open(page,'zadania')
+  await expect(page.locator('main').getByText('Rozmowa zakończona na nabrzeżu',{exact:true})).toHaveCount(cancel?0:1)
+  await open(page,'poczta/marta')
+  await expect(field(page,'draft')).toHaveValue('Prywatny szkic z portu')
+  await expect(page.locator('main')).toContainText('Odpowiedź człowieka')
+ }finally{await other.close()}
+})

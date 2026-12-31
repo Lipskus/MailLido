@@ -369,7 +369,7 @@ function connectTeam(){
    c.folder='Do odpowiedzi'
    persist()
    publishTasks()
-   if(id===32||id===2)render()
+   if(id===32||id===2||id===33&&!dialog.open)render()
    notice('Ewa zakończyła telefon · '+customer(data.i))
   }
  }
@@ -1764,6 +1764,10 @@ function action(a,k){
   }
   s.plannerMode=k;break
  case 'meet':openMeeting(k);break
+ case 'suggestedCall':
+  if(id!==33||delegate||limited()||s.withdrawn||s.task||!agendaEntries()[0].call)return
+  show(stack(heading('Telefon · '+esc(directoryName())),taskForm()))
+  field('number').focus();return
  case 'openJob':delete s.callScope;s.activeJob=+k;location.hash=url(32);break
  case 'step':s.activities[k].done=!s.activities[k].done;break
  case 'recordNote':
@@ -1827,7 +1831,7 @@ function action(a,k){
   })
   return
  case 'discardPhone':case 'closeTask':taskMode=false;break
- case 'cancelTask':delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
+ case 'cancelTask':c.dismissedCall=true;delete c.task;publishTasks();if(c.folder==='Czekam na zespół')s.view=c.folder='Do odpowiedzi';break
  case 'saveTask':
    if(!callDeadline()||!val('number'))return notice(s.taskLanguage==='Deutsch'?'Termin und Telefonnummer eintragen.':'Uzupełnij termin i numer telefonu.')
    if(id===32&&agendaLevels.includes(val('jobPriority'))&&val('jobPriority')!==agendaPriority(i)){
@@ -2479,18 +2483,21 @@ function calendar(){
  const steps=visibleCompanySteps().filter(({a})=>!a.done&&inRange(a.date))
   .map(({a})=>({date:a.date,time:a.time,companyStep:a}))
  const stepLink=e=>link(7,'Port · '+esc(e.companyStep.step)+'<br>'+esc(e.companyStep.owner),'meeting companyStep')
- const events=[...spans,...taskEvents,...steps].sort((a,b)=>a.time.localeCompare(b.time))
+ const suggested=!delegate&&!limited()&&!s.withdrawn&&!s.task&&inRange('2025-01-24')&&agendaEntries()[0].call
+ const suggestions=suggested?[{date:'2025-01-24',time:'12:30',suggested:true}]:[]
+ const proposedCall=()=>btn('suggestedCall','12:30 · Telefon<br>'+esc(directoryName())+'<br>Propozycja','meeting phone proposedCall').replace('<button','<button title="Proponowany wykonawca · '+esc(ewa)+'"')
+ const events=[...spans,...taskEvents,...steps,...suggestions].sort((a,b)=>a.time.localeCompare(b.time))
  const hours=Array.from(new Set([...Array.from({length:10},(_,i)=>i+8),...events.map(e=>parseInt(e.time))])).sort((a,b)=>a-b)
  const switcher=[['day','Dzień'],['week','Tydzień'],['month','Miesiąc'],['list','Lista']].map(([key,label])=>btn('plannerMode:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
  const header=month?between(heading(new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))),
   row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(heading(mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])),row(btn('week:-7','← Tydzień'),btn('week:0','Dzisiaj'),btn('week:7','Tydzień →'),...switcher))
  const agenda=events.filter(e=>mode!=='day'||e.date===selected).sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
- const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),esc(e.time),e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
+ const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),e.suggested?'':esc(e.time),e.suggested?proposedCall():e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
  const cols=days.map((d,i)=>'<th class="'+(d===selected?'selectedDate':'')+'">'+btn('meet:'+d,dayNames[i]+' '+d.slice(8)+' ＋','flat small')+'</th>').join('')
- const eventLabel=e=>e.companyStep?stack(esc(e.time),stepLink(e)):e.key==='team'?mint(e.time+' · '+e.subject):e.key?
+ const eventLabel=e=>e.suggested?proposedCall():e.companyStep?stack(esc(e.time),stepLink(e)):e.key==='team'?mint(e.time+' · '+e.subject):e.key?
    btn('meet:'+e.key,esc(e.time+' · '+e.subject)+'<br>'+esc(e.len)+' min','meeting'):
-   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+customer(e.k),'meeting phone')
+   btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+esc(e.k?customer(e.k):directoryName())+' · '+esc(conversation(e.k).task.owner),'meeting phone')
  const body=month?'':hours.map(h=>'<tr><th>'+h+':00</th>'+days.map(d=>{
   const cells=events.filter(e=>e.date===d&&parseInt(e.time)===h).map(eventLabel)
   return '<td>'+cells.join('')+'</td>'
@@ -4292,7 +4299,7 @@ function agendaEntries(){
   const [originalName,originalCompany,subject,time]=people[i],c=conversation(i)
   const name=i?originalName:directoryName(),company=i?originalCompany:s.affiliation||originalCompany
   const task=c.task
-  const proposed=!i&&!task&&!c.reopened&&!c.remindAt&&!c.closedReason&&!c.agendaOwner
+  const proposed=!i&&!task&&!c.dismissedCall&&!c.reopened&&!c.remindAt&&!c.closedReason&&!c.agendaOwner
   const owner=task?.owner||c.agendaOwner||(!i?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
   const group=!task&&c.closedReason&&c.folder==='Archiwum'?'Wykonane':!task&&c.remindAt&&c.folder==='Odłożone'?'Odłożone':task?.result?'Wykonane':task?agendaDeadline(task.when||''):proposed?'Nadchodzące':c.reopened||!i?'Do odpowiedzi':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
   const priority=agendaPriority(i)

@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation 66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600757) · 9/9 zadań, 645 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408509) · 9/9 zadań, 655 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2624,7 +2624,7 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
-- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 645/645 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 655/655 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
 
 ### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
 
@@ -2726,6 +2726,12 @@ W symulacji dodawania skrzynki wynik testu wskazuje osobno SMTP i IMAP. Port uł
 
 Odzyskiwanie hasła w prototypie zachowuje osobne 45 sekund dla każdego adresu po zmianie wpisu i odświeżeniu. Zmiana języka ponownie ukrywa hasło, a przyciski z ikoną mają lokalne nazwy dostępności. Dwa nowe warianty 04.
 
-Porównano lokalnie 41–67 i skorygowano odstępy. Po pierwszej zmianie 51 i 56 miały większą różnicę. Ponowne porównanie po poprawce dało odpowiednio 14,53% i 14,71%. Lokalne serie 37/37, 57/57 i 56/56, bez zgłoszeń kontroli widoczności na 360, 390, 1440 i 1920 px. Sprawdzenie na GitHubie w toku.
+Porównano lokalnie 41–67 i skorygowano odstępy. Po pierwszej zmianie 51 i 56 miały większą różnicę. Wyniki 14,53% i 14,71% uwzględniały style próbne. Zapisane pliki 97b59b3 dały odpowiednio 14,91% i 16,00%. Korektę sprawdzono poniżej. Lokalne serie 37/37, 57/57 i 56/56, bez zgłoszeń kontroli widoczności na 360, 390, 1440 i 1920 px. Sprawdzenie na GitHubie w toku.
 
 [Backend aa39ed5](https://github.com/Lipskus/MailLido/actions/runs/52938455419/job/163898385272) · 655/655, w tym 10 wariantów potwierdzenia migracji. Zapis po zmianie danych wymaga ponownego podglądu w katalogu testowym.
+
+### 31.12.2026 · Wariant 43 i weryfikacja 2FA
+
+[Prototyp 04ccdac](https://github.com/Lipskus/MailLido/actions/runs/52937645495) · 600/600. [CRM aa39ed5](https://github.com/Lipskus/MailLido/actions/runs/52938455419/job/163898384902) · 15/16. Po pięciu sekundach żądanie potwierdzenia MFA było wciąż otwarte. [Foundation 97b59b3](https://github.com/Lipskus/MailLido/actions/runs/52939408509) · 9/9, 655 backendu, 46 usługi publicznej, 16 CRM i 5 odzyskiwania. Teraz test czeka na pojedynczy POST i sprawdza jego status przed weryfikacją ekranu kodów odzyskiwania.
+
+Kalendarz pokazuje proponowany telefon do Marty o 12:30. Escape niczego nie zleca. Dopiero zapis przekazuje zadanie Ewie. Przy nowej odpowiedzi w wątku sprawdzono osobno wynik i anulowanie, także po przeładowaniu, bez przekazania szkicu poczty. Lokalne serie 20/20 i 24/24. W porównaniu zapisanych plików po ostatniej zmianie odstępów uzyskano 8,66% dla 33, 14,53% dla 51 i 14,71% dla 56. Widok 33 zawiera dodatkową propozycję i ma większą różnicę niż przed jej dodaniem. Odbiór wizualny pozostaje otwarty.
