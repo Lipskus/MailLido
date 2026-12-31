@@ -324,3 +324,18 @@ test('09 · przegląd pól strzałkami nie zmienia źródła bez zatwierdzenia',
   await expect(confirm).not.toBeChecked()
  }
 })
+
+test('09 · ostrzeżenia obok wartości pomijanych w profilu pozostają niezależne',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ for(const source of ['mergeChoice','mergeCapacity']){
+  const buttons=page.locator('.mergeReview [data-action^="'+source+':"]')
+  await expect(buttons.nth(1).locator('svg')).toBeVisible()
+  await expect(buttons.first().locator('svg')).toBeHidden()
+ }
+ await page.locator('[data-action="mergeCapacity:1"]').click()
+ await expect(page.locator('[data-action="mergeCapacity:0"] svg')).toBeVisible()
+ await expect(page.locator('[data-action="mergeChoice:1"] svg')).toBeVisible()
+ await expect(page.locator('.mergeDesk aside [data-capacity]')).toContainText('125')
+ await expect(page.locator('.mergeDesk aside')).toContainText('Blokada marketingowa')
+ await expect(page.locator('[name=confirm]')).not.toBeChecked()
+})

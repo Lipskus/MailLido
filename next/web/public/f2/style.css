@@ -4943,3 +4943,41 @@ main[data-screen="22"] .module aside>.stack>.between:first-child{gap:.35em}
  main[data-screen="52"] .tlsDesk>section:first-of-type td{padding-block:.42em}
  main[data-screen="52"] .tlsDesk>section:first-of-type th:first-child{width:37%}
 }
+
+/* Context actions stay in the row, including when a table scrolls horizontally. */
+.dealOwner{display:flex;align-items:center;gap:.22em;justify-content:space-between}
+.dealOwner>.row{flex-wrap:nowrap;min-width:0;white-space:normal;gap:.4em}
+.dealOwner .avatar{flex:none}
+main[data-screen="30"] .dealList section td .dealOwner .avatar.salesViolet{background:#7349aa}
+.dealList section td .dealOwner .avatar.salesNavy{background:#106648}
+main table td button.rowOptions{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.75em;height:1.75em;padding:.2em;color:var(--ink);border:0}
+main table td button.rowOptions svg{width:1.15em;height:.6em}
+main table td button.rowOptions:is(:hover,:focus-visible){background:var(--sel);outline:1px solid var(--accent)}
+.dispatchRows .scroll tr td:has(>.rowOptions){width:2.4em;padding-inline:.15em}
+.rowMenu{overflow-wrap:anywhere;min-width:min(23em,62vw)}
+.rowMenu a{display:block;padding:.52em 0}
+.backupFolder{position:relative;min-width:0}
+main[data-screen="55"] .backupDesk .backupFolder input[name=backupPath]{padding-inline-end:2.9em}
+main[data-screen="55"] .backupDesk .backupFolder button[data-action=backupFolders]{width:2.2em;min-width:0;height:2.1em;margin:0;justify-content:center;position:absolute;inset:auto .24em .2em auto;padding:.47em;display:inline-flex;align-items:center}
+.backupFolder button svg{width:1.2em;height:1.2em}
+dialog [data-action^="backupFolder:"]{overflow-wrap:anywhere;white-space:normal}
+.mergeReview td button[aria-pressed] svg{width:1.05em;height:1.05em;flex:none;margin-inline-start:auto;color:var(--warn)}
+.mergeReview td button[aria-pressed=true] svg{display:none}
+.mergeReview td button[aria-pressed=false]{width:100%}
+main[data-screen="13"] .mergeDesk .mergeReview tr td button[aria-pressed]::before{flex:none;border-radius:50%}
+main[data-screen="13"] .mergeDesk .mergeReview tr td button[aria-pressed=true]::before{box-shadow:inset 0 0 0 .18em var(--bg)}
+main[data-screen="13"] .mergeDesk .mergePair:nth-child(3n) .avatar{background:#efe4ff;color:#4b288a}
+main[data-screen="13"] .mergeDesk .mergePair:nth-child(3n+1) .avatar{background:#fee4e8;color:#8e2239}
+main[data-screen="13"] .mergeDesk .mergePair.mergeSelected .avatar{background:#b8f1d2;color:#006441}
+.agendaAmount{font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+main .grid .stack .agendaAmount{padding:.1em .2em;color:var(--ink);justify-content:flex-end}
+.agendaAmount:hover{text-decoration:underline}
+.nightDesk>section:first-child .avatar.assigneeSlate{background:#086a4b;color:white}
+.nightDesk>section:first-child .avatar.assigneeGreen{background:#344550;color:white}
+.nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]) small::before{content:"";display:inline-block;width:.58em;height:.58em;background:currentColor;opacity:.72;border-radius:50%;margin-right:.48em}
+@media(min-width:1301px){
+ main[data-screen="67"] .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]){column-gap:.7em}
+}
+@media (min-width:761px) and (max-width:1300px){
+ main[data-screen="30"] .dealList section td:first-child .row button[data-action^="pickDeal:"]{min-width:8.25em}
+}

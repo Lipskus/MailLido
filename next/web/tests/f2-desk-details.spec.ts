@@ -597,3 +597,37 @@ test('26 · opis przy wyborze kopii rozróżnia transfer, weryfikację pliku i o
  await expect(edge.locator(chosen)).toHaveAccessibleDescription(/✓ Poprawna\. Próba odtworzenia · Nie sprawdzono/)
  await expect(edge.locator(chosen)).not.toHaveAttribute('title',/Błąd transferu/)
 })
+
+test('26 · katalog poprzedniej kopii dotyczy tylko wybranego magazynu i zmienia szkic',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ const path=page.locator('main [name=backupPath]')
+ const storage=page.locator('main [name=storage]')
+ const folder=page.locator('[data-action=backupFolders]')
+ const popup=page.locator('dialog')
+ await path.fill('/archiwum/zespół')
+ await hit(page,'save')
+ await hit(page,'makePair')
+ await path.fill('/archiwum/nowe')
+ await hit(page,'save')
+ await storage.selectOption('Drugi magazyn NAS')
+ await folder.click()
+ await expect(popup).not.toContainText('/archiwum/zespół')
+ await expect(popup).not.toContainText('/archiwum/nowe')
+ await page.keyboard.press('Escape')
+ await storage.selectOption('Lokalny NAS')
+ await folder.click()
+ await popup.getByRole('button',{name:'/archiwum/zespół'}).click()
+ await expect(path).toHaveValue('/archiwum/zespół')
+ await expect(path).toBeFocused()
+ await expect(page.locator('#pendingBackup')).toContainText('Niezapisane ustawienia')
+ await hit(page,'discardSchedule')
+ await expect(path).toHaveValue('/archiwum/nowe')
+ for(const width of [320,760,1024,1440,1587,1920]){
+  await page.setViewportSize({width,height:900})
+  const bounds=await path.evaluate(el=>{
+   const box=el.getBoundingClientRect(),folder=el.closest('.backupFolder')!.querySelector('button')!.getBoundingClientRect()
+   return [folder.left-(box.right-parseFloat(getComputedStyle(el).paddingRight)),box.right-folder.right]
+  })
+  expect(Math.min(...bounds)).toBeGreaterThanOrEqual(0)
+ }
+})

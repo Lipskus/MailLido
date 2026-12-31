@@ -35,6 +35,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ folder:'M2 5h8l2 3h10v12H2zM2 10h20',
  eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
  hiddenEye:'M3 3l18 18M10 5q7-1 12 7l-3 4M6 7l-4 5q6 9 14 6M10 10a3 3 0 0 0 4 4',
  wallet:'M20 7V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-6v4h6',
@@ -2267,6 +2268,34 @@ document.addEventListener('click',e=>{
  dialog.close();if(anchor.hash===location.hash){listMode=false;render()}return}
  if(button){
   const [name,key]=button.dataset.action.split(':')
+  if(name==='rowOptions'){
+   if(![26,30].includes(id)||!root.contains(button)||dialog.open)return
+   const menu=button.nextElementSibling
+   if(menu?.tagName!=='TEMPLATE')return
+   show('<div class="rowMenu stack"></div>')
+   dialog.querySelector('.rowMenu').append(menu.content.cloneNode(true))
+   const compare=dialog.querySelector('[data-action^="rowCompare:"]')
+   if(compare)compare.textContent=button.closest('tr').querySelector('[data-compare-deal]').checked?'Usuń z porównania':'Dodaj do porównania'
+   dialog.querySelector('.rowMenu :is(a,button)')?.focus()
+   return
+  }
+  if(name==='rowInspect'||name==='rowMembers'||name==='rowCompare'){
+   if(!dialog.open||!dialog.contains(button)||!button.closest('.rowMenu')||![26,30].includes(id))return
+   const source=root.querySelector('[data-action="rowOptions:'+CSS.escape(key)+'"]')?.closest('tr')
+   dialog.close()
+   if(!source)return
+   if(name==='rowCompare'&&id===30){
+    source.querySelector('[data-compare-deal]')?.click()
+    source.querySelector('.rowOptions')?.focus()
+   }else if(name==='rowMembers'&&id===26){
+    s.batchKey=key
+    action('drill',key)
+    root.querySelector('[data-action=batches]')?.focus()
+   }else if(name==='rowInspect'){
+    source.querySelector(id===30?'[data-action^="pickDeal:"]':'[data-action^="batch:"]')?.click()
+   }
+   return
+  }
   if(id===39&&name==='clearAmount'&&panelOrigin?.action.startsWith('salesAmount:'))return returnToRecord()
   const selector=detailTargets[id]?.[name]
   const source=id===55&&name==='inspectPair'&&dialog.contains(button)&&['CRM','EDGE'].includes(button.dataset.archive)&&backupPairIds().includes(key)?
@@ -4191,6 +4220,12 @@ function queueCounters(){
   problems:openAttemptCount()
  }
 }
+function rowOptions(key,label,content){
+ // Keep the original table selection and editor untouched while inspecting another row.
+ const button='<button type="button" class="flat rowOptions" aria-label="'+esc(label)+'" title="'+esc(label)+'" aria-haspopup="dialog" data-action="rowOptions:'+key+'">'+
+  '<svg viewBox="0 0 18 6" aria-hidden="true" fill="currentColor"><circle cx="3" cy="3" r="1.5"/><circle cx="9" cy="3" r="1.5"/><circle cx="15" cy="3" r="1.5"/></svg></button>'
+ return button+'<template>'+content+'</template>'
+}
 function queueView(){
  const view=queueTab()
  const totals=queueCounters()
@@ -4242,7 +4277,11 @@ function queueView(){
  const reason=s.withdrawn?'Cofnięto uprawnienia':s.broken?'Brak odbioru IMAP':s.replyDown?'Brak odbioru Reply-To':s.edgeOff?'Usługa rezygnacji niedostępna':s.unknown?'Nieznany wynik wysyłki':!s.campaign?'Pauza kampanii':!active?'Kampania nieaktywna':'Limit tygodnia'
  const counts='<div class="queueLegend"><span>W planie: '+schedule.size+'</span> · <span data-held="'+(waiting.length>schedule.size)+'">Wstrzymane: '+(waiting.length-schedule.size)+'</span></div>'
  const inspecting=s.queueWeekday!=null||!!s.queueTerm||!!s.openBatch
- const batchRows=batches.map(b=>['<input type="radio" name="queueChoice" data-action="pickBatch:'+b.key+'" value="'+b.key+'" aria-label="Wybierz partię Porty '+b.region+' · '+esc(when(b.members[0]))+'" '+(b===batch?'checked':'')+'>'+when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat').replace('<button','<button aria-pressed="'+(b===batch)+'"'),email,b.members.length,'<span class="batchState" data-held="'+(b.d<0)+'">'+(b.d<0?'Wstrzymano':'Zaplanowano')+'</span>',b.d<0?reason:s.holiday===b.region&&b.d===1?'Dzień wolny':'—'])
+ const batchMenu=b=>rowOptions(b.key,'Opcje partii Porty · '+b.region+' · '+when(b.members[0]),
+  stack(heading('Porty · '+b.region),between('Odbiorcy',b.members.length),between('Termin',when(b.members[0])),
+   between('Skrzynka',esc(email)),b.d<0?'<p class="warning">'+esc(reason)+'</p>':'',
+   btn('rowInspect:'+b.key,'Szczegóły partii'),btn('rowMembers:'+b.key,'Pokaż odbiorców','primary'),link(24,'Zasady nadawców')))
+ const batchRows=batches.map(b=>['<input type="radio" name="queueChoice" data-action="pickBatch:'+b.key+'" value="'+b.key+'" aria-label="Wybierz partię Porty '+b.region+' · '+esc(when(b.members[0]))+'" '+(b===batch?'checked':'')+'>'+when(b.members[0]),btn('batch:'+b.key,'Porty · '+b.region,b===batch?'current':'flat').replace('<button','<button aria-pressed="'+(b===batch)+'"'),email,b.members.length,'<span class="batchState" data-held="'+(b.d<0)+'">'+(b.d<0?'Wstrzymano':'Zaplanowano')+'</span>',b.d<0?reason:s.holiday===b.region&&b.d===1?'Dzień wolny':'—',batchMenu(b)])
  const emptySender=stack(heading(esc(sender)),'Brak partii dla tej skrzynki.',link(24,'Zasady nadawców'))
  const overview=()=>{
   if(!batch)return 'Brak partii w wybranym stanie'
@@ -4267,7 +4306,7 @@ function queueView(){
    '<div class="batchActions">'+btn('drill:'+batch.key,icon('contacts')+' Pokaż odbiorców','primary')+link(24,icon('settings')+' Zmień zasady')+check+'</div>')
  }
  const timedTable=(heads,items)=>table(order+'|'+heads,items).replace('<th>','<th aria-sort="'+(s.queueDescending?'descending':'ascending')+'">')
- const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?timedTable('Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?timedTable('Kampania|Skrzynka|Odbiorcy|Status|Przyczyna',batchRows):'Brak oczekujących partii'
+ const directory=inspecting?stack(row(btn('batches','← Partie'),heading('Odbiorcy · '+filtered.length)),rows.length?timedTable('Odbiorca|Skrzynka|Język|Status|Podgląd',rows):'Brak nowych udziałów',row(offset?btn('queuePrev','← Wstecz'):'',link(3,'Wszyscy odbiorcy'),offset+12<filtered.length?btn('queueNext','Dalej →'):'')):batchRows.length?timedTable('Kampania|Skrzynka|Odbiorcy|Status|Przyczyna|',batchRows):'Brak oczekujących partii'
  const dayHeads=[...days,'Sob','Niedz'].map((day,d)=>'<span class="planDay">'+day+'.</span> <span class="planDate">'+(d+20)+' sty</span>')
  const plan='<div class="weekPlan">'+table(['Skrzynka',...dayHeads],accounts().map((a,i)=>[
   icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—'
@@ -4394,10 +4433,11 @@ function mergePreview(){
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const outcome=(value,selected)=>selected?'<span class="mergeOutcome" data-result="profile">'+retained(value)+'<small>W profilu</small></span>':'<span class="mergeOutcome" data-result="history">'+value+'<small>W historii</small></span>'
- const role=(r,i)=>merged?outcome(esc(r.role),choice===i):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-label="'+esc(r.role+' · '+r.source)+'" aria-pressed="'+(choice===i)+'"')
+ const conflictIcon=icon('caution')
+ const role=(r,i)=>merged?outcome(esc(r.role),choice===i):btn('mergeChoice:'+i,esc(r.role)+conflictIcon,choice===i?'current':'flat').replace('<button','<button aria-label="'+esc(r.role+' · '+r.source)+'" aria-pressed="'+(choice===i)+'"')
  const source=(value,i)=>row(ava(value),stack(esc(value)+' ('+(i?'B':'A')+')','<small>'+esc(records[i].source)+'</small>'))
  const retained=value=>'<span class="mergeKept">'+icon('check')+'<span>'+value+'</span></span>'
- const berth=(r,i)=>merged?outcome(r.berths,capacity===i):btn('mergeCapacity:'+i,r.berths,capacity===i?'current':'flat')
+ const berth=(r,i)=>merged?outcome(r.berths,capacity===i):btn('mergeCapacity:'+i,r.berths+conflictIcon,capacity===i?'current':'flat')
   .replace('<button','<button aria-label="'+esc(label)+' · '+r.berths+' · '+esc(r.source)+'" aria-pressed="'+(capacity===i)+'"')
  const compare=table(['Pole',source(name,0),source(alias,1)],[
   [icon('user')+'Imię i nazwisko',retained(esc(name)),alias],
@@ -4419,7 +4459,7 @@ function mergePreview(){
   '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>'+(merged?'Stanowisko i wartość pola zapisane w profilu oznaczono znakiem wyboru. ':'Wybierz stanowisko i wartość pola. ')+(addressCount===1?'Jeden adres':addressCount===2?'Oba adresy':'Wszystkie adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
   (merged?'':'<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat'))+'</div>',
   stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),'<small>'+(merged?'Stan zapisany w chwili scalenia.':'Tak będzie wyglądał profil po scaleniu rekordów.')+'</small>',row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
-   between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
+   between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between(row(icon('user'),'Stanowisko'),'<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(icon('mail'),esc(r.address||'—'),tag(r.source))),
    a.alternate?row(esc(a.alternate),tag('Dodatkowy')):'',a.street?row(icon('pin'),esc(a.street)):'',
    row(tag(a.group),tag(b.group),spacer,'<strong data-capacity>'+esc(label)+' · '+records[capacity].berths+'</strong>'),links,
@@ -4736,16 +4776,19 @@ function daily(){
  const shortcuts=filter==='Moje'?row(emptyMine?(de?'Heute keine Rückstände.':'Brak własnych zaległości na dziś.')+(next?(de?' Nächster Termin · ':' Kolejny termin · ')+esc(agendaTime(next.when)):''):'',btn('agendaUndated',t('Bez terminu')+' ('+undated.length+')','small'),link(32,t('Wszystkie zadania'))):''
  const left=controls+shortcuts+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="'+(de?'Alle sichtbaren Vorgänge auswählen':'Zaznacz wszystkie widoczne sprawy')+'"> '+t('Zadanie / Wątek')+'</th><th>'+t(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>'+t('Właściciel')+'</th><th>Termin</th>':'<th>Termin</th><th>'+t('Przypisane')+'</th>')+(dark?'<th>'+t('Priorytet')+'</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
  const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
- const totals=['EUR','PLN'].map(unit=>money(deals.filter(d=>d.unit===unit).reduce((sum,d)=>sum+d.value,0),unit))
+ const totals=['EUR','PLN'].map(unit=>{
+  const value=dealSum(deals,unit).replace('Nieznane (',de?'Unbekannt (':'Nieznane (')
+  return btn('agendaAmount:'+unit,esc(value),'flat agendaAmount').replace('<button','<button aria-label="'+esc((de?'Offene Verkaufschancen':'Otwarte szanse')+' · '+value)+'"')
+ })
  const summary=stack(heading(t('Agenda zespołu')),
   row(icon('date'),link(32,t('Otwarte zadania')),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
   row(icon('mail'),link(1,t('Do odpowiedzi')),spacer,tag(mailbox('Do odpowiedzi').length)),
   row(icon('date'),link(33,de?'Im Kalender':'W kalendarzu'),spacer,tag(agendaMeetings().length)),
   row(icon('archive'),link(29,t('Szanse aktywne')),spacer,tag(deals.length)),
-  row(icon('archive'),t('Wartość szans'),spacer,stack(...totals)),
+  row(icon('wallet'),t('Wartość szans'),spacer,stack(...totals)),
   '<hr>',heading(t('Zespół')+' ('+team.length+')'),...team.map(name=>{
    const owned=entries.filter(x=>x.owner===name)
-   return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>'+t('Otwarte zadania')+' · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
+   return row(ava(name,name===ewa?'assigneeGreen':'assigneeSlate'),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>'+t('Otwarte zadania')+' · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
   }),'<hr>',upcomingMeetings(),'<hr>',row(icon('user'),t('Sprawy'),spacer,tag(entries.length)),...health,menu)
  const nav=row(link(32,t('Zadania')+' ('+jobList().length+')'),link(33,t('Spotkania')+' ('+agendaMeetings().length+')'),link(1,t('Wiadomości')+' ('+mailbox('Do odpowiedzi').length+')'),link(29,t('Szanse')+' ('+deals.length+')'))
  let detail=t('Brak spraw w tym widoku')
@@ -5226,6 +5269,11 @@ function verifiedRemote(storage,path){
  const probe=s.backupProbe
  return !remoteCopies[storage]||!!(probe?.ok&&probe.storage===storage&&probe.path===path)
 }
+function backupFolders(storage){
+ const saved=s.fields[55]
+ const previous=(s.createdPairs||[]).map(key=>s.pairFolders?.[key]).filter(item=>item?.storage===storage)
+ return [...new Set([saved?.storage===storage?saved.backupPath:null,...previous.map(item=>item.path),'/backup/maillido'].filter(Boolean))]
+}
 function backupProbeStatus(){
  const target=$('#backupProbe')
  if(!target)return
@@ -5275,7 +5323,8 @@ function backupDesk(){
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
- const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint(row(icon('secure'),stack('<b>Szyfrowanie kopii · symulacja</b>','Klucz odzyskiwania przechowuj oddzielnie.'))),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ const folder='<div class="backupFolder">'+input('backupPath','Ścieżka kopii','/backup/maillido')+iconBtn('backupFolders','folder','Wybierz katalog kopii')+'</div>'
+ const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',folder,'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint(row(icon('secure'),stack('<b>Szyfrowanie kopii · symulacja</b>','Klucz odzyskiwania przechowuj oddzielnie.'))),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'<div>28 rezygnacji do uzgodnienia · 7 prób bez wyniku</div>':historicalPair(key)?'Para archiwalna':'')+link(56,icon('shield')+'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function pairEvent(key,level,message){
@@ -5425,10 +5474,10 @@ function pipelineData(){
 function dealContactName(r){
  return r.i?customer(r.i):directoryName()
 }
-function dealLabel(r){
- if(r.key==='primary')return link(31,r.name)
- if(r.key==='second')return '<a href="'+url(31)+'?offer=pln">'+esc(r.name)+'</a>'
- return '<a href="'+url(31)+'?deal='+encodeURIComponent(r.key)+'">'+esc(r.name)+'</a>'
+function dealLabel(r,label=esc(r.name)){
+ if(r.key==='primary')return link(31,label)
+ if(r.key==='second')return '<a href="'+url(31)+'?offer=pln">'+label+'</a>'
+ return '<a href="'+url(31)+'?deal='+encodeURIComponent(r.key)+'">'+label+'</a>'
 }
 function dealSelectionSummary(){
  const selected=pipelineData().filter(r=>s.comparedDeals?.includes(r.key))
@@ -5493,7 +5542,7 @@ function salesDesk(n){
  if(n===30){
   const origin=r=>r.key==='primary'?s.mainSource||'Porty':r.key.startsWith('mail')?'Poczta':'Nieustalone'
   const origins=['Wszystkie',...new Set(['Porty','Mariny DE','Poczta',...data.map(origin)])]
-  const search=s.salesText||''
+  const search=(s.salesText||'').toLocaleLowerCase('pl')
   const digits=search.replace(/\D/g,'')
   const byPhone=digits.length>=3&&/^[+()0-9 .-]+$/.test(search)
   const matchesDeal=r=>{
@@ -5560,7 +5609,12 @@ function salesDesk(n){
   const entries=visible.map(r=>{
    const info=forecastFor(r)
    const chance=info.chance
-   const owner=row(ava(r.owner,r.owner===ewa?'salesViolet':'salesNavy'),r.owner)
+   const more=rowOptions(r.key,'Opcje szansy · '+r.name,stack(heading(esc(r.name)),
+    between('Etap',esc(r.stage)),between('Wartość',money(r.value,r.unit)),between('Opiekun',esc(r.owner)),
+    dealLabel(r,'Otwórz kartę szansy'),
+    btn('rowInspect:'+r.key,'Ustawienia i prognoza'),
+    btn('rowCompare:'+r.key,'Zmień wybór do porównania')))
+   const owner='<div class="dealOwner">'+row(ava(r.owner,r.owner===ewa?'salesViolet':'salesNavy'),esc(r.owner))+more+'</div>'
    const past=!r.i&&s.employerChanged
    const email=past?'Dawny kontakt · Port':contactMail(r.i)
    const phoneLine=!r.i&&!past&&s.phone?'<small>'+esc(s.phone)+'</small>':''
@@ -6982,6 +7036,27 @@ function extra(a,k){
   break
  }
  case 'failDns':validateTls(true);break
+ case 'backupFolders':{
+  if(id!==55||limited()||delegate||s.withdrawn)return
+  const storage=val('storage')
+  const paths=backupFolders(storage)
+  return show(stack(heading('Katalog kopii · '+esc(storage)),tag('Symulacja'),
+   '<small>Wybór zmienia tylko szkic harmonogramu. Inny katalog możesz wpisać w polu ścieżki.</small>',
+   ...paths.map((path,i)=>btn('backupFolder:'+i,esc(path),path===val('backupPath')?'current':'flat'))))
+ }
+ case 'backupFolder':{
+  if(id!==55||limited()||delegate||s.withdrawn||!dialog.open)return
+  const path=backupFolders(root.querySelector('[name=storage]').value)[+k]
+  if(!path)return
+  dialog.close()
+  const target=field('backupPath')
+  if(target.value!==path){
+   target.value=path
+   target.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  target.focus()
+  return
+ }
  case 'restoreSchedule':
   if(id!==55||limited()||delegate||s.withdrawn||!s.backupDraft)return
   editingBackup=true
@@ -7028,6 +7103,8 @@ function extra(a,k){
    s.pairRemote??={}
    s.pairRemote[key]={storage:saved.storage,path:saved.backupPath}
   }
+  s.pairFolders??={}
+  s.pairFolders[key]={storage:saved.storage,path:saved.backupPath}
   s.pairDest??={};s.pairDest[key]=saved.storage+' · '+(remote?remote[0]+' · ':'')+saved.backupPath
   pairEvent(key,'Info','Utworzono kopie CRM i usługi rezygnacji w symulacji.')
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
@@ -7561,7 +7638,7 @@ function extra(a,k){
   root.querySelector('[data-action="stageScope:'+k+'"]')?.focus({preventScroll:true})
   return
  }
- case 'findDeals':s.salesOffset=0;s.salesOrigin=val('salesOrigin')==='Wszystkie'?'':val('salesOrigin');s.salesBand=val('salesBand')==='Dowolna'?'':val('salesBand');s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').trim().toLocaleLowerCase('pl');break
+ case 'findDeals':s.salesOffset=0;s.salesOrigin=val('salesOrigin')==='Wszystkie'?'':val('salesOrigin');s.salesBand=val('salesBand')==='Dowolna'?'':val('salesBand');s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').trim();break
  case 'filterBoard':
   s.boardOwner=val('boardOwner')==='Wszyscy'?'':val('boardOwner')
   s.boardUnit=val('boardUnit')==='Wszystkie'?'':val('boardUnit')
@@ -8396,6 +8473,13 @@ function extra(a,k){
  }
  case 'simulate':msg='Symulacja · '+ruleSummary()+' · bez zmian';break
  case 'reject':if(s.ruleApplied||s.rejected)return;s.rejected=true;logRule('ok','Odrzucono propozycję');msg='Odrzucono propozycję';break
+ case 'agendaAmount':
+  if(id!==67||!['EUR','PLN'].includes(k)||limited()||delegate||s.withdrawn)return
+  s.salesAmount='6-'+k
+  s.salesAmountIndex=0
+  persist()
+  location.hash=url(39)
+  return
  case 'salesAmount':s.salesAmount=k;break
  case 'clearAmount':delete s.salesAmount;delete s.salesAmountIndex;break
  case 'revenue':s.revenue=!s.revenue;break

@@ -402,3 +402,20 @@ test('27 · sam fokus wiersza nie przełącza sprawy ani jej notatki',async({pag
   await expect(note).toHaveValue('Robocza '+route)
  }
 })
+
+test('27 · kwoty otwartych szans prowadzą do właściwej waluty bez utraty wspólnej notatki',async({page})=>{
+ for(const [unit,count] of [['EUR',17],['PLN',1]] as const){
+  const path='/f2/#/tryb-ciemny'
+  await page.goto(path)
+  await page.locator('[name=agendaNote]').fill('Telefon · '+unit)
+  const amount=page.locator('[data-action="agendaAmount:'+unit+'"]')
+  const value=await amount.innerText()
+  await amount.click()
+  await expect(page.locator('.salesAmount')).toContainText('Otwarte · '+value)
+  await expect(page.locator('.salesAmount tbody tr')).toHaveCount(count)
+  await page.goBack()
+  await expect(page.locator('[name=agendaNote]')).toHaveValue('Telefon · '+unit)
+  await page.goto('/f2/#/dzisiaj')
+  await expect(page.locator('[name=agendaNote]')).toHaveValue('Telefon · '+unit)
+ }
+})
