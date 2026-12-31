@@ -61,6 +61,36 @@ function compare(a,b){
  }
  return {changed,large,max,zones}
 }
+// Detect straight separators in the actual PNG, including internal table rows.
+// Positions are descriptive only. Content changes can legitimately move a line.
+function dividers({w,h,rgba}){
+ const vertical=new Uint16Array(w),longest=new Uint16Array(w)
+ const rows=[],cols=[]
+ const edge=(a,b)=>Math.abs(rgba[a]-rgba[b])+Math.abs(rgba[a+1]-rgba[b+1])+Math.abs(rgba[a+2]-rgba[b+2])>=32
+ for(let y=1;y<h;y++){
+  let run=0,best=0
+  for(let x=1;x<w;x++){
+   const k=(y*w+x)*4
+   run=edge(k,k-4*w)?run+1:0
+   if(run>best)best=run
+   vertical[x]=edge(k,k-4)?vertical[x]+1:0
+   if(vertical[x]>longest[x])longest[x]=vertical[x]
+  }
+  if(best>=w*.20)rows.push([y,best])
+ }
+ for(let x=1;x<w;x++)if(longest[x]>=h*.24)cols.push([x,longest[x]])
+ function positions(lines){
+  const found=[]
+  for(const entry of lines){
+   const last=found.at(-1)
+   if(!last||entry[0]-last[0]>3)found.push(entry)
+   else if(entry[1]>last[1])found[found.length-1]=entry
+  }
+  return found.map(([n])=>n)
+ }
+ return [positions(cols),positions(rows)]
+}
+const dividersByScreen=[]
 const metrics=json('comparison/metrics.json')
 const states=['02-delegated','06-domain','16-trash','34-clash','60-short','61-filled','62-error','63-request','64-mismatch']
 const regions=[],variants=[],settled=[]
@@ -68,6 +98,7 @@ for(const [i,m] of metrics.entries()){
  const ref=decode(root+'f1-'+m.name),screen=decode(root+'comparison/'+m.name)
  const d=compare(ref,screen)
  if(ref.w!==m.width||ref.h!==m.height||screen.h!==ref.h||d.changed!==m.changed||d.large!==m.large)throw Error('Independent PNG measurement differs: '+m.name+' '+JSON.stringify(d))
+ dividersByScreen.push([i+1,...dividers(ref),...dividers(screen)])
  regions.push([i+1,...d.zones])
  for(const name of states.filter(x=>x.startsWith(pad(i+1)+'-'))){
   const state=decode(root+'states/'+name+'.png')
@@ -83,5 +114,5 @@ for(let n=1;n<=59;n++){
  settled.push([n,d.changed,d.max])
 }
 if(regions.length!==67||variants.length!==9||settled.length!==59)throw Error('PNG evidence incomplete')
-writeFileSync(root+'independent.json',JSON.stringify({regions,variants,settled},null,2))
-for(const [name,values] of Object.entries({regions,variants,settled}))console.log('F2-REPORT',name,JSON.stringify(values))
+writeFileSync(root+'independent.json',JSON.stringify({regions,variants,settled,dividersByScreen},null,2))
+for(const [name,values] of Object.entries({regions,variants,settled,dividersByScreen}))console.log('F2-REPORT',name,JSON.stringify(values))

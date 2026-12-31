@@ -10,7 +10,13 @@ const screens=read('f2/comparison/metrics.json').map((screen,index)=>{
  return {id,requirement:row[2],name:screen.name,route:screen.route,large:screen.large,pixels:screen.width*screen.height,height:screen.height,scenarios:[]}
 })
 if(screens.length!==67||specs.length!==67)throw Error('Missing F2 screens')
-const {regions}=read("f2/independent.json")
+const {regions,dividersByScreen}=read("f2/independent.json")
+function boundaries(screen){
+ const [id,refX,refY,actualX,actualY]=dividersByScreen[screen.id-1]
+ if(id!==screen.id)throw Error('Missing divider measurements')
+ const list=(name,values)=>'<div>'+name+' '+(values.join(', ')||'—')+'</div>'
+ return '<details><summary>Podziały w px</summary>'+list('F1 pionowe',refX)+list('F2 pionowe',actualX)+list('F1 poziome',refY)+list('F2 poziome',actualY)+'</details>'
+}
 function tiles(screen){
  const [id,...parts]=regions[screen.id-1]
  if(id!==screen.id||parts.length!==9||parts.reduce((a,b)=>a+b,0)!==screen.large)throw Error('Incorrect regions '+id)
@@ -45,14 +51,14 @@ const intro='<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="vi
 const views=table(['Ekran','Wymaganie','Porównanie','Różnica >32','Obszary 3 × 3','Odwiedzony w próbach'],screens.map(s=>row('screen'+s.id,[
  link('comparison/'+s.name,pad(s.id)+' · '+s.route.slice(2)),escape(s.requirement),
  [link('f1-'+s.name,'F1'),link('comparison/'+s.name,'F2'),link('390-'+s.id+'.png','390'),link('1440-'+s.id+'.png','1440')].join(' · '),
- (100*s.large/s.pixels).toFixed(2)+'%',tiles(s),s.scenarios.map(n=>link('#case'+n,n)).join(' ')||'Poza głównymi próbami'
+ (100*s.large/s.pixels).toFixed(2)+'%',tiles(s)+boundaries(s),s.scenarios.map(n=>link('#case'+n,n)).join(' ')||'Poza głównymi próbami'
 ])))
 const cases=table(['Próba','Ekrany w kolejności pierwszego otwarcia','Koniec','Stan po odświeżeniu','Zmienione piksele'],tests.map(t=>row('case'+t.number,[
  link('https://github.com/Lipskus/MailLido/blob/'+sha+'/next/web/tests/f2-scenarios.spec.ts#L'+t.line,t.number),
  t.screenIds.map(i=>link('#screen'+i,pad(i))).join(' · '),link('../scenarios/'+t.number+'.png',pad(t.end)),
  t.changed.length?escape(t.changed.join(', ')):'Bez zmian',link('../scenarios/'+t.number+'-settled-before.png','Przed')+' · '+link('../scenarios/'+t.number+'-settled-after.png','Po')+' · '+t.pixels
 ])))
-writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32. Dziewięć pól odpowiada częściom obrazu od lewego górnego rogu. Każde pokazuje odsetek różniących się pikseli w swoim obszarze.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'</html>')
+writeFileSync('evidence/f2/journeys.html',intro+'<p>Odnotowano '+screens.filter(s=>s.scenarios.length).length+' z 67 ekranów w 59 głównych próbach. Otwarcie nie dowodzi sprawdzenia wszystkich działań. Dodatkowe testy wariantów są poza tą tabelą. Kolumna różnicy podaje udział pikseli, w których różnica co najmniej jednego kanału przekracza 32. Dziewięć pól odpowiada częściom obrazu od lewego górnego rogu. Podziały to linie o długości co najmniej 20% szerokości lub 24% wysokości obrazu. Pozycje liczymy od lewej i górnej krawędzi. Przy różnicach treści linie mogą się przesunąć. Każde pole pokazuje odsetek różniących się pikseli w swoim obszarze.</p>'+views+'<h2 id="cases">59 prób w Chromium</h2><p>Stan obejmuje widoczny tekst, pola, działania i panele. Liczba zmienionych pikseli dotyczy powrotu po wygaśnięciu komunikatu.</p>'+cases+'</html>')
 console.log('F2 journeys:',tests.length,'visited screens:',screens.filter(s=>s.scenarios.length).length)
 
 const missing=screens.filter(s=>!s.scenarios.length).map(s=>s.id)
