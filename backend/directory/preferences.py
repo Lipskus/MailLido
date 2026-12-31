@@ -3,8 +3,12 @@
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
+from django.middleware.csrf import get_token
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
+from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 
 from accounts.security import audit
 
@@ -89,3 +93,17 @@ def update_preferences(request, body):
     )
     audit(user, "account.preferences.updated", member.pk)
     return snapshot(member)
+
+
+@extend_schema(methods=["GET"], responses=Preferences)
+@extend_schema(methods=["PUT"], request=Preferences, responses=Preferences)
+@api_view(["GET", "PUT"])
+def account_preferences(request):
+    if request.method == "GET":
+        values = read_preferences(request)
+    else:
+        values = update_preferences(request, request.data)
+    response = Response(values)
+    response["Cache-Control"] = "no-store"
+    response["X-CSRFToken"] = get_token(request)
+    return response

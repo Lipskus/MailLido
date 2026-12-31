@@ -1939,3 +1939,7 @@ Na 1440 × 900 mieści się 15 pełnych wierszy. Panel rozdziela 200 odbiorców,
 ### F2 · 05 · powtórne otwarcie widoków
 
 Po Esc w zamkniętym oknie pozostawał przycisk Anuluj. W przebiegu 7bdf21d test znalazł ten przycisk oraz Moje widoki. Sprawdza teraz jednoznaczność widocznej akcji, także przy ustawianiu kolumn. Drugi błąd dotyczył oczekiwania na 57, poprawionego w 6e5b07a.
+
+### F3 · A3 · interfejs konta
+
+[Backend e2dab44](https://github.com/Lipskus/MailLido/actions/runs/52877710227/job/163698543235) potwierdził 412/412 testów, w tym izolację preferencji, konflikt rewizji, odrzucenie po dezaktywacji i wycofanie zmiany po awarii audytu. Dodano GET i PUT /api/v2/preferences/ tylko w konfiguracji testowej. Osobna próba sprawdza zamianę sesji i brak tej trasy w v1. Trwa weryfikacja kontraktu.

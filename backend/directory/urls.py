@@ -11,11 +11,13 @@ from . import (
     mailbox,
     ownership,
     policy,
+    preferences,
     read_api,
     views,
 )
 
 urlpatterns = [
+    path("api/v2/preferences/", preferences.account_preferences),
     path("api/v2/read-keys/", read_api.create),
     path("api/v2/read-keys/<uuid:identifier>/revoke/", read_api.revoke),
     path("api/v2/integration/threads/<uuid:thread_id>/subject/", read_api.subject),

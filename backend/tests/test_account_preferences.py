@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import Client
+from django.test import Client, override_settings
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
@@ -100,3 +100,34 @@ def test_preferences_require_current_session_and_atomic_audit(sessions):
     with pytest.raises(PermissionDenied):
         read_preferences(second)
     assert not AccountPreferences.objects.exists()
+
+
+def test_account_api_is_private_and_rejects_replaced_session(sessions):
+    path = "/api/v2/preferences/"
+    client = Client(enforce_csrf_checks=True)
+
+    def login(name):
+        token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+        response = client.post(
+            "/api/v1/auth/login/",
+            {"username": name, "password": "test-password-only"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+        assert response.status_code == 200
+
+    login("adam")
+    assert client.get(path).status_code == 404
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        response = client.get(path)
+        assert response["Cache-Control"] == "no-store"
+        draft = {**response.json(), "theme": "dark"}
+        headers = {"HTTP_X_CSRFTOKEN": response["X-CSRFToken"], "content_type": "application/json"}
+        assert client.put(path, draft, **headers).status_code == 200
+        assert client.put(path, draft, **headers).status_code == 409
+        assert client.put(path, {**draft, "user": 2}, **headers).status_code == 400
+    client.logout()
+    login("ewa")
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        assert client.put(path, draft, **headers).status_code == 403
+        assert client.get(path).json()["theme"] == "system"
