@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 457/457 prób prototypu, **0/67 identycznych PNG**. [Foundation 159baf8](https://github.com/Lipskus/MailLido/actions/runs/52873661124) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ecdb979](https://github.com/Lipskus/MailLido/actions/runs/52872057010) · 457/457 prób prototypu, **0/67 identycznych PNG**. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1887,3 +1887,7 @@ Rozszerzona próba mTLS obejmuje dwa oczekujące zlecenia z różnych skrzynek. 
 ### F2 · 30 · etapy szansy i F3 · 25 · ponowienie
 
 Przeciągnięcie etapu otwartego wyświetla kolejność do potwierdzenia. Można ją także zmienić klawiaturą. Anulowanie nie zmienia listy. Wygrane i przegrane zachowują pozycje. Pusty wynik filtrowania ukrywa formularz konkretnej szansy i pozostawia ustawienia całego lejka. W [próbie mTLS](https://github.com/Lipskus/MailLido/actions/runs/52874764118/job/163688735966) dwa zlecenia pozostały w kolejce podczas awarii, po uzgodnieniu oba były zablokowane. Wykonano zero prób SMTP.
+
+### F2 · 59 · ponowne porównanie obu oryginałów
+
+W oczekiwanym podpisie po zmianie pozostała dodatkowa kropka. Lokalnie porównano oba pełne listy po ponowieniu. Każdy zawiera jeden adres, nagłówek text/plain, treść i podpis bez końcowej kropki. Po zmianie rodzaju trzy warianty marketingowe nadal zatrzymuje niedostępna usługa. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) zakończyło 9/9 zadań.

@@ -35,7 +35,7 @@ test('59 · dwa oddzielne listy bez usługi publicznej, wznowienie nie dubluje',
  const letters=page.locator('details pre.source')
  await expect(letters).toHaveCount(2)
  for(const [i,address] of ['marta@port.example','biuro@marina.example'].entries()){
-  await expect(letters.nth(i)).toHaveText('To: '+address+' Content-Type: text/plain; charset=UTF-8 Przesyłam uzgodniony dokument. Adam Kowalski · Zespół.')
+  await expect(letters.nth(i)).toHaveText('To: '+address+' Content-Type: text/plain; charset=UTF-8 Przesyłam uzgodniony dokument. Adam Kowalski · Zespół')
  }
  for(const i of [1,2,3]){
   await hit('kind:'+i)
