@@ -40,6 +40,7 @@ const paths={
  wallet:'M20 7V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-6v4h6',
  star:'M12 2l3.08 6.25L22 9.25l-5 4.86 1.18 6.89L12 17.75 5.82 21 7 14.11 2 9.25l6.92-1z',
  label:'M3 3h9l10 10-9 9L3 12zM7 7h1v1H7z',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v1',
  caution:'M12 3 2 21h20L12 3zM12 9v5M12 17v1',
  secure:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  upload:'M4 16v4h16v-4M12 16V3m-6 6 6-6 6 6',
@@ -2261,6 +2262,11 @@ document.addEventListener('input',e=>{
  if(id===55&&name==='frequency')backupWeekday()
  if(id===55&&['storage','backupPath'].includes(name))backupProbeStatus()
  if([60,61,63,64].includes(id)&&e.target.hasAttribute('aria-invalid')){
+  if(id===60&&name==='password'){
+   const incomplete=val('password').length<12
+   root.querySelector('[data-action=register]').disabled=incomplete
+   if(incomplete)return
+  }
   e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby')
   $('#credentialError').textContent=''
  }
@@ -6198,8 +6204,8 @@ function screen(n){
  case 59:return accountSettings(intro,log)
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz nową instalację i skonfiguruj organizację.'))+box(link(56,'Odtwórz kopię'),'Przenieś MailLido z istniejącej kopii zapasowej.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),'<span>Podstawowe informacje o Twojej organizacji.</span>',input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw','text','list="setupZones" autocomplete="off"')+'<datalist id="setupZones">'+['Europe/Warsaw','Asia/Nicosia','Europe/Berlin','Europe/London','Europe/Istanbul','UTC'].map(zone=>'<option value="'+zone+'"></option>').join('')+'</datalist>',select('uiLocale','Język interfejsu',['Polski']))+stack(heading('Konto właściciela'),'<span>Utwórz konto głównego właściciela instalacji.</span>',input('name','Imię i nazwisko',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
- case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError codeRetry"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p><span class="warn" id="codeRetry"></span>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
- case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),'<p role="alert" class="warn"></p>',s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
+ case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError codeRetry"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><div class="codeFeedback"><span class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</span> <span class="warn" id="codeRetry"></span></div>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
+ case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),'<p role="alert" class="warn"></p>',s.requested?mint('<span role="note">'+icon('info')+' Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.</span>'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:{
   if(s.workspace||inviteCode()!==null){
    const current=currentInvite()
@@ -6250,7 +6256,7 @@ function firstSteps(w){
  return grid(stack(progress,w?esc(w.team):'',...links,link(4,'Pomiń na teraz')),
   stack(row(icon('user'),stack(heading('Dodaj pierwszy kontakt'),'<small>Wprowadź podstawowe dane kontaktu, aby rozpocząć pracę z CRM.</small>')),
    input('name','Nazwa *','','text','required'),input('phone','Telefon','','tel'),input('email','Adres e-mail','','email'),
-   'Wystarczy telefon lub e-mail.',btn('save','Dodaj kontakt','primary'),
+   '<small class="contactChannel">Wystarczy telefon lub e-mail.</small>',btn('save','Dodaj kontakt','primary'),
    row(icon('world'),'Możesz korzystać z CRM bez podłączania poczty.')),'module steps')
 }
 function knownAddresses(){return [s.fields[5]?.alternate,...annaAddresses,...people.map((_,i)=>contactMail(i)),...s.contacts.map(c=>c[3]),...(s.importRows||[]).map(c=>c[3]),...Object.values(s.firmDetails||{}).map(f=>f.general)]}
@@ -6279,6 +6285,7 @@ function invalidCredential(name,message){
  const group=el.closest('.passwordLine')||el.closest('label')
  if(group)group.after(alert)
  alert.id='credentialError';alert.textContent=message
+ if(id===60&&name==='password')root.querySelector('[data-action=register]').disabled=true
  el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',alert.id);el.focus()
 }
 let codeTick
@@ -8342,7 +8349,7 @@ function extra(a,k){
     s.codeRetryAt=Date.now()+1000*2**s.codeFailures
     persist();codeCountdown()
    }
-   code.focus();return notice(problem)
+   code.focus();if(s.recovery&&s.usedBackup)notice(problem);return
   }
   delete s.codeFailures;delete s.codeRetryAt
   if(s.recovery)s.usedBackup=true

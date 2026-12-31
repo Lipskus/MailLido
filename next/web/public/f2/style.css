@@ -3191,7 +3191,6 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="62"]>.auth .codeEntry{font-size:1.32em}
  main[data-screen="62"]>.auth .codeCells{width:20em;margin-top:1.28em}
  main[data-screen="62"]>.auth button.primary{font-size:1.15em;padding-block:.62em;width:89%;margin:2.32em auto 0}
- main[data-screen="62"]>.auth:has(#codeError:not(:empty),#codeRetry:not(:empty)) button.primary{margin-top:.92em}
  main[data-screen="62"]>.auth .flat{margin-top:1em}
  main[data-screen="43"] .accountDesk .inspector{grid-template-columns:62.6% 37.4%}
  main[data-screen="27"] .attempts>section{padding-top:1.63em}
@@ -4534,4 +4533,48 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
  main[data-screen="43"] .accountDesk .inspector>section>.stack>.between:first-child{padding-block:.6em}
  main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll tr:has(td):first-child{background:var(--sel)}
  main[data-screen="48"] .teamDesk>aside>.stack>.between+.scroll td:last-child small{display:block;color:var(--ink)}
+}
+
+/* Keep the access form anchored when validation feedback arrives. */
+main[data-screen="62"]>.auth .codeFeedback{
+ display:flex;flex-wrap:wrap;justify-content:center;align-content:center;
+ gap:.25em;min-height:3.68em;margin:0;color:#b11d33
+}
+main[data-screen="62"].dark>.auth .codeFeedback{color:#ffabb2}
+main[data-screen="62"]>.auth .codeFeedback :is(#codeError,#codeRetry):not(:empty){display:inline;color:inherit;margin:0;font-size:1em}
+main[data-screen="62"]>.auth .codeFeedback+button.primary{margin-top:0}
+main[data-screen="63"] .auth .mint [role=note]{display:flex;align-items:center;gap:.7em;text-align:left}
+main[data-screen="63"] .auth .mint svg{flex-shrink:0;width:1.55em;height:1.55em;color:var(--accent)}
+main[data-screen="60"] .auth .setup #credentialError:empty+.passwordHelp{display:block}
+main[data-screen="64"] .passwordHelp{text-align:left}
+@media(min-width:1301px){
+ main[data-screen="60"] .auth .setup>div:first-child>label{margin-top:.93em}
+ main[data-screen="60"] .auth .setup>div:last-child input{padding-block:.32em}
+ main[data-screen="60"] .auth .setup>div:last-child>.stack{margin-top:.84em}
+ main[data-screen="60"] .auth .setup>div:last-child .primary{padding-block:.46em;margin-top:1.75em}
+ main[data-screen="60"] .auth .installChoices .mint{background:color-mix(in srgb,var(--sel) 65%,var(--bg))}
+ main[data-screen="62"]>.auth .codeFeedback{min-height:4.08em}
+ main[data-screen="62"]>.auth{padding-top:1.86em}
+ main[data-screen="62"]>.auth h1{font-size:min(4.05vw,72px);letter-spacing:-.036em}
+ main[data-screen="62"]>.auth .codeCells{margin-top:1.12em}
+ main[data-screen="62"]>.auth button.primary{width:87.3%}
+ main[data-screen="62"]>.auth .codeCells input[name=code]{height:14.25cqw}
+ main[data-screen="63"]:has(>.auth){align-content:start;padding-top:clamp(3rem,9.3vw,10rem)}
+ main[data-screen="63"]>.auth:not(:has(.mint)){padding-bottom:0}
+ main[data-screen="63"]>.auth h1{margin-bottom:.90em}
+ main[data-screen="63"]>.auth input[name=email]{padding-block:.61em}
+ main[data-screen="63"]>.auth .mint{padding:.85em .84em;margin-top:1.65em;font-size:.88em}
+ main[data-screen="63"]>.auth button.primary{margin-top:1.43em;padding-block:.61em}
+ main[data-screen="64"]>.auth .inviteInfo{margin-top:1.76em;padding-block:.79em}
+ main[data-screen="64"]>.auth>.stack{margin-top:1.12em}
+ main[data-screen="64"]>.auth>.stack input{padding-block:.42em}
+ main[data-screen="64"]>.auth button.primary{padding-block:.65em;margin-top:1.38em}
+ main[data-screen="65"] .steps{padding:2.48em 1.02em 2.25em;gap:.61em;grid-template-columns:35.1% 1fr}
+ main[data-screen="65"] .steps>aside{padding:1.62em 1.5em}
+ main[data-screen="65"] .steps>aside>.stack>.row:first-child{margin-bottom:2.04em}
+ main[data-screen="65"] .steps>aside input{padding-block:.56em}
+ main[data-screen="65"] .steps>aside label+label{margin-top:1.22em}
+ main[data-screen="65"] .steps>aside .contactChannel{display:block;margin-top:.18em}
+ main[data-screen="65"] .steps>aside .contactChannel+button{margin-top:.51em;padding:.79em 2.96em}
+ main[data-screen="65"] .steps>aside .row:last-child{margin-top:2.12em}
 }

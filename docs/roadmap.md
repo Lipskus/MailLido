@@ -2877,3 +2877,9 @@ Ponownie przeliczono 67 obrazów, 603 obszary i 59 par po odświeżeniu. Sprawdz
 ### Proponowany początek F4 · bez kampanii
 
 Pierwsza próba integracyjna na izolowanym serwerze testowym powinna połączyć import kontaktów, przypisanie do firm, edycję rekordu w drugiej sesji i cofnięcie importu. Po restarcie sprawdzić zmienione kontakty, ich notatki, sprzeciwy i blokady oraz brak zbędnych duplikatów po ponowieniu. Następnie sprawdzić skrzynkę współdzieloną, delegowanie i odpowiedź do testowego odbiornika. Zakres planowany, bez decyzji o odbiorze wizualnym F2.
+
+### F2 · pierwsze uruchomienie i dostęp 60–65
+
+Na 60 po odrzuceniu zbyt krótkiego hasła przycisk utworzenia konta pozostaje nieaktywny do poprawienia pola. Na 62 zarezerwowano miejsce na błąd i czas ponowienia. Kod jest maskowany, a błędny wpis czyszczony. Komunikat o ponownym użyciu kodu zapasowego pozostaje dostępny z klawiatury. Na 63 informacja o wysłaniu linku nie przesuwa adresu przy rozmiarze makiety. Na 64 i 65 skorygowano odstępy pól, przycisku i paneli. Kontakt nadal można zapisać z nazwą i jednym kanałem kontaktu.
+
+W lokalnym Chromium przy 1586 × 992 górna krawędź przycisku potwierdzenia na 62 pozostała na 670 px przy błędzie. Pole adresu na 63 pozostało na 477 px także po kolejnym żądaniu. Dodatkowo sprawdzono kontrolki na 53 i 60–65 przy 14 szerokościach od 360 do 1920 px.
