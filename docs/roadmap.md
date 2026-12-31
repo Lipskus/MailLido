@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) · 463/463 prób prototypu, **0/67 identycznych PNG**. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) · 9/9 zadań, 401 testów backendu oraz 14 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [7dcfee9](https://github.com/Lipskus/MailLido/actions/runs/52875252671) · 463/463 prób prototypu, **0/67 identycznych PNG**. [Foundation ee625e3](https://github.com/Lipskus/MailLido/actions/runs/52878382531) · 9/9 zadań, 413 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1951,3 +1951,11 @@ Foundation e2dab44 zakończyło 9/9 zadań. Po dodaniu API dla 158c058 oba zadan
 ### F2 · 58 · filtrowanie powiadomień
 
 Filtr okresu działa z rodzajem i stanem przeczytania. Dziś i wczoraj dotyczą dnia demonstracyjnego. Ukrycie alertu pozostawia zadanie eksportu. W Chromium sprawdzono 13 szerokości. Udział dużych różnic w lokalnym porównaniu wyniósł 13,29%. [Backend 158c058](https://github.com/Lipskus/MailLido/actions/runs/52878078464/job/163699763681) potwierdził 413 testów, łącznie z odmową zapisu ustawień po zmianie konta.
+
+### F3 · potwierdzenie A3 · ee625e3
+
+[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52878382531) zakończyło 9/9 zadań, w tym 413 testów Django, 15 testów CRM i 2 odzyskiwania szkicu. [Próba 59 w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52878382531/job/163700766269) potwierdziła zachowanie wpisanej wartości przy konflikcie, odczyt nowej wersji, brak danych profilu w pamięci prototypu oraz odmowę zapisu z poprzedniego konta. Wersja próbna zapisuje preferencje. Nie uruchamia dostarczania zestawień ani tłumaczenia interfejsu.
+
+### F2 · 09 i 18 · porównanie 13 i próba 27
+
+Nieznany wynik wysyłki do Marty lub jawnie wstrzymana decyzja dla innego adresata zatrzymuje scalenie tej pary. Z porównania można sprawdzić właściwą próbę. Wartość pola własnego wybiera się oddzielnie od stanowiska. Zmiana wyboru wymaga ponownego potwierdzenia. W historii pozostają oba źródła. Lokalnie sprawdzono 13 szerokości ekranu 13 oraz powrót z decyzji. Oczekuje na CI.

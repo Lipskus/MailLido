@@ -312,7 +312,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['directoryColumns','directoryViews','directoryFilters','directoryOrder','directoryGroup','contactSelection','pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','noticeAge','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -3155,6 +3155,9 @@ function mergeSources(person){
   {address:'mn@port.example',role:'Kontakt handlowy',source:'Import',group:'Mariny',berths:125}
  ]
 }
+function mergeOnHold(person){
+ return person?!!s.heldAttempts?.[person]&&!s.reviewed?.[person]:!!s.unknown
+}
 function mergePreview(){
  const person=mergePerson(),data=mergedPair(person),merged=!!data
  const [original,company]=people[person],name=person?original:directoryName(),firm=person?company:s.affiliation||company
@@ -3164,6 +3167,7 @@ function mergePreview(){
  const [a,b]=records
  const revision=s.sharedField?.revision||0
  const choice=data?.choice??s.mergeChoices?.[person]??0
+ const capacity=data?.capacity??s.mergeCapacity?.[person]??0
  const chosen=records[choice]
  const label=data?.fieldLabel||s.sharedField?.name||'Liczba miejsc'
  const talks=conversation(person)
@@ -3178,6 +3182,8 @@ function mergePreview(){
  const role=(r,i)=>merged?esc(r.role):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
  const source=(value,i)=>row(ava(value),esc(value)+' ('+(i?'B':'A')+')')
  const retained=value=>'<span class="mergeKept">'+icon('check')+'<span>'+value+'</span></span>'
+ const berth=(r,i)=>merged?retained(r.berths):btn('mergeCapacity:'+i,r.berths,capacity===i?'current':'flat')
+  .replace('<button','<button aria-label="'+esc(label)+' · '+r.berths+' · '+esc(r.source)+'" aria-pressed="'+(capacity===i)+'"')
  const compare=table(['Pole',source(name,0),source(alias,1)],[
   [icon('user')+'Imię i nazwisko',esc(name),alias],
   [icon('building')+'Firma',esc(firm),company],
@@ -3187,20 +3193,21 @@ function mergePreview(){
   ...(a.alternate?[[icon('mail')+'Dodatkowy e-mail',esc(a.alternate),'—']]:[]),
   [icon('pin')+'Adres',esc(a.street||'—'),'—'],
   [icon('user')+'Grupa',retained(tag(a.group)),retained(tag(b.group))],
-  [icon('pin')+esc(label),retained(a.berths),retained(b.berths)],
+  [icon('pin')+esc(label),berth(a,0),berth(b,1)],
   [icon('archive')+'Źródło',a.source,b.source],
   [icon('bell')+'Ograniczenia',s.blockedPeople?.includes(person)||!person&&(s.stop||s.unsub)?'Sprzeciw':'Brak zapisu','<b class="restoreWarning">Blokada marketingowa</b>']
  ])
  const confirmation=merged?stack(tag('Scalono · blokady zachowane'),person?recordLink(2,person,'Pokaż kontakt'):link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
+  mergeOnHold(person)?'<div class="mergeActions"><span role="alert">Scalanie wstrzymane · nieznany wynik #P-'+(1042-person)+'</span>'+btn('reviewHeld','Sprawdź próbę','primary')+'</div>':
   '<div class="mergeActions">'+check('confirm','Potwierdzam zgodność osoby')+link(10,'Anuluj')+btn('merge','Scal wpisy','primary')+'</div>'
  return [
-  '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>Wybierz stanowisko. '+(a.alternate?'Wszystkie adresy':'Oba adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
+  '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>Wybierz stanowisko i wartość pola. '+(a.alternate?'Wszystkie adresy':'Oba adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
   '<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat')+'</div>',
   stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
    between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
    ...records.map(r=>row(icon('mail'),esc(r.address||'—'),tag(r.source))),
    a.alternate?row(esc(a.alternate),tag('Dodatkowy')):'',a.street?row(icon('pin'),esc(a.street)):'',
-   row(tag(a.group),tag(b.group)),links,
+   row(tag(a.group),tag(b.group),spacer,'<strong data-capacity>'+esc(label)+' · '+records[capacity].berths+'</strong>'),links,
    '<details><summary>Zachowane wartości</summary>'+stack(...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths))+'</details>',
    '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>'),confirmation
  ]
@@ -3211,6 +3218,7 @@ function mergedHistory(person=0){
  return '<details class="mergeHistory"><summary>Dane po scaleniu</summary>'+
   (snapshot.fieldLabel&&snapshot.fieldLabel!==(s.sharedField?.name||'Liczba miejsc')?
    '<small>Nazwa przy scaleniu: '+esc(snapshot.fieldLabel)+' · teraz: '+esc(s.sharedField?.name||'Liczba miejsc')+'</small>':'')+
+  '<p data-merged-capacity>'+esc(snapshot.fieldLabel||'Liczba miejsc')+' · '+records[snapshot.capacity??0].berths+' · '+esc(records[snapshot.capacity??0].source)+'</p>'+
   records.map(r=>box(esc(r.source),esc(r.address||'—'),esc(r.alternate),esc(r.street),esc(r.role),esc(r.group),esc(snapshot.fieldLabel||s.sharedField?.name||'Liczba miejsc')+' · '+r.berths)).join('')+
   link(12,'Blokady marketingowe')+'</details>'
 }
@@ -5853,17 +5861,23 @@ function extra(a,k){
  }
  case 'pickMatch':field('match').selectedIndex=+k;previewMatch();return
  case 'reviewMerge':break
- case 'mergeChoice':
+ case 'reviewHeld':
+  if(id!==13||!mergeOnHold(mergePerson()))return
+  s.attemptIndex=mergePerson();s.attemptFilter='all';persist();location.hash=url(27);return
+ case 'mergeCapacity':case 'mergeChoice':{
+  const key=a==='mergeCapacity'?'mergeCapacity':'mergeChoices'
   if(mergedPair(mergePerson())||!['0','1'].includes(k))return
   if(+root.querySelector('[data-field-version]').dataset.fieldVersion!==(s.sharedField?.revision||0))return notice('Odśwież porównanie przed zmianą.')
-  if((s.mergeChoices?.[mergePerson()]??0)!==+k){
-   field('confirm').checked=false
+  if((s[key]?.[mergePerson()]??0)!==+k){
+   if(field('confirm'))field('confirm').checked=false
    if(s.fields[13])delete s.fields[13].confirm
   }
-  s.mergeChoices??={};s.mergeChoices[mergePerson()]=+k;break
+  s[key]??={};s[key][mergePerson()]=+k;break
+ }
  case 'merge':{
   const person=mergePerson()
   if(+root.querySelector('[data-field-version]').dataset.person!==person)return notice('Odśwież porównanie.')
+  if(mergeOnHold(person))return notice('Najpierw rozlicz próbę wysyłki.')
   if(mergedPair(person))return notice('Wpisy już scalone · blokady zachowane')
   if(+root.querySelector('[data-field-version]').dataset.fieldVersion!==(s.sharedField?.revision||0)){
    field('confirm').checked=false
@@ -5872,7 +5886,7 @@ function extra(a,k){
   }
   if(!checked('confirm'))return notice('Potwierdź zgodność osoby.')
   const records=mergeSources(person),choice=s.mergeChoices?.[person]||0
-  const snapshot={records,choice,fieldLabel:s.sharedField?.name||'Liczba miejsc',fieldVersion:s.sharedField?.revision||0}
+  const snapshot={records,choice,capacity:s.mergeCapacity?.[person]||0,fieldLabel:s.sharedField?.name||'Liczba miejsc',fieldVersion:s.sharedField?.revision||0}
   recordRestriction('Scalenie · zachowano blokadę',person)
   if(person){
    s.pairMerges??={}
@@ -5978,6 +5992,7 @@ function extra(a,k){
   if(!decision)return
   if(decision==='hold'){
    if(!idx){s.unknown=true;shareState()}
+   else{s.heldAttempts??={};s.heldAttempts[idx]=true}
    persist()
    return notice('Zapisano ustalenia. Wynik nieznany · blokada pozostaje.')
   }
