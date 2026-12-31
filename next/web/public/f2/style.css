@@ -3477,3 +3477,34 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  body:has(.saveWarning) main[data-screen="66"] .inbox.taskMode>.task{position:relative;max-height:none;inset:auto}
 }
 .rolePeople p[role=status]:not(:empty){position:static;color:var(--ink);background:var(--soft);padding:.75em}
+
+@media(min-width:1301px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{
+  grid-template-columns:minmax(0,1.4fr) 1.24fr 1.06fr 1fr 1.08fr 1.09fr auto auto;
+  gap:.35em;padding-inline:.5em
+ }
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label:has([name=salesText]){min-width:0}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label:has(select){gap:.18em;padding-left:.36em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child button{padding-inline:.46em;font-size:.92em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child select{text-overflow:ellipsis}
+ main[data-screen="30"] .dealList section td{height:4.22em}
+ main[data-screen="30"] .dealList section td:first-child .row{gap:.86em}
+ main[data-screen="30"] .dealList section td:nth-child(3) .stack>*+*{margin-top:.08em}
+}
+
+@media(min-width:1301px){
+ main[data-screen="29"] .boardTools .bar{min-height:4.65em}
+ main[data-screen="29"] .boardTools .bar a svg{vertical-align:middle;margin-right:.25em}
+ main[data-screen="29"] .salesBoard.fiveStages{gap:.27em;padding:0}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack{padding:0 .4em;border-radius:.5em;min-height:calc(100dvh - 9.5em)}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.between{min-height:4.5em;padding:.57em .68em;margin-inline:-.4em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.between h2{font-size:1.24em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.between .boardSum{font-size:1.12em;padding:0 .1em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{margin-top:.55em;padding:.49em .76em;min-height:9.35em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack{min-height:8.28em;display:flex;flex-direction:column;gap:.22em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>*{margin-block:0}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>.between{margin-top:auto}
+ main[data-screen="29"] .salesBoard.fiveStages .boardName{font-size:1.06em;line-height:1.22}
+ main[data-screen="29"] .salesBoard.fiveStages .boardParty{font-size:1em}
+ main[data-screen="29"] .salesBoard.fiveStages .box .between button{padding:.17em .39em}
+}

@@ -1987,10 +1987,12 @@ document.addEventListener('input',e=>{
  persist()
 })
 document.addEventListener('keydown',e=>{
- if(id===26&&!dialog.open&&!e.defaultPrevented&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.target.matches('[name=queueTerm]')&&e.key==='Enter'){
+ if(!dialog.open&&!e.defaultPrevented&&!e.isComposing&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.key==='Enter'&&
+  (id===26&&e.target.matches('[name=queueTerm]')||id===30&&e.target.matches('[name=salesText]'))){
   e.preventDefault()
-  root.querySelector('[data-action="queueSearch"]')?.click()
-  field('queueTerm')?.focus()
+  const trigger=id===26?'queueSearch':'findDeals'
+  root.querySelector('[data-action="'+trigger+'"]')?.click()
+  field(e.target.name)?.focus()
   return
  }
  if(id===66&&!dialog.open&&!e.defaultPrevented&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey&&e.target.matches('.phoneTabs button')){
@@ -4419,7 +4421,7 @@ function salesDesk(n){
   const controls=title('Sprzedaż',row('<b>Portfel</b>',...totals(shown)),spacer,row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
-   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,'Lista'),link(30,'Ustaw etapy','current')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
+   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,icon('bullets')+' Lista'),link(30,icon('settings')+' Ustaw etapy','current')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
   const columns=stageOrder().filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
@@ -4441,7 +4443,9 @@ function salesDesk(n){
    '<div class="board salesBoard '+(columns.length===5?'fiveStages':'')+'">'+columns.join('')+'</div>'
  }
  if(n===30){
-  const rows=data.filter(r=>(!s.salesBand||(s.salesBand==='Poniżej 5 000'?r.value<5000:s.salesBand==='5 000–9 999'?r.value>=5000&&r.value<10000:r.value>=10000))&&(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+dealContactName(r)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
+  const origin=r=>r.key==='primary'?s.mainSource||'Porty':r.key.startsWith('mail')?'Poczta':'Nieustalone'
+  const origins=['Wszystkie',...new Set(['Porty','Mariny DE','Poczta',...data.map(origin)])]
+  const rows=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&(!s.salesBand||(s.salesBand==='Poniżej 5 000'?r.value<5000:s.salesBand==='5 000–9 999'?r.value>=5000&&r.value<10000:r.value>=10000))&&(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+dealContactName(r)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
    const value=r=>{
@@ -4473,7 +4477,7 @@ function salesDesk(n){
   const offset=Math.max(0,Math.min(s.salesOffset||0,Math.floor((rows.length-1)/size)*size))
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
-  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
+  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
    '<div class="stageRule">'+icon('check')+'<span>Wygrana · 100% · data i wartość końcowa lub brak kwoty</span></div>',
@@ -4481,7 +4485,7 @@ function salesDesk(n){
   const sidebar=stack(heading('Ustawienia lejka sprzedaży'),
    '<small>Zmiana kolejności dotyczy całego lejka. Nie przenosi szans między etapami.</small>',
    heading('Etapy szansy'),stageSettings(data),rules,
-   target?stack(heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),
+   target?stack(heading('Wybrana szansa'),between(dealLabel(target),row(ava(target.owner),target.owner)),between('Źródło',esc(origin(target))),
    target.key==='second'?'<a href="'+url(31)+'?offer=pln">Podaj powód utraty na karcie</a>':
    stack(select('stage','Etap szansy',stageOrder(),target.stage),btn('moveDeal:'+target.key,'Zapisz etap','primary')),link(39,'Raport sprzedaży')):'Brak wyników · zmień filtry')
   const entries=visible.map(r=>{
@@ -6220,7 +6224,7 @@ function extra(a,k){
   s.dealAnchor=root.querySelector('.dealList td button.current')?.dataset.action.slice('pickDeal:'.length)
   break
  case 'dealPage':s.salesOffset=+k;delete s.dealKey;break
- case 'clearDeals':s.salesOffset=0;s.salesBand=s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
+ case 'clearDeals':s.salesOffset=0;s.salesOrigin=s.salesBand=s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';break
  case 'cancelOrder':dialog.close();return
  case 'orderStages':case 'shiftStage':case 'saveOrder':{
   if(id!==30||limited()||delegate||s.withdrawn)return notice('Brak prawa zmiany ustawień lejka.')
@@ -6239,13 +6243,13 @@ function extra(a,k){
   s.pipelineOrder=order
   dialog.close();msg='Zapisano kolejność etapów';break
  }
- case 'findDeals':s.salesOffset=0;s.salesBand=val('salesBand')==='Dowolna'?'':val('salesBand');s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').toLowerCase();break
+ case 'findDeals':s.salesOffset=0;s.salesOrigin=val('salesOrigin')==='Wszystkie'?'':val('salesOrigin');s.salesBand=val('salesBand')==='Dowolna'?'':val('salesBand');s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').trim().toLocaleLowerCase('pl');break
  case 'filterBoard':
   s.boardOwner=val('boardOwner')==='Wszyscy'?'':val('boardOwner')
   s.boardUnit=val('boardUnit')==='Wszystkie'?'':val('boardUnit')
   break
  case 'resetBoard':s.boardOwner=s.boardUnit='';break
- case 'editDeal':if(dialog.open)dialog.close();s.dealAnchor=k;s.dealKey=k;s.salesBand=s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
+ case 'editDeal':if(dialog.open)dialog.close();s.dealAnchor=k;s.dealKey=k;s.salesOrigin=s.salesBand=s.salesOwner=s.salesUnit=s.salesFilter=s.salesText='';location.hash=url(30);break
  case 'pickDeal':s.dealKey=k;break
  case 'moveDeal':
   if(!changeStage(k,val('stage')))return

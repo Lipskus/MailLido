@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968364) · 530/530 prób prototypu, **0/67 identycznych PNG**. [Foundation 205ed19](https://github.com/Lipskus/MailLido/actions/runs/52908457676) · 9/9 zadań, 508 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968364) · 530/530 prób prototypu, **0/67 identycznych PNG**. [Foundation 5f90536](https://github.com/Lipskus/MailLido/actions/runs/52910022815) · 9/9 zadań, 524 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2407,3 +2407,9 @@ Oba nagłówki daty wskazują kierunek sortowania. Po użyciu Enter fokus wraca 
 ### F2 · 27 · odmowa zapisu i konflikt na 67 trasach
 
 Dwie próby prowadzą od szkicu przez wszystkie ekrany przy szerokości 360 px do ponownego odczytu po odświeżeniu. Sprawdzają ostrzeżenie, przycisk ponawiania z klawiatury, zachowanie obcej wersji i odzyskanie własnego wpisu po usunięciu przyczyny. Raporty retry-quota i retry-conflict nie zawierają treści szkicu. To test wspólnej pamięci karty. Nie sprawdza konfliktów biznesowych poszczególnych formularzy. Wynik w toku.
+
+### F2 · 19 · tablica 29 i lista 30
+
+Na tablicy wyrównano nagłówki i stopki kart, dodano ikony listy i ustawień etapów. W liście doszedł filtr źródła i obsługa Enter z powrotem do wyszukiwarki. Źródło wynika z przypisania oglądanej szansy do kampanii lub utworzenia z poczty. Nieprzypisane pozycje mają stan „Nieustalone”. Waluty pozostają rozdzielone.
+
+[Foundation 5f90536](https://github.com/Lipskus/MailLido/actions/runs/52910022815) · 9/9, backend 524/524, CRM 16/16, odzyskiwanie i przekazanie 5/5, usługa publiczna 46/46. Próba integracji objęła 15 języków i wznowienie synchronizacji bez próby SMTP.
