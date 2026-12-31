@@ -2399,3 +2399,7 @@ Oprócz liczby i przypisania adresów oraz firm katalog testowy sprawdza imię, 
 ### F2 · 55 · wspólne sortowanie pary
 
 Oba nagłówki daty wskazują kierunek sortowania. Po użyciu Enter fokus wraca do tej samej tabeli. Próba 26 sprawdza zaznaczenie, kolejność i szczegóły po sortowaniu z obu tabel. Skorygowano ustawienie dat, etykiet weryfikacji i podział kolumn szczegółów.
+
+### F2 · 41 · korekta wyboru uprawnień
+
+[Przebieg a22cb60](https://github.com/Lipskus/MailLido/actions/runs/52909391956) wykrył dwa błędy testu 22. Opis trafił do argumentu zaznaczenia i włączał wszystkie zakresy. Po korekcie sprawdzono wygenerowany HTML (10 nazw, 0 zaznaczeń). Ponowna próba w Chromium w toku. Na [8077144](https://github.com/Lipskus/MailLido/actions/runs/52909135408) 531/531, duże różnice na ekranie 49 spadły z 14,93% do 13,49%.
