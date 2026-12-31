@@ -262,3 +262,30 @@ test('05 · ranking and name order keep the selected result and the query after 
  await order.selectOption('Trafność')
  await expect(titles.first()).toHaveText('Port')
 })
+
+for(const width of [1440,1920])test('27 · grupy wyników i pełna lista po wyborze zakresu · '+width,async({page})=>{
+ await page.setViewportSize({width,height:width===1440?900:1080})
+ await page.goto('/f2/#/wyszukiwanie-i-powiadomienia')
+ const group=(i:number)=>page.locator('[data-results="'+i+'"]')
+ const scope=(i:number)=>page.locator('[data-action="scopeSearch:'+i+'"]')
+ const complete=(i:number)=>group(i).evaluate(section=>{
+  const box=section.querySelector('.scroll')!.getBoundingClientRect()
+  return [...section.querySelectorAll('tbody tr:not([hidden])')].filter(row=>{
+   const rect=row.getBoundingClientRect()
+   return rect.top>=box.top&&rect.bottom<=Math.min(box.bottom+1,innerHeight)
+  }).length
+ })
+ await expect(scope(0)).toHaveAttribute('aria-pressed','true')
+ for(const [i,n] of [[1,2],[2,3],[3,2],[4,2]])expect(await complete(i),'group '+i).toBeGreaterThanOrEqual(n)
+ await scope(2).press('Enter')
+ await expect(scope(2)).toBeFocused()
+ await expect(scope(2)).toHaveAttribute('aria-pressed','true')
+ await expect(group(1)).toBeHidden()
+ expect(await complete(2)).toBeGreaterThanOrEqual(10)
+ await page.locator('[name=local]').fill('Marta Nowak')
+ await expect(group(2).locator('tbody tr:visible')).toHaveCount(1)
+ await scope(0).press('Enter')
+ await expect(scope(0)).toBeFocused()
+ await expect(page.locator('[name=local]')).toHaveValue('Marta Nowak')
+ await expect(group(1)).toBeVisible()
+})

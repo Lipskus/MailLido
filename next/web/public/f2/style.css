@@ -5029,3 +5029,65 @@ main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;str
 }
 
 .dealList th [data-action^="sortDeals:"]{scroll-margin-inline:.45em}
+
+.dealPager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1em;padding:.8em .65em;border-top:1px solid var(--line);font-size:.94em}
+.dealPager label{display:flex;align-items:center;gap:.65em}
+.dealPager select[name=dealSize]{width:auto;margin:0;padding:.38em .6em}
+.dealPager .row{gap:.65em}
+.dealPageSelection{margin-inline-end:1em}
+.dealPages{display:inline-flex;align-items:center;gap:.42em}
+.dealPages button,.dealPages [aria-current]{display:grid;place-items:center;min-width:2.35em;min-height:2.35em;padding:.3em}
+.dealPages [aria-current]{border:1px solid var(--accent);border-radius:.4em;font-weight:700;color:var(--accent)}
+.dealPages svg{width:1.15em;height:1.15em}
+@media(min-width:1450px){
+ main[data-screen="30"] .dealList section td{height:4.31em}
+ main[data-screen="30"] .dealList section td:nth-child(2){padding-inline-start:.76em}
+ main[data-screen="30"] .dealList section td:nth-child(3){padding-inline-start:.93em}
+ main[data-screen="30"] .dealList section td:nth-child(3) .row{gap:.92em}
+ main[data-screen="30"] .dealList section td:nth-child(4){padding-inline-end:.7em}
+ main[data-screen="30"] .dealList section td:nth-child(6){padding-inline-end:.7em}
+ main[data-screen="30"] .dealList section td:nth-child(7){text-align:center}
+ main[data-screen="30"] .dealList section td:nth-child(8){padding-inline-start:.84em}
+ main[data-screen="30"] .dealList section .dealPager{margin-top:2.55em}
+}
+@media(min-width:1200px){
+ main[data-screen="58"] .searchDesk>section>.stack>*+*{margin-top:.48em}
+ main[data-screen="58"] .searchDesk [data-results] table{font-size:.87em}
+ main[data-screen="58"] .searchDesk [data-results] :is(th,td){padding-block:.29em}
+ main[data-screen="58"] .searchDesk [data-results] td>a+small{display:inline;margin-left:.72em}
+ main[data-screen="58"] .searchDesk [data-results] .scroll{max-height:5.45em;scroll-padding-block-start:2.1em}
+ main[data-screen="58"] .searchDesk [data-results="2"] .scroll{max-height:7.2em}
+ main[data-screen="58"] .searchDesk:has([data-action^="scopeSearch:"][aria-pressed=true]:not([data-action="scopeSearch:0"])) [data-results] .scroll{max-height:max(12em,calc(100vh - 19em))}
+ main[data-screen="58"] .searchDesk aside .stack>*+*{margin-top:.58em}
+ main[data-screen="58"] .searchDesk aside td{padding-block:.59em}
+}
+
+.mailboxHeading small{display:block;margin-top:.32em}
+.accountDesk :is([data-action=boxSummary],a.primary){display:inline-flex;align-items:center;gap:.6em}
+.accountDesk :is([data-action=boxSummary],a.primary) svg{width:1.26em;height:1.26em;flex:none}
+.boxSummary section{border-top:1px solid var(--line);padding-block:.64em;overflow-wrap:anywhere}
+.boxSummary section button{padding-inline:0;color:var(--accent);text-align:left}
+.boxSummary section .between{flex-wrap:wrap}
+@media(min-width:1350px){
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) th:first-child{width:26.5%;padding-inline-start:3.85em}
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) th:last-child{width:35%}
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) :is(th,td):not(:first-child){padding-inline-start:1.3em;border-inline-start:1px solid var(--line)}
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) td{padding-block:.61em}
+ main[data-screen="9"] .mappingDesk td:first-child label{gap:1.4em;font-weight:600}
+ main[data-screen="9"] .mappingDesk .mappingBar>.row{padding:.49em .88em;border:1px solid var(--line);border-radius:.48em}
+ main[data-screen="9"] .mappingDesk .mappingBar>.row>.stack{gap:.15em}
+ main[data-screen="9"] .mappingDesk .mappingBar>.row>.stack small{margin-top:0}
+ main[data-screen="9"] .importSteps li:first-child:before{content:"✓"}
+ main[data-screen="9"] .importSteps li:first-child:after{background:var(--accent);height:2px}
+ main[data-screen="43"] .accountDesk>.stack>.scroll{margin-top:1.55em}
+ main[data-screen="43"] .accountDesk>.stack>.scroll th{height:3.6em}
+ main[data-screen="43"] .accountDesk td:first-child>.row{flex-wrap:nowrap;gap:.45em}
+ main[data-screen="43"] .accountDesk td:first-child>.row .avatar{flex:none;font-size:1em;text-transform:uppercase}
+ main[data-screen="43"] .accountDesk td:first-child>.row button{font-size:.92em;line-height:1.3}
+ main[data-screen="43"] .accountDesk>.stack>.scroll tr td{height:3.46em}
+ main[data-screen="43"] .accountDesk>.stack>.scroll td{padding-block:.44em}
+ main[data-screen="43"] .accountDesk>.stack>.scroll th:first-child{width:18.8%}
+ main[data-screen="43"] .accountDesk>.stack>.scroll th:nth-child(2){width:13.6%}
+ main[data-screen="43"] .accountDesk>.stack>.scroll th:nth-child(3){width:15%}
+ main[data-screen="43"] .accountDesk td [data-action^="inspectBox:"]{padding-inline:.15em;overflow-wrap:anywhere}
+}

@@ -356,11 +356,13 @@ test('27 · główne podziały pulpitów odpowiadają szerokościom makiet F1',a
  const tables:Record<number,[string,number,number?][]>={
   3:[['.results>section table',374,411]],
   5:[['.crmList>section table',300,348]],
+  9:[['.mappingDesk table:has([name=map0])',365,421]],
   13:[['.mergeReview table',225]],
   25:[['.batchChecks table',339]],
   26:[['.weekPlan table',270,328],['.dispatchRows>section table',609,645]],
   30:[['.dealList>section table',229,267]],
   39:[['.salesDesk>section .scroll:not(:has([data-action^="salesAmount:"])) table',490]],
+  43:[['.accountDesk>.stack>.scroll table',254,315]],
   51:[['.networkDesk .module>section .scroll:has(th:text-is("Godzina")) table',246,289],['.networkDesk .module>section .scroll:has(th:text-is("Test")) table',609,651]],
   52:[['.tlsDesk>section table',250,294]],
   55:[['.pairArchive:first-child table',193,229],['.pairArchive+.pairArchive table',530,565]],

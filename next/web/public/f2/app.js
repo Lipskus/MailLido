@@ -35,6 +35,9 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ pulse:'M2 12h5l3-9 4 18 3-9h5',
+ pageBack:'M15 5l-7 7 7 7',
+ pageNext:'M9 5l7 7-7 7',
  sortBoth:'M7 20V4m-5 5 5-5 5 5M17 4v16m-5-5 5 5 5-5',
  plus:'M3 12h18M12 3v18',
  folder:'M2 5h8l2 3h10v12H2zM2 10h20',
@@ -2307,13 +2310,19 @@ document.addEventListener('click',e=>{
   if(origin&&id===39&&name==='salesAmount')s.salesAmountIndex=origin.index
   if(origin)panelOrigin=null
   // A refresh replaces these controls. Keep keyboard navigation on the new node.
-  const keepFocus=(id===51&&['edge','test'].includes(name))||
+  const keepFocus=(id===58&&name==='scopeSearch')||
+   (id===51&&['edge','test'].includes(name))||
    (id===55&&name==='sortPairs')||
    (id===30&&['sortDeals','findDeals','clearDeals'].includes(name))||
    (id===13&&['mergeCapacity','mergeChoice'].includes(name))||
    (id===26&&name==='pickBatch'&&!origin)
   const focusAction=keepFocus?button.dataset.action:null
   action(name,key)
+  if(id===30&&name==='dealPage'){
+   const step=button.dataset.step
+   const next=root.querySelector('.dealPages [data-step="'+step+'"]:enabled')||root.querySelector('.dealPages button:enabled')
+   next?.focus()
+  }
   if(focusAction){
    const replacement=root.querySelector('[data-action="'+CSS.escape(focusAction)+'"]')
    replacement?.focus()
@@ -3545,11 +3554,11 @@ function mailboxSettings(n){
   const l=accountLimits(address)
   return [row(ava(s.boxNames?.[address]||address),btn('inspectBox:'+i,esc(s.boxNames?.[address]||address)+(s.boxNames?.[address]?'<small>'+esc(address)+'</small>':''),address===selected?'current':'flat')),
   off?statusBadge('Nieaktywna',true):tag('OK')+'<small>SMTP · wysyłka</small>',failed?statusBadge('Błąd',true):tag('OK')+'<small>IMAP · odbiór</small>',esc(last(address)),
-  '<progress value="'+Number(l.reserve)+'" max="'+Number(l.limit)+'"></progress><small>'+esc(l.reserve)+' / '+esc(l.limit)+'</small>',
-  failed?statusBadge('Tak',true):'Nie',btn('boxLimits:'+i,'Limity','flat')]
+  '<progress aria-label="Rezerwa dzienna · '+esc(address)+'" value="'+Number(l.reserve)+'" max="'+Number(l.limit)+'"></progress><small>'+esc(l.reserve)+' / '+esc(l.limit)+' dziennie</small>',
+  failed?statusBadge('Tak',true):'Nie',off?statusBadge('Tak',true):'Nie',btn('boxLimits:'+i,'Limity','flat')]
  })
- return page(stack(between(heading('Skrzynki pocztowe'),link(44,'＋ Dodaj skrzynkę','primary')),
-  table('Konto|SMTP|IMAP|Ostatnia próba|Rezerwa / limit|Wstrzymana|Akcje',rows),
+ return page(stack(between('<div class="mailboxHeading">'+heading('Skrzynki pocztowe')+'<small>Konta do korespondencji, CRM i kampanii.</small></div>',row(btn('boxSummary',icon('pulse')+' Diagnostyka zbiorcza'),link(44,icon('plus')+' Dodaj skrzynkę','primary'))),
+  table('Konto|SMTP|IMAP|Ostatnia próba|Rezerwa / limit|Wstrzymana|Nieaktywna|Akcje',rows),
   grid(stack(between(heading('Diagnostyka · '+esc(selected)),check),
    ...[['Stan',state],['Wysyłka SMTP',bad?'Nieaktywna':'OK'],['Odbiór IMAP',down?'Błąd':'OK'],['Ostatni test',esc(lastTest||'Brak ponownego testu')]].map(([label,result])=>between(label,statusBadge(result,['Nieaktywna','Błąd Reply-To','Błąd'].includes(result)))),
    row(repair,link(45,'Synchronizacja i limity'),btn('sample','Wyślij próbkę')),
@@ -5495,6 +5504,8 @@ function dealSelectionSummary(){
  if(all){
   const count=root.querySelectorAll('[data-compare-deal]').length
   const marked=root.querySelectorAll('[data-compare-deal]:checked').length
+  const summary=root.querySelector('.dealPageSelection')
+  if(summary)summary.textContent='Zaznaczono na stronie: '+marked+' z '+count
   all.disabled=!count
   all.checked=count>0&&marked===count
   all.indeterminate=marked>0&&marked<count
@@ -5633,8 +5644,19 @@ function salesDesk(n){
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
     chance==null||chance===''?'—':esc(chance)+'%',info?.close?esc(shortDate(info.close)):'—',owner]
   })
-  const pager=between(row(s.dealOrder==='amount'?'<small>Wartości w obrębie waluty</small>':'','<span>Liczba: '+rows.length+'</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>'),
-   row(select('dealSize','Wierszy',['10','15','25'],String(size)),offset?btn('dealPage:'+(offset-size),'Wstecz'):'',rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0',offset+size<rows.length?btn('dealPage:'+(offset+size),'Dalej'):''))
+  const pageStep=(direction,label)=>{
+   const next=offset+direction*size
+   const disabled=next<0||next>=rows.length
+   return '<button type="button" class="flat" data-step="'+direction+'" aria-label="'+label+'" '+
+    (disabled?'disabled':'data-action="dealPage:'+next+'"')+'>'+icon(direction<0?'pageBack':'pageNext')+'</button>'
+  }
+  const range=rows.length?(offset+1)+'–'+(offset+visible.length)+' z '+rows.length:'0'
+  const pages=rows.length?'<span class="dealPages" role="group" aria-label="Strony listy szans">'+pageStep(-1,'Poprzednia strona')+
+   '<span aria-current="page">'+(offset/size+1)+'</span>'+pageStep(1,'Następna strona')+'</span>':''
+  const pager='<footer class="dealPager">'+
+   row('<span class="dealPageSelection" aria-live="polite"></span>','<span>Suma wartości</span>','<b>'+sum(rows,'EUR')+'</b>','<b>'+sum(rows,'PLN')+'</b>',
+    s.dealOrder==='amount'?'<small>Wartości w obrębie waluty</small>':'')+
+   row(select('dealSize','Wierszy na stronę',['10','15','25'],String(size)),'<span aria-live="polite">'+range+'</span>',pages)+'</footer>'
   const details=target?forecastFor(target):null
   const draft=target?s.forecastDrafts?.[target.key]:null
   const edit=draft||details
@@ -5870,7 +5892,7 @@ function searchDesk(log){
   ['Kampanie','Nazwa|Rodzaj|Właściciel|Stan',campaignEntries().map((c,i)=>[btn('foundCampaign:'+i,esc(c.name),'flat'),esc(c.kind),esc(c.owner||adam),esc(c.state)])],
   ['Szablony','Nazwa|Grupa|Wersja',templateLibrary().map(t=>[btn('foundTemplate:'+t.index,esc(t.current.name),'flat'),esc(t.group),'v'+t.current.version])]
  ]
- const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
+ const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat').replace('<button','<button aria-pressed="'+(i===(s.searchScope||0))+'"'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(icon(['building','contacts','mail','file','date','send','send','file'][i])+name+' <span></span>')+table(columns,rows)+'</section>')
  return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść'),select('searchOrder','Sortuj',['Trafność','Nazwa A–Z','Nazwa Z–A'],s.searchOrder)),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
@@ -6405,7 +6427,7 @@ function screen(n){
  case 9:case 10:
   if(policyPilot)return title(names[n-1],spacer,tag('Baza testowa'))+nav+'<section class="stack box" data-csv-pilot></section>'
   if(n===10)return importReview()
-  return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
+  return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości (z pliku)|Pole w MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
 
  case 11:{
   const record=s.sharedField||{name:'Liczba miejsc',revision:0}
@@ -7233,6 +7255,28 @@ function extra(a,k){
   if(!picker?.options[+k]||picker.selectedIndex===+k)return
   picker.selectedIndex=+k
   picker.dispatchEvent(new Event('input',{bubbles:true}))
+  return
+ }
+ case 'boxSummary':{
+  if(id!==43||!root.querySelector('[data-action=boxSummary]'))return
+  const boxes=mailboxes()
+  const failed=boxes.filter(receivingOffline).length
+  return show('<div class="stack boxSummary">'+heading('Diagnostyka zbiorcza')+
+   '<p>Wstrzymane: '+failed+' z '+boxes.length+'. Zapisane wyniki bez ponownego łączenia i wysyłki.</p>'+
+   boxes.map((address,i)=>{
+    const status=inactiveAccount(address)?'Nieaktywna':receivingOffline(address)?'Błąd Reply-To':'Połączona'
+    const limits=accountLimits(address)
+    return '<section>'+between(btn('summaryBox:'+i,esc(address),'flat'),tag(status))+
+     '<small>Ostatni sukces: '+esc(lastMailboxSuccess(address))+' · Rezerwa dzienna: '+esc(limits.reserve)+' / '+esc(limits.limit)+'</small></section>'
+   }).join('')+'</div>')
+ }
+ case 'summaryBox':{
+  if(id!==43||!dialog.open||!dialog.querySelector('.boxSummary'))return
+  const source=root.querySelector('[data-action="inspectBox:'+CSS.escape(k)+'"]')
+  if(!source)return
+  dialog.close()
+  source.focus()
+  source.click()
   return
  }
  case 'inspectBox':case 'boxLimits':
