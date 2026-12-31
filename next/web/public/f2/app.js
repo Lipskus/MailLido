@@ -3588,7 +3588,7 @@ function backupDesk(){
  if(s.oldestPairFirst)pairs.reverse()
  const archive=(prefix,description,size)=>{
   const core=prefix==='CRM'
-  const note=core?'Konta, kontakty, firmy i kampanie.':'Tylko losowe identyfikatory i zdarzenia. Bez danych CRM.<br>Oddzielna usługa rezygnacji. Bazy nie wymieniają danych kontaktowych.'
+  const note=core?'Poczta, konta, kontakty, firmy i kampanie.':'Tylko losowe identyfikatory i zdarzenia. Bez danych CRM.<br>Oddzielna usługa rezygnacji. Bazy nie wymieniają danych kontaktowych.'
   return '<section class="pairArchive">'+heading(icon(core?'database':'shield')+description)+'<small>'+note+'</small>'+
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
@@ -3606,6 +3606,12 @@ function backupDesk(){
  const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Ścieżka (NAS)','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
+function pairEvent(key,level,message){
+ const time=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
+ s.pairEvents??={}
+ s.pairEvents[key]??=[]
+ s.pairEvents[key].push({time,level,message})
+}
 function restoreDesk(){
  const key=s.backupKey||'20261228',known=key==='20261228',trial=reconcileDecisions(key)
  const stages=[
@@ -3622,24 +3628,24 @@ function restoreDesk(){
   '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>',link(55,'Zmień parę')))
  const warn=t=>'<span class="restoreWarning">'+t+'</span>'
  const checks=table('Obszar|Oczekiwano|Odczytano|Wynik',[
-  ['Dziennik usunięć',2314,2278,warn('Brakuje 36 usunięć')],
+  ['Dziennik usunięć',2314,2278,'<span class="restoreFailure">Brakuje 36 usunięć</span>'],
   ['Dziennik rezygnacji',2842,2842,warn('28 decyzji do uzgodnienia')],
   ['Próby wysyłki (otwarte)',0,7,warn('Nieznane')],
   ['Liczba mapowań ID w CRM',2842,2842,tag('✓ Zgodna liczba')],
   ['Integralność obu plików','OK','OK',tag('✓ Zgodność')]
  ])
- const entries=[
+ const entries=known?[
   ['09:12:03','Info','Rozpoczęto odtwarzanie CRM-'+key+' ↔ EDGE-'+key],
   ['09:14:08','Info','Uruchomiono prywatny CRM w izolacji.'],
   ['09:17:21','Info','Włączono usługę rezygnacji bez adresów.'],
   ['09:21:36',warn('Błąd'),'36 brakujących usunięć. Kolejka zablokowana.'],
   ['09:21:37',warn('Uwaga'),'28 rezygnacji do uzgodnienia mimo równej liczby wpisów.'],
   ['09:21:38',warn('Uwaga'),'7 prób bez potwierdzenia wyniku.']
- ]
+ ]:(s.pairEvents?.[key]||[]).map(entry=>[esc(entry.time),entry.level==='Info'?'Info':warn(esc(entry.level)),esc(entry.message)])
  const filtered=s.restoreIssuesOnly?entries.filter(entry=>entry[1]!=='Info'):entries
- const log=table('Czas|Poziom|Zdarzenie',filtered.map(([time,level,event])=>[time,level==='Info'?'<span class="infoLevel">Info</span>':level,event]))
+ const log=!filtered.length?'<p>Brak rozbieżności w dzienniku tej pary.</p>':table('Czas|Poziom|Zdarzenie',filtered.map(([time,level,event])=>[time,level==='Info'?'<span class="infoLevel">Info</span>':level,event]))
  const logTitle=between(heading('Dziennik odtwarzania · izolacja'),btn('restoreIssues',s.restoreIssuesOnly?'Pokaż wszystkie ('+entries.length+')':'Tylko rozbieżności ('+entries.filter(entry=>entry[1]!=='Info').length+')','flat'))
- const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)
+ const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)+(entries.length?'<section class="pairHistory">'+stack(logTitle,log)+'</section>':'')
  return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
 
 }
@@ -4961,6 +4967,7 @@ function extra(a,k){
   s.createdPairs??=[];s.createdPairs.unshift(key)
   s.pairDates??={};s.pairDates[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
   s.pairDest??={};s.pairDest[key]=saved.storage+' · '+saved.backupPath
+  pairEvent(key,'Info','Utworzono kopie CRM i usługi rezygnacji w symulacji.')
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
   break
  }
@@ -4970,12 +4977,15 @@ function extra(a,k){
   if(id!==55||!s.createdPairs?.includes(key)||s.pairSent?.[key])return
   const sent=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
   s.crmSent??={}
+  const resumed=!!s.crmSent[key]
   s.crmSent[key]??=sent
   if(a==='partialTransfer'){
+   pairEvent(key,'Błąd','Kopia CRM przesłana. Przerwano transfer usługi rezygnacji.')
    msg='Symulacja · CRM przesłano. Ponów tylko transfer usługi rezygnacji.'
    break
   }
   s.pairSent??={}
+  pairEvent(key,'Info',resumed?'Dokończono transfer usługi rezygnacji.':'Przesłano obie kopie.')
   s.pairSent[key]=sent
   msg='Symulacja · obie kopie przesłane. Wynik odtworzenia bez zmian.'
   break
@@ -4987,6 +4997,8 @@ function extra(a,k){
   if(s.spaceCheck?.key===key)delete s.spaceCheck
   s.restoreTrials??={}
   s.restoreTrials[key]=decisionTrial(key,k==='loss')
+  const result=reconcileDecisions(key)
+  pairEvent(key,result.equal?'Info':'Uwaga',result.equal?'Zgodne identyfikatory decyzji. Wymagana oddzielna kontrola usunięć i prób.':'Rozbieżność identyfikatorów mimo równej liczby decyzji.')
   break
  }
  case 'pairInfo':{
@@ -5010,6 +5022,8 @@ function extra(a,k){
   s.pairChecks??={}
   s.pairChecks[key]={expected:['D1','D2'],removed:loss?['D1']:['D1','D2'],attempts:[{id:'P1',state:loss?'unknown':'accepted'}]}
   if(s.spaceCheck?.key===key)delete s.spaceCheck
+  const check=pairChecks(key)
+  pairEvent(key,check.ok?'Info':'Błąd',check.ok?'Zakończono kontrolę obu kopii w izolacji.':'Braki w dzienniku usunięć i niepewne wyniki nadania.')
   break
  }
  case 'releaseFault':

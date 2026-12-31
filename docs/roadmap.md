@@ -1899,3 +1899,7 @@ Cztery wskaźniki wynikają ze stanu próbki, wersji obu usług, wybranej pary k
 ### F2 · 67 ekranów · awaria zapisu sesji
 
 Po odmowie zapisu widok pozostaje dostępny z ostrzeżeniem i przyciskiem ponowienia. Nieczytelna sesja nie jest zastępowana danymi startowymi. Wykrycie innej zapisanej wersji zatrzymuje nadpisanie. Lokalne próby objęły 67 tras przy 360 px, odzyskanie notatki po ponowieniu i konflikt z inną kopią w tej samej sesji. Moduł nie odzyskuje automatycznie zmian po zamknięciu karty.
+
+### F2 · 26 · historia pary kopii na ekranach 55–56
+
+Dziennik próbnej pary zachowuje błąd transferu, ponowienie, różnicę identyfikatorów oraz wyniki kontroli obu kopii. Próba zgodna nie usuwa wcześniejszych problemów. Lokalnie potwierdzono siedem wpisów, trzy w filtrze błędów, brak obcych wpisów po zmianie pary i zachowanie filtra po przeładowaniu. Podpis archiwum CRM wymienia też pocztę.

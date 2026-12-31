@@ -2640,3 +2640,15 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
 .sessionProblem button{width:fit-content;border-color:currentColor}
 .sessionProblem.saveWarning{max-width:none;margin:0;padding:.6em 1em;border-radius:0;display:flex;align-items:center;gap:.45em 1.1em;flex-wrap:wrap;font-size:.95em}
 .sessionProblem.saveWarning button{margin-left:auto}
+
+.restoreDesk .restoreFailure{display:inline-block;background:#ffedef;color:#962335;border-radius:.42em;padding:.1em .45em}
+.restoreDesk .pairHistory{margin-block:1.55em}
+.restoreDesk .pairHistory th,.restoreDesk .pairHistory td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.restoreDesk .pairHistory td:first-child{width:24%}
+.restoreDesk .pairHistory td:nth-child(2){width:18%}
+@media(min-width:1201px){
+ main[data-screen="56"] .restoreDesk>aside>.stack>.stack>.row>.box{border:1px solid var(--line);border-radius:.5em}
+ main[data-screen="56"] .restoreDesk aside .scroll:last-child td{padding-block:.32em}
+ main[data-screen="56"] .restoreDesk .restoreSteps .event{padding-left:1.55em}
+ main[data-screen="56"] .restoreDesk .restoreSteps .event:before{display:grid;place-items:center}
+}
