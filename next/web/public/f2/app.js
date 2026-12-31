@@ -312,7 +312,7 @@ function focusContent(){
 }
 function switchPreviewRole(){
  editingBackup=false
- const keys=['checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
+ const keys=['pinnedPages','checkedBatch','queueHistory','backupDraft','lastPlan','seenNotices','unreadOnly','removedNotices','noticeKind','searchScope','searchText','recentSearch','dark','revokedDevices','shortcuts','taskLanguage','factor','recovery','usedBackup','recipe','bundlePreview','loginLanguage']
  s.personal??={}
  s.personal[s.role]={fields:s.fields[59],log:s.log[59],values:Object.fromEntries(keys.map(k=>[k,s[k]]))}
  s.role=limited()?adam:ewa
@@ -336,14 +336,29 @@ function agendaSelect(key,label,items,value,accessible){
  return '<label>'+agendaText(label)+'<select name="'+key+'" aria-label="'+agendaText(accessible||label)+'">'+items.map(item=>
   '<option value="'+item+'" '+(item===value?'selected':'')+'>'+agendaText(item)+'</option>').join('')+'</select></label>'
 }
+function accountMenu(){
+ const more=agendaDE()?'Mehr':'Więcej'
+ return btn('menu',ava(s.role,'user')+'<span class="moreLabel">'+more+'</span>','flat').replace('<button','<button aria-haspopup="dialog" aria-label="'+more+' · '+esc(s.role)+'"')
+}
+function pageShortcuts(){
+ const pinned=Array.isArray(s.pinnedPages)?s.pinnedPages:[]
+ const pages=items=>items.map(([number,label])=>btn('goPage:'+number,esc(label||names[number-1]))).join('')
+ const selected=pinned.includes(id)
+ const primary=ids.map(n=>[n===32&&s.lastPlan===33?33:n,agendaText(n===32?'Plan':n===37?'Raporty':n===5?'Kontakty':names[n-1])])
+ return '<section class="pageShortcuts"><h2>'+agendaText('Wszystkie widoki')+'</h2>'+
+  '<div class="compactNav">'+pages(primary)+'</div>'+
+  '<div class="toolNav">'+pages([[28,'Szablony'],[35,'Automatyzacje'],[9,'Importy'],[48,'Ustawienia'],[59,'Moje konto']])+'</div>'+
+  btn('pinPage',selected?'Odepnij ten widok':'Przypnij ten widok','flat').replace('<button','<button aria-pressed="'+selected+'"')+
+  (pinned.length?'<h2>Przypięte</h2><div class="pinnedNav">'+pages(pinned.map(n=>[n]))+'</div>':'')+'</section>'
+}
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
-  link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+btn('menu',ava(s.role,'user'),'flat')+'</header>'
+  link(32,'<img alt="MailLido" src="'+(s.dark?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+accountMenu()+'</header>'
  return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(id===67||s.dark?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
   const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
   return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
- }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+iconBtn('notify','bell',agendaText('Powiadomienia'))+btn('menu',ava(s.role,'user'),'flat')+'</header>'
+ }).join('')+iconBtn('search','search',agendaText('Szukaj'))+btn('new',agendaDE()?'＋ Neu':'＋ Nowe','primary')+iconBtn('notify','bell',agendaText('Powiadomienia'))+accountMenu()+'</header>'
 }
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
@@ -1255,8 +1270,23 @@ function action(a,k){
   render()
   root.querySelector('header [data-action=menu]')?.focus()
   return
+ case 'goPage':{
+  if(delegate||limited()||!dialog.open||!dialog.querySelector('.pageShortcuts')||!routes[+k-1])return
+  dialog.close()
+  location.hash=url(+k)
+  return
+ }
+ case 'pinPage':{
+  if(delegate||limited()||!dialog.open||!dialog.querySelector('.pageShortcuts'))return
+  const pinned=s.pinnedPages||[]
+  s.pinnedPages=pinned.includes(id)?pinned.filter(n=>n!==id):[...pinned,id]
+  persist()
+  dialog.querySelector('.pageShortcuts').outerHTML=pageShortcuts()
+  dialog.querySelector('[data-action=pinPage]').focus()
+  return
+ }
  case 'menu':if(limited()&&!delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),btn('role','Wróć do widoku Adama')))
- if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show((paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(pageShortcuts()+(paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token

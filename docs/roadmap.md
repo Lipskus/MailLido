@@ -1903,3 +1903,7 @@ Po odmowie zapisu widok pozostaje dostępny z ostrzeżeniem i przyciskiem ponowi
 ### F2 · 26 · historia pary kopii na ekranach 55–56
 
 Dziennik próbnej pary zachowuje błąd transferu, ponowienie, różnicę identyfikatorów oraz wyniki kontroli obu kopii. Próba zgodna nie usuwa wcześniejszych problemów. Lokalnie potwierdzono siedem wpisów, trzy w filtrze błędów, brak obcych wpisów po zmianie pary i zachowanie filtra po przeładowaniu. Podpis archiwum CRM wymienia też pocztę.
+
+### F2 · A0 i 05 · skróty do widoków
+
+Wąska belka ma podpis „Więcej”. Menu pozwala otworzyć podstawowe obszary, szablony, automatyzacje, importy, ustawienia i konto. Przypięcie dotyczy widoku bez parametrów rekordu. Skrót wraca po odświeżeniu i nie przechodzi do profilu z ograniczonym dostępem. Lokalnie sprawdzono zmianę ról przy 320 px i otwarcie widoku z przypiętych.

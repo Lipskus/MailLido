@@ -2652,3 +2652,18 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  main[data-screen="56"] .restoreDesk .restoreSteps .event{padding-left:1.55em}
  main[data-screen="56"] .restoreDesk .restoreSteps .event:before{display:grid;place-items:center}
 }
+
+.moreLabel,.pageShortcuts .compactNav{display:none}
+.pageShortcuts h2{font-size:1.04em;margin-block:.6em}
+.pageShortcuts :is(.toolNav,.pinnedNav){display:flex;flex-wrap:wrap;gap:.45em}
+.pageShortcuts .pinnedNav{padding-block:.25em .8em;border-bottom:1px solid var(--line)}
+.pageShortcuts .pinnedNav button{background:var(--sel);color:var(--accent)}
+.pageShortcuts button{overflow-wrap:anywhere;max-width:100%;text-align:left}
+.pageShortcuts [data-action=pinPage]{color:var(--accent);margin-top:.7em}
+@media(max-width:1050px){
+ header [data-action=menu] .moreLabel{display:block;font-size:.81em;font-weight:600;line-height:1.1}
+ header [data-action=menu] .avatar{width:1.76em}
+ header button[data-action=menu]{padding:.15em .22em}
+ .pageShortcuts .compactNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35em;margin-bottom:.8em}
+ .pageShortcuts button{min-height:2.65em}
+}
