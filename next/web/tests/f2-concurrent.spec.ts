@@ -121,8 +121,9 @@ test('39 · wznowienie odbioru, licznik Ewy i ograniczony odczyt archiwum',async
   await expect(peer.locator('main')).toContainText('Brak dostępu')
   await click(page,'grantSchedule')
   await expect(peer.locator('main')).toContainText('0 / 1200')
-  const work=peer.locator('.between').filter({hasText:'Do odpowiedzi'}).last()
+  const work=peer.locator('.between').filter({hasText:'Do odpowiedzi'}).last().locator('span').last()
   const before=await work.innerText()
+  expect(before).toMatch(/^\d+$/)
   await go(page,'synchronizacja-i-limity')
   await click(page,'fetchHistory')
   await expect(peer.locator('main')).toContainText('300 / 1200')
@@ -146,4 +147,61 @@ test('39 · wznowienie odbioru, licznik Ewy i ograniczony odczyt archiwum',async
   await go(page,'zadania')
   await expect(page.locator('main')).toContainText('Telefony · 0')
  }finally{await peer.close()}
+})
+
+async function delayRequest(peer:Page,action:string){
+ await peer.evaluate(action=>{
+  const original=BroadcastChannel.prototype.postMessage
+  BroadcastChannel.prototype.postMessage=function(this:BroadcastChannel,data){
+   if(data?.kind!=='request'||data.action!==action)return original.call(this,data)
+   BroadcastChannel.prototype.postMessage=original
+   window.addEventListener('release-f2-request',()=>original.call(this,data),{once:true})
+  }
+ },action)
+}
+async function releaseRequest(peer:Page){
+ await peer.evaluate(()=>{window.dispatchEvent(new Event('release-f2-request'))})
+}
+
+test('29 · opóźniona decyzja dotyczy właściwego listu po dodaniu nowszego',async({page})=>{
+ const peer=await pair(page)
+ await go(page,'kontakty/marta')
+ const add=async(body:string)=>{
+  await page.locator('[name=external]').fill(body)
+  await click(page,'external')
+ }
+ await add('Pierwszy wpis 29')
+ await go(peer,'kontakty/marta',true)
+ await delayRequest(peer,'match')
+ await click(peer,'peerMatch:0')
+ await add('Nowszy wpis 29')
+ await expect(peer.locator('main')).toContainText('Nowszy wpis 29')
+ await releaseRequest(peer)
+ await expect(peer.getByRole('status')).toContainText('Dopasowano do poczty')
+ for(const client of [peer,page]){
+  const records=client.locator('main .box').filter({hasText:'Pierwszy wpis 29'})
+  await expect(records.last()).toContainText('Dopasowano do poczty')
+  await expect(client.locator('main .box').filter({hasText:'Nowszy wpis 29'}).last()).not.toContainText('Dopasowano do poczty')
+ }
+})
+
+test('33 · potwierdzenie pierwszej odpowiedzi nie usuwa nowszego szkicu',async({page})=>{
+ const peer=await pair(page)
+ const draft=peer.locator('[name=peerDraft]')
+ await draft.fill('Pierwsza treść 33')
+ await delayRequest(peer,'send')
+ await click(peer,'peerSend')
+ await draft.fill('Nowy prywatny szkic 33')
+ await releaseRequest(peer)
+ await expect(peer.getByRole('status')).toContainText('Nowszy szkic zachowany')
+ await expect(draft).toHaveValue('Nowy prywatny szkic 33')
+ await peer.reload()
+ await expect(draft).toHaveValue('Nowy prywatny szkic 33')
+ await go(page,'poczta/marta')
+ await expect(page.locator('.messageBody')).toHaveCount(1)
+ await expect(page.locator('.messageBody')).toContainText('Pierwsza treść 33')
+ await expect(page.locator('.box:has(.messageBody)').last()).toContainText('Ewa Lis · Wysłano')
+ await go(page,'kontakty/marta')
+ await expect(page.locator('main')).toContainText('Ewa Lis wysłała odpowiedź')
+ await expect(page.locator('main')).not.toContainText('Nowy prywatny szkic 33')
 })

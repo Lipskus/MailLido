@@ -106,6 +106,21 @@ function campaignRoom(address,manual=0){
  const {limit,reserve,hour}=accountLimits(address)
  return inactiveAccount(address)?0:Math.min(7*Number(hour||10),Math.max(0,Number(limit)-Math.max(Number(reserve),manual)))
 }
+function manualUsage(address){
+ return address===email?s.manual||0:s.manualAccepted?.[address]||0
+}
+function dailyLimitReached(address){
+ return manualUsage(address)>=Number(accountLimits(address).limit)
+}
+function accountManualReply(address){
+ s.manualAccepted??={}
+ s.manualAccepted[address]=(s.manualAccepted[address]||0)+1
+ if(address===email){
+  s.manual=(s.manual||0)+1
+  if(s.fields[24])delete s.fields[24].manual
+  s.queuePage=0
+ }
+}
 function sharedCapacity(){
  const daily=Number(s.fields[45]?.limit??50),reserve=Number(s.fields[45]?.reserve??10)
  const manual=s.manual||0,available=campaignRoom(email,manual)
@@ -123,6 +138,7 @@ function sharedArchive(mail){
 }
 function shareState(){
  if(!team||delegate)return
+ if(s.shareMail&&!s.lockPeer)for(const record of s.external||[])record.key??=crypto.randomUUID()
  persist()
  const access=!!s.shareMail&&!s.lockPeer
  const scheduling=!!s.shareSchedule&&!s.lockPeer
@@ -138,7 +154,7 @@ function shareState(){
 function peerCommand(action,payload={}){
  if(!team||!delegate||!peerState||peerState.locked||pendingRequest)return
  const token=crypto.randomUUID()
- pendingRequest={token,action}
+ pendingRequest={token,action,draftEdit:s.peerDraftEdit}
  team.postMessage({kind:'request',action,token,...payload})
  notice('Oczekiwanie na potwierdzenie')
  setTimeout(()=>{
@@ -158,11 +174,12 @@ function handlePeer(data){
      if(inactiveAccount(email)){message='Skrzynka jest nieaktywna.';break}
      if(directHold(s.mail)){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
+     else if(dailyLimitReached(email))message='Wykorzystano dzienny limit skrzynki.'
      else if(sameResolvedAttempt(data.body))message='Sprawdź decyzję dla #P-1042'
      else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
      else if(typeof data.body==='string'&&data.body.trim()&&!['Kosz','Archiwum'].includes(s.folder)){
       const draft=s.draft
-      deliver(s,data.body)
+      deliver(s,data.body,ewa)
       s.draft=draft
       s.changed=true
       message='Odpowiedź Ewy zapisana'
@@ -175,9 +192,14 @@ function handlePeer(data){
       message='Zapisano nazwę pola'
      }
      break
-    case 'match':
-     if(s.shareMail&&s.external?.[data.index]){s.external[data.index].matched=true;message='Dopasowano do poczty'}
+    case 'match':{
+     if(!s.shareMail||typeof data.key!=='string'||!data.key)break
+     const entry=s.external?.find(record=>record.key===data.key)
+     if(!entry){message='Wpis niedostępny. Odśwież historię.';break}
+     entry.matched=true
+     message='Dopasowano do poczty'
      break
+    }
     case 'linkTask':
      if(s.task?.owner!==ewa||s.task.key!==data.key||s.task.rule!=='pending'||s.rulePaused||s.archived||s.task.result)break
      s.task.rule='linked'
@@ -222,8 +244,16 @@ function handlePeer(data){
   return true
  }
  if(delegate&&data.kind==='receipt'&&pendingRequest?.token===data.token){
+  const request=pendingRequest
   pendingRequest=null
-  if(data.message==='Odpowiedź Ewy zapisana'){s.peerDraft='';delete s.draftVersion;render()}
+  if(data.message==='Odpowiedź Ewy zapisana'&&request.action==='send'){
+   if(request.draftEdit===s.peerDraftEdit){
+    s.peerDraft='';delete s.draftVersion;persist();render()
+   }else{
+    notice('Zapisano wcześniejszą odpowiedź. Nowszy szkic zachowany. Sprawdź stan rozmowy.')
+    return true
+   }
+  }
   if(data.message==='Zapisano nazwę pola')render()
   notice(data.message)
   return true
@@ -466,7 +496,7 @@ const currentId=()=>[1,66].includes(id)?s.thread:id===32?s.activeJob||0:0
 const customer=i=>people[i][0]
 const contactMail=i=>i?'kontakt'+i+'@port.example':s.mail
 function threadHistory(c){
- return (c.messages||[c.sent]).filter(Boolean).map(body=>box('<b>Adam Kowalski · Wysłano w symulacji</b><p class="messageBody">'+esc(body)+'</p>')).join('')
+ return (c.messages||[c.sent]).map((body,i)=>body&&box('<b>'+(c.replyAuthors?.[i]?esc(c.replyAuthors[i])+' · ':'')+'Wysłano w symulacji</b><p class="messageBody">'+esc(body)+'</p>')).join('')
 }
 function threadTools(i,c){
  const deleted=['Archiwum','Kosz','Odłożone'].includes(c.folder)
@@ -481,7 +511,8 @@ function threadTools(i,c){
   input('threadNote',mobileText('Notatka wewnętrzna','Interne Notiz')),btn('threadNote',mobileText('Dodaj notatkę','Notiz hinzufügen')),
   link(3,mobileText('Porty · pokaż odbiorcę ↗','Porty · Empfänger anzeigen ↗'),'recipientLink'))
 }
-function deliver(c,text){
+function deliver(c,text,actor=adam,address=email){
+ accountManualReply(address)
  if(c===s)s.sequence=(s.sequence||0)+1
  const folder=s.view||c.folder
  const ids=mailbox(folder)
@@ -489,6 +520,8 @@ function deliver(c,text){
  const next=ids[(ids.indexOf(from)+1)%ids.length]
  s.afterSend=next!==undefined&&next!==from?{folder,from,next}:null
  c.messages??=c.sent?[c.sent]:[]
+ c.replyAuthors??={}
+ c.replyAuthors[c.messages.length]=actor
  c.messages.push(text)
  c.sent=text;c.draft=''
  if(c.folder==='Do odpowiedzi')c.folder='Czekam na klienta'
@@ -735,7 +768,7 @@ function card(){
   Array.from({length:5},(_,i)=>'<span class="'+(i<stageNumber?(s.stage==='Przegrane'?'closedLost':'reached'):'')+'"></span>').join('')+'</div>'
  const moved=s.affiliation&&s.affiliation!=='Port'
  const phoneEvent=s.task?event('Telefon · '+esc(s.task.owner),icon('date')+' '+esc(s.task.when)+(s.task.result?'<br>'+esc(s.task.result):''),'10:41',false,'date'):''
- const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42',false,'send')).join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true,'mail')+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15',false,'send')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',btn('openMaterial:0',offerFile[0],'flat')+' ('+offerFile[3]+')','16:27',false,'file')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04',false,'file')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20',false,'send')
+ const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).map((body,i)=>body&&event(s.replyAuthors?.[i]===ewa?'Ewa Lis wysłała odpowiedź':s.replyAuthors?.[i]===adam?'Adam Kowalski wysłał odpowiedź':'Wysłano odpowiedź',esc(body),'10:42',false,'send')).reverse().join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true,'mail')+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15',false,'send')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',btn('openMaterial:0',offerFile[0],'flat')+' ('+offerFile[3]+')','16:27',false,'file')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04',false,'file')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20',false,'send')
  const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',adam],['send','Źródło','Polecenie']]
  if(s.fields[5]?.alternate)details.splice(1,0,['mail','Dodatkowy e-mail',s.fields[5].alternate])
  if(s.fields[5]?.street)details.push(['pin','Adres główny',s.fields[5].street])
@@ -1421,7 +1454,7 @@ function action(a,k){
  switch(a){
  case 'linkTask':return peerCommand('linkTask',{key:conversation(+k).task?.key})
  case 'peerSend':if(!s.peerDraft?.trim())return notice('Wpisz treść odpowiedzi.');return peerCommand('send',{body:s.peerDraft,version:+field('peerDraft').dataset.version})
- case 'peerMatch':return peerCommand('match',{index:+k})
+ case 'peerMatch':return peerCommand('match',{key:peerState?.records?.[+k]?.key})
  case 'peerWithdraw':return peerCommand('withdraw')
  case 'refreshPeer':delete s.draftVersion;if(team.remote)return render();team.postMessage({kind:'ready'});return
  case 'cancelDefinition':case 'refreshField':render();return
@@ -1690,6 +1723,7 @@ function action(a,k){
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(inactiveAccount(threadMailbox(i)))return notice('Skrzynka jest nieaktywna.')
+   if(dailyLimitReached(threadMailbox(i)))return notice('Wykorzystano dzienny limit skrzynki.')
    if(directHold(contactMail(i)))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}
@@ -1703,7 +1737,7 @@ function action(a,k){
     c.priceSent=c.pendingMaterial
    }
    if(c.pendingMaterial){c.sentMaterial=c.pendingMaterial;delete c.pendingMaterial;delete c.pendingAddress}
-   deliver(c,c.draft);if(!i)paired?.changed();shareState();break
+   deliver(c,c.draft,adam,threadMailbox(i));if(!i)paired?.changed();shareState();break
  case 'ack':s.changed=false;break
  case 'contactLog':root.querySelector('#contactLog').focus();return
  case 'call':return show(area('memo','Wynik rozmowy',s.callMemo||'')+btn('note','Zapisz'))
@@ -1958,7 +1992,7 @@ document.addEventListener('input',e=>{
   const check=root.querySelector('[data-mailcheck]')
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
  }
- if(name==='peerDraft'){s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
+ if(name==='peerDraft'){s.peerDraftEdit=(s.peerDraftEdit||0)+1;s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
  if(id===31&&['chance','close'].includes(name)&&!dialog.open){
   const key=root.querySelector('[data-action^="forecast:"]')?.dataset.action.split(':')[1]
   if(key&&/^(lead|mail)/.test(key)){
@@ -2876,7 +2910,7 @@ function senderSchedule(){
   const name=s.boxNames?.[address]||address
   const status=down?'<span class="warning">Błąd odbioru</span>':tag('Połączona')
   return [row(ava(name),btn('boxLimits:'+n,esc(name)+(name!==address?'<small>'+esc(address)+'</small>':''),'flat')),
-   esc(limits.limit),esc(limits.reserve),esc(reply),status,campaignRoom(address,n?0:s.manual||0)]
+   esc(limits.limit),esc(limits.reserve),esc(reply),status,campaignRoom(address,manualUsage(address))]
  })
  return stack(between(heading('Nadawcy ('+rows.length+')'),link(44,'＋ Dodaj skrzynkę')),
   table('Konto|Limit dzienny|Rezerwa|Reply-To|Synchronizacja|Maksimum',rows),
@@ -3472,7 +3506,7 @@ function queueView(){
  const plan='<div class="weekPlan">'+table('Skrzynka|'+days.map((day,d)=>day+' '+(d+20)+' sty').join('|')+'|Sob 25 sty|Niedz 26 sty',accounts().map((a,i)=>[icon('mail')+esc(a).replace('@','@<wbr>'),...(i?days.map(()=> '—'):slots),'—','—']))+'</div>'
  const {allocation,available,day}=sharedCapacity()
  const meters=allocation.map((count,i)=>'<div class="dispatchMeter">'+between(esc(i?'Mariny DE':'Porty'),'<strong>'+count+' / '+available+'</strong>')+'<progress aria-label="'+(i?'Mariny DE':'Porty')+'" value="'+count+'" max="'+(available||1)+'"></progress></div>')
- const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,i?0:s.manual||0)+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)
+ const side=stack(heading('Skrzynki nadawcze'),...accounts().map((a,i)=>row(icon('mail'),stack(esc(a),'<small>Na kampanie: '+campaignRoom(a,manualUsage(a))+' · '+esc(accountLimits(a).hour||10)+'/h</small>'),spacer,inactiveAccount(a)?'<b class="restoreWarning">Pauza</b>':tag(i?'Bez planu':active?'Aktywna':'Pauza'))),between(heading('Podział miejsc · '+day+' sty'),link(24,'Zasady nadawców')),...meters)
  const alternate=inspecting&&current&&active?weeklyPlan(!s.priority):null
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
  return nav+
@@ -4572,6 +4606,7 @@ function restoreAttempts(){
  return new URLSearchParams(location.hash.split('?')[1]).has('restore')
 }
 function retryBlock(){
+ if(dailyLimitReached(email))return 'Wykorzystano dzienny limit skrzynki.'
  const snapshot=s.attemptSnapshot
  if(!snapshot||!snapshot.body?.trim()||snapshot.material||s.pendingMaterial)return 'Sprawdź treść i materiały w wątku.'
  if(snapshot.address!==s.mail||snapshot.body!==s.draft||s.changed||s.sequence!==snapshot.version+1)return 'Adres, szkic lub rozmowa uległy zmianie.'
@@ -5499,12 +5534,14 @@ function directHold(address){
   .some(x=>x&&x.trim().toLowerCase()===normalized)
 }
 function commitForward({forward,forwardTo}){
+ if(dailyLimitReached(email))return notice('Wykorzystano dzienny limit skrzynki.')
  if(![1,66].includes(id)||currentId()||limited()||delegate||s.withdrawn||s.blockedFile||directHold(forwardTo)||inactiveAccount(email)){
   paired?.changed()
   return notice('Sprawdź szkic i uprawnienia. Nie przekazano wiadomości.')
  }
  s.letters??=[];s.letters.unshift({subject:offer,body:forward,to:forwardTo,sender:email})
  s.forward='';s.forwardTo='';s.forwarded=true
+ accountManualReply(email);shareState()
  if(dialog.open)dialog.close()
  persist();render()
  if(id===66)notice(mobileText('Przekazano w symulacji','In der Simulation weitergeleitet'))
@@ -6062,7 +6099,7 @@ function extra(a,k){
  case 'priority':s.priority=!s.priority;s.queuePage=0;delete s.openBatch;shareState();break
  case 'advanceDay':
   if(!s.nextDay){
-   s.previousManual=s.manual||0;s.nextDay=true;s.manual=0
+   s.previousManual=s.manual||0;s.nextDay=true;s.manual=0;s.manualAccepted={}
    if(s.fields[24])delete s.fields[24].manual
    s.queuePage=0;s.queueWeekday=null;delete s.openBatch
    msg='21 sty · poprzednia doba: '+s.previousManual+' ręcznych';shareState()
@@ -6070,6 +6107,7 @@ function extra(a,k){
   break
  case 'replan':
   if(!val('manual')||!Number.isInteger(+val('manual'))||+val('manual')<0)return notice('Wpisz poprawną liczbę wiadomości.')
+  if(+val('manual')<(s.manualAccepted?.[email]||0))return notice('Liczba nie może być mniejsza niż liczba przyjętych wiadomości.')
   s.manual=+val('manual');s.queuePage=0;delete s.openBatch;if(s.fields[24])delete s.fields[24].manual;shareState();break
  case 'toggleRule':s.rulePaused=!s.rulePaused;break
  case 'approveRule':case 'applyRule':{
@@ -6175,7 +6213,7 @@ function extra(a,k){
   notice('Zdjęto pauzę kontaktu. Nie wysłano wiadomości.');break
  case 'external':
   if(!val('external'))return notice('Uzupełnij treść wpisu.')
-  s.external??=[];s.external.unshift({body:val('external')});shareState();break
+  s.external??=[];s.external.unshift({key:crypto.randomUUID(),body:val('external')});shareState();break
  case 'match':s.external[k].matched=true;break
  case 'otherDeal':
   if(!s.otherLost&&!val('loss'))return notice('Podaj powód utraty.')
@@ -6689,11 +6727,14 @@ function extra(a,k){
   if(!val('body')||!val('subject')||!val('to')||val('type')==='Marketing')return notice('Uzupełnij korespondencję. Marketing wymaga osobnej kontroli.')
   if(['to','cc','bcc'].some(k=>val(k)&&!val(k).split(/[,;]/).every(v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()))))return notice('Sprawdź adresy odbiorców.')
   s.letters??=[]
+  if(dailyLimitReached(val('sender')))return notice('Wykorzystano dzienny limit skrzynki.')
+  accountManualReply(val('sender'))
   const acceptedAt=Date.now()
   const profile=identity(val('sender'),val('locale'))
   s.letters.unshift({reply:profile.reply,signature:profile.signature,acceptedAt,dueAt:s.remind==='3 dni od przyjęcia'?acceptedAt+72*3600000:null,...Object.fromEntries(['to','sender','cc','bcc','subject','body'].map(k=>[k,val(k)])),attachment:s.attached,materialIndex:materialIndex(s),oldFile:s.oldFile,remind:s.remind})
   delete s.fields[14];delete s.log[14];delete s.remind
   s.compose='';s.attached=false;s.oldFile=false;s.view='Wysłane'
+  shareState()
   notice('Wiadomość zapisana w Wysłanych · symulacja')
   location.hash=url(1)+'?sent=1'
   break

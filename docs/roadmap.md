@@ -2430,8 +2430,20 @@ Próba 22 potwierdziła domyślny brak zakresów, ich zachowanie przy wymianie i
 
 ### F3 · U4 · równoczesne żądania
 
-Rozszerzono próby PostgreSQL o dwie propozycje tego samego właściciela z v1 i v2 oraz wyścig przyjęcia z anulowaniem w v1. Trzeci test wymusza awarię dziennika przy przyjęciu, sprawdza role i sesje po wycofaniu transakcji oraz ponawia decyzję. Oczekujemy na wynik.
+Rozszerzono próby PostgreSQL o dwie propozycje tego samego właściciela z v1 i v2 oraz wyścig przyjęcia z anulowaniem w v1. Trzeci test wymusza awarię dziennika przy przyjęciu, sprawdza role i sesje po wycofaniu transakcji oraz ponawia decyzję. [Foundation bc670bc](https://github.com/Lipskus/MailLido/actions/runs/52912884603) · 9/9, backend 527/527.
 
 ### F2 · pomiary tabel i kart
 
 [4ca25b3](https://github.com/Lipskus/MailLido/actions/runs/52911491735) · 537/537, w tym 459 z rejestru. Wzrost dużych różnic na 30 o 1,52 p.p. Zmieniono wysokość filtrów i nagłówka, szerokość pól kolejki 26 oraz odstępy kart 29. W 67 cofnięto ostatnią zmianę wysokości wierszy. Utrzymano zgodność kolejności z 04.
+
+### F2 · 29 i 33 · opóźnione działania w drugiej karcie
+
+Dopasowanie zarejestrowanego listu używa stałego identyfikatora. Dodanie nowszego wpisu przed potwierdzeniem nie powinno przesunąć decyzji na inny list. Potwierdzenie wcześniejszej odpowiedzi Ewy nie usuwa nowszego szkicu. Wątek i oś kontaktu korzystają z autora zapisanego przy odpowiedzi. Starsze wpisy bez tej informacji mają neutralny opis. Dodano dwie próby z zatrzymaniem i wznowieniem komunikatu w przeglądarce.
+
+[Backend bc670bc](https://github.com/Lipskus/MailLido/actions/runs/52912884603/job/163814309114) · 527/527, w tym równoczesne propozycje oraz wycofanie zmian po awarii audytu.
+
+### F2 · 14, 39 i 46 · kontrola stanu po akcji
+
+[75d8cea](https://github.com/Lipskus/MailLido/actions/runs/52912125125) · 539/541. Próba 39 porównywała tekst dwóch elementów z różną obsługą końca linii. Próba 14 odczytywała poprzedni komunikat zamiast trwałego wyniku. Poprawiono odczyt liczby i ponowne sprawdzenie uruchomienia partii po odświeżeniu.
+
+W próbie 46 przyjęta odpowiedź, nowy list, przekazanie i uzgodnione ponowienie obciążają dzienną pulę właściwej skrzynki. Przeliczenie nie obniża wykorzystania poniżej liczby przyjętych wiadomości. Wyczerpanie limitu zatrzymuje kolejną próbę. Nowa doba zeruje licznik. Bez transportu poza symulacją.

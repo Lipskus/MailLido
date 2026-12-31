@@ -51,5 +51,8 @@ test('14 · wybór pominięcia zamiast wersji zastępczej unieważnia zatwierdzo
   await hit('approve')
  }
  await hit('start')
- await expect(page.getByRole('status')).toContainText('Partia uruchomiona w symulacji')
+ await expect(page.locator('main')).toContainText('Partia uruchomiona')
+ await page.reload()
+ await expect(page.locator('main')).toContainText('Partia uruchomiona')
+ await expect(page.locator('main')).toContainText('0/19')
 })
