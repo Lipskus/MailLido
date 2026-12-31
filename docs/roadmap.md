@@ -1815,3 +1815,7 @@ Zmieniono odstępy tabel, szerokości kolumn i opis danych osobnej usługi rezyg
 ### F3 · U6 · ekran 53
 
 Do strony serwera publicznego dodano wybór języka i anulowanie bez skryptów i bez zapisywania decyzji. Lokalnie 15 języków × 4 stany × 2 szerokości wyrenderowanego HTML. Osobny test dwóch usług sprawdzi anulowanie i odrzucenie sprzecznych potwierdzeń w każdym języku. Wynik w toku.
+
+### Próby 16, 24–25 i 59
+
+[453/453 prób prototypu](https://github.com/Lipskus/MailLido/actions/runs/52869201002), w tym rozdzielenie certyfikatów przy błędzie i widok skutków odłączenia. [Dwa procesy](https://github.com/Lipskus/MailLido/actions/runs/52870311809/job/163673826984) potwierdziły we wszystkich 15 językach, że otwarcie, anulowanie i niejednoznaczny POST nie tworzą decyzji. Osobne zadanie usługi publicznej zatrzymało się na formatowaniu deklaracji funkcji. Poprawiono łamanie linii, ponowna próba w toku.

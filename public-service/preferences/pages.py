@@ -245,7 +245,9 @@ p{font-size:clamp(18px,2vw,38px);margin:0}
 """
 
 
-def preference_page(locale, saved, already=False, invalid=False, unavailable=False, cancelled=False):
+def preference_page(
+    locale, saved, already=False, invalid=False, unavailable=False, cancelled=False
+):
     lang = locale if locale in COPY else "en"
     prompt, action, success, repeat, close = map(escape, COPY[lang])
     name, cancel, unchanged = map(escape, LANGUAGES[lang])
