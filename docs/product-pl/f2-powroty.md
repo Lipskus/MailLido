@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 1f3ae10](https://github.com/Lipskus/MailLido/actions/runs/52867726239) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -33,7 +33,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[23](../../next/web/tests/f2-scenarios.spec.ts#L658)|Ponowny test IMAP|43|„Połączona”|0.326%|
 |[24](../../next/web/tests/f2-scenarios.spec.ts#L685)|Nieudane odnowienie|52|„zachowano certyfikat”|0%|
 |[25](../../next/web/tests/f2-scenarios.spec.ts#L707)|Oczekująca decyzja|12|„STOP”|0%|
-|[26](../../next/web/tests/f2-scenarios.spec.ts#L735)|Blokada odtworzenia|57|„Wersje niezgodne”|0.503%|
+|[26](../../next/web/tests/f2-scenarios.spec.ts#L735)|Blokada odtworzenia|57|„Wersje niezgodne”|0.474%|
 |[27](../../next/web/tests/f2-scenarios.spec.ts#L757)|Wąski ekran i motyw|01|Motyw ciemny|0.770%|
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L784)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L806)|List zewnętrzny|02|„Dopasowano do poczty”|0%|

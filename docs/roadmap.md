@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) · 9/9 zadań, 397 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1f3ae10](https://github.com/Lipskus/MailLido/actions/runs/52867726239) · 447/447 prób prototypu, **0/67 identycznych PNG**. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) · 9/9 zadań, 397 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1795,3 +1795,7 @@ Nieznany i powtórzony zakres linku nie udostępnia formularza. Ponowienie po sy
 ### F2 · 51–52 · próby 24 i 25
 
 Przed odłączeniem widać skutki dla kolejki, rezygnacji, otwarć i kliknięć. W symulacji TLS prywatny CRM odrzuca HTTP-01. Własny zestaw, proxy, Origin i ACME mają oddzielne warunki. Przełączenie wymaga udanego testu bieżącego zestawu. Próba z błędnym kluczem nie zastępuje poprzedniego certyfikatu. Lokalnie sprawdzono zmianę domeny, powrót i szerokości obu ekranów. Bez prawdziwych kluczy i zmian DNS. Nowe próby czekają na CI.
+
+### F2 · weryfikacja 1f3ae10 i db0ed00
+
+[447/447](https://github.com/Lipskus/MailLido/actions/runs/52867726239) obejmuje odzyskanie harmonogramu po zmianie pary kopii, oddzielne wyniki odtworzenia i wycofanie aktualizacji. Ponownie przeliczone 67 par PNG oraz 59 powrotów. W 39 powrotach zmienił się obraz, w żadnym nie zmieniły się badane pola, panele, akcje ani tekst. Średnia dużych różnic z F1 wynosi 13,86%. [449/449](https://github.com/Lipskus/MailLido/actions/runs/52868311898) po dodaniu rozdzielnych filtrów wysłanych i pominiętych oraz sprawdzania partii przed wznowieniem.
