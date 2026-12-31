@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [be03e4c](https://github.com/Lipskus/MailLido/actions/runs/52885103493) · 493/493 prób prototypu, **0/67 identycznych PNG**. [Foundation 2a4d0da](https://github.com/Lipskus/MailLido/actions/runs/52887345744) · 9/9 zadań, 443 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · 502/502 prób prototypu, **0/67 identycznych PNG**. [Foundation 2a4d0da](https://github.com/Lipskus/MailLido/actions/runs/52887345744) · 9/9 zadań, 443 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -2149,3 +2149,7 @@ Po uzyskaniu blokady organizacji serwer ponownie sprawdza konto, członkostwo, r
 ### F2 · 06 · wskazanie kilku podobnych firm
 
 Formularz oznacza każdy pasujący wiersz i podaje przyczynę zgodności. Nazwa, domena i ogólny adres mogą prowadzić do różnych firm. [Próba](../next/web/tests/f2-firm-matches.spec.ts) obejmuje sortowanie, odświeżenie i powrót z istniejącej firmy do szkicu nowej. Lokalny pomiar 1586 × 992 wyniósł 15,87% pikseli powyżej progu 32.
+
+### F2 · 2d30b18 · ponowne porównanie obrazów
+
+[502/502 w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52887685171/job/163731795020). Sprawdzono komplet 67 porównań z F1, 134 zrzuty widoków i 59 par po powrocie. 35 par zmienia się przed wygaśnięciem komunikatów i odsunięciem kursora. Po ustabilizowaniu 59/59 par jest identycznych piksel po pikselu. Kontrola przycięć przeszła przy 360, 390, 1440 i 1920 px, w tym 27 i 58. Średni udział dużych różnic wynosi 13.85%. Identyczne z F1 pozostaje 0/67 obrazów. Wyniki nie obejmują późniejszych zmian.
