@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation ee625e3](https://github.com/Lipskus/MailLido/actions/runs/52878382531) · 9/9 zadań, 413 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation b3298cf](https://github.com/Lipskus/MailLido/actions/runs/52880000284) · 9/9 zadań, 418 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1979,3 +1979,11 @@ Po otwarciu pliku CRM sprawdza jeszcze raz przypisanie pliku, skrzynkę, identyf
 ### F2 · 09 · dwie niezależne decyzje
 
 W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przeszło 472/474 testów, w tym wstrzymanie scalenia do rozliczenia próby. Dwa wcześniejsze testy oczekiwały tylko jednego pola wyboru źródła. Każdy sprawdza teraz oddzielnie stanowisko i liczbę miejsc, również po zmianie pary lub odświeżeniu.
+
+### F3 · potwierdzenie 22 · b3298cf
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [418/418 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
+
+### F2 · 54 · Dzisiaj i kolejka
+
+04 i 67 obliczają plan dla 21 stycznia w strefie konta. Licznik przyjętych obejmuje całą dostępną historię, także archiwalne kroki bez godziny. Wstrzymane dotyczą planu tygodniowego. Każdy odsyłacz otwiera własny wynik. W obu wariantach lokalna próba Asia/Nicosia wykazała 25 pozycji od 10:00, 140 przyjętych listów i 0 wstrzymanych. Powrót zachował fokus i zaznaczenie. Weryfikacja CI w toku.

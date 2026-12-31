@@ -1625,6 +1625,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.skipNavigation'))return focusContent()
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
  if(anchor){
+ if(anchor.matches('.agendaHealth[data-day-view]')&&s.queueHistory){delete s.queueHistory[anchor.dataset.dayView];persist()}
  if(anchor.matches('.agendaHealth')&&anchor.hash===url(27)){s.attemptFilter='open';persist()}
  if(anchor.matches('.item'))s.afterSend=null
  if(anchor.matches('.jobLink')){delete s.callScope;s.activeJob=currentId()}
@@ -3013,9 +3014,27 @@ function weeklyPlan(priority=s.priority){
  return {daily,reserve,limit,active,waiting,limitPorty,schedule,hours,days,slots}
 }
 const queueGroups={plan:'Plan',running:'W toku',sent:'Wysłane',skipped:'Pominięte'}
+const dailyViews={today:'Plan dnia',held:'Wstrzymane w tygodniu'}
+function agendaQueue(plan){
+ let zone=s.fields[59]?.zone?.trim()||'Europe/Warsaw'
+ try{new Intl.DateTimeFormat('pl',{timeZone:zone})}catch{zone='Europe/Warsaw'}
+ const today=new Map(),held=new Set()
+ const slots=new Map()
+ for(const {i} of plan.waiting){
+  if(!plan.schedule.has(i)){held.add(i);continue}
+  const day=plan.schedule.get(i)
+  const hour=Number(plan.hours.get(i).slice(0,2))
+  const key=day*100+hour
+  // The January demonstration week is scheduled in Warsaw (CET).
+  if(!slots.has(key))slots.set(key,localClock(Date.UTC(2025,0,20+day,hour-1),zone))
+  const stamp=slots.get(key)
+  if(stamp.slice(0,10)===agendaDate)today.set(i,stamp)
+ }
+ return {today,held,zone}
+}
 function queueTab(){
  const view=new URLSearchParams(location.hash.split('?')[1]).get('view')
- return Object.hasOwn(queueGroups,view)?view:'plan'
+ return Object.hasOwn(queueGroups,view)||Object.hasOwn(dailyViews,view)?view:'plan'
 }
 function runningChecks(){
  const plan=weeklyPlan()
@@ -3023,6 +3042,7 @@ function runningChecks(){
 }
 function dispatchHistory(view){
  if(s.withdrawn)return box(heading('Historia niedostępna'),'Sprawdź uprawnienia do kolejki.')
+ const day=Object.hasOwn(dailyViews,view)?agendaQueue(weeklyPlan()):null
  const running=view==='running'?runningChecks():[]
  const query=s.queueHistory?.[view]||{}
  const term=(query.term||'').toLocaleLowerCase('pl')
@@ -3043,6 +3063,10 @@ function dispatchHistory(view){
   const recipient=r.i?contactMail(r.i):'marta@port.example'
   if(!matches(source,[r.name,r.company,recipient,'Porty',r.status].join(' ')))continue
   const action=btn('queuePerson:'+r.i,'Otwórz udział')
+  if(day&&(view==='today'?day.today.has(r.i):day.held.has(r.i))){
+   entries.push({recipient,source:email,stamp:day.today.get(r.i)?.replace('T',' ')||'Bez terminu',step:'Krok 1',
+    result:view==='today'?'W planie':'Wstrzymano',title:'Porty · '+r.name,action})
+  }
   if(view==='running'&&running.some(item=>item.i===r.i))entries.push({
    recipient,source,stamp:localClock(s.checkStartedAt,'Europe/Warsaw'),step:'Krok 1',result:'Weryfikacja przed nadaniem',title:'Porty · '+r.name,action})
   if(view==='sent')for(let step=1;step<=r.sent;step++){
@@ -3052,6 +3076,7 @@ function dispatchHistory(view){
    entries.push({recipient,source,step:'Dalsza wysyłka',result:r.status,title:'Porty · '+r.name,action})
   }
  }
+ if(day)entries.sort((a,b)=>a.stamp.localeCompare(b.stamp))
  const pages=Math.max(1,Math.ceil(entries.length/15))
  const page=Math.min(pages,Math.max(1,query.page||1))
  const rows=entries.slice((page-1)*15,page*15).map(entry=>[
@@ -3060,12 +3085,12 @@ function dispatchHistory(view){
   input('historyTerm','Odbiorca lub kampania',query.term||''),btn('historyFilter','Filtruj'),btn('historyReset','Wyczyść'))
  const empty=view==='running'&&!running.length?'Brak potwierdzonych prób w toku. Nierozliczone próby znajdziesz w problemach.':'Brak wyników dla tych filtrów.'
  const pager=row(page>1?btn('historyPage:'+(page-1),'Poprzednia'):'',tag('Strona '+page+' z '+pages),page<pages?btn('historyPage:'+(page+1),'Następna'):'')
- const info=view==='sent'?'Każdy przyjęty krok to osobny list. Dla starszych wpisów kampanii nie zachowano godziny ani kopii treści.':
+ const info=day?view==='today'?'Plan na '+shortDate(agendaDate)+' · '+esc(day.zone):'Odbiorcy bez miejsca w planie 20–26 stycznia. Sprawdź limity i przyczyny pauzy.':view==='sent'?'Każdy przyjęty krok to osobny list. Dla starszych wpisów kampanii nie zachowano godziny ani kopii treści.':
   view==='skipped'?'Powód zatrzymania kolejnych kroków. Wcześniejsze przyjęte listy pozostają w historii.':
   'Planowane partie i próby z nieznanym wynikiem są rozliczane oddzielnie.'
- return '<section class="queueHistory">'+stack(between(heading(queueGroups[view]+' · '+entries.length),tag('Symulacja')),controls,info,
+ return '<section class="queueHistory">'+stack(between(heading((dailyViews[view]||queueGroups[view])+' · '+entries.length),tag('Symulacja')),controls,info,
   view==='running'&&s.checkedBatch?row(tag('Próba bez wysyłki'),btn('endBatchCheck','Zakończ kontrolę')):'',
-  rows.length?table((view==='sent'?'Przyjęto · Warszawa':'Czas zdarzenia')+'|Kampania lub temat|Skrzynka|Odbiorca|Krok|Wynik|Szczegóły',rows)+pager:empty,
+  rows.length?table((day?'Planowany termin':view==='sent'?'Przyjęto · Warszawa':'Czas zdarzenia')+'|Kampania lub temat|Skrzynka|Odbiorca|Krok|Wynik|Szczegóły',rows)+pager:empty,
   row(link(27,'Problemy · wynik nieznany')))+'</section>'
 }
 function queueView(){
@@ -3412,19 +3437,24 @@ function daily(){
  if(!groups.includes('Bez terminu'))groups.push('Bez terminu')
  const free=entries.filter(x=>!x.owner).length
  const plan=weeklyPlan()
- const today=Array.from(plan.schedule.values()).filter(d=>d===(s.nextDay?1:0)).length
+ const {today,held}=agendaQueue(plan)
  const addresses=mailboxes()
  const online=addresses.filter(a=>!inactiveAccount(a)).length
  const problems=people.slice(0,12).filter((_,i)=>!(i?s.reviewed?.[i]:s.resolution)).length
  const last=s.broken?(de?' · zuletzt erfolgreich ':' · ostatni sukces ')+esc(s.lastCheck?.[email]||'10:42'):''
  const stamp=dark?'<time class="agendaDate" datetime="'+agendaDate+'">'+(de?'Dienstag, 21. Januar 2025':'wtorek, 21 stycznia 2025')+'</time>':''
- const health=[link(43,icon('mail')+' '+t('Skrzynki')+' '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),link(26,icon('clock')+' Plan · '+today,'agendaHealth'),link(27,icon('bell')+' '+t('Problemy')+' '+problems,'agendaHealth')]
+ const dispatchLink=(key,label,count)=>'<a class="agendaHealth" data-day-view="'+key+'" href="'+url(26)+'?view='+key+'">'+label+' · '+count+'</a>'
+ const health=[link(43,icon('mail')+' '+t('Skrzynki')+' '+online+'/'+addresses.length+last,'agendaHealth'+(online<addresses.length?' offline':'')),
+  ...(s.withdrawn?[]:[dispatchLink('today',icon('clock')+' Plan',today.size),
+   dispatchLink('sent',de?'Angenommen gesamt':'Przyjęte łącznie',reportData().letters+sentLetters().length),
+   dispatchLink('held',de?'Wartend':'Wstrzymane',held.size),
+   link(27,icon('bell')+' '+t('Problemy')+' '+problems,'agendaHealth')])]
  const dates=row(...[-1,0,1].map(delta=>btn('agendaDate:'+delta,delta?delta<0?'‹':'›':t('Dzisiaj'),'small').replace('<button','<button aria-label="'+t('Kalendarz')+' · '+(de?['gestern','heute','morgen']:['wczoraj','dzisiaj','jutro'])[delta+1]+'"')))
  const scopes=['Moje','Nieprzypisane','Zespół'].map(key=>btn('daily:'+key,t(key)+(key==='Nieprzypisane'?' ('+free+')':''),key===filter?'current':'flat').replace('<button','<button aria-pressed="'+(key===filter)+'"'))
  const groupPicker=agendaSelect('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie')
  const menu=btn('menu',t('Wszystkie widoki'))
- const head=dark?title(t('Dzisiaj'),stamp,spacer,ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,groupPicker,...health,menu)
- const controls='<div class="agendaControls">'+row(dark?groupPicker:'',agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
+ const head=dark?title(t('Dzisiaj'),stamp,spacer,ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,...health,menu)
+ const controls='<div class="agendaControls">'+row(groupPicker,agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>'+(de?'Ausgewählt: ':'Zaznaczono: ')+chosen.length+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
  const undated=entries.filter(x=>x.group==='Bez terminu'||x.group==='Do ustalenia')
  const emptyMine=filter==='Moje'&&!scoped.some(x=>['Zaległe','Dzisiaj','Do odpowiedzi'].includes(x.group))
@@ -5882,6 +5912,7 @@ function extra(a,k){
     field('zone').focus()
     return notice('Sprawdź strefę czasową, np. Europe/Warsaw.')
    }
+   values.zone=val('zone')
    s.loginLanguage=val('language')
    delete values.profileEmail;delete values.bundleLabel;delete values.bundleOrder;s.dark=checked('dark');s.shortcuts=checked('shortcuts');s.taskLanguage=val('taskLanguage')}
   if(id===65){

@@ -2742,3 +2742,12 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  main[data-screen="59"] .accountSettings aside td{padding:.49em .68em}
  main[data-screen="59"] .accountSettings aside>.stack>.box{margin-top:0}
 }
+@media(min-width:1200px){
+ main[data-screen="4"]>.bar{gap:.65em;padding-inline:1.35em;font-size:.88em}
+ main[data-screen="4"]>.bar h1{font-size:1.83em}
+ main[data-screen="4"]>.bar .agendaHealth{white-space:nowrap}
+ main[data-screen="4"]>.bar [data-action^="daily:"]{padding-inline:.38em}
+ .todayDesk .agendaControls>.row{gap:.48em}
+ .todayDesk .agendaControls label{gap:.3em}
+ main[data-screen="67"] .nightDesk>section:first-child .agendaHealth{padding-block:.12em}
+}
