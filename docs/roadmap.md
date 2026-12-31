@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · 517/517 prób prototypu, **0/67 identycznych PNG**. [Foundation f6b3060](https://github.com/Lipskus/MailLido/actions/runs/52897425447) · 9/9 zadań, 488 testów backendu oraz 16 CRM i 3 odzyskiwania szkicu oraz zmiany hasła.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · 517/517 prób prototypu, **0/67 identycznych PNG**. [Foundation 2a624bb](https://github.com/Lipskus/MailLido/actions/runs/52898707148) · 9/9 zadań, 490 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
 
 ## Kolejność i warunki przejścia
 
@@ -2281,3 +2281,11 @@ Po upływie pięciu minut użytkownik potwierdza tożsamość w widoku sesji i s
 ### F2 · 05 · wyszukiwanie na ekranie 58
 
 Dodano trafność i porządek alfabetyczny w każdej grupie. Trafność preferuje dokładną nazwę i dopasowanie całego pola. Wybór pozostaje po powrocie z rekordu. Poprawiono też przypisanie testu dzwonka do próby 05, która otwiera ekran 58. Próba 58 dotyczy kalendarzy zewnętrznych. Skorygowano podziały paneli na ekranach 35, 40, 57 i 58 według ostatnich pomiarów.
+
+### F3 · potwierdzenie A3 · 2a624bb
+
+[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52898707148) zakończyło 9/9 zadań, w tym 490 prób backendu, 16 CRM i 4 odzyskiwania. Sprawdzono potwierdzenie tożsamości bez automatycznego powtórzenia odwołania, anulowanie, brak dostępu do cudzych sesji, wycofanie zmian przy błędzie audytu oraz zgodność typów z API.
+
+### F2 · kontrola raportu oraz regresja starszego importera
+
+W 879d5d4 przeszło 517 testów, lecz powtórzona nazwa zmiennej przerwała raport wariantów. Rozdzielono listę brakujących ekranów i plików. W osobnym przebiegu starszy importer CSV po natychmiastowym odświeżeniu sporadycznie odczytywał poprzednią wartość. Edycja wiersza kończy teraz zapis przed wyjściem ze zdarzenia. Test nadal odświeża stronę natychmiast.

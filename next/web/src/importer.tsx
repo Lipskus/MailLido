@@ -1,5 +1,6 @@
 import { languageCode, personPayload } from "./directory";
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import {
   B,
   Box,
@@ -173,17 +174,14 @@ export function ImportContacts() {
     );
     go(2);
   }
-  const edit = (i: number, address: string, field = "E-mail") =>
-    update({
-      rows: [
-        columns,
-        ...rows.map((row, j) =>
-          j === i
-            ? row.map((v, k) => (k === b.mapping.indexOf(field) ? address : v))
-            : row,
-        ),
-      ],
-    });
+  const edit = (i: number, address: string, field = "E-mail") => {
+    const column = b.mapping.indexOf(field);
+    const corrected = rows.map((row, j) =>
+      i === j ? row.map((v, k) => (k === column ? address : v)) : row,
+    );
+    // Finish the layout-effect save before an immediate reload after an input event.
+    flushSync(() => update({ rows: [columns, ...corrected] }));
+  };
   const repair = id === 59;
   return (
     <>
