@@ -3384,3 +3384,28 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
 .apiDesk>section .scroll{border:1px solid var(--line);border-radius:.5em}
 .apiDesk>section table td{border-inline-end:1px solid var(--line)}
 @media(max-width:620px){.keyPermissions{grid-template-columns:1fr}}
+
+.rolePath{padding:1em 1.4em 0;font-size:.86em;color:var(--ink)}
+.rolePath a{color:inherit;text-decoration:none}
+.rolePeople{min-width:0}
+.rolePeople label{position:relative;display:block;margin:1em 0}
+.rolePeople label svg{position:absolute;left:.7em;top:50%;transform:translateY(-50%);pointer-events:none}
+.rolePeople input[type=search]{padding-inline-start:2.4em;width:100%;min-width:0}
+.rolePeople>a{display:inline-block;margin-top:1em}
+.rolePerson:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.65em;border-bottom:1px solid var(--line);padding:.8em .65em;overflow-wrap:anywhere}
+.rolePerson[aria-current]{background:var(--sel)}
+.rolePerson span small{display:block;margin-top:.18em}
+.rolePerson>small{max-width:7.6em}
+.roleDesk>section h3 svg{vertical-align:middle}
+@media(min-width:1301px){
+ main[data-screen="49"] .grid.roleDesk{min-height:calc(100dvh - 9.1em)}
+ .roleDesk>nav .rolePeople{font-size:.89em}
+ .roleDesk>nav .rolePerson{margin-inline:-.75em;min-height:4.08em}
+ .roleDesk>section td:nth-child(2),.roleDesk>section th:nth-child(2){text-align:left}
+ .roleDesk>section td:first-child .row{gap:.4em;font-weight:650;flex-wrap:nowrap}
+ .roleDesk>section td:has(:checked){background:transparent}
+ .roleDesk>section .scroll:has([name=p00]) td{height:3.4em}
+ .roleDesk>section .scroll:has([name=p00]) :is(td,th){padding-inline:.4em}
+ .roleDesk>section hr{margin-block:1.15em}
+ .roleDesk>aside #rolePreview:not(.changed){background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding-inline:0}
+}

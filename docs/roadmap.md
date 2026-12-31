@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968364) · 530/530 prób prototypu, **0/67 identycznych PNG**. [Foundation cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968354) · 9/9 zadań, 505 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968364) · 530/530 prób prototypu, **0/67 identycznych PNG**. [Foundation 205ed19](https://github.com/Lipskus/MailLido/actions/runs/52908457676) · 9/9 zadań, 508 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2366,7 +2366,7 @@ Ekran symulacji pozwala wybrać dziesięć osobnych zakresów pracy na kontaktac
 
 ### F3 · przekazanie własności w v1
 
-[Foundation przed zmianą](https://github.com/Lipskus/MailLido/actions/runs/52906968354) przeszło 9/9. Starszy endpoint pozwalał przekazać rolę bez akceptacji. Po zmianie POST `/api/v1/team/transfer/` zwraca 202 i identyfikator propozycji. Dotychczasowe klienty oczekujące natychmiastowej zmiany muszą obsłużyć ten stan. GET zwraca propozycje uczestnika. POST `/api/v1/team/transfer/resolve/` przyjmuje `offer` i `action` (accept, decline lub cancel). Tylko przyjęcie przez następcę zmienia role i kończy obie sesje. Oba API sprawdzają konkurencyjne propozycje pod blokadą organizacji. Zmiana wymaga migracji accounts 0008. Weryfikacja nowego kontraktu i testów w toku.
+[Foundation przed zmianą](https://github.com/Lipskus/MailLido/actions/runs/52906968354) przeszło 9/9. Starszy endpoint pozwalał przekazać rolę bez akceptacji. Po zmianie POST `/api/v1/team/transfer/` zwraca 202 i identyfikator propozycji. Dotychczasowe klienty oczekujące natychmiastowej zmiany muszą obsłużyć ten stan. GET zwraca propozycje uczestnika. POST `/api/v1/team/transfer/resolve/` przyjmuje `offer` i `action` (accept, decline lub cancel). Tylko przyjęcie przez następcę zmienia role i kończy obie sesje. Oba API sprawdzają konkurencyjne propozycje pod blokadą organizacji. Zmiana wymaga migracji accounts 0008. Kontrakt i testy przeszły na 205ed19.
 
 ### F3 · przekazanie w CRM
 
@@ -2375,3 +2375,11 @@ W Zespole właściciel wybiera osobę i proponuje zmianę. W Sesjach następca s
 ### F2 · pomiar cbafa6c
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52906968364) · 530/530. Rejestr 59 scenariuszy obejmuje 452 testy ze 113 plików. Przeglądarka odczytała 76 par z porównywarki. Po odświeżeniu zmieniły się 33 obrazy, po ustabilizowaniu 59/59 bez zmian. Średni udział dużych różnic względem F1 wzrósł z 13,77% do 13,87%. Największy wzrost na 49 (+3,94 p.p.) i 41 (+1,72 p.p.). Kontrola 268 układów nie zgłosiła przesłonięć ani ucięć kontrolek. Odbiór wizualny otwarty.
+
+### F3 · potwierdzenie przekazania własności
+
+[Foundation 205ed19](https://github.com/Lipskus/MailLido/actions/runs/52908457676) · 9/9. Backend 508/508, CRM 16/16, odzyskiwanie i własność 5/5, usługa publiczna 46/46. Dwa profile Chromium potwierdziły utrzymanie obu sesji przy zamknięciu dialogu i ich zakończenie dopiero po przyjęciu. Sprawdzono kontrakt OpenAPI i typy TypeScript. Integracja potwierdziła 15 języków, ponowienie zdarzeń po awarii i brak prób SMTP. Bez wdrożenia na serwer.
+
+### F2 · 49 · role i uprawnienia
+
+Dodano wyszukiwanie członków po nazwie, adresie i roli, osobną kolumnę obszaru, tabelę dostępu do poczty i ścieżkę powrotu do zespołu. Test 35 sprawdza zachowanie niezapisanej zmiany Ewy podczas filtrowania. Pomiar po zmianie w toku.

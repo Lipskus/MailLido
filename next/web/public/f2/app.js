@@ -1848,6 +1848,15 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
  if(e.target.closest('dialog .newRecord'))return
+ if(e.target.id==='roleFilter'){
+  const filter=e.target.value.trim().toLocaleLowerCase('pl')
+  const list=e.target.closest('.rolePeople')
+  for(const item of list.querySelectorAll('.rolePerson')){
+   item.hidden=![...item.querySelectorAll('b,small')].some(part=>part.textContent.toLocaleLowerCase('pl').includes(filter))
+  }
+  list.querySelector('[role=status]').hidden=!!list.querySelector('.rolePerson:not([hidden])')
+  return
+ }
  const {name,value,checked}=e.target
  if(s.workspace)return
  if(id===59&&name==='zone')e.target.removeAttribute('aria-invalid')
@@ -4824,17 +4833,29 @@ function rolePreview(next){
 function permissionsDesk(intro,log){
  const rows=permissionAreas.map((name,i)=>[name,...permissionActions.map((right,j)=>
   '<input type="checkbox" aria-label="'+name+' · '+right+'" name="p'+i+j+'" '+(i<3&&j===0?'checked':'')+'>')])
- const people=stack(heading('Członkowie zespołu'),row(ava(ewa),ewa),tag('Sprzedaż'),link(48,'Organizacja i zespół'))
- const main=stack(between(heading('Sprzedaż · Ewa Lis'),save('Zapisz zmiany')),log,
- table('Obszar|'+permissionActions.join('|'),rows),heading('Skrzynki'),s.shareMail?'Udostępniono rozmowę z Martą':'Brak dostępu',extraPanel(49))
+ const role=s.workspaceOwner===ewa?'Właściciel':s.workspaceOwner===adam?'Administrator':'Sprzedaż'
+ const members=[[ewa,'ewa@zespol.example',role],[adam,'adam@zespol.example',s.workspaceOwner===ewa?'Administrator':'Właściciel'],
+  ...(s.joinedTeam||[]).map(p=>[p.invite.split('@')[0],p.invite,p.role])]
+ const people='<div class="rolePeople">'+heading('Członkowie zespołu ('+members.length+')')+
+  '<label>'+icon('search')+'<input type="search" id="roleFilter" aria-label="Szukaj w zespole" placeholder="Szukaj w zespole…"></label>'+
+  members.map(([name,address,job],i)=>'<div class="rolePerson" '+(!i?'aria-current="true"':'')+'>'+ava(name,i?'assigneeSlate':'assigneeGreen')+
+   '<span><b>'+esc(name)+'</b><small>'+esc(address)+'</small></span><small>'+esc(job)+'</small></div>').join('')+
+  '<p role="status" hidden>Brak pasujących osób.</p>'+link(48,'Organizacja i zespół')+'</div>'
+ const sharedMail=s.shareMail&&!s.lockPeer
+ const main=stack(between(row('<b>Rola</b>',tag(role),ewa),save('Zapisz zmiany')),log,
+ table('Obszar|Uprawnienie|'+permissionActions.join('|'),rows.map((r,i)=>[
+  row(icon(i<3?'contacts':i===3?'send':'upload'),i<3?'CRM':i===3?'Kampanie':'Eksporty'),...r])),
+ '<hr>',heading(icon('mail')+' Uprawnienia do skrzynek pocztowych'),
+ table('Skrzynki|Odczyt|Odpowiedź|Zakres',[[esc(email),sharedMail?'Tak':'Brak dostępu',
+  sharedMail&&s.allowReply?'Tak':'Nie',sharedMail?'Rozmowa z Martą':'—']]),'<hr>',extraPanel(49))
  const rights=roleRights()
  const impact='<div id="rolePreview" aria-live="polite" aria-atomic="true">'+rolePreview(rights)+'</div>'
  const delegation='<div class="delegationImpact">'+icon('caution')+' <b>'+(s.withdrawn?'Delegacja cofnięta':'Po cofnięciu delegacji')+'</b><p>'+
   (s.withdrawn?'Adam nie może tworzyć szans ani pobierać eksportów.':'Adam straci możliwość tworzenia szans i pobierania eksportów.')+
   (s.exportJob&&!s.withdrawn?' Eksport „'+esc(s.exportJob.scope)+'” zostanie zablokowany.':'')+'</p></div>'
- const detail=stack(heading('Zapisany zakres roli'),rights.length?rights.map(x=>'<p>'+esc(x)+'</p>').join(''):'Brak uprawnień',
+ const detail=stack(heading('Szczegóły roli'),row(icon('user'),'<b>'+esc(role)+'</b>'),heading('Zapisany zakres roli'),rights.length?rights.map(x=>'<p>'+esc(x)+'</p>').join(''):'Brak uprawnień',
  impact,'<hr>',heading('Wpływ na pracę'),s.exportJob?between('Eksport Adama',esc(s.exportJob.state)):'Brak zlecenia eksportu',s.shareMail&&!s.lockPeer?'Rozmowa z Martą · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):'Rozmowa z Martą · brak dostępu','Dostęp do rozmowy ustawiasz osobno.',delegation,link(50,'Historia zmian'))
- return intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
+ return '<div class="rolePath">'+link(48,'Ustawienia')+' / Zespół</div>'+intro+'<div class="grid roleDesk"><nav>'+people+'</nav><section>'+main+'</section><aside>'+detail+'</aside></div>'
 }
 function issueDemoInvite(draft){
  const issuedAt=Date.now()
