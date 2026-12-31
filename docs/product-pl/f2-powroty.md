@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 5aad066](https://github.com/Lipskus/MailLido/actions/runs/53002750975) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy a1e4e21](https://github.com/Lipskus/MailLido/actions/runs/53004938771) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -26,7 +26,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L522)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L549)|Pierwszeństwo kampanii|03|„Pauza”|0.950%|
 |[18](../../next/web/tests/f2-scenarios.spec.ts#L573)|Nieznany wynik|27|„Rozliczono #P-1042”|1.574%|
-|[19](../../next/web/tests/f2-scenarios.spec.ts#L599)|Dwie waluty|31|„Ponownie otwarta”|0.473%|
+|[19](../../next/web/tests/f2-scenarios.spec.ts#L599)|Dwie waluty|31|„Ponownie otwarta”|0.471%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L627)|Spotkanie nocne|33|„Kontynuacja”|3.926%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L649)|Pauza reguły|32|„Telefon po odpowiedzi”|0.623%|
 |[22](../../next/web/tests/f2-scenarios.spec.ts#L679)|Odwołanie klucza|41|„Unieważniony”|0%|
@@ -76,4 +76,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[5aad066](https://github.com/Lipskus/MailLido/actions/runs/53002750975) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[a1e4e21](https://github.com/Lipskus/MailLido/actions/runs/53004938771) · Po ustabilizowaniu wszystkie 59 par było identycznych. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
