@@ -2007,3 +2007,11 @@ Lista punktowana, numeracja i cytowanie obejmują zaznaczone wiersze. Ponowne u�
 ### F3 · A3 · wynik współbieżności
 
 [Backend 4313108](https://github.com/Lipskus/MailLido/actions/runs/52881106730/job/163709769632) przeszedł 420/420 testów, w tym równoczesne utworzenie profilu i równoczesną zmianę zapisanej wersji.
+
+### F2 · 02 · karta kontaktu i materiały
+
+Historia kontaktu i dokumenty prowadzą do wskazanej wersji bez odziedziczonego folderu i filtra. Dodano ikony zdarzeń oraz przejście od planowania telefonu do przypisanego zadania. Lokalna próba obejmuje PL, EN, archiwum, powroty do karty i zadanie Ewy. [1c922e0](https://github.com/Lipskus/MailLido/actions/runs/52880179245) przeszedł 479/479 prób po rozdzieleniu wyboru stanowiska i liczby miejsc. Próba dokumentów czeka na CI.
+
+### F3 · potwierdzenie A3
+
+[4313108](https://github.com/Lipskus/MailLido/actions/runs/52881106730) zakończył 9/9 zadań. Próba automatycznego ukrywania danych dotyczy późniejszej wersji.

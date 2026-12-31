@@ -381,7 +381,7 @@ function header(){
 const title=(t,...actions)=>'<div class="bar"><h1>'+t+'</h1>'+actions.join('')+'</div>'
 const spacer='<span class="grow"></span>'
 const tabs=items=>'<div class="tabs">'+items.map(x=>link(x[0],x[1]||names[x[0]-1],id===x[0]?'active':'')).join('')+'</div>'
-const event=(t,body,time='',on=false)=>'<div class="event"><div class="'+(on?'activeBg':'')+'"><time>'+time+'</time><strong>'+t+'</strong><p>'+body+'</p></div></div>'
+const event=(t,body,time='',on=false,symbol='')=>'<div class="event'+(symbol?' typedEvent':'')+'">'+(symbol?'<span class="eventIcon">'+icon(symbol)+'</span>':'')+'<div class="'+(on?'activeBg':'')+'"><time>'+time+'</time><strong>'+t+'</strong><p>'+body+'</p></div></div>'
 function callTitle(i=0,de=false){
  const name=i?customer(i):directoryName()
  if(!i&&name===marta)return de?'Marta anrufen':'Telefon do Marty'
@@ -669,13 +669,18 @@ function currentEmployer(port='Port'){
  return s.affiliation&&s.affiliation!=='Port'?esc(s.affiliation):link(7,port)
 }
 function card(){
- const offerFile=libraryFiles()[0]
+ const files=libraryFiles(),offerFile=files[0]
+ const documents='<div class="cardFiles">'+portMaterials.map(index=>{
+  const [name,version,access,size,date]=files[index]
+  const title=access==='Zespół'?btn('openMaterial:'+index,icon('file')+' '+name,'flat'):esc(name)
+  return '<div>'+title+'<small>'+version+' · '+size+' · '+date+(index===1?' · '+(s.retired?'Wycofana':'Archiwum'):'')+'</small></div>'
+ }).join('')+'</div>'
  const stageNumber=Math.min(5,stageOrder().indexOf(s.stage)+1)
  const stageMeter='<div class="contactStages" role="progressbar" aria-label="Etap szansy" aria-valuetext="'+esc(s.stage)+'" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+stageNumber+'">'+
   Array.from({length:5},(_,i)=>'<span class="'+(i<stageNumber?(s.stage==='Przegrane'?'closedLost':'reached'):'')+'"></span>').join('')+'</div>'
  const moved=s.affiliation&&s.affiliation!=='Port'
- const phoneEvent=s.task?event('Telefon · '+esc(s.task.owner),icon('date')+' '+esc(s.task.when)+(s.task.result?'<br>'+esc(s.task.result):''),'10:41'):''
- const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42')).join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true)+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',link(15,offerFile[0])+' ('+offerFile[3]+')','16:27')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20')
+ const phoneEvent=s.task?event('Telefon · '+esc(s.task.owner),icon('date')+' '+esc(s.task.when)+(s.task.result?'<br>'+esc(s.task.result):''),'10:41',false,'date'):''
+ const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).filter(Boolean).slice().reverse().map(body=>event('Adam Kowalski wysłał odpowiedź',esc(body),'10:42',false,'send')).join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true,'mail')+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15',false,'send')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',btn('openMaterial:0',offerFile[0],'flat')+' ('+offerFile[3]+')','16:27',false,'file')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04',false,'file')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20',false,'send')
  const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',adam],['send','Źródło','Polecenie']]
  if(s.fields[5]?.alternate)details.splice(1,0,['mail','Dodatkowy e-mail',s.fields[5].alternate])
  if(s.fields[5]?.street)details.push(['pin','Adres główny',s.fields[5].street])
@@ -689,10 +694,10 @@ function card(){
   (moved?'<hr>Poprzednie powiązania<br>'+link(7,'Port ↗'):'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska'))
  const navigation=tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']]).replace('</div>',btn('contactLog','Historia','flat')+'</div>')
  const timeline=navigation+row('<input class="grow" name="memo" value="'+esc(s.cardMemo||'')+'" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note',icon('file')+' Zapisz notatkę'))+
-  '<h3>Dzisiaj, 21 stycznia 2025</h3><div class="contactHistory">'+s.notes.map(n=>event(adam,esc(n))).join('')+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
- const context=mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+link(32,'Zobacz zadania'))+
+  '<h3>Dzisiaj, 21 stycznia 2025</h3><div class="contactHistory">'+s.notes.map(n=>event(adam,esc(n),'',false,'file')).join('')+history+'<section id="contactLog" tabindex="-1">'+extraPanel(2)+'</section></div>'
+ const context=mint('<b>'+icon('date')+' Najbliższe działanie</b><div>'+taskLine()+'</div>'+row(s.task?btn('openJob:0','Otwórz telefon','flat small'):btn('task','Zaplanuj telefon','small'),link(32,'Zobacz zadania','small')))+
   '<hr><b>'+icon('archive')+' Szansa sprzedaży'+(moved?' · Port':'')+'</b>'+heading(link(31,offer,'clean'))+'<h2 class="green">'+primaryValue()+'</h2><p>Etap　　 <b>'+esc(s.stage)+'</b></p>'+stageMeter+'<p>'+icon('user')+' Właściciel　　 '+esc(s.assignedDeals?.primary||adam)+'</p><hr>'+
-  '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b><p>'+link(15,offerFile[0])+' ('+offerFile[3]+')</p>'
+  '<b>'+icon('send')+' '+link(3,'Kampania · Porty')+'</b><p class="warning">Krok 3 zatrzymany · odpowiedź</p><p>✓　Krok 1: Wysłany (17 stycznia)</p><p>✓　Krok 2: Wysłany (21 stycznia)</p><hr><b>'+icon('file')+' Dokumenty</b>'+documents
  return title(link(5,'←　Kontakty','clean')+' / '+esc(directoryName()),spacer,link(14,icon('mail')+' Napisz','primary'),btn('call',icon('phone')+' Zapisz rozmowę'),btn('task','＋ Zadanie'))+
   '<div class="grid contact"><aside>'+profile+'</aside><section class="stack">'+timeline+'</section><aside class="stack">'+context+'</aside></div>'
 }

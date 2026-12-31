@@ -2784,3 +2784,18 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  main[data-screen="1"] .thread>.mailtext{min-height:0;padding-block:.2em}
  main[data-screen="1"] .thread .reply>*+*{margin-top:.26em}
 }
+
+.contactHistory .typedEvent::before{display:none}
+.contactHistory .eventIcon{position:absolute;top:.5em;left:-1em;border:1px solid var(--line);width:2em;height:2em;display:grid;place-items:center;background:var(--bg);color:var(--accent);border-radius:50%}
+.contactHistory .eventIcon svg{width:1.04em;height:1.04em}
+.contactHistory [data-action="openMaterial:0"]{color:var(--accent);padding:0;text-decoration:underline}
+.cardFiles>div{padding:.49em 0;border-bottom:1px solid var(--line)}
+.cardFiles button.flat{padding:0;white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left;color:var(--accent)}
+.cardFiles svg{color:#c64343}
+.cardFiles small{display:block;padding-left:1.8em}
+@media(min-width:1051px){
+ .contact aside:last-child .cardFiles{margin-top:.25em}
+ .contact>aside:first-child dl{gap:.34em .2em}
+ .contact>aside:first-child hr{margin:.66em 0}
+ .contact>section.stack>.row{margin-block:.72em}
+}
