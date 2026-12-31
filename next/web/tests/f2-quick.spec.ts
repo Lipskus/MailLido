@@ -56,3 +56,26 @@ test('47 · third page offers shared materials only and keeps the selected versi
  await expect(page.locator('.thread')).toContainText('Wojciech Szymański')
  await expect(page.locator('.thread')).not.toContainText('Prezentacja_MarinaKeeper.pdf')
 })
+
+for(const all of [false,true])test('47 · scope of an objection survives reload on page three · '+all,async({page})=>{
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]:visible').first().click()
+ await page.goto('/f2/#/poczta/marta')
+ for(const k of ['mailSize','mailPage:1','mailPage:2','quickMenu','quickPick:4'])await hit(k)
+ const scope=all?'Cała poczta wychodząca':'Marketing'
+ await page.locator('dialog [name=quickScope]').selectOption(scope)
+ await page.locator('dialog [name=quickReason]').fill('Prośba adresata')
+ await hit('quickSave:4')
+ await page.reload()
+ await expect(page.locator('.threadExtras')).toContainText(scope)
+ await page.locator('.thread [name=draft]').fill('Odpowiedź na zgłoszenie')
+ await hit('send')
+ if(all){
+  await expect(page.getByRole('status')).toContainText('Wysyłka zablokowana')
+  await expect(page.locator('.thread [name=draft]')).toHaveValue('Odpowiedź na zgłoszenie')
+  await expect(page.locator('.thread .messageBody')).toHaveCount(0)
+ }else await expect(page.locator('.thread .messageBody')).toHaveCount(1)
+ await page.goto('/f2/#/blokady-i-archiwum')
+ await page.locator('[name=blockScope]').selectOption(all?'Wszystkie':'Marketing')
+ await hit('filterBlocks')
+ await expect(page.locator('[data-action="pickBlock:person-8"]')).toBeVisible()
+})

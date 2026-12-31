@@ -148,7 +148,7 @@ function handlePeer(data){
     case 'send':
      if(!s.shareMail||(team?.remote&&!s.allowReply))break
      if(inactiveAccount(email)){message='Skrzynka jest nieaktywna.';break}
-     if(s.rules?.all||s.archived){message='Wysyłka zablokowana';break}
+     if(directHold(s.mail)){message='Wysyłka zablokowana';break}
      if(s.unknown)message='Nieznany wynik #P-1042'
      else if(sameResolvedAttempt(data.body))message='Sprawdź decyzję dla #P-1042'
      else if(data.version!==(s.sequence||0))message='Rozmowa zmieniona. Przeczytaj odpowiedź.'
@@ -565,13 +565,13 @@ function quickDocuments(i){
 function quickDialog(i,n,c){
  const done=c.quick?.[n]
  if(s.withdrawn&&!done)return show(heading('Delegacja cofnięta · działanie niedostępne'))
- const consequences=['Nowa szansa z terminem. Bez wysyłki.','Jedno zadanie telefoniczne.','Wybierz wersję dokumentu. Dopisanie do szkicu, bez wysyłki.','Zakończ udział w Porty. Inne szanse bez zmian.','Zablokuj marketing dla jednego adresu. Źródło: odpowiedź w wątku.','Nowy kontakt bez udziału w kampanii.']
+ const consequences=['Nowa szansa z terminem. Bez wysyłki.','Jedno zadanie telefoniczne.','Wybierz wersję dokumentu. Dopisanie do szkicu, bez wysyłki.','Zakończ udział w Porty. Inne szanse bez zmian.','Źródło: odpowiedź w wątku. Blokada dotyczy tej osoby. Zaplanowane pozycje w Porty: '+Number(cohort().records[i]?.status==='Zaplanowano')+'.','Nowy kontakt bez udziału w kampanii.']
  const fields=[
  ()=>input('dealName','Nazwa szansy')+input('quickWhen','Termin','','date'),
  ()=>input('quickPhone','Numer','','tel')+input('quickWhen','Termin','','datetime-local')+select('quickOwner','Wykonawca',[adam,ewa]),
  ()=>select('quickDocument','Dokument i wersja',quickDocuments(i).map(item=>item.label))+area('quickBody','Dopisz do szkicu','Przesyłam materiały zgodnie z ustaleniami.'),
  ()=>input('quickReason','Powód odmowy'),
- ()=>input('quickReason','Treść sprzeciwu'),
+ ()=>select('quickScope','Zakres blokady',['Marketing','Cała poczta wychodząca'])+input('quickReason','Treść sprzeciwu'),
  ()=>input('quickName','Imię i nazwisko')+input('quickEmail','E-mail','','email')]
  return show(stack(heading(quickKinds[n]),esc((i?customer(i):directoryName())+' · '+contactMail(i)),consequences[n],c.task?'Istniejące zadanie: '+esc(c.task.when):'Brak zadania',done?tag('Zapisano · '+esc(done)):n===1&&c.task?'Otwórz istniejące zadanie.':stack(fields[n](),btn('quickSave:'+n,'Potwierdź','primary'))))
 }
@@ -602,7 +602,15 @@ function commitQuick(i,n,c){
   if(!reason)return notice('Podaj uzasadnienie.')
   summary=reason
   if(n===4){
-   recordRestriction('Sprzeciw w rozmowie',i)
+   const scope=val('quickScope')
+   if(!['Marketing','Cała poczta wychodząca'].includes(scope))return notice('Wybierz zakres blokady.')
+   const stopped=Number(cohort().records[i]?.status==='Zaplanowano')
+   if(scope==='Cała poczta wychodząca'){
+    s.absoluteHolds??={}
+    s.absoluteHolds[i]=contactMail(i).trim().toLowerCase()
+   }
+   summary=scope+' · '+reason+' · Zatrzymano w planie Porty: '+stopped
+   recordRestriction('Sprzeciw w rozmowie · '+summary,i)
    s.blockedPeople=[...new Set([...(s.blockedPeople||[]),i])]
    if(!i)s.stop=true
   }
@@ -1630,7 +1638,7 @@ function action(a,k){
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
  case 'send':
    if(inactiveAccount(threadMailbox(i)))return notice('Skrzynka jest nieaktywna.')
-   if(!i&&(s.rules?.all||s.archived))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
+   if(directHold(contactMail(i)))return notice('Wysyłka zablokowana · sprawdź kartę kontaktu.')
    if(['Kosz','Archiwum'].includes(c.folder))return notice('Przywróć rozmowę przed wysłaniem.')
    if(!i&&(s.unknown||sameResolvedAttempt(c.draft))){s.attemptIndex=0;s.attemptFilter='all';location.hash=url(27);break}
    if(!i&&s.changed){dialog.close();return show((s.messages?.length?'Nowa odpowiedź: '+esc(s.messages.at(-1)):'Marta: Proszę o potwierdzenie godziny.')+btn('ack','Przeczytano'))}
@@ -2226,7 +2234,7 @@ function sharedOptOut(){
  return new URLSearchParams(location.hash.split('?')[1]).get('scope')==='office'
 }
 function outreachReason(kind,d){
- if(d.all)return 'Zakaz całej wysyłki'
+ if(d.all||s.absoluteHolds?.[0])return 'Zakaz całej wysyłki'
  if(s.archived)return 'Kontakt w archiwum'
  if(kind==='Korespondencja')return ''
  if(s.stop||s.unsub||s.mail.toLowerCase()==='biuro@port.example'||(s.officeStopped&&s.mail.toLowerCase()==='biuro@marina.example'))return 'Sprzeciw'
@@ -2453,10 +2461,10 @@ function restrictionRecords(){
  if(s.officeStopped)rows.push({key:'marina',address:'biuro@marina.example',company:'Marina',reason:s.officePending?'Sprzeciw · oczekuje':'Sprzeciw · wcześniejszy list',source:'Adres ogólny'})
  if(s.stop||s.unsub||s.rules?.all||s.blockedPeople?.includes(0))rows.push({
   key:'person',address:s.mail,name:directoryName(),company:s.affiliation||'Port',reason:s.pending?'STOP · oczekuje':s.stop||s.unsub?'STOP':'Blokada kontaktu',
-  scope:s.rules?.all?'Wszystkie':'Marketing',source:s.unsub?'Rezygnacja':s.merged?'Import':'Kontakt',person:0})
+  scope:s.rules?.all||s.absoluteHolds?.[0]?'Wszystkie':'Marketing',source:s.unsub?'Rezygnacja':s.merged?'Import':'Kontakt',person:0})
  for(const i of new Set(s.blockedPeople||[])){
   if(!i)continue
-  rows.push({key:'person-'+i,address:contactMail(i),name:audience[i].name,company:audience[i].company,reason:'STOP',source:mergedPair(i)?'Import':'Kontakt',person:i})
+  rows.push({key:'person-'+i,address:contactMail(i),name:audience[i].name,company:audience[i].company,reason:'STOP',scope:s.absoluteHolds?.[i]?'Wszystkie':'Marketing',source:mergedPair(i)?'Import':'Kontakt',person:i})
  }
  for(const i of mergePeople){
   const pair=mergedPair(i)
@@ -5259,8 +5267,10 @@ function authView(name,...parts){
  return '<section class="auth stack"><img alt="MailLido" src="logo.svg"><h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
 }
 function directHold(address){
- if(!s.rules?.all&&!s.archived)return false
  const normalized=address.trim().toLowerCase()
+ if(normalized&&Object.entries(s.absoluteHolds||{}).some(([i,original])=>original===normalized||
+   contactMail(+i).trim().toLowerCase()===normalized||(+i===0&&s.fields[5]?.alternate?.trim().toLowerCase()===normalized)))return true
+ if(!s.rules?.all&&!s.archived)return false
  return !!normalized&&[s.mail,s.fields[5]?.alternate,...(s.restrictionEvents||[]).filter(r=>r.person===0).map(r=>r.address)]
   .some(x=>x&&x.trim().toLowerCase()===normalized)
 }
@@ -6554,7 +6564,7 @@ function extra(a,k){
    const meeting=s.meetings?.find(m=>m.key===s.editMeeting)
    if(!meeting||meeting.invited)return notice('Brak nowego terminu do wysłania.')
    if(!meeting.guest?.address||meeting.guest.address.toLowerCase()!==s.mail.toLowerCase())return notice('Sprawdź adres uczestnika i zapisz nową wersję.')
-   if(s.rules?.all||s.archived||inactiveAccount(email))return notice('Sprawdź blokadę kontaktu i skrzynkę.')
+   if(directHold(s.mail)||inactiveAccount(email))return notice('Sprawdź blokadę kontaktu i skrzynkę.')
    const {date,time,subject,len}=meeting
    meeting.lastInvitation={date,time,subject,len}
    meeting.invited=true
