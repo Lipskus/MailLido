@@ -370,3 +370,39 @@ test('38 · obciążenie skrzynek i dni tygodnia po pauzie oraz zamknięciu doby
  await expect(usage.first()).toHaveText('Porty · 21–24 sty · 100 / 160 (63%)')
  await expect(usage.last()).toHaveText('Porty · 21–24 sty · 0 / 160 (0%)')
 })
+
+test('38 · strzałki zmieniają partię i podgląd bez opuszczania grupy przycisków',async({page})=>{
+ await page.goto('/f2/#/kolejka-wysylek')
+ const choices=page.locator('.dispatchRows [name=queueChoice]')
+ expect(await choices.count()).toBeGreaterThan(2)
+ await choices.first().check()
+ await choices.first().focus()
+ for(const [index,key] of [[1,'ArrowDown'],[2,'ArrowDown'],[1,'ArrowUp']] as const){
+  await page.keyboard.press(key)
+  const selected=choices.nth(index)
+  await expect(selected).toBeFocused()
+  await expect(selected).toBeChecked()
+  const button=page.locator('[data-action="batch:'+await selected.inputValue()+'"]')
+  await expect(button).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.dispatchRows aside')).toContainText((await button.innerText()).trim())
+ }
+ const id=await choices.nth(1).inputValue()
+ await page.reload()
+ await expect(page.locator('[name=queueChoice]:checked')).toHaveValue(id)
+})
+
+test('38 · ikona nie zasłania tekstu w wyszukiwarkach kolejki i szans',async({page})=>{
+ for(const [route,name] of [['kolejka-wysylek','queueTerm'],['szanse-lista-i-etapy','salesText']]){
+  await page.goto('/f2/#/'+route)
+  const input=page.locator('input[name="'+name+'"]')
+  await input.fill('Port')
+  for(const width of [320,720,901,1200,1350,1586,1920]){
+   await page.setViewportSize({width,height:900})
+   const space=await input.evaluate(el=>{
+    const icon=el.closest('label')!.querySelector('svg')!
+    return el.getBoundingClientRect().left+parseFloat(getComputedStyle(el).paddingLeft)-icon.getBoundingClientRect().right
+   })
+   expect(space,name+' '+width).toBeGreaterThanOrEqual(2)
+  }
+ }
+})

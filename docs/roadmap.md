@@ -8,10 +8,10 @@
 
 ## Dwa pakiety prac
 
-1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. W tej zmianie uwzględniono zawijanie etykiet, pliki PDF, sortowanie, kalendarz i historię jednego obiektu w audycie.
-2. **Weryfikacja F2 i F3.** Testy przeglądarkowe, ponowny pomiar obrazów i sprawdzenie zaplecza w GitHub Actions. Wszystkie 59 scenariuszy przeszło również kontrolę po odświeżeniu przy 320, 901 i 1280 px. Potwierdzono wybór formatu daty oraz powrót z powiązanego zdarzenia w audycie.
+1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. Wspólny pakiet obejmuje też wybór źródła danych na 13, zmianę partii na 26, wyszukiwanie telefonu na 30, odróżnianie kopii z tej samej sekundy na 55 i przechodzenie między sprawami na 67.
+2. **Weryfikacja F2 i F3.** Testy przeglądarkowe, ponowny pomiar obrazów i sprawdzenie zaplecza w GitHub Actions. Wszystkie 59 scenariuszy przeszło również kontrolę po odświeżeniu przy 320, 901 i 1280 px. Potwierdzono wybór formatu daty oraz powrót z powiązanego zdarzenia w audycie. Trwa weryfikacja zmian 13, 26, 30, 55 i 67.
 
-Lokalnie przeszło 86/86 testów. Po poprawkach sprawdzono 67 ekranów na 19 szerokościach od 320 do 1680 px. W 1273 pomiarach nie wykryto wyjścia dokumentu poza szerokość okna ani błędów badanych kontrolek. Próba dotyczy widoków początkowych i nie oznacza odbioru 1:1.
+[Lokalna kontrola układu](product-pl/f2.md#kontrola-67-ekranów-na-19-szerokościach) obejmuje 1273 pomiary. Wyniki dotyczą widoków początkowych i nie oznaczają odbioru 1:1.
 
 **Co pozostaje do odbioru**
 

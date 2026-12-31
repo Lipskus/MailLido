@@ -52,3 +52,22 @@ test('27 · agenda details return to the selected record after moving to the nex
   }
  }
 })
+
+test('27 · Escape przywraca wiersz z panelu również przy 1024 i 1586 px',async({page})=>{
+ test.setTimeout(80000)
+ const routes:[string,string,number][]=[...choices,['dzisiaj','agendaItem:1',0],['tryb-ciemny','agendaItem:1',0]]
+ for(const width of [1024,1586]){
+  await page.setViewportSize({width,height:820})
+  for(const [route,key,index] of routes){
+   await page.goto('/f2/#/'+route)
+   const origin=page.locator('[data-action="'+key+'"]').nth(index)
+   await origin.press('Enter',{timeout:5000})
+   const focused=page.locator('main [tabindex="-1"]:focus')
+   await expect(focused,route).toHaveCount(1)
+   await expect(focused,route).toBeInViewport()
+   await page.keyboard.press('Escape')
+   await expect(origin,route).toBeFocused()
+   await expect(origin,route).toBeInViewport()
+  }
+ }
+})

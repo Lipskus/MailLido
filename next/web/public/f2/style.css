@@ -3254,8 +3254,8 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="13"] .mergeDesk .mergeReview>small{font-size:.87em;margin-block:.22em .55em}
  main[data-screen="13"] .mergeDesk .mergeReview table{width:100%;margin-inline:0}
  main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.67em .42em;background:var(--bg)}
- main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.58em .44em}
- main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.45em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.5em .44em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.53em}
  main[data-screen="13"] .mergeDesk .mergeReview td button{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:flex-start;gap:.45em;padding:.22em 0;line-height:1.26}
  main[data-screen="13"] .mergeDesk .mergeReview td button:hover{text-decoration:underline}
  main[data-screen="13"] .mergeDesk .mergeReview td button:before{width:1.1em;height:1.1em;margin:0;background:var(--bg)}
@@ -3999,7 +3999,7 @@ main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.44em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaName{font-weight:550}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaCompany{font-weight:450}
- main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10em minmax(0,1fr);padding-block:.22em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10.9em minmax(0,1fr);padding-block:.22em}
  main[data-screen="67"] .nightDesk>aside .agendaNavigation button{padding-inline:.72em}
  main[data-screen="67"] .nightDesk>aside .agendaHeadline{line-height:1.24}
 }
@@ -4329,7 +4329,7 @@ main>.auth .passwordLine input{padding-right:3.1em}
 /* Filtry szans, wybrana para kopii i agenda na szerokim ekranie. */
 .dealActions{display:contents}
 @media(min-width:1350px){
- main[data-screen="30"] .dealList section>.stack>.row:first-child{display:flex;flex-wrap:wrap;padding-block:1.32em .32em;gap:.42em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{display:flex;flex-wrap:wrap;padding-block:1.42em .32em;gap:.42em}
  main[data-screen="30"] .dealList .dealActions{display:inline-flex;gap:.45em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child label:has([name=salesText]){flex:1 0 11.6em;min-width:0}
  main[data-screen="30"] .dealList section>.stack>.row:first-child label:has(select){flex:none;padding-left:.56em;max-width:none}
@@ -4724,7 +4724,7 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
  main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(3){width:18%}
  main[data-screen="26"] .dispatchRows .batchState[data-held=false]:before{color:var(--ink);border-width:1px;background:linear-gradient(currentColor,currentColor) center 25% / 1px 35% no-repeat,linear-gradient(35deg,transparent 42%,currentColor 43% 60%,transparent 61%) 72% 68% / 42% 42% no-repeat}
  main[data-screen="55"] .backupDesk aside .pairSummary a.primary svg{width:1.2em;height:1.2em}
- main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{font-size:.94em;padding:.2em .56em;border-radius:.42em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{font-weight:600;background:var(--sel);font-size:.94em;padding:.2em .56em;border-radius:.42em}
  main[data-screen="55"] .backupDesk aside .pairArchive td:first-child .current{border-color:transparent}
 }
 
@@ -4794,3 +4794,17 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
 @media(max-width:760px){
  .planner table:has(.meeting){min-width:66em}
 }
+/* Search across the information actually shown for the opportunity. */
+.dealList label:has([name=salesText]),.dispatchRows label:has([name=queueTerm]){position:relative}
+.dealList label:has([name=salesText])>svg,.dispatchRows label:has([name=queueTerm])>svg{position:absolute;inset-inline-start:.72em;top:50%;transform:translateY(-50%);width:1.04em;height:1.04em;pointer-events:none}
+.dealList section label input[name=salesText],main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child label input[name=queueTerm]{padding-inline-start:2.38em;margin-block:0}
+.pairArchive .pairNumber{display:block;color:var(--ink);font-weight:500;letter-spacing:.04em}
+.agendaPosition{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:1350px){
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) :is(th,td){padding-block:.45em}
+}
+
+.mergeReview button[aria-pressed]:focus-visible,.dispatchRows [name=queueChoice]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mergeReview td:has(button[aria-pressed=true]){font-weight:600}
+.mergeReview td button[aria-pressed=true]{font-weight:inherit}
+.dispatchRows tr:has([name=queueChoice]:checked) td:first-child{box-shadow:inset .22em 0 var(--accent)}

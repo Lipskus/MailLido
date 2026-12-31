@@ -165,3 +165,25 @@ test('26 · powrót z podglądu pary do wybranego archiwum klawiaturą',async({p
   await expect(menu).toBeFocused()
  }
 })
+
+test('26 · dwie kopie z tej samej sekundy mają rozróżnialne nazwy i osobny wynik transferu',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-29T10:00:00Z'))
+ await page.goto('/f2/#/kopie-zapasowe')
+ const click=(action:string)=>page.locator('[data-action="'+action+'"]').first().click()
+ await click('save')
+ await click('makePair')
+ await click('partialTransfer')
+ await click('makePair')
+ await page.reload()
+ for(const archive of ['CRM','EDGE']){
+  for(const id of ['001','002']){
+   const pick=page.getByRole('button',{name:new RegExp('11:00:00 · '+archive+'-DEMO-'+id+'$')})
+   await expect(pick).toContainText('DEMO-'+id)
+   await pick.click()
+   await expect(page.locator('.pairSummary')).toContainText(archive+'-DEMO-'+id)
+   await expect(page.locator('.pairArchive [aria-pressed=true]')).toHaveCount(2)
+   if(id==='001')await expect(page.locator('.pairSummary')).toContainText('Błąd transferu')
+   else await expect(page.locator('.pairSummary')).not.toContainText('Błąd transferu')
+  }
+ }
+})

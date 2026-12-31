@@ -277,3 +277,34 @@ test('09 · źródło importu i blokada widoczne nad potwierdzeniem scalenia',as
  await preview.locator('summary').filter({hasText:'Zachowane wartości'}).click()
  await expect(preview.locator('details[open]')).toContainText('Kierowniczka zakupów')
 })
+
+test('09 · wybór źródła klawiaturą utrzymuje fokus i wymaga potwierdzenia po zmianie',async({page})=>{
+ await page.goto('/f2/#/scalanie-duplikatow')
+ const confirm=page.locator('[name=confirm]')
+ for(const action of ['mergeChoice:1','mergeCapacity:1','mergeChoice:0']){
+  const option=page.locator('[data-action="'+action+'"]')
+  await confirm.check()
+  await option.press('Enter')
+  await expect(option).toBeFocused()
+  await expect(option).toHaveAttribute('aria-pressed','true')
+  await expect(confirm).not.toBeChecked()
+ }
+ await page.reload()
+ await expect(page.locator('[data-action="mergeChoice:0"]')).toHaveAccessibleName(/Poczta/)
+ await expect(page.locator('[data-action="mergeCapacity:1"]')).toHaveAttribute('aria-pressed','true')
+ await expect(confirm).not.toBeChecked()
+})
+
+test('09 · profil z samym telefonem nie obiecuje zachowania dwóch adresów',async({page})=>{
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ await page.locator('[name=mail]').first().fill('')
+ await page.locator('[data-action=save]').first().click()
+ await page.reload()
+ await expect(page.locator('[name=mail]').first()).toHaveValue('')
+ await page.goto('/f2/#/scalanie-duplikatow')
+ const review=page.locator('.mergeReview')
+ await expect(review).toContainText('Jeden adres i ograniczenia')
+ await expect(review.locator('tr').filter({hasText:'E-mail'}).locator('.mergeKept')).toHaveText('mn@port.example')
+ await expect(review.locator('tr').filter({hasText:'Telefon'}).locator('.mergeKept')).toHaveText('+48 000 000 123')
+ await expect(review).toContainText('Blokada marketingowa')
+})

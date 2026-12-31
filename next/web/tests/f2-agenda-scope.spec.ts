@@ -365,3 +365,21 @@ test('27 · sortowanie zadań według terminu uwzględnia dzień i godzinę obu 
   await expect(page.locator('[name=agendaNote]')).toHaveValue('Po rozmowie')
  }
 })
+
+test('27 · na granicy listy fokus przechodzi na powrót zamiast akcji sprawy',async({page})=>{
+ await page.goto('/f2/#/tryb-ciemny')
+ const items=page.locator('tr[data-agenda-group] [data-action^="agendaItem:"]')
+ const count=await items.count()
+ expect(count).toBeGreaterThan(2)
+ for(const dir of [-1,1]){
+  const index=dir===1?count-2:1
+  await items.nth(index).click()
+  const step=page.locator('[data-action="agendaMove:'+dir+'"]')
+  await step.press('Enter')
+  await expect(step).toBeDisabled()
+  await expect(page.locator('[data-action="agendaMove:'+(-dir)+'"]')).toBeFocused()
+  await expect(page.locator('.agendaPosition')).toHaveText((index+dir+1)+' / '+count)
+  await page.keyboard.press('Escape')
+  await expect(items.nth(index+dir)).toBeFocused()
+ }
+})

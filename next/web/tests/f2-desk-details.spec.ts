@@ -531,3 +531,27 @@ test('19 · filtry szans pokazują wybór waluty i dłuższe wartości obok sieb
   await expect(field('salesUnit')).toHaveValue('Wszystkie')
  }
 })
+
+test('30 · wyszukiwanie telefonu na liście szans nie ujawnia danych dawnego kontaktu',async({page})=>{
+ const deals='/f2/#/szanse-lista-i-etapy'
+ await page.goto(deals)
+ const query=page.locator('[name=salesText]')
+ const rows=page.locator('.dealList section tbody tr')
+ await query.fill('+48 (000) 000-123')
+ await query.press('Enter')
+ await expect(rows).toHaveCount(2)
+ await page.locator('[name=salesUnit]').selectOption('PLN')
+ await query.press('Enter')
+ await expect(rows).toHaveCount(1)
+ await expect(rows.first()).toContainText('8 000 PLN')
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ await page.locator('[name=affiliation]').fill('NowaFirma')
+ await page.locator('[data-action=save]').first().click()
+ await page.goto(deals)
+ await page.reload()
+ await expect(query).toHaveValue('+48 (000) 000-123')
+ await expect(rows).toHaveCount(0)
+ await page.locator('[data-action=clearDeals]').click()
+ await expect(rows.first()).toContainText('Dawny kontakt')
+ await expect(rows.first()).not.toContainText('000 000 123')
+})

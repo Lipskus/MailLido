@@ -1565,6 +1565,8 @@ function attachPanelReturn(focus=false){
   if(focus){
    host.tabIndex=-1
    host.focus({preventScroll:true})
+   const bounds=host.getBoundingClientRect()
+   if(bounds.top>=innerHeight||bounds.bottom<=0)host.scrollIntoView({block:'start'})
   }
   return
  }
@@ -2241,12 +2243,16 @@ document.addEventListener('click',e=>{
   const selector=detailTargets[id]?.[name]
   const source=id===55&&name==='inspectPair'&&dialog.contains(button)&&['CRM','EDGE'].includes(button.dataset.archive)&&backupPairIds().includes(key)?
    {selector:detailTargets[55].pickPair,action:'pairInfo:'+button.dataset.archive+'-'+key,index:0}:null
-  const origin=source||(selector&&root.contains(button)&&([11,18,21,28,30,54,55].includes(id)||(id===26&&name!=='pickBatch')||matchMedia('(max-width:760px)').matches)?
+  const origin=source||(selector&&root.contains(button)&&(name!=='pickBatch'||matchMedia('(max-width:760px)').matches)?
    {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null)
   if(origin)panelOrigin=null
-  const sortSource=id===55&&name==='sortPairs'?button.dataset.action:null
+  // A refresh replaces these controls. Keep keyboard navigation on the new node.
+  const keepFocus=(id===55&&name==='sortPairs')||
+   (id===13&&['mergeCapacity','mergeChoice'].includes(name))||
+   (id===26&&name==='pickBatch'&&!origin)
+  const focusAction=keepFocus?button.dataset.action:null
   action(name,key)
-  if(sortSource)root.querySelector('[data-action="'+sortSource+'"]')?.focus({preventScroll:true})
+  if(focusAction)root.querySelector('[data-action="'+CSS.escape(focusAction)+'"]')?.focus()
   if(origin&&(!source||!dialog.open)){
    panelOrigin=origin;attachPanelReturn(true)
    if(id===55&&!root.querySelector('.detailBack'))root.querySelector(origin.selector)?.scrollIntoView({block:'nearest'})
@@ -4200,7 +4206,7 @@ function queueView(){
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
  return nav+
  grid(side,stack(between(heading('Plan wysyłek – tydzień 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint(between('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana'),link(25,'Zobacz zatwierdzoną próbkę'))):''),'dispatch')+
- grid(stack(row(heading((inspecting?'Wyniki ('+filtered.length:'Kolejka wysyłek ('+batches.length)+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','',['Wszystkie','W planie','Wstrzymane'],batchScope,'Stan partii'),input('queueTerm','',s.queueTerm||'','search','aria-label="Szukaj" placeholder="Szukaj kampanii, odbiorców…"'),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview():current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
+ grid(stack(row(heading((inspecting?'Wyniki ('+filtered.length:'Kolejka wysyłek ('+batches.length)+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','',['Wszystkie','W planie','Wstrzymane'],batchScope,'Stan partii'),input('queueTerm',icon('search'),s.queueTerm||'','search','aria-label="Szukaj" placeholder="Szukaj kampanii, odbiorców…"'),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview():current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){
  delete s.recentSearch
@@ -4284,6 +4290,7 @@ function mergePreview(){
  const alias=original[0]+'. '+original.split(' ').slice(1).join(' ')
  const records=data?.records||mergeSources(person)
  const [a,b]=records
+ const addressCount=new Set([a.address,a.alternate,b.address].filter(Boolean).map(value=>value.trim().toLowerCase())).size
  const revision=s.sharedField?.revision||0
  const choice=data?.choice??s.mergeChoices?.[person]??0
  const capacity=data?.capacity??s.mergeCapacity?.[person]??0
@@ -4303,19 +4310,19 @@ function mergePreview(){
   (talks.task?between('Telefon',btn('agendaJob:'+person,esc(talks.task.when),'flat')):'')+
   opportunities.map(deal=>between(esc(deal.stage),row(dealLabel(deal),money(deal.value,deal.unit)))).join('')+'</div>'
  const outcome=(value,selected)=>selected?'<span class="mergeOutcome" data-result="profile">'+retained(value)+'<small>W profilu</small></span>':'<span class="mergeOutcome" data-result="history">'+value+'<small>W historii</small></span>'
- const role=(r,i)=>merged?outcome(esc(r.role),choice===i):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-pressed="'+(choice===i)+'"')
+ const role=(r,i)=>merged?outcome(esc(r.role),choice===i):btn('mergeChoice:'+i,esc(r.role),choice===i?'current':'flat').replace('<button','<button aria-label="'+esc(r.role+' · '+r.source)+'" aria-pressed="'+(choice===i)+'"')
  const source=(value,i)=>row(ava(value),stack(esc(value)+' ('+(i?'B':'A')+')','<small>'+esc(records[i].source)+'</small>'))
  const retained=value=>'<span class="mergeKept">'+icon('check')+'<span>'+value+'</span></span>'
  const berth=(r,i)=>merged?outcome(r.berths,capacity===i):btn('mergeCapacity:'+i,r.berths,capacity===i?'current':'flat')
   .replace('<button','<button aria-label="'+esc(label)+' · '+r.berths+' · '+esc(r.source)+'" aria-pressed="'+(capacity===i)+'"')
  const compare=table(['Pole',source(name,0),source(alias,1)],[
-  [icon('user')+'Imię i nazwisko',esc(name),alias],
-  [icon('building')+'Firma',esc(firm),company],
+  [icon('user')+'Imię i nazwisko',retained(esc(name)),alias],
+  [icon('building')+'Firma',firm?retained(esc(firm)):'—',company],
   [icon('file')+'Stanowisko',role(a,0),role(b,1)],
   [icon('mail')+'E-mail',a.address?retained(esc(a.address)):'—',retained(esc(b.address))],
-  [icon('phone')+'Telefon',esc(phoneValue),'—'],
+  [icon('phone')+'Telefon',phoneValue==='—'?'—':retained(esc(phoneValue)),'—'],
   ...(a.alternate?[[icon('mail')+'Dodatkowy e-mail',esc(a.alternate),'—']]:[]),
-  [icon('pin')+'Adres',esc(a.street||'—'),'—'],
+  [icon('pin')+'Adres',a.street?retained(esc(a.street)):'—','—'],
   [icon('user')+'Grupa',retained(tag(a.group)),retained(tag(b.group))],
   [icon('pin')+esc(label),berth(a,0),berth(b,1)],
   [icon('archive')+'Źródło',a.source,b.source],
@@ -4325,7 +4332,7 @@ function mergePreview(){
   mergeOnHold(person)?'<div class="mergeActions"><span role="alert">Scalanie wstrzymane · nieznany wynik #P-'+(1042-person)+'</span>'+btn('reviewHeld','Sprawdź próbę','primary')+'</div>':
   '<div class="mergeActions">'+check('confirm','Potwierdzam zgodność osoby')+link(10,'Anuluj')+btn('merge','Scal wpisy','primary')+'</div>'
  return [
-  '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>'+(merged?'Stanowisko i wartość pola zapisane w profilu oznaczono znakiem wyboru. ':'Wybierz stanowisko i wartość pola. ')+(a.alternate?'Wszystkie adresy':'Oba adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
+  '<div class="mergeReview stack" data-person="'+person+'" data-field-version="'+revision+'">'+heading('Porównanie rekordów — '+esc(name))+'<small>'+(merged?'Stanowisko i wartość pola zapisane w profilu oznaczono znakiem wyboru. ':'Wybierz stanowisko i wartość pola. ')+(addressCount===1?'Jeden adres':addressCount===2?'Oba adresy':'Wszystkie adresy')+' i ograniczenia pozostaną w historii.</small>'+compare+
   (merged?'':'<p id="mergeConflict" role="alert"></p>'+btn('reviewMerge','Odśwież porównanie','flat'))+'</div>',
   stack(heading(merged?'Po scaleniu':'Scalony profil · podgląd'),'<small>'+(merged?'Stan zapisany w chwili scalenia.':'Tak będzie wyglądał profil po scaleniu rekordów.')+'</small>',row(ava(name,'big'),stack('<h2>'+esc(name)+'</h2>',esc(firm)),spacer,tag(merged?'Scalono':'Podgląd')),
    between(row(icon('phone'),'Telefon'),'<span>'+esc(phoneValue)+'</span>'),between('Stanowisko','<span>'+esc(chosen.role)+'</span>'),
@@ -4706,7 +4713,7 @@ function daily(){
   const ordered=order.flatMap(groupRows)
   const position=ordered.indexOf(current)
   const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
-  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
+  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,'<small class="agendaPosition" aria-live="polite">'+(position+1)+' / '+ordered.length+'</small>',navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
   detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,link(33,icon('date')+' '+esc(agendaTime(when))).replace('<a ','<a aria-label="'+t('Kalendarz')+' · '+esc(agendaTime(when))+'" ')):subjectLine,...(dark?[]:[timeLine]),
   dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
   dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
@@ -5172,7 +5179,9 @@ function backupDesk(){
    table(btn('sortPairs:'+prefix,'Utworzono '+(s.oldestPairFirst?'↑':'↓'),'flat')+'|Rozmiar|Przesłano|Weryfikacja|Próba odtworzenia|',pairs.map(k=>{
     const {created,sent,verification}=pairTransfer(k,core)
     const details='<button class="flat pairInfo" data-action="pairInfo:'+prefix+'-'+k+'" aria-label="Szczegóły '+prefix+'-'+k+'">⋮</button>'
-    return [btn('pickPair:'+k,'<b>'+esc(created)+'</b>',k===key?'current':'flat').replace('<button','<button aria-pressed="'+(k===key)+'"'),size,esc(sent),verification,trialResult(k),details]
+    const caption='<b>'+esc(created)+'</b>'+(k.startsWith('DEMO-')?'<small class="pairNumber">'+esc(k)+'</small>':'')
+    const label=esc(created+' · '+prefix+'-'+k)
+    return [btn('pickPair:'+k,caption,k===key?'current':'flat').replace('<button','<button aria-label="'+label+'" aria-pressed="'+(k===key)+'"'),size,esc(sent),verification,trialResult(k),details]
    })).replace('<th>','<th aria-sort="'+(s.oldestPairFirst?'ascending':'descending')+'">')+'</section>'
  }
  const verified=Object.keys(s.pairSent||{}).at(-1)||'20261228'
@@ -5400,7 +5409,18 @@ function salesDesk(n){
  if(n===30){
   const origin=r=>r.key==='primary'?s.mainSource||'Porty':r.key.startsWith('mail')?'Poczta':'Nieustalone'
   const origins=['Wszystkie',...new Set(['Porty','Mariny DE','Poczta',...data.map(origin)])]
-  const rows=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&(!s.salesBand||(s.salesBand==='Poniżej 5 000'?r.value<5000:s.salesBand==='5 000–9 999'?r.value>=5000&&r.value<10000:r.value>=10000))&&(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+dealContactName(r)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
+  const search=s.salesText||''
+  const digits=search.replace(/\D/g,'')
+  const byPhone=digits.length>=3&&/^[+()0-9 .-]+$/.test(search)
+  const matchesDeal=r=>{
+   if(!search)return true
+   const former=!r.i&&s.employerChanged
+   const number=!r.i&&!former?s.phone||'':''
+   const text=[r.name,dealContactName(r),people[r.i][1],former?'':contactMail(r.i),number]
+   return text.join(' ').toLocaleLowerCase('pl').includes(search)||
+    (byPhone&&number.replace(/\D/g,'').includes(digits))
+  }
+  const rows=data.filter(r=>(!s.salesOrigin||origin(r)===s.salesOrigin)&&(!s.salesBand||(s.salesBand==='Poniżej 5 000'?r.value<5000:s.salesBand==='5 000–9 999'?r.value>=5000&&r.value<10000:r.value>=10000))&&(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&matchesDeal(r))
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
    const value=r=>{
@@ -5433,7 +5453,7 @@ function salesDesk(n){
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const toggle=hide=>btn(hide?'hidePipeline':'showPipeline',hide?'×':'Ustawienia lejka','pipelineToggle'+(hide?' flat':'')).replace('<button','<button aria-controls="pipelinePanel" aria-expanded="'+hide+'" aria-label="'+(hide?'Zamknij':'Pokaż')+' ustawienia lejka"')
-  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy…" title="Szukaj szansy, firmy lub kontaktu"'),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),'<span class="dealActions">'+btn('findDeals','Filtruj')+btn('clearDeals','Wyczyść')+'</span>',toggle(false))
+  const controls=row(input('salesText',icon('search'),s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…" title="Szukaj szansy, firmy lub kontaktu po nazwie, adresie e-mail lub telefonie"'),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),'<span class="dealActions">'+btn('findDeals','Filtruj')+btn('clearDeals','Wyczyść')+'</span>',toggle(false))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
    '<div class="stageRule">'+icon('check')+'<span>Wygrana · 100% · data i wartość końcowa lub brak kwoty</span></div>',
@@ -8220,7 +8240,7 @@ function extra(a,k){
   persist()
   render()
   const direction=root.querySelector('[data-action="agendaMove:'+k+'"]')
-  const target=direction?.disabled?root.querySelector('.agendaNavigation button:not(:disabled)'):direction
+  const target=direction?.disabled?root.querySelector('.agendaNavigation [data-action^="agendaMove:"]:enabled'):direction
   target?.focus({preventScroll:true})
   if(!panelOrigin)root.querySelector('tr.chosen')?.scrollIntoView({block:'nearest'})
   if(panelOrigin)root.querySelector('.detailBack')?.scrollIntoView({block:'start'})
