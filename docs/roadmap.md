@@ -2353,3 +2353,9 @@ Każdy z 59 wierszy ma odnośnik do definicji przynajmniej jednej dodatkowej pr�
 ### F2 · porównanie w skali oryginału
 
 Dodano do raportu odnośniki do porównania każdej pary z regulowanym podziałem. GitHub Actions sprawdza w Chromium 67 par i 9 dodatkowych stanów. Zmiany dotyczą raportu poza aplikacją. Na ekranach 13 i 67 skorygowano odstępy po pomiarze dolnej części tabel. Weryfikacja nowego przebiegu w toku.
+
+### F2 · 08 i 38 · oddzielne listy oraz diagnostyka
+
+[Próba 563ab11](https://github.com/Lipskus/MailLido/actions/runs/52905007039) · 526/527. Po dodaniu listy wykluczeń starszy test wyszukiwał każdą rozwijaną sekcję. Teraz sprawdza jednocześnie, że Marty nie ma w zatwierdzonej grupie DE i że jest wśród wykluczonych.
+
+Raport operacyjny pokazuje przykładową pojemność głównej skrzynki i brak danych, gdy konto nie ma pomiaru. Zmiana okresu dotyczy wolumenu. Przejście do diagnostyki zachowuje wybrane konto i ostatni udany odbiór. Dodano sprawdzenie przejścia dla obu kont i powrotu do filtra.

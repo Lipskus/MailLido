@@ -1282,7 +1282,7 @@ document.addEventListener('change',e=>{
  if(id===17&&e.target.name==='match')previewMatch()
  if(id===8&&['country','language','addressFilter','segmentMode'].includes(e.target.name))filterSegment()
  if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
-  s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
+  s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render();field(e.target.name)?.focus()
  }
 })
 // Retain a row reference across re-renders of a stacked detail panel.
@@ -1807,6 +1807,14 @@ document.addEventListener('click',e=>{
  if(anchor){
  if(id===31&&anchor.matches('.newOfferMeeting')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
   delete s.editMeeting;delete s.fields[34];delete s.log[34];persist()
+ }
+ if(id===38&&anchor.matches('.ops a,.workspace>.side a')&&anchor.hash===url(43)){
+  const selected=val('sender')
+  if(accounts().includes(selected)){
+   s.selectedMailbox=selected
+   delete s.log[43];delete s.log[45]
+   persist()
+  }
  }
  if(anchor.matches('.agendaHealth.offline')&&anchor.hash===url(43)){
   const failed=failedReplyAddress()||mailboxes().find(receivingOffline)
@@ -4552,6 +4560,15 @@ function attemptReview(){
   options,isolated?'':picked===0?link(1,'Wróć do wątku'):link(26,'Wróć do kolejki'))
  return '<div class="attemptPath">'+link(1,'Poczta')+' › '+link(26,'Kolejka wysyłek')+' › Nieznany wynik</div>'+controls+grid(report.replace('data-action="attempt:'+picked+'"','aria-pressed="true" data-action="attempt:'+picked+'"'),detail,'attempts')
 }
+function storageSummary(address){
+ // Only the primary fixture includes a provider quota, independent of the report period.
+ const usage=address===email?{used:4800,limit:10000}:null
+ if(!usage)return stack(heading('Pojemność skrzynki'),'Brak danych o pojemności')
+ const format=n=>(n/1000).toLocaleString('pl-PL')+' GB'
+ const ratio=Math.round(usage.used*100/usage.limit)
+ return stack(heading('Pojemność skrzynki'),between(format(usage.used)+' z '+format(usage.limit),ratio+'%'),
+  '<progress aria-label="Wykorzystane miejsce" value="'+usage.used+'" max="'+usage.limit+'"></progress>')
+}
 function operationsReport(){
  const names=accounts()
  const address=names.includes(s.opsBox)?s.opsBox:names[0]
@@ -4581,7 +4598,8 @@ function operationsReport(){
   return [row(ava(name),name),jobs.length,open,jobs.length-open]
  })),link(32,'Przejdź do zadań'))
  const queue='<div class="opsWaiting stack">'+heading('Do odpowiedzi · '+waiting.length)+waiting.map(i=>'<a href="'+mailURL(i)+'&box='+mailbox+'">'+esc(customer(i))+'</a>').join('')+'</div>'
- const detail=stack(heading('Stan skrzynki'),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',heading('Ostatni test'),esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku'),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
+ const status=receivingOffline(address)?'<span class="tag mailProblem">Odbiór wstrzymany</span>':tag('Połączona')
+ const detail=stack('<div class="opsStorage">'+storageSummary(address)+'</div>',between(heading('Stan skrzynki'),status),esc(address),mailbox>1?'Brak historii w tym okresie':'Styczeń 2025 · dane przykładowe',between('Ostatni sukces',esc(lastMailboxSuccess(address))),between('Ostatni test',esc(s.mailTests?.[address]||s.lastCheck?.[address]||'Brak wyniku')),link(43,'Sprawdź połączenie'),queue,heading('Poza raportem'),sentLetters().filter(l=>l.sender===address).length+' listów z edytora prototypu')
  return '<div class="workspace"><nav class="side stack">'+side+'</nav><section class="ops stack">'+filters+grid(plot,detail,'opsChart')+load+'<details><summary>Dane dzienne</summary>'+table(columns.join('|'),rows)+'</details></section></div>'
 }
 function workNotifications(countOnly=false){

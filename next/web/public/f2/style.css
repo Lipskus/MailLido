@@ -3357,3 +3357,22 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="8"] .between:has([name=segmentMode]) label{display:flex;align-items:center;gap:.75em}
  main[data-screen="8"] #segmentCount{padding:.75em 0}
 }
+
+.opsStorage{border-bottom:1px solid var(--line);padding-bottom:1em}
+.opsStorage .between{font-size:1.13em;font-weight:650}
+.opsStorage progress{height:1em;width:100%;accent-color:var(--accent)}
+.opsChart>aside{overflow-wrap:anywhere}
+.opsChart>aside>.stack>.between{gap:.42em}
+@media(min-width:1301px){
+ .ops>.between{justify-content:flex-start;gap:1.6em}
+ .ops>.between label{max-width:19em}
+ .ops>.between a[download]{margin-left:auto;border:1px solid var(--accent);border-radius:.38em;padding:.57em 1em;text-decoration:none}
+ .ops .opsChart{gap:1em;grid-template-columns:69fr 29fr;padding-block:.66em;border:0}
+ .ops .opsChart>aside,.ops .opsChart>section{border:1px solid var(--line);border-radius:.52em;background:var(--bg);padding:.9em}
+ .ops .opsChart>aside>.stack{gap:.54em}
+ .opsWaiting{display:grid;grid-template-columns:1fr 1fr}
+ .opsWaiting h2{grid-column:1/-1}
+ .ops .volumes{background:repeating-linear-gradient(0deg,transparent 0 calc(20% - 1px),var(--line) calc(20% - 1px) 20%)}
+ .ops .volumes i,.ops .outVolume::before{background:color-mix(in srgb,var(--accent) 45%,var(--bg))}
+ .ops table th{background:var(--soft)}
+}

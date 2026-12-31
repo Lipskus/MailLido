@@ -49,7 +49,7 @@ W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/
 |[35](f1/35-automatyzacje.png)|R1|`/f2/#/automatyzacje`|21, 36|1586 × 992|71.33%|15.89%|+0.56|Symulacja wskazuje zadanie bez zapisu. Dane kontaktu z prototypu.|
 |[36](f1/36-decyzje-i-wykonania.png)|R2|`/f2/#/decyzje-i-wykonania`|21|1586 × 992|70.79%|14.98%|+1.12|Dziennik używa danych z momentu zatwierdzenia. Przykłady różnią się od makiety.|
 |[37](f1/37-raport-kampanii.png)|R3|`/f2/#/raport-kampanii`|01, 40|1586 × 992|65.04%|11.32%|+0.03|Filtr działa na konto nadawcze. Wykres i odpowiedzi wynikają z tej samej kohorty. Obowiązuje korekta F1.|
-|[38](f1/38-raporty-operacyjne.png)|R3|`/f2/#/raporty-operacyjne`|40|1586 × 992|72.01%|12.68%|+0.27|Wykres dwóch serii, tabela i procenty z tego samego okresu. Obciążenie i kolejka obejmują zaznaczoną skrzynkę. Brak danych o pojemności w próbce.|
+|[38](f1/38-raporty-operacyjne.png)|R3|`/f2/#/raporty-operacyjne`|40|1586 × 992|72.01%|12.68%|+0.27|Wykres dwóch serii, tabela i procenty z tego samego okresu. Obciążenie i kolejka obejmują zaznaczoną skrzynkę. Główna skrzynka ma przykładowy pomiar pojemności, druga pokazuje brak danych.|
 |[39](f1/39-raport-sprzedazy.png)|R3|`/f2/#/raport-sprzedazy`|49|1586 × 992|81.39%|15.38%|+0.09|Sumy według etapów i walut otwierają składowe. Rozróżnienie walut i przykładowy zestaw szans zmieniają układ względem PNG.|
 |[40](f1/40-integracje.png)|R4|`/f2/#/integracje`|28|1586 × 992|78.75%|12.94%|+0.40|Podgląd domyślnie bez kontaktu. Próbne pola kontaktu wymagają odczytu. Historia zależy od wykonanych prób.|
 |[41](f1/41-dostep-api.png)|R4|`/f2/#/dostep-api`|22|1586 × 992|63.97%|11.38%|+1.19|Filtry kluczy i jednorazowe wyświetlenie tokenu próbnego. Pierwsza lista zawiera jeden klucz.|
