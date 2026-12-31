@@ -2541,8 +2541,6 @@ main[data-screen="21"]>.metrics svg{display:none}
 
 .agendaPortrait{float:left;margin-right:.4em}
 .agendaPortrait .avatar{background:#08775e;color:white;margin:0;width:2.24em;font-size:.95em}
-.nightDesk .agendaScopes>.row{gap:.15em}
-.nightDesk .agendaScopes button{padding:.32em .45em;font-size:.88em}
 .nightDesk .agendaControls label{max-width:100%}
 .nightDesk .agendaControls select{max-width:100%}
 main[data-screen="67"] .agendaDate{background:transparent;font-size:1.04em}
@@ -2564,12 +2562,9 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .nightDesk>section:first-child>.stack>.row{padding-block:.21em}
 }
 .nightDesk>section:first-child{display:flex;flex-direction:column}
-.nightDesk>section:first-child>.agendaScopes{padding-bottom:.8em}
 @media(max-width:1000px){
  .grid.nightDesk>section:first-child{display:contents}
  .grid.nightDesk>section:first-child>.stack{order:3;padding:1em}
- .grid.nightDesk>section:first-child>.agendaScopes{order:-1;padding:.55em .75em;background:var(--soft)}
- .nightDesk .agendaScopes>.row{gap:.65em}
 }
 @media(max-width:760px){
  :is(.nightDesk,.todayDesk) .scroll table:has(#agendaAll){display:block;width:100%;min-width:0}
@@ -3047,7 +3042,6 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="67"] .nightDesk>aside .agendaContact>div{padding-block:.25em}
  main[data-screen="67"] .nightDesk>aside .agendaContact dd{font-weight:550}
  .nightDesk>aside .agendaContact :is(a,dd){line-height:1.3}
- .nightDesk>section:first-child .agendaScopes{padding-bottom:.42em}
  main[data-screen="67"] .nightDesk>section:first-child>.stack>.row{padding-block:.13em}
 }
 
@@ -4609,4 +4603,25 @@ main[data-screen="64"] .passwordHelp{text-align:left}
  main[data-screen="4"] .todayDesk .agendaPanels [data-agenda-panel=thread]{padding-top:0}
  main[data-screen="4"] .todayDesk .agendaMessage{line-height:1.32}
  main[data-screen="4"] .todayDesk .agendaActions>.row>*{padding-block:.64em}
+}
+
+@media (min-width:1200px) and (min-height:850px){
+ main[data-screen="4"] .todayDesk .agendaPanels{min-height:clamp(15em,calc(100dvh - 40em),20.5em)}
+ main[data-screen="4"] .todayDesk .agendaPanels>.row{margin-bottom:1.35em}
+ main[data-screen="4"] .todayDesk .agendaMessage{gap:1.2em;padding-block:.85em}
+ main[data-screen="4"] .todayDesk .agendaMessage>.avatar{width:2.8em;height:2.8em}
+ main[data-screen="4"] .todayDesk .agendaMessage p{max-width:60ch}
+ main[data-screen="4"] .todayDesk .agendaActions>.row>*{padding-inline:1.02em}
+}
+
+main[data-screen="67"] .bar .agendaScopes>.row{flex-wrap:wrap;gap:.45em}
+main[data-screen="67"] .bar .agendaScopes button{padding:.44em .64em;font-size:.95em}
+main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+@media(max-width:1000px){
+ main[data-screen="67"] .bar .agendaScopes{flex:1 1 100%;order:3;min-width:0}
+}
+@media(min-width:1200px){
+ main[data-screen="67"] .nightDesk>section:first-child>.stack>.row{padding-block:.21em}
+ main[data-screen="67"] .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]){column-gap:.9em}
+ main[data-screen="67"] .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"])>.avatar{width:2.55em;height:2.55em}
 }

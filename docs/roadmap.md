@@ -12,7 +12,7 @@
 
 **F2 · kontrola 13 i 30.** W kadrze 1586 × 992 px źródło importu ma być widoczne nad potwierdzeniem scalenia, a wybór i zapis etapu obok siebie. Lokalnie przeszło 19 prób obu modułów. GitHub potwierdził oba położenia. Lokalne sprawdzenie obu ekranów dla 12 szerokości od 360 do 1920 px nie wykryło przyciętych kontrolek.
 
-**F2 · 04 i 67.** W widoku dnia licznik zaznaczeń używa języka agendy, a kolor opiekuna w ciemnym motywie pozostaje przypisany do osoby. Na 04 nagłówek wiadomości pokazuje nazwę, adres, temat i czas. Zakładka notatek wyświetla ten sam formularz co pod wątkiem. Lokalnie 73 próby, w tym 12 szerokości. Trzy nowe testy przeszły w Chromium na GitHubie.
+**F2 · 04 i 67.** W widoku dnia licznik zaznaczeń używa języka agendy, a kolor opiekuna w ciemnym motywie pozostaje przypisany do osoby. Na 04 nagłówek wiadomości pokazuje nazwę, adres, temat i czas. Zakładka notatek wyświetla ten sam formularz co pod wątkiem. Lokalnie 73 próby, w tym 12 szerokości. Trzy nowe testy przeszły w Chromium na GitHubie. W kolejnej zmianie obniżono pasek akcji na 04 i przeniesiono filtry nad agendę na 67. Lokalnie przeszły 74 próby. Trwa sprawdzenie rozmieszczenia w CI.
 
 ## Kolejność i warunki przejścia
 

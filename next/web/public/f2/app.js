@@ -4552,7 +4552,7 @@ function daily(){
  const scopes=['Moje','Nieprzypisane','Zespół'].map(key=>btn('daily:'+key,t(key)+(key==='Nieprzypisane'?' ('+free+')':''),key===filter?'current':'flat').replace('<button','<button aria-pressed="'+(key===filter)+'"'))
  const groupPicker=agendaSelect('dailyGroup','Pokaż',groups,s.dailyGroup||'Wszystkie')
  const menu=btn('menu',t('Wszystkie widoki'))
- const head=dark?title(t('Dzisiaj'),stamp,spacer,ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,...health,menu)
+ const head=dark?title(t('Dzisiaj'),stamp,spacer,'<div class="agendaScopes">'+row(...scopes)+'</div>',ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,...health,menu)
  const controls='<div class="agendaControls">'+row(groupPicker,agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet','Termin'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
  const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b aria-live="polite">'+agendaSelectionLabel(chosen.length)+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
  const undated=entries.filter(x=>x.group==='Bez terminu'||x.group==='Do ustalenia')
@@ -4562,17 +4562,16 @@ function daily(){
  const left=controls+shortcuts+bulk+'<div class="scroll"><table><thead><tr><th><input type="checkbox" id="agendaAll" aria-label="'+(de?'Alle sichtbaren Vorgänge auswählen':'Zaznacz wszystkie widoczne sprawy')+'"> '+t('Zadanie / Wątek')+'</th><th>'+t(dark?'Kontakt / Firma':'Firma')+'</th>'+(dark?'<th>'+t('Właściciel')+'</th><th>Termin</th>':'<th>Termin</th><th>'+t('Przypisane')+'</th>')+(dark?'<th>'+t('Priorytet')+'</th>':'')+'</tr></thead><tbody>'+lines+'</tbody></table></div>'
  const deals=pipelineData().filter(r=>!salesStages.slice(4).includes(r.stage))
  const totals=['EUR','PLN'].map(unit=>money(deals.filter(d=>d.unit===unit).reduce((sum,d)=>sum+d.value,0),unit))
- const summary='<div class="agendaScopes">'+row(...scopes)+'</div>'+stack(heading(t('Agenda zespołu')),
+ const summary=stack(heading(t('Agenda zespołu')),
   row(icon('date'),link(32,t('Otwarte zadania')),spacer,tag(entries.filter(x=>x.task&&!x.task.result).length)),
   row(icon('mail'),link(1,t('Do odpowiedzi')),spacer,tag(mailbox('Do odpowiedzi').length)),
   row(icon('date'),link(33,de?'Im Kalender':'W kalendarzu'),spacer,tag(agendaMeetings().length)),
   row(icon('archive'),link(29,t('Szanse aktywne')),spacer,tag(deals.length)),
   row(icon('archive'),t('Wartość szans'),spacer,stack(...totals)),
-  row(icon('user'),t('Sprawy'),spacer,tag(entries.length)),
-  '<hr>',heading(t('Zespół')),...team.map(name=>{
+  '<hr>',heading(t('Zespół')+' ('+team.length+')'),...team.map(name=>{
    const owned=entries.filter(x=>x.owner===name)
    return row(ava(name),stack(btn('agendaPerson:'+team.indexOf(name),esc(name),'flat').replace('<button','<button aria-pressed="'+(s.dailyOwner===name)+'"'),'<small>'+t('Otwarte zadania')+' · '+owned.filter(x=>x.task&&!x.task.result).length+'</small>'),spacer,tag(owned.length))
-  }),'<hr>',upcomingMeetings(),'<hr>',...health,menu)
+  }),'<hr>',upcomingMeetings(),'<hr>',row(icon('user'),t('Sprawy'),spacer,tag(entries.length)),...health,menu)
  const nav=row(link(32,t('Zadania')+' ('+jobList().length+')'),link(33,t('Spotkania')+' ('+agendaMeetings().length+')'),link(1,t('Wiadomości')+' ('+mailbox('Do odpowiedzi').length+')'),link(29,t('Szanse')+' ('+deals.length+')'))
  let detail=t('Brak spraw w tym widoku')
  if(current){
