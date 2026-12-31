@@ -3438,7 +3438,9 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
 .dispatchRows input[name=queueChoice]{margin-right:.6em;vertical-align:middle}
 .dispatchRows .scroll td button[data-action^="batch:"]:before{display:none}
 @media(min-width:1301px){
- main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child{gap:.52em;align-items:center;font-size:.95em}
+ main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) 13.5em 9.5em minmax(10em,1.3fr) auto auto;gap:.36em;align-items:center;font-size:.94em}
+ main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child label{width:100%;max-width:none}
+ main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child :is(button,input,select){padding-inline:.43em;width:100%}
  .dispatchRows>section .row:has([name=queueTerm]) :is(input,select){margin-top:0}
  .dispatchRows>section .row:has([name=queueTerm]) [name=queueSender]{max-width:13.8em}
  main[data-screen="26"] .dispatchRows>section>.stack>.row:first-child label:has([name=queueTerm]){flex:1 1 9.5em}
@@ -3449,10 +3451,6 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="26"] .dispatchRows>aside>.stack:first-child{padding:.75em}
  main[data-screen="26"] .dispatchRows aside>.stack>.stack>.scroll td{padding-block:.27em}
  main[data-screen="26"] .dispatch .weekPlan td{height:7.25em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{height:3.2em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) tr.chosen td{height:3.8em}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaName{line-height:1.26}
- main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaSubject{gap:1em}
 }
 
 @media(min-width:1301px){
@@ -3462,7 +3460,7 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(3){font-variant-numeric:tabular-nums}
  main[data-screen="55"] .backupDesk aside .pairArchive td .tag{background:color-mix(in srgb,var(--sel) 84%,var(--bg));padding:.13em .55em}
  main[data-screen="55"] .backupDesk aside .pairArchive tr:has(.current) td:first-child{box-shadow:none}
- main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{margin-bottom:.85em}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{margin-bottom:.55em}
  main[data-screen="55"] .backupDesk aside .pairSummary>div{border-right:0;gap:.22em;line-height:1.26}
  main[data-screen="55"] .backupDesk aside .pairSummary>div+div{padding-left:.8em;border-left:1px solid var(--line)}
  main[data-screen="55"] .backupDesk aside .pairSummary>div:last-of-type{border-right:1px solid var(--line)}
@@ -3487,24 +3485,32 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="30"] .dealList section>.stack>.row:first-child label:has(select){gap:.18em;padding-left:.36em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child button{padding-inline:.46em;font-size:.92em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child select{text-overflow:ellipsis}
- main[data-screen="30"] .dealList section td{height:4.22em}
- main[data-screen="30"] .dealList section td:first-child .row{gap:.86em}
+ main[data-screen="30"] .dealList section td{height:4.08em}
+ main[data-screen="30"] .dealList section td:first-child .row{gap:.68em}
  main[data-screen="30"] .dealList section td:nth-child(3) .stack>*+*{margin-top:.08em}
 }
 
 @media(min-width:1301px){
- main[data-screen="29"] .boardTools .bar{min-height:4.65em}
+ main[data-screen="29"] .boardTools .bar{min-height:4.93em}
  main[data-screen="29"] .boardTools .bar a svg{vertical-align:middle;margin-right:.25em}
  main[data-screen="29"] .salesBoard.fiveStages{gap:.27em;padding:0}
  main[data-screen="29"] .salesBoard.fiveStages>.stack{padding:0 .4em;border-radius:.5em;min-height:calc(100dvh - 9.5em)}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.between{min-height:4.5em;padding:.57em .68em;margin-inline:-.4em}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.between h2{font-size:1.24em}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.between .boardSum{font-size:1.12em;padding:0 .1em}
- main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{margin-top:.55em;padding:.49em .76em;min-height:9.35em}
- main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack{min-height:8.28em;display:flex;flex-direction:column;gap:.22em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{margin-top:.53em;padding:.49em .76em;min-height:9.26em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack{min-height:8.24em;display:flex;flex-direction:column;gap:.18em}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>*{margin-block:0}
  main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>.between{margin-top:auto}
  main[data-screen="29"] .salesBoard.fiveStages .boardName{font-size:1.06em;line-height:1.22}
  main[data-screen="29"] .salesBoard.fiveStages .boardParty{font-size:1em}
  main[data-screen="29"] .salesBoard.fiveStages .box .between button{padding:.17em .39em}
+}
+
+@media(min-width:1301px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{padding-block:.8em .9em}
+ main[data-screen="30"] .dealList section th{padding-block:.43em;vertical-align:middle}
+ main[data-screen="30"] .dealList section th button[data-action^="sortDeals:"]{font:inherit;padding:.12em .22em;white-space:nowrap;line-height:1.28}
+ main[data-screen="30"] .dealList section td:nth-child(3) .row{flex-wrap:nowrap}
+ main[data-screen="30"] .dealList section td:nth-child(3) .avatar{flex:none}
 }

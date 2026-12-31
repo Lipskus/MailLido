@@ -870,7 +870,7 @@ Wersje 1 i 2 oferty Portu oraz angielska kopia wymagają rozpoznanych adresów t
 
 ### Weryfikacja F3 · 1ffe707
 
-[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52813270253) zakończyło 8/8 zadań. Przeszło 287 testów backendu i 10 prób CRM. Schemat OpenAPI i typy TypeScript katalogu v2 po ponownym wygenerowaniu nie wykazały zmian. Produkcyjne przekazanie własności v1 nadal jest jednostronne.
+[Foundation](https://github.com/Lipskus/MailLido/actions/runs/52813270253) zakończyło 8/8 zadań. Przeszło 287 testów backendu i 10 prób CRM. Schemat OpenAPI i typy TypeScript katalogu v2 po ponownym wygenerowaniu nie wykazały zmian. W tym przebiegu przekazanie własności v1 było jeszcze jednostronne.
 
 [Prototyp 151406f](https://github.com/Lipskus/MailLido/actions/runs/52812476843) zakończył 302 z 303 testów powodzeniem. Próby 03 i 30 przeszły. W 08 dodatkowy licznik powtarzał nazwę rozwijanego elementu. Zawężenie selektora w 1ffe707 czeka na wynik.
 
@@ -2250,7 +2250,7 @@ W [83f7454](https://github.com/Lipskus/MailLido/actions/runs/52895665486) przesz
 
 ### F3 · U4 · równoległe ścieżki zmiany właściciela
 
-W pilotażu oczekującej propozycji nie można ominąć przez starszy formularz, również po wskazaniu innej osoby. Przy decyzji ponownie sprawdzamy, czy istnieje niewygasła sesja Django. Do testów dodano wygaśnięcie i usunięcie sesji w trakcie propozycji, akceptacji, anulowania i odmowy. Starsza ścieżka bez propozycji nadal jest jednostronna i po zmianie unieważnia sesje obu stron. Bez przełączenia produkcji na katalog próbny.
+W pilotażu oczekującej propozycji nie można ominąć przez starszy formularz, również po wskazaniu innej osoby. Przy decyzji ponownie sprawdzamy, czy istnieje niewygasła sesja Django. Do testów dodano wygaśnięcie i usunięcie sesji w trakcie propozycji, akceptacji, anulowania i odmowy. Wówczas starsza ścieżka v1 działała jednostronnie. Zmianę na dwustronne przyjęcie potwierdzono na 205ed19. Bez przełączenia produkcji na katalog próbny.
 
 ### F3 · A1 i U4 · czas ponowienia
 
@@ -2427,3 +2427,11 @@ Próby przeglądarkowe oczekują na wynik.
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52910991744) · 536/536 testów, w tym 458 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,86% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
 Próba 22 potwierdziła domyślny brak zakresów, ich zachowanie przy wymianie i anulowanie bez cofnięcia starego klucza. Próba 27 przeszła dla obu rodzajów problemu z zapisem na 67 trasach. Po przywróceniu zapisu szkic przetrwał odświeżenie. To weryfikacja wspólnego mechanizmu pamięci, bez indywidualnych konfliktów każdego formularza.
+
+### F3 · U4 · równoczesne żądania
+
+Rozszerzono próby PostgreSQL o dwie propozycje tego samego właściciela z v1 i v2 oraz wyścig przyjęcia z anulowaniem w v1. Trzeci test wymusza awarię dziennika przy przyjęciu, sprawdza role i sesje po wycofaniu transakcji oraz ponawia decyzję. Oczekujemy na wynik.
+
+### F2 · pomiary tabel i kart
+
+[4ca25b3](https://github.com/Lipskus/MailLido/actions/runs/52911491735) · 537/537, w tym 459 z rejestru. Wzrost dużych różnic na 30 o 1,52 p.p. Zmieniono wysokość filtrów i nagłówka, szerokość pól kolejki 26 oraz odstępy kart 29. W 67 cofnięto ostatnią zmianę wysokości wierszy. Utrzymano zgodność kolejności z 04.

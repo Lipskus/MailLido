@@ -13,7 +13,7 @@ from django.test import Client, override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied
 
-from accounts.models import AuditEvent, LoginSession, Membership, Organization
+from accounts.models import AuditEvent, LoginSession, Membership, Organization, OwnershipRequest
 from conversations.models import Thread
 from directory.exports import advance, schedule
 from directory.models import DirectoryExport, MailboxReadKey, OwnershipOffer, Person
@@ -522,3 +522,94 @@ def test_v1_changed_owner_cannot_accept_stale_offer(members):
     assert second.get(path).json() == [response.json()]
     target.refresh_from_db()
     assert target.role == "member"
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("race", ["mixed", "resolve"])
+def test_v1_ownership_serializes_with_pilot_and_competing_decisions(members, race):
+    if connection.vendor != "postgresql":
+        pytest.skip("Concurrent row locks require PostgreSQL")
+    (owner, first), (target, second), (other, third) = members
+    path = "/api/v1/team/transfer/"
+    options = {"content_type": "application/json"}
+    ready = Barrier(2, timeout=10)
+    if race == "mixed":
+        parallel = Client()
+        parallel.cookies.update(first.cookies)
+        request = current(parallel)
+
+        def competing_request():
+            try:
+                propose(request, other.pk)
+            except Conflict:
+                return 409
+            return 201
+
+        def owner_request():
+            return first.post(path, {"member_id": target.pk}, **options).status_code
+
+    else:
+        response = first.post(path, {"member_id": target.pk}, **options)
+        assert response.status_code == 202
+        offer = response.json()["id"]
+        url = path + "resolve/"
+
+        def competing_request():
+            return second.post(url, {"offer": offer, "action": "accept"}, **options).status_code
+
+        def owner_request():
+            return first.post(url, {"offer": offer, "action": "cancel"}, **options).status_code
+
+    def send(call):
+        try:
+            ready.wait()
+            return call()
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(send, [owner_request, competing_request]))
+    assert AuditEvent.objects.filter(action="ownership.proposed").count() == 1
+    assert OwnershipOffer.objects.count() + OwnershipRequest.objects.count() == 1
+    if race == "mixed":
+        assert results in ([202, 409], [403, 201])
+        model = OwnershipRequest if results[0] == 202 else OwnershipOffer
+        expected = target if model is OwnershipRequest else other
+        assert model.objects.get(state="pending").successor == expected
+        accepted = False
+    else:
+        assert results in ([204, 409], [403, 204], [409, 204])
+        accepted = results[1] == 204
+        state = "accepted" if accepted else "cancelled"
+        assert OwnershipRequest.objects.get().state == state
+        decisions = AuditEvent.objects.filter(
+            action__in=["ownership.cancelled", "ownership.accepted"]
+        )
+        assert decisions.get().action == "ownership." + state
+    assert Membership.objects.get(role="owner") == (target if accepted else owner)
+    assert LoginSession.objects.filter(revoked=True).count() == (2 if accepted else 0)
+    current(third)
+
+
+def test_v1_ownership_audit_failure_allows_safe_retry(members, monkeypatch):
+    (owner, first), (target, second), _ = members
+    path = "/api/v1/team/transfer/"
+    options = {"content_type": "application/json"}
+    response = first.post(path, {"member_id": target.pk}, **options)
+    assert response.status_code == 202
+    data = {"offer": response.json()["id"], "action": "accept"}
+
+    def unavailable(*args):
+        raise RuntimeError("audit unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("accounts.identity_views.audit", unavailable)
+        with pytest.raises(RuntimeError, match="audit unavailable"):
+            second.post(path + "resolve/", data, **options)
+    assert OwnershipRequest.objects.get().state == "pending"
+    assert Membership.objects.get(role="owner") == owner
+    assert not LoginSession.objects.filter(revoked=True).exists()
+    assert first.get(path).json() == second.get(path).json() == [response.json()]
+    assert second.post(path + "resolve/", data, **options).status_code == 204
+    assert Membership.objects.get(role="owner") == target
+    assert AuditEvent.objects.filter(action="ownership.accepted").count() == 1
