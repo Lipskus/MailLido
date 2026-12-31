@@ -1,0 +1,102 @@
+from unittest.mock import patch
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.test import Client
+from rest_framework.exceptions import PermissionDenied, ValidationError
+
+from accounts.models import AuditEvent, Membership, Organization
+from directory.models import AccountPreferences
+from directory.preferences import read_preferences, update_preferences
+from directory.views import Conflict
+
+pytestmark = pytest.mark.django_db
+
+
+def session(name):
+    client = Client()
+    response = client.post(
+        "/api/v1/auth/login/",
+        {"username": name, "password": "test-password-only"},
+        content_type="application/json",
+    )
+    assert response.status_code == 200
+    return client.get("/api/v1/workspace/").wsgi_request
+
+
+@pytest.fixture
+def sessions():
+    cache.clear()
+    org = Organization.objects.create(name="Port", timezone="Europe/Berlin")
+    for name in ("adam", "ewa"):
+        user = get_user_model().objects.create_user(username=name, password="test-password-only")
+        Membership.objects.create(user=user, organization=org, role="member")
+    return session("adam"), session("adam"), session("ewa")
+
+
+def test_preferences_survive_login_without_changing_other_members_or_organization(sessions):
+    first, second, other = sessions
+    defaults = read_preferences(first)
+    assert defaults["timezone"] == "Europe/Berlin"
+    assert not AccountPreferences.objects.exists()
+    changes = {
+        **defaults,
+        "timezone": "Asia/Nicosia",
+        "first_name": "Adam",
+        "language": "de",
+        "theme": "dark",
+        "digest": "weekly",
+        "email": True,
+    }
+    saved = update_preferences(first, changes)
+    assert saved == {**changes, "revision": 1}
+    assert read_preferences(session("adam")) == saved
+    assert read_preferences(other) == defaults
+    assert Organization.objects.get().timezone == "Europe/Berlin"
+    with pytest.raises(Conflict):
+        update_preferences(second, {**defaults, "language": "ru"})
+    assert update_preferences(second, saved) == saved
+    events = AuditEvent.objects.filter(action="account.preferences.updated")
+    assert events.get().target_id == str(Membership.objects.get(user=first.user).pk)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"revision": False},
+        {"language": "fr"},
+        {"digest_hour": 24},
+        {"email": 1},
+        {"timezone": "Unknown/Zone"},
+        {"timezone": "../UTC"},
+        {"role": "owner"},
+        {"membership": 2},
+        {"start": "https://example.org"},
+    ],
+)
+def test_invalid_preferences_cannot_partially_save(sessions, change):
+    first, second, _ = sessions
+    defaults = read_preferences(first)
+    with pytest.raises(ValidationError):
+        update_preferences(first, {**defaults, "first_name": "Adam", **change})
+    assert read_preferences(second) == defaults
+    assert not AccountPreferences.objects.exists()
+
+
+def test_preferences_require_current_session_and_atomic_audit(sessions):
+    first, second, _ = sessions
+    defaults = read_preferences(first)
+    body = {**defaults, "first_name": "Adam", "density": "comfortable"}
+    with (
+        patch("directory.preferences.audit", side_effect=RuntimeError),
+        pytest.raises(RuntimeError),
+    )
+        update_preferences(first, body)
+    assert read_preferences(second) == defaults
+    Membership.objects.filter(user=first.user).update(active=False)
+    with pytest.raises(PermissionDenied):
+        update_preferences(first, body)
+    with pytest.raises(PermissionDenied):
+        read_preferences(second)
+    assert not AccountPreferences.objects.exists()

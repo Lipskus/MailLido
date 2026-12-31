@@ -1923,3 +1923,7 @@ W [b96fe74](https://github.com/Lipskus/MailLido/actions/runs/52875500578) przesz
 ### F2 · A0 · kolumny 05 i 06
 
 Moje widoki przechowują widoczność i kolejność pól. Nazwa zostaje na początku. Układ można przywrócić do domyślnego. Filtr nadal korzysta z właściwego pola po jego ukryciu lub przesunięciu. Lokalnie potwierdzono powrót do 7 kontaktów DE i pustej listy firm bez pracowników. Dwie próby Chromium do sprawdzenia w CI.
+
+### F3 · A3 · preferencje konta
+
+W katalogu próbnym ustawienia mają własną rewizję na członkostwo. Dwie sesje sprawdzają konflikt edycji, ponowne logowanie, brak zmiany strefy organizacji i odrzucenie zapisu po dezaktywacji. Błąd dziennika powinien cofnąć również zmianę nazwiska. Dotyczy warstwy Django, przed podłączeniem API i ekranu. Preferencje kanałów nie uruchamiają wysyłki. Wynik do sprawdzenia w Foundation.

@@ -188,3 +188,11 @@ class CallOutcome(models.Model):
     state = models.CharField(max_length=12)
     note = models.CharField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class AccountPreferences(models.Model):
+    membership = models.OneToOneField(
+        "accounts.Membership", primary_key=True, on_delete=models.CASCADE
+    )
+    revision = models.PositiveIntegerField(default=1)
+    options = models.JSONField(default=dict)
