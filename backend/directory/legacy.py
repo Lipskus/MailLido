@@ -16,6 +16,35 @@ from .models import Affiliation, CompanyInbox, Person, PersonAddress
 from .views import Conflict, writer
 
 
+def _verify_assignments(user, assignments, rows):
+    """Read back the exact links while the migration transaction is still open."""
+    people = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None).count()
+    expected_addresses = set()
+    expected_links = set()
+    for person_id, group in assignments.items():
+        employers = {}
+        for index, (identity, _) in enumerate(group):
+            expected_addresses.add((person_id, identity, index == 0))
+            company = rows[identity].company_record_id
+            if company:
+                employers.setdefault(company, not employers)
+        for company, primary in employers.items():
+            expected_links.add((person_id, company, primary))
+
+    addresses = PersonAddress.objects.filter(person_id__in=assignments)
+    links = Affiliation.objects.filter(person_id__in=assignments)
+    actual_addresses = set(addresses.values_list("person_id", "identity_id", "primary"))
+    actual_links = set(links.values_list("person_id", "company_id", "primary"))
+    if (
+        people != len(assignments)
+        or actual_addresses != expected_addresses
+        or actual_links != expected_links
+        or PersonAddress.objects.filter(identity_id__in=rows).count() != len(rows)
+    ):
+        raise Conflict("Stored assignments differ from the reviewed mapping")
+    return people, len(actual_addresses), len(actual_links)
+
+
 @transaction.atomic
 def map_legacy_contacts(user, groups, *, commit=False):
     """Each ordered group contains (identity UUID, reviewed revision) pairs."""
@@ -56,7 +85,7 @@ def map_legacy_contacts(user, groups, *, commit=False):
             raise Conflict()
         if row.company and not row.company_record_id:
             raise Conflict()
-    links = 0
+    assignments = {}
     for group in groups:
         source = rows[group[0][0]]
         companies = []
@@ -81,12 +110,13 @@ def map_legacy_contacts(user, groups, *, commit=False):
             if company and company not in companies:
                 Affiliation.objects.create(person=person, company_id=company, primary=not companies)
                 companies.append(company)
-                links += 1
+        assignments[person.pk] = group
         record_affiliations(user, person, "legacy", [])
         audit(user, "directory.legacy_mapping", person.pk)
+    people, addresses, links = _verify_assignments(user, assignments, rows)
     counts = {
-        "people": len(groups),
-        "addresses": len(rows),
+        "people": people,
+        "addresses": addresses,
         "affiliations": links,
         "notes": ContactNote.objects.filter(contact_id__in=rows).count(),
         "blocks": OutboundBlock.objects.filter(identity_id__in=rows, active=True).count(),

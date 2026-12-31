@@ -3200,8 +3200,7 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="58"]>.bar h1{font-size:1.38em}
  .searchDesk>section>.stack>.row:first-child label select{margin:0}
  .searchDesk>section>.stack>.row:first-child{align-items:center}
- .searchDesk [data-results] td{padding-block:.24em}
- .searchDesk [data-results] h2{margin-block:.36em .25em}
+ .searchDesk>section>.stack>.row:first-child label select[name=searchOrder]{width:auto;flex:none;min-width:9em}
 }
 
 @media(min-width:840px){

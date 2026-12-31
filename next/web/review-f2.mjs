@@ -68,6 +68,9 @@ if(extremes.length!==134||extremes.some(([id,w,actual,bottom],i)=>
 const controls=[...read("controls-standard"),...read("controls-extremes")]
 if(new Set(controls.map(c=>c.screen+"-"+c.width)).size!==268||controls.some(c=>!c.visible))throw Error("Missing control audit")
 const controlFlags=controls.filter(c=>c.flags.length).map(c=>[c.screen,c.width,c.flags.length])
+for(const c of controls.filter(c=>c.flags.length)){
+ console.log("F2 control issue",c.screen,c.width,JSON.stringify(c.flags).slice(0,600))
+}
 const report={controlFlags,screens,returns,surfaces,narrow,extremes,rows,keyboard:keys.length,denied:denied.length}
 writeFileSync("evidence/f2/summary.json",JSON.stringify(report,null,2))
 for(const [key,value] of Object.entries(report))console.log("F2-REPORT",key,JSON.stringify(value))

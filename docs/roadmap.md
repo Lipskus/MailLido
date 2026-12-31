@@ -2303,3 +2303,9 @@ Rejestr wskazywał bezpośrednią kontrolę numeru na 48 ekranach. Trzy dalsze a
 W porównaniu duplikatów zmieniono szerokości pól, oznaczenie wyboru, odstępy i oś historii. W kolejce wspólna kolejność czasu obejmuje partie i odbiorców przed podziałem na strony. Zmiana kierunku wraca na stronę pierwszą, wpisy bez terminu pozostają na końcu. Dodano próbę odświeżenia i powrotu z następnej strony. Oczekuje na CI i ponowny pomiar.
 
 [Foundation 9ebaf38](https://github.com/Lipskus/MailLido/actions/runs/52900307467) · 9/9. Potwierdzono 490 testów Django, 46 usługi publicznej, 16 CRM, 4 odzyskiwania i bezpieczeństwa sesji oraz próbę mTLS bez wysyłki. Zakres i granice opisuje [F3](product-pl/f3.md).
+
+### F2 · wykryta regresja 58 i F3 · odczyt zapisanych przypisań
+
+[Chromium 9ebaf38](https://github.com/Lipskus/MailLido/actions/runs/52900307482) · 520/520 testów, 67/67 odnośników do asercji i odwiedzin, 59 scenariuszy powiązanych ze 101 plikami, 363/363 testy tych plików. Powroty po ustabilizowaniu 59/59 identycznych. Kontrola widoczności nie przeszła na ekranie 58 przy 1440 i 1920 px. Przywrócono odstępy wyników, nadano sortowaniu własną szerokość i dodano szczegóły wykrytych problemów do logu. Pomiar oczekuje na powtórzenie.
+
+W katalogu testowym porównanie zapisanych adresów, firm, właściciela i pól głównych z planem odbywa się w tej samej transakcji. Dodano osiem przypadków zmiany przypisania bez zmiany liczby rekordów.

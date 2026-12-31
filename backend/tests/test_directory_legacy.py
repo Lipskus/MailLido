@@ -209,3 +209,45 @@ def test_overlapping_plans_cannot_split_a_reviewed_assignment(sample):
     assert OutboundBlock.objects.get().identity_id == shared[0]
     assert Suppression.objects.get().recipient_key == right[0]
     assert ContactNote.objects.get().contact_id == left[0]
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["address", "company", "primary", "owner"])
+def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, commit, defect):
+    from directory import legacy
+
+    user, plan = sample
+    other = get_user_model().objects.create_user(username="ewa")
+    company = Company.objects.create(name="Marina", name_key="marina")
+    original = legacy.record_affiliations
+    saved = []
+
+    def inject(actor, person, operation, before):
+        original(actor, person, operation, before)
+        saved.append(person)
+        if len(saved) != 2:
+            return
+        if defect == "address":
+            PersonAddress.objects.filter(primary=False).update(person=person)
+        elif defect == "company":
+            Affiliation.objects.filter(person=person).update(company=company)
+        elif defect == "primary":
+            saved[0].addresses.filter(primary=True).update(primary=False)
+            saved[0].addresses.filter(identity_id=plan[0][1][0]).update(primary=True)
+        else:
+            Person.objects.filter(pk=person.pk).update(owner=other)
+        assert PersonAddress.objects.count() == 3
+        assert Affiliation.objects.count() == 2
+
+    monkeypatch.setattr(legacy, "record_affiliations", inject)
+    with pytest.raises(Conflict, match="Stored assignments"):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert len(saved) == 2
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not Affiliation.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    assert OutboundBlock.objects.get().identity_id == plan[0][1][0]
+    assert Suppression.objects.get().recipient_key == plan[1][0][0]
+    assert ContactNote.objects.get().contact_id == plan[0][0][0]
