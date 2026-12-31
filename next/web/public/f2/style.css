@@ -4295,3 +4295,57 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:.51em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls>.row>label{gap:.1em}
 }
+
+/* Podgląd operacji, typy pól i nawigacja po terminach. */
+.importDesk .importSummary,.importDesk .protectedRows{border:1px solid var(--line);border-radius:.6em;padding:1em;background:var(--bg);overflow-wrap:anywhere}
+.importDesk aside h2 svg,.definitionDesk td button svg{width:1.15em;height:1.15em;vertical-align:middle;margin-right:.45em;flex:none}
+.importDesk .protectedRows{background:var(--amber);color:var(--ink)}
+.importDesk .protectedRow{display:flex;align-items:center;gap:.8em;margin-top:.7em}
+.importDesk .protectedRow{background:var(--bg);border-radius:.5em;padding:.6em;line-height:1.28}
+.importDesk .protectedRow>.stack{min-width:0;gap:.15em}
+.importDesk .protectedRow>.stack>*{margin:0}
+.importDesk .protectedRow>.stack b{display:block}
+.importDesk .protectedRows p{margin:.5em 0;line-height:1.3}
+.importDesk .protectedRow .avatar{flex:none}
+.definitionDesk th button{font:inherit;padding:.22em;text-align:left;white-space:normal}
+.definitionDesk th button:after{content:" ↕";color:var(--muted)}
+.definitionDesk th[aria-sort=ascending] button:after{content:" ↑";color:var(--accent)}
+.definitionDesk th[aria-sort=descending] button:after{content:" ↓";color:var(--accent)}
+.definitionDesk td:first-child button{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+.planner .periodStep{font-size:1.4em;line-height:1;min-width:1.75em;padding:.22em .4em;justify-content:center}
+.planner>section>.between>.row:has(.periodStep){gap:.38em}
+.planner .periodStep+h2{margin:0 0 0 .4em}
+@media(min-width:1200px){
+ main[data-screen="11"] .definitionDesk td{padding-block:.65em}
+ main[data-screen="11"] .definitionDesk th{padding-block:.68em}
+ main[data-screen="11"] .definitionDesk>section>.stack>.row:first-child{padding-block:1.25em}
+ main[data-screen="11"] .definitionDesk>section td:first-child button{font-weight:550}
+ main[data-screen="11"] .definitionDesk>section td:first-child{width:32%}
+ main[data-screen="11"] .definitionDesk>section td:nth-child(2){width:29%}
+ main[data-screen="11"] .definitionDesk>section td:nth-child(4){width:16%}
+}
+
+.importSummary dl{margin:.65em 0 0}
+.importSummary dl div{display:flex;align-items:center;justify-content:space-between;padding:.54em .2em;gap:.45em}
+.importSummary dl div+div{border-top:1px solid var(--line)}
+.importSummary dt svg{width:1.28em;height:1.28em;margin-right:.9em;vertical-align:middle}
+.importSummary dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.importDesk aside .importSummary{margin-top:1.15em}
+.importDesk aside .protectedRows{margin-top:1em}
+@media(min-width:1200px){
+ main[data-screen="10"] .importDesk>section:nth-child(2) .metrics{margin-top:.85em}
+ main[data-screen="10"] .importDesk>aside{padding-top:.77em}
+ main[data-screen="10"] .importDesk aside .importSummary{margin-top:.6em}
+ main[data-screen="10"] .importDesk>section:nth-child(2) th{padding-block:.61em}
+ main[data-screen="10"] .importDesk>section:nth-child(2) td{padding-block:.56em}
+ main[data-screen="10"] .importDesk>section:nth-child(2) [data-action^="correct:"]{color:var(--accent);border-color:currentColor;padding:.38em .7em}
+ main[data-screen="10"] .importDesk>section:nth-child(2)>.stack>.row:has([data-action^="importTab:"]){border-bottom:1px solid var(--line);gap:.6em}
+ main[data-screen="10"] .importDesk button[data-action^="importTab:"]{border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ink);border-radius:0;padding:.58em .4em}
+ main[data-screen="10"] .importDesk button.current[data-action^="importTab:"]{border-color:var(--accent);color:var(--accent)}
+}
+
+@media(max-width:1199px){
+ main[data-screen="11"] .definitionDesk section th button{white-space:nowrap;min-width:max-content}
+ main[data-screen="11"] .definitionDesk section table{min-width:34em}
+ main[data-screen="11"] .definitionDesk section th:last-child{width:6em}
+}

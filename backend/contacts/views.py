@@ -338,16 +338,21 @@ def custom_fields(request):
     return field_collection(request, Contact.objects.filter(state="active"))
 
 
+def _field_access(member):
+    return member.pk, member.organization_id, member.role, member.security_version
+
+
 def field_collection(request, active_records):
     if request.method == "GET":
         from django.db.models import Count, Q
 
+        member = membership_for(request.user)
         fields = list(
             CustomField.objects.order_by("label", "key").values(
                 "key", "label", "kind", "revision", "options"
             )
         )
-        if membership_for(request.user).role in {"owner", "admin"}:
+        if member.role in {"owner", "admin"}:
             for start in range(0, len(fields), 64):
                 group = fields[start : start + 64]
                 counts = active_records.aggregate(
@@ -358,6 +363,10 @@ def field_collection(request, active_records):
                 )
                 for i, field in enumerate(group):
                     field["usage_count"] = counts[f"field_{i}"]
+        # Counting usage can span multiple queries. Do not return an earlier
+        # administrator's counts after a role, session version or account change.
+        if _field_access(membership_for(request.user)) != _field_access(member):
+            raise PermissionDenied("Field access changed")
         return Response(fields)
     require_workspace_admin(membership_for(request.user))
     serializer = CustomFieldInput(data=request.data)

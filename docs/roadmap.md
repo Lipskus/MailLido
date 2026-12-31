@@ -2812,3 +2812,12 @@ Lokalnie przeszły 74/74 testy, w tym ponowna kontrola przycisków i pól. Z 67 
 [Próby kontrolne F1](product-pl/f2.md) obejmują rozmowę i brak odpowiedzi na telefon, naprawę skrzynki i kontrolę siedmiu nieznanych wyników. Zweryfikowano 157 odnośników w 59 scenariuszach. Ponownie przeliczono 67 obrazów, 603 obszary i oba zestawy 59 powrotów. W porównaniu z [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,36%. Na wszystkich 67 ekranach udział dużych różnic spadł. Na 61 ekranach co najmniej jedna z dziewięciu części ma więcej dużych różnic niż w aafb67d.
 
 [Foundation 332ffbe](https://github.com/Lipskus/MailLido/actions/runs/52948321508) · 9/9 zadań. Próby 03–05, 22, 25, 41–42 i 59 w zakresie F3 przeszły na danych testowych. Przełączenie katalogu i wdrożenie pozostają oddzielne. Przy przyszłej aktualizacji wymagane są migracja accounts 0008 i obsługa statusu 202 po złożeniu propozycji przekazania własności w v1.
+
+### F2 · widoki 10, 11 i 33 oraz F3 · odczyt liczników
+
+- 10 · przed zapisem widać kandydatów, błędy i duplikaty. Po zapisie podgląd rozdziela cofane wpisy od chronionych. Późniejsze numery, notatki i STOP pozostają widoczne również po cofnięciu.
+- 11 · sortowanie według etykiety, klucza, typu i liczby użyć zachowuje wybrany klucz i wpisywany tekst. Filtr i kolejność pozostają po odświeżeniu.
+- 33 · w widoku dziennym strzałki przesuwają datę o jeden dzień, w tygodniowym o siedem. Test przechodzi ze stycznia do lutego i z powrotem.
+- F3 · odczyt użyć pól po zmianie uprawnień. [Dziesięć prób dla dwóch API](product-pl/f3.md) obejmuje również zmianę po ostatnim zapytaniu.
+
+Lokalna seria 37/37 po poprawieniu nagłówka „Użycia” przy 360 i 390 px. Osobno sprawdzono 209 zapisów, zmianę telefonu, notatkę i STOP na trzech różnych kontaktach. Podgląd oraz wynik po odświeżeniu wskazują 206 cofniętych i trzy zachowane. Weryfikacja całego zestawu w GitHub Actions w toku.

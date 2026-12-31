@@ -311,6 +311,22 @@ function definitions(record=s.sharedField||{name:'Liczba miejsc'}){
  for(const d of s.customDefs||[])defs.push([esc(d.label),d.key,d.type,s.fields[5]?.['custom_'+d.key]?1:0])
  return defs
 }
+function definitionOrder(){
+ const table=root.querySelector('.definitionDesk section table')
+ if(!table||!Number.isInteger(s.defOrder))return
+ const col=s.defOrder
+ const body=table.tBodies[0]
+ const compare=new Intl.Collator('pl',{numeric:true,sensitivity:'base'})
+ const value=r=>r.cells[col].textContent.trim()
+ const ordinal=r=>Number(r.querySelector('[data-action^="pickDefinition:"]').dataset.action.split(':')[1])
+ const rows=Array.from(body.rows)
+ rows.sort((a,b)=>(s.defReverse?-1:1)*compare.compare(value(a),value(b))||ordinal(a)-ordinal(b))
+ body.append(...rows)
+ for(const th of table.tHead.rows[0].cells){
+  if(th.cellIndex===col)th.setAttribute('aria-sort',s.defReverse?'descending':'ascending')
+  else th.removeAttribute('aria-sort')
+ }
+}
 function customEditor(d){
  const name='custom_'+d.key
  if(d.options)return select(name,esc(d.label),['',...d.options.map(esc)])
@@ -1233,7 +1249,7 @@ function render(){
   root.querySelectorAll('.pairArchive th:first-child').forEach(el=>el.setAttribute('aria-sort',s.oldestPairFirst?'ascending':'descending'))
  }
  if(id===15&&!denied)filterMaterials()
- if(id===11&&!denied)previewBounds()
+ if(id===11&&!denied){previewBounds();definitionOrder()}
  if(id===41&&!denied){
   if(policyPilot)connectReadKeys(root.querySelector('[data-key-pilot]'))
   else filterKeys()
@@ -1588,6 +1604,11 @@ function action(a,k){
   s.customDefs.push({key,label,type,options})
   s.defIndex=defs.length;delete s.defFilter;delete s.log[11];dialog.close();break
  }
+ case 'sortDefinition':
+  if(id!==11||!(/^[0-3]$/).test(k))return
+  s.defReverse=s.defOrder===+k?!s.defReverse:+k===3
+  s.defOrder=+k
+  definitionOrder();persist();return
  case 'pickDefinition':s.defIndex=+k;delete s.log[11];break
  case 'renameField':{
   const revision=+root.querySelector('[data-revision]').dataset.revision,name=val('sharedName')
@@ -1763,7 +1784,8 @@ function action(a,k){
   s.plannerMode='day';location.hash=url(33);break
  case 'week':
   s.calendarDate=+k?shiftDate(s.calendarDate||s.week||'2025-01-20',+k):'2025-01-21'
-  s.week=monday(s.calendarDate);delete s.monthPage;break
+  s.week=monday(s.calendarDate);delete s.monthPage
+  render();root.querySelector('[data-action="week:'+k+'"]')?.focus();return
  case 'plannerMonth':case 'monthPage':{
   const cur=s.monthPage||((s.calendarDate||s.week||'2025-01-20').slice(0,8)+'01')
   const target=new Date(cur+'T12:00Z')
@@ -2515,8 +2537,11 @@ function calendar(){
  const events=[...spans,...taskEvents,...steps,...suggestions].sort((a,b)=>a.time.localeCompare(b.time))
  const hours=Array.from(new Set([...Array.from({length:10},(_,i)=>i+8),...events.map(e=>parseInt(e.time))])).sort((a,b)=>a-b)
  const switcher=[['day','Dzień'],['week','Tydzień'],['month','Miesiąc'],['list','Lista']].map(([key,label])=>btn('plannerMode:'+key,label,mode===key?'current':'flat').replace('<button','<button aria-pressed="'+(mode===key)+'"'))
+ const step=mode==='day'?1:7
+ const jump=sign=>btn('week:'+(step*sign),sign<0?'‹':'›','periodStep').replace('<button','<button aria-label="'+(sign<0?'Poprzedni':'Następny')+(step===1?' dzień':' tydzień')+'"')
+ const dates=mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])
  const header=month?between(heading(new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))),
-  row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(heading(mode==='day'?shortDate(selected):shortDate(start)+' – '+shortDate(days[6])),row(btn('week:-7','← Tydzień'),btn('week:0','Dzisiaj'),btn('week:7','Tydzień →'),...switcher))
+  row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(row(jump(-1),jump(1),heading('<span aria-live="polite">'+dates+'</span>')),row(btn('week:0','Dzisiaj'),...switcher))
  const agenda=events.filter(e=>mode!=='day'||e.date===selected).sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
  const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),e.suggested?'':esc(e.time),e.suggested?proposedCall():e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
@@ -4236,14 +4261,22 @@ function recordTransfer(type,result){
  s.importEvents.unshift([type==='Eksport'?'mariny.csv':'mariny.xlsx',type,result,Date.now()])
 }
 function importReview(){
- const {errors,valid,duplicates}=importLedger()
+ const ledger=importLedger()
+ const {errors,valid,duplicates}=ledger
  const changed=(s.importRows||[]).filter(r=>r[4])
- const count=valid.length
+ const count=s.imported?s.importRows.length:valid.length
+ const totals=(...rows)=>'<dl>'+rows.map(([name,total,kind])=>'<div><dt>'+icon(kind)+name+'</dt><dd>'+total+'</dd></div>').join('')+'</dl>'
+ const protection=changed.length?'<div class="protectedRows">'+heading(icon('shield')+' Chronione zmiany · '+changed.length)+
+  '<p>Cofnięcie zachowuje cały kontakt z późniejszą zmianą.</p>'+
+  changed.map(r=>'<div class="protectedRow">'+ava(r[0])+stack('<b>'+esc(r[0])+'</b>','<small>'+esc(r[3])+'</small>','<small>'+esc([r[2],r[6],r[7]?'STOP':''].filter(Boolean).join(' · '))+'</small>')+'</div>').join('')+'</div>':''
  const counts=metrics([['Wiersze',220],['Duplikaty',duplicates.length],['Błędy',errors.length],['Kandydaci',count]],['database','copies','caution','user'])
  const issues=table('Wiersz|Wartość|Problem|Zalecenie',errors.map(r=>[r.line,esc(r.email||'—'),r.line===38?'Język DE?':'Adres',s.imported||s.undone?'Pominięto':btn('correct:'+r.line,'Popraw')]))
- const actions=s.undone?stack(tag('Partia cofnięta'),esc(s.log[10]),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':''):
- stack(heading(s.imported?'Podgląd cofnięcia':'Zastosuj import'),s.imported?'Zapisano '+count+' wpisów':'Brak zapisów',s.imported?list(['Do cofnięcia',count-changed.length],['Z późniejszą zmianą',changed.length]):'Pominięte zostaną błędy i duplikaty.',
- ...changed.map(r=>esc([r[0],r[2],r[6],r[7]?'STOP':''].filter(Boolean).join(' · '))),check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij bezpieczne zmiany':'Zastosuj '+count+' wpisów','primary'))
+ const actions=s.undone?stack(tag('Partia cofnięta'),esc(s.log[10]),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':'',protection):
+ stack(heading(icon(s.imported?'copies':'file')+(s.imported?' Cofnij import':' Zastosuj import')),s.imported?'Zapisano '+count+' wpisów':'Brak zapisów',
+ '<div class="importSummary">'+heading(s.imported?'Podgląd cofnięcia':'Podgląd zapisu')+
+ (s.imported?totals(['Do cofnięcia',count-changed.length,'contacts'],['Z późniejszą zmianą',changed.length,'shield'],['Łącznie zapisano',count,'database']):
+ totals(['Do zapisania',count,'contacts'],['Duplikaty',duplicates.length,'copies'],['Błędy',errors.length,'caution']))+'</div>',
+ s.imported?protection:'Pominięte zostaną błędy i duplikaty.',check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij bezpieczne zmiany':'Zastosuj '+count+' wpisów','primary'))
  const range=s.transferRange||'Cała historia'
  const cutoff=Date.now()-({'24 godziny':1,'7 dni':7,'30 dni':30}[range]||0)*86400000
  const log=[...(s.importEvents||[]),['mariny.xlsx','Import','Rozpoczęto',null]]
@@ -4251,8 +4284,7 @@ function importReview(){
  const history=stack(heading('Historia importów i eksportów'),
   '<div class="transferFilters">'+select('opFilter','Operacje',['Wszystkie','Import','Eksport'],s.opFilter)+select('transferRange','Okres',['Cała historia','24 godziny','7 dni','30 dni'],range)+btn('filterLog','Pokaż')+'</div>',
   log.length?table('Plik|Typ|Wynik|Data',log.map(([file,type,result,at])=>[row(icon('file'),esc(file)),esc(type),esc(result),at?new Date(at).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'])):'Brak operacji w tym okresie.',link(9,'Mapowanie kolumn'))
- const tabs=row(...['Problemy i korekty','Podgląd danych','Duplikaty'].map((name,i)=>btn('importTab:'+i,name,i===(s.importTab||0)?'current':'flat')))
- const ledger=importLedger()
+ const tabs=row(...['Problemy i korekty','Podgląd danych ('+ledger.rows.length+')','Duplikaty ('+duplicates.length+')'].map((name,i)=>btn('importTab:'+i,name,i===(s.importTab||0)?'current':'flat')))
  const page=s.dataPage||0
  const preview=table('Wiersz|Kontakt i firma|Adres|Wynik',ledger.rows.slice(page*12,page*12+12).map(r=>{
   const [name,company,phone,address,,lang,,,country,owner]=mappedContact(r)
@@ -5926,8 +5958,10 @@ function screen(n){
   const defs=definitions(record)
   const filter=s.defFilter||'Wszystkie typy'
   const extra=s.customDefs?.find(d=>d.key===defs[s.defIndex]?.[1])
-  const entries=defs.flatMap(([label,key,type,count],i)=>filter!=='Wszystkie typy'&&type!==filter?[]:[[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]])
-  return intro+grid(stack(row(limited()||delegate||s.withdrawn?'':btn('newDefinition','＋ Dodaj pole własne','primary'),link(9,'Import'),link(5,'Kontakty'),spacer,select('defFilter','',['Wszystkie typy',...customTypes],filter,'Filtr typów pól')),table('Etykieta|Klucz|Typ|Użycia',entries)),
+  const headers=['Etykieta','Klucz','Typ','Użycia'].map((name,i)=>btn('sortDefinition:'+i,name,'flat').replace('<button','<button aria-label="Sortuj: '+name+'"'))
+  const symbols={'Tekst':'label','Liczba':'numbers','Data':'date','Tak / Nie':'check','Lista wyboru':'bullets'}
+  const entries=defs.flatMap(([label,key,type,count],i)=>filter!=='Wszystkie typy'&&type!==filter?[]:[[btn('pickDefinition:'+i,icon(symbols[type])+label,i===(s.defIndex??2)?'current':'flat'),key,type,count]])
+  return intro+grid(stack(row(limited()||delegate||s.withdrawn?'':btn('newDefinition','＋ Dodaj pole własne','primary'),link(9,'Import'),link(5,'Kontakty'),spacer,select('defFilter','',['Wszystkie typy',...customTypes],filter,'Filtr typów pól')),table(headers,entries)),
    stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),row(input('sampleBerths','Podgląd wartości','120','number'),'<span id="fieldPreview" aria-live="polite"></span>'),
     '<div class="fieldNotice">'+icon('bell')+' <b>Uwaga przed zmianą</b><p>Klucz berths pozostaje stały. Sprawdź wartości w 132 użyciach przed zmianą zakresu. Zapis nie przeliczy istniejących danych.</p></div>',
     row(spacer,btn('cancelDefinition','Anuluj'),save('Zapisz pole'))):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),extra?stack('Pole kontaktu · stały klucz',extra.options?esc(extra.options.join(' · ')):'',link(5,'Edytuj wartość w kontakcie')):panels(11).detail),'definitionDesk')

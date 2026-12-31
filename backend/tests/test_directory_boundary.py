@@ -580,3 +580,53 @@ def test_mapped_csv_preserves_history_across_rollback_and_reconnect(late_decisio
     assert PersonAddress.objects.count() == 2
     assert Affiliation.objects.count() == 2
     assert AuditEvent.objects.filter(action="directory.legacy_mapping").count() == 1
+
+
+@pytest.mark.parametrize(
+    ("urls", "path"),
+    [("config.urls", "/api/v1/contacts/fields/"), ("directory.urls", "/api/v2/fields/")],
+)
+@pytest.mark.parametrize("change", ["role", "membership", "account", "version", "unchanged"])
+def test_field_counts_recheck_access_after_last_group(monkeypatch, urls, path, change):
+    from django.db.models import QuerySet
+
+    from contacts.models import CustomField
+
+    org = Organization.objects.create(name="Port")
+    user, browser = operator(org, "adam")
+    member = Membership.objects.filter(user=user)
+    member.update(role="admin")
+    CustomField.objects.bulk_create(
+        [CustomField(key=f"berth_{i}", label=f"Dock {i}", kind="text") for i in range(65)]
+    )
+    aggregate = QuerySet.aggregate
+    chunks = []
+
+    def count(query, *args, **kwargs):
+        data = aggregate(query, *args, **kwargs)
+        if "field_0" not in kwargs:
+            return data
+        chunks.append(len(kwargs))
+        if len(chunks) == 2:
+            if change == "role":
+                member.update(role="viewer")
+            elif change == "membership":
+                member.update(active=False)
+            elif change == "account":
+                get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+            elif change == "version":
+                member.update(security_version=2)
+        return data
+
+    with override_settings(ROOT_URLCONF=urls), monkeypatch.context() as patch:
+        patch.setattr(QuerySet, "aggregate", count)
+        result = browser.get(path)
+    assert chunks == [64, 1]
+    if change == "unchanged":
+        assert result.status_code == 200
+        assert len(result.json()) == 65
+        assert all(field["usage_count"] == 0 for field in result.json())
+    else:
+        assert result.status_code == 403
+        assert b"usage_count" not in result.content
+        assert b"berth_" not in result.content
