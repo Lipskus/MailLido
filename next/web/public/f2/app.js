@@ -369,7 +369,22 @@ function connectTeam(){
    c.folder='Do odpowiedzi'
    persist()
    publishTasks()
-   if(id===32||id===2||id===33&&!dialog.open)render()
+   if([4,67].includes(id)){
+    const refresh=()=>{
+     if(![4,67].includes(id)||dialog.open)return
+     const note=field('agendaNote')
+     const cursor=note&&document.activeElement===note?[note.selectionStart,note.selectionEnd]:null
+     const selected=root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.dataset.action
+     render()
+     const restored=field('agendaNote')
+     if(cursor&&restored&&selected&&root.querySelector('tr.chosen [data-action^="agendaItem:"]')?.dataset.action===selected){
+      restored.focus({preventScroll:true})
+      restored.setSelectionRange(...cursor)
+     }
+    }
+    if(dialog.open)dialog.addEventListener('close',refresh,{once:true})
+    else refresh()
+   }else if(id===32||id===2||id===33&&!dialog.open)render()
    notice('Ewa zakończyła telefon · '+customer(data.i))
   }
  }
@@ -2757,8 +2772,36 @@ function proofFile(proof,index){
   'MIME-Version: 1.0',...content,''].join('\r\n')
  return '<a download="proba-'+(index+1)+'.eml" href="data:message/rfc822;charset=utf-8,'+encodeURIComponent(raw)+'">Pobierz EML</a>'
 }
-function controlBatch(action){
- const batch=previewBatch(),reason=outreachReason(s.kind,batch.policy)
+function coldPreview(){
+ if(s.kind!=='Cold mailing'||!s.rules||!s.fields[19]?.language||s.withdrawn||limited()||delegate)return null
+ const lang=s.fields[19].language,sender=s.testSender||email
+ const reply=identity(sender,lang).reply
+ const policy={...s.rules,subscription:subscribed(s.rules.list)}
+ return {kind:s.kind,policy,lang,body:batchBody(s.kind,lang,sender),address:s.mail,sender,reply:reply===sender?undefined:reply}
+}
+function coldReview(n){
+ const batch=coldPreview()
+ const back=link(19,'Wróć do ustawień próby')
+ if(!batch||JSON.stringify(batch)!==s.coldReview)return box(heading('Próba wymaga ponownego przeglądu'),back)
+ const next=(screen,label)=>'<a class="primary" href="'+url(screen)+'?sample=cold">'+label+'</a>'
+ const index=(s.proofs||[]).findIndex(p=>p.signature===s.coldReview)
+ const reason=outreachReason(batch.kind,batch.policy)
+ const sample=stack(heading('Pierwszy kontakt · '+esc(batch.lang)),
+  list(['Od',esc(batch.sender)],['Do',esc(batch.address)],['Format','text/plain · bez śledzenia']),
+  '<pre class="source">'+esc(batch.body)+'</pre>')
+ const decision=stack(heading('Zasady kontaktu'),list(['Dopuszczalność',batch.policy.basis?'Potwierdzona':'Brak potwierdzenia'],
+  ['Lista '+esc(batch.policy.list),batch.policy.subscription?'Aktywny zapis':'Brak zapisu'],
+  ['Po sprzeciwie','Zatrzymaj kolejne kroki i marketing']),
+  reason?'<div class="warning">'+esc(reason)+'</div>':tag('Dopuszczony do dalszej kontroli'))
+ const accepted=index>=0
+ const actions=n===22?next(23,'Sprawdź zasady kontaktu'):n===23?next(25,'Kontrola i start'):
+  stack(heading('Odbiornik lokalny · '+Number(accepted)),accepted?row(proofFile(s.proofs[index],index),link(17,'Sprawdź odpowiedź')):'',
+   reason?'Kolejny krok zablokowany · '+esc(reason):accepted?'Przyjęto pierwszy list · bez ponowienia':
+   s.previewSignature===s.coldReview?btn('launchCold','Uruchom próbę','primary'):btn('approveCold','Zatwierdź próbę','primary'))
+ return '<div class="coldReview">'+grid(sample,stack(heading('Cold mailing · próba jednej osoby'),n===22?'':decision,actions,back),'module')+'</div>'
+}
+function controlBatch(action,batch=previewBatch()){
+ const reason=outreachReason(s.kind,batch.policy)
  const signature=JSON.stringify(batch)
  if(!accounts().includes(batch.sender)||inactiveAccount(batch.sender))return notice('Skrzynka jest nieaktywna.')
  if(batch.reply&&(!accounts().includes(batch.reply)||inactiveAccount(batch.reply)))return notice('Sprawdź połączony adres Reply-To.')
@@ -2794,6 +2837,7 @@ function controls(){
   heading('Oryginał próbny · '+kind),'<pre class="source">'+(kind==='Korespondencja'&&d.second?'multipart/mixed · Ustalenia.txt\n':'')+'Content-Type: text/plain; charset=UTF-8\n\n'+esc(body)+'</pre>',
   rich?stack(heading('Wersja HTML · kod'),'<pre class="source">'+esc(formattedSample(s.fields[19]?.language,s.testSender))+'</pre>'):'',
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
+  kind==='Cold mailing'&&!reason&&!s.withdrawn?btn('reviewCold','Sprawdź treść i zasady przed próbą'):'',
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
   ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))
 }
@@ -4086,7 +4130,7 @@ function mergePreview(){
   [icon('archive')+'Źródło',a.source,b.source],
   [icon('bell')+'Ograniczenia',restricted?'Sprzeciw':'Brak zapisu','<b class="restoreWarning">Blokada marketingowa</b>']
  ])
- const confirmation=merged?stack(tag('Scalono · blokady zachowane'),person?recordLink(2,person,'Pokaż kontakt'):link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
+ const confirmation=merged?stack(tag('Scalono · blokady zachowane'),s.imported&&!person?link(21,'Sprawdź kwalifikację po scaleniu'):'',person?recordLink(2,person,'Pokaż kontakt'):link(2,'Pokaż kontakt'),link(12,'Sprawdź blokady')):
   mergeOnHold(person)?'<div class="mergeActions"><span role="alert">Scalanie wstrzymane · nieznany wynik #P-'+(1042-person)+'</span>'+btn('reviewHeld','Sprawdź próbę','primary')+'</div>':
   '<div class="mergeActions">'+check('confirm','Potwierdzam zgodność osoby')+link(10,'Anuluj')+btn('merge','Scal wpisy','primary')+'</div>'
  return [
@@ -5753,7 +5797,7 @@ function networkView(intro,log){
  const paused=s.edgeOff||pendingDecisions()||!s.campaign||s.broken||s.replyDown||s.withdrawn||s.unknown
  const right=stack(heading('Dotknięte kampanie'),between(link(20,'Porty'),paused?'<span class="tag mailProblem">Wstrzymana</span>':tag('Aktywna')),link(26,'Sprawdź kolejkę'),
   heading('Uzgodnienie decyzji'),between('Do potwierdzenia',pendingDecisions()),between('Potwierdzono',s.confirmedDecisions||0),
-  !s.campaign?'Po uzgodnieniu decyzji osobno wznów kampanię.':'',link(56,'Sprawdź rozbieżności'),link(52,'Certyfikaty TLS'))
+  !s.campaign?'Po uzgodnieniu decyzji osobno wznów kampanię.':'',link(56,'Sprawdź rozbieżności'),s.edgeOff?link(55,'Porównaj kopie obu usług'):'',link(52,'Certyfikaty TLS'))
  return intro+'<div class="networkDesk"><section class="stack">'+left+'</section>'+grid(center,right,'module')+'</div>'
 }
 function calendarAccounts(intro,log){
@@ -5800,6 +5844,7 @@ function screen(n){
  const intro=title(n===67?'Dzisiaj':names[n-1],spacer,tag('Symulacja'),btn('menu',limited()?'Menu':'Wszystkie widoki'))
  const nav=n>=5&&n<=13?tabs([[5,'Osoby'],[6],[8],[9,'Import'],[11],[12],[13,'Duplikaty']]):n>=14&&n<=17?tabs([[1],[14],[15],[16],[17]]):n>=18&&n<=28?tabs([[18],[19],[20,'Porty'],[3,'Odbiorcy'],[22,'Treść'],[23,'Zasady'],[24],[25],[26,'Kolejka'],[28]]):n===30?'<div class="tabs"><b>Sprzedaż</b>'+link(30,'Lista','active')+link(29,'Lejek')+link(39,'Prognoza')+'</div>':n>=29&&n<=34?tabs([[29],[30,'Lista'],[31],[32],[33],[34]]):n>=35&&n<=42?tabs([[35],[36],[37],[38],[39],[40],[41],[42]]):n>=43&&n<=57?tabs([[43],[46],[47],[48],[49,'Role'],[50,'Audyt'],[51,'Sieć'],[52,'TLS'],[54],[55],[56],[57]]):''
  const log=s.log[n]?mint(esc(s.log[n])):''
+ if([22,23,25].includes(n)&&location.hash===url(n)+'?sample=cold')return intro+coldReview(n)
  const layout=(left,right,footer='')=>{
  const sections=panels(n)
  if(n===7)sections.side=firmPanel()
@@ -5906,21 +5951,23 @@ function screen(n){
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
   const decision=campaignDecision()
+  const blocked=decision==='Blokada'
+  const blockReason=s.unsub?'Rezygnacja z wiadomości':s.merged?'Blokada marketingowa po scaleniu':s.archived?'Kontakt w archiwum':'Blokada kontaktu'
   const ledger=importLedger()
   const source=stack(heading('Źródła odbiorców'),link(10,'Porty · import CSV<small>'+ledger.rows.length+' wierszy</small>'),link(8,'Grupy i segmenty<small>Sprawdź skład grup</small>'),'<hr>',heading('Podsumowanie importu'),list(['Wiersze w pliku',ledger.rows.length],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],[link(12,'Blokady'),5]))
   const person=(name,content)=>row('<span aria-hidden="true">'+ava(name)+'</span>',content)
-  const rows=[[person(directoryName(),btn('qualificationRow:0',esc(directoryName())+'<small id="qualificationAddress">'+esc(s.mail||'Brak adresu')+'</small>','flat').replace('<button','<button aria-label="'+esc(directoryName())+'" aria-describedby="qualificationAddress" aria-pressed="true"')),esc(s.affiliation||'Port'),tag(decision),'Otwarta szansa<br>'+offer],
+  const rows=[[person(directoryName(),btn('qualificationRow:0',esc(directoryName())+'<small id="qualificationAddress">'+esc(s.mail||'Brak adresu')+'</small>','flat').replace('<button','<button aria-label="'+esc(directoryName())+'" aria-describedby="qualificationAddress" aria-pressed="true"')),esc(s.affiliation||'Port'),blocked?'<span data-exclusion="2">'+tag(decision)+'</span>':tag(decision),blocked?blockReason:'Otwarta szansa<br>'+offer],
    ...excluded.map(([address,reason,result],i)=>{
     const customer=i===5
     const flag=result==='Blokada'?'2':'1'
     return [person(customer?'Baltic Marina':address,btn('qualificationRow:'+(i+1),customer?'Baltic Marina':esc(address),'flat')),customer?'Baltic Marina':address.split('@')[1],
      '<span data-exclusion="'+flag+'">'+tag(customer?'Pomiń w pozyskaniu':result)+'</span>',customer?'Aktywny klient':reason]
    })]
-  const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia ('+rows.length+')'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady (5)'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Firma lub domena|Decyzja|Powód',rows))+'</div>'
+  const conflicts='<div class="stack qualificationReview">'+stack(between(heading('Konflikty i wykluczenia ('+rows.length+')'),row(...['Wszystkie (10)','Wykluczenia (4)','Blokady ('+(blocked?6:5)+')'].map((label,i)=>btn('qualificationTab:'+i,label,i?'flat':'current')))),table('Kontakt|Firma lub domena|Decyzja|Powód',rows))+'</div>'
   const skip=s.fields[21]?.skipCampaign
   const choose=(key,label,selected)=>'<label><input type="radio" name="campaignChoice" value="'+key+'" '+(!s.exception&&selected?'checked':'')+'> '+label+'</label>'
   const actions='<div class="decisionChoices">'+stack(check('exception','Zezwól na wyjątek dla szansy',!!s.exception),choose('later','Odłóż decyzję',!skip),choose('skip','Pomiń kontakt w tej kampanii',skip))+'</div>'
-  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),list(['Firma',link(2,esc(s.affiliation||'Port')+' · Otwórz kartę')],['E-mail',esc(s.mail||'—')],['Telefon',esc(s.phone||'—')],['Właściciel',esc(personOwner(0))]),'<hr>',row('<strong>Powód wykluczenia</strong>',tag('Otwarta szansa')),offer,actions,area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),row(save('Zapisz decyzję'),btn('cancelQualification','Anuluj')),log,link(22,'Treść i kroki'))+'</div>'
+  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),list(['Firma',link(2,esc(s.affiliation||'Port')+' · Otwórz kartę')],['E-mail',esc(s.mail||'—')],['Telefon',esc(s.phone||'—')],['Właściciel',esc(personOwner(0))]),'<hr>',row('<strong>Powód wykluczenia</strong>',tag(blocked?blockReason:'Otwarta szansa')),offer,blocked?'<div class="warning">Wyjątek dla szansy nie znosi blokady.</div>':'',actions,area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),row(save('Zapisz decyzję'),btn('cancelQualification','Anuluj')),log,link(22,'Treść i kroki'),s.imported?link(25,'Sprawdź oddzielną partię +'+(s.translationOmitted?19:20)):'')+'</div>'
   return intro+row(link(18,'Kampanie'),link(20,'Porty'),link(3,'Odbiorcy'),spacer,'Temat · '+offer)+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]],['upload','copies','invalid','contacts','excluded','shield'])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
@@ -6682,11 +6729,22 @@ function extra(a,k){
   }
   break
  case 'replyWaiting':if(s.replyDown)s.replyWaiting=true;break
- case 'signBatch':case 'runBatch':case 'rules':
+ case 'approveCold':case 'launchCold':{
+  const batch=coldPreview()
+  if(id!==25||location.hash!==url(25)+'?sample=cold'||!batch||JSON.stringify(batch)!==s.coldReview)return notice('Sprawdź próbę ponownie.')
+  controlBatch(a==='approveCold'?'signBatch':'runBatch',batch)
+  break
+ }
+ case 'reviewCold':case 'signBatch':case 'runBatch':case 'rules':
   if(field('richSample'))s.richSample=field('richSample').checked
   s.rules=ruleInputs()
   rememberSubscription()
-  if(a!=='rules')controlBatch(a)
+  if(a==='reviewCold'){
+   if(id!==19||s.kind!=='Cold mailing'||s.withdrawn||delegate||limited())return
+   s.coldReview=JSON.stringify(previewBatch())
+   delete s.previewSignature
+   location.hash=url(22)+'?sample=cold'
+  }else if(a!=='rules')controlBatch(a)
   s.fields[19]={name:val('name'),owner:val('owner'),language:val('language'),description:val('description')}
   break
  case 'ownership':return ownershipDialog(k)

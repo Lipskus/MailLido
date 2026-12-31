@@ -2787,3 +2787,12 @@ Lokalnie po zmianie kolumn na 04 przeszło 18/18 prób. Przy 360, 390, 1440 i 19
 Porównanie z [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) wykazało mniejszy udział dużych różnic na każdym z 67 ekranów. Średnia spadła z 13,81% do 13,36%. Największy udział nadal mają 67 (21,25%), 30 (19,80%) i 55 (19,61%). [Pomiary](product-pl/f2-pomiary.md) wskazują najtrudniejszą część każdego widoku. Wymogi F1 zmieniają część danych, uprawnień, oznaczeń i treści, dlatego identyczność z oryginalnym PNG oraz zgodność funkcjonalna to oddzielne wyniki.
 
 F3 · [próby podstaw](product-pl/f3.md) potwierdzono bez przełączania produkcji. Przy przyszłej aktualizacji v1 potrzebna jest migracja accounts 0008. Przekazanie własności zwraca 202 i wymaga akceptacji następcy. Starszy klient zakładający natychmiastową zmianę po 200 wymaga dostosowania.
+
+### F2 · ciągłość prób kontrolnych F1
+
+- 01 · po imporcie 209 kandydatów scalenie zachowuje blokadę Marty. Ekran 21 pokazuje przyczynę i szósty wpis w filtrze blokad obok pięciu z importu. Wyjątek sprzedażowy nie usuwa sprzeciwu. Przejście do osobnej partii +20 nie uruchamia wysyłki.
+- 02 · dwie sesje przechodzą od listu i karty przez zadania oraz kalendarz do planu dnia. Wynik Ewy odświeża otwartą sprawę w obu motywach, zachowuje kursor oraz szkic notatki. Powrót prowadzi do właściwej wiadomości.
+- 25 i 26 · podczas przerwy synchronizacji operator przechodzi do kopii obu usług, następnie do próby w izolacji i siedmiu nierozliczonych prób. Tylko odczyt, kolejka pozostaje wstrzymana.
+- 59 · po potwierdzeniu dopuszczalności na 19 można otworzyć treść, zasady i kontrolę pojedynczej próby na 22, 23 i 25. Próbna wiadomość pozostaje osobna od partii Porty. Porównanie odebranego EML z podglądem PL i DE, STOP na 17, blokada na 12. Próby na 360 px obejmują zmianę nadawcy i STOP po zatwierdzeniu. Drugi profil bez delegacji nie otrzymuje podglądu ani oryginału.
+
+Lokalne serie przeszły 34/34, 2/2, 9/9, 1/1 i 2/2. Połączenia wyłącznie w środowisku testowym. Weryfikacja całego rejestru w GitHub Actions w toku.
