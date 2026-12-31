@@ -2845,3 +2845,9 @@ Na ekranie 14 podpis jest pod treścią. Ekran 25 pokazuje liczbę uruchomionych
 Ponownie przeliczono 67 obrazów, 603 obszary i 59 powrotów z PNG. Sprawdzono 165 odnośników do 163 definicji. Próba 14 potwierdza 19/19 w kolejce i 0/19 wysłanych. Względem 88e0fe0 średnia dużych różnic wzrosła z 13,34% do 13,42% (58 wzrostów, 2 spadki, 7 bez zmian). [Różnice i wymagania F1](product-pl/f2-pomiary.md#wynik-odbioru-f3d3f47). Odbiór wizualny pozostaje otwarty.
 
 [Foundation f3d3f47](https://github.com/Lipskus/MailLido/actions/runs/52957467147) · techniczne kryteria podstaw F3 zaliczone w CI. Przełączenie katalogu i wdrożenie pozostają poza tym przebiegiem. Przed aktualizacją v1 potrzebna jest migracja accounts 0008 i obsługa odpowiedzi 202 przy przekazaniu własności.
+
+### F2 · kalendarz i raporty 33, 37–39
+
+W tygodniu przy dacie widać miesiąc na szerokim ekranie. Wykres 37 zajmuje szerokość panelu. Etykiety zachowują rozmiar po zwężeniu, a oś zależy od skrzynki i zakresu odpowiedzi. W raporcie 38 obie serie mają wspólną skalę 0–30 dla danych demonstracyjnych. Wykonawca filtruje telefony, bez zmiany eksportu skrzynki. Raport 39 pokazuje otwarte i zamknięte szanse według opiekuna. Skuteczność to udział wygranych wśród zakończonych szans, niezależnie od waluty.
+
+Lokalne próby objęły 14 szerokości, zmianę skrzynki i porównanie wysokości słupków z CSV dla 7 oraz 30 dni. Zamknięcie drugiej oferty jako przegranej zmienia wynik Ewy z 2/2 na 2/3. Po przywróceniu oferty ponownie widać 2/2. Zestaw wydarzeń i danych raportowych nadal różni się od PNG.

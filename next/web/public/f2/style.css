@@ -4429,3 +4429,71 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
 @media(max-width:1199px){
  main[data-screen="25"] .batchDesk .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.8em}
 }
+
+/* Week cells retain month context when a week crosses a month boundary. */
+.planner .plannerMonth{display:none}
+@media(min-width:1301px){
+ .planner .plannerMonth{display:inline}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) thead th{padding:.32em;text-align:center;vertical-align:middle}
+ .planner thead th button[data-action^="meet:"]{display:block;width:100%;text-align:center;line-height:1.28;font-size:1em}
+ .planner thead th button[data-action^="meet:"]::first-line{font-weight:650}
+ .planner .selectedDate button{color:var(--accent)}
+ .planner button[aria-pressed=true]{border:1px solid var(--accent);color:var(--accent);background:var(--sel)}
+ .planner>section>.between .row:has([data-action^="plannerMode:"]){gap:.18em}
+ .planner button[data-action^="plannerMode:"]{min-width:5.8em;justify-content:center}
+}
+.performance .trend,.ops .volumeScale{position:relative;width:auto;color:var(--ink);font-size:.87em}
+.performance .trend{height:9em;margin:2.55em 1.8em 3em 3.2em;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 20%);border-top:1px solid var(--line)}
+.trend svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.trendTick,.trendPoint,.trendPoint b,.trendDate,.volumeDates span{position:absolute;white-space:nowrap;line-height:1.2}
+.trendPoint{width:.58em;height:.58em;background:var(--accent);border-radius:50%;transform:translate(-50%,-50%)}
+.trendPoint b{bottom:100%;left:50%;transform:translateX(-50%);color:var(--accent);padding-bottom:.24em}
+.trendTick{right:calc(100% + .65em);transform:translateY(50%)}
+.trendDate,.volumeDates span{top:calc(100% + .55em);transform:translateX(-50%)}
+.ops .volumeScale{margin:1em 1em 2.45em 2.55em}
+.ops .volumeScale .volumes{height:10em;gap:0;border-top:1px solid var(--line);background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px calc(100% / 3))}
+.volumeScale .volumes :is(b,i){width:34%}
+.volumeDates span:nth-child(28){display:none}
+.volumeTicks{white-space:nowrap;position:absolute;right:calc(100% + .65em);top:-.6em;bottom:-.6em;display:flex;flex-direction:column;justify-content:space-between;line-height:1.2}
+.ops>.between label:has([name=opsOwner]){display:grid;grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){
+ .volumeDates span:nth-child(even):not(:last-child){display:none}
+}
+@media(max-width:500px){
+ .volumeDates span:not(:nth-child(12n + 1)):not(:last-child){display:none}
+ .trendPoint:nth-of-type(4n+1) + .trendDate:not(:last-child){visibility:hidden}
+}
+@media(min-width:1301px){
+ main[data-screen="37"] .performance>section :is(td,th){padding-block:.44em}
+ main[data-screen="37"] .performance>section>.stack:first-child>.tabs{margin-top:-.65em}
+ main[data-screen="37"] .performance>section>.stack:first-child>*+*:not(.trend){margin-top:.38em}
+ main[data-screen="37"] .performance>section>.stack:first-child>h2{padding-top:.1em;border:0}
+ main[data-screen="37"] .performance>section>.stack:first-child>.metrics{padding-block:.62em}
+ main[data-screen="37"] .performance>section>.stack:first-child>.trend{height:8.6em;margin-block:1.75em 2.45em}
+ main[data-screen="37"]>.bar{min-height:3.2em;padding-block:.5em}
+ main[data-screen="33"]>.bar{min-height:3.3em;padding-block:.5em}
+ main[data-screen="33"] .planner>section{padding-inline:0}
+ main[data-screen="33"] .planner>section>.between{padding-inline:1em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) th:first-child{width:7%;text-align:center}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) thead th{height:4.15em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) td{height:4.38em}
+ main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) button[data-action^="meet:"]{font-size:1em}
+ main[data-screen="33"] .planner .plannerDay{display:block}
+ main[data-screen="39"]>.bar{min-height:3.15em;padding-block:.48em}
+ main[data-screen="39"] .salesDesk>section>.stack>*+*{margin-top:.42em}
+ main[data-screen="39"] .salesDesk>section .scroll:has([data-action^="salesAmount"]) :is(td,th){padding-block:.25em}
+ main[data-screen="38"] .ops .opsChart>aside{font-size:.91em}
+ .ops .volumeScale .volumes{height:8.25em}
+ .ops .opsChart .volumeScale{margin-block:1.2em 2em}
+ .ops .opsChart>section>.stack>.scroll :is(td,th){padding-block:.35em}
+ .ops .opsTeam{margin-top:0;padding-top:.45em}
+ main[data-screen="37"] .performance>aside td{padding-block:.7em}
+ .ops .opsChart>aside>.stack>*+*,.ops .opsChart>section>.stack>.scroll{margin-top:0}
+ .ops .opsChart .opsWaiting{padding-block:.24em}
+ .ops .opsChart>aside>.stack{gap:.25em}
+ .ops .opsChart>aside,.ops .opsChart>section{padding:.75em}
+ .ops .opsChart :is(td,th){padding-block:.44em}
+ .ops .opsChart>section tr:last-child{background:var(--sel)}
+ main[data-screen="39"] .salesDesk>aside .stack .stack{margin-top:1em;padding-top:.85em;border-top:1px solid var(--line)}
+ main[data-screen="39"] .salesDesk>section tr:has(a[href*="szansa-sprzedazy"]):first-child{background:var(--sel)}
+}

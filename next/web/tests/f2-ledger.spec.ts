@@ -374,3 +374,66 @@ for(const width of [360,1586])test('34 · liczba uruchomionych i oryginały po z
  await expect(page.getByRole('status')).toContainText('już uruchomiona')
  await expect(desk).toContainText('20/20')
 })
+
+test('40 · skala raportu kampanii obejmuje pełną szerokość i wartości aktywnej skrzynki',async({page})=>{
+ await page.goto('/f2/#/raport-kampanii')
+ for(const box of ['Wszystkie skrzynki','biuro@zespol.example']){
+  await page.locator('[name=reportSender]').selectOption(box)
+  for(const width of [360,1586]){
+   await page.setViewportSize({width,height:992})
+   const trend=page.locator('.trend')
+   const info=await trend.evaluate(el=>{
+    const rect=el.getBoundingClientRect()
+    const points=Array.from(el.querySelectorAll('.trendPoint'),p=>{
+     const b=p.getBoundingClientRect()
+     return {x:(b.left+b.width/2-rect.x)/rect.width,y:(rect.bottom-b.top-b.height/2)/el.clientHeight,v:Number(p.textContent)}
+    })
+    return {points,ticks:Array.from(el.querySelectorAll('.trendTick'),t=>Number(t.textContent)),width:rect.width/el.parentElement!.clientWidth}
+   })
+   expect(info.width).toBeGreaterThan(width===360 ? .6 : .9)
+   expect(info.points[0].x).toBeCloseTo(0,2)
+   expect(info.points.at(-1)!.x).toBeCloseTo(1,2)
+   expect(info.points.at(-1)!.v).toBe(box==='Wszystkie skrzynki'?80:6)
+   for(const p of info.points)expect(p.y).toBeCloseTo(p.v/info.ticks.at(-1)!,2)
+  }
+ }
+})
+
+test('40 · wartości dzienne obu serii odpowiadają eksportowi skrzynki',async({page})=>{
+ await page.goto('/f2/#/raporty-operacyjne')
+ for(const width of [360,1586]){
+  await page.setViewportSize({width,height:992})
+  for(const days of [7,30]){
+   await page.locator('[name=opsDays]').selectOption(days+' dni')
+   const href=await page.locator('.ops a[download]').getAttribute('href')
+   const rows=decodeURIComponent(href!.split(',')[1]).split('\r\n').slice(1,-1)
+   const bars=await page.locator('.volumes>div').evaluateAll(nodes=>nodes.map(el=>
+    Array.from(el.children,c=>Math.round(c.getBoundingClientRect().height/el.getBoundingClientRect().height*30))))
+   expect(bars).toHaveLength(days)
+   expect(bars).toEqual(rows.map(row=>row.split(';').slice(1,3).map(Number)))
+   const scale=page.locator('.volumeTicks span')
+   await expect(scale).toHaveText(['30','20','10','0'])
+   expect(await scale.evaluateAll(nodes=>nodes.every(el=>el.clientHeight<1.5*parseFloat(getComputedStyle(el).fontSize)))).toBe(true)
+  }
+ }
+})
+
+test('49 · zamknięcie i ponowne otwarcie szansy w PLN zmienia tylko wynik opiekuna',async({page})=>{
+ const report='/f2/#/raport-sprzedazy'
+ const deal='/f2/#/szansa-sprzedazy?offer=pln'
+ const owner=(name:string)=>page.locator('.salesDesk aside tbody tr').filter({hasText:name}).locator('td:not(:first-child)')
+ await page.goto(report)
+ await expect(owner('Ewa Lis')).toHaveText(['9','2','0','100%'])
+ await expect(owner('Adam Kowalski')).toHaveText(['9','2','0','100%'])
+ await page.goto(deal)
+ await page.locator('[name=loss]').fill('Brak budżetu')
+ await page.locator('[data-action=otherDeal]').click()
+ await page.goto(report)
+ await page.reload()
+ await expect(owner('Ewa Lis')).toHaveText(['8','2','1','66,7%'])
+ await expect(owner('Adam Kowalski')).toHaveText(['9','2','0','100%'])
+ await page.goto(deal)
+ await page.locator('[data-action=otherDeal]').click()
+ await page.goto(report)
+ await expect(owner('Ewa Lis')).toHaveText(['9','2','0','100%'])
+})

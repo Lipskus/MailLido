@@ -2611,7 +2611,8 @@ function calendar(){
  const agenda=events.filter(e=>mode!=='day'||e.date===selected).sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
  const flat=stack(btn('meet:'+selected,'＋ Spotkanie · '+shortDate(selected)),...agenda.map(e=>row(shortDate(e.date),e.suggested?'':esc(e.time),e.suggested?proposedCall():e.companyStep?stepLink(e):e.key==='team'?esc(e.subject):e.key?btn('meet:'+e.key,esc(e.subject)):btn('openJob:'+e.k,'Telefon · '+esc(customer(e.k))))),agenda.length?'':'Brak terminów')
  const dayNames=['Pon','Wt','Śr','Czw','Pt','Sob','Nd']
- const cols=days.map((d,i)=>'<th class="'+(d===selected?'selectedDate':'')+'">'+btn('meet:'+d,dayNames[i]+' '+d.slice(8)+' ＋','flat small')+'</th>').join('')
+ const shortMonth=new Intl.DateTimeFormat('pl-PL',{month:'short',timeZone:'UTC'})
+ const cols=days.map((d,i)=>'<th class="'+(d===selected?'selectedDate':'')+'">'+btn('meet:'+d,'<span class="plannerDay">'+dayNames[i]+'</span> '+d.slice(8)+'<span class="plannerMonth"> '+shortMonth.format(new Date(d+'T12:00Z'))+'</span> ＋','flat small')+'</th>').join('')
  const eventLabel=e=>e.suggested?proposedCall():e.companyStep?stack(esc(e.time),stepLink(e)):e.key==='team'?mint(e.time+' · '+e.subject):e.key?
    btn('meet:'+e.key,esc(e.time+' · '+e.subject)+'<br>'+esc(e.len)+' min','meeting'):
    btn('openJob:'+e.k,esc(e.time)+' · Telefon<br>'+esc(e.k?customer(e.k):directoryName())+' · '+esc(conversation(e.k).task.owner),'meeting phone')
@@ -3230,11 +3231,14 @@ function report(){
  const count=stats.started
  const milestones=stats.phase==='complete'?[5,15,32,51,74,80,150,200]:[5,15,32,51,74,80]
  const data=milestones.map(limit=>stats.scope.filter(r=>r.sent&&r.i<limit).length)
- const points=data.map((v,i)=>[i*600/(data.length-1)+15,127-v/count*105])
- const chart='<svg class="trend" role="img" aria-label="Przyjęte pierwsze wiadomości, narastająco: '+data.join(', ')+'" viewBox="0 0 640 158">'+
- [22,57,92,127].map(y=>'<path stroke="var(--line)" d="M15 '+y+'h600"/>').join('')+
- '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" stroke="var(--accent)" stroke-width="2.5" fill="none"/>'+
- points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/><text x="'+x+'" y="'+(y-10)+'">'+data[i]+'</text><text x="'+x+'" y="149">'+(16+i)+' I</text>').join('')+'</svg>'
+ const interval=[1,2,5,10,20,50,100].find(n=>5*n>=count)||Math.ceil(count/5)
+ const ceiling=5*interval
+ const points=data.map((v,i)=>[100*i/(data.length-1),100-v/ceiling*100])
+ const chart='<div class="trend" role="img" aria-label="Przyjęte pierwsze wiadomości, narastająco: '+data.join(', ')+'">'+
+  '<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+
+  '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" vector-effect="non-scaling-stroke" stroke="var(--accent)" stroke-width="2.5" fill="none"/></svg>'+
+  [0,1,2,3,4,5].map(t=>'<span class="trendTick" style="bottom:'+20*t+'%">'+t*interval+'</span>').join('')+
+  points.map(([left,top],i)=>'<span class="trendPoint" style="left:'+left+'%;top:'+top+'%"><b>'+data[i]+'</b></span><span class="trendDate" style="left:'+left+'%">'+(16+i)+' I</span>').join('')+'</div>'
  return stack(campaignTabs(),between(heading('Porty · wyniki'),select('reportSender','Skrzynka nadawcza',['Wszystkie skrzynki',...accounts().map(esc)],esc(s.reportSender))),metrics([['Rozpoczęto',count+' / '+stats.total],['Odpowiedzi ludzi',stats.rate],['Otwarcia','Nie mierzono'],['Kliknięcia','Nie mierzono']]),heading('Uczestnicy z przyjętą wiadomością · narastająco'),count?chart:'Bez prób',table('Krok|Treść|Stan',[['1','Pierwszy kontakt',count+' rozpoczętych'],['2','Oferta','Po 4 dniach'],['3','Przypomnienie','Po odpowiedzi zatrzymany']]))
 }
 function accounts(){
@@ -5329,8 +5333,17 @@ function salesDesk(n){
   breakdown='<section class="salesAmount stack" aria-live="polite">'+between(heading(groups[index]+' · '+sum(rows,unit)),btn('clearAmount','Zamknij zestawienie'))+
    (rows.length?table('Szansa|Etap|Opiekun|Wartość',rows.map(r=>[dealLabel(r),tag(r.stage),esc(r.owner),money(r.value,unit)])):'Brak szans w tej walucie i grupie.')+'</section>'
  }
+ const byOwner=Array.from(new Set(data.map(r=>r.owner))).map(name=>{
+  const deals=data.filter(r=>r.owner===name)
+  const wins=deals.filter(r=>r.stage==='Wygrane')
+  const lost=deals.filter(r=>r.stage==='Przegrane').length
+  const closed=wins.length+lost
+  const rate=closed?(100*wins.length/closed).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%':'—'
+  return [row(ava(name),esc(name)),deals.length-closed,wins.length,lost,rate]
+ })
+ const ownership=stack(heading('Wyniki według opiekuna'),table('Opiekun|Otwarte|Wygrane|Przegrane|Skuteczność',byOwner),'<small>Skuteczność obejmuje wyłącznie zamknięte szanse.</small>')
  return '<div class="pipeline salesMetrics">'+stageOrder().map(stage=>'<span class="'+(stage==='Wygrane'?'now':'')+'">'+stage+' · '+data.filter(r=>r.stage===stage).length+'<br>'+amount(salesStages.indexOf(stage),'EUR')+'<br>'+amount(salesStages.indexOf(stage),'PLN')+'</span>').join('')+'</div>'+breakdown+
- grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',won?primaryValue():'0 EUR'],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?primaryValue():'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży')),'salesDesk')
+ grid(stack(heading('Zestawienie walut'),table('Waluta|Otwarte|Wygrane|Przegrane',totals),heading('Szanse sprzedaży ('+data.length+')'),table('Szansa|Etap|Kontakt|Wartość|Opiekun',data.map(r=>[dealLabel(r),...line(r).slice(1)]))),stack(heading('Źródła · '+offer),table('Kampania|Rola|Wygrane',[[source,'Główna',won?primaryValue():'0 EUR'],...(s.supported?[[other,'Wspierająca','0 EUR']]:[])]),list(['Oferty',1],['Kopie',s.copies||1],['Wygrane',Number(won)]),btn('revenue',won?primaryValue():'0 EUR'),s.revenue?(won?link(31,offer):'Brak wygranych'):'',link(29,'Lejek sprzedaży'),ownership),'salesDesk')
 }
 
 function sameResolvedAttempt(body){
@@ -5415,17 +5428,18 @@ function operationsReport(){
  const totals=columns.map((_,k)=>k?rows.reduce((sum,r)=>sum+r[k],0):'Razem')
  const csv=[columns,...rows,totals].map(r=>r.join(';')).join('\r\n')
  const download='<a download="wolumen-'+duration+'.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+csv)+'">Eksportuj CSV</a>'
- const chart='<div class="volumes" aria-hidden="true">'+rows.map(([day,received,sent])=>'<div title="'+day+' · '+received+' / '+sent+'"><b style="height:'+received*3+'%"></b><i style="height:'+sent*3+'%"></i></div>').join('')+'</div>'
+ const chart='<div class="volumeScale" aria-hidden="true"><div class="volumeTicks">'+[30,20,10,0].map(n=>'<span>'+n+'</span>').join('')+'</div><div class="volumes">'+rows.map(([day,received,sent])=>'<div title="'+day+' · '+received+' / '+sent+'"><b style="height:'+received/30*100+'%"></b><i style="height:'+sent/30*100+'%"></i></div>').join('')+'</div><div class="volumeDates">'+
+  rows.map(([date],i)=>'<span style="left:'+100*(i+.5)/duration+'%">'+(duration===7||i%3===0||i===duration-1?date:'')+'</span>').join('')+'</div></div>'
  const side=stack(heading('Raporty'),link(38,'Skrzynki','current'),link(37,'Kampanie'),link(39,'Sprzedaż'),link(43,'Diagnostyka skrzynek'))
- const filters=between(select('opsDays','Okres',['30 dni','7 dni'],duration+' dni'),select('sender','Skrzynka',names,address),download)
- const volume=totals.slice(1).reduce((sum,n)=>sum+n,0)
- const share=n=>volume?(100*n/volume).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%':'—'
- const plot=stack(between(heading('Wolumen wiadomości'),row('<span class="inVolume">Przychodzące ('+totals[1]+')</span>','<span class="outVolume">Przyjęte ('+totals[2]+')</span>')),chart,between(rows[0][0],rows.at(-1)[0]),table('Rodzaj|Liczba|Udział',columns.slice(1).map((label,i)=>[label,totals[i+1],share(totals[i+1])]).concat([['Razem',volume,share(volume)]])))
- const ids=mailIds.filter(i=>threadMailbox(i)===address)
- const waiting=ids.filter(i=>conversation(i).folder==='Do odpowiedzi')
  const owners=['Cały zespół',adam,ewa]
  const owner=owners.includes(s.opsOwner)?s.opsOwner:owners[0]
- const load=stack(between(heading('Obciążenie zespołu · teraz'),select('opsOwner','Wykonawca telefonu',owners,owner)),table('Osoba|Telefony|Otwarte|Zakończone', [adam,ewa].filter(name=>owner===owners[0]||name===owner).map(name=>{
+ const filters=between(select('opsDays','Okres',['30 dni','7 dni'],duration+' dni'),select('sender','Skrzynka',names,address),select('opsOwner','Wykonawca telefonu',owners,owner),download)
+ const volume=totals.slice(1).reduce((sum,n)=>sum+n,0)
+ const share=n=>volume?(100*n/volume).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%':'—'
+ const plot=stack(between(heading('Wolumen wiadomości'),row('<span class="inVolume">Przychodzące ('+totals[1]+')</span>','<span class="outVolume">Przyjęte ('+totals[2]+')</span>')),chart,table('Rodzaj|Liczba|Udział',columns.slice(1).map((label,i)=>[label,totals[i+1],share(totals[i+1])]).concat([['Razem',volume,share(volume)]])))
+ const ids=mailIds.filter(i=>threadMailbox(i)===address)
+ const waiting=ids.filter(i=>conversation(i).folder==='Do odpowiedzi')
+ const load=stack(between(heading('Obciążenie zespołu · teraz'),'<small>Filtr wykonawcy dotyczy tylko telefonów</small>'),table('Osoba|Telefony|Otwarte|Zakończone', [adam,ewa].filter(name=>owner===owners[0]||name===owner).map(name=>{
   const jobs=jobList().filter(i=>ids.includes(i)).map(i=>conversation(i).task).filter(job=>job.owner===name)
   const open=jobs.filter(j=>!j.result).length
   return [row(ava(name),name),jobs.length,open,jobs.length-open]
