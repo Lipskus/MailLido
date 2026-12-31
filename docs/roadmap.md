@@ -2099,3 +2099,7 @@ Zakładki ekranu 26 liczą próby w toku, przyjęte listy, pominięte dalsze kro
 ### F2 · 05 i 35 · ostatnio otwierane wyniki
 
 Historia ekranu 58 rozróżnia wątek i szansę o tym samym numerze. Pięć skrótów jest odtwarzanych z bieżących dostępnych wyników. Ponowne otwarcie przesuwa wpis na początek. Usunięcie historii nie zeruje filtra, cofnięcie delegacji usuwa skróty. Nie zapisujemy w niej tekstu zapytania. Pozycje bez własnego adresu prowadzące tylko do listy kontaktów nie tworzą skrótu. Lokalnie potwierdzono powrót ze szansy 1001, odświeżenie i wyczyszczenie listy. [Test](../next/web/tests/f2-search-company.spec.ts) oczekuje na CI.
+
+### F3 · A3 · powiązanie zapisu z sesją formularza
+
+Testowe API v2 wymaga przy PUT ustawień nagłówka X-Profile-Scope z odczytu formularza oraz dotychczasowej kontroli CSRF i rewizji. Próba dwóch użytkowników obejmuje identyczną rewizję i nowy prawidłowy token CSRF przy starym formularzu. Kontrola sesji bez pobrania danych profilu nadal sprawdza członkostwo i sesję, nie odczytuje opcji ani nie wydaje tokenu do zapisu. Zaktualizowano OpenAPI i typy TypeScript. Oczekuje na Foundation.

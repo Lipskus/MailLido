@@ -4,11 +4,11 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
 from django.middleware.csrf import get_token
-from django.utils.crypto import salted_hmac
-from drf_spectacular.utils import extend_schema
+from django.utils.crypto import constant_time_compare, salted_hmac
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from accounts.security import audit
@@ -97,18 +97,33 @@ def update_preferences(request, body):
 
 
 @extend_schema(methods=["GET"], responses=Preferences)
-@extend_schema(methods=["PUT"], request=Preferences, responses=Preferences)
+@extend_schema(
+    methods=["PUT"],
+    parameters=[OpenApiParameter("X-Profile-Scope", str, OpenApiParameter.HEADER, required=True)],
+    request=Preferences,
+    responses=Preferences,
+)
 @api_view(["GET", "PUT"])
 def account_preferences(request):
-    if request.method == "GET":
-        values = read_preferences(request)
-    else:
-        values = update_preferences(request, request.data)
-    check = request.method == "GET" and request.headers.get("X-Profile-Check") == "1"
-    response = Response(status=204) if check else Response(values)
-    response["X-Profile-Scope"] = salted_hmac(
+    if not request.session.session_key:
+        raise PermissionDenied()
+    scope = salted_hmac(
         "directory.profile", request.session.session_key, algorithm="sha256"
     ).hexdigest()
+    if request.method == "GET" and request.headers.get("X-Profile-Check") == "1":
+        # Poll authorization without loading the personal settings or issuing a write token.
+        with transaction.atomic():
+            authenticated_member(request)
+        response = Response(status=204)
+    else:
+        if request.method == "GET":
+            values = read_preferences(request)
+        else:
+            if not constant_time_compare(request.headers.get("X-Profile-Scope", ""), scope):
+                raise PermissionDenied()
+            values = update_preferences(request, request.data)
+        response = Response(values)
+        response["X-CSRFToken"] = get_token(request)
+    response["X-Profile-Scope"] = scope
     response["Cache-Control"] = "no-store"
-    response["X-CSRFToken"] = get_token(request)
     return response

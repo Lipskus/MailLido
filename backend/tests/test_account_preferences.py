@@ -128,9 +128,12 @@ def test_account_api_is_private_and_rejects_replaced_session(sessions):
         check = client.get(path, HTTP_X_PROFILE_CHECK="1")
         assert check.status_code == 204 and not check.content
         assert check["X-Profile-Scope"] == scope
+        assert "X-CSRFToken" not in check
         assert client.session.session_key not in scope
         draft = {**response.json(), "theme": "dark"}
         headers = {"HTTP_X_CSRFTOKEN": response["X-CSRFToken"], "content_type": "application/json"}
+        assert client.put(path, draft, **headers).status_code == 403
+        headers["HTTP_X_PROFILE_SCOPE"] = scope
         assert client.put(path, draft, **headers).status_code == 200
         assert client.put(path, draft, **headers).status_code == 409
         assert client.put(path, {**draft, "user": 2}, **headers).status_code == 400
@@ -139,7 +142,38 @@ def test_account_api_is_private_and_rejects_replaced_session(sessions):
     with override_settings(ROOT_URLCONF="directory.urls"):
         assert client.put(path, draft, **headers).status_code == 403
         assert client.get(path, HTTP_X_PROFILE_CHECK="1")["X-Profile-Scope"] != scope
+        fresh = client.get(path)
+        # Even with a valid current CSRF token and the same revision, an old
+        # form cannot apply the previous member's details to this account.
+        headers["HTTP_X_CSRFTOKEN"] = fresh["X-CSRFToken"]
+        assert fresh.json()["revision"] == draft["revision"]
+        assert client.put(path, draft, **headers).status_code == 403
         assert client.get(path).json()["theme"] == "system"
+        headers["HTTP_X_PROFILE_SCOPE"] = fresh["X-Profile-Scope"]
+        assert client.put(path, draft, **headers).status_code == 200
+
+
+def test_profile_poll_does_not_read_saved_options(sessions):
+    client = Client()
+    client.force_login(sessions[0].user)
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        path = "/api/v2/preferences/"
+        # A session without a registered LoginSession must still be refused.
+        assert client.get(path, HTTP_X_PROFILE_CHECK="1").status_code == 403
+        client.logout()
+    login = client.post(
+        "/api/v1/auth/login/",
+        {"username": "adam", "password": "test-password-only"},
+        content_type="application/json",
+    )
+    assert login.status_code == 200
+    with (
+        override_settings(ROOT_URLCONF="directory.urls"),
+        patch("directory.preferences.snapshot") as snapshot,
+    ):
+        response = client.get(path, HTTP_X_PROFILE_CHECK="1")
+        assert response.status_code == 204
+        snapshot.assert_not_called()
 
 
 @pytest.mark.django_db(transaction=True)

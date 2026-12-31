@@ -1629,7 +1629,9 @@ export interface operations {
     preferences_update: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "X-Profile-Scope": string;
+            };
             path?: never;
             cookie?: never;
         };

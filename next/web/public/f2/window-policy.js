@@ -312,7 +312,7 @@ export function connectPreferences(host,applyAppearance){
    if(!csrf)return
    const data={revision}
    for(const [key,input] of inputs)data[key]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value
-   Object.assign(options,{method:'PUT',headers:{'Content-Type':'application/json','X-CSRFToken':csrf},body:JSON.stringify(data)})
+   Object.assign(options,{method:'PUT',headers:{'Content-Type':'application/json','X-CSRFToken':csrf,'X-Profile-Scope':scope},body:JSON.stringify(data)})
   }
   busy(true)
   message.textContent=write?'Zapisywanie…':'Pobieranie…'

@@ -847,6 +847,12 @@ paths:
           description: ''
     put:
       operationId: preferences_update
+      parameters:
+      - in: header
+        name: X-Profile-Scope
+        schema:
+          type: string
+        required: true
       tags:
       - preferences
       requestBody:
