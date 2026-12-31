@@ -122,3 +122,21 @@ test('18 · recipient sort keeps the proof, selection and marks tied to their at
  await sort.click()
  await expect(names).toHaveText(original)
 })
+
+test('18 · wykres diagnostyki i eksport stosują tę samą skalę i zakres',async({page})=>{
+ await page.goto('/f2/#/stan-systemu')
+ for(const days of [7,30,1]){
+  await page.locator('[data-action="diskWindow:'+days+'"]').click({timeout:6000})
+  const url=await page.locator('.systemDesk a[download]').getAttribute('href')
+  const report=JSON.parse(decodeURIComponent(url!.split(',')[1]))
+  expect(report.days).toBe(days)
+  expect(report.simulation).toBe(true)
+  expect(Object.keys(report).sort()).toEqual(['days','health','simulation','usagePercent'])
+  for(const entry of report.health)expect(Object.keys(entry).sort()).toEqual(['checked','service','state'])
+  const graph=page.locator('.systemDesk .storageTrend')
+  const values=await graph.locator('circle').evaluateAll(nodes=>nodes.map(node=>Math.round(100-Number(node.getAttribute('cy'))/1.2)))
+  expect(values).toEqual(report.usagePercent)
+  expect(values.at(-1)).toBe(41)
+  await expect(graph.locator('text').first()).toHaveText('100%')
+ }
+})

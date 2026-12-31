@@ -5588,9 +5588,13 @@ function screen(n){
   const index=s.serviceIndex??2
   const days=s.diskWindow||1
   const samples={1:[37,38,38,39,39,40,41],7:[29,31,34,32,36,37,41],30:[17,20,19,24,31,35,41]}[days]
-  const points=samples.map((v,i)=>[i*100,120-2*v].join(',')).join(' ')
+  const y=v=>Number((120*(100-v)/100).toFixed(2))
+  const points=samples.map((v,i)=>[i*100,y(v)].join(',')).join(' ')
+  const marks=samples.map((value,i)=>'<circle cx="'+i*100+'" cy="'+y(value)+'" r="2.6" fill="var(--accent)"><title>'+value+'%</title></circle>').join('')
+  const ticks=[100,75,50,25,0].map(v=>'<text x="-8" y="'+y(v)+'" text-anchor="end" dominant-baseline="middle">'+v+'%</text>').join('')
+  const axis=[0,25,50,75,100].map(v=>'<line x1="0" x2="600" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/>').join('')
   const trend=stack(between(heading('Wykorzystanie dysku · 41%'),row(...[1,7,30].map(n=>btn('diskWindow:'+n,n===1?'24 h':n+' dni',days===n?'current':'flat')))),
-   '<svg class="storageTrend" viewBox="0 0 600 120" role="img" aria-label="Zajętość w procentach: '+samples.join(', ')+'"><polygon fill="var(--sel)" points="0,120 '+points+' 600,120"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+points+'"/></svg>',
+   '<svg class="storageTrend" viewBox="-46 -8 660 136" role="img" aria-label="Zajętość w procentach: '+samples.join(', ')+'">'+axis+ticks+'<polygon fill="var(--sel)" points="0,120 '+points+' 600,120"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+points+'"/>'+marks+'</svg>',
    between(days===1?'24 godziny temu':days+' dni temu','Teraz · 41%'))
   const syncDown=s.broken||s.replyDown
   const state=i=>i===2?'Opóźnienie':i===6&&syncDown?'Błąd odbioru':'OK'
@@ -5600,9 +5604,9 @@ function screen(n){
   const indicator=i=>state(i)==='OK'?tag('OK'):'<span class="tag mailProblem">'+state(i)+'</span>'
   const restart=index===2?stack(heading('Restart procesu zadań'),s.unknown?'Wynik nieznany · bez automatycznego ponowienia':'Restart nie ponawia wysyłek.',
    s.workerRestarts?'Restarty w symulacji: '+s.workerRestarts:'',btn('restartWorker','Symuluj restart procesu')):''
-  const rows=services.map((label,i)=>[btn('inspectService:'+i,label,i===index?'current':'flat'),indicator(i),s.controls?.[i]||'10:24',notes[i]])
+  const rows=services.map((label,i)=>[btn('inspectService:'+i,icon(['database','copies','clock','date','archive','shield','mail'][i])+' '+label,i===index?'current':'flat').replace('<button','<button aria-pressed="'+(i===index)+'"'),indicator(i),s.controls?.[i]||'10:24',notes[i]])
   return intro+grid(stack(table('Usługa|Stan|Kontrola|Szczegóły',rows),heading('Powiązane usługi'),between(link(43,'Skrzynki pocztowe'),tag('Aktywne: '+accounts().filter(x=>!receivingOffline(x)).length)),between(link(51,'Usługa publiczna'),tag(s.edgeOff?'Przerwa':'Dostępna')),between(link(55,'Kopie zapasowe'),link(56,'Sprawdź odtwarzanie'))),
-   stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(lastMailboxSuccess(failedReplyAddress()||email)):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli i użycie dysku.'),download)),'systemDesk')
+   stack(between(heading(services[index]),indicator(index)),metrics([['Ostatnia kontrola',health[index].checked],['Ostatni sukces',index===2?'10:17':index===6&&syncDown?esc(lastMailboxSuccess(failedReplyAddress()||email)):health[index].checked]]),notes[index],row(test,link([55,51,27,26,55,15,43][index],['Kopie bazy','Sieć','Sprawdź wynik próby','Kolejka','Kopie','Materiały','Skrzynki'][index])),restart,log,trend,between(stack(heading('Eksport diagnostyczny'),'Tylko stany usług, godziny kontroli w Warszawie i użycie dysku.'),download)),'systemDesk')
  }
  case 55:return serviceTitle('Kopie zapasowe')+backupDesk()
  case 56:return serviceTitle('Odtwarzanie w izolacji')+restoreDesk()
@@ -7492,7 +7496,7 @@ function extra(a,k){
   if(id===58){if(s.withdrawn||limited()||delegate)return notice('Eksport zablokowany.');s.exportRetry=true;msg='Ponowiono eksport · symulacja';break}
   if(id===54){
    const index=s.serviceIndex??2
-   s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL')
+   s.controls??={};s.controls[index]=new Date().toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw'})
    msg='Kontrola · '+s.controls[index]+(index===2?' · opóźnienie nadal występuje':index===6&&(s.broken||s.replyDown)?' · błąd odbioru':' · OK');break
   }
   if(id===43||id===45){

@@ -3722,3 +3722,15 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  .opsTeam table td{padding-block:.68em}
  .opsTeam{border-top:1px solid var(--line);padding-top:.75em}
 }
+
+.systemDesk .storageTrend{background:none;border:0}
+.systemDesk .storageTrend text{font:11px system-ui;fill:var(--ink)}
+.systemDesk button[data-action^="inspectService:"] svg{width:1.16em;height:1.16em;vertical-align:middle;margin-right:.45em}
+.systemDesk tr:has([data-action^="inspectService:"][aria-pressed=true]){background:var(--sel)}
+.systemDesk td button.current{border-color:transparent}
+@media(min-width:1051px){
+ .systemDesk aside>.stack>.stack{padding-block:.45em}
+ .systemDesk aside .between{padding-block:.45em}
+ .systemDesk td{padding:.69em .48em}
+ .systemDesk .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

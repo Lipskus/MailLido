@@ -2521,3 +2521,9 @@ Przekazanie własności mogło pozostawić zaproszenie administratora w stanie o
 ### F2 · decyzje i raport skrzynki · F3 · zaproszenia w toku
 
 36 · kolejka, wykonania i błędy mają osobne widoki. Wpis zachowuje osobę podejmującą decyzję oraz ówczesnego wykonawcę i termin zadania. 38 · filtr wykonawcy dotyczy obciążenia telefonami. Wykres podaje sumy dla skrzynki i okresu. W F3 usunięto powtórny wpis o cofnięciu tego samego zaproszenia. Dodano trzy próby przekazania własności w trakcie rejestracji przez API i ponowienie cofnięcia. Wyniki w trakcie weryfikacji.
+
+### F2 · kontrola rzeczywistych wpisów STOP i skali wykresu
+
+[939627a](https://github.com/Lipskus/MailLido/actions/runs/52917739531) · 558/559. Próba 16 odczytała opcję filtra STOP przed potwierdzeniem. Pięć asercji na ekranie 12 sprawdza teraz treść tabeli. Po potwierdzeniu wymagana jest jedna decyzja STOP ze źródłem Rezygnacja. Ekran 54 ma skalę 0–100%, wspólną z eksportem diagnostycznym. Dotąd wartość 41% zajmowała 68% wysokości wykresu. Dodano porównanie siedmiu punktów dla każdego z trzech okresów i kontrolę pól eksportu.
+
+[Backend 0551340](https://github.com/Lipskus/MailLido/actions/runs/52919140343/job/163834772542) · 553/553, w tym trzy role przy zmianie właściciela podczas rejestracji i jednokrotny zapis wycofania zaproszenia.
