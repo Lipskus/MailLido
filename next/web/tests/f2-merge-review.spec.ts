@@ -92,7 +92,7 @@ test('09 · eight import pairs keep separate choices, confirmations, records and
  await page.getByText('Pokaż kontakt',{exact:true}).click()
  await page.locator('.mergeHistory summary').click()
  await expect(page.locator('.mergeHistory')).toContainText('test112@port.example')
- await expect(page.locator('.mergeHistory')).toContainText('kontakt1@port.example')
+ await expect(page.locator('.mergeHistory')).toContainText('kontakt1@marina1.example')
  await page.locator('.mergeHistory a').click()
  await expect(page.locator('main table').first()).toContainText('test112@port.example')
  await expect(page.locator('main table').first()).not.toContainText('marta@port.example')

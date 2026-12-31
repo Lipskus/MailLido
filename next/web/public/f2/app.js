@@ -619,7 +619,9 @@ function mailbox(folder){
 const mailURL=i=>url(1)+'?list='+i+(id===1&&s.inboxAccount?'&box='+mailboxes().indexOf(s.inboxAccount):'')
 const currentId=()=>[1,66].includes(id)?s.thread:id===32?s.activeJob||0:0
 const customer=i=>people[i][0]
-const contactMail=i=>i?'kontakt'+i+'@port.example':s.mail
+// Directory records and their messages share a domain. Campaign-only fixtures have no directory entry.
+const directoryDomain=i=>i?'marina'+i+'.example':'port.example'
+const contactMail=i=>i?'kontakt'+i+'@'+(i<people.length?directoryDomain(i):'port.example'):s.mail
 function threadHistory(c){
  const past=(c.recovered||[]).filter(key=>pastLetters[key]&&conversation(pastLetters[key][0])===c).map(key=>'<details class="recoveredMail"><summary>Przywrócono · '+esc(pastLetters[key][2])+'</summary>'+pastLetter(key)+'</details>').join('')
  return past+(c.messages||[c.sent]).map((body,i)=>body&&box('<b>'+(c.replyAuthors?.[i]?esc(c.replyAuthors[i])+' · ':'')+'Wysłano w symulacji</b><p class="messageBody">'+esc(body)+'</p>')).join('')
@@ -883,7 +885,7 @@ function inbox(){
  const tools=person?'<div class="tools">'+btn('list','←','flat')+iconBtn('archive','archive','Archiwizuj')+iconBtn('delay','clock','Odłóż')+iconBtn('trash','bin','Do kosza')+btn('next','→','flat')+btn('quickMenu','Działania','flat small')+threadMarkers(i)+btn('task',s.taskLanguage==='Deutsch'?'Aufgabe':'Zadanie','mobile')+btn('otherActions','Więcej','mobile')+'</div><hr>'+between(heading(person[2]),'<small class="warning">'+folder+'</small>')+'<div class="threadMarkText">'+threadBadge(i)+'</div>':''
  const body=person?
  (c.removedLetter?'':'<details><summary>　'+ava(adam)+'　<strong>Adam Kowalski</strong>　'+(i?mobileText('Wczoraj','Gestern'):mobileText('21 sty, 10:15','21. Jan., 10:15'))+'</summary><p>'+person[2]+'</p>'+btn('deleteLetter',mobileText('Usuń tylko tę wiadomość','Nur diese Nachricht löschen'))+'</details><hr>')+
- row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+(i?'kontakt'+i+'@port.example':esc(s.mail))+'</p></div>',spacer,person[3])+
+ row(ava(person[0]),'<div><strong>'+person[0]+'</strong><p>'+esc(contactMail(i))+'</p></div>',spacer,person[3])+
  '<div class="mailtext">Dzień dobry,<br><br>'+(i?info[i]||person[2]:quote)+'<br><br>Pozdrawiam,<br>'+person[0]+'</div>'+
  (i?'':mint('<span class="replyStop">'+icon('clock')+link(3,'Porty')+mobileText(' · Krok 3 zatrzymany po odpowiedzi',' · Schritt 3 nach Antwort gestoppt')+'</span>'))+threadHistory(c)+(c.task&&!c.task.result&&c.folder!=='Czekam na zespół'?btn('wait',mobileText('Czekam na zespół','Warten auf Team')):'')+
  '<div class="box reply stack">'+between(mobileText('↩　Odpowiedź','↩　Antwort'),btn('expand',mobileText('Pełny edytor','Editor öffnen'),'flat small'))+(c.pendingMaterial?tag(esc(c.pendingMaterial)):'')+area('draft',mobileText('Odpowiedź do: ','Antwort an: ')+esc(contactMail(i)),c.draft)+'<div class="tools draftBar">'+(id===1?replyTools():'')+(i?'':btn('newReply',mobileText('Nowa odpowiedź','Neue Antwort'),'flat small')+btn('unknown',mobileText('Brak wyniku','Ergebnis unbekannt'),'flat small'))+btn('send',icon('send')+mobileText(' Wyślij',' Senden'),'primary')+'</div></div>':''
@@ -2527,18 +2529,25 @@ const rowNavigation={
  30:['[data-action^="pickDeal:"]','tbody'],
  52:['[data-action^="pickTls:"]','tbody'],
  55:['[data-action^="pickPair:"]','tbody'],
+ 58:['[data-results] tbody td:first-child :is(a,button)','.searchDesk'],
  67:['[data-action^="agendaItem:"]','tbody']
 }
 function moveRowFocus(e){
  const rule=rowNavigation[id]
  if(!rule||dialog.open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return false
  const [selector,container,horizontal]=rule
- if(!e.target.matches(selector))return false
+ const fromQuery=id===58&&e.target.matches('.searchDesk [name=local]')&&e.key==='ArrowDown'
+ if(!fromQuery&&!e.target.matches(selector))return false
  const group=e.target.closest(container)
  if(!group)return false
  const items=[...group.querySelectorAll(selector)].filter(el=>!el.disabled&&el.getClientRects().length)
  const index=items.indexOf(e.target)
- if(index<0)return false
+ if(id===58&&(e.key==='Escape'||index===0&&e.key==='ArrowUp')){
+  e.preventDefault()
+  field('local')?.focus()
+  return true
+ }
+ if(index<0&&!(fromQuery&&items.length))return false
  const target={Home:0,End:items.length-1,[horizontal?'ArrowLeft':'ArrowUp']:index-1,[horizontal?'ArrowRight':'ArrowDown']:index+1}[e.key]
  if(!Number.isInteger(target))return false
  e.preventDefault()
@@ -3376,7 +3385,7 @@ function directoryCard(k){
  stack(heading('Powiązania'),recordLink(2,k,r.name),recordLink(7,k,r.company),tag(r.status),heading('Notatki wewnętrzne'),...conversation(k).notes.map(esc),link(3,'Wróć do odbiorców')))
 
  return title(link(3,'← Odbiorcy')+' / '+(person?r.name:r.company),spacer,tag('Symulacja'))+
- grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],...(person?[['Adres e-mail',esc(contactMail(k))],['Opiekun',esc(personOwner(k))]]:[]),['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
+ grid(stack(heading(person?'Karta kontaktu':'Karta firmy'),list(['Kontakt',recordLink(2,k,r.name)],...(person?[['Adres e-mail',esc(contactMail(k))],['Opiekun',esc(personOwner(k))]]:k<people.length?[['Domena',esc(directoryDomain(k))]]:[]),['Firma',recordLink(7,k,r.company)],['Język',r.lang],['Kampania','Porty'],['Stan',r.status]),person&&mergedPair(k)?esc(mergedPair(k).records[mergedPair(k).choice].role):'',person?mergedHistory(k):'',heading('Historia'),...(conversation(k).notes||[]).map(esc),
   k<12?'<a href="'+mailURL(k)+'">Otwórz wątek</a>':r.sent?recordLink(1,k,'Otwórz wątek'):'Brak powiązanej rozmowy'),
   stack(heading('Notatka wewnętrzna'),area('recordMemo','Treść',''),btn('recordNote:'+k,'Zapisz notatkę','primary'),link(3,'Wróć do odbiorców')))
 }
@@ -3764,7 +3773,7 @@ function companyDirectory(){
  const firmRows=items.map((name,i)=>{
   const details=s.firmDetails?.['company:'+name]||{}
   const co=i<people.length?recordLink(7,i,esc(name)):btn('firm:'+i,esc(name),'flat')
-  return [row(ava(name),co),'<span class="firmDomain">'+esc(details.domain||(i<people.length?i?'marina'+i+'.example':'port.example':'—'))+'</span>',esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(details.firmOwner||adam),esc(details.firmOwner||adam))]
+  return [row(ava(name),co),'<span class="firmDomain">'+esc(details.domain||(i<people.length?directoryDomain(i):'—'))+'</span>',esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(details.firmOwner||adam),esc(details.firmOwner||adam))]
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
  const form=stack(heading(details?'Dane firmy':'Nowa firma'),'<div id="firmMatch" aria-live="polite"></div>',input('company','Nazwa firmy *',details?chosen:''),row(input('phone','Telefon',details?.phone),select('firmOwner','Opiekun',[adam,ewa],details?.firmOwner)),row(input('domain','Domena',details?.domain),select('country','Kraj',['PL','DE','GB','CY','TR','IT','FR','LT','LV'],details?.country)),input('general','E-mail ogólny',details?.general,'email'),input('address','Adres pocztowy',details?.address),heading('Dodatkowe informacje'),input('sector','Branża',details?.sector),area('companyMemo','Notatka',details?.companyMemo||''),row(btn('clearFirm','Anuluj'),save(details?'Zapisz zmiany':'Zapisz firmę (bez osób)')))
@@ -3866,7 +3875,7 @@ function firmMatch(){
  items.forEach((name,i)=>{
   if(i===s.firmIndex)return
   const details=s.firmDetails?.['company:'+name]
-  const known=i<people.length?i?'marina'+i+'.example':'port.example':details?.domain
+  const known=i<people.length?directoryDomain(i):details?.domain
   const shared=i===0?'biuro@port.example':details?.general
   const reasons=[]
   if(company&&company===name.toLowerCase())reasons.push('nazwa')
@@ -5869,7 +5878,7 @@ function searchDesk(log){
  })
  const companies=people.map(([name,company],i)=>{
   const previous=!i&&(s.affiliation||company)!==company
-  return [i?recordLink(7,i,company):link(7,company),esc(i?'marina'+i+'.example':'port.example'),
+  return [i?recordLink(7,i,company):link(7,company),esc(directoryDomain(i)),
    previous?'—':esc(i?name:directoryName()),previous?'—':esc(contactMail(i)),i||previous?'—':esc(s.phone)]
  })
  s.companies.forEach((name,index)=>{
@@ -5894,7 +5903,7 @@ function searchDesk(log){
  ]
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat').replace('<button','<button aria-pressed="'+(i===(s.searchScope||0))+'"'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(icon(['building','contacts','mail','file','date','send','send','file'][i])+name+' <span></span>')+table(columns,rows)+'</section>')
- return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść'),select('searchOrder','Sortuj',['Trafność','Nazwa A–Z','Nazwa Z–A'],s.searchOrder)),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
+ return grid(stack(row('<div class="resultQuery">'+input('local',icon('search'),s.searchText||'','text','aria-label="Szukaj" placeholder="Szukaj" aria-keyshortcuts="ArrowDown"')+'<button type="button" class="flat" data-action="resetSearch" title="Wyczyść" aria-label="Wyczyść">×</button></div>',select('searchOrder','Sortuj',['Trafność','Nazwa A–Z','Nazwa Z–A'],s.searchOrder)),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
@@ -8636,7 +8645,7 @@ function extra(a,k){
   location.hash=url(28);break
  case 'forgetResults':if(id===58&&!limited()&&!delegate)delete s.recentSearch;break
  case 'scopeSearch':s.searchScope=+k;break
- case 'resetSearch':s.searchScope=0;s.searchText='';break
+ case 'resetSearch':s.searchScope=0;s.searchText='';persist();render();field('local')?.focus();return
  case 'diskWindow':s.diskWindow=+k;break
  case 'restartWorker':
   if(id!==54||limited()||delegate||(s.serviceIndex??2)!==2)return

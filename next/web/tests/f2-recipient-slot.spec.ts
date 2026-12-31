@@ -32,7 +32,7 @@ test('03 · preview highlights one row without adding it to the bulk selection',
  const profile=detail.locator('.row').first()
  await expect(profile).toContainText('Klaus Weber')
  await expect(profile).toContainText('Hafenlogistik GmbH')
- await expect(profile).toContainText('kontakt1@port.example')
+ await expect(profile).toContainText('kontakt1@marina1.example')
  await expect(page.locator('.results input:checked')).toHaveCount(0)
 })
 

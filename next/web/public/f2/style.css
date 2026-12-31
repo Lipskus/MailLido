@@ -5095,3 +5095,10 @@ main>header>button[data-action=new] svg{width:1.04em;height:1.04em;flex:none;str
 /* Keep whole mailbox states and actions readable inside the table scroller. */
 main[data-screen="43"] .accountDesk>.stack>.scroll th{overflow-wrap:normal;word-break:normal;hyphens:none}
 main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowrap;min-width:max-content}
+
+.searchDesk .resultQuery{position:relative;flex:1 1 13em;min-width:0}
+.searchDesk .resultQuery label{display:block;width:100%;margin:0}
+.searchDesk .resultQuery svg{position:absolute;left:.85em;top:50%;transform:translateY(-50%);pointer-events:none}
+.searchDesk .resultQuery input[name=local]{width:100%;margin:0;padding-inline:2.55em}
+.searchDesk .resultQuery input::placeholder{color:inherit;opacity:1}
+.searchDesk .resultQuery [data-action=resetSearch]{position:absolute;inset:2px 2px 2px auto;min-height:0;width:1.9em;font-size:1.22em;line-height:1;padding:0}
