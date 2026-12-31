@@ -2339,3 +2339,9 @@ W pilotażu katalogu drugi krok sprawdza spotkania i szanse tej samej osoby rów
 Porównanie pokazuje stan wersji 2, liczbę osób, rozpoczętych udziałów i osób z odpowiedzią. Dodatkowa partia ma niezależny licznik 0/20 albo 0/19 po pominięciu tłumaczenia. Podgląd prowadzi do kontroli przed zatwierdzeniem. Historia zapisuje czas pauzy, wznowienia, próbki dodatkowej partii, zatwierdzeń, startu i wyników w sesji prototypu. Dodano test powrotu po pauzie.
 
 [Foundation 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563) · 9/9 zadań, 505/505 backend, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Testy drugiego kroku potwierdzają zatrzymanie po nowej rozmowie, spotkaniu lub zmianie szansy. Odbiornik działał lokalnie.
+
+### F2 · 08 i 49–50
+
+W segmencie wybierasz wszystkie warunki lub dowolny. Puste kryteria nie zwiększają dopasowania w trybie alternatywy. Grupa ręczna nadal wyznacza zakres. Widać liczbę warunków oraz osoby poza filtrem z przyczynami. Pojedynczy warunek można wyczyścić bez utraty pozostałych. Próba porównuje wynik z wartościami kolumn, zapis i powrót.
+
+[Przebieg cea1573](https://github.com/Lipskus/MailLido/actions/runs/52903509705) · 524/525. Po porzuceniu zmian uprawnień test wskazał jednocześnie listę audytu i tabelę szczegółów. Ograniczono asercję do całej listy zdarzeń.

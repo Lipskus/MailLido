@@ -3341,3 +3341,19 @@ main[data-screen="50"]>.row .auditRange label{min-width:9.1em}
  main[data-screen="20"] .overviewList td{padding:.58em .36em}
  main[data-screen="20"] .overviewList th{background:var(--soft)}
 }
+
+.segmentRules>div{display:grid;grid-template-columns:1fr auto;align-items:center}
+.segmentRules>div>button{font-size:1.28em;padding:.18em .5em}
+.segmentExcluded{margin-top:.7em}
+.segmentExcluded summary{cursor:pointer;color:var(--accent);font-weight:600}
+.segmentExcluded .row{padding-block:.55em;border-bottom:1px solid var(--line);overflow-wrap:anywhere;flex-wrap:nowrap}
+.segmentExcluded[open]{max-height:17em;overflow:auto}
+main[data-screen="8"] .between:has([name=segmentMode]){flex-wrap:wrap;gap:.55em}
+main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);width:auto;margin:0}
+@media(min-width:1301px){
+ main[data-screen="8"] .segmentRules label{grid-template-columns:31% minmax(0,1fr);gap:1em;padding:.43em .6em;border-bottom:1px solid var(--line)}
+ main[data-screen="8"] .segmentRules>div:last-child label{border-bottom:0}
+ main[data-screen="8"] .segmentRules select{font-weight:400;background:var(--soft)}
+ main[data-screen="8"] .between:has([name=segmentMode]) label{display:flex;align-items:center;gap:.75em}
+ main[data-screen="8"] #segmentCount{padding:.75em 0}
+}

@@ -131,5 +131,5 @@ test('35 · podgląd odróżnia prawa do firmy od skrzynki i delegacji przed zap
  await expect(preview).not.toContainText('Ewa utraci')
  await expect(page.locator('.roleDesk section')).toContainText('Brak dostępu')
  await page.goto('/f2/#/dziennik-audytu')
- await expect(page.locator('.auditDesk tbody')).not.toContainText('Zmiana uprawnień')
+ await expect(page.locator('.auditDesk section tbody')).not.toContainText('Zmiana uprawnień')
 })

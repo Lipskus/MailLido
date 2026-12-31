@@ -1175,11 +1175,21 @@ function segmentAddress(i){
 function filterSegment(){
  const group=s.manualGroups?.[s.manualGroup]
  const members=group?new Set(group.members):null
- const country=val('country'),language=val('language'),address=val('addressFilter')
+ const rules=[
+  ['country','Kraj',tr=>tr.cells[2].textContent],
+  ['language','Język',tr=>tr.cells[3].textContent],
+  ['addressFilter','Adres e-mail',tr=>segmentAddress(tr.sectionRowIndex)?'Z adresem':'Bez adresu']
+ ].map(([key,label,read])=>({key,label,read,value:val(key)})).filter(r=>r.value!=='Wszystkie')
+ const any=val('segmentMode')==='Dowolny warunek'
+ const excluded=[]
  root.querySelectorAll('tbody tr').forEach(tr=>{
-  const hasMail=!!segmentAddress(tr.sectionRowIndex)
-  tr.hidden=address==='Z adresem'&&!hasMail||address==='Bez adresu'&&hasMail||!!members&&!members.has(directoryIdentity(tr.sectionRowIndex))||(country!=='Wszystkie'&&tr.cells[2].textContent!==country)||
-    (language!=='Wszystkie'&&tr.cells[3].textContent!==language)
+  const outside=!!members&&!members.has(directoryIdentity(tr.sectionRowIndex))
+  const misses=rules.filter(r=>r.value!==r.read(tr))
+  tr.hidden=outside||!!misses.length&&(!any||misses.length===rules.length)
+  if(tr.hidden&&!outside){
+   const name=tr.cells[0].querySelector('a,.directoryName')?.textContent
+   excluded.push(row(ava(name||'—'),stack(esc(name||'—'),'<small>'+misses.map(r=>r.label+' · '+esc(r.read(tr)||'brak')).join(', ')+'</small>')))
+  }
  })
  const rows=[...root.querySelectorAll('tbody tr:not([hidden])')]
  if(!$('#segmentCount'))return
@@ -1202,6 +1212,9 @@ function filterSegment(){
   changes.length?'<details class="segmentChanges"><summary>Zmiana adresu: '+changes.length+'</summary>'+changes.join('')+'</details>':'',
   tag('Stały skład: '+frozen.length)):''
  $('#segmentBreakdown').innerHTML=stack(counter('Z adresem e-mail',String(addresses)),counter('Bez adresu',String(rows.length-addresses)),differences,
+  counter('Warunki',String(rules.length)),
+  rules.length?stack('<strong>'+esc(val('segmentMode'))+'</strong>',...rules.map(r=>between(r.label,esc(r.value)))):'',
+  excluded.length?'<details class="segmentExcluded"><summary>Wykluczenia ('+excluded.length+')</summary>'+excluded.join('')+'</details>':'',
   '<small>Dopasowanie nie zastępuje kontroli blokad.</small>')
  $('#segmentSample').innerHTML=rows.length?rows.slice(0,4).map(tr=>{
   const i=tr.sectionRowIndex
@@ -1267,7 +1280,7 @@ document.addEventListener('change',e=>{
   return
  }
  if(id===17&&e.target.name==='match')previewMatch()
- if(id===8&&['country','language','addressFilter'].includes(e.target.name))filterSegment()
+ if(id===8&&['country','language','addressFilter','segmentMode'].includes(e.target.name))filterSegment()
  if(id===38&&!s.workspace&&['sender','opsDays'].includes(e.target.name)){
   s.opsBox=val('sender');s.opsDays=parseInt(val('opsDays'),10);render()
  }
@@ -5125,8 +5138,8 @@ function screen(n){
  case 5:return directory(crm)
  case 6:return companyDirectory()
  case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
- case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),heading('Warunki segmentu'),
-  '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
+ case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),between(heading('Warunki segmentu'),select('segmentMode','Dopasowanie',['Wszystkie warunki','Dowolny warunek'])),
+  '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].map((control,index)=>'<div>'+control+btn('clearRule:'+index,'×','flat').replace('<button','<button aria-label="Wyczyść warunek · '+['Kraj','Język','Adres e-mail'][index]+'"')+'</div>').join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
  case 10:return importReview()
  case 11:{
@@ -5501,6 +5514,11 @@ function extra(a,k){
  case 'newFirm':delete s.firmIndex;delete s.fields[6];break
  case 'firm':s.firmIndex=+k;delete s.fields[6];break
  case 'clearFirm':if(s.directoryDrafts)delete s.directoryDrafts[directoryKey()];delete s.firmIndex;delete s.fields[6];break
+ case 'clearRule':{
+  if(id!==8||!['0','1','2'].includes(k))return
+  const filter=field(['country','language','addressFilter'][+k])
+  filter.value='Wszystkie';filterSegment();filter.focus();return
+ }
  case 'preset':case 'localeFilter':
   if(a==='preset'){
    delete s.manualGroup
@@ -5514,7 +5532,7 @@ function extra(a,k){
   if((s.removedGroup&&s.manualGroup==null)||s.frozenMembers)return
   s.frozenMembers=[...root.querySelectorAll('tbody tr')].flatMap((tr,i)=>tr.hidden?[]:[{key:directoryIdentity(i),name:tr.cells[0].querySelector('a,.directoryName')?.textContent,address:segmentAddress(i)}])
   s.frozen=s.frozenMembers.length
-  s.fields[8]={country:val('country'),language:val('language'),addressFilter:val('addressFilter'),name:val('name')};break
+  s.fields[8]={country:val('country'),language:val('language'),addressFilter:val('addressFilter'),segmentMode:val('segmentMode'),name:val('name')};break
  case 'removeGroup':{
   const group=s.manualGroups?.[s.manualGroup]
   if(group){
