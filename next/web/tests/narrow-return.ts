@@ -1,4 +1,5 @@
 import {expect,type Page} from '@playwright/test'
+import {inspectControls} from './f2-controls'
 import {writeFileSync} from 'node:fs'
 
 export async function verifyNarrowReturn(page:Page,nr:string,screen:string,address:string,errors:string[]){
@@ -23,6 +24,26 @@ export async function verifyNarrowReturn(page:Page,nr:string,screen:string,addre
  await page.screenshot({path:path+'.png',animations:'disabled'})
  writeFileSync(path+'.json',JSON.stringify({nr,screen,width}))
  expect(width,'Narrow return '+nr+' screen '+screen).toBeLessThanOrEqual(360)
+ // Check the download links in the expanded, interactive state.
+ const proofs=main.locator('details.batchLetter')
+ if(nr==='35'){
+  await expect(proofs).toHaveCount(4)
+  for(const proof of await proofs.all()){
+   await proof.locator('summary').click()
+   await expect(proof.locator('a[download]')).toBeVisible()
+  }
+ }
+ for(const probe of [320,901,1280]){
+  await page.setViewportSize({width:probe,height:probe===320?800:960})
+  await expect(page).toHaveURL(address)
+  await expect(main).toHaveAttribute('data-screen',screen)
+  const controls=await main.evaluate(inspectControls)
+  const extent=await page.evaluate(()=>document.documentElement.scrollWidth)
+  const context='Return '+nr+' screen '+screen+' at '+probe
+  expect.soft(extent,context).toBeLessThanOrEqual(probe)
+  expect.soft(controls.visible,context).toBeGreaterThan(0)
+  expect.soft(controls.flags,context).toEqual([])
+ }
  await page.setViewportSize({width:1920,height:1080})
  await expect(main).toHaveAttribute('data-screen',screen)
  await expect(page).toHaveURL(address)

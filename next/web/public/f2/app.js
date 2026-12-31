@@ -2654,7 +2654,10 @@ function calendar(){
  const step=mode==='day'?1:7
  const jump=sign=>btn('week:'+(step*sign),sign<0?'‹':'›','periodStep').replace('<button','<button aria-label="'+(sign<0?'Poprzedni':'Następny')+(step===1?' dzień':' tydzień')+'"')
  const range=new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
- const dates=mode==='day'?shortDate(selected):'Tydzień '+range.formatRange(new Date(start+'T12:00Z'),new Date(days[6]+'T12:00Z'))
+ const numericRange=['RRRR-MM-DD','MM/DD/RRRR'].includes(s.fields[59]?.datePattern)
+ const dates=mode==='day'?shortDate(selected):'Tydzień '+(numericRange?
+  shortDate(start)+' – '+shortDate(days[6]):
+  range.formatRange(new Date(start+'T12:00Z'),new Date(days[6]+'T12:00Z')))
  const header=month?between(heading(new Intl.DateTimeFormat('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))),
   row(btn('plannerMonth:-1','← Miesiąc'),btn('week:0','Dzisiaj'),btn('plannerMonth:1','Miesiąc →'),...switcher)):between(row(jump(-1),jump(1),heading('<span aria-live="polite">'+dates+'</span>')),row(btn('week:0','Dzisiaj'),...switcher))
  const agenda=events.slice().sort((a,b)=>(a.date+a.time.padStart(5,'0')).localeCompare(b.date+b.time.padStart(5,'0')))
@@ -3908,7 +3911,7 @@ function filesPage(){
  const middle=stack(row(heading(i===2?'Kwarantanna':folders[group]),input('local','Szukaj w materiałach',s.materialQuery||''),btn('resetMaterials','Wyczyść')),
   '<small id="fileCount" aria-live="polite"></small>','<div class="fileRows">'+table('Nazwa|Wersja|Rozmiar|Dostęp|Aktualizacja',listed.map(n=>{
    const [name,version,rights,size,date]=materials[n]
-   return [btn('fileRow:'+n,'<small aria-hidden="true">PDF</small> '+name,n===i?'current':'flat'),version,size,rights,date]
+   return [btn('fileRow:'+n,'<small aria-hidden="true">PDF</small> '+esc(name).replaceAll('_','_<wbr>'),n===i?'current':'flat'),version,size,rights,date]
   }))+'</div>','<div class="fileVersions"><div class="materialMeta">'+meta+crm+'</div>'+(i<2?stack(extraPanel(15),panels(15).main):'')+'</div>')
  const preview=available?'<article class="offerSheet">'+between('<strong>MailLido</strong>',tag(file[1]))+
   (i<2?heading('Oferta dla firmy Port')+'<p>Wdrożenie Marina Keeper · '+(i?'14':'21')+' stycznia</p><hr>'+
@@ -5894,6 +5897,11 @@ function auditDesk(intro){
  const data=shown.map(x=>[esc(x.day||'21.01.2025')+' '+esc(x.time),row(actorBadge(x),esc(x.actor)),'<button type="button" class="'+(x===active?'current':'flat')+'" data-action="auditItem:'+x.i+'" aria-pressed="'+(x===active)+'">'+activityIcon(x)+esc(x.action)+'</button>',objectIcon(x)+esc(x.object),outcome(x.result)])
  const range='<div class="auditRange">'+input('audit_from','Od',from,'date')+input('audit_to','Do',to,'date')+'</div>'
  const filters=row(range,...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
+ // Only offer neighbours from the filtered list, in its current sort order.
+ const related=active?.object?shown.filter(item=>item.object===active.object&&item!==active):[]
+ const relatedPanel=related.length?'<div class="auditRelated">'+heading('Inne zdarzenia dla tego obiektu')+
+  related.slice(0,3).map(item=>btn('auditRelated:'+item.i,activityIcon(item)+'<span>'+esc(item.action)+
+   '<small>'+esc(item.day||'21.01.2025')+' · '+esc(item.time)+' · '+esc(item.actor)+'</small></span>'+outcome(item.result),'flat')).join('')+'</div>':''
  const inspection=active?.source&&active.action!=='Zmiana limitów'
  const detail=active?stack(between(heading(activityIcon(active)+esc(active.action)),outcome(active.result)),
   '<dl class="auditFacts"><dt>Data i godzina</dt><dd>'+esc(active.day||'21.01.2025')+' '+esc(active.time)+'</dd>'+
@@ -5901,7 +5909,7 @@ function auditDesk(intro){
   '<dt>Obiekt</dt><dd>'+objectIcon(active)+esc(active.object)+'</dd>'+
   '<dt>Źródło</dt><dd>'+icon('settings')+(({network:'Sieć',domain:'Domeny',mailbox:'Skrzynki',tls:'Certyfikaty TLS'})[active.source]||'Aplikacja MailLido')+'</dd></dl>',
   '<hr>',heading(inspection?'Szczegóły kontroli':'Zakres zmian'),'<div class="changePair">'+box(heading(inspection?'Kontrola':'Przed'),esc(active.before))+box(heading(inspection?'Wynik':'Po'),esc(active.after))+'</div>',auditTarget(active),active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
- return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,heading('Powiązane ustawienia'),row(link(49,'Role'),link(41,'Dostęp API'))),'module auditDesk')
+ return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,relatedPanel,heading('Powiązane ustawienia'),row(link(49,'Role'),link(41,'Dostęp API'))),'module auditDesk')
 }
 const keyPermissions={
  read:'Odczyt kontaktów',write:'Edycja kontaktów',companyRead:'Odczyt firm',companyWrite:'Edycja firm',
@@ -8252,6 +8260,9 @@ function extra(a,k){
   s.auditQuery=val('auditQuery').trim();s.auditIndex=null;break
  }
  case 'auditClear':delete s.auditFilters;s.auditQuery='';s.auditIndex=null;break
+ case 'auditRelated':
+  root.querySelector('.auditDesk section [data-action="auditItem:'+Number(k)+'"]')?.click()
+  return
  case 'auditItem':s.auditIndex=+k;break
  case 'hideToken':$('#tokenOnce').replaceChildren();$('#tokenOnce').hidden=true;field('keyQuery').focus();return
  case 'resetKeys':delete s.keyQuery;delete s.keyState;break

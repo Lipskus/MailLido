@@ -3224,7 +3224,7 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.68% 50.5% 28.82%}
 }
 
-.searchDesk>section>.stack>.row:first-child label:has([name=searchOrder]){flex:0 1 auto}
+.searchDesk>section>.stack>.row:first-child label:has([name=searchOrder]){flex:0 0 auto;white-space:nowrap;max-width:100%}
 @media(min-width:1301px){
  main[data-screen="58"]>.bar{min-height:2.86em;padding-block:.32em}
  main[data-screen="58"]>.bar h1{font-size:1.38em}
@@ -4587,7 +4587,8 @@ main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
 @media(min-width:1301px){
  main[data-screen="50"]>.bar{min-height:3.2em;padding-block:.46em}
  main[data-screen="50"]>.row{padding-block:.32em .45em}
- main[data-screen="50"] .auditDesk>section td{padding-block:.23em}
+ main[data-screen="50"] .auditDesk>section td{padding-block:.18em}
+ main[data-screen="50"] .auditDesk>section th{padding-block:.65em}
  main[data-screen="50"] .auditDesk>section td:first-child{width:17%;white-space:nowrap}
  main[data-screen="50"] .auditDesk>section td .row{flex-wrap:nowrap}
  main[data-screen="50"] .auditDesk>aside .changePair{gap:1.5em}
@@ -4776,3 +4777,20 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
  main[data-screen="26"] .dispatch .weekPlan td:first-child{padding-left:.61em}
 }
 @media(max-width:1360px){main[data-screen="26"] .queueTabs{flex-wrap:wrap}}
+
+/* Allow an intact tab label to move to the next line. */
+@media(max-width:760px){
+ main[data-screen="2"] .tabs [data-action="contactLog"]{flex:none;white-space:nowrap}
+}
+.fileRows td:first-child button{overflow-wrap:normal;word-break:normal;white-space:normal}
+.auditRelated button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.65em;width:100%;text-align:left;padding:.65em .2em;border-bottom:1px solid var(--line);border-radius:0}
+.auditRelated small{display:block;color:var(--muted);margin-top:.25em}
+.auditRelated button:hover{background:var(--soft)}
+@media(max-width:480px){
+ .auditRelated button{grid-template-columns:auto minmax(0,1fr)}
+ .auditRelated button .tag{grid-column:2;justify-self:start}
+}
+
+@media(max-width:760px){
+ .planner table:has(.meeting){min-width:66em}
+}

@@ -6,31 +6,19 @@
 
 [Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [a1e4e21](https://github.com/Lipskus/MailLido/actions/runs/53004938771) · 666/666 prób prototypu, **0/67 identycznych PNG**, średnio 13,42% dużych różnic. [Foundation a1e4e21](https://github.com/Lipskus/MailLido/actions/runs/53004938707) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
 
-[Wcześniejszy przebieg 19f0107](https://github.com/Lipskus/MailLido/actions/runs/52970174448) odnotował 648 udanych testów, lecz całe zadanie zostało anulowane. Oba przebiegi dla 63a0cf6 zakończyły się sukcesem.
+## Dwa pakiety prac
 
-**F4 · pilotaż 09–10.** [Próby API](../backend/tests/test_legacy_csv.py) potwierdzają zachowanie zmienionych i powiązanych osób, sprzeciwów oraz blokad. [Dwie karty w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52971353343/job/164007852397) potwierdziły odrzucenie starego podglądu, cofnięcie po ponownym sprawdzeniu, odczyt wyniku po odświeżeniu i odmowę dostępu po zmianie konta. Próba dotyczy dodawania z pominięciem duplikatów. Pozostają mapowanie w interfejsie i korekta istniejących danych. Produkcyjne API v1 pozostaje bez cofania partii.
+1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. W tej zmianie uwzględniono zawijanie etykiet, pliki PDF, sortowanie, kalendarz i historię jednego obiektu w audycie.
+2. **Weryfikacja F2 i F3.** Testy przeglądarkowe, ponowny pomiar obrazów i sprawdzenie zaplecza w GitHub Actions. Trwa próba pakietu w CI.
 
-**F2 · kontrola 13 i 30.** W kadrze 1586 × 992 px źródło importu ma być widoczne nad potwierdzeniem scalenia, a wybór i zapis etapu obok siebie. Lokalnie przeszło 19 prób obu modułów. GitHub potwierdził oba położenia. Lokalne sprawdzenie obu ekranów dla 12 szerokości od 360 do 1920 px nie wykryło przyciętych kontrolek.
+**Co pozostaje do odbioru**
 
-**F2 · 04 i 67.** W widoku dnia licznik zaznaczeń używa języka agendy, a kolor opiekuna w ciemnym motywie pozostaje przypisany do osoby. Na 04 nagłówek wiadomości pokazuje nazwę, adres, temat i czas. Zakładka notatek wyświetla ten sam formularz co pod wątkiem. Pasek akcji na 04 mieści się u dołu kadru, a filtry na 67 są nad agendą. Lokalnie przeszły 74 próby, w tym kontrola 12 szerokości. Położenie przycisku telefonu i dostęp do filtrów potwierdził test Chromium na GitHubie.
+- **F2, wygląd.** Największy udział dużych różnic względem PNG mają ekrany 67 (21,20%), 30 (19,61%), 55 (19,36%), 26 (18,11%), 13 (18,05%). Przy ocenie obowiązują [korekty F1](product-pl/f1/przeglad.md). Sam pomiar pikseli nie odróżnia ich od błędów układu.
+- **F2, zachowanie.** [Rejestr prób](product-pl/f2-proby.md) oddziela sprawdzone warianty od dalszych integracji. Wynik powrotów dotyczy widoku po ustabilizowaniu. Weryfikacja rzeczywistych dostawców i urządzeń pozostaje poza symulacją.
+- **F3.** Podstawy potwierdzone w CI. [Katalog v2](product-pl/f3.md) jest w środowisku testowym. Przełączenie rzeczywistych danych pozostaje otwarte.
+- **F4.** Pilotaż dodawania i cofania CSV na 09–10 działa w izolacji. Pozostają mapowanie w interfejsie i korekta istniejących danych.
 
-**F2 · 26 i 55.** Po sortowaniu kolejki widoczny pozostaje odbiorca wybrany do podglądu. Przy braku wyboru sortowanie zaczyna od pierwszej strony. Esc wraca do wiersza odbiorcy albo właściwej kopii w tabeli CRM lub usługi rezygnacji. Zmniejszono odstępy w planie tygodnia i wyróżniono weryfikację pliku. Lokalnie 96/96 prób, w tym 12 szerokości ekranu. Oba testy przeszły w Chromium na GitHubie. W szczegółach partii na 26 widać liczby odbiorców na godzinę. Po pauzie zastępuje je przyczyna wstrzymania. Lokalnie 82/82 próby. GitHub potwierdził przydział 10, 10 i 5 odbiorców do kolejnych godzin oraz ukrycie planu po wstrzymaniu. W porównaniu z [131291a](https://github.com/Lipskus/MailLido/actions/runs/52980034271) udział dużych różnic na 26 wzrósł z 18,11% do 18,38%, a na 55 spadł z 19,64% do 19,44%. Na 26 sam panel godzinowy obniżył wynik o 0,43 p.p. względem wersji pośredniej.
-
-**F2 · plan tygodnia 26.** Rozdzielono dzień i datę w nagłówkach. Obie skrzynki pokazują procent zajętych przez Porty miejsc na kampanie, po uwzględnieniu limitu, rezerwy i zamkniętych dni. Kontrola szkicu jest obok odnośnika do ustawień nadawców. Lokalnie 83/83 próby. Test w Chromium potwierdził zmianę pojemności po zamknięciu doby, zerowe wykorzystanie po pauzie oraz układ dni.
-
-**F2 · 29 i 31.** Telefon i najbliższe spotkanie pojawiają się w kolejności terminów przy właściwej szansie. Po odwołaniu jednego wpisu drugi pozostaje dostępny. Liczba szans jest pod nazwą etapu na tablicy pięciokolumnowej. Lokalnie 24 testy funkcji oraz 12 szerokości dla obu widoków. Chromium potwierdził kolejność telefonu i spotkania po zmianie godziny, odświeżeniu i odwołaniu.
-
-**F2 · 50, scenariusz 22.** Po filtrze „System” zmiana sortowania przełączała szczegóły na inny wpis. Zachowano wybór po Enter i odświeżeniu. Panel pokazuje źródło, wykonawcę i obiekt. Lokalnie 18 prób funkcji i nawigacji oraz 12 szerokości. Po filtrowaniu i zmianie sortowania Chromium potwierdził zachowanie zdarzenia oraz źródła. Większa różnica obrazu dziennika pozostaje otwarta.
-
-**F3 · pola własne przy przenoszeniu kontaktów.** Katalog próbny odróżnia wartość logiczną od liczby przy łączeniu adresów, odczycie osoby i końcowej kontroli źródła. Po zmianie katalogu w F3 przeszło 13 dodatkowych prób PostgreSQL.
-
-**F2 · wspólna belka, próba 27.** W 1586 px obszar linków wystawał o prawie 3 px pod dolną krawędź. Po poprawce zaznaczenie pozostaje w belce. Tylko aktywna sekcja jest pogrubiona, a konto z dostępem do zadań rozpoznaje bieżącą stronę także w czytniku ekranu. Lokalnie 40/40 prób, w tym przegląd 67 tras i pomiar na 10 szerokościach. W CI linki mieszczą się w belce. W 60 widokach zmieniły się wyłącznie pierwsze 63 wiersze pikseli. W górnych 64 px tych ekranów liczba dużych różnic względem F1 zmalała z 958 802 do 924 250. Na 43 ekranach wynik się poprawił, na 17 pogorszył. Bez zmian w 53, 60–64 i 66.
-
-**F2 · pola własne 11, próby 09 i 51.** Zmiana filtra i odświeżenie zachowują szkic wraz z numerem wersji. Zapis nazwy nie zapisuje zakresu. Poprzedni filtr nie zastępuje nowego po zapisie pola. W edytorze klucz jest obok etykiety, opis walidacji poprzedza zakres, a ostrzeżenie i zapis są poniżej przykładu. Lokalnie 58/58 prób, w tym 12 szerokości. Chromium potwierdził powrót szkicu, wykrycie konfliktu po zmianie wersji w drugiej karcie oraz osobny zapis etykiety na telefonie.
-
-**F2 · karta szansy 31, próby 19 i 20.** Karta EUR pokazuje propozycję telefonu z agendy. Przed zapisem nie ma zadania na tablicy. Lista uczestników rozdziela opiekuna i wykonawcę telefonu. Poprawiono też układ paska etapów przy 901–1100 px. Lokalnie 61/61 prób. Chromium potwierdził, że Esc nie tworzy zadania, zapis przenosi rozmowę do kalendarza i na tablicę, a zmiana opiekuna nie przenosi telefonu. Wszystkie etapy mieszczą się na 10 szerokościach.
-
-**F2 · kalendarz 33, próba 20.** W trybie dnia liczniki i dane spotkań dotyczą wybranej daty. Lista pokazuje aktualne imię i wykonawcę telefonu. Zakres tygodnia zawiera polskie nazwy miesięcy. Skrócony kalendarz pomija całe tygodnie spoza miesiąca. Lokalnie 56/56 prób. Trwa próba kalendarza w CI.
+[Historia zmian i pomiarów](#ślad-decyzji)
 
 ## Kolejność i warunki przejścia
 
@@ -2975,3 +2963,31 @@ W lokalnym Chromium przy 1586 × 992 górna krawędź przycisku potwierdzenia na
 ### F2 · pomiar a1e4e21
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/53004938771) · 666/666 testów, w tym 588 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,42% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
+
+### 31.12.2026 · Weryfikacje F2, F3 i pilot CSV
+
+[Wcześniejszy przebieg 19f0107](https://github.com/Lipskus/MailLido/actions/runs/52970174448) odnotował 648 udanych testów, lecz całe zadanie zostało anulowane. Oba przebiegi dla 63a0cf6 zakończyły się sukcesem.
+
+**F4 · pilotaż 09–10.** [Próby API](../backend/tests/test_legacy_csv.py) potwierdzają zachowanie zmienionych i powiązanych osób, sprzeciwów oraz blokad. [Dwie karty w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52971353343/job/164007852397) potwierdziły odrzucenie starego podglądu, cofnięcie po ponownym sprawdzeniu, odczyt wyniku po odświeżeniu i odmowę dostępu po zmianie konta. Próba dotyczy dodawania z pominięciem duplikatów. Pozostają mapowanie w interfejsie i korekta istniejących danych. Produkcyjne API v1 pozostaje bez cofania partii.
+
+**F2 · kontrola 13 i 30.** W kadrze 1586 × 992 px źródło importu ma być widoczne nad potwierdzeniem scalenia, a wybór i zapis etapu obok siebie. Lokalnie przeszło 19 prób obu modułów. GitHub potwierdził oba położenia. Lokalne sprawdzenie obu ekranów dla 12 szerokości od 360 do 1920 px nie wykryło przyciętych kontrolek.
+
+**F2 · 04 i 67.** W widoku dnia licznik zaznaczeń używa języka agendy, a kolor opiekuna w ciemnym motywie pozostaje przypisany do osoby. Na 04 nagłówek wiadomości pokazuje nazwę, adres, temat i czas. Zakładka notatek wyświetla ten sam formularz co pod wątkiem. Pasek akcji na 04 mieści się u dołu kadru, a filtry na 67 są nad agendą. Lokalnie przeszły 74 próby, w tym kontrola 12 szerokości. Położenie przycisku telefonu i dostęp do filtrów potwierdził test Chromium na GitHubie.
+
+**F2 · 26 i 55.** Po sortowaniu kolejki widoczny pozostaje odbiorca wybrany do podglądu. Przy braku wyboru sortowanie zaczyna od pierwszej strony. Esc wraca do wiersza odbiorcy albo właściwej kopii w tabeli CRM lub usługi rezygnacji. Zmniejszono odstępy w planie tygodnia i wyróżniono weryfikację pliku. Lokalnie 96/96 prób, w tym 12 szerokości ekranu. Oba testy przeszły w Chromium na GitHubie. W szczegółach partii na 26 widać liczby odbiorców na godzinę. Po pauzie zastępuje je przyczyna wstrzymania. Lokalnie 82/82 próby. GitHub potwierdził przydział 10, 10 i 5 odbiorców do kolejnych godzin oraz ukrycie planu po wstrzymaniu. W porównaniu z [131291a](https://github.com/Lipskus/MailLido/actions/runs/52980034271) udział dużych różnic na 26 wzrósł z 18,11% do 18,38%, a na 55 spadł z 19,64% do 19,44%. Na 26 sam panel godzinowy obniżył wynik o 0,43 p.p. względem wersji pośredniej.
+
+**F2 · plan tygodnia 26.** Rozdzielono dzień i datę w nagłówkach. Obie skrzynki pokazują procent zajętych przez Porty miejsc na kampanie, po uwzględnieniu limitu, rezerwy i zamkniętych dni. Kontrola szkicu jest obok odnośnika do ustawień nadawców. Lokalnie 83/83 próby. Test w Chromium potwierdził zmianę pojemności po zamknięciu doby, zerowe wykorzystanie po pauzie oraz układ dni.
+
+**F2 · 29 i 31.** Telefon i najbliższe spotkanie pojawiają się w kolejności terminów przy właściwej szansie. Po odwołaniu jednego wpisu drugi pozostaje dostępny. Liczba szans jest pod nazwą etapu na tablicy pięciokolumnowej. Lokalnie 24 testy funkcji oraz 12 szerokości dla obu widoków. Chromium potwierdził kolejność telefonu i spotkania po zmianie godziny, odświeżeniu i odwołaniu.
+
+**F2 · 50, scenariusz 22.** Po filtrze „System” zmiana sortowania przełączała szczegóły na inny wpis. Zachowano wybór po Enter i odświeżeniu. Panel pokazuje źródło, wykonawcę i obiekt. Lokalnie 18 prób funkcji i nawigacji oraz 12 szerokości. Po filtrowaniu i zmianie sortowania Chromium potwierdził zachowanie zdarzenia oraz źródła. Większa różnica obrazu dziennika pozostaje otwarta.
+
+**F3 · pola własne przy przenoszeniu kontaktów.** Katalog próbny odróżnia wartość logiczną od liczby przy łączeniu adresów, odczycie osoby i końcowej kontroli źródła. Po zmianie katalogu w F3 przeszło 13 dodatkowych prób PostgreSQL.
+
+**F2 · wspólna belka, próba 27.** W 1586 px obszar linków wystawał o prawie 3 px pod dolną krawędź. Po poprawce zaznaczenie pozostaje w belce. Tylko aktywna sekcja jest pogrubiona, a konto z dostępem do zadań rozpoznaje bieżącą stronę także w czytniku ekranu. Lokalnie 40/40 prób, w tym przegląd 67 tras i pomiar na 10 szerokościach. W CI linki mieszczą się w belce. W 60 widokach zmieniły się wyłącznie pierwsze 63 wiersze pikseli. W górnych 64 px tych ekranów liczba dużych różnic względem F1 zmalała z 958 802 do 924 250. Na 43 ekranach wynik się poprawił, na 17 pogorszył. Bez zmian w 53, 60–64 i 66.
+
+**F2 · pola własne 11, próby 09 i 51.** Zmiana filtra i odświeżenie zachowują szkic wraz z numerem wersji. Zapis nazwy nie zapisuje zakresu. Poprzedni filtr nie zastępuje nowego po zapisie pola. W edytorze klucz jest obok etykiety, opis walidacji poprzedza zakres, a ostrzeżenie i zapis są poniżej przykładu. Lokalnie 58/58 prób, w tym 12 szerokości. Chromium potwierdził powrót szkicu, wykrycie konfliktu po zmianie wersji w drugiej karcie oraz osobny zapis etykiety na telefonie.
+
+**F2 · karta szansy 31, próby 19 i 20.** Karta EUR pokazuje propozycję telefonu z agendy. Przed zapisem nie ma zadania na tablicy. Lista uczestników rozdziela opiekuna i wykonawcę telefonu. Poprawiono też układ paska etapów przy 901–1100 px. Lokalnie 61/61 prób. Chromium potwierdził, że Esc nie tworzy zadania, zapis przenosi rozmowę do kalendarza i na tablicę, a zmiana opiekuna nie przenosi telefonu. Wszystkie etapy mieszczą się na 10 szerokościach.
+
+**F2 · kalendarz 33, próba 20.** W trybie dnia liczniki i dane spotkań dotyczą wybranej daty. Lista pokazuje aktualne imię i wykonawcę telefonu. Zakres tygodnia zawiera polskie nazwy miesięcy. Skrócony kalendarz pomija całe tygodnie spoza miesiąca. Lokalnie 56/56 prób. [Przebieg 300781e](https://github.com/Lipskus/MailLido/actions/runs/53008255907) wykrył pominięcie formatu RRRR-MM-DD w nagłówku tygodnia. Przeszło 667 z 668 testów. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53008255964) zakończyło się wynikiem 9/9.

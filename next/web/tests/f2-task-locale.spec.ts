@@ -183,3 +183,37 @@ test('27 · podkreślenie i aktywne obszary pozostają wewnątrz belki',async({p
  await header.getByRole('link',{name:'Konto'}).click()
  await expect(header.locator('[aria-current]')).toHaveText('Konto')
 })
+
+test('27 · etykiety kontaktu, dokumentów i sortowania na granicach układów',async({page})=>{
+ for(const [route,widths] of [
+  ['kontakty/marta',[320,360]],
+  ['materialy',[901,940,980,1024]],
+  ['wyszukiwanie-i-powiadomienia',[1200,1280,1300,1301]]
+ ] as const){
+  await page.goto('/f2/#/'+route)
+  const main=page.locator('main[data-screen]')
+  await expect(main).toBeVisible()
+  for(const width of widths){
+   await page.setViewportSize({width,height:900})
+   const audit=await main.evaluate(inspectControls)
+   expect(audit.flags,route+' '+width).toEqual([])
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+ }
+})
+
+test('27 · format daty konta obejmuje tydzień na granicy miesięcy, listę i dzień',async({page})=>{
+ await page.goto('/f2/#/moje-konto')
+ await page.locator('[name=datePattern]').selectOption('MM/DD/RRRR')
+ await page.locator('main [data-action=save]').click()
+ await page.goto('/f2/#/kalendarz')
+ const range=page.locator('.planner section [aria-live=polite]')
+ await expect(range).toHaveText('Tydzień 01/20/2025 – 01/26/2025')
+ await page.locator('[data-action="week:7"]').click()
+ await page.reload()
+ await expect(range).toHaveText('Tydzień 01/27/2025 – 02/02/2025')
+ await page.locator('[data-action="plannerMode:list"]').click()
+ await expect(range).toHaveText('Tydzień 01/27/2025 – 02/02/2025')
+ await page.locator('[data-action="plannerMode:day"]').click()
+ await expect(range).toHaveText('01/27/2025')
+})
