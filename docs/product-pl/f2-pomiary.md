@@ -2,6 +2,8 @@
 
 [Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068719)
 
+**Kontrola [63a0cf6](https://github.com/Lipskus/MailLido/actions/runs/52971353430).** W izolowanym pilotażu Django zmieniły się widoki 09 i 10. W samodzielnym prototypie wszystkie 67 par PNG są identyczne bajt po bajcie z zestawem 5a351e5. Ponownie przeliczono 603 obszary. Dla dziewięciu dodatkowych stanów liczba pikseli z dużymi różnicami również się nie zmieniła. Po powrocie 34 z 59 prób różniły się chwilowo, po ustabilizowaniu 0 z 59. Tabela poniżej zachowuje porównanie 5a351e5 z 52e74f4.
+
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
 Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [52e74f4](https://github.com/Lipskus/MailLido/actions/runs/52963838077). Średni udział dużych różnic wynosi 13.51%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.

@@ -4,11 +4,13 @@
 
 Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Dwa profile Vite wymieniają dane próbne przez proces lokalny. Dwie karty jednego profilu używają kanału przeglądarki. W obu przypadkach pozostaje osobna kontrola uprawnień serwera F3 i zgodności wizualnej. Instalacja v1 ma jedną organizację zgodnie z [modelem](../../backend/accounts/models.py). Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
+**07 i 50 w pilotażu F4.** [Test CRM](../../frontend/tests/f3/policy-window.spec.js#L310) na [osobnej bazie Django](https://github.com/Lipskus/MailLido/actions/runs/52971353343/job/164007852397) przeszedł na ekranach 09 i 10. Obejmuje dodanie osoby, konflikt podglądów w dwóch kartach, ponowne sprawdzenie, cofnięcie, odświeżenie i odmowę dla obserwatora. Liczymy go osobno od testów prototypu.
+
 ### Powiązanie z przebiegiem GitHub Actions
 
 Raport `evidence/f2/journeys.html` wyróżnia przy każdej z 59 prób konkretny test dodatkowy z drugiej kolumny. CI sprawdza jego plik, linię definicji oraz wynik. Kontrola całych plików obejmuje też odnośniki spoza tabeli i testy opisane w ostatniej kolumnie. Ten sam plik może dotyczyć kilku prób. Nie sumuj liczb z wierszy. Pliki `executed.json` i `variants.json` zawierają wyniki i przypisania. Kontrola odrzuca brak wykonania, pominięcie i niestabilny wynik. Testy API i dalsze etapy opisuje ostatnia kolumna.
 
-[Raport](../../next/web/journey-report.mjs) dla [5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068719) potwierdził 173 odnośniki w 59 scenariuszach. Po usunięciu powtórzeń pozostało 171 definicji i 194 wykonania z parametrami. W 113 plikach z rejestru przeszło wszystkich 570 testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
+[Raport](../../next/web/journey-report.mjs) dla [63a0cf6](https://github.com/Lipskus/MailLido/actions/runs/52971353430) potwierdził 173 odnośniki w 59 scenariuszach. Po usunięciu powtórzeń pozostało 171 definicji i 194 wykonania z parametrami. W 113 plikach z rejestru przeszło wszystkich 570 testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
 
 Dodatkowo [wybór odbiorców na dwóch stronach i pominięcie odpowiedzi](../../next/web/tests/f2-recipient-groups.spec.ts#L3) dotyczy ekranu 03 kampanii. Próba 03 w poniższej tabeli sprawdza pierwszą instalację.
 
