@@ -86,3 +86,29 @@ test('50 · corrected address must not duplicate another source row or existing 
   await expect(page.locator('.metrics')).toContainText('209')
  }
 })
+
+test('50 · osobne późniejsze zmiany w trzech wierszach przeżywają cofnięcie',async({page})=>{
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]').first().click()
+ const apply=async()=>{
+  await page.locator('[name=confirm]').first().check()
+  await hit('import')
+ }
+ await page.goto('/f2/#/kontrola-importu-i-eksport')
+ await apply()
+ for(let index=0;index<3;index++){
+  await page.locator('[name=importPerson]').selectOption({index})
+  if(index===0)await page.locator('[name=importPhone]').fill('55501450')
+  if(index===1)await page.locator('[name=importNote]').fill('Zachowana rozmowa 50')
+  if(index===2)await page.locator('[name=importBlock]').check()
+  await hit('changeImported')
+  await page.reload()
+ }
+ await apply()
+ await expect(page.locator('main')).toContainText('zachowano: 3')
+ await page.reload()
+ await expect(page.locator('[data-action=import]')).toHaveCount(0)
+ await page.goto('/f2/#/kontakty-i-edycja-osoby')
+ await expect(page.locator('main')).toContainText('55501450')
+ await expect(page.locator('main')).toContainText('Zachowana rozmowa 50')
+ await expect(page.locator('tbody').filter({hasText:'STOP'}).first()).toBeVisible()
+})

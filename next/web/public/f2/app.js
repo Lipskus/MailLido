@@ -896,6 +896,17 @@ function applyPeriod(days,saved){
   root.querySelector('[data-action=contactPeriod]').textContent='Odstęp kontaktu: '+contactPeriod()
   if(saved)return notice('Zapisano odstęp kontaktu.')
 }
+function reservationBlock(){
+ if(s.stop||s.unsub)return 'Sprzeciw'
+ if(s.archived||s.personPaused||s.dePaused)return 'Rezerwacja wstrzymana · sprawdź udziały'
+ if(s.withdrawn)return 'Cofnięto uprawnienia'
+ if(s.unknown)return 'Nieznany wynik wysyłki'
+ if(directHold(s.mail)||s.blockedPeople?.includes(0))return 'Blokada kontaktu'
+ if(inactiveAccount(email)||s.replyDown)return 'Przywróć odbiór odpowiedzi'
+ if(s.edgeOff||pendingDecisions())return 'Uzgodnij decyzje usługi rezygnacji'
+ if(!s.campaign||maintenanceLocked())return 'Pauza kampanii'
+ return ''
+}
 function contactPeriod(){
  const days=s.contactDays||14
  return days+(days===1?' dzień':' dni')
@@ -2642,7 +2653,7 @@ function extraPanel(n){
   return batch?stack(heading('Partia z importu · '+batch.length),tag('Próby wysyłki: 0'),table('Firma|Adres',batch.map(r=>[esc(r.company),esc(r.address)])),link(9,'Wróć do mapowania')):controls()
  }
  case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),row(select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno')),s.holiday?btn('restoreMonday','Przywróć poniedziałek · '+s.holiday):'',esc(s.windowResult||''))
- case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
+ case 26:return stack(heading('Rezerwacja · '+marta),reservationBlock()||(s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt')),link(24,'Obciążenie kont'))
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),ruleCount())
  case 37:{
   const stats=campaignReportScope()
@@ -3788,6 +3799,16 @@ function refreshReminders(){
  clearTimeout(reminderTimer)
  if(delegate||limited()||s.workspace)return
  let next=Infinity
+ let alerts=0
+ for(const [index,letter] of sentLetters().entries()){
+  if(letter.done||!letter.remind||!letter.dueAt||letter.alertAt)continue
+  if(letter.dueAt>Date.now()){next=Math.min(next,letter.dueAt);continue}
+  letter.alertAt=letter.dueAt
+  alerts++
+  const due=root.querySelector('[data-action="due:'+index+'"]')
+  if(due)due.outerHTML=tag('Alert · brak odpowiedzi')
+ }
+ if(alerts)persist()
  for(const c of [s,...Object.values(s.threads||{})]){
   if(c.folder!=='Odłożone'){delete c.remindAt;continue}
   if(!c.remindAt)continue
@@ -3796,10 +3817,12 @@ function refreshReminders(){
  }
  if(Number.isFinite(next))reminderTimer=setTimeout(()=>{
   if(next>Date.now())return refreshReminders()
+  const before=sentLetters().filter(l=>l.alertAt).length
   refreshReminders()
   persist()
+  const due=sentLetters().filter(l=>l.alertAt).length>before
   if(!dialog.open&&[1,4,67,66].includes(id)&&!document.activeElement?.matches('input,textarea,select'))render()
-  notice('Sprawdź wiadomości do odpowiedzi.')
+  notice(due?'Brak odpowiedzi. Sprawdź przypomnienie w zadaniach.':'Sprawdź wiadomości do odpowiedzi.')
  },Math.min(2147483647,Math.max(1,next-Date.now())))
 }
 function agendaEntries(){
@@ -6077,8 +6100,13 @@ function extra(a,k){
   if(policyPilot)return dialog.querySelector('[data-action=savePeriod]').savePolicy?.(days)
   return applyPeriod(days,true)
  }
- case 'reserveContact':s.reserved=true;break
- case 'acceptFirst':if(s.reserved&&!s.stop&&!s.unsub&&!s.archived&&!s.personPaused)s.firstAccepted=true;break
+ case 'reserveContact':case 'acceptFirst':{
+  const blocked=reservationBlock()
+  if(blocked)return notice(blocked)
+  if(a==='reserveContact')s.reserved=true
+  else if(s.reserved&&!s.firstAccepted)s.firstAccepted=true
+  break
+ }
  case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Import archiwalny · bez tworzenia zadania',esc(historySamples[k])))
  case 'slot':scheduleOne();return
  case 'restoreMonday':
@@ -6206,7 +6234,7 @@ function extra(a,k){
   s.archived=!s.archived;s.personPaused=s.dePaused=true
   s.approved=s.exception=false;delete s.fields[21];delete s.qualificationDraft;break
  case 'resumeDE':case 'resumePerson':
-  if(s.stop||s.archived||s.unsub)return notice('Blokada kontaktu nie pozwala wznowić udziału.')
+  if(s.stop||s.archived||s.unsub||directHold(s.mail)||s.blockedPeople?.includes(0))return notice('Blokada kontaktu nie pozwala wznowić udziału.')
   recordRestriction(a==='resumeDE'?'Wznowienie · Mariny DE':'Wznowienie · Porty')
   if(a==='resumeDE')s.dePaused=false
   else s.personPaused=false
@@ -6709,9 +6737,12 @@ function extra(a,k){
   if(reason)return notice(reason)
   if(!val('body')||!val('subject'))return notice('Uzupełnij temat i treść.')
   const sender=val('sender'),profile=identity(sender,val('locale'))
+  if(dailyLimitReached(sender))return notice('Wykorzystano dzienny limit skrzynki.')
+  accountManualReply(sender)
   s.letters??=[]
   s.letters.unshift({person:key,reply:profile.reply,signature:profile.signature,acceptedAt:Date.now(),dueAt:null,to:contactMail(key),sender,cc:'',bcc:'',subject:val('subject'),body:val('body'),attachment:false})
   delete conversation(key).answer
+  shareState()
   location.hash=url(1)+'?person='+key
   notice('Wiadomość zapisana w Wysłanych · symulacja')
   break

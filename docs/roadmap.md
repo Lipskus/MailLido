@@ -2447,3 +2447,9 @@ Dopasowanie zarejestrowanego listu używa stałego identyfikatora. Dodanie nowsz
 [75d8cea](https://github.com/Lipskus/MailLido/actions/runs/52912125125) · 539/541. Próba 39 porównywała tekst dwóch elementów z różną obsługą końca linii. Próba 14 odczytywała poprzedni komunikat zamiast trwałego wyniku. Poprawiono odczyt liczby i ponowne sprawdzenie uruchomienia partii po odświeżeniu.
 
 W próbie 46 przyjęta odpowiedź, nowy list, przekazanie i uzgodnione ponowienie obciążają dzienną pulę właściwej skrzynki. Przeliczenie nie obniża wykorzystania poniżej liczby przyjętych wiadomości. Wyczerpanie limitu zatrzymuje kolejną próbę. Nowa doba zeruje licznik. Bez transportu poza symulacją.
+
+### F2 · próby 31, 42, 44 i 50
+
+Po scaleniu kontaktu i rezygnacji starym linkiem sprawdzamy obie serie także po archiwizacji i przywróceniu. Ponowna kontrola przed przyjęciem rezerwacji uwzględnia pauzę kampanii, blokady oraz stan odbioru i uzgodnienia decyzji. Zegar przeglądarki uaktywnia kontrolę po 72 godzinach bez ręcznego wywołania. Cofnięcie importu testujemy z trzema niezależnymi późniejszymi zmianami.
+
+[Próba bc670bc](https://github.com/Lipskus/MailLido/actions/runs/52912884786) dała 538/541. Poza przypadkami 14 i 39 nie odtworzono korekty adresu po szybkim przeładowaniu starszego formularza CSV. [Foundation 9c0952d](https://github.com/Lipskus/MailLido/actions/runs/52913603051) zakończone 9/9. Odbiór wizualny pozostaje otwarty.

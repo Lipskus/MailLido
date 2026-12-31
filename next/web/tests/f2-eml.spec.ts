@@ -357,3 +357,25 @@ test('23/59 · podpis i Reply-To odpowiadają parze skrzynki i języka w obu cz�
  expect(two.body).not.toContain('Nord')
  expect(two.html).not.toContain('Nord')
 })
+
+test('31 · po scaleniu i ponownym wejściu stary link blokuje obie serie osobiste',async({page})=>{
+ const go=(name:string)=>page.goto('/f2/#/'+name)
+ await go('scalanie-duplikatow')
+ await page.locator('[name=confirm]').first().check()
+ await hit(page,'merge')
+ await go('rezygnacja')
+ await hit(page,'unsubscribe')
+ await page.reload()
+ await expect(page.locator('main')).not.toContainText('@')
+ await go('blokady-i-archiwum')
+ await hit(page,'archivePerson')
+ await hit(page,'archivePerson')
+ for(const action of ['resumeDE','resumePerson']){
+  await page.reload()
+  await hit(page,action)
+  await expect(page.getByRole('status')).toContainText('Blokada kontaktu')
+ }
+ await go('kolejka-wysylek')
+ await expect(page.locator('.dispatchRows aside')).toContainText('Sprzeciw')
+ await expect(page.locator('[data-action=reserveContact]')).toHaveCount(0)
+})
