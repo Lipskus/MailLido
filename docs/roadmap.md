@@ -2095,3 +2095,7 @@ Na ekranie 27 można wybrać kilka prób i przeglądać je po kolei po odśwież
 ### F2 · 18, 38, 40 · liczniki kolejki
 
 Zakładki ekranu 26 liczą próby w toku, przyjęte listy, pominięte dalsze kroki i nierozliczone wyniki. Filtr na liście nie zmienia sumy w zakładce. „Problemy” otwierają tylko nierozliczone pozycje, również po wcześniejszym zaznaczeniu podzbioru. Lokalnie po rozliczeniu bez ponowienia liczba problemów spadła z 12 do 11, liczba przyjętych listów pozostała równa 140. Dodano [test powrotu](../next/web/tests/f2-queue-filter.spec.ts).
+
+### F2 · 05 i 35 · ostatnio otwierane wyniki
+
+Historia ekranu 58 rozróżnia wątek i szansę o tym samym numerze. Pięć skrótów jest odtwarzanych z bieżących dostępnych wyników. Ponowne otwarcie przesuwa wpis na początek. Usunięcie historii nie zeruje filtra, cofnięcie delegacji usuwa skróty. Nie zapisujemy w niej tekstu zapytania. Pozycje bez własnego adresu prowadzące tylko do listy kontaktów nie tworzą skrótu. Lokalnie potwierdzono powrót ze szansy 1001, odświeżenie i wyczyszczenie listy. [Test](../next/web/tests/f2-search-company.spec.ts) oczekuje na CI.

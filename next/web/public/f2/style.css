@@ -2999,3 +2999,19 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="26"] .dispatchRows aside>.stack>.stack>.scroll td{padding-block:.65em}
  main[data-screen="26"] .dispatchRows aside .warning svg{margin-right:.4em}
 }
+
+.recentResults:not([hidden]){display:flex;align-items:center;gap:.45em .9em;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:.5em;padding:.6em .8em}
+.recentResults h2{margin:0;font-size:1em}
+.recentResults :is(button,a){color:var(--accent);white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}
+.searchDesk .row:has([data-action^="scopeSearch:"]){gap:.18em;border-bottom:1px solid var(--line)}
+.searchDesk .row [data-action^="scopeSearch:"]{font-weight:550;padding:.62em .48em;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent}
+.searchDesk .row [data-action^="scopeSearch:"].current{border-bottom-color:var(--accent);color:var(--accent)}
+@media(min-width:1200px){
+ main[data-screen="58"] .grid.searchDesk{grid-template-columns:71.5% 28.5%}
+ .searchDesk>section>.stack>.row:first-child label{display:flex;align-items:center;gap:.65em}
+ .searchDesk>section>.stack>.row:first-child input{margin:0}
+ .searchDesk [data-results] h2{margin-block:.48em .33em}
+ .searchDesk [data-results] :is(th,td){padding-block:.29em}
+ .searchDesk>section>.stack{gap:.47em}
+ .searchDesk .row [data-action^="scopeSearch:"]{font-size:.86em}
+}

@@ -1052,7 +1052,7 @@ function render(){
   if(id===6)firmMatch()
  }
  if(id===8&&!denied)filterSegment()
- if(id===58&&!denied)filterResults()
+ if(id===58&&!denied){filterResults();recentResults()}
  if(id===14&&!denied)signaturePreview()
  if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
@@ -1680,6 +1680,13 @@ function action(a,k){
 document.addEventListener('click',e=>{
  if(e.target.closest('.skipNavigation'))return focusContent()
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
+ if(id===58&&!limited()&&!delegate&&!s.withdrawn){
+  const key=(button||anchor)?.dataset.resultKey
+  if(key){
+   s.recentSearch=[key,...(s.recentSearch||[]).filter(item=>item!==key)].slice(0,5)
+   persist()
+  }
+ }
  if(anchor){
  if(id===31&&anchor.matches('.newOfferMeeting')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
   delete s.editMeeting;delete s.fields[34];delete s.log[34];persist()
@@ -3279,6 +3286,7 @@ function queueView(){
  grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','Stan partii',['Wszystkie','W planie','Wstrzymane'],batchScope),input('queueTerm','Szukaj',s.queueTerm||''),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){
+ delete s.recentSearch
  if(s.withdrawn)return
  const before=s.exportJob?'Eksport · '+s.exportJob.scope+' · '+s.exportJob.state:'Brak zlecenia eksportu'
  const after=s.exportJob?'Eksport · Zablokowany':'Bez wstrzymanych eksportów'
@@ -4396,6 +4404,44 @@ function workNotifications(){
   row(select('noticeKind','Rodzaj',Object.keys(kinds),s.noticeKind),select('noticeAge','Okres',['Cały okres','Dzisiaj','Wczoraj'],s.noticeAge)),unread.length?btn('readAllNotices','Oznacz wszystkie jako przeczytane','flat'):'',...lines,
   shown.length?'':active.length?'Brak powiadomień dla wybranych filtrów.':'Brak nowych powiadomień.')}
 }
+function recentResults(){
+ const host=root.querySelector('[data-recent-results]')
+ if(!host||s.withdrawn||limited()||delegate)return
+ const available=new Map()
+ for(const target of root.querySelectorAll('[data-results] tbody td:first-child :is(a,button)')){
+  const group=target.closest('[data-results]').dataset.results
+  const destination=target.getAttribute('href')||target.dataset.action
+  // Rebuild from current records. Inserting a campaign draft or sending a
+  // new letter changes visible positions, not the identity of earlier rows.
+  if(!destination||destination===url(5))continue
+  let identity=destination
+  if(!target.hasAttribute('href')){
+   const [action,index]=destination.split(':')
+   if(action==='foundCampaign'){
+    const drafts=s.campaignDrafts?.length||0
+    identity=+index>drafts?'sample:'+(+index-drafts):'campaign:'+index
+   }else if(action==='letter')identity='letter:'+(sentLetters().length-Number(index))
+   else if(action==='agendaJob')identity+=':'+conversation(+index).task.key
+   else if(!['foundTemplate','foundFirm'].includes(action))continue
+  }
+  const key=group+'|'+identity
+  if(available.has(key)){available.set(key,null);continue}
+  available.set(key,target)
+ }
+ for(const [key,target] of available)if(target)target.dataset.resultKey=key
+ const entries=(s.recentSearch||[]).map(key=>available.get(key)).filter(Boolean)
+ if(!entries.length)return
+ host.innerHTML=heading('Ostatnio otwierane')+btn('forgetResults','Wyczyść historię','flat')
+ for(const target of entries){
+  const copy=target.cloneNode(true)
+  const group=target.closest('[data-results]').dataset.results
+  const label=target.parentElement.querySelector('small')?.textContent||
+   root.querySelector('[data-action="scopeSearch:'+group+'"]').firstChild.textContent.trim()
+  copy.textContent=label+' · '+target.textContent
+  host.append(copy)
+ }
+ host.hidden=false
+}
 function searchDesk(log){
  const jobs=jobList().map(i=>{
   const task=conversation(i).task
@@ -4428,7 +4474,7 @@ function searchDesk(log){
  ]
  const tabs=['Wszystkie',...groups.map(g=>g[0])].map((name,i)=>btn('scopeSearch:'+i,name+' <span data-total="'+i+'"></span>',i===(s.searchScope||0)?'current':'flat'))
  const blocks=groups.map(([name,columns,rows],i)=>'<section data-results="'+(i+1)+'">'+heading(icon(['building','contacts','mail','file','date','send','send','file'][i])+name+' <span></span>')+table(columns,rows)+'</section>')
- return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
+ return grid(stack(row(icon('search'),input('local','Szukaj',s.searchText||''),btn('resetSearch','Wyczyść')),'<div class="recentResults" data-recent-results hidden></div>',row(...tabs),'<div id="noHits" hidden>Brak wyników w tym zakresie. '+link(5,'Dodaj kontakt')+' · '+link(6,'Dodaj firmę')+'</div>',...blocks),
  stack(workNotifications().view,reminders(),heading('Prace w tle · 3 łącznie'),
   '<small>Niezakończone: '+(s.exportRetry?1:2)+'</small>',
   list(['Import',tag('Zakończono')],['Eksport',s.exportRetry?tag('Ponowiono · zakończono'):s.withdrawn?'<span class="tag mailProblem">Delegacja cofnięta</span>':'<span class="tag mailProblem">Błąd połączenia</span>'],
@@ -6606,6 +6652,7 @@ function extra(a,k){
   s.libraryIndex=+k
   delete s.libraryGroup
   location.hash=url(28);break
+ case 'forgetResults':if(id===58&&!limited()&&!delegate)delete s.recentSearch;break
  case 'scopeSearch':s.searchScope=+k;break
  case 'resetSearch':s.searchScope=0;s.searchText='';break
  case 'diskWindow':s.diskWindow=+k;break
