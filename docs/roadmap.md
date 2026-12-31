@@ -2031,3 +2031,7 @@ Po pobraniu artefaktu potwierdzono ponownym obliczeniem 67 porównań z F1 i 59 
 ### F2 · 27 · obsługa pierwszej rozmowy na 04 i 67
 
 Poprawiono pomijanie pierwszego rekordu przy odłożeniu i powrocie. Przeniesienie opieki, zamknięcie z powodem i nowa odpowiedź działają bez tworzenia zadania. Na 67 inicjały właściciela mają pełne imię i nazwisko w opisie. Lokalnie potwierdzono ponowne otwarcie po upływie terminu i odświeżeniu, panel DE oraz powrót klawiaturą przy 320, 360, 390 i 720 px. [73fa6c2](https://github.com/Lipskus/MailLido/actions/runs/52881023934) przeszedł 482/482 próby, w tym sortowanie na 30. Bieżące poprawki czekają na CI.
+
+### F3 · 06 i 31 · konflikty przypisania w katalogu próbnym
+
+Przed zapisem mapowania adresów v1 sprawdzamy strukturę planu i każdą parę identyfikatora oraz rewizji. Nowe próby obejmują zmianę adresu na skrzynkę firmy po podglądzie oraz jednoczesne zatwierdzenie przez dwóch administratorów różnych planów z jednym wspólnym adresem. Sprawdzenie obejmuje też pierwotne przypisanie notatki, blokady i sprzeciwu. Oczekuje na Foundation. Bez zmiany danych produkcyjnych.

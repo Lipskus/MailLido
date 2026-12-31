@@ -1,5 +1,7 @@
 """Explicit v1 mappings in the isolated directory. No name-based identity matching."""
 
+from uuid import UUID
+
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
@@ -17,15 +19,26 @@ from .views import Conflict, writer
 @transaction.atomic
 def map_legacy_contacts(user, groups, *, commit=False):
     """Each ordered group contains (identity UUID, reviewed revision) pairs."""
-    if type(commit) is not bool or not groups or any(not 1 <= len(g) <= 20 for g in groups):
+    if type(commit) is not bool or not isinstance(groups, (list, tuple)) or not groups:
+        raise ValidationError("Expected an ordered mapping plan")
+    if any(not isinstance(g, (list, tuple)) or not 1 <= len(g) <= 20 for g in groups):
         raise ValidationError("Expected groups of one to twenty reviewed addresses")
     # The v1 schema enforces a single organization. Lock it before the membership.
     org = membership_for(user).organization_id
     Organization.objects.select_for_update().get(pk=org)
     require_workspace_admin(writer(user))
     pairs = [pair for group in groups for pair in group]
+    if any(
+        not isinstance(pair, (list, tuple))
+        or len(pair) != 2
+        or not isinstance(pair[0], UUID)
+        or type(pair[1]) is not int
+        or pair[1] < 1
+        for pair in pairs
+    ):
+        raise ValidationError("Expected identity UUID and positive reviewed revision")
     revisions = dict(pairs)
-    if len(revisions) != len(pairs) or any(type(r) is not int for r in revisions.values()):
+    if len(revisions) != len(pairs):
         raise ValidationError("Each address requires one revision and one assignment")
     identities = RecipientIdentity.objects.select_for_update().filter(pk__in=revisions)
     if len(list(identities.order_by("pk"))) != len(revisions):

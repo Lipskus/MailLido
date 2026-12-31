@@ -1,12 +1,15 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
 import pytest
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import connection, connections, transaction
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, ContactNote, OutboundBlock, RecipientIdentity
 from directory.legacy import map_legacy_contacts
-from directory.models import Affiliation, AffiliationChange, Person, PersonAddress
+from directory.models import Affiliation, AffiliationChange, CompanyInbox, Person, PersonAddress
 from directory.views import Conflict, scope
 from recipient_control.models import Suppression
 
@@ -141,3 +144,68 @@ def test_rehearsal_preserves_full_rows_visibility_and_multiple_employers(sample)
     assert snapshot() == before
     assert scope(member).get() == existing
     assert map_legacy_contacts(user, plan) == preview
+
+
+@pytest.mark.parametrize("plan", [True, [None], [[None]], [[([], 1)]], [["ab"]], [[("x",)]]])
+def test_malformed_mapping_never_creates_partial_directory(sample, plan):
+    user, _ = sample
+    with pytest.raises(ValidationError):
+        map_legacy_contacts(user, plan, commit=True)
+    assert not Person.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+def test_company_inbox_added_after_preview_blocks_the_whole_plan(sample):
+    user, plan = sample
+    assert map_legacy_contacts(user, plan)["addresses"] == 3
+    key = plan[-1][0][0]
+    inbox = CompanyInbox.objects.create(identity_id=key, company=Company.objects.get())
+    with pytest.raises(Conflict):
+        map_legacy_contacts(user, plan, commit=True)
+    assert CompanyInbox.objects.get() == inbox
+    assert Suppression.objects.get().recipient_key == key
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_overlapping_plans_cannot_split_a_reviewed_assignment(sample):
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL row locks")
+    first, plan = sample
+    second = get_user_model().objects.create_user(username="ewa")
+    Membership.objects.create(user=second, organization=Organization.objects.get(), role="admin")
+    left, shared = plan[0]
+    right = plan[1][0]
+    choices = [(first, [left, shared]), (second, [right, shared])]
+    ready = Barrier(2, timeout=10)
+
+    def commit(choice):
+        user, group = choice
+        try:
+            assert map_legacy_contacts(user, [group])["addresses"] == 2
+            ready.wait()
+            try:
+                map_legacy_contacts(user, [group], commit=True)
+            except Conflict:
+                return False
+            return True
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(commit, choices))
+    assert results.count(True) == 1
+    winner, group = choices[results.index(True)]
+    person = Person.objects.get()
+    assert person.owner == winner
+    assert person.addresses.get(primary=True).identity_id == group[0][0]
+    assert person.addresses.get(primary=False).identity_id == shared[0]
+    assert PersonAddress.objects.count() == 2
+    assert AffiliationChange.objects.get().person == person
+    assert AuditEvent.objects.filter(action="directory.legacy_mapping").count() == 1
+    assert OutboundBlock.objects.get().identity_id == shared[0]
+    assert Suppression.objects.get().recipient_key == right[0]
+    assert ContactNote.objects.get().contact_id == left[0]
