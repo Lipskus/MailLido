@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation 1a1db7a](https://github.com/Lipskus/MailLido/actions/runs/52881243767) · 9/9 zadań, 420 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation e4e98c4](https://github.com/Lipskus/MailLido/actions/runs/52882583614) · 9/9 zadań, 428 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1982,7 +1982,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 
 ### F3 · potwierdzenie 22 · b3298cf
 
-[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [420/420 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52880000284), [428/428 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52880000284/job/163706113293), w tym pięć odmów przed zwróceniem otwartego załącznika. Kontrola odrzuca także zastąpienie nadania nowym w czasie otwierania pliku.
 
 ### F2 · 54 · Dzisiaj i kolejka
 
@@ -2047,3 +2047,11 @@ Zmiana podpisu i Reply-To nie przenosi awarii na zdrową skrzynkę. Pulpity 04 i
 ### F3 · potwierdzenie konfliktów przypisania
 
 [Backend e4e98c4](https://github.com/Lipskus/MailLido/actions/runs/52882583614/job/163714685950) przeszedł 428/428 prób, w tym konflikt dwóch planów i pojawienie się skrzynki firmowej między podglądem a zapisem.
+
+### F3 · potwierdzenie katalogu · e4e98c4
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52882583614) · 428/428 testów Django, 15/15 CRM i 2/2 odzyskiwania szkicu. Oba plany przechodzą podgląd osobno, przy zapisie współdzielonego adresu powstaje jedno przypisanie. Konflikt po dodaniu skrzynki firmowej pozostawia całą grupę bez zmian.
+
+### F2 · 55–56 · prognoza na ekranie 24
+
+Tabela PL i DE korzysta z harmonogramu kolejki. Lokalnie 120 pozycji, po wyłączeniu poniedziałku dla DE 113 i 7 poza planem. Nieznany rok nie nadpisuje decyzji. Obie godziny 01:30 w Nowym Jorku pokazują oddzielne UTC oraz odpowiednio 07:30 i 08:30 na koncie w Nikozji. Użytkownik widzi jeden zapisany termin. Próby na GitHubie w toku.

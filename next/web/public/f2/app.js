@@ -2408,7 +2408,7 @@ function extraPanel(n){
   const batch=s.campaignDrafts?.[s.editCampaign]?.batch
   return batch?stack(heading('Partia z importu · '+batch.length),tag('Próby wysyłki: 0'),table('Firma|Adres',batch.map(r=>[esc(r.company),esc(r.address)])),link(9,'Wróć do mapowania')):controls()
  }
- case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno'),s.holiday?btn('restoreMonday','Przywróć poniedziałek · '+s.holiday):'',esc(s.windowResult||''))
+ case 24:return stack(capacity(),heading('Dni wolne · najbliższe okno'),row(select('region','Region',['PL','DE'],s.region),input('year','Rok',s.year||2025,'number'),btn('holiday','Wyłącz poniedziałek w regionie'),btn('holidayCheck','Sprawdź okno')),s.holiday?btn('restoreMonday','Przywróć poniedziałek · '+s.holiday):'',esc(s.windowResult||''))
  case 26:return stack(heading('Rezerwacja · '+marta),s.stop||s.unsub?'Sprzeciw':s.archived||s.personPaused||s.dePaused?'Rezerwacja wstrzymana · sprawdź udziały':s.reserved?stack('Porty · Mariny DE czeka '+contactPeriod(),table('Seria|Skrzynka|Osobisty adres|Stan',[['Porty',email,esc(s.mail),s.firstAccepted?'Przyjęto':'Rezerwacja'],['Mariny DE','biuro@zespol.example','mn@port.example',s.firstAccepted?'Wymaga decyzji':'Czeka']]),s.firstAccepted?link(21,'Oceń wyjątek'):btn('acceptFirst','Potwierdź przyjęcie pierwszej')):btn('reserveContact','Zarezerwuj kontakt'),link(24,'Obciążenie kont'))
  case 35:case 36:return stack(heading('Reguła · odpowiedź zainteresowana'),s.rulePaused?'Wstrzymana':'Dostępna',row(btn('toggleRule',s.rulePaused?'Wznów regułę':'Wstrzymaj regułę'),btn('applyRule','Przetwórz odpowiedź')),ruleCount())
  case 37:{
@@ -2664,8 +2664,40 @@ function scheduleOne(){
  s.recipientSlot={ms,zone};render()
 }
 function slotPanel(){
- const t=s.recipientSlot
- return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'),t?mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),t.zone+' · '+localClock(t.ms,t.zone),'Operator · Europe/London · '+localClock(t.ms,'Europe/London'))):'Nie wybrano terminu')
+ return stack(heading('Kontrola czasu · pojedynczy termin'),input('localSlot','Czas odbiorcy','2026-10-25T02:30','datetime-local'),select('fold','Wystąpienie godziny',['Wybierz','Pierwsze','Drugie']),btn('slot','Sprawdź i zapisz termin'))
+}
+function savedSlot(){
+ const t=s.recipientSlot,operator=operatorZone()
+ return t?'<div class="savedSlot">'+mint(stack('Jeden termin · '+new Date(t.ms).toISOString(),esc(t.zone)+' · '+localClock(t.ms,t.zone),'Operator · '+esc(operator)+' · '+localClock(t.ms,operator)))+'</div>':'Nie wybrano terminu'
+}
+function senderSchedule(){
+ const rows=accounts().map((address,n)=>{
+  const limits=accountLimits(address),reply=identity(address,'PL').reply
+  const down=receivingOffline(address)||receivingOffline(reply)
+  const name=s.boxNames?.[address]||address
+  const status=down?'<span class="warning">Błąd odbioru</span>':tag('Połączona')
+  return [row(ava(name),btn('boxLimits:'+n,esc(name)+(name!==address?'<small>'+esc(address)+'</small>':''),'flat')),
+   esc(limits.limit),esc(limits.reserve),esc(reply),status,campaignRoom(address,n?0:s.manual||0)]
+ })
+ return stack(between(heading('Nadawcy ('+rows.length+')'),link(44,'＋ Dodaj skrzynkę')),
+  table('Konto|Limit dzienny|Rezerwa|Reply-To|Synchronizacja|Maksimum',rows),
+  between(link(45,'Synchronizacja i limity'),link(46,'Nadawca i podpis'),link(43,'Sprawdź odbiór')))
+}
+function weeklyForecast(){
+ const plan=weeklyPlan()
+ const totals=[0,0]
+ const rows=plan.days.map((day,index)=>{
+  const list=plan.waiting.filter(r=>plan.schedule.get(r.i)===index)
+  const pl=list.filter(r=>r.lang==='PL').length,de=list.length-pl
+  totals[0]+=pl;totals[1]+=de
+  return [day+' '+(20+index)+' sty',pl,de,list.length]
+ })
+ rows.push(['Razem',...totals,plan.schedule.size])
+ const held=plan.waiting.length-plan.schedule.size
+ return '<div class="weekForecast">'+stack(heading('Prognoza harmonogramu · Porty'),
+  table('Dzień|PL|DE|Razem',rows),
+  held?'<div class="warning">'+icon('clock')+' Poza planem · '+held+'</div>':tag('Wszyscy oczekujący w planie'),
+  link(26,'Sprawdź kolejkę →'))+'</div>'
 }
 function directoryColumns(settings=s.directoryColumns?.[id]){
  const labels=id===5?['Kontakt','Firma','Kraj','Język','Opiekun','Następny krok']:['Nazwa','Domena','Kraj','Osoby','Ostatni kontakt','Opiekun']
@@ -3084,9 +3116,13 @@ function weeklyPlan(priority=s.priority){
 }
 const queueGroups={plan:'Plan',running:'W toku',sent:'Wysłane',skipped:'Pominięte'}
 const dailyViews={today:'Plan dnia',held:'Wstrzymane w tygodniu'}
-function agendaQueue(plan){
+function operatorZone(){
  let zone=s.fields[59]?.zone?.trim()||'Europe/Warsaw'
  try{new Intl.DateTimeFormat('pl',{timeZone:zone})}catch{zone='Europe/Warsaw'}
+ return zone
+}
+function agendaQueue(plan){
+ const zone=operatorZone()
  const today=new Map(),held=new Set()
  const slots=new Map()
  for(const {i} of plan.waiting){
@@ -4715,7 +4751,7 @@ function screen(n){
   }
  }
  if(n===12)return intro+tabs([[12,'Blokady'],[13,'Duplikaty'],[5,'Kontakty']])+grid(stack(left,extraPanel(n)),stack(right,sections.main,sections.detail),'module restrictions')
- if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),link(26,'Plan wysyłek'))+grid(stack(left,extraPanel(n)),stack(log,right,sections.main),'module scheduleDesk')
+ if(n===24)return intro+row(link(20,'Porty · Przygotowanie'),icon('clock'),'Poniedziałek – piątek · 09:00–16:00',spacer,link(26,'Plan wysyłek'))+grid(left+extraPanel(n)+'<div class="slotControls">'+slotPanel()+'</div>',weeklyForecast()+log+right+savedSlot(),'module scheduleDesk')
  if(n===46){
   const boxes=stack(between(heading('Skrzynki / tożsamości'),link(44,'＋ Dodaj')),
    ...accounts().map((address,i)=>btn('pickIdentity:'+i,row(ava(s.boxNames?.[address]||address),stack('<b>'+esc(s.boxNames?.[address]||identity(address,'PL').name)+'</b>',esc(address))),'flat')),
@@ -4794,7 +4830,7 @@ function screen(n){
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return intro+contactRules(preview)
- case 24:return layout(stack(heading('Poniedziałek – piątek · 09:00–16:00'),table('Konto|Limit dzienny|Rezerwa|Maksimum',[[email,esc(s.fields[45]?.limit||50),esc(s.fields[45]?.reserve||10),campaignRoom(email,s.manual||0)],...accounts().slice(1).map(address=>{const l=accountLimits(address);return [esc(address),esc(l.limit),esc(l.reserve),campaignRoom(address)]})]),link(45,'Synchronizacja i limity')),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin']),save('Zapisz harmonogram'),slotPanel(),link(25,'Kontrola i start')))
+ case 24:return layout(senderSchedule(),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin','Europe/London','Asia/Nicosia','America/New_York','Asia/Kathmandu']),save('Zapisz harmonogram'),link(25,'Kontrola i start')))
  case 25:return layout(additionalReview(),preview)
  case 26:return queueView()
  case 27:return intro+attemptReview()
@@ -5898,7 +5934,14 @@ function extra(a,k){
    s.editCampaign??=s.campaignDrafts.length
    s.campaignDrafts[s.editCampaign]={batch:s.campaignDrafts[s.editCampaign]?.batch,...values,name:val('name'),kind:s.kind}
   }
-  if(id===24){delete values.manual;delete values.year;delete values.region}
+  if(id===24){
+   delete values.manual;delete values.year;delete values.region
+   const prior=s.fields[24]
+   if(s.recipientSlot){
+    values.localSlot=prior?.localSlot||localClock(s.recipientSlot.ms,s.recipientSlot.zone)
+    values.fold=prior?.fold||'Wybierz'
+   }
+  }
   if(id===21){
    if($('.qualification .opportunity').hidden)return
    if(checked('exception')&&(!val('reason').trim()||['Blokada','Pomiń · pauza','Brak adresu'].includes(campaignDecision())))return notice('Wymagany powód. Blokady nie można ominąć.')
@@ -6839,7 +6882,7 @@ function panels(n){
  case 18:detail=history('Porty · ostatnie zdarzenia',[[marta,'Odpowiedź','10:38'],['Krok 2','Przyjęto','10:15']]);break
 
  case 22:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break
- case 24:case 26:main='<hr>'+heading('Przykładowe obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa',esc(s.fields[45]?.reserve||10)+' wiadomości · '+email],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
+ case 26:main='<hr>'+heading('Przykładowe obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa',esc(s.fields[45]?.reserve||10)+' wiadomości · '+email],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
  case 25:
   main=history('Przebieg kontroli',[
    ['1. Próbka',additionalBatch().current?'Przyjęta w symulacji':'Wyślij próbkę wersji roboczej'],

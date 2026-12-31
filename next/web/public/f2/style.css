@@ -2823,3 +2823,51 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  .nightDesk>aside .agendaActions>.row{gap:.42em}
  .nightDesk>aside .agendaActions>.row>*{padding:.44em .56em}
 }
+
+.scheduleDesk .weekForecast{padding-bottom:.75em;border-bottom:1px solid var(--line)}
+.scheduleDesk .weekForecast tbody tr:last-child{font-weight:700;background:var(--sel)}
+.scheduleDesk .weekForecast th,.scheduleDesk .weekForecast td{padding:.49em .52em}
+.scheduleDesk .weekForecast :is(th,td):not(:first-child){text-align:right}
+.scheduleDesk>section>.stack:first-child button.flat{padding:0;white-space:normal;overflow-wrap:anywhere}
+.scheduleDesk>section>.stack:first-child .row{gap:.4em}
+.scheduleDesk>section>.stack:first-child .avatar{background:var(--sel);color:var(--accent)}
+.scheduleDesk>section>.stack:nth-child(2)>.row{align-items:flex-end}
+.scheduleDesk>section input[type=number]{max-width:9em}
+.scheduleDesk aside .savedSlot{overflow-wrap:anywhere}
+@media(min-width:1101px){
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tbody{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr:last-child{grid-column:span 3}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr{padding:.8em;border:1px solid var(--line)}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table td:last-child{font-size:1.16em;font-weight:600;white-space:normal}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.row{align-items:flex-end}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack{gap:1em}
+ .scheduleDesk>section>.stack:first-child table td{padding-block:1.05em}
+ .scheduleDesk>section>.stack:first-child table{font-size:.86em}
+ .scheduleDesk>aside>.stack{gap:.67em}
+}
+.scheduleDesk .slotControls{border-top:1px solid var(--line);padding-top:.8em}
+@media(min-width:1051px){
+ .scheduleDesk .slotControls>.stack{display:grid;grid-template-columns:1.15fr 1fr auto;align-items:end;gap:.45em .95em}
+ .scheduleDesk .slotControls>.stack>*{margin-top:0}
+ .scheduleDesk .slotControls :is(h2,div:not(.stack)){grid-column:1/-1}
+ .scheduleDesk .slotControls .savedSlot .stack{display:flex;flex-flow:row wrap;gap:.25em 1em}
+ .scheduleDesk .slotControls .savedSlot .stack>div{margin:0}
+ .scheduleDesk>section>.stack:nth-child(2){padding-top:.7em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>div+div{margin-top:.7em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr{padding:.5em .7em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table td{font-size:.96em}
+ .scheduleDesk .weekForecast tbody tr:last-child td{border-bottom:0}
+ .scheduleDesk .weekForecast h2{font-size:1.16em}
+}
+@media(min-width:1200px){
+ main[data-screen="24"] .scheduleDesk{font-size:.92em}
+ .scheduleDesk>section>.stack:first-child table td{padding-block:.85em}
+ .scheduleDesk>section>.stack>*,.scheduleDesk>section>.stack>.stack>*,.scheduleDesk .slotControls>.stack>*{margin-block:0}
+ .scheduleDesk>section>.stack>*+*,.scheduleDesk>section>.stack>.stack>*+*{margin-top:.62em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr{padding:.48em .64em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table td{padding:.1em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table td:last-child{font-size:1.04em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.row{margin-top:.48em}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tbody{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr:nth-last-child(2){grid-column:auto}
+}
