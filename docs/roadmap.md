@@ -2269,3 +2269,7 @@ W [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52897425447) prz
 517/517 testów. Po ustabilizowaniu 59/59 identycznych par. Średnia dużych różnic F1–F2 wynosi 13,78%. Na 01 wynik zmienił się z 13,87% na 13,61%, na 02 z 15,85% na 15,16%, na 27 z 19,29% na 18,61%. Na 25 wzrósł o 0,10 p.p. Kontrola obejmuje też obie decyzje o sprzeciwie w 47 i sortowanie dowodów w 18.
 
 W kolejnej wersji na 62 czas ponowienia wynika z liczby błędów, jak w Django. Odliczanie przeżywa odświeżenie i zmianę metody. Nie utrwalamy kodu. Skorygowano podziały na 27, 43, 55 i 67.
+
+### F3 · A3 · wylogowanie pozostałych sesji
+
+Użytkownik może odwołać pozostałe sesje po potwierdzeniu. Serwer sprawdza aktualność uwierzytelnienia i pomija bieżącą sesję oraz inne konta. Pojedyncze i zbiorcze odwołanie zapisują zdarzenia w tej samej transakcji. Próby obejmują anulowanie, błąd drugiego wpisu audytu, powtórzenie i próbę zmiany cudzego dostępu.

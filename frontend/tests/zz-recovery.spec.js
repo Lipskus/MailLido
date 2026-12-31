@@ -169,3 +169,27 @@ test('A3 · an ordinary member changes their password and returns with the new o
  await expect(button('Kontakty')).toBeVisible()
  }finally{await peer.close()}
 })
+
+test('A3 · cancelling and then confirming logout of other sessions keeps this profile',async({page,browser})=>{
+ const operator=account('member')
+ const peer=await browser.newPage({baseURL:'http://127.0.0.1:5173'})
+ try{
+  for(const p of [peer,page]){
+   await p.goto('/crm/')
+   await p.getByLabel('Nazwa użytkownika').fill(operator.name)
+   await p.getByLabel('Hasło',{exact:true}).fill(operator.secret)
+   await p.getByRole('button',{name:'Zaloguj się',exact:true}).click()
+   await expect(p.getByRole('button',{name:'Kontakty',exact:true})).toBeVisible()
+  }
+  await page.getByRole('button',{name:'Sesje',exact:true}).click()
+  const revoke=page.getByRole('button',{name:'Wyloguj pozostałe sesje'})
+  page.once('dialog',d=>d.dismiss())
+  await revoke.click()
+  expect((await peer.request.get('/api/v1/session/')).status()).toBe(200)
+  page.once('dialog',d=>d.accept())
+  await revoke.click()
+  await expect(revoke).toHaveCount(0)
+  expect((await peer.request.get('/api/v1/session/')).status()).toBe(403)
+  expect((await page.request.get('/api/v1/session/')).status()).toBe(200)
+ }finally{await peer.close()}
+})

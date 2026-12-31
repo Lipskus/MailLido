@@ -690,3 +690,27 @@ def test_login_rate_limit_returns_same_safe_retry_delay(owner, username):
     assert response["Retry-After"] == "300"
     assert response.json() == {"error": {"code": "rate_limited"}}
     assert not LoginSession.objects.exists()
+
+
+def test_revoke_other_sessions_is_atomic_and_restricted_to_self(owner):
+    clients = [Client(enforce_csrf_checks=True) for _ in range(4)]
+    other = get_user_model().objects.create_user(username="elsewhere", password="test-password-only")
+    Membership.objects.create(user=other, organization=owner.membership.organization, role="member")
+    for client in clients[:3]:
+        assert password_login(client).status_code == 200
+    assert password_login(clients[3], "elsewhere").status_code == 200
+    first = clients[0]
+    endpoint = "/api/v1/security/other-sessions/"
+    assert first.delete(endpoint).status_code == 403
+    token = first.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    headers = {"HTTP_X_CSRFTOKEN": token}
+    foreign = LoginSession.objects.get(user=other)
+    assert first.delete(f"/api/v1/security/sessions/{foreign.pk}/", **headers).status_code == 403
+    with patch("accounts.identity_views.audit", side_effect=[None, RuntimeError("offline")]):
+        with pytest.raises(RuntimeError):
+            first.delete(endpoint, **headers)
+    assert not LoginSession.objects.filter(revoked=True).exists()
+    for _ in range(2):
+        assert first.delete(endpoint, **headers).status_code == 204
+    assert AuditEvent.objects.filter(action="session.revoked", actor=owner).count() == 2
+    assert [c.get("/api/v1/session/").status_code for c in clients] == [200, 403, 403, 200]

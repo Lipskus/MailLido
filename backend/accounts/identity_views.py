@@ -140,15 +140,7 @@ def sessions(request, session_id=None):
     ):
         return Response(status=405)
     if request.method == "DELETE":
-        require_recent(request)
-        record = LoginSession.objects.filter(
-            pk=session_id, user=request.user, revoked=False
-        ).first()
-        if not record:
-            raise PermissionDenied("Session unavailable")
-        record.revoked = True
-        record.save(update_fields=["revoked"])
-        audit(request.user, "session.revoked", record.pk)
+        revoke_sessions(request, session_id)
         return Response(status=204)
     return Response(
         [
@@ -166,6 +158,31 @@ def sessions(request, session_id=None):
             ).order_by("-created_at")
         ]
     )
+
+
+@transaction.atomic
+def revoke_sessions(request, session_id):
+    _locked_member(request, membership_for(request.user))
+    require_recent(request)
+    targets = LoginSession.objects.select_for_update().filter(user=request.user, revoked=False)
+    if session_id is None:
+        targets = targets.exclude(session_key=request.session.session_key)
+    else:
+        targets = targets.filter(pk=session_id)
+    records = list(targets.order_by("pk"))
+    if session_id is not None and not records:
+        raise PermissionDenied("Session unavailable")
+    for record in records:
+        record.revoked = True
+        record.save(update_fields=["revoked"])
+        audit(request.user, "session.revoked", record.pk)
+
+
+@extend_schema(operation_id="security_revoke_others", request=None, responses={204: None})
+@api_view(["DELETE"])
+def other_sessions(request):
+    revoke_sessions(request, None)
+    return Response(status=204)
 
 
 def _locked_member(request, member):

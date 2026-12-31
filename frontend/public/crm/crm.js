@@ -290,7 +290,7 @@ async function directory(message=''){
   return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
- shell('<div class="bar"><h1>'+title+'</h1>'+controls+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ shell('<div class="bar"><h1>'+title+'</h1>'+controls+(sessions&&shown.some(r=>!r.current)?btn('revokeOthers','Wyloguj pozostałe sesje'):'')+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
  (sessions?'<details class="bar"><summary>Zmiana hasła</summary><form id="changePassword">'+
   '<p>Użyj co najmniej 12 znaków. Po zapisaniu zaloguj się ponownie na wszystkich urządzeniach.</p>'+
   input('current','Obecne hasło','','type="password" maxlength="1024" required autocomplete="current-password"')+
@@ -670,6 +670,11 @@ async function perform(action,form){
   if(form.closest('aside').querySelector('#edit').dataset.dirty)return tell('Najpierw zapisz zmiany kontaktu.')
   await api('contacts/'+selected+'/history/','POST',values)
   await openRecord(selected);status('Dodano notatkę.');return
+ }
+ if(key==='revokeOthers'){
+  if(!confirm('Wylogować wszystkie pozostałe sesje? Ta sesja pozostanie aktywna.'))return
+  await api('security/other-sessions/','DELETE')
+  return directory('Wylogowano pozostałe sesje.')
  }
  if(key==='revoke'){
   if(!confirm('Odwołać tę sesję?'))return

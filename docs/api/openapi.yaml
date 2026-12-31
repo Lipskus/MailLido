@@ -2223,6 +2223,16 @@ paths:
                 items:
                   $ref: '#/components/schemas/AuditEntry'
           description: ''
+  /api/v1/security/other-sessions/:
+    delete:
+      operationId: security_revoke_others
+      tags:
+      - security
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/security/sessions/:
     get:
       operationId: security_sessions_list
