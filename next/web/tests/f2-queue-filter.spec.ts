@@ -318,3 +318,29 @@ test('38 · wybrany odbiorca po zmianie kolejności i powrót z podglądu',async
  await expect(detail).not.toContainText('kontakt81@port.example')
  await expect(area.locator('[data-action^="queueInfo:"][aria-pressed=true]')).toHaveCount(1)
 })
+
+test('38 · godziny obu partii sumują się do limitu skrzynki i znikają po pauzie',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/#/kolejka-wysylek')
+ const area=page.locator('.dispatchRows aside')
+ const counts=area.locator('.batchHours li strong')
+ const totals=[0,0,0]
+ for(const [region,size] of [['PL',13],['DE',12]] as const){
+  await page.locator('[data-action="batch:1'+region+'"]').click()
+  await expect(area.locator('.batchFacts dd').nth(1)).toHaveText(String(size))
+  await expect(area.locator('.batchHours time')).toHaveText(['09:00','10:00','11:00'])
+  const values=(await counts.allTextContents()).map(Number)
+  expect(values.reduce((sum,n)=>sum+n,0)).toEqual(size)
+  values.forEach((value,i)=>totals[i]+=value)
+  await expect(area.locator('[data-action="drill:1'+region+'"]')).toBeInViewport({ratio:1})
+ }
+ expect(totals).toEqual([10,10,5])
+ await page.locator('[data-action=pause]').click()
+ await page.reload()
+ await expect(area.locator('.batchHours')).toHaveCount(0)
+ await expect(area.locator('.batchHold')).toContainText('Pauza kampanii')
+ await expect(area.locator('[data-action^="startBatchCheck:"]')).toHaveCount(0)
+ await page.locator('[data-action=pause]').click()
+ await expect(area.locator('.batchHold')).toHaveCount(0)
+ await expect(counts).toHaveCount(3)
+})

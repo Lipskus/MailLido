@@ -4628,10 +4628,11 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
 /* Queue and backup detail */
 @media (min-width:1200px){
  main[data-screen="26"] .dispatch>section>.stack>*+*{margin-top:.15em}
- main[data-screen="26"] .dispatch>aside>.stack>*+*{margin-top:.45em}
+ main[data-screen="26"] .dispatch>aside>.stack>.weekPlan{margin-top:1.04em}
+ main[data-screen="26"] .dispatch>aside>.stack>.weekPlan~a{margin-top:.3em}
  main[data-screen="26"] .dispatch>aside>.stack>div:empty{display:none}
  main[data-screen="26"] .dispatch>aside{padding-block:1.04em .6em}
- main[data-screen="26"] .dispatch .weekPlan td{height:6.5em}
+ main[data-screen="26"] .dispatch .weekPlan td{height:6.67em}
  main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(4){width:9%}
  main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(5){width:14%}
  main[data-screen="55"] .backupDesk aside .pairSummary{margin-top:0;padding-block:.12em}
@@ -4642,4 +4643,25 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
  main[data-screen="55"] .backupDesk aside .pairSummary a.primary svg{width:1.2em;height:1.2em}
  main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{font-size:.94em;padding:.2em .56em;border-radius:.42em}
  main[data-screen="55"] .backupDesk aside .pairArchive td:first-child .current{border-color:transparent}
+}
+
+.batchFacts{margin:0;display:grid;gap:.45em}
+.batchFacts>div{display:grid;grid-template-columns:45% minmax(0,1fr);align-items:baseline;gap:.65em}
+.batchFacts dt,.batchHours h2,.batchHold h2,.batchActions>*{display:flex;align-items:center;gap:.58em}
+.batchFacts dd{margin:0;overflow-wrap:anywhere;font-weight:550}
+.batchHours,.batchHold{border-block:1px solid var(--line);padding-block:.9em}
+.batchHold h2 svg{color:var(--warn)}
+.batchHold strong{display:block;margin:.56em 0 .22em 1.86em}
+.batchHold p{margin:0 0 0 1.86em}
+.batchHours ul{display:flex;gap:.6em;flex-wrap:wrap;list-style:none;padding:0;margin:.8em 0 0}
+.batchHours li{display:flex;gap:.5em;align-items:center;padding:.3em .56em;border-radius:.4em;background:var(--soft)}
+.batchHours strong{color:var(--accent)}
+.batchActions{display:flex;gap:.6em;flex-wrap:wrap}
+.batchActions a{padding:.48em .65em;border:1px solid var(--accent);border-radius:.4em;text-decoration:none}
+.dispatchRows aside :is(.batchActions,.batchHours,.batchHold,.batchFacts) svg{width:1.2em;height:1.2em;flex:none}
+@media(min-width:1200px){
+ .dispatchRows .batchFacts{font-size:.92em;margin-top:1.04em;gap:.32em}
+ .dispatchRows .batchActions{font-size:.91em}
+ .dispatchRows .batchHours h2,.dispatchRows .batchHold h2{font-size:1.08em}
+ .dispatchRows .batchActions>*{flex:1 1 auto;justify-content:center}
 }
