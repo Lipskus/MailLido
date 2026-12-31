@@ -3222,9 +3222,9 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
 
 @media(min-width:1301px){
  main[data-screen="13"] .mergeDesk .mergeReview>small{font-size:.87em;margin-block:.22em .55em}
- main[data-screen="13"] .mergeDesk .mergeReview table{margin-inline:-.8em;width:calc(100% + 1.6em);max-width:none}
- main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:1.04em .8em;background:var(--bg)}
- main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.53em .83em}
+ main[data-screen="13"] .mergeDesk .mergeReview table{width:100%;margin-inline:0}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.94em .68em;background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.48em .62em}
  main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.35em}
  main[data-screen="13"] .mergeDesk .mergeReview td button{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:flex-start;gap:.45em;padding:.22em 0;line-height:1.26}
  main[data-screen="13"] .mergeDesk .mergeReview td button:hover{text-decoration:underline}
@@ -3267,4 +3267,21 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="55"] .backupDesk aside .pairSummary .between{display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:.45em;line-height:1.36}
  main[data-screen="55"] .backupDesk aside .pairSummary .between>*{justify-self:end}
  main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding:.77em 1em;font-weight:600}
+}
+
+main[data-screen="50"]>.row .auditRange{display:flex;gap:.45em;flex-wrap:wrap}
+main[data-screen="50"]>.row .auditRange label{min-width:9.1em}
+.auditDesk th [data-action=auditOrder]{font:inherit;padding:0;text-align:left}
+@media(min-width:1301px){
+ main[data-screen="50"]>.row{display:grid;grid-template-columns:auto 1fr 1fr 1.15fr .9fr 1.4fr auto auto;gap:.82em;font-size:.88em;padding:1.04em 1.45em 2.15em}
+ main[data-screen="50"]>.row label{min-width:0}
+ main[data-screen="50"]>.row :is(input,select){margin-top:.38em;min-width:0;font:inherit;padding:.53em .54em}
+ main[data-screen="50"]>.row .auditRange{flex-wrap:nowrap}
+ main[data-screen="50"]>.row .auditRange label{width:9.4em}
+ main[data-screen="50"] .auditDesk>section .scroll{border:1px solid var(--line);border-radius:.48em}
+ main[data-screen="50"] .auditDesk>section th{background:var(--soft);padding:.75em}
+ main[data-screen="50"] .auditDesk>section td{padding:.32em .65em}
+ main[data-screen="50"] .auditDesk>section td button{padding:.23em 0;text-align:left}
+ main[data-screen="50"] .auditDesk>section td .current{background:transparent;border-color:transparent}
+ main[data-screen="50"] .auditDesk>section td:first-child{width:17%}
 }

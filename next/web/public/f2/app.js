@@ -4690,7 +4690,8 @@ function roleRights(values=s.fields[49]){
 }
 function recordChange(action,object,before,after,result='Zapisano',actor=s.role){
  s.changes??=[]
- s.changes.unshift({day:new Date().toLocaleDateString('pl-PL'),time:new Date().toLocaleTimeString('pl-PL'),actor,action,object,before,after,result})
+ const now=new Date()
+ s.changes.unshift({day:now.toLocaleDateString('pl-PL'),time:now.toLocaleTimeString('pl-PL'),actor,action,object,before,after,result})
  s.auditIndex=0
 }
 function accountSettings(intro,log){
@@ -4778,18 +4779,24 @@ function auditDesk(intro){
   {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
   {time:'09:45',actor:adam,action:'Utworzenie konta Ewy',object:ewa,before:'Zaproszenie',after:'Aktywne konto',result:'Zapisano'}]
  const query=s.auditQuery||''
- const keys={actor:'Wykonawca',action:'Operacja',result:'Wynik'}
- const choices=Object.entries(keys).map(([key,label])=>select('audit_'+key,label,['Wszystkie',...new Set(history.map(item=>item[key]))],s.auditFilters?.[key]))
+ const keys={actor:'Wykonawca',object:'Obiekt',action:'Operacja',result:'Wynik'}
+ const {from,to}=s.auditFilters||{}
+ const dateKey=item=>(item.day||'21.01.2025').split('.').reverse().map(v=>v.padStart(2,'0')).join('-')
+ const choices=Object.entries(keys).map(([key,label])=>select('audit_'+key,label,['Wszystkie',...new Set(history.map(item=>esc(item[key])))],esc(s.auditFilters?.[key]||'')))
  const shown=history.map((item,i)=>({...item,i})).filter(item=>
+  (!from||dateKey(item)>=from)&&(!to||dateKey(item)<=to)&&
   Object.keys(keys).every(key=>!s.auditFilters?.[key]||s.auditFilters[key]==='Wszystkie'||s.auditFilters[key]===item[key])&&
   [item.action,item.actor,item.object,item.result].join(' ').toLowerCase().includes(query.toLowerCase()))
+ const sortKey=item=>dateKey(item)+'T'+item.time.padEnd(8,':00')
+ shown.sort((a,b)=>sortKey(a).localeCompare(sortKey(b))*(s.auditOldest?1:-1))
  const active=shown.find(item=>item.i===(s.auditIndex??1))||shown[0]
  const outcome=result=>['Odmowa','Cofnięto','Wycofano','Błąd usuwania'].includes(result)?'<span class="tag mailProblem">'+esc(result)+'</span>':tag(esc(result))
- const data=shown.map(x=>[esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),outcome(x.result)])
- const filters=row(...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
+ const data=shown.map(x=>[esc(x.day||'21.01.2025')+' '+esc(x.time),row(ava(x.actor),esc(x.actor)),btn('auditItem:'+x.i,esc(x.action),x===active?'current':'flat'),esc(x.object),outcome(x.result)])
+ const range='<div class="auditRange">'+input('audit_from','Od',from,'date')+input('audit_to','Do',to,'date')+'</div>'
+ const filters=row(range,...choices,input('auditQuery','Szukaj w dzienniku',query),btn('auditSearch','Filtruj','primary'),btn('auditClear','Wyczyść'))
  const detail=active?stack(between(heading(esc(active.action)),outcome(active.result)),list(['Data',esc(active.day||'21.01.2025')],['Czas',esc(active.time)],['Wykonawca',esc(active.actor)],['Obiekt',esc(active.object)]),
   '<hr>',heading('Zakres zmian'),'<div class="changePair">'+box(heading('Przed'),esc(active.before))+box(heading('Po'),esc(active.after))+'</div>',active.action==='Cofnięcie delegacji'&&active.after==='Eksport · Zablokowany'?link(10,'Wstrzymany eksport'):''):heading('Brak pasujących zdarzeń')
- return intro+filters+grid(data.length?table('Czas|Wykonawca|Operacja|Obiekt|Wynik',data):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
+ return intro+filters+grid(data.length?table(btn('auditOrder','Data i godzina '+(s.auditOldest?'↑':'↓'),'flat')+'|Wykonawca|Operacja|Obiekt|Wynik',data).replace('<th>','<th aria-sort="'+(s.auditOldest?'ascending':'descending')+'">'):'Zmień filtr, aby zobaczyć zdarzenia.',stack(detail,link(49,'Role'),link(41,'Dostęp API')),'module auditDesk')
 }
 function apiKeys(){
  return [{label:'CRM',mask:'abcd',scope:'Odczyt kontaktów',expiry:'2027-03-31',owner:adam,read:true,revoked:s.revoked},...(s.localKeys||[])]
@@ -6811,7 +6818,16 @@ function extra(a,k){
  case 'salesAmount':s.salesAmount=k;break
  case 'clearAmount':delete s.salesAmount;break
  case 'revenue':s.revenue=!s.revenue;break
- case 'auditSearch':s.auditFilters=Object.fromEntries(['actor','action','result'].map(key=>[key,val('audit_'+key)]));s.auditQuery=val('auditQuery');s.auditIndex=null;break
+ case 'auditOrder':s.auditOldest=!s.auditOldest;break
+ case 'auditSearch':{
+  const from=val('audit_from'),to=val('audit_to')
+  if(from&&to&&from>to){
+   field('audit_to').focus()
+   return notice('Data końcowa nie może być wcześniejsza od początkowej.')
+  }
+  s.auditFilters=Object.fromEntries(['actor','object','action','result','from','to'].map(key=>[key,val('audit_'+key)]))
+  s.auditQuery=val('auditQuery').trim();s.auditIndex=null;break
+ }
  case 'auditClear':delete s.auditFilters;s.auditQuery='';s.auditIndex=null;break
  case 'auditItem':s.auditIndex=+k;break
  case 'hideToken':$('#tokenOnce').replaceChildren();$('#tokenOnce').hidden=true;field('keyQuery').focus();return

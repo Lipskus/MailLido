@@ -2315,3 +2315,9 @@ W katalogu testowym porównanie zapisanych adresów, firm, właściciela i pól 
 [Foundation ceebfe7](https://github.com/Lipskus/MailLido/actions/runs/52902008147) · 9/9 zadań, 498/498 Django, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Osiem prób przypisań z błędną relacją przy poprawnej liczbie wierszy zakończyło się wycofaniem. Wymiana po mTLS nadal bez prób SMTP.
 
 W agendzie po sortowaniu pozostaje otwarta ta sama sprawa ze szkicem, także przed pierwszym kliknięciem w wiersz. Zmieniono proporcje kolumn w ciemnym widoku oraz w tabelach i podsumowaniu kopii. Na telefonie po otwarciu pary przez menu pojedynczej kopii można wrócić do tego samego wiersza CRM lub EDGE. Dodano testy obu ścieżek, wynik przeglądarki w toku.
+
+### F2 · 50 i 13
+
+Dziennik umożliwia wybór obu granic daty lub jednej z nich, obiektu, wykonawcy, operacji i wyniku razem z tekstem. Odwrócony zakres zatrzymuje filtr i kieruje fokus do daty końcowej. Test obejmuje jeden dzień, pustą listę i sortowanie po przeładowaniu.
+
+[Próba e9e4a5a](https://github.com/Lipskus/MailLido/actions/runs/52901378094) · 520 z 521. Przeszło sortowanie odbiorców. Nowa szerokość porównania na ekranie 13 spowodowała przycięcie ostatniego wiersza. Usunięto poszerzenie tabeli poza obszar przewijania i zmniejszono odstępy. Warunek pełnej widoczności pozostaje bez zmian.
