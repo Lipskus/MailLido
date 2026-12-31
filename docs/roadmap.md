@@ -2173,3 +2173,7 @@ W [e329626](https://github.com/Lipskus/MailLido/actions/runs/52888307822/job/163
 ### F3 · U4 · dziennik zmian
 
 Dodano łączne filtrowanie wykonawcy, czynności, identyfikatora obiektu, przedziału czasu i frazy przed podziałem na strony. Dni w CRM są liczone według czasu przeglądarki, tak jak daty w wynikach. API przyjmuje początek włącznie i koniec wyłącznie, z podaną strefą. Próby obejmują zmianę czasu, odmowę dla zwykłego użytkownika, błędne granice, powrót do pełnego dziennika i aktualizację kontraktu API. Wyniki w trakcie sprawdzania. Wpisy historyczne bez osobnego pola wyniku nadal korzystają z opisu działania.
+
+### F2 · A0 · powrót z panelu do wiersza
+
+Pola własne, kampanie, kwalifikacja, szablony, lista szans i stan systemu otrzymały powrót klawiszem Esc. Na telefonie działa także przycisk nad szczegółami. [Próby 360 i 1440 px](../next/web/tests/f2-panel-origin.spec.ts) kontrolują fokus oraz widoczność wybranego wiersza. Weryfikacja w toku.

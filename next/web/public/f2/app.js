@@ -1210,6 +1210,12 @@ const detailTargets={
  4:{agendaItem:'.todayDesk>aside'},
  67:{agendaItem:'.nightDesk>aside'},
  6:{firm:'.crmList>aside'},
+ 11:{pickDefinition:'.definitionDesk>aside'},
+ 18:{campaignRow:'.campaignDirectory>aside'},
+ 21:{qualificationRow:'.qualification>aside'},
+ 28:{libraryPick:'.templates .module>aside'},
+ 30:{pickDeal:'.dealList>aside'},
+ 54:{inspectService:'.systemDesk>aside'},
  26:{batch:'.dispatchRows>aside',queueInfo:'.dispatchRows>aside'},
  43:{inspectBox:'.accountDesk .inspector'},
  47:{domainRow:'.domainDesk>aside'},
@@ -1222,11 +1228,19 @@ function attachPanelReturn(focus=false){
  const {selector,action,index}=panelOrigin
  const panel=root.querySelector(selector)
  const origin=root.querySelectorAll('[data-action="'+action+'"]')[index]
- if(!panel||!origin?.getClientRects().length||!matchMedia('(max-width:760px)').matches){
+ root.querySelector('.detailBack')?.remove()
+ if(!panel||!origin?.getClientRects().length){
   panelOrigin=null
   return
  }
  const host=selector==='.pairSummary'?panel.parentElement:panel
+ if(!matchMedia('(max-width:760px)').matches){
+  if(focus){
+   host.tabIndex=-1
+   host.focus({preventScroll:true})
+  }
+  return
+ }
  const back=document.createElement('button')
  back.type='button'
  back.className='detailBack'
@@ -1652,13 +1666,15 @@ function action(a,k){
   }
   return
  }
- case 'qualificationReturn':$('.qualificationReview [data-action="qualificationTab:0"]').click();$('.qualificationReview [data-action="qualificationRow:0"]').focus();return
+ case 'qualificationReturn':panelOrigin=null;root.querySelector('.detailBack')?.remove();$('.qualificationReview [data-action="qualificationTab:0"]').click();$('.qualificationReview [data-action="qualificationRow:0"]').focus();return
  case 'qualificationTab':{
+  if(panelOrigin?.action.startsWith('qualificationRow:')){panelOrigin=null;root.querySelector('.detailBack')?.remove()}
   s.qualificationView={tab:Number(k)}
   const area=$('.qualificationReview')
   area.querySelectorAll('button[data-action^="qualificationTab:"]').forEach((b,i)=>{b.classList.toggle('current',i===+k);b.setAttribute('aria-pressed',String(i===+k))})
   area.querySelectorAll('tbody tr').forEach(r=>r.hidden=k!=='0'&&r.querySelector('[data-exclusion]')?.dataset.exclusion!==k)
-  area.querySelector('tbody tr:not([hidden]) button')?.click()
+  const first=area.querySelector('tbody tr:not([hidden]) button')
+  if(first)action('qualificationRow',first.dataset.action.split(':')[1])
   return
  }
  case 'queueDay':delete s.queueSender;s.batchScope='Wszystkie';s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0;break
@@ -1706,7 +1722,7 @@ document.addEventListener('click',e=>{
  if(button){
   const [name,key]=button.dataset.action.split(':')
   const selector=detailTargets[id]?.[name]
-  const origin=selector&&root.contains(button)&&matchMedia('(max-width:760px)').matches?
+  const origin=selector&&root.contains(button)&&([11,18,21,28,30,54].includes(id)||matchMedia('(max-width:760px)').matches)?
    {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null
   if(origin)panelOrigin=null
   action(name,key)
@@ -1857,7 +1873,7 @@ document.addEventListener('keydown',e=>{
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
  }
- if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&panelOrigin&&root.querySelector('.detailBack')?.parentElement.contains(e.target)){
+ if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&panelOrigin&&(root.querySelector('.detailBack')?.parentElement||root.querySelector(panelOrigin.selector))?.contains(e.target)){
   e.preventDefault();return returnToRecord()
  }
  if(e.key==='Escape'&&!e.isComposing&&!dialog.open&&replyPerson()){e.preventDefault();location.hash=url(1)+'?person='+replyPerson();return}
