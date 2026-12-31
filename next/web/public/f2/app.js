@@ -1107,6 +1107,7 @@ function render(){
  attachPanelReturn()
  if(id===59&&field('systemTheme'))field('dark').disabled=field('systemTheme').checked
  if(id===63)resetCountdown()
+ codeCountdown()
  if(oldScreen===id){
   if($('.inbox .list'))$('.inbox .list').scrollTop=listTop
   if($('.thread')&&$('.thread').dataset.thread===previousThread&&!active?.closest?.('.list'))$('.thread').scrollTop=threadTop
@@ -5166,7 +5167,7 @@ function screen(n){
  case 59:return accountSettings(intro,log)
  case 60:return authView('Pierwsze uruchomienie MailLido','<p class="centered">Skonfiguruj nową instalację lub odtwórz dane z istniejącej kopii zapasowej.</p>','<div class="installChoices">'+mint(stack(heading('Nowa instalacja'),'Utwórz nową instalację i skonfiguruj organizację.'))+box(link(56,'Odtwórz kopię'),'Przenieś MailLido z istniejącej kopii zapasowej.')+'</div>','<div class="setup">'+stack(heading('Dane organizacji'),'<span>Podstawowe informacje o Twojej organizacji.</span>',input('team','Organizacja','Zespół'),input('zone','Strefa czasowa','Europe/Warsaw'),select('uiLocale','Język interfejsu',['Polski']))+stack(heading('Konto właściciela'),'<span>Utwórz konto głównego właściciela instalacji.</span>',input('name','Imię i nazwisko',adam),credentials(),btn('register','Utwórz konto właściciela','primary full'))+'</div>')
  case 61:return loginForm()
- case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
+ case 62:return authView('Weryfikacja dwuetapowa','<label class="codeEntry">'+(s.recovery?'Kod zapasowy':'Wpisz kod z aplikacji')+'<span class="codeCells"><input name="code" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="codeError codeRetry"><span aria-hidden="true">'+('<i></i>'.repeat(6))+'</span></span></label><p class="warn" id="codeError" aria-live="polite">'+(s.recovery&&s.usedBackup?'Kod już wykorzystany.':'')+'</p><span class="warn" id="codeRetry"></span>',btn('verify','Potwierdź','primary full'),btn('backup',s.recovery?'Użyj kodu z aplikacji':'Użyj kodu zapasowego','flat'),link(61,'Wróć do logowania'))
  case 63:return authView('Odzyskiwanie hasła',input('email','Adres e-mail',s.resetAddress||'','email'),'<p role="alert" class="warn"></p>',s.requested?mint('Jeśli konto istnieje, otrzymasz link do ustawienia nowego hasła.'):'',btn('request',s.requested?'Wyślij ponownie':'Wyślij link','primary full'),link(61,'Wróć do logowania'))
  case 64:{
   if(s.workspace||inviteCode()!==null){
@@ -5248,6 +5249,18 @@ function invalidCredential(name,message){
  if(group)group.after(alert)
  alert.id='credentialError';alert.textContent=message
  el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',alert.id);el.focus()
+}
+let codeTick
+function codeCountdown(){
+ clearTimeout(codeTick)
+ if(id!==62)return
+ const button=root.querySelector('[data-action=verify]')
+ const hint=root.querySelector('#codeRetry')
+ if(!button||!hint)return
+ const seconds=Math.max(0,Math.ceil(((s.codeRetryAt||0)-Date.now())/1000))
+ button.disabled=seconds>0
+ hint.textContent=seconds?'Spróbuj ponownie za '+seconds+' s.':''
+ if(seconds)codeTick=setTimeout(codeCountdown,250)
 }
 let resetTick
 function resetCountdown(){
@@ -6969,13 +6982,20 @@ function extra(a,k){
  case 'login':if(!val('email')||!field('email').validity.valid)return invalidCredential('email',loginLabels()[8]);if(!val('password'))return invalidCredential('password',loginLabels()[9]);location.hash=url(s.factor?62:profileHome());break
  case 'backup':s.recovery=!s.recovery;render();field('code')?.focus();return
  case 'verify':{
+  if(s.codeRetryAt>Date.now()){codeCountdown();return}
   const problem=s.recovery&&s.usedBackup?'Kod już wykorzystany.':val('code')!=='123456'?'Nieprawidłowy kod.':''
   if(problem){
    const code=field('code')
    code.value='';code.setAttribute('aria-invalid','true')
    $('#codeError').textContent=problem
+   if(!(s.recovery&&s.usedBackup)){
+    s.codeFailures=Math.min((s.codeFailures||0)+1,8)
+    s.codeRetryAt=Date.now()+1000*2**s.codeFailures
+    persist();codeCountdown()
+   }
    code.focus();return notice(problem)
   }
+  delete s.codeFailures;delete s.codeRetryAt
   if(s.recovery)s.usedBackup=true
   s.recovery=false;location.hash=url(profileHome());break
  }

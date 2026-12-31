@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy 4922b8c](https://github.com/Lipskus/MailLido/actions/runs/52894727745) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -9,7 +9,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |Próba|Czynność|Ekran|Co sprawdzono po powrocie|Różnica RGBA|
 |---|---|---|---|---|
 |[01](../../next/web/tests/f2-scenarios.spec.ts#L101)|Import, wyjątek i próbka|37|„6,25%”|0%|
-|[02](../../next/web/tests/f2-scenarios.spec.ts#L143)|Firma i kontakt ogólny|01|„Wysłane”|1.522%|
+|[02](../../next/web/tests/f2-scenarios.spec.ts#L143)|Firma i kontakt ogólny|01|„Wysłane”|1.519%|
 |[03](../../next/web/tests/f2-scenarios.spec.ts#L174)|Hasło i pominięcie skrzynki|65|„Pierwsze kroki”|0%|
 |[04](../../next/web/tests/f2-scenarios.spec.ts#L197)|Kod zapasowy|62|Ponowne użycie kodu odrzucone|0%|
 |[05](../../next/web/tests/f2-scenarios.spec.ts#L236)|Filtr DE i powrót|03|„Strona 3” · Filtr DE|0%|
@@ -18,14 +18,14 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[08](../../next/web/tests/f2-scenarios.spec.ts#L322)|Zamrożenie składu|05|„Tester”|1.911%|
 |[09](../../next/web/tests/f2-scenarios.spec.ts#L353)|Scalanie z blokadą|12|„STOP”|0.935%|
 |[10](../../next/web/tests/f2-scenarios.spec.ts#L376)|Archiwizacja i sprzeciw|12|„Udział wstrzymany”|8.442%|
-|[11](../../next/web/tests/f2-scenarios.spec.ts#L398)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.505%|
+|[11](../../next/web/tests/f2-scenarios.spec.ts#L398)|Konflikt przy odpowiedzi|01|„Wysłano w symulacji”|1.501%|
 |[12](../../next/web/tests/f2-scenarios.spec.ts#L419)|Szkic przekazania|01|„Przekazano w symulacji”|<0.001%|
 |[13](../../next/web/tests/f2-scenarios.spec.ts#L446)|Archiwum i nowa odpowiedź|16|„Nie ma odłożonych”|0%|
 |[14](../../next/web/tests/f2-scenarios.spec.ts#L472)|Brak tłumaczenia IT|22|„Brak tłumaczenia”|0.154%|
 |[15](../../next/web/tests/f2-scenarios.spec.ts#L497)|Treść indywidualna|22|Treść indywidualna|0%|
 |[16](../../next/web/tests/f2-scenarios.spec.ts#L518)|Potwierdzenie rezygnacji|12|„STOP”|0%|
 |[17](../../next/web/tests/f2-scenarios.spec.ts#L545)|Pierwszeństwo kampanii|03|„Pauza”|0.972%|
-|[18](../../next/web/tests/f2-scenarios.spec.ts#L569)|Nieznany wynik|27|„Rozliczono #P-1042”|1.554%|
+|[18](../../next/web/tests/f2-scenarios.spec.ts#L569)|Nieznany wynik|27|„Rozliczono #P-1042”|1.603%|
 |[19](../../next/web/tests/f2-scenarios.spec.ts#L595)|Dwie waluty|31|„Ponownie otwarta”|0.479%|
 |[20](../../next/web/tests/f2-scenarios.spec.ts#L622)|Spotkanie nocne|33|„Kontynuacja”|2.897%|
 |[21](../../next/web/tests/f2-scenarios.spec.ts#L644)|Pauza reguły|32|„Telefon po odpowiedzi”|0.656%|
@@ -54,13 +54,13 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[44](../../next/web/tests/f2-scenarios.spec.ts#L1245)|Automat i odpowiedź|32|Brak otwartego przypomnienia|1.179%|
 |[45](../../next/web/tests/f2-scenarios.spec.ts#L1276)|Personalizacja|22|„Brak pola”|0.154%|
 |[46](../../next/web/tests/f2-scenarios.spec.ts#L1296)|Rezerwa ręczna|24|„38”|0.295%|
-|[47](../../next/web/tests/f2-scenarios.spec.ts#L1323)|Zachowanie szkicu|01|„Klaus Weber”|1.613%|
+|[47](../../next/web/tests/f2-scenarios.spec.ts#L1323)|Zachowanie szkicu|01|„Klaus Weber”|1.609%|
 |[48](../../next/web/tests/f2-scenarios.spec.ts#L1348)|Telefon centrali|32|„Oferta”|0%|
 |[49](../../next/web/tests/f2-scenarios.spec.ts#L1371)|Źródło sprzedaży|39|„Wdrożenie”|0.171%|
 |[50](../../next/web/tests/f2-scenarios.spec.ts#L1394)|Cofnięcie importu|12|„STOP”|1.515%|
 |[51](../../next/web/tests/f2-scenarios.spec.ts#L1429)|Schemat importu|09|„Brak kolumn”|0.311%|
 |[52](../../next/web/tests/f2-scenarios.spec.ts#L1454)|Dwa zaproszenia|33|Brak odwołanej prezentacji|2.834%|
-|[53](../../next/web/tests/f2-scenarios.spec.ts#L1480)|Wycofanie materiału|01|„Wysłane”|1.522%|
+|[53](../../next/web/tests/f2-scenarios.spec.ts#L1480)|Wycofanie materiału|01|„Wysłane”|1.519%|
 |[54](../../next/web/tests/f2-scenarios.spec.ts#L1509)|Stan odbioru|45|„Nieaktualny”|0%|
 |[55](../../next/web/tests/f2-scenarios.spec.ts#L1536)|Brak strefy|24|Europe/Berlin|0%|
 |[56](../../next/web/tests/f2-scenarios.spec.ts#L1555)|Kalendarz regionu|24|„Brak kalendarza”|0.297%|
@@ -76,7 +76,7 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[4922b8c](https://github.com/Lipskus/MailLido/actions/runs/52894727745) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[0f0a14f](https://github.com/Lipskus/MailLido/actions/runs/52896891869) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
 
 
-Dla 4922b8c dodatkowe porównanie po zniknięciu komunikatu i przesunięciu wskaźnika poza elementy aktywne potwierdziło 59/59 identycznych par RGBA. Tabela zachowuje pierwszy pomiar. Wynik dotyczy powrotu do własnego widoku, a zgodność z F1 ma osobną tabelę.
+Dla 0f0a14f dodatkowe porównanie po zniknięciu komunikatu i przesunięciu wskaźnika poza elementy aktywne potwierdziło 59/59 identycznych par RGBA. Tabela zachowuje pierwszy pomiar. Wynik dotyczy powrotu do własnego widoku, a zgodność z F1 ma osobną tabelę.

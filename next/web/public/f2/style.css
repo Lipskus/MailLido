@@ -3178,3 +3178,18 @@ header button[data-action="notify"][data-unread]:not([data-unread="0"])::after{
  main[data-screen="67"] .nightDesk>section:nth-child(2) .agendaControls{padding-block:.48em}
  main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.39em}
 }
+
+#codeRetry:empty{display:none}
+main[data-screen="62"]>.auth button.primary:disabled{background:var(--line);border-color:var(--line);color:var(--ink);opacity:.69}
+main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92em;margin-top:.24em}
+@media(min-width:1301px){
+ main[data-screen="62"]>.auth .codeEntry{font-size:1.32em}
+ main[data-screen="62"]>.auth .codeCells{width:20em;margin-top:1.28em}
+ main[data-screen="62"]>.auth button.primary{font-size:1.15em;padding-block:.62em;width:89%;margin:2.32em auto 0}
+ main[data-screen="62"]>.auth:has(#codeError:not(:empty),#codeRetry:not(:empty)) button.primary{margin-top:.92em}
+ main[data-screen="62"]>.auth .flat{margin-top:1em}
+ main[data-screen="43"] .accountDesk .inspector{grid-template-columns:62.6% 37.4%}
+ main[data-screen="27"] .attempts>section{padding-top:1.63em}
+ main[data-screen="55"] .backupDesk{grid-template-columns:24.77% 75.23%}
+ main[data-screen="67"] .grid.nightDesk{grid-template-columns:20.68% 50.5% 28.82%}
+}
