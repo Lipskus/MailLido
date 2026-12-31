@@ -1,18 +1,18 @@
 # MailLido · porównanie 67 ekranów i 59 scenariuszy
 
-[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar df172f2](https://github.com/Lipskus/MailLido/actions/runs/52960436875)
+[Roadmapa](../roadmap.md) · [Próby i braki](f2-proby.md) · [Korekty F1](f1/przeglad.md) · [Pomiar 52e74f4](https://github.com/Lipskus/MailLido/actions/runs/52963838077)
 
 **Identyczne obrazy: 0/67.** Pomiar obejmuje cały pierwszy widok Chromium w wymiarach PNG. Różne: dowolna różnica RGBA. Duże: różnica powyżej 32 w przynajmniej jednym kanale. Wynik nie rozróżnia błędu układu, różnicy fontu i wymaganej zmiany treści. Nie jest procentem ukończenia. W artefakcie prototype-browser-review otwórz evidence/f2/comparison/index.html.
 
-Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [f3d3f47](https://github.com/Lipskus/MailLido/actions/runs/52957467161). Średni udział dużych różnic wynosi 13.45%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
+Kolumna Δ pokazuje zmianę udziału dużych różnic w punktach procentowych względem [df172f2](https://github.com/Lipskus/MailLido/actions/runs/52960436875). Średni udział dużych różnic wynosi 13.55%. Porównanie kontrolek przy 360, 390, 1440 i 1920 px nie wykazało przycięcia, podziału słowa ani przesłonięcia środka kontrolki.
 
-Dla df172f2 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 34 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 973.4 px, ekran 5 — 983.8 px, ekran 6 — 1006.9 px.
+Dla 52e74f4 CI zapisało wyniki 67 porównań z PNG, sprawdziło 134 widoki przy szerokościach 390 i 1440 px, 67 wejść klawiaturą przy 720 × 450 px i odmowy na 60 trasach. W 34 parach z 59 zmieniły się piksele po odświeżeniu. Wyniki w evidence/f2/summary.json i [zestawieniu 01–59](f2-powroty.md). Opisy łączą wcześniejsze oględziny z aktualnymi zmianami w kodzie. Ponowne obliczenia RGBA dla 67 par i 59 powrotów potwierdziły liczniki z CI. Chromium przy natywnym powiększeniu 200% sprawdziło 67 tras bez błędów szerokości ani położenia badanego elementu. W 59 próbach po odświeżeniu sprawdzono wejście klawiaturą przy 360 px i powrót do 1920 px. Dodatkowo sprawdzono 67 bezpośrednich wejść przy obu szerokościach 360 i 1920 px. Dolne krawędzie 15. wiersza przy 1920 × 1080 wyniosły ekran 3 — 973.4 px, ekran 5 — 983.8 px, ekran 6 — 1006.9 px.
 
 W kolumnie „Próby” są numery przypadków z [pliku scenariuszy](../../next/web/tests/f2-scenarios.spec.ts) jawnie sprawdzających numer ekranu. Asercje obejmują 67 tras. Raport przeglądarkowy dodatkowo rejestruje kolejność pierwszych wejść. Numer nie dowodzi przetestowania wszystkich kontrolek.
 
-Na tle [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,45%. Udział dużych różnic spadł na 58 ekranach, wzrósł na 14, 18, 29, 33, 37, 38, 39, 52 i 59. Na 64 ekranach wzrósł w co najmniej jednej części.
+Na tle [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,55%. Udział dużych różnic spadł na 54 ekranach. Wzrósł na ekranach 14, 18, 29, 33, 37, 38, 39, 43, 47, 50, 51, 52, 59. Na 64 ekranach wzrósł w co najmniej jednej części.
 
-Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych różnic w siatce 3 × 3. Procent obok nazwy dotyczy tylko tej części. Oddzielnie porównano całe obrazy z poprzednim pomiarem. Na 4 ekranach udział dużych różnic wzrósł, na 63 pozostał bez zmian. Porównanie wykorzystuje liczbę pikseli przed zaokrągleniem.
+Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych różnic w siatce 3 × 3. Procent obok nazwy dotyczy tylko tej części. Oddzielnie porównano całe obrazy z poprzednim pomiarem. Na jednym ekranie udział dużych różnic zmalał, na pięciu wzrósł, na 61 pozostał bez zmian. Porównanie wykorzystuje liczbę pikseli przed zaokrągleniem.
 
 |PNG|Wymaganie|Trasa|Próby|Wymiar|Różne|Duże|Δ p.p.|Obszar|Obserwacja z porównania pierwszego widoku|
 |---|---|---|---|---|---:|---:|---:|---|---|
@@ -48,26 +48,26 @@ Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych r
 |[30](f1/30-szanse-lista-i-etapy.png)|S1|`/f2/#/szanse-lista-i-etapy`|19|1586 × 992|68.68%|19.68%|0.00|środkowa lewa · 32.96%|Filtry dopasowują szerokość do wybranej wartości. Liczniki etapów filtrują listę z zachowaniem waluty i wybranego etapu po zmianie kolejności. Zamknięcie panelu zachowuje szkic prognozy. Zawartość ustawień odbiega od makiety.|
 |[31](f1/31-szansa-sprzedazy.png)|S2|`/f2/#/szansa-sprzedazy`|19, 49|1586 × 992|63.64%|14.27%|0.00|górna środkowa · 23.74%|Osobne karty z tablicy zachowują własne notatki. Widok szansy ma pasek etapów, lecz krótszą historię i mniej widocznych kontaktów po lewej.|
 |[32](f1/32-zadania.png)|S3|`/f2/#/zadania`|02, 21, 36, 37, 39, 43, 44, 48, 57|1586 × 992|68.27%|15.19%|0.00|dolna prawa · 23.46%|Rozdzielono własne i zlecone telefony oraz zespół. Nowe zadanie nie nadpisuje połączenia Marty. Po przekazaniu wyniku zamkniętego zadania nie można już przepisać.|
-|[33](f1/33-kalendarz.png)|S4|`/f2/#/kalendarz`|20, 52, 58|1586 × 992|48.75%|9.41%|+0.55|środkowa lewa · 16.07%|Pełny miesiąc, tydzień, dzień i lista. Propozycja telefonu w piątek nie tworzy zadania do czasu zapisu. Spotkanie otwiera się niezależnie od propozycji rozmowy. Mniej wydarzeń niż w PNG.|
+|[33](f1/33-kalendarz.png)|S4|`/f2/#/kalendarz`|20, 52, 58|1586 × 992|48.75%|9.41%|0.00|środkowa lewa · 16.07%|Pełny miesiąc, tydzień, dzień i lista. Propozycja telefonu w piątek nie tworzy zadania do czasu zapisu. Spotkanie otwiera się niezależnie od propozycji rozmowy. Mniej wydarzeń niż w PNG.|
 |[34](f1/34-spotkanie-i-zaproszenia.png)|S4|`/f2/#/spotkanie-i-zaproszenia`|20, 52, 58|1586 × 992|59.84%|11.80%|0.00|środkowa lewa · 19.11%|Zaproszenie i anulowanie odnoszą się do ostatnio wysłanego terminu i adresata. Obecny układ różni się od PNG.|
 |[35](f1/35-automatyzacje.png)|R1|`/f2/#/automatyzacje`|21, 36|1586 × 992|64.59%|14.91%|0.00|środkowa lewa · 26.62%|Symulacja wskazuje zadanie bez zapisu. Dane kontaktu z prototypu. Escape zachowuje szkic reguły. Porzucenie przywraca zapisaną wersję.|
 |[36](f1/36-decyzje-i-wykonania.png)|R2|`/f2/#/decyzje-i-wykonania`|21|1586 × 992|71.33%|14.97%|0.00|środkowa prawa · 21.76%|Osobne widoki kolejki, wykonań i błędów. Wpis przechowuje wykonawcę i termin z chwili decyzji. Obie tabele historii pozostają puste do wykonania pierwszej operacji.|
-|[37](f1/37-raport-kampanii.png)|R3|`/f2/#/raport-kampanii`|01, 40|1586 × 992|66.33%|11.93%|+0.67|dolna lewa · 17.18%|Filtr działa na konto nadawcze. Wykres zajmuje szerokość panelu. Oś i odpowiedzi wynikają z tej samej kohorty. Obowiązuje korekta F1.|
-|[38](f1/38-raporty-operacyjne.png)|R3|`/f2/#/raporty-operacyjne`|40|1586 × 992|74.17%|13.20%|+0.54|środek · 23.16%|Wykres i CSV dotyczą skrzynki oraz okresu. Filtr wykonawcy zmienia tylko obciążenie telefonami. Na telefonie podpis jest nad listą. Inne rozłożenie szczegółów w prawym panelu.|
-|[39](f1/39-raport-sprzedazy.png)|R3|`/f2/#/raport-sprzedazy`|49|1586 × 992|81.10%|15.79%|+0.53|górna prawa · 23.65%|Sumy według etapów i walut otwierają składowe. Osobna tabela obejmuje wyniki opiekunów. Rozróżnienie walut i przykładowy zestaw szans zmieniają układ względem PNG.|
+|[37](f1/37-raport-kampanii.png)|R3|`/f2/#/raport-kampanii`|01, 40|1586 × 992|66.33%|11.93%|0.00|dolna lewa · 17.18%|Filtr działa na konto nadawcze. Wykres zajmuje szerokość panelu. Oś i odpowiedzi wynikają z tej samej kohorty. Obowiązuje korekta F1.|
+|[38](f1/38-raporty-operacyjne.png)|R3|`/f2/#/raporty-operacyjne`|40|1586 × 992|74.17%|13.20%|0.00|środek · 23.16%|Wykres i CSV dotyczą skrzynki oraz okresu. Filtr wykonawcy zmienia tylko obciążenie telefonami. Na telefonie podpis jest nad listą. Inne rozłożenie szczegółów w prawym panelu.|
+|[39](f1/39-raport-sprzedazy.png)|R3|`/f2/#/raport-sprzedazy`|49|1586 × 992|81.10%|15.79%|0.00|górna prawa · 23.65%|Sumy według etapów i walut otwierają składowe. Osobna tabela obejmuje wyniki opiekunów. Rozróżnienie walut i przykładowy zestaw szans zmieniają układ względem PNG.|
 |[40](f1/40-integracje.png)|R4|`/f2/#/integracje`|28|1586 × 992|78.22%|13.55%|0.00|dolna prawa · 16.31%|Wyszukiwanie obejmuje opisy integracji. Podgląd bez danych kontaktu przy braku uprawnienia. Historia prób zawiera wyłącznie symulacje wykonane w prototypie.|
 |[41](f1/41-dostep-api.png)|R4|`/f2/#/dostep-api`|22|1586 × 992|63.83%|12.22%|0.00|dolna prawa · 28.67%|Filtry kluczy i jednorazowe wyświetlenie tokenu próbnego. Wymiana i unieważnienie są rozdzielone. Dostępnych jest dziesięć zakresów próbnych, wszystkie początkowo wyłączone. Kody i opisy obok siebie.|
 |[42](f1/42-kalendarze-zewnetrzne.png)|R4|`/f2/#/kalendarze-zewnetrzne`|58|1586 × 992|53.86%|12.65%|0.00|górna lewa · 17.46%|Kolizje prezentują oba przedziały i część wspólną. Bez pierwszego importu nie ma konfliktów ani historii eksportu.|
-|[43](f1/43-skrzynki.png)|U1|`/f2/#/skrzynki`|23, 32, 54|1586 × 992|71.67%|11.90%|0.00|środkowa lewa · 18.01%|Diagnostyka dwóch kont zamiast pięciu na makiecie. Nieaktywna skrzynka ma akcję naprawy.|
+|[43](f1/43-skrzynki.png)|U1|`/f2/#/skrzynki`|23, 32, 54|1586 × 992|72.05%|12.53%|+0.62|środkowa lewa · 18.06%|Diagnostyka dwóch kont zamiast pięciu na makiecie. Nieaktywna skrzynka ma akcję naprawy.|
 |[44](f1/44-dodaj-skrzynke.png)|U1|`/f2/#/dodaj-skrzynke`|23, 32, 54|1586 × 992|47.04%|12.12%|0.00|górna lewa · 21.15%|Osobne kroki testu i aktywacji. Zmiana parametrów unieważnia test. Sprawdzane są powtórzony adres i całkowity numer portu. Brak trwałego zapisu haseł.|
 |[45](f1/45-synchronizacja-i-limity.png)|U1|`/f2/#/synchronizacja-i-limity`|39, 46, 54|1586 × 992|56.89%|14.13%|0.00|dolna prawa · 21.68%|Ścieżka skrzynki nad tytułem, pobrane wiadomości i pasek stanu obok etykiety, limity z rezerwą. Osobno wskazano odbiór i dostęp do skrzynki. Ekran ogólny pomija kontekst kontaktu zgodnie z F1. Historia obejmuje cztery partie po 300 na skrzynkę.|
 |[46](f1/46-nadawca-i-podpis.png)|U2|`/f2/#/nadawca-i-podpis`|32|1586 × 992|67.33%|9.82%|0.00|górna lewa · 15.52%|Dziewięć języków. Podgląd bez HTML i logo dla zwykłego tekstu. Stopka zależy od kategorii wiadomości.|
-|[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|45.49%|11.41%|0.00|dolna prawa · 19.31%|Ostrzeżenie o DKIM oraz test lokalnego rekordu demo. Danych DNS z makiety nie użyto.|
-|[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|35|1586 × 992|45.13%|14.96%|0.00|środek · 30.89%|Zaproszenie z wybraną rolą i skrzynką trafia do 64. Nowe zaproszenie unieważnia stary odnośnik, a przyjęte przekazanie własności wycofuje oczekujące zaproszenia administracyjne poprzednika. Pokazano wystawienie i wygaśnięcie zaproszenia w czasie warszawskim.|
+|[47](f1/47-domeny.png)|U3|`/f2/#/domeny`|24|1586 × 992|47.37%|13.65%|+2.24|dolna prawa · 31.61%|Ostrzeżenie o DKIM oraz test lokalnego rekordu demo. Danych DNS z makiety nie użyto.|
+|[48](f1/48-organizacja-i-zespol.png)|U4|`/f2/#/organizacja-i-zespol`|35|1586 × 992|47.42%|13.96%|-1.00|środek · 24.96%|Zaproszenie z wybraną rolą i skrzynką trafia do 64. Nowe zaproszenie unieważnia stary odnośnik, a przyjęte przekazanie własności wycofuje oczekujące zaproszenia administracyjne poprzednika. Pokazano wystawienie i wygaśnięcie zaproszenia w czasie warszawskim.|
 |[49](f1/49-role-i-uprawnienia.png)|U4|`/f2/#/role-i-uprawnienia`|35, 57|1586 × 992|64.77%|12.57%|0.00|dolna prawa · 17.22%|Podgląd przed zapisem wyróżnia dodane i odebrane prawa oraz skutki cofnięcia delegacji. Osobne filtry członków i tabela dostępu do poczty. Macierz pomija faktury i obszary spoza F1.|
-|[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|22|1586 × 992|78.62%|14.55%|0.00|środkowa lewa · 23.20%|Dodano daty, obiekt i kolejność czasu. Krótsza historia niż w PNG. Przeszły próby przecięcia filtrów i ich wyczyszczenia.|
-|[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|78.43%|15.23%|0.00|dolna lewa · 25.15%|Trzy kolumny. Zdarzenia i stan połączeń pośrodku. Animacja obejmuje cały widok. Telemetria jest symulowana.|
-|[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|47.12%|11.70%|0.00|środek · 19.15%|Sześć domen. Edytor TLS obok listy i wybór rodzaju certyfikatu widoczne na pierwszym ekranie przy 1440, 1586 i 1920 px.|
+|[50](f1/50-dziennik-audytu.png)|U4|`/f2/#/dziennik-audytu`|22|1586 × 992|79.50%|17.05%|+2.50|środkowa lewa · 30.24%|Dodano daty, obiekt i kolejność czasu. Historia zawiera 3 zdarzenia zespołu i 10 kontroli z przykładowych danych. Wyniki prowadzą do odpowiedniej skrzynki, domeny i certyfikatu. Przeszły próby przecięcia filtrów i ich wyczyszczenia.|
+|[51](f1/51-siec-i-uslugi-publiczne.png)|U5|`/f2/#/siec-i-uslugi-publiczne`|25|1586 × 992|78.70%|16.69%|+1.45|dolna lewa · 32.96%|Trzy kolumny. Zdarzenia i stan połączeń pośrodku. Animacja obejmuje cały widok. Telemetria jest symulowana.|
+|[52](f1/52-certyfikaty-tls.png)|U5|`/f2/#/certyfikaty-tls`|24|1586 × 992|47.69%|12.20%|+0.50|środek · 19.03%|Siedem nazw hostów. Edytor TLS obok listy i wybór rodzaju certyfikatu widoczne na pierwszym ekranie przy 1440, 1586 i 1920 px.|
 |[53](f1/53-rezygnacja.png)|U6|`/f2/#/rezygnacja`|16, 25, 31|1586 × 992|15.64%|2.11%|0.00|środek · 11.87%|Wybór PL, DE lub EN oraz wersje pytania i wyniku. Widoczny stan zależy od zakresu rezygnacji.|
 |[54](f1/54-stan-systemu.png)|U7|`/f2/#/stan-systemu`|54|1586 × 992|44.26%|13.18%|0.00|środkowa lewa · 20.84%|Punkty wykresu w skali 0–100% odpowiadają eksportowi diagnostycznemu. Usługi mają ikony i zaznaczenie wiersza. Karta CRM pominięta zgodnie z F1.|
 |[55](f1/55-kopie-zapasowe.png)|U7|`/f2/#/kopie-zapasowe`|26|1587 × 991|71.06%|19.64%|0.00|dolna prawa · 23.94%|Dwie tabele oddzielają poprawność pliku od wyniku próby. W obu widać tę samą godzinę kontroli i 36 brakujących usunięć. Dane odzwierciedlają scenariusz awarii zamiast samych sukcesów z PNG.|
@@ -84,9 +84,9 @@ Kolumna „Obszar” wskazuje część ekranu z największym odsetkiem dużych r
 |[66](f1/66-widok-mobilny.png)|A0|`/f2/#/widok-mobilny`|27|992 × 1586|46.31%|12.47%|0.00|środkowa lewa · 22.61%|Gwiazdka i etykieta wątku są wspólne z pocztą. Rozwinięte zadanie zachowuje dostęp do rozmowy i zakładek. Kontrola uwzględnia przewijanie wnętrza panelu.|
 |[67](f1/67-tryb-ciemny.png)|A0|`/f2/#/tryb-ciemny`|27|1586 × 992|90.29%|21.28%|0.00|dolna środkowa · 29.50%|Zaznaczenie, kolejność i szkic wspólne z widokiem jasnym. Kwota prowadzi do właściwej szansy. Pozycja telefonu zależy od terminu. Konto Marty z makiety pominięto zgodnie z F1.|
 
-## Wynik odbioru df172f2
+## Wynik odbioru 52e74f4
 
-W porównaniu z [f3d3f47](https://github.com/Lipskus/MailLido/actions/runs/52957467161) średnia wzrosła z 13,42% do 13,45%. Na ekranie 33 zmiana wynosi +0,55 p.p., na 37 +0,67 p.p., na 38 +0,54 p.p. i na 39 +0,54 p.p. Nowe próby skali, zgodności wykresu z CSV i wyników opiekunów przeszły. Na żadnym z czterech ekranów zmiany nie zmniejszyły różnic względem PNG. Pełny pomiar uwzględnia także wspólny nagłówek i treści wynikające z F1.
+W porównaniu z [df172f2](https://github.com/Lipskus/MailLido/actions/runs/52960436875) średnia wzrosła z 13,45% do 13,55%. Ekran zespołu 48 poprawił się o 1,00 p.p. Udział dużych różnic wzrósł na 43 (+0,62 p.p.), 47 (+2,24 p.p.), 50 (+2,50 p.p.), 51 (+1,45 p.p.) i 52 (+0,50 p.p.). Na 61 ekranach wynik pozostał bez zmian. Zmiany obejmują treść, liczbę wierszy i położenie bloków. Wynik nie pozwala przypisać wszystkich różnic korektom F1.
 
 - F1 wymaga wspólnego menu według ekranów 01–03, jednego znaku produktu, poprawnych danych demonstracyjnych i edytora tekstowego. Test kontroluje położenie ośmiu pozycji menu przy 1586 px z tolerancją 2 px. Ekran mobilny 66 i sześć stron bez menu mają inny układ.
 - Na 14 podpis jest pod treścią. Na 25 makieta przedstawia zatwierdzoną kampanię, a pierwsze wejście do symulacji pokazuje dodatkową partię przed zatwierdzeniem. Po jej uruchomieniu osobno widać kolejkę i liczbę wysyłek pierwszego kroku.
@@ -99,10 +99,10 @@ Poniżej pięć największych lokalnych wzrostów na różnych ekranach. Ostatni
 |Ekran|Obszar|Zmiana w obszarze w p.p.|Zmiana na ekranie w p.p.|
 |---|---|---:|---:|
 |10|środkowa prawa|+7.07|-1.08|
+|51|dolna lewa|+6.87|1.29|
+|50|środkowa lewa|+5.37|2.47|
 |25|dolna prawa|+5.02|-0.28|
 |38|środkowa prawa|+3.90|0.58|
-|39|dolna prawa|+2.91|0.42|
-|33|środkowa prawa|+2.57|0.39|
 
 Na 10 makieta przedstawia cofanie już zapisanego importu. Pierwsze otwarcie nadal pokazuje weryfikację, zgodnie z F1. Na 11 panel ma osobny zapis współdzielonej etykiety, a na 33 próbny kalendarz zawiera mniej wydarzeń. Osobno na lokalnym Chromium sprawdzono 10 po zapisaniu kontaktów oraz po trzech zmianach. Widok przed cofnięciem zawierał 206 wierszy do usunięcia i trzy chronione. Różnica całego obrazu wyniosła 17,02% przy progu 32. Po cofnięciu zachowały się telefon, notatka i sprzeciw. Środkowa część prawego panelu ma więcej różnic przy pierwszym wejściu. Liczniki dotyczą jeszcze kandydatów i błędów, a nie chronionych zmian po zapisie.
 
@@ -148,7 +148,7 @@ Pełna [mapa adresów w testach](f2.md#mapa-kontroli) obejmuje wszystkie ekrany.
 |[64](f1/64-zaproszenie-do-zespolu.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts)|
 |[66](f1/66-widok-mobilny.png)|[f2-other-routes.spec.ts](../../next/web/tests/f2-other-routes.spec.ts), [f2-access-flow.spec.ts](../../next/web/tests/f2-access-flow.spec.ts)|
 
-## Dodatkowe stany po interakcji · pomiar [df172f2](https://github.com/Lipskus/MailLido/actions/runs/52960436875)
+## Dodatkowe stany po interakcji · pomiar [52e74f4](https://github.com/Lipskus/MailLido/actions/runs/52963838077)
 
 W katalogu evidence/f2/states są osobne ujęcia. Tu Δ oznacza zmianę względem otwarcia tej samej trasy w tym samym przebiegu, przy tym samym rozmiarze. W obu przypadkach wzorcem jest oryginalny PNG. Stan po akcji nie zastępuje bazowego. Plik 27-keyboard.png dotyczy próby 27 na ekranie poczty i nie jest porównywany z makietą 27.
 
