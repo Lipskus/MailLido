@@ -2415,3 +2415,14 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  .nightDesk>section:nth-child(2) td:nth-child(3) .avatar{background:#08775e;color:white}
  .todayDesk>aside .agendaActions>.row{gap:.75em}
 }
+
+.restoreDesk [name=restorePair]{background-color:var(--sel);font-weight:650;border-color:var(--line);width:100%;margin:0;padding:.85em}
+.restoreDesk .infoLevel{background:color-mix(in srgb,#419ae7 16%,var(--bg));color:var(--ink);border-radius:.5em;display:inline-block;padding:.1em .45em;text-transform:uppercase;font-size:.86em}
+.restoreDesk .restoreMeta dd:last-child{justify-self:start;padding:.15em .55em;border-radius:.6em}
+.restoreDesk .restoreSteps.recorded .event:nth-child(-n+3):before{content:"✓";font-weight:700}
+.restoreDesk aside .scroll{border:1px solid var(--line);border-radius:.6em}
+@media(min-width:1301px){
+ main[data-screen="56"] .restoreDesk>aside>.stack>.stack>.row>.box{padding:1em}
+ main[data-screen="56"] .restoreDesk aside .scroll:last-child td{padding-block:.12em}
+ main[data-screen="56"] .restoreDesk .restoreSteps{margin-top:1.55em}
+}

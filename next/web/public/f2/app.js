@@ -1538,6 +1538,13 @@ document.addEventListener('input',e=>{
  }
  if(id===52&&name==='mode')tlsOptions()
  if(id===47&&name==='selector')previewDkim()
+ if(id===56&&name==='restorePair'&&!dialog.open&&!limited()&&!delegate&&backupPairIds().includes(value)){
+  s.backupKey=value
+  s.repairGuide=false
+  render()
+  field('restorePair')?.focus()
+  return
+ }
  if(id===55&&!dialog.open&&scheduleFields.includes(name)){
   s.backupDraft??={}
   s.backupDraft[name]=value
@@ -3251,8 +3258,9 @@ function pairTransfer(key,core){
  const verification=received?tag('✓ Poprawna'):'<span class="localOnly">Tylko lokalnie</span>'
  return {created,sent,verification}
 }
+const backupPairIds=()=>[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
 function backupDesk(){
- const pairs=[...(s.createdPairs||[]),'20261228','20261227','20261226','20261225']
+ const pairs=backupPairIds()
  const key=s.backupKey||pairs[0]
  if(s.oldestPairFirst)pairs.reverse()
  const archive=(prefix,description,size)=>{
@@ -3285,9 +3293,10 @@ function restoreDesk(){
   ['Decyzja operatora','Zablokowano wznowienie kolejki.','—']
  ]
  const steps=stages.map(([name,detail,time],i)=>event(name,known?detail:pairChecks(key)?.ok?['Izolacja aktywna','Porównano dane próbne CRM','Porównano rezygnacje','Zgodne dane próbne','Wysyłka wyłączona'][i]:trial&&i===3?(trial.equal?'Decyzje zgodne · kontrola częściowa':'Brak decyzji'):i===4?'Zablokowano':'Oczekuje',known?time:'',known&&i===3))
- const source=stack(heading('Wybrana para do odtworzenia'),mint(between('CRM-'+key+' ↔ EDGE-'+key,link(55,'Zmień parę'))),
-  '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
-  '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>'))
+ const picker='<select name="restorePair" aria-label="Wybrana para do odtworzenia">'+backupPairIds().map(k=>'<option value="'+esc(k)+'" '+(key===k?'selected':'')+'>CRM-'+esc(k)+' ↔ EDGE-'+esc(k)+'</option>').join('')+'</select>'
+ const source=stack(heading('Wybrana para do odtworzenia'),picker,
+  '<dl class="restoreMeta">'+[['Środowisko (CRM)','CRM-'+key],['Środowisko (EDGE)','EDGE-'+key],['Tryb odtwarzania','Weryfikacja spójności (izolacja)'],['Połączenia zewnętrzne','Wyłączone'],['Utworzono',esc(pairTransfer(key,true).created)],['Status','Kolejka wstrzymana']].map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl>',
+  '<div class="restoreSteps '+(known?'recorded':'pending')+'">'+steps.join('')+'</div>',row('<button disabled>Wznów kolejkę</button>','<small>Kolejka pozostaje wyłączona.</small>',link(55,'Zmień parę')))
  const warn=t=>'<span class="restoreWarning">'+t+'</span>'
  const checks=table('Obszar|Oczekiwano|Odczytano|Wynik',[
   ['Dziennik usunięć',2314,2278,warn('Brakuje 36 usunięć')],
@@ -3305,7 +3314,7 @@ function restoreDesk(){
   ['09:21:38',warn('Uwaga'),'7 prób bez potwierdzenia wyniku.']
  ]
  const filtered=s.restoreIssuesOnly?entries.filter(entry=>entry[1]!=='Info'):entries
- const log=table('Czas|Poziom|Zdarzenie',filtered)
+ const log=table('Czas|Poziom|Zdarzenie',filtered.map(([time,level,event])=>[time,level==='Info'?'<span class="infoLevel">Info</span>':level,event]))
  const logTitle=between(heading('Dziennik odtwarzania · izolacja'),btn('restoreIssues',s.restoreIssuesOnly?'Pokaż wszystkie ('+entries.length+')':'Tylko rozbieżności ('+entries.filter(entry=>entry[1]!=='Info').length+')','flat'))
  const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)
  return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
@@ -4584,7 +4593,7 @@ function extra(a,k){
  case 'pairInfo':{
   const prefix=k.split('-')[0],key=k.slice(prefix.length+1)
   if(id!==55||limited()||delegate||s.withdrawn||!['CRM','EDGE'].includes(prefix))return
-  if(!['20261228','20261227','20261226','20261225',...(s.createdPairs||[])].includes(key))return
+  if(!backupPairIds().includes(key))return
   const {created,sent,verification}=pairTransfer(key,prefix==='CRM')
   return show(stack(heading(prefix+'-'+key),tag('Symulacja'),list(['Utworzono',esc(created)],['Transfer',esc(sent)],
    ['Magazyn',esc(s.pairDest?.[key]||'Magazyn NAS')],['Weryfikacja pliku',verification],['Próba odtworzenia',trialResult(key)]),

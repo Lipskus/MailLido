@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation 4aec7b7](https://github.com/Lipskus/MailLido/actions/runs/52865874940) · 9/9 zadań, 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [31ada9c](https://github.com/Lipskus/MailLido/actions/runs/52864652423) · 440/440 prób prototypu, **0/67 identycznych PNG**. [Foundation dff8434](https://github.com/Lipskus/MailLido/actions/runs/52866552113) · 9/9 zadań, 396 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1771,3 +1771,7 @@ W izolowanej konfiguracji URL v2 administrator z niedawno potwierdzoną sesją m
 ### F3 · 22 i F2 · 04/67
 
 [Backend 51fa028](https://github.com/Lipskus/MailLido/actions/runs/52866796635) przeszedł 397/397 testów. Uzupełniono kontrakt katalogu i typy TypeScript, w tym obowiązkowy nagłówek Authorization dla odczytu tematu. W „Dzisiaj” wykonawca może zapisać wynik własnego telefonu z zachowaniem roboczej notatki. Lokalnie sprawdzono oba motywy, odmowę dla zadania Ewy oraz walidację pustego wyniku. Ponowny przebieg CI w toku.
+
+### F2 · 56 · 26 oraz F3 · 05
+
+Przełączanie par CRM i EDGE bezpośrednio w widoku izolacji. Każda para zachowuje osobną decyzję, dziennik i wynik kontroli. Lokalnie sprawdzono trzy pary i brak możliwości wznowienia kolejki. [Foundation dff8434](https://github.com/Lipskus/MailLido/actions/runs/52866552113) potwierdziło powrót z filtra firmy, 9/9 zadań.
