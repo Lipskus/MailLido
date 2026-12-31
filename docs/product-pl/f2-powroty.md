@@ -1,6 +1,6 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
-[Zakres i luki](f2-proby.md) · [Testy e94bc43](https://github.com/Lipskus/MailLido/actions/runs/52910991744) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 9c0952d](https://github.com/Lipskus/MailLido/actions/runs/52913603159) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -46,7 +46,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[36](../../next/web/tests/f2-scenarios.spec.ts#L1057)|Zadanie przed regułą|32|„Omówić ofertę”|0.656%|
 |[37](../../next/web/tests/f2-scenarios.spec.ts#L1082)|Przypomnienie i telefon|32|„Omówić ofertę”|0.946%|
 |[38](../../next/web/tests/f2-scenarios.spec.ts#L1111)|Obciążenie konta|24|„Europe/Warsaw”|0%|
-|[39](../../next/web/tests/f2-scenarios.spec.ts#L1132)|Pobranie historii|32|„Brak przydzielonych”|2.686%|
+|[39](../../next/web/tests/f2-scenarios.spec.ts#L1132)|Pobranie historii|32|„Brak przydzielonych”|2.638%|
 |[40](../../next/web/tests/f2-scenarios.spec.ts#L1154)|Zakres odpowiedzi|37|„1 / 20”|0%|
 |[41](../../next/web/tests/f2-scenarios.spec.ts#L1178)|Otwarta szansa|21|„Pomiń”|0%|
 |[42](../../next/web/tests/f2-scenarios.spec.ts#L1211)|Rezerwacja kontaktu|26|„Sprzeciw”|0.519%|
@@ -76,7 +76,7 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[e94bc43](https://github.com/Lipskus/MailLido/actions/runs/52910991744) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[9c0952d](https://github.com/Lipskus/MailLido/actions/runs/52913603159) · 59/59 identycznych par. W tym przebiegu nie powtórzyła się różnica w narożniku edytora w próbie 47. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
 
 
-Dla e94bc43 dodatkowe porównanie po zniknięciu komunikatu i przesunięciu wskaźnika poza elementy aktywne potwierdziło 59/59 identycznych par RGBA. Tabela zachowuje pierwszy pomiar. Wynik dotyczy powrotu do własnego widoku, a zgodność z F1 ma osobną tabelę.
+Dla 9c0952d dodatkowe porównanie po zniknięciu komunikatu i przesunięciu wskaźnika poza elementy aktywne potwierdziło 59/59 identycznych par RGBA. Tabela zachowuje pierwszy pomiar. Wynik dotyczy powrotu do własnego widoku, a zgodność z F1 ma osobną tabelę.

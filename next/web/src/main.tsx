@@ -185,7 +185,7 @@ function App() {
         )}
         <main
           data-view={id}
-          key={id}
+          key={id === 59 ? 4 : id}
           className={signedOut ? "outside" : id === 26 ? "mobile" : ""}
         >
           {!m.demo &&

@@ -496,7 +496,8 @@ const currentId=()=>[1,66].includes(id)?s.thread:id===32?s.activeJob||0:0
 const customer=i=>people[i][0]
 const contactMail=i=>i?'kontakt'+i+'@port.example':s.mail
 function threadHistory(c){
- return (c.messages||[c.sent]).map((body,i)=>body&&box('<b>'+(c.replyAuthors?.[i]?esc(c.replyAuthors[i])+' · ':'')+'Wysłano w symulacji</b><p class="messageBody">'+esc(body)+'</p>')).join('')
+ const past=(c.recovered||[]).filter(key=>pastLetters[key]&&conversation(pastLetters[key][0])===c).map(key=>'<details class="recoveredMail"><summary>Przywrócono · '+esc(pastLetters[key][2])+'</summary>'+pastLetter(key)+'</details>').join('')
+ return past+(c.messages||[c.sent]).map((body,i)=>body&&box('<b>'+(c.replyAuthors?.[i]?esc(c.replyAuthors[i])+' · ':'')+'Wysłano w symulacji</b><p class="messageBody">'+esc(body)+'</p>')).join('')
 }
 function threadTools(i,c){
  const deleted=['Archiwum','Kosz','Odłożone'].includes(c.folder)
@@ -1709,10 +1710,21 @@ function action(a,k){
   break
  }
  case 'wait':c.folder=s.view='Czekam na zespół';break
- case 'deleteLetter':c.removedLetter=true;c.removedAddress=contactMail(i);s.archivedKey=i+'-1';notice('Wiadomość w lokalnym koszu.');break
+ case 'deleteLetter':s.archiveFolder=0;c.removedLetter=true;c.removedAddress=contactMail(i);s.archivedKey=i+'-1';notice('Wiadomość w lokalnym koszu.');break
  case 'restoreLetter':conversation(+k).removedLetter=false;delete conversation(+k).removedAddress;break
  case 'archPick':s.archivedKey=k;break
  case 'archFilter':s.archiveFolder=+k;break
+ case 'pastPick':s.pastPick=+k;break
+ case 'recoverPast':{
+  if(id!==16||delegate||limited()||s.withdrawn||!pastLetters[+k])return notice('Przywrócenie wymaga dostępu do skrzynki.')
+  const [person]=pastLetters[+k],thread=conversation(person)
+  thread.recovered??=[]
+  if(!thread.recovered.includes(+k))thread.recovered.push(+k)
+  s.archiveFolder=4
+  delete s.pastPick
+  notice('Przywrócono list w rozmowie. Folder i zadania bez zmian.')
+  break
+ }
  case 'resetMaterials':s.materialQuery='';field('local').value='';filterMaterials();persist();field('local').focus();return
  case 'folderFiles':{
   const files=libraryFiles()
@@ -1728,7 +1740,7 @@ function action(a,k){
   s.fileIndex=+k;break
  case 'archive':case 'trash':case 'delay':
    s.afterSend=null
-   c.archivedAddress=contactMail(i);s.archivedKey=i+'-0'
+   s.archiveFolder=0;c.archivedAddress=contactMail(i);s.archivedKey=i+'-0'
    c.folder=s.view={archive:'Archiwum',trash:'Kosz',delay:'Odłożone'}[a];break
  case 'newReply':if(c.remindAt||c.closedReason){wakeConversation(c);s.view=c.folder}s.changed=true;notice('Nadeszła odpowiedź. Przeczytaj ją przed wysłaniem.');break
  case 'unknown':s.attemptFilter='all';if(s.resolution)return notice('Próba już rozliczona.');s.attemptIndex=0;s.attemptTo??=s.mail;s.attemptSnapshot??={body:s.draft,address:s.mail,material:s.pendingMaterial||'',version:s.sequence||0};s.unknown=true;shareState();location.hash=url(27);break
@@ -3196,19 +3208,51 @@ function directory(crm){
   ...((s.employmentLog||[]).map(esc)),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')))
  return directoryLayout(title('Kontakty i edycja osoby',spacer,btn('viewManager','Moje widoki'),link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(between(filters,row(link(9,'Import'),link(10,'Eksport'),link(13,'Duplikaty'))),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(6,'Firmy'),link(11,'Pola'),link(12,'Blokady i wykluczenia')),selection,crm,extraPanel(5)),right)
 }
+// Historical incoming mail is separate from changes in the current inbox.
+const pastLetters=[
+ [0,14,'Re: Wdrożenie Marina Keeper – kolejny krok','Dziękuję za aktualizację harmonogramu wdrożenia. Proponuję rozmowę we wtorek o 11:00, aby omówić zakres prac, dostęp do środowiska testowego i plan szkoleń dla zespołu. Czy ten termin Państwu odpowiada?'],
+ [6,13,'Oferta rozszerzenia licencji','Czy rozszerzenie obejmie też pracowników sezonowych?'],
+ [0,10,'Re: Materiały Wdrożenia','Przesyłam uwagi do programu warsztatów. Proszę uwzględnić zespół recepcji.'],
+ [4,9,'Harmonogram wdrożenia – poprawki','Przesyłam poprawione terminy spotkań z zespołem.'],
+ [0,8,'Spotkanie w sprawie Marina Keeper','Proszę o propozycję terminu prezentacji dla pracowników portu.'],
+ [2,7,'Dostęp do środowiska testowego','Czy można już zalogować się na konta testowe?'],
+ [0,3,'Re: Wdrożenie Marina Keeper – start','Możemy rozpocząć po zakończeniu inwentaryzacji.'],
+ [5,2,'Plan szkolenia','Będą dwie grupy. Czy możemy zarezerwować oba terminy?']
+]
+function pastLetter(key){
+ const [i,day,subject,text]=pastLetters[key]
+ return stack(heading(esc(subject)),'<hr>',row(ava(customer(i)),stack('<b>'+esc(customer(i))+'</b>',esc(i?contactMail(i):'marta@port.example')),spacer,day+' sty'),
+  '<div class="mailtext">Dzień dobry,<br><br>'+esc(text)+'<br><br>Pozdrawiam,<br>'+esc(customer(i))+'</div>')
+}
 function archiveView(){
  const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
- const active=s.archiveFolder||0
  const items=mailIds.flatMap(i=>{
   const c=conversation(i)
   return [...(folders.slice(1).includes(c.folder)?[{i,folder:c.folder}]:[]),...(c.removedLetter?[{i,folder:'Kosz',single:true}]:[])]
  })
+ const past=limited()||delegate?[]:pastLetters.map((_,key)=>key).filter(key=>!conversation(pastLetters[key][0]).recovered?.includes(key))
+ const active=s.archiveFolder??(items.length||!past.length?0:4)
  const visible=items.filter(x=>!active||x.folder===folders[active])
  const selected=visible.find(x=>s.archivedKey===x.i+'-'+Number(!!x.single))||visible[0]
- const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
- const rows=visible.length?stack(...visible.map(x=>btn('archPick:'+x.i+'-'+Number(!!x.single),row(ava(customer(x.i)),stack(heading(customer(x.i)),people[x.i][2],tag(x.single?'Pojedynczy list':x.folder))),x===selected?'current full':'flat full'))):'Nie ma odłożonych ani usuniętych rozmów.'
+ const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),btn('archFilter:4','Starsze w koszu · '+past.length,active===4?'current':'flat'),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
+ let rows=visible.length?stack(...visible.map(x=>btn('archPick:'+x.i+'-'+Number(!!x.single),row(ava(customer(x.i)),stack(heading(customer(x.i)),people[x.i][2],tag(x.single?'Pojedynczy list':x.folder))),x===selected?'current full':'flat full'))):'Nie ma odłożonych ani usuniętych rozmów.'
  let message=stack(heading('Przywracanie wiadomości'),'Wybierz folder i rozmowę. Przywrócenie pojedynczego listu nie przenosi całego wątku.')
  let action=stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
+ if(active===4&&past.length){
+  const key=past.includes(s.pastPick)?s.pastPick:past[0]
+  const [i,day]=pastLetters[key]
+  rows=stack(between('Styczeń 2025',tag(past.length+' w koszu')),...past.map(k=>{
+   const [person,date,subject,body]=pastLetters[k]
+   return btn('pastPick:'+k,row(ava(customer(person)),stack(between('<b>'+esc(customer(person))+'</b>',date+' sty'),'<strong>'+esc(subject)+'</strong>','<small>'+esc(body)+'</small>')),k===key?'current full pastMail':'flat full pastMail')
+  }))
+  message=pastLetter(key)
+  action=stack(heading('Odzyskiwanie wiadomości'),list(['Folder','Kosz'],['Odebrano',day+' stycznia 2025']),
+   limited()||s.withdrawn||delegate?'Brak prawa do przywracania':btn('recoverPast:'+key,'Przywróć','primary full'),
+   '<p class="archiveHint">Przywrócenie dotyczy tylko tej instalacji. Oryginał u dostawcy bez zmian.</p>',heading('Powiązania CRM'),
+   list(['Kontakt',recordLink(2,i,i?customer(i):directoryName())],['Firma',i?recordLink(7,i,people[i][1]):currentEmployer()]),
+   i?'':relatedOffer(),heading('Zadania i notatki'),link(32,'Zadania'),tag('Notatki: '+conversation(i).notes.length),link(1,'Otwórz pocztę'),
+   !items.length?'<small>Nie ma odłożonych ani usuniętych rozmów z bieżącej sesji.</small>':'')
+ }
  if(selected){
   const {i,single,folder}=selected,c=conversation(i),[name,company,subject,time]=people[i]
   const address=(single?c.removedAddress:c.archivedAddress)??contactMail(i)

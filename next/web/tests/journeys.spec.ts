@@ -204,8 +204,12 @@ test("CSV mapping and correction survive reload; skip duplicate and keep source 
   await expect(p.getByText("lista.csv")).toBeVisible();
   await click(p, "Dalej: podgląd");
   await click(p, "Dalej: import");
+  const address = await p.getByLabel("Adres 3").elementHandle();
   await click(p, "Popraw błędy");
   await p.getByLabel("Adres 3").fill("temporary@example.org");
+  await expect(p.locator('main[data-view="59"]')).toBeVisible();
+  expect(await address.evaluate((field) => field.isConnected)).toBe(true);
+  await expect(p.getByLabel("Adres 3")).toHaveValue("temporary@example.org");
   await p.reload();
   await expect(p.getByLabel("Adres 3")).toHaveValue("temporary@example.org");
   await p.getByLabel("Adres 3").fill("ewa@example.org");

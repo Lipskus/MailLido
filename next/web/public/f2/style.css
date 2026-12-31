@@ -3485,9 +3485,7 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="30"] .dealList section>.stack>.row:first-child label:has(select){gap:.18em;padding-left:.36em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child button{padding-inline:.46em;font-size:.92em}
  main[data-screen="30"] .dealList section>.stack>.row:first-child select{text-overflow:ellipsis}
- main[data-screen="30"] .dealList section td{height:4.08em}
  main[data-screen="30"] .dealList section td:first-child .row{gap:.68em}
- main[data-screen="30"] .dealList section td:nth-child(3) .stack>*+*{margin-top:.08em}
 }
 
 @media(min-width:1301px){
@@ -3514,3 +3512,13 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="30"] .dealList section td:nth-child(3) .row{flex-wrap:nowrap}
  main[data-screen="30"] .dealList section td:nth-child(3) .avatar{flex:none}
 }
+
+.archiveGrid .pastMail{padding:.86em .6em;border-radius:0;border-bottom:1px solid var(--line);margin:0}
+.archiveGrid .pastMail>.row{align-items:flex-start;display:grid;grid-template-columns:auto minmax(0,1fr)}
+.archiveGrid .pastMail .stack{min-width:0}
+.archiveGrid .pastMail :is(strong,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.archiveGrid .pastMail small{color:var(--ink);font-weight:400}
+.archiveGrid .pastMail .between{font-size:1.04em}
+.archiveGrid>section:nth-child(3)>.stack>h2{font-size:1.4em}
+.archiveGrid>section:nth-child(3) .mailtext{padding:1.2em .4em;line-height:1.65}
+.recoveredMail summary{cursor:pointer;color:var(--accent);padding-block:.6em}

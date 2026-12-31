@@ -240,7 +240,7 @@ export function ImportContacts() {
               on={() => {
                 if (!repair && b.step < 2) update({ step: b.step + 1 });
                 else if (issues.length) {
-                  update({ step: 2 });
+                  // The same batch and editable fields stay mounted in repair mode.
                   go(59);
                 } else commit();
               }}
