@@ -2075,3 +2075,7 @@ Na ekranie 57 zablokowano zmianę zapisanego terminu do usunięcia planu oraz za
 ### F3 · A3 · wygląd konta po potwierdzeniu sesji
 
 Testowy ekran 59 stosuje motyw i gęstość po odpowiedzi serwera. Pokazuje przykładową datę i godzinę według języka, formatu i strefy profilu. Zmiana sesji usuwa podgląd wraz z formularzem, a wyjście z karty konta przywraca wygląd prototypu. Ustawienia prywatne nie przechodzą do lokalnych rekordów F2. Próba lokalna z atrapą odpowiedzi przeszła, [dwie karty w Django](../frontend/tests/f3/policy-window.spec.js) czekają na CI.
+
+### F2 · 24 · adresy nadawców na telefonach
+
+[489/489](https://github.com/Lipskus/MailLido/actions/runs/52883378277) oraz [491/491](https://github.com/Lipskus/MailLido/actions/runs/52883855761) prób funkcjonalnych przeszło, oba zadania przerwała kontrola wyglądu. Przy 360 i 390 px tekst przycisków dwóch skrzynek dzielił się wewnątrz adresu. Teraz do 850 px karta pokazuje pełny wiersz konta, limit z rezerwą i maksimum, osobno Reply-To i stan synchronizacji. Sprawdzono lokalnie tekst obu kont przy 320, 360, 390, 768, 851 i 900 px. Ponowny pomiar na GitHubie w toku.

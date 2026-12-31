@@ -2922,3 +2922,20 @@ main[data-screen="31"] [data-action=won]{color:var(--accent);border-color:var(--
 main.roomy [data-profile-pilot] form>label+label{margin-top:1.2em}
 main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-block:.8em}
 [data-profile-pilot] [data-profile-example]{overflow-wrap:anywhere}
+
+@media(max-width:850px){
+ .scheduleDesk>section>.stack:first-child table{display:block;width:100%}
+ .scheduleDesk>section>.stack:first-child thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .scheduleDesk>section>.stack:first-child tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));gap:.75em}
+ .scheduleDesk>section>.stack:first-child tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:.7em}
+ .scheduleDesk>section>.stack:first-child tbody td{padding:.52em;font-size:1em;white-space:normal;overflow-wrap:anywhere;min-width:0}
+ .scheduleDesk>section>.stack:first-child tbody td:is(:first-child,:nth-child(4),:nth-child(5)){grid-column:1/-1}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(6){grid-row:2;grid-column:3}
+ .scheduleDesk>section>.stack:first-child tbody td::before{display:block;font-size:.86em;font-weight:600}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(2)::before{content:"Limit dzienny"}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(3)::before{content:"Rezerwa"}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(4)::before{content:"Reply-To"}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(5)::before{content:"Synchronizacja"}
+ .scheduleDesk>section>.stack:first-child tbody td:nth-child(6)::before{content:"Maksimum"}
+ .scheduleDesk>section>.stack:first-child button.flat{max-width:100%;padding-block:.55em}
+}

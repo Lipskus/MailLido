@@ -38,3 +38,21 @@ test('56 · regional closure recomputes forecast and leaves missing year without
  await page.locator('[data-action=restoreMonday]').click()
  await expect(total).toHaveText(['Razem','60','60','120'])
 })
+
+test('55 · each sender address fits one line on narrow screens',async({page})=>{
+ await page.goto('/f2/#/nadawcy-i-czas')
+ const senders=page.locator('.scheduleDesk button[data-action^="boxLimits:"]')
+ await expect(senders).toHaveCount(2)
+ for(const width of [320,360,390,768]){
+  await page.setViewportSize({width,height:800})
+  for(const sender of await senders.all()){
+   const lines=await sender.evaluate(button=>{
+    const range=document.createRange()
+    range.selectNodeContents(button)
+    return range.getClientRects().length
+   })
+   expect(lines).toBe(1)
+   await sender.click({trial:true})
+  }
+ }
+})
