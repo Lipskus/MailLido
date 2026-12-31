@@ -1404,3 +1404,50 @@ def test_pre_migration_link_rechecked_at_delivery_after_explicit_mapping(
     assert deliver(intent.pk, edge) == "not_claimed"
     assert len(local_receiver.messages) == SendAttempt.objects.count() == int(not linked)
     assert not ListSubscription.objects.filter(identity=old.identity).exists()
+
+
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+@pytest.mark.parametrize("change", ["grant", "role", "membership", "account", "block"])
+def test_local_revocation_during_remote_check_prevents_claim(
+    prepared_review, local_receiver, monkeypatch, kind, change
+):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-59", audience=audience.pk if audience else None)
+    original = edge.call
+    checks = []
+
+    def interrupted(operation, data):
+        result = original(operation, data)
+        if operation != "check":
+            return result
+        checks.append(operation)
+        if change == "grant":
+            MailboxGrant.objects.filter(user=user, mailbox=intent.campaign.mailbox).update(
+                can_send=False
+            )
+        elif change == "role":
+            Membership.objects.filter(user=user).update(role="viewer")
+        elif change == "membership":
+            Membership.objects.filter(user=user).update(active=False)
+        elif change == "account":
+            get_user_model().objects.filter(pk=user.pk).update(is_active=False)
+        else:
+            OutboundBlock.objects.create(
+                identity=contact.identity, updated_by=user, note="All mail"
+            )
+        return result
+
+    monkeypatch.setattr(edge, "call", interrupted)
+    blocked = change == "block"
+    expected = "recipient_blocked" if blocked else "permission_denied"
+    assert start_reviewed(intent, edge) == expected
+    assert checks == ["check"]
+    intent.refresh_from_db()
+    assert intent.state == ("blocked" if blocked else "queued")
+    assert deliver(intent.pk, edge) != "accepted"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()

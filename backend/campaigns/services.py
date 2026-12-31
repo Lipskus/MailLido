@@ -11,7 +11,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from accounts.security import audit, cipher
 from contacts.models import Contact, OutboundBlock
@@ -293,6 +293,18 @@ def deliver(intent_id, edge=None, transport=submit):
                 intent.trackinglink_set.all(), edge or public_client()
             ):
                 return "tracking_unavailable"
+        # A public check can take longer than a local permission change.
+        # Re-read access and all envelope blocks after the last remote call,
+        # before creating an attempt. Do not retry the remote operation here.
+        if campaign.purpose == "marketing" or campaign.tracking_enabled:
+            try:
+                require_mailbox(campaign.created_by, mailbox.pk, write=True)
+            except PermissionDenied:
+                return "permission_denied"
+            if OutboundBlock.objects.filter(identity_id__in=contact_keys, active=True).exists():
+                intent.state = "blocked"
+                intent.save(update_fields=["state"])
+                return "recipient_blocked"
         intent.state = "submitting"
         intent.save(update_fields=["state"])
         attempt = SendAttempt.objects.create(intent=intent)
