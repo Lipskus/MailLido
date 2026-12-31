@@ -4,6 +4,10 @@
 
 Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza odbioru całego przebiegu. Po przejściu asercji CI zapisuje zrzut i adres końcowy w evidence/scenarios. Dwa profile Vite wymieniają dane próbne przez proces lokalny. Dwie karty jednego profilu używają kanału przeglądarki. W obu przypadkach pozostaje osobna kontrola uprawnień serwera F3 i zgodności wizualnej. Instalacja v1 ma jedną organizację zgodnie z [modelem](../../backend/accounts/models.py). Dodatkowy test f2-pair.spec.ts sprawdza dwa okna zadania 43.
 
+### Powiązanie z przebiegiem GitHub Actions
+
+Raport `evidence/f2/journeys.html` pokazuje pod każdą z 59 prób tytuły i odnośniki do wykonanych testów z plików Playwright wskazanych w drugiej kolumnie poniżej. Ten sam plik może dotyczyć kilku prób. Nie sumuj liczb z wierszy. Pliki `executed.json` i `variants.json` zawierają wyniki i przypisania. Kontrola odrzuca brak wykonania, pominięcie i niestabilny wynik. Testy API i dalsze etapy opisuje ostatnia kolumna.
+
 ### Powrót do każdego wyniku
 
 [Zestawienie po odświeżeniu 01–59](f2-powroty.md) łączy każdą próbę z końcowym ekranem i asercją. Test dodatkowo sprawdza adres, numer widoku, jego widoczność i błędy JS. W artefakcie porównaj np. `06.png` oraz `06-reload.png`. Nie oczekujemy powrotu krótkich powiadomień. To ta sama karta przeglądarki.

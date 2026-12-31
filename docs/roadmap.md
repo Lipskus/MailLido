@@ -2255,3 +2255,7 @@ W pilotażu oczekującej propozycji nie można ominąć przez starszy formularz,
 ### F3 · A1 i U4 · czas ponowienia
 
 W 30b05ac kontrola formatowania zatrzymała backend przed testami. Poprawiono dwa miejsca zgodnie z raportem Ruff. Przy ograniczeniu prób logowania CRM pokazuje bezpieczny czas ponowienia 5 minut. API podaje 300 sekund niezależnie od istnienia konta. Dodano dwie próby porównujące odpowiedź dla znanej i nieznanej nazwy.
+
+### F2 · kontrola wariantów wszystkich 59 prób
+
+W rejestrze znaleziono 216 odwołań do 101 różnych plików dodatkowych prób Playwright. Raport odczytuje wyniki bezpośrednio z uruchomienia. Dla każdej próby pokazuje odnośniki do tytułów i wierszy kodu z badanego commitu. Brak pliku w przebiegu, pominięcie testu i niestabilny wynik wymagają wyjaśnienia. Kontrola plików nie zastępuje oceny kompletności zachowań.
