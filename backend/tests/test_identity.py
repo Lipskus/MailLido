@@ -276,7 +276,16 @@ def test_ownership_transfer_does_not_force_optional_mfa(owner):
     )
     other = Client(enforce_csrf_checks=True)
     password_login(other, "next-owner")
-    assert post(client, "/api/v1/team/transfer/", {"member_id": member.pk}).status_code == 200
+    path = "/api/v1/team/transfer/"
+    response = post(client, path, {"member_id": member.pk})
+    assert response.status_code == 202
+    member.refresh_from_db()
+    assert member.role == "member"
+    assert Membership.objects.get(user=owner).role == "owner"
+    assert other.get(path).json() == client.get(path).json() == [response.json()]
+    decision = {"offer": response.json()["id"], "action": "accept"}
+    assert post(client, path + "resolve/", decision).status_code == 403
+    assert post(other, path + "resolve/", decision).status_code == 204
     member.refresh_from_db()
     assert member.role == "owner"
     assert client.get("/api/v1/session/").status_code == 403

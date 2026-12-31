@@ -24,7 +24,16 @@ from rest_framework.exceptions import ValidationError as APIValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import AuditEvent, Invitation, LoginSession, Membership, MFADevice, Organization
+from .handover import TransferConflict, decide
+from .models import (
+    AuditEvent,
+    Invitation,
+    LoginSession,
+    Membership,
+    MFADevice,
+    Organization,
+    OwnershipRequest,
+)
 from .permissions import membership_for, require_workspace_admin
 from .security import (
     audit,
@@ -371,48 +380,103 @@ def members(request, member_id=None):
     )
 
 
-@extend_schema(
-    request=inline_serializer("TransferOwnership", {"member_id": serializers.IntegerField()}),
-    responses=None,
-)
-@api_view(["POST"])
-def transfer(request):
-    data = serializers.IntegerField(min_value=1)
-    target_id = data.run_validation(request.data.get("member_id"))
-    actor = membership_for(request.user)
+class TransferPending(serializers.Serializer):
+    id = serializers.UUIDField()
+    owner_id = serializers.IntegerField()
+    successor_id = serializers.IntegerField()
+
+
+class TransferDecision(serializers.Serializer):
+    offer = serializers.UUIDField()
+    action = serializers.CharField()
+
+
+def _transfer_actor(request):
+    actor = _locked_member(request, membership_for(request.user))
     require_recent(request)
+    if needs_mfa(request.user, actor) and not mfa_verified(request):
+        raise PermissionDenied()
+    return actor
+
+
+@extend_schema(
+    methods=["GET"], operation_id="team_transfer_list", responses=TransferPending(many=True)
+)
+@extend_schema(
+    methods=["POST"],
+    request=inline_serializer("TransferOwnership", {"member_id": serializers.IntegerField()}),
+    responses={202: TransferPending},
+)
+@api_view(["GET", "POST"])
+@transaction.atomic
+def transfer(request):
+    require_recent(request)
+    actor = _transfer_actor(request)
+    if request.method == "GET":
+        pending = OwnershipRequest.objects.filter(
+            Q(owner=actor) | Q(successor=actor),
+            state="pending",
+            owner__organization_id=actor.organization_id,
+            successor__organization_id=actor.organization_id,
+        ).order_by("created_at")
+        return Response(TransferPending(pending, many=True).data)
     if actor.role != "owner":
         raise PermissionDenied("Owner required")
-    with transaction.atomic():
-        actor = _locked_admin(request, actor)
-        if actor.role != "owner":
-            raise PermissionDenied("Owner required")
-        target = (
-            Membership.objects.select_for_update()
-            .filter(
-                pk=target_id, active=True, user__is_active=True, organization=actor.organization
-            )
-            .exclude(pk=actor.pk)
-            .first()
+    if not isinstance(request.data, dict) or set(request.data) != {"member_id"}:
+        raise APIValidationError("Provide the successor membership")
+    target_id = serializers.IntegerField(min_value=1, max_value=2**63 - 1).run_validation(
+        request.data["member_id"]
+    )
+    target = (
+        Membership.objects.select_for_update()
+        .filter(
+            pk=target_id, active=True, user__is_active=True, organization=actor.organization
         )
-        if not target:
-            raise APIValidationError("Select another active workspace member")
-        if apps.is_installed("directory"):
-            from directory.models import OwnershipOffer
+        .exclude(role="owner")
+        .first()
+    )
+    if not target:
+        raise APIValidationError("Select another active workspace member")
+    if apps.is_installed("directory"):
+        from directory.models import OwnershipOffer
 
-            if OwnershipOffer.objects.filter(owner=actor, state="pending").exists():
-                raise PermissionDenied("Resolve the pending ownership offer first")
-        actor.role = "admin"
-        actor.security_version += 1
-        actor.save(update_fields=["role", "security_version"])
-        target.role = "owner"
-        target.security_version += 1
-        target.save()
-        LoginSession.objects.filter(user_id__in=[actor.user_id, target.user_id]).update(
-            revoked=True
-        )
-        audit(request.user, "ownership.transferred", target.pk)
-    return Response({"status": "ok"})
+        if OwnershipOffer.objects.filter(owner=actor, state="pending").exists():
+            raise PermissionDenied("Resolve the pending ownership offer first")
+    if OwnershipRequest.objects.filter(owner=actor, state="pending").exists():
+        raise TransferConflict()
+    offer = OwnershipRequest.objects.create(
+        owner=actor,
+        successor=target,
+        owner_version=actor.security_version,
+        successor_version=target.security_version,
+    )
+    audit(request.user, "ownership.proposed", offer.pk)
+    return Response(TransferPending(offer).data, status=202)
+
+
+@extend_schema(request=TransferDecision, responses={204: None})
+@api_view(["POST"])
+@transaction.atomic
+def transfer_decision(request):
+    if not isinstance(request.data, dict) or set(request.data) != {"offer", "action"}:
+        raise APIValidationError("Provide the proposal and decision")
+    if not isinstance(request.data["offer"], str) or request.data["action"] not in (
+        "accept",
+        "decline",
+        "cancel",
+    ):
+        raise APIValidationError("Unexpected decision")
+    data = TransferDecision(data=request.data)
+    data.is_valid(raise_exception=True)
+    actor = _transfer_actor(request)
+    offer = (
+        OwnershipRequest.objects.select_for_update()
+        .filter(pk=data.validated_data["offer"])
+        .first()
+    )
+    decide(actor, offer, data.validated_data["action"])
+    audit(request.user, "ownership." + offer.state, offer.pk)
+    return Response(status=204)
 
 
 class InvitationSerializer(serializers.Serializer):

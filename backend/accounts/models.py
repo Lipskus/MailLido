@@ -1,3 +1,5 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -94,3 +96,20 @@ class DemoDataset(models.Model):
     id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+
+class OwnershipRequest(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey("accounts.Membership", on_delete=models.PROTECT, related_name="+")
+    successor = models.ForeignKey("accounts.Membership", on_delete=models.PROTECT, related_name="+")
+    owner_version = models.PositiveIntegerField()
+    successor_version = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    state = models.CharField(max_length=16, default="pending")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner"], condition=models.Q(state="pending"), name="one_pending_handover"
+            )
+        ]

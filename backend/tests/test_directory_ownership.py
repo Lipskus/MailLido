@@ -482,3 +482,43 @@ def test_session_ends_between_initial_check_and_ownership_write(members, action,
     owner.refresh_from_db()
     target.refresh_from_db()
     assert (owner.role, target.role) == ("owner", "member")
+
+
+@pytest.mark.parametrize("action", ["decline", "cancel"])
+def test_v1_offer_is_private_and_serialized_with_directory(members, action):
+    (owner, first), (target, second), (third, outsider) = members
+    path = "/api/v1/team/transfer/"
+    options = {"content_type": "application/json"}
+    response = first.post(path, {"member_id": target.pk}, **options)
+    assert response.status_code == 202
+    assert first.post(path, {"member_id": third.pk}, **options).status_code == 409
+    with pytest.raises(Conflict):
+        propose(current(first), target.pk)
+    assert outsider.get(path).json() == []
+    data = {"action": action, "offer": response.json()["id"]}
+    url = path + "resolve/"
+    assert outsider.post(url, data, **options).status_code == 403
+    actor, wrong = (first, second) if action == "cancel" else (second, first)
+    assert wrong.post(url, data, **options).status_code == 403
+    assert actor.post(url, data, **options).status_code == 204
+    assert actor.post(url, data, **options).status_code == 409
+    assert first.get(path).json() == second.get(path).json() == []
+    owner.refresh_from_db()
+    target.refresh_from_db()
+    assert (owner.role, target.role) == ("owner", "member")
+    assert propose(current(first), target.pk)
+
+
+def test_v1_changed_owner_cannot_accept_stale_offer(members):
+    (owner, first), (target, second), _ = members
+    path = "/api/v1/team/transfer/"
+    options = {"content_type": "application/json"}
+    response = first.post(path, {"member_id": target.pk}, **options)
+    assert response.status_code == 202
+    owner.security_version += 1
+    owner.save(update_fields=["security_version"])
+    data = {"action": "accept", "offer": response.json()["id"]}
+    assert second.post(path + "resolve/", data, **options).status_code == 409
+    assert second.get(path).json() == [response.json()]
+    target.refresh_from_db()
+    assert target.role == "member"

@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [74b2de1](https://github.com/Lipskus/MailLido/actions/runs/52902931742) · 524/524 prób prototypu, **0/67 identycznych PNG**. [Foundation 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563) · 9/9 zadań, 505 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [74b2de1](https://github.com/Lipskus/MailLido/actions/runs/52902931742) · 524/524 prób prototypu, **0/67 identycznych PNG**. [Foundation cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968354) · 9/9 zadań, 505 testów backendu oraz 16 CRM i 4 odzyskiwania szkicu oraz zmiany hasła.
 
 ## Kolejność i warunki przejścia
 
@@ -2338,7 +2338,7 @@ W pilotażu katalogu drugi krok sprawdza spotkania i szanse tej samej osoby rów
 
 Porównanie pokazuje stan wersji 2, liczbę osób, rozpoczętych udziałów i osób z odpowiedzią. Dodatkowa partia ma niezależny licznik 0/20 albo 0/19 po pominięciu tłumaczenia. Podgląd prowadzi do kontroli przed zatwierdzeniem. Historia zapisuje czas pauzy, wznowienia, próbki dodatkowej partii, zatwierdzeń, startu i wyników w sesji prototypu. Dodano test powrotu po pauzie.
 
-[Foundation 5856520](https://github.com/Lipskus/MailLido/actions/runs/52903955563) · 9/9 zadań, 505/505 backend, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Testy drugiego kroku potwierdzają zatrzymanie po nowej rozmowie, spotkaniu lub zmianie szansy. Odbiornik działał lokalnie.
+[Foundation cbafa6c](https://github.com/Lipskus/MailLido/actions/runs/52906968354) · 9/9 zadań, 505/505 backend, 46/46 usługa publiczna, 16/16 CRM i 4/4 odzyskiwanie. Testy drugiego kroku potwierdzają zatrzymanie po nowej rozmowie, spotkaniu lub zmianie szansy. Odbiornik działał lokalnie.
 
 ### F2 · 08 i 49–50
 
@@ -2363,3 +2363,7 @@ Raport operacyjny pokazuje przykładową pojemność głównej skrzynki i brak d
 ### F2 · 41 · wymiana klucza integracji
 
 Ekran symulacji pozwala wybrać dziesięć osobnych zakresów pracy na kontaktach, firmach, poczcie, kampaniach, sprzedaży i raportach. Domyślnie wszystkie są odznaczone. „Wymień” przygotowuje formularz z zakresem poprzednika i pustą datą. Stary klucz pozostaje aktywny do osobnego potwierdzenia. Test sprawdza ujawnienie sekretu raz, odczyt raportów na obu kluczach, odwołanie starego i odmowę dwóch nieprzyznanych operacji. To próba lokalna bez zmiany praw w API v1 lub katalogu testowym F3.
+
+### F3 · przekazanie własności w v1
+
+[Foundation przed zmianą](https://github.com/Lipskus/MailLido/actions/runs/52906968354) przeszło 9/9. Starszy endpoint pozwalał przekazać rolę bez akceptacji. Po zmianie POST `/api/v1/team/transfer/` zwraca 202 i identyfikator propozycji. Dotychczasowe klienty oczekujące natychmiastowej zmiany muszą obsłużyć ten stan. GET zwraca propozycje uczestnika. POST `/api/v1/team/transfer/resolve/` przyjmuje `offer` i `action` (accept, decline lub cancel). Tylko przyjęcie przez następcę zmienia role i kończy obie sesje. Oba API sprawdzają konkurencyjne propozycje pod blokadą organizacji. Zmiana wymaga migracji accounts 0008. Weryfikacja nowego kontraktu i testów w toku.

@@ -1297,9 +1297,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["team_transfer_list"];
         put?: never;
         post: operations["team_transfer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/transfer/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["team_transfer_resolve_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2549,8 +2565,19 @@ export interface components {
             /** @default false */
             recovery: boolean;
         };
+        TransferDecision: {
+            /** Format: uuid */
+            offer: string;
+            action: string;
+        };
         TransferOwnership: {
             member_id: number;
+        };
+        TransferPending: {
+            /** Format: uuid */
+            id: string;
+            owner_id: number;
+            successor_id: number;
         };
         WorkbookInput: {
             /** Format: uri */
@@ -5050,6 +5077,25 @@ export interface operations {
             };
         };
     };
+    team_transfer_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferPending"][];
+                };
+            };
+        };
+    };
     team_transfer_create: {
         parameters: {
             query?: never;
@@ -5065,8 +5111,33 @@ export interface operations {
             };
         };
         responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferPending"];
+                };
+            };
+        };
+    };
+    team_transfer_resolve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferDecision"];
+                "application/x-www-form-urlencoded": components["schemas"]["TransferDecision"];
+                "multipart/form-data": components["schemas"]["TransferDecision"];
+            };
+        };
+        responses: {
             /** @description No response body */
-            200: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

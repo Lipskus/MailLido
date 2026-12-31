@@ -10,7 +10,8 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from accounts.models import LoginSession, Membership, Organization
+from accounts.handover import decide
+from accounts.models import LoginSession, Membership, Organization, OwnershipRequest
 from accounts.permissions import membership_for
 from accounts.security import audit, mfa_verified, needs_mfa, require_recent
 
@@ -67,6 +68,8 @@ def propose(request, successor_id):
         raise PermissionDenied()
     if OwnershipOffer.objects.filter(owner=actor, state="pending").exists():
         raise Conflict()
+    if OwnershipRequest.objects.filter(owner=actor, state="pending").exists():
+        raise Conflict()
     offer = OwnershipOffer.objects.create(
         owner=actor,
         successor=target,
@@ -81,39 +84,7 @@ def propose(request, successor_id):
 def resolve(request, identifier, action):
     actor = authenticated_member(request)
     offer = OwnershipOffer.objects.select_for_update().filter(pk=identifier).first()
-    if not offer or actor.pk not in (offer.owner_id, offer.successor_id):
-        raise PermissionDenied()
-    if offer.state != "pending":
-        raise Conflict()
-    if action == "cancel" and actor.pk == offer.owner_id and actor.role == "owner":
-        offer.state = "cancelled"
-    elif action == "decline" and actor.pk == offer.successor_id:
-        offer.state = "declined"
-    elif action == "accept" and actor.pk == offer.successor_id:
-        owner = (
-            Membership.objects.select_for_update()
-            .select_related("user")
-            .filter(
-                pk=offer.owner_id,
-                active=True,
-                role="owner",
-                user__is_active=True,
-                organization_id=actor.organization_id,
-                security_version=offer.owner_version,
-            )
-            .first()
-        )
-        if not owner or actor.role == "owner" or actor.security_version != offer.successor_version:
-            raise Conflict()
-        for member, role in [(actor, "owner"), (owner, "admin")]:
-            member.role = role
-            member.security_version += 1
-            member.save(update_fields=["role", "security_version"])
-            LoginSession.objects.filter(user=member.user).update(revoked=True)
-        offer.state = "accepted"
-    else:
-        raise PermissionDenied()
-    offer.save(update_fields=["state"])
+    decide(actor, offer, action, Conflict)
     audit(request.user, "ownership." + offer.state, offer.pk)
 
 

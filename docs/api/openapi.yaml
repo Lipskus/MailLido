@@ -2626,6 +2626,21 @@ paths:
         '204':
           description: No response body
   /api/v1/team/transfer/:
+    get:
+      operationId: team_transfer_list
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransferPending'
+          description: ''
     post:
       operationId: team_transfer_create
       tags:
@@ -2645,7 +2660,33 @@ paths:
       security:
       - cookieAuth: []
       responses:
-        '200':
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferPending'
+          description: ''
+  /api/v1/team/transfer/resolve/:
+    post:
+      operationId: team_transfer_resolve_create
+      tags:
+      - team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferDecision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransferDecision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransferDecision'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
           description: No response body
   /api/v1/today/:
     get:
@@ -5613,6 +5654,17 @@ components:
           default: false
       required:
       - token
+    TransferDecision:
+      type: object
+      properties:
+        offer:
+          type: string
+          format: uuid
+        action:
+          type: string
+      required:
+      - action
+      - offer
     TransferOwnership:
       type: object
       properties:
@@ -5620,6 +5672,20 @@ components:
           type: integer
       required:
       - member_id
+    TransferPending:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id:
+          type: integer
+        successor_id:
+          type: integer
+      required:
+      - id
+      - owner_id
+      - successor_id
     WorkbookInput:
       type: object
       properties:
