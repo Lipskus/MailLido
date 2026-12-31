@@ -24,6 +24,7 @@ from campaigns.services import deliver
 from contacts.models import Contact, RecipientIdentity
 from mailboxes.models import Mailbox, MailboxGrant
 from recipient_control.client import PublicClient
+from recipient_control.locales import LABELS
 from recipient_control.models import Suppression, SyncState
 from recipient_control.services import create_link, initialize, marketing_allowed, provision, reconcile, retry_paused
 
@@ -146,6 +147,26 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
         untouched = create_link(uuid.uuid4())
         provision(client, untouched)
         assert marketing_allowed(client, untouched)
+        # A mail scanner or recipient can open every localized page without opting out.
+        for locale in LABELS:
+            localized = create_link(uuid.uuid4(), locale=locale)
+            capability = provision(client, localized)
+            page = f"http://127.0.0.1:{public_port}/u/{localized.handle}/{capability}/"
+            request = urllib.request.Request(page, headers={"Accept-Language": "en"})
+            with urllib.request.urlopen(request, timeout=3) as response:
+                document = response.read().decode()
+                assert f'<html lang="{locale}">' in document
+                assert 'method="post"' in document and 'name="confirm"' in document
+                assert response.headers["Cache-Control"] == "no-store"
+                assert response.headers["Referrer-Policy"] == "no-referrer"
+                assert "noindex" in response.headers["X-Robots-Tag"]
+                assert capability not in document and str(localized.handle) not in document
+                assert str(localized.recipient_key) not in document
+                assert first.recipient not in document and other.sender not in document
+            assert marketing_allowed(client, localized)
+        reconcile(client)
+        assert SyncState.objects.get().cursor == 1
+        print(f"PASS: {len(LABELS)} localized GET pages, no new decisions")
         processes[0].terminate()
         processes[0].wait(timeout=10)
         assert not marketing_allowed(client,second)

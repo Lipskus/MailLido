@@ -1787,3 +1787,7 @@ W konfiguracji testowej Django właściciel może przed przekazaniem sprawdzić 
 ### F2 · 26 · warianty 38 i 40
 
 Zakładki K8 rozdzielają plan, kontrolę przed wysyłką, przyjęte listy, pominięte kroki i problemy. Filtry działają osobno. Historyczne kroki bez zapisanej godziny lub kopii nie dostają zastępczych danych. Symulacja kontroli 13 odbiorców nie podnosi liczby 140 przyjętych listów, a pauza usuwa kontrolę. Próby lokalne przeszły, CI w toku.
+
+### F2 · 53 oraz F3 · U6 · 16, 31, 59
+
+Nieznany i powtórzony zakres linku nie udostępnia formularza. Ponowienie po symulowanej niedostępności wraca do tej samej decyzji bez jej zapisania. W Chromium sprawdzono 15 języków przy 360 px. Próba integracyjna otwiera strony przez GET na dwóch procesach i sprawdza brak nowych zdarzeń. [U4 61b0e72](https://github.com/Lipskus/MailLido/actions/runs/52867893114) zakończyło 9/9 zadań z podglądem zależności konta.

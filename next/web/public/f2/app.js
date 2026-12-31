@@ -1826,19 +1826,134 @@ function capacity(snapshot=sharedCapacity()){
  ['Doba',day+' sty 2025 · Europe/Warsaw · 00:00–24:00']),
  delegate?'':row(btn('priority','Zmień pierwszeństwo'),input('manual','Ręczne przed startem',manual,'number'),btn('replan','Przelicz plan'),s.nextDay?'':btn('advanceDay','Przejdź do następnej doby')),delegate?'':link(45,'Zmień limit i rezerwę'))
 }
+function optOutMode(){
+ const params=new URLSearchParams(location.hash.split('?').slice(1).join('?'))
+ if(params.getAll('scope').length>1||params.has('scope')&&params.get('scope')!=='office')return 'invalid'
+ if(params.getAll('state').length>1||params.has('state')&&params.get('state')!=='unavailable')return 'invalid'
+ return params.has('state')?'unavailable':'ready'
+}
+// Error messages use the same locales and wording as the isolated recipient service.
+const publicErrors={
+ "pl": [
+  "Nieprawidłowy link",
+  "Otwórz link z najnowszej wiadomości.",
+  "Nie udało się potwierdzić decyzji",
+  "Spróbuj ponownie"
+ ],
+ "en": [
+  "Link unavailable",
+  "Use the link in your most recent message.",
+  "Could not confirm your choice",
+  "Try again"
+ ],
+ "de": [
+  "Link ungültig",
+  "Öffnen Sie den Link in der neuesten Nachricht.",
+  "Bestätigung fehlgeschlagen",
+  "Erneut versuchen"
+ ],
+ "ru": [
+  "Ссылка недоступна",
+  "Откройте ссылку из последнего письма.",
+  "Не удалось подтвердить выбор",
+  "Повторить"
+ ],
+ "tr": [
+  "Bağlantı geçersiz",
+  "Son mesajınızdaki bağlantıyı açın.",
+  "Seçiminiz doğrulanamadı",
+  "Tekrar deneyin"
+ ],
+ "lt": [
+  "Nuoroda negalioja",
+  "Atidarykite nuorodą naujausiame laiške.",
+  "Nepavyko patvirtinti pasirinkimo",
+  "Bandyti dar kartą"
+ ],
+ "lv": [
+  "Saite nav derīga",
+  "Atveriet saiti jaunākajā vēstulē.",
+  "Izvēli neizdevās apstiprināt",
+  "Mēģināt vēlreiz"
+ ],
+ "it": [
+  "Link non valido",
+  "Apri il link nel messaggio più recente.",
+  "Conferma non riuscita",
+  "Riprova"
+ ],
+ "fr": [
+  "Lien indisponible",
+  "Ouvrez le lien du dernier message reçu.",
+  "Confirmation impossible",
+  "Réessayer"
+ ],
+ "es": [
+  "Enlace no disponible",
+  "Abre el enlace del último mensaje.",
+  "No se pudo confirmar tu elección",
+  "Reintentar"
+ ],
+ "uk": [
+  "Посилання недоступне",
+  "Відкрийте посилання з останнього листа.",
+  "Не вдалося підтвердити вибір",
+  "Повторити"
+ ],
+ "nl": [
+  "Ongeldige link",
+  "Open de link in het nieuwste bericht.",
+  "Bevestiging mislukt",
+  "Opnieuw proberen"
+ ],
+ "cs": [
+  "Neplatný odkaz",
+  "Otevřete odkaz z nejnovější zprávy.",
+  "Volbu nelze potvrdit",
+  "Zkusit znovu"
+ ],
+ "sk": [
+  "Neplatný odkaz",
+  "Otvorte odkaz z najnovšej správy.",
+  "Voľbu sa nepodarilo potvrdiť",
+  "Skúsiť znova"
+ ],
+ "pt": [
+  "Link indisponível",
+  "Abra o link da mensagem mais recente.",
+  "Não foi possível confirmar a escolha",
+  "Tentar novamente"
+ ]
+}
 function optOutView(cancelled=false){
  const labels={
   Polski:['pl','Czy chcesz zrezygnować z kolejnych wiadomości?','Potwierdź rezygnację','Anuluj','Rezygnacja zapisana','Nie wprowadzono zmian','Możesz zamknąć stronę.'],
   Deutsch:['de','Möchten Sie keine weiteren Nachrichten erhalten?','Abmeldung bestätigen','Abbrechen','Abmeldung bestätigt','Keine Änderungen vorgenommen','Sie können diese Seite schließen.'],
-  English:['en','Do you want to stop receiving these messages?','Confirm unsubscribe','Cancel','You have unsubscribed','No changes made','You can close this page.']
+  English:['en','Do you want to stop receiving these messages?','Confirm unsubscribe','Cancel','You have unsubscribed','No changes made','You can close this page.'],
+  Русский:["ru","Отписаться от рассылки?","Подтвердить отписку","Отмена","Вы отписались от рассылки","Изменений нет","Эту вкладку можно закрыть."],
+  Türkçe:["tr","E-posta listesinden ayrılmak istiyor musunuz?","Aboneliği iptal et","Vazgeç","Aboneliğiniz iptal edildi","Değişiklik yapılmadı","Bu sekmeyi kapatabilirsiniz."],
+  Lietuvių:["lt","Atsisakyti laiškų?","Patvirtinti atsisakymą","Atšaukti","Prenumerata atšaukta","Pakeitimų nėra","Galite uždaryti šį skirtuką."],
+  Latviešu:["lv","Atteikties no vēstulēm?","Apstiprināt atteikšanos","Atcelt","Atteikšanās saglabāta","Izmaiņas nav veiktas","Varat aizvērt šo cilni."],
+  Italiano:["it","Annullare l’iscrizione?","Conferma la cancellazione","Annulla","Iscrizione annullata","Nessuna modifica","Puoi chiudere questa scheda."],
+  Français:["fr","Se désabonner des messages ?","Confirmer le désabonnement","Annuler","Désabonnement enregistré","Aucune modification","Vous pouvez fermer cet onglet."],
+  Español:["es","¿Cancelar la suscripción?","Confirmar la baja","Cancelar","Suscripción cancelada","No se han realizado cambios","Puedes cerrar esta pestaña."],
+  Українська:["uk","Відписатися від розсилки?","Підтвердити відписку","Скасувати","Ви відписалися від розсилки","Змін немає","Можете закрити цю вкладку."],
+  Nederlands:["nl","Afmelden voor berichten?","Afmelding bevestigen","Annuleren","Afmelding opgeslagen","Geen wijzigingen","U kunt dit tabblad sluiten."],
+  Čeština:["cs","Odhlásit odběr zpráv?","Potvrdit odhlášení","Zrušit","Odběr byl odhlášen","Žádné změny","Tuto kartu můžete zavřít."],
+  Slovenčina:["sk","Odhlásiť odber správ?","Potvrdiť odhlásenie","Zrušiť","Odber bol odhlásený","Žiadne zmeny","Túto kartu môžete zavrieť."],
+  Português:["pt","Cancelar a subscrição?","Confirmar cancelamento","Voltar","Subscrição cancelada","Sem alterações","Pode fechar este separador."]
  }
  const [lang,question,confirm,cancel,success,unchanged,end]=labels[s.publicLanguage]||labels.Polski
  const done=sharedOptOut()?s.officeStopped:s.unsub
  const selector=select('publicLanguage','',Object.keys(labels),s.publicLanguage,'Język / Sprache / Language')
- const actions=row(btn('unsubscribe',confirm,'primary'),btn('cancel',cancel))
+ const mode=optOutMode()
+ const [invalid,hint,unavailable,retry]=publicErrors[lang]
+ const message=mode==='invalid'?invalid:mode==='unavailable'?unavailable:done?success:cancelled?unchanged:question
+ const actions=mode==='invalid'?'<p>'+esc(hint)+'</p>':mode==='unavailable'?btn('checkOptOut',esc(retry),'primary'):
+  done||cancelled?'<p>'+esc(end)+'</p>':row(btn('unsubscribe',confirm,'primary'),btn('cancel',cancel))
  return '<section class="auth stack optOut" lang="'+lang+'"'+(cancelled?' data-cancelled':'')+'>'+
   '<div class="publicBar"><img alt="MailLido" src="logo.svg">'+selector+'</div>'+
-  '<h1>'+esc(done?success:cancelled?unchanged:question)+'</h1>'+(done||cancelled?'<p>'+end+'</p>':actions)+'</section>'
+  '<h1>'+esc(message)+'</h1>'+actions+'</section>'
 }
 function sharedOptOut(){
  return new URLSearchParams(location.hash.split('?')[1]).get('scope')==='office'
@@ -5875,7 +5990,11 @@ function extra(a,k){
   s.selectedMailbox=address;s.boxNames??={};s.boxNames[address]=val('mailboxName')
   delete s.mailCheck;delete s.checkedMailAt;delete s.fields[44];shareState();location.hash=url(43);break
  }
+ case 'checkOptOut':
+  if(id===53&&optOutMode()==='unavailable')location.replace(url(53)+(sharedOptOut()?'?scope=office':''))
+  return
  case 'unsubscribe':
+  if(id!==53||optOutMode()!=='ready')return
   if(sharedOptOut()){
    if(s.officeStopped)return
    s.officeStopped=true
