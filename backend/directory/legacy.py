@@ -12,7 +12,7 @@ from contacts.models import Contact, ContactNote, OutboundBlock, RecipientIdenti
 from recipient_control.models import RecipientLink, Suppression
 
 from .history import record_affiliations
-from .models import Affiliation, CompanyInbox, Person, PersonAddress
+from .models import Affiliation, AffiliationChange, CompanyInbox, Person, PersonAddress
 from .views import Conflict, writer
 
 
@@ -36,12 +36,13 @@ def _source_records(rows):
 
 def _verify_assignments(user, assignments, rows):
     """Read back the exact links while the migration transaction is still open."""
-    saved = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None)
+    saved = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None, revision=1)
     people = {
         person.pk: (person.name, person.language, person.tags, person.custom) for person in saved
     }
     expected_addresses = set()
     expected_links = set()
+    expected_history = {}
     for person_id, group in assignments.items():
         source = rows[group[0][0]]
         expected = (source.name, source.language, source.tags, source.custom)
@@ -54,18 +55,36 @@ def _verify_assignments(user, assignments, rows):
             if company:
                 employers.setdefault(company, not employers)
         for company, primary in employers.items():
-            expected_links.add((person_id, company, primary))
+            expected_links.add((person_id, company, primary, ""))
+        if employers:
+            expected_history[person_id] = [
+                {"company": str(company), "role": "", "primary": employers[company]}
+                for company in sorted(employers)
+            ]
 
     addresses = PersonAddress.objects.filter(person_id__in=assignments)
     links = Affiliation.objects.filter(person_id__in=assignments)
     actual_addresses = set(addresses.values_list("person_id", "identity_id", "primary"))
-    actual_links = set(links.values_list("person_id", "company_id", "primary"))
+    actual_links = set(links.values_list("person_id", "company_id", "primary", "role"))
     if (
         actual_addresses != expected_addresses
         or actual_links != expected_links
         or PersonAddress.objects.filter(identity_id__in=rows).count() != len(rows)
     ):
         raise Conflict("Stored assignments differ from the reviewed mapping")
+    # A correct current link must not conceal missing or reassigned history.
+    for event in AffiliationChange.objects.filter(person_id__in=assignments):
+        if (
+            event.person_id not in expected_history
+            or event.actor_id != user.pk
+            or event.operation != "legacy"
+            or event.revision != 1
+            or event.before != []
+            or event.after != expected_history.pop(event.person_id)
+        ):
+            raise Conflict("Stored affiliation history differs from the reviewed mapping")
+    if expected_history:
+        raise Conflict("Stored affiliation history is incomplete")
     return len(people), len(actual_addresses), len(actual_links)
 
 

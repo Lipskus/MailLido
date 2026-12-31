@@ -294,3 +294,46 @@ def test_mapping_rejects_source_drift_without_count_changes(sample, monkeypatch,
     assert legacy._source_records([key for group in plan for key, _ in group]) == before
     assert not Person.objects.exists()
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["omitted", "actor", "revision", "before", "after", "operation"])
+def test_mapping_requires_the_reviewed_history_for_each_person(sample, monkeypatch, commit, defect):
+    from directory import legacy
+
+    user, plan = sample
+    other = get_user_model().objects.create_user(username="history-reviewer")
+    original = legacy.record_affiliations
+
+    def inject(actor, person, operation, before):
+        original(actor, person, operation, before)
+        events = AffiliationChange.objects.filter(person=person)
+        if defect == "omitted":
+            events.delete()
+        elif defect == "actor":
+            events.update(actor=other)
+        elif defect == "revision":
+            events.update(revision=2)
+        elif defect == "before":
+            events.update(before=events.get().after)
+        elif defect == "after":
+            snapshot = events.get().after
+            snapshot[0]["primary"] = False
+            events.update(after=snapshot)
+        else:
+            events.update(operation="update")
+
+    monkeypatch.setattr(legacy, "record_affiliations", inject)
+    with pytest.raises(Conflict, match="Stored affiliation history"):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert not Person.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+
+
+def test_mapping_without_company_does_not_invent_history(sample):
+    user, plan = sample
+    Contact.objects.update(company="", company_record=None)
+    assert map_legacy_contacts(user, plan, commit=True)["affiliations"] == 0
+    assert Person.objects.count() == 2
+    assert not AffiliationChange.objects.exists()

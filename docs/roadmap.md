@@ -2467,3 +2467,9 @@ W starym formularzu CSV ślad pokazuje pierwotną wartość już po wpisaniu, pr
 ### F3 · potwierdzone na 9c0952d
 
 9/9 zadań, backend 527/527, usługa publiczna 46/46, CRM 16/16 i odzyskiwanie 5/5. Wszystkie trzy kontrole integracyjne przeszły. Obejmują m.in. sprzeciw przy niedostępności CRM oraz wznowienie synchronizacji bez prób SMTP. Katalog v2 pozostaje w konfiguracji testowej.
+
+### F2 · 14 i 22, F3 · odczyt historii
+
+W oknie wiadomości rozdzielono DW i UDW, rozszerzono kartę i historię adresata o jego zadania, notatki i wysłane listy. Zmiana adresu przełącza kontekst. W edytorze kroku wybór PL/DE oraz A/B przełącza temat, treść i podgląd tekstowy. Każda kombinacja zachowuje własny szkic po odświeżeniu. Zapis alternatywy nie podmienia wspólnej wersji PL-A ani nie dopuszcza jej do partii. To nie jest eksperyment na rzeczywistych adresatach.
+
+W F3 kontrola migracji obejmuje rolę w firmie i odczyt historii dla każdej osoby. Dodano 12 prób przerwania transakcji po zmianie historii oraz przypadek bez firmy. Oczekują na wynik PostgreSQL.

@@ -1118,6 +1118,7 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(id===22&&!denied&&!dialog.open)displayCopy()
  if(id===21&&!denied&&$('.qualificationReview')){
   const {tab,index}=s.qualificationView||{}
   if(s.qualificationDraft?.mail===s.mail)field('reason').value=s.qualificationDraft.reason
@@ -1964,7 +1965,23 @@ document.addEventListener('input',e=>{
  if(id===2&&name==='memo')s[dialog.open?'callMemo':'cardMemo']=value
  if(id===62&&name==='code'){e.target.removeAttribute('aria-invalid');if(!s.recovery||!s.usedBackup)$('#codeError').textContent=''}
  if(id===63&&name==='email'&&s.requested){s.requested=false;clearTimeout(resetTick);delete s.resetAddress;persist();root.querySelector('[data-action=request]').disabled=false;root.querySelector('.mint')?.remove();root.querySelector('[data-action=request]').textContent='Wyślij link'}
- if(id===22&&['subject','text','custom','version'].includes(name)){
+ if(id===22&&!dialog.open&&['langEdit','variant','subject','text'].includes(name)){
+  if(name==='langEdit'||name==='variant'){
+   s.copyEdition=val('langEdit')+'-'+val('variant')
+   displayCopy()
+  }else{
+   s.copyDrafts??={}
+   const draft={subject:field('subject').value,text:field('text').value}
+   const saved=savedCopy(copyKey())
+   if(draft.subject===saved.subject&&draft.text===saved.text)delete s.copyDrafts[copyKey()]
+   else s.copyDrafts[copyKey()]=draft
+   $('#liveSubject').textContent=draft.subject
+   $('#copyStatus').textContent=copyKey()+' · '+(s.copyDrafts[copyKey()]?'Szkic':copyKey()==='PL-A'?'Wspólny krok':'Poza partią')
+  }
+  delete s.versionResult
+  persist()
+ }
+ if(id===22&&['langEdit','variant','subject','text','custom','version'].includes(name)){
   root.querySelector('.variantSamples')?.remove()
   delete s.versionResult
  }
@@ -2517,6 +2534,24 @@ function controls(){
   row(btn('signBatch','Zatwierdź próbę'),btn('runBatch','Uruchom próbę','primary')),
   heading('Odbiornik lokalny · '+(s.proofs||[]).length),
   ...(s.proofs||[]).map((p,i)=>'<details><summary>'+esc(p.kind+' · '+p.lang+' · '+p.address)+'</summary><pre class="source">To: '+esc(p.address)+'\nContent-Type: text/plain; charset=UTF-8\n\n'+esc(p.body)+'</pre>'+(p.document?'<details class="proofAttachment"><summary>Załącznik: Ustalenia.txt</summary><pre>'+esc(p.document)+'</pre></details>':'')+proofFile(p,i)+'</details>'))
+}
+function copyKey(){return s.copyEdition||'PL-A'}
+function savedCopy(key){
+ if(key==='PL-A')return {subject:s.fields[22]?.subject||offer,text:s.text||plain}
+ return s.copyAlternatives?.[key]||{subject:key.startsWith('DE')?'Einführung von Marina Keeper':offer,
+  text:key.startsWith('DE')?original('Cold mailing','DE'):s.text||plain}
+}
+function displayCopy(){
+ if(!field('text')||!$('#liveText'))return
+ const key=copyKey(),[language,variant]=key.split('-')
+ const copy=s.copyDrafts?.[key]||savedCopy(key)
+ field('langEdit').value=language
+ field('variant').value=variant
+ field('subject').value=copy.subject
+ field('text').value=copy.text
+ $('#liveSubject').textContent=copy.subject
+ $('#liveText').textContent=copy.text
+ $('#copyStatus').textContent=key+' · '+(s.copyDrafts?.[key]?'Szkic':key==='PL-A'?'Wspólny krok':s.copyAlternatives?.[key]?'Zapisano osobno · poza partią':'Propozycja · poza partią')
 }
 function invalidateContent(){
  if(id===22)delete s.versionResult
@@ -3118,7 +3153,13 @@ function recipientPanel(){
   ...sentLetters().filter(l=>l.to.toLowerCase()===address).map(l=>event(esc(l.subject),esc(l.body))),
   index===0?event('Zakupy dla Portu','Wniosek o cennik'):index===1?event('Biuro Portu','Odbiór dokumentów'):'Brak wcześniejszych wiadomości')
  if(address!==s.mail.toLowerCase())return stack(heading('Adresaci'),esc(address),'Brak jednoznacznego powiązania z kartą.')
- return columns([heading(esc(directoryName())),currentEmployer(),esc(s.mail),esc(s.phone),link(2,'Karta klienta'),link(1,'Otwórz wątek')],heading('Ostatni kontakt'),event('Odpowiedź Marty',quote,'10:38'),event('Krok 2',offer,'10:15'))
+ return columns([row(ava(directoryName(),'big'),stack(heading(esc(directoryName())),currentEmployer())),
+  row(icon('mail'),esc(s.mail)),row(icon('phone'),esc(s.phone)),'<hr>',heading('Firma'),currentEmployer(),'<hr>',
+  heading('Szansa sprzedaży'),relatedOffer(),tag(esc(s.stage)),'<hr>',link(2,'Karta klienta'),link(1,'Otwórz wątek')],
+  heading('Ostatni kontakt'),...sentLetters().filter(l=>l.to.toLowerCase()===address).slice(0,3).map(l=>event('Wiadomość wysłana',esc(l.subject),'',false,'mail')),
+  ...s.notes.slice(0,3).map(note=>event('Notatka wewnętrzna',esc(note),'',false,'file')),
+  s.task?event('Zadanie',esc(s.task.note||'Telefon do Marty'),esc(s.task.when||''),false,'phone'):'',
+  event('Odpowiedź Marty',quote,'10:38',false,'mail'),event('Krok 2',offer,'10:15',false,'mail'))
 }
 function directoryKey(){return id===5?'marta':'firm:'+(s.firmIndex??'new')}
 function sortDirectory(){
@@ -5337,7 +5378,9 @@ function screen(n){
  }))
  const sender=select('sender','Skrzynka',accounts())
  const detail=n===14?'<div id="recipientPanel">'+recipientPanel()+'</div>':''
- const preview=stack(heading('Podgląd · zwykły tekst'),'<p id="liveText" style="white-space:pre-wrap">'+esc(s.text||plain)+'</p>',tag('Śledzenie wyłączone'))
+ const preview=n===22?stack(between(heading('Podgląd · zwykły tekst'),'<small id="copyStatus" aria-live="polite"></small>'),
+  '<dl class="copyEnvelope"><dt>Od</dt><dd>'+esc(email)+'</dd><dt>Do</dt><dd>'+esc(s.mail)+'</dd><dt>Temat</dt><dd id="liveSubject"></dd></dl>','<p id="liveText" style="white-space:pre-wrap">'+esc(s.text||plain)+'</p>',tag('Śledzenie wyłączone')):
+  stack(heading('Podgląd · zwykły tekst'),'<p id="liveText" style="white-space:pre-wrap">'+esc(s.text||plain)+'</p>',tag('Śledzenie wyłączone'))
  const test=btn('test','Sprawdź ponownie')
  const dates=stack(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time'))
  switch(n){
@@ -5803,7 +5846,7 @@ function extra(a,k){
  }
  case 'filterLog':s.opFilter=val('opFilter');break
  case 'inspectStep':
-  if(field('text')&&(val('text')!==(s.text||plain)||val('subject')!==(s.fields[22]?.subject||offer)||val('custom')!==(s.custom||'')))return notice('Zapisz zmiany przed przejściem do innego kroku.')
+  if(field('text')&&(s.copyDrafts?.[copyKey()]||val('custom')!==(s.custom||'')))return notice('Zapisz zmiany przed przejściem do innego kroku.')
   s.inspectStep=+k;break
  case 'duplicateRow':
   s.importTab=2;s.duplicateRow=+k;location.hash=url(10);break
@@ -5869,6 +5912,7 @@ function extra(a,k){
   return
  }
  case 'adopt':
+  if(copyKey()!=='PL-A'||s.copyDrafts?.['PL-A'])return notice('Zapisz wspólny krok PL-A przed użyciem szablonu.')
   if(unresolved(s.template?.body||''))return notice('Uzupełnij pole personalizacji.')
   if(!s.template?.body.includes('STOP')||!s.template.body.includes('https://link.zespol.example/r/demo'))return notice('Uzupełnij STOP i adres rezygnacji w szablonie.')
   s.text=s.template.body;s.copyRevision=(s.copyRevision||1)+1
@@ -5879,6 +5923,7 @@ function extra(a,k){
   s.translationChoice=s.version+(a==='fallback'?' → PL · wszystkie 3 kroki':' · odbiorca pominięty')
   s.versionResult='';invalidateContent();break
  case 'variantCheck':
+  if(copyKey()!=='PL-A')return notice('Wróć do wspólnego kroku PL-A. Wersje robocze nie zmieniają partii.')
   if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
   if(val('subject')!==(s.fields[22]?.subject||offer)||val('text')!==(s.text||plain))return notice('Zapisz wersję przed sprawdzeniem.')
   if(val('custom')!==(s.custom||''))return notice('Zapisz wyjątek przed sprawdzeniem.')
@@ -6583,6 +6628,16 @@ function extra(a,k){
   if(id===22){
    if(unresolved(val('subject'))||unresolved(val('text')))return notice('Uzupełnij pole personalizacji.')
    if(!val('text').includes('STOP')||!val('text').includes('https://link.zespol.example/r/demo'))return notice('Zachowaj STOP i adres rezygnacji.')
+   if(!val('subject'))return notice('Uzupełnij temat.')
+   const key=copyKey()
+   if(s.copyDrafts)delete s.copyDrafts[key]
+   if(key!=='PL-A'){
+    s.copyAlternatives??={}
+    s.copyAlternatives[key]={subject:val('subject'),text:val('text')}
+    persist()
+    displayCopy()
+    return notice('Zapisano '+key+' poza bieżącą partią.')
+   }
    s.text=val('text');s.copyRevision=(s.copyRevision||1)+1;invalidateContent()
   }
   if(id===34){

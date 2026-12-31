@@ -3522,3 +3522,24 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
 .archiveGrid>section:nth-child(3)>.stack>h2{font-size:1.4em}
 .archiveGrid>section:nth-child(3) .mailtext{padding:1.2em .4em;line-height:1.65}
 .recoveredMail summary{cursor:pointer;color:var(--accent);padding-block:.6em}
+
+/* Plain-text editor and the independent recipient and preview columns. */
+main[data-screen="22"] .copyEnvelope dd{margin:0;font-weight:600}
+main[data-screen="22"] .copyEnvelope{display:grid;grid-template-columns:4em minmax(0,1fr);gap:.5em;padding-block:.9em;border-block:1px solid var(--line);overflow-wrap:anywhere}
+main[data-screen="22"] #liveText{padding:1em .3em;line-height:1.55;overflow-wrap:anywhere}
+main[data-screen="22"] #copyStatus{color:var(--accent);font-weight:600}
+main[data-screen="22"] .side button[data-action^="inspectStep:"]{position:relative;text-align:left;padding-left:2.9em;border-color:transparent;background:transparent}
+main[data-screen="22"] .side button[data-action^="inspectStep:"]::before{content:"";position:absolute;left:.88em;top:calc(50% - .49em);box-sizing:border-box;width:1em;height:1em;border:2px solid currentColor;border-radius:50%}
+main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{background:var(--sel);color:var(--accent);border-color:var(--accent)}
+.letterDesk #recipientPanel .row{overflow-wrap:anywhere;gap:.55em}
+.letterDesk #recipientPanel h2{font-size:1.08em}
+.letterDesk .letterHistory .event{padding-block:1em;border-bottom:1px solid var(--line)}
+.letterDesk #recipientPanel .stack hr{margin-block:1em}
+@media(min-width:1200px){
+ main[data-screen="22"] .workspace .module>section textarea[name=text]{min-height:20em;padding:1em;line-height:1.5}
+ .grid.letterDesk>section>.stack>.row:has([name=cc]){display:grid;grid-template-columns:1fr;gap:.5em}
+ .grid.letterDesk>section>.stack>.row:has([name=cc]) label{display:grid;grid-template-columns:5em 1fr;align-items:center}
+ .grid.letterDesk>section>.stack>.row:has([name=cc]) input{margin:0}
+ .grid.letterDesk>section>.stack>.row:last-child{padding-block:.9em;border-top:1px solid var(--line)}
+ .grid.letterDesk [data-action=compose]{order:-1;min-width:8.5em}
+}
