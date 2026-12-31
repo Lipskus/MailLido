@@ -83,7 +83,10 @@ def process_decision(request, handle, token, locale):
                 state.sequence += 1
                 Event.objects.create(sequence=state.sequence, handle=pref)
                 state.save(update_fields=["sequence"])
-    return preference_page(pref.locale, pref.opted_out, already)
+    selected = request.GET.getlist("lang")
+    language = selected[0] if len(selected) == 1 and selected[0] in COPY else pref.locale
+    cancelled = request.method == "GET" and request.GET.getlist("cancel") == ["1"]
+    return preference_page(language, pref.opted_out, already, cancelled=cancelled)
 
 
 @csrf_exempt

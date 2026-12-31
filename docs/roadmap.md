@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [1f3ae10](https://github.com/Lipskus/MailLido/actions/runs/52867726239) · 447/447 prób prototypu, **0/67 identycznych PNG**. [Foundation db7b31f](https://github.com/Lipskus/MailLido/actions/runs/52867114461) · 9/9 zadań, 397 testów backendu oraz 12 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [41b4dfc](https://github.com/Lipskus/MailLido/actions/runs/52868641120) · 451/451 prób prototypu, **0/67 identycznych PNG**. [Foundation f502a64](https://github.com/Lipskus/MailLido/actions/runs/52869600725) · 9/9 zadań, 398 testów backendu oraz 13 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -1807,3 +1807,11 @@ W lokalnej konfiguracji Django ekran 41 wystawia klucz na 15 minut. Po zmianie e
 ### F2 · 55 i 67 · próby 26–27
 
 Zmieniono odstępy tabel, szerokości kolumn i opis danych osobnej usługi rezygnacji. W ciemnym widoku strzałki przechodzą po widocznych sprawach w kolejności tabeli. Lokalnie 11 pozycji w obu kierunkach z przeładowaniem i powrotem do szkicu, kontrola szerokości 04/55/67 bez błędów. Na F3 [398 testów backendu](https://github.com/Lipskus/MailLido/actions/runs/52869600725/job/163671415147) przeszło, w tym wycofanie zmian po awarii audytu.
+
+### F2 · 41b4dfc i F3 · f502a64
+
+[451/451 prób](https://github.com/Lipskus/MailLido/actions/runs/52868641120). Ponowne obliczenia dla 67 par PNG i 59 powrotów potwierdziły liczniki. Brak przycięć badanych przycisków przy 360, 390, 1440 i 1920 px. [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/52869600725) potwierdziło m.in. odmowę po odwołaniu klucza i poprawny odczyt 15 tłumaczeń bez nowej decyzji.
+
+### F3 · U6 · ekran 53
+
+Do strony serwera publicznego dodano wybór języka i anulowanie bez skryptów i bez zapisywania decyzji. Lokalnie 15 języków × 4 stany × 2 szerokości wyrenderowanego HTML. Osobny test dwóch usług sprawdzi anulowanie i odrzucenie sprzecznych potwierdzeń w każdym języku. Wynik w toku.

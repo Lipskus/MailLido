@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
@@ -163,10 +164,20 @@ with tempfile.TemporaryDirectory(prefix="maillido-recipient-") as temporary:
                 assert capability not in document and str(localized.handle) not in document
                 assert str(localized.recipient_key) not in document
                 assert first.recipient not in document and other.sender not in document
+            with urllib.request.urlopen(page + "?cancel=1", timeout=3) as response:
+                assert response.status == 200 and b"<form" not in response.read()
+            malformed = urllib.request.Request(page, data=b"confirm=yes&confirm=no", method="POST")
+            try:
+                urllib.request.urlopen(malformed, timeout=3)
+            except urllib.error.HTTPError as error:
+                assert error.code == 400
+                error.close()
+            else:
+                raise AssertionError("Conflicting confirmation was accepted")
             assert marketing_allowed(client, localized)
         reconcile(client)
         assert SyncState.objects.get().cursor == 1
-        print(f"PASS: {len(LABELS)} localized GET pages, no new decisions")
+        print(f"PASS: {len(LABELS)} localized prompts, cancellations and ambiguous confirmations, no new decisions")
         processes[0].terminate()
         processes[0].wait(timeout=10)
         assert not marketing_allowed(client,second)

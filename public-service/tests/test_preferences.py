@@ -177,3 +177,22 @@ def test_invalid_link_language_depends_only_on_browser(client):
         assert reply.status_code == 404
         assert "Nieprawidłowy link" in reply.content.decode()
         assert b"<form" not in reply.content and data["handle"].encode() not in reply.content
+
+
+@pytest.mark.parametrize("locale", "pl en de ru tr lt lv it fr es uk nl cs sk pt".split())
+def test_reader_language_and_cancel_do_not_change_preference(client, locale):
+    from preferences.pages import COPY, LANGUAGES
+
+    data, url = registration(client, "pl")
+    page = client.get(url, {"lang": locale}).content.decode()
+    assert COPY[locale][0] in page and LANGUAGES[locale][1] in page
+    assert data["handle"] not in page and url.split("/")[-2] not in page
+    cancelled = client.get(url, {"lang": locale, "cancel": "1"}).content.decode()
+    assert LANGUAGES[locale][2] in cancelled and "<form" not in cancelled
+    pref = Preference.objects.get()
+    assert not pref.opted_out and pref.locale == "pl" and not Event.objects.exists()
+    assert COPY["pl"][0] in client.get(url + "?lang=de&lang=en").content.decode()
+    saved = client.post(url + "?lang=" + locale, {"confirm": "yes"})
+    assert COPY[locale][2] in saved.content.decode()
+    assert COPY[locale][3] in client.get(url, {"lang": locale, "cancel": "1"}).content.decode()
+    assert Event.objects.count() == 1
