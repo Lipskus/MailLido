@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/legacy-csv/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["legacy_csv_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/legacy-csv/{key}/undo/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["legacy_csv_undo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/mailboxes/": {
         parameters: {
             query?: never;
@@ -572,6 +604,20 @@ export interface components {
             language: "pl" | "en" | "de" | "tr" | "ru" | "lt" | "lv" | "it" | "fr" | "es" | "uk" | "nl" | "cs" | "sk" | "pt" | "";
             addresses: string[];
         };
+        CreateOnly: {
+            csv: string;
+            mapping?: {
+                [key: string]: string;
+            };
+            /**
+             * @description * `skip` - skip
+             * @default skip
+             * @enum {string}
+             */
+            duplicate_policy: "skip";
+            /** Format: uuid */
+            request_key: string;
+        };
         Definition: {
             name: string;
             members?: string[];
@@ -617,6 +663,10 @@ export interface components {
             custom: {
                 [key: string]: unknown;
             };
+        };
+        ImportCounts: {
+            created: number;
+            skipped: number;
         };
         IssuedKey: {
             /** Format: uuid */
@@ -827,6 +877,23 @@ export interface components {
             revision: number;
             rules: unknown;
             members: string[];
+        };
+        Undo: {
+            /**
+             * @description * `preview` - preview
+             *     * `confirm` - confirm
+             * @enum {string}
+             */
+            action: "preview" | "confirm";
+            /** Format: uuid */
+            preview?: string;
+        };
+        UndoCounts: {
+            /** Format: uuid */
+            preview?: string;
+            eligible?: number;
+            trashed?: number;
+            kept: number;
         };
         Window: {
             days: number;
@@ -1164,6 +1231,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Subject"];
+                };
+            };
+        };
+    };
+    legacy_csv_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOnly"];
+                "application/x-www-form-urlencoded": components["schemas"]["CreateOnly"];
+                "multipart/form-data": components["schemas"]["CreateOnly"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCounts"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCounts"];
+                };
+            };
+        };
+    };
+    legacy_csv_undo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Undo"];
+                "application/x-www-form-urlencoded": components["schemas"]["Undo"];
+                "multipart/form-data": components["schemas"]["Undo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UndoCounts"];
                 };
             };
         };

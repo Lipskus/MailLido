@@ -13,7 +13,8 @@ from django.test import Client, override_settings
 
 from accounts.models import AuditEvent, Membership, Organization
 from contacts.models import Company, Contact, ContactNote, OutboundBlock
-from directory.models import Receipt
+from directory.legacy import apply_legacy_review, review_legacy_contacts
+from directory.models import PersonAddress, Receipt
 from recipient_control.models import Suppression
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.urls("directory.urls")]
@@ -155,3 +156,27 @@ def test_legacy_csv_owner_rights_replay_and_recreated_contact():
     Membership.objects.filter(user=user).update(role="admin")
     assert post(client, undo, confirm).json() == {"trashed": 4, "kept": 1}
     assert Contact.objects.get(state="active").pk == replacement.pk
+
+
+def test_mapping_after_preview_requires_review_and_keeps_the_mapped_address():
+    org = Organization.objects.create(name="Port")
+    actor, client = account(org, "adam")
+    data = payload()
+    undo = f"{base}{data['request_key']}/undo/"
+    assert post(client, base, data).status_code == 201
+    preview = post(client, undo, {"action": "preview"}).json()
+    item = Contact.objects.get(name="edit")
+    plan = [[(item.pk, item.revision)]]
+    counts, confirmation = review_legacy_contacts(actor, plan)
+    assert apply_legacy_review(actor, plan, confirmation) == counts
+    confirm = {"action": "confirm", "preview": preview["preview"]}
+    assert post(client, undo, confirm).status_code == 409
+    assert Contact.objects.filter(state="active").count() == 5
+    revised = post(client, undo, {"action": "preview"}).json()
+    assert revised["eligible"] == 4
+    confirm["preview"] = revised["preview"]
+    assert post(client, undo, confirm).json() == {"trashed": 4, "kept": 1}
+    remaining = Contact.objects.get(state="active")
+    assert remaining.pk == item.pk
+    link = PersonAddress.objects.get(identity_id=item.pk)
+    assert link.person.affiliations.get().company_id == remaining.company_record_id

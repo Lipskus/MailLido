@@ -332,6 +332,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/Subject'
           description: ''
+  /api/v2/legacy-csv/:
+    post:
+      operationId: legacy_csv_create
+      tags:
+      - legacy-csv
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOnly'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateOnly'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateOnly'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportCounts'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportCounts'
+          description: ''
+  /api/v2/legacy-csv/{key}/undo/:
+    post:
+      operationId: legacy_csv_undo_create
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - legacy-csv
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Undo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Undo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Undo'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UndoCounts'
+          description: ''
   /api/v2/mailboxes/:
     get:
       operationId: mailboxes_list
@@ -1232,6 +1297,30 @@ components:
       - addresses
       - key
       - name
+    CreateOnly:
+      type: object
+      properties:
+        csv:
+          type: string
+          maxLength: 500000
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 160
+        duplicate_policy:
+          enum:
+          - skip
+          type: string
+          description: '* `skip` - skip'
+          x-spec-enum-id: 5d216dc3ef00491b
+          default: skip
+        request_key:
+          type: string
+          format: uuid
+      required:
+      - csv
+      - request_key
     Definition:
       type: object
       properties:
@@ -1360,6 +1449,16 @@ components:
       - custom
       - key
       - revision
+    ImportCounts:
+      type: object
+      properties:
+        created:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - created
+      - skipped
     IssuedKey:
       type: object
       properties:
@@ -1863,6 +1962,37 @@ components:
       - name
       - revision
       - rules
+    Undo:
+      type: object
+      properties:
+        action:
+          enum:
+          - preview
+          - confirm
+          type: string
+          description: |-
+            * `preview` - preview
+            * `confirm` - confirm
+          x-spec-enum-id: e229639f2df79007
+        preview:
+          type: string
+          format: uuid
+      required:
+      - action
+    UndoCounts:
+      type: object
+      properties:
+        preview:
+          type: string
+          format: uuid
+        eligible:
+          type: integer
+        trashed:
+          type: integer
+        kept:
+          type: integer
+      required:
+      - kept
     Window:
       type: object
       properties:
