@@ -50,7 +50,7 @@ test('21 · simulation and execution agree for an archived contact, restore perm
  const archive='/f2/#/blokady-i-archiwum'
  const rules='/f2/#/automatyzacje'
  const hit=(k:string)=>page.locator('[data-action="'+k+'"]').click({timeout:6000})
- await page.goto(archive)
+ await page.goto(archive);await page.locator('[data-archive-contact]').click()
  await hit('archivePerson')
  await page.goto(rules)
  await hit('simulate')
@@ -60,7 +60,7 @@ test('21 · simulation and execution agree for an archived contact, restore perm
  await page.goto('/f2/#/decyzje-i-wykonania')
  await expect(page.locator('.decisionDesk')).toContainText('Ostatnie wykonania (0)')
  await expect(page.locator('.decisionDesk')).toContainText('Ostatnie błędy wykonania (1)')
- await page.goto(archive)
+ await page.goto(archive);await page.locator('[data-archive-contact]').click()
  await hit('archivePerson')
  await page.goto(rules)
  await hit('applyRule')

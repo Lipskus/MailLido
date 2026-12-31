@@ -5102,3 +5102,18 @@ main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowr
 .searchDesk .resultQuery input[name=local]{width:100%;margin:0;padding-inline:2.55em}
 .searchDesk .resultQuery input::placeholder{color:inherit;opacity:1}
 .searchDesk .resultQuery [data-action=resetSearch]{position:absolute;inset:2px 2px 2px auto;min-height:0;width:1.9em;font-size:1.22em;line-height:1;padding:0}
+
+.grid.restrictions>section>.stack:first-child{border-top:0;padding-top:0}
+.grid.restrictions .blockTable td{padding-block:.42em}
+.grid.restrictions .blockTable td:first-child button{padding-inline:.25em}
+@media(min-width:1200px){
+ .grid.restrictions>section:has(.blockTable){padding-top:.6em}
+ .grid.restrictions>section>.stack>.row:has([name=blockTerm]){font-size:.92em;grid-template-columns:1.55fr 1.15fr 1fr 1fr 1fr auto auto}
+ .grid.restrictions .blockTable{margin-top:.65em}
+}
+
+.domainDesk .domainChecks{min-width:0}
+.domainDesk section .domainChecks .scroll td:nth-child(n){color:inherit}
+.domainDesk .domainChecks td{overflow-wrap:anywhere}
+.domainDesk .domainChecks h2{overflow-wrap:anywhere}
+.domainDesk #dkimPreview:not(:empty){background:var(--soft)}

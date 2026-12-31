@@ -367,7 +367,7 @@ test('31 · po scaleniu i ponownym wejściu stary link blokuje obie serie osobis
  await hit(page,'unsubscribe')
  await page.reload()
  await expect(page.locator('main')).not.toContainText('@')
- await go('blokady-i-archiwum')
+ await go('blokady-i-archiwum');await page.locator('[data-archive-contact]').click()
  await hit(page,'archivePerson')
  await hit(page,'archivePerson')
  for(const action of ['resumeDE','resumePerson']){

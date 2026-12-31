@@ -3289,6 +3289,7 @@ function filteredBlocks(){
   (!filters.scope||filters.scope==='Dowolny'||filters.scope===(r.scope||'Marketing'))&&
   (!filters.state||filters.state==='Wszystkie'||(filters.state==='Archiwum')===(r.key==='archive')))
  }
+const personalArchive=()=>id===12&&location.hash===url(12)+'?contact=0'&&!limited()&&!delegate&&!s.withdrawn
 function restrictionDesk(){
  const filters=s.restrictionFilters||{}
  const filtered=filteredBlocks()
@@ -3339,7 +3340,7 @@ function extraPanel(n){
 
  case 45:return stack(heading('Pierwsze pobranie'),between('Do odpowiedzi',inboxWork(selectedMailbox())),tag('Pobrane: '+(s.mailHistory?.[selectedMailbox()]||0)+' / 1200'),s.mailHistory?.[selectedMailbox()]===1200?'Pobieranie zakończone':btn('fetchHistory','Pobierz kolejną partię'),...people.slice(0,(s.mailHistory?.[selectedMailbox()]||0)/300).map(([name,,subject],k)=>btn('pastLetter:'+k,esc(name+' · '+subject))),link(1,'Otwórz pocztę'))
  case 51:return stack(heading('Synchronizacja decyzji'),btn('edge',s.edgeOff?'Połącz ponownie':'Odłącz synchronizację'),s.edgeOff?'Synchronizacja zatrzymana':'Połączono',pendingDecisions()?'Oczekujące decyzje: '+pendingDecisions():'Potwierdzone decyzje: '+Number(s.confirmedDecisions||0))
- case 12:return stack(heading(esc(directoryName())),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
+ case 12:return stack(heading(esc(directoryName())),esc(s.mail),link(2,'Karta kontaktu'),btn('archivePerson',s.archived?'Przywróć kontakt':'Archiwizuj kontakt'),s.archived?'Kontakt w archiwum':s.personPaused?'Udział wstrzymany':'Kontakt aktywny',
  table('Kampania|Stan udziału',[
  ['Porty',participation(s.personPaused,'resumePerson')],
  ['Mariny DE',participation(s.dePaused,'resumeDE')]]))
@@ -6075,14 +6076,17 @@ function auditTarget(item){
  if(item.source==='mailbox'&&mailboxes().includes(item.object))return btn('boxLimits:'+mailboxes().indexOf(item.object),'Synchronizacja i limity')
  return ''
 }
-function auditSelection(){
- const history=[...(s.changes||[]),
+function auditHistory(){
+ return [...(s.changes||[]),
   {time:'10:41',actor:adam,action:'Zlecenie telefonu',object:ewa,before:'Brak zadania',after:'Telefon do Marty',result:'Zapisano'},
   {time:'10:00',actor:adam,action:'Uprawnienia Ewy',object:ewa,before:'Brak dostępu',after:'Odczyt firm',result:'Zapisano'},
   {time:'09:45',actor:adam,action:'Utworzenie konta Ewy',object:ewa,before:'Zaproszenie',after:'Aktywne konto',result:'Zapisano'},
   ...networkSamples.map(([time,action,after])=>({source:'network',actor:'System',time,action,object:action.includes('VPN')?'NetBird':action.includes('dostępu')?'Cloudflare Access':'Punkt publiczny',before:'Kontrola połączenia',after,result:after==='Przekroczony czas'?'Błąd':'Sukces'})),
   ...senderDomains.map(object=>({source:'domain',actor:'System',time:dnsSampleTime,action:'Kontrola DKIM',object,before:'Selektor ml1',after:'Brak rekordu dla ml1',result:'Ostrzeżenie'})),
   ...Object.entries(mailboxSamples).map(([object,time])=>({source:'mailbox',actor:'System',time,action:'Kontrola odbioru',object,before:'Test odbioru',after:'Połączona',result:'Sukces'}))]
+}
+function auditSelection(){
+ const history=auditHistory()
  const query=s.auditQuery||''
  const keys={actor:'Wykonawca',object:'Obiekt',action:'Operacja',result:'Wynik'}
  const {from,to}=s.auditFilters||{}
@@ -6178,13 +6182,18 @@ function domainDesk(intro){
  const label=result?.found?'Znaleziono rekord DKIM':selector?'Brak DKIM':'Brak selektora'
  const dkim=entry=>entry?.found?tag('OK'):'<span class="dkimWarning">'+(entry?.selector===''?'Pominięto':'Brak')+'</span>'
  const rows=senderDomains.map((name,i)=>[btn('domainRow:'+i,name,i===k?'current':'flat'),'OK',dkim(s.domainChecks?.[i]),'OK','OK','OK',s.domainChecks?.[i]?.at||dnsSampleTime])
+ const checks=auditHistory().filter(item=>item.source==='domain'&&item.object===domain&&item.action==='Kontrola DKIM').slice(0,5)
+ const recent='<div class="domainChecks">'+heading('Ostatnie kontrole DKIM · '+domain)+table('Kiedy|Wykonawca|Selektor|Odczyt|Wynik',checks.map(item=>[
+  esc(item.day||'21.01.2025')+' '+esc(item.time),esc(item.actor),esc(item.before.replace(/^Selektor /,'')),esc(item.after),
+  item.result==='Sukces'?tag('Sukces'):'<span class="dkimWarning">'+esc(item.result)+'</span>'
+ ]))+'</div>'
  const records=stack(between(heading('Domeny nadawców'),link(43,'Skrzynki')),table('Domena nadawcy|SPF|DKIM|DMARC|MX|TLS|Ostatni test',rows),
   heading('Domena linku publicznego'),'<div class="publicDomain">'+between('link.zespol.example',s.edgeOff?'<span class="tag mailProblem">Brak połączenia</span>':tag('Połączono'),link(51,'Sprawdź połączenie'))+'</div>',
   '<div class="domainServices">'+stack(heading('Skrzynki nadawcze'),...accounts().filter(address=>address.split('@')[1]===domain).map(address=>row(ava(address),esc(address))),accounts().some(address=>address.split('@')[1]===domain)?'':'Brak powiązanych skrzynek')+
-   stack(heading('Powiązane usługi'),link(52,'Certyfikaty TLS'),link(50,'Dziennik audytu'))+'</div>')
+   stack(heading('Powiązane usługi'),link(52,'Certyfikaty TLS'),link(50,'Dziennik audytu'))+'</div>',recent)
  const details=stack(heading(domain),heading('Wynik diagnostyki'),
   ...[['SPF','Poprawny'],['DKIM',result?.found?'Rekord dla '+esc(selector):selector?'Brak rekordu dla '+esc(selector):'Nie wykonano kontroli'],['DMARC','Polityka: quarantine'],['MX','Jeden rekord'],['TLS','STARTTLS']].map(([key,v])=>between(key,v)),
-  '<hr>',heading(label),input('selector','Selektor',selector),
+  '<hr>',heading(result?.found?label:'<span class="dkimWarning">'+label+'</span>'),input('selector','Selektor',selector),
   '<small>Symulacja DNS · selektor demo ma rekord tylko w domenie zespol.example.</small>',
   '<div id="dkimPreview" aria-live="polite"></div>',btn('test','Sprawdź ponownie','primary'),s.log[47]?'<p data-dkim-result class="'+(result?.found?'tag':'warning')+'">'+esc(s.log[47])+'</p>':'')
  return intro+grid(records,details,'domainDesk')
@@ -6394,9 +6403,14 @@ function screen(n){
   }
   return header+'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+grid(left+extraPanel(n)+sections.main,log+right,'module')+'</div>'
  }
+ if(n===12&&personalArchive())return intro+grid(stack(link(12,'← Blokady i archiwum'),heading('Archiwizacja kontaktu'),extraPanel(n)),
+  stack(heading('Skutki archiwizacji'),'Archiwizacja wstrzymuje udział tej osoby w obu kampaniach. Przywrócenie kontaktu nie wznawia wysyłki ani nie usuwa sprzeciwu.',restrictionHistory({person:0})),'module restrictions')
  if(n===12)return intro+'<div class="restrictionTabs">'+
-  ['Blokady','Archiwum'].map((name,i)=>btn('restrictionView:'+i,name,(s.restrictionFilters?.state==='Archiwum')===!!i?'current':'flat')).join('')+
-  link(13,'Duplikaty')+link(5,'Kontakty')+spacer+(s.withdrawn||limited()||delegate?tag('Eksport zablokowany'):btn('exportBlocks',icon('upload')+' Eksport CSV'))+'</div>'+grid(stack(left,extraPanel(n)),stack(right,sections.main,sections.detail),'module restrictions')
+  ['Blokady','Archiwum','Wszystkie'].map((name,i)=>{
+   const active=(s.restrictionFilters?.state||'Wszystkie')===['Blokada','Archiwum','Wszystkie'][i]
+   return btn('restrictionView:'+i,name,active?'current':'flat').replace('<button','<button aria-pressed="'+active+'"')
+  }).join('')+
+  link(13,'Duplikaty')+link(5,'Kontakty')+(s.withdrawn||limited()||delegate?'':'<a data-archive-contact href="'+url(12)+'?contact=0">Archiwizacja kontaktu</a>')+spacer+(s.withdrawn||limited()||delegate?tag('Eksport zablokowany'):btn('exportBlocks',icon('upload')+' Eksport CSV'))+'</div>'+grid(left,stack(right,sections.main,sections.detail),'module restrictions')
  if(n===24)return intro+'<div class="scheduleContext">'+row(link(20,'Porty · Przygotowanie'),link(21,'Segment · Porty'),icon('clock'),'Poniedziałek – piątek · 09:00–16:00',spacer,link(26,'Plan wysyłek'))+'</div>'+grid(left+extraPanel(n)+'<div class="slotControls">'+slotPanel()+'</div>',weeklyForecast()+log+right+savedSlot(),'module scheduleDesk')
  if(n===46){
   const boxes=stack(between(heading('Skrzynki / tożsamości'),link(44,'＋ Dodaj')),
@@ -7547,7 +7561,7 @@ function extra(a,k){
   s.restrictionFilters={term:val('blockTerm'),reason:val('blockReason'),origin:val('blockOrigin'),scope:val('blockScope'),state:val('blockState')}
   break
  case 'restrictionView':
-  s.restrictionFilters={state:+k?'Archiwum':'Blokada'}
+  s.restrictionFilters={state:['Blokada','Archiwum','Wszystkie'][+k]||'Wszystkie'}
   delete s.restrictionKey
   break
  case 'exportBlocks':{
@@ -7571,10 +7585,12 @@ function extra(a,k){
  case 'clearBlocks':delete s.restrictionFilters;delete s.restrictionKey;break
  case 'pickBlock':s.restrictionKey=k;break
  case 'archivePerson':
+  if(!personalArchive())return
   recordRestriction(s.archived?'Przywrócenie bez wznowienia':'Archiwizacja kontaktu')
   s.archived=!s.archived;s.personPaused=s.dePaused=true
   s.approved=s.exception=false;delete s.fields[21];delete s.qualificationDraft;break
  case 'resumeDE':case 'resumePerson':
+  if(!personalArchive())return
   if(s.stop||s.archived||s.unsub||directHold(s.mail)||s.blockedPeople?.includes(0))return notice('Blokada kontaktu nie pozwala wznowić udziału.')
   recordRestriction(a==='resumeDE'?'Wznowienie · Mariny DE':'Wznowienie · Porty')
   if(a==='resumeDE')s.dePaused=false

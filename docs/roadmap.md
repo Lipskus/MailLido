@@ -4,6 +4,8 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
+**W trakcie kontroli.** Na 58 ujednolicono adresy w katalogu, wyszukiwarce i poczcie. Na 12 operacje na kontakcie są oddzielone od podglądu blokad, a na 47 historia DKIM dotyczy wybranej domeny. Lokalnie przeszły próby archiwizacji i diagnostyki. [Foundation cf27e04](https://github.com/Lipskus/MailLido/actions/runs/53047807689) zakończyło 9/9 zadań. Poniższe pomiary wizualne dotyczą poprzedniej wersji.
+
 [Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [297736e](https://github.com/Lipskus/MailLido/actions/runs/53045060785) · 715/715 prób prototypu, **0/67 identycznych PNG**, średnio 13,41% dużych różnic. [Foundation 297736e](https://github.com/Lipskus/MailLido/actions/runs/53045060873) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Dwa pakiety prac
