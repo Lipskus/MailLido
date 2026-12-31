@@ -1891,3 +1891,7 @@ Przeciągnięcie etapu otwartego wyświetla kolejność do potwierdzenia. Można
 ### F2 · 59 · ponowne porównanie obu oryginałów
 
 W oczekiwanym podpisie po zmianie pozostała dodatkowa kropka. Lokalnie porównano oba pełne listy po ponowieniu. Każdy zawiera jeden adres, nagłówek text/plain, treść i podpis bez końcowej kropki. Po zmianie rodzaju trzy warianty marketingowe nadal zatrzymuje niedostępna usługa. [Foundation 6d78c90](https://github.com/Lipskus/MailLido/actions/runs/52874764118) zakończyło 9/9 zadań.
+
+### F2 · 57 · lista kontrolna aktualizacji i powroty do 12
+
+Cztery wskaźniki wynikają ze stanu próbki, wersji obu usług, wybranej pary kopii i miejsca. Zmiana pary wymaga nowej kontroli miejsca. Plan nie zmienia stanu kolejki, dopiero rozpoczęcie próby przełącza ją na pauzę. Przećwiczono lokalnie także awarię po zmianie schematu i wycofanie obu usług. Wejście bez aktywnego elementu nie przenosi już fokusu na całą stronę. Przy powrocie do blokad klawisz Tab nadal otwiera skrót do treści.

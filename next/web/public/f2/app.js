@@ -1169,10 +1169,11 @@ function reveal(selector){
 }
 function navigate(){
  panelOrigin=null;const previous=id;dialog.close()
+ const moveFocus=previous&&document.activeElement!==document.body
  const params=new URLSearchParams(location.hash.split('?')[1])
  const box=params.get('box')
  s.inboxAccount=location.hash.startsWith(url(1))&&box!==null?mailboxes()[Number(box)]||'':''
- taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;if(previous)root.focus({preventScroll:true});window.scrollTo(0,0)
+ taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;if(moveFocus)root.focus({preventScroll:true});window.scrollTo(0,0)
  if(id===62&&s.recovery&&s.usedBackup&&field('code')){
   field('code').setAttribute('aria-invalid','true')
   field('code').focus({preventScroll:true})
@@ -3466,29 +3467,38 @@ function releaseDesk(){
  const plan=s.updatePlan
  const capacity=s.spaceCheck?.key===key?s.spaceCheck:null
  const versions=[['1.0','Pierwsze stabilne wydanie','2025-01-15'],['0.9','Ulepszenia działania i poprawki','2024-12-10'],['0.8','Nowe opcje w kampaniach','2024-11-05']]
- const source=stack(item('archive','GitHub Releases','Przykładowe wydania obu usług. Wybierz zgodne wersje przed zaplanowaniem prac.',
-  '<small>Kolejność próbna · CRM 1.1 → usługa rezygnacji 1.1 → kontrola starych linków.</small>',
+ const source=stack(item('archive','GitHub Releases','Przykładowe wydania obu usług. Przed aktualizacją sprawdź ich zgodność.',
   s.badRelease?btn('retryRelease','Sprawdź zgodną parę'):btn('badRelease','Sprawdź niezgodne wydanie')),
-  box(table('Usługa|Wersja|Dostępna',[['Prywatny CRM','1.0','1.1'],['Usługa rezygnacji','1.0',s.badRelease?'0.9':'1.1']])),
+  box(icon('database'),table('Usługa|Wersja|Dostępna',[['Prywatny CRM','1.0','1.1'],['Usługa rezygnacji','1.0',s.badRelease?'0.9':'1.1']])),
   item('clock','Historia aktualizacji',...versions.map(([v,label,date])=>row(tag(v),stack(label,'<small>'+date+'</small>')))))
- const checks=stack(item('chat','Zmiany w wydaniu 1.1',mint(stack('<b>Lepsza synchronizacja</b>','Uzgadnianie danych między usługami.','<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.'))),
-  item('file','Kontrola zgodności',between('Integralność pakietu',tag(s.releaseFault?'Sprawdź':'OK')),
+ const marker=(ok,label)=>'<div class="releaseCheck" data-ready="'+ok+'"><span aria-hidden="true">'+(ok?icon('check'):'')+'</span><b>'+label+'</b></div>'
+ const compatible=!s.badRelease
+ const checks=stack(item('chat','Zmiany w wydaniu 1.1',
+   row(icon('check'),stack('<b>Lepsza synchronizacja</b>','Szybsze uzgadnianie danych między usługami.')),
+   row(icon('check'),stack('<b>Większa kontrola rezygnacji</b>','Dokładniejsze rozliczanie decyzji odbiorców.'))),
+  item('file','Lista kontrolna przed aktualizacją',marker(!s.releaseFault,'Integralność pakietu'),
+   s.releaseFault?'<p class="restoreWarning">'+esc(s.releaseFault)+'</p>':'',
    '<details><summary>Pochodzenie i zgodność linków</summary>'+stack(
-    'Próbka wydania GitHub · bez pobierania plików.',
+    'Próbka wydania GitHub · bez pobierania plików. CRM 1.1 → usługa rezygnacji 1.1 → kontrola starych linków.',
     btn('releaseFault:source','Symuluj nieznane źródło'),btn('releaseFault:link','Symuluj niedziałający stary link'),
     btn('releaseFault:clear','Przywróć zgodną próbkę'))+'</details>',
-   s.badRelease?'<p role="alert">Wersje niezgodne · aktualizacja wstrzymana. Wybierz usługę rezygnacji 1.1 dla CRM 1.1.</p>':between('Zgodność wersji',tag('OK')),
-   heading('Kopie obu usług · '+esc(key)),trialResult(key),link(56,'Sprawdź kopie'),
-   between('Wolne miejsce',link(54,'Sprawdź stan systemu')),
+   marker(compatible,'Zgodność wersji'),
+   s.badRelease?'<p role="alert">Wersje niezgodne · aktualizacja wstrzymana. Wybierz usługę rezygnacji 1.1 dla CRM 1.1.</p>':'Obie usługi w wersji 1.1',
+   marker(!!pairChecks(key)?.ok,'Kopie obu usług · '+esc(key)),trialResult(key),link(56,'Sprawdź kopie'),
+   marker(!!capacity&&capacity.free>=capacity.required,'Wolne miejsce'),link(54,'Sprawdź stan systemu'),
    capacity?'Próba · wolne '+capacity.free+' GB · wymagane '+capacity.required+' GB':'',
    row(btn('checkSpace','Sprawdź miejsce w symulacji'),btn('largeRelease','Symuluj większy pakiet','flat'))))
  const window=s.releaseWindow||{date:shiftDate(localClock(Date.now(),'Europe/Warsaw').slice(0,10),1),time:'02:00'}
+ const queueState=!s.campaign?'wstrzymana':s.broken||s.replyDown||s.edgeOff||s.unknown||pendingDecisions()||s.withdrawn?'zablokowana':'aktywna'
+ const pauseText=maintenanceLocked()?'Pauza trwa do zakończenia kontroli.':plan?
+  (blocked||plan.key!==key?'Plan wstrzymany · bez zmiany kolejki.':plan.ms<=Date.now()?'Termin minął bez zmiany kolejki.':'Zaplanowano pauzę. Kolejka bez zmian do rozpoczęcia próby.'):
+  'Wybór terminu nie zmienia stanu kolejki.'
  const service=stack(item('date','Okno serwisowe','Termin obu usług · Europe/Warsaw',
   row(input('date','Data',window.date,'date'),input('time','Godzina',window.time,'time')),
   '<p id="releaseTimeError" aria-live="polite" class="restoreWarning">'+esc(releaseTime(window.date,window.time).error||'')+'</p>'),
-  item('clock','Kolejka wysyłek',mint('Planowana pauza na czas aktualizacji. Wybór terminu nie zmienia stanu kolejki.'),s.campaign?'Bieżący stan · aktywna':'Bieżący stan · wstrzymana'),
-  item('archive','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
-  '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">Zaplanuj aktualizację</button>',
+  item('clock','Kolejka wysyłek',row(icon('clock'),'<span data-release-queue>Bieżący stan · '+queueState+'</span>'),pauseText),
+  item('shield','Plan wycofania','Powrót obu usług do 1.0 z wcześniej przygotowanej pary kopii. Przed wznowieniem uzgodnij usunięcia, rezygnacje i nierozliczone wysyłki.'),
+  '<button class="primary full" data-action="scheduleDemo" '+(blocked||plan?'disabled':'')+' aria-describedby="releaseGate">'+icon('date')+' Zaplanuj aktualizację</button>',
   '<p id="releaseGate">'+(blocked||'Symulacja · bez instalacji lub zatrzymania usług.')+'</p>',
   plan?box(heading('Plan próbny · '+esc(plan.key)),esc(plan.date+' · '+plan.time+' · Europe/Warsaw'),
    blocked||plan.key!==key?'Plan wstrzymany · ponownie sprawdź parę.':plan.ms<=Date.now()?'Termin minął · bez wykonania':
