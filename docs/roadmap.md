@@ -2325,3 +2325,7 @@ Dziennik umożliwia wybór obu granic daty lub jednej z nich, obiektu, wykonawcy
 ### F2 · 48–49 · uprawnienia, aktywność i zaproszenie
 
 Macierz roli pokazuje dodawane i odbierane prawa Ewy oraz wynik dla firm przed zapisem. Uprawnienie do wątku i skutki cofnięcia delegacji Adama są osobne. Zapisany szkic zaproszenia pokazuje „Nie wysłano”. Wysłana w symulacji wersja ma czas wystawienia. Ostatnia aktywność w wierszu użytkownika pochodzi z dziennika wykonawcy. Brak wpisu oznaczono kreską. Dodano sprawdzenie porzucenia zmian i rozszerzono próby zaproszeń o czas oraz przyjęcie. Weryfikacja w toku.
+
+### F3 · 41, 42 i 59 · ponowne sprawdzenie przed kolejnym krokiem
+
+W pilotażu katalogu drugi krok sprawdza spotkania i szanse tej samej osoby również pod drugim adresem. Nowa szansa, zmiana wersji objętej decyzją, wygrana i kolejne spotkanie wstrzymują udział. Dodano siedem przypadków z odbiornikiem lokalnym, kontrolą liczby prób i ponownym wywołaniem pracownika. Testy w toku.

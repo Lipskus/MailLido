@@ -169,13 +169,7 @@ def reserve_first_contact(user, person_id, intent_id, *, decision=None):
 
     policy = ContactWindow.objects.filter(organization_id=org).first()
     since = timezone.now() - timedelta(days=policy.days if policy else 14)
-    meetings = Task.objects.filter(
-        Q(contact_id__in=identities)
-        | Q(thread__contact_id__in=identities)
-        | Q(opportunity__contact_id__in=identities),
-        duration_minutes__gt=0,
-    )
-    if meetings.filter(Q(completed_at=None) | Q(completed_at__gt=since)).exists():
+    if recent_meetings(identities, since).exists():
         return "review"
     attempts = SendAttempt.objects.filter(intent__in=other)
     if attempts.filter(state__in=["submitting", "unknown"]).exists():
@@ -274,6 +268,15 @@ def qualify_candidates(user, campaign_id, identifiers):
     return results
 
 
+def recent_meetings(identities, since):
+    return Task.objects.filter(
+        Q(contact_id__in=identities)
+        | Q(thread__contact_id__in=identities)
+        | Q(opportunity__contact_id__in=identities),
+        duration_minutes__gt=0,
+    ).filter(Q(completed_at=None) | Q(completed_at__gt=since))
+
+
 def valid_continuation(intent):
     # The initial reservation covers this exact series only, never another mailbox or contact.
     first = (
@@ -307,8 +310,24 @@ def valid_continuation(intent):
         return False
     if Suppression.objects.filter(recipient_key__in=identities).exists():
         return False
-    if Opportunity.objects.filter(contact_id__in=identities, stage="won").exists():
+    if recent_meetings(identities, first.reserved_at).exists():
         return False
+    # A decision about the original opportunity does not cover a new or altered deal.
+    deals = list(
+        Opportunity.objects.select_for_update()
+        .filter(contact_id__in=identities)
+        .exclude(stage="lost")
+        .order_by("pk")[:2]
+    )
+    if deals or first.decision:
+        if len(deals) != 1 or deals[0].stage == "won" or not first.decision.get("context"):
+            return False
+        try:
+            current = decision_context(first.person, first.intent, deals[0], identities, user)
+        except PermissionDenied:
+            return False
+        if current != first.decision["context"]:
+            return False
     return not Message.objects.filter(
         thread__contact_id__in=identities,
         direction="inbound",

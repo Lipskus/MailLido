@@ -49,6 +49,7 @@ from recipient_control.services import (
     reconcile,
     retry_paused,
 )
+from sales.models import Opportunity, Task
 
 pytestmark = pytest.mark.django_db
 
@@ -1068,7 +1069,10 @@ def test_confirmation_rechecks_scope_and_rolls_back_on_audit_failure(prepared_re
     assert not ListSubscription.objects.exists()
 
 
-@pytest.mark.parametrize("event", ["due", "edit", "stop", "reply", "blocked_alias", "outage"])
+@pytest.mark.parametrize(
+    "event",
+    ["due", "edit", "stop", "reply", "blocked_alias", "outage", "meeting", "completed", "deal"],
+)
 def test_reviewed_cold_followup(prepared_review, local_receiver, event):
     user, contact, edge, draft = prepared_review
     first = draft("cold", followup=True)
@@ -1081,6 +1085,32 @@ def test_reviewed_cold_followup(prepared_review, local_receiver, event):
     if event == "edit":
         SendIntent.objects.filter(pk=second.pk).update(delay_days=0)
         assert deliver(second.pk, edge) == "contact_blocked"
+    elif event in ("meeting", "completed", "deal"):
+        person = Person.objects.get(owner=user)
+        identity = RecipientIdentity.objects.create(email="work@port.example")
+        alias = Contact.objects.create(identity=identity, name=person.name)
+        PersonAddress.objects.create(person=person, identity=identity)
+        if event == "deal":
+            Opportunity.objects.create(
+                request_key=uuid.uuid4(),
+                created_by=user,
+                owner=user,
+                contact=alias,
+                title="Another conversation",
+                stage="proposal",
+            )
+        else:
+            Task.objects.create(
+                request_key=uuid.uuid4(),
+                created_by=user,
+                owner=user,
+                contact=alias,
+                title="Call with the same person",
+                duration_minutes=30,
+                due_at=timezone.now(),
+                completed_at=timezone.now() if event == "completed" else None,
+            )
+        assert deliver(second.pk, edge) == "acquisition_blocked"
     elif event == "blocked_alias":
         person = Person.objects.get(owner=user)
         alias = RecipientIdentity.objects.create(email="alias@port.example")
@@ -1279,3 +1309,45 @@ def test_old_link_after_review_obeys_person_and_office_scope(
     assert ListSubscription.objects.count() == int(kind == "newsletter")
     assert not ListSubscription.objects.filter(identity=previous).exists()
     assert AuditEvent.objects.filter(action="directory.contact_blocked").count() == int(not allowed)
+
+
+@pytest.mark.parametrize("change", ["unchanged", "revision", "won", "second"])
+def test_followup_rechecks_reviewed_opportunity(prepared_review, local_receiver, change):
+    user, contact, edge, draft = prepared_review
+    first = draft("cold", followup=True)
+    second = first.campaign.sendintent_set.get(step=1)
+    review(user, first.pk, "CRM-22")
+    review(user, second.pk, "CRM-23")
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=user,
+        owner=user,
+        contact=contact,
+        title="Port",
+        stage="proposal",
+    )
+    person = Person.objects.get(owner=user)
+    Campaign.objects.filter(pk=first.campaign_id).update(state="running")
+    decision = {"opportunity": deal.pk, "revision": deal.revision, "reason": "Agreed discussion"}
+    result = reserve_first_contact(user, person.pk, first.pk, decision=decision)
+    assert result == "reserved"
+    assert deliver(first.pk, edge) == "accepted"
+    SendAttempt.objects.filter(intent=first).update(finished_at=timezone.now() - timedelta(days=2))
+    if change == "revision":
+        Opportunity.objects.filter(pk=deal.pk).update(revision=deal.revision + 1)
+    elif change == "won":
+        Opportunity.objects.filter(pk=deal.pk).update(stage="won")
+    elif change == "second":
+        Opportunity.objects.create(
+            request_key=uuid.uuid4(),
+            created_by=user,
+            owner=user,
+            contact=contact,
+            title="Another offer",
+            stage="proposal",
+        )
+    expected = "accepted" if change == "unchanged" else "acquisition_blocked"
+    assert deliver(second.pk, edge) == expected
+    assert deliver(second.pk, edge) == "not_claimed"
+    count = 2 if change == "unchanged" else 1
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == count
