@@ -212,7 +212,9 @@ def test_overlapping_plans_cannot_split_a_reviewed_assignment(sample):
 
 
 @pytest.mark.parametrize("commit", [False, True])
-@pytest.mark.parametrize("defect", ["address", "company", "primary", "owner", "name", "custom"])
+@pytest.mark.parametrize(
+    "defect", ["address", "company", "primary", "owner", "name", "custom", "phone", "country"]
+)
 def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, commit, defect):
     from directory import legacy
 
@@ -238,6 +240,10 @@ def test_mapping_rejects_equal_totals_with_wrong_links(sample, monkeypatch, comm
             Person.objects.filter(pk=person.pk).update(name="Another person")
         elif defect == "custom":
             Person.objects.filter(pk=person.pk).update(custom={"new": True})
+        elif defect == "phone":
+            Person.objects.filter(pk=person.pk).update(phone="+48 000 000 000")
+        elif defect == "country":
+            Person.objects.filter(pk=person.pk).update(country="PL")
         else:
             Person.objects.filter(pk=person.pk).update(owner=other)
         assert PersonAddress.objects.count() == 3
@@ -442,3 +448,27 @@ def test_mapping_rejects_personal_and_office_overlap(sample, monkeypatch, commit
     assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
     if defect != "existing":
         assert map_legacy_contacts(user, plan, commit=True)["addresses"] == 3
+
+
+@pytest.mark.parametrize("commit", [False, True])
+@pytest.mark.parametrize("defect", ["label", "reference", "key"])
+def test_mapping_rejects_mismatched_employer_before_writing(sample, commit, defect):
+    user, plan = sample
+    Contact.objects.update(company=" PORT ")
+    assert map_legacy_contacts(user, plan)["affiliations"] == 2
+    last = Contact.objects.filter(pk=plan[-1][0][0])
+    if defect == "label":
+        last.update(company="Marina")
+    elif defect == "reference":
+        other = Company.objects.create(name="Marina", name_key="marina")
+        last.update(company_record=other)
+    else:
+        Company.objects.update(name_key="different")
+    with pytest.raises(Conflict, match="conflicting employer"):
+        map_legacy_contacts(user, plan, commit=commit)
+    assert not Person.objects.exists()
+    assert not PersonAddress.objects.exists()
+    assert not Affiliation.objects.exists()
+    assert not AffiliationChange.objects.exists()
+    assert not AuditEvent.objects.filter(action="directory.legacy_mapping").exists()
+    assert Contact.objects.count() == 3

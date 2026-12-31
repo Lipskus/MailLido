@@ -1907,7 +1907,7 @@ function action(a,k){
  case 'queueInfo':s.queueInfo=+k;break
  case 'queueNext':s.queuePage=(s.queuePage||0)+1;break
  case 'queuePrev':s.queuePage=Math.max(0,s.queuePage-1);break
- case 'queueSearch':s.queueSender=val('queueSender');s.batchScope=val('batchScope');s.batchKey=null;s.openBatch=null;s.queueWeekday=null;s.queueTerm=val('queueTerm').trim().toLowerCase();s.queuePage=0;break
+ case 'queueSearch':s.queueSender=val('queueSender');s.batchScope=val('batchScope');s.batchKey=null;s.openBatch=null;s.queueTerm=val('queueTerm').trim().toLowerCase();s.queuePage=0;break
  case 'peekDay':delete s.queueSender;s.batchScope='Wszystkie';s.openBatch=null;s.queueTerm='';s.queueWeekday=+k;s.queuePage=0;persist();location.hash=url(26);return
  case 'cancelQualification':delete s.qualificationDraft;render();field('exception').focus();return
  case 'qualificationRow':{
@@ -1940,7 +1940,10 @@ function action(a,k){
  }
  case 'stepQueue':case 'weekQueue':case 'queueDay':
   if(k!=='all'&&!/^[0-4]$/.test(k))return
-  delete s.queueSender;s.batchScope='Wszystkie';s.openBatch=null;s.queueTerm='';s.queueWeekday=k==='all'?null:+k;s.queuePage=0
+  if(a==='queueDay'&&k==='all'){
+   delete s.queueSender;s.batchScope='Wszystkie';s.queueTerm=''
+  }
+  s.openBatch=null;s.queueWeekday=k==='all'?null:+k;s.queuePage=0
   if(a!=='queueDay'){
    persist();render()
    root.querySelector('.queueRange button')?.focus({preventScroll:true})
@@ -3803,7 +3806,7 @@ function queueView(){
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
  return nav+
  grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
- grid(stack(row(heading('Kolejka wysyłek ('+batches.length+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','',['Wszystkie','W planie','Wstrzymane'],batchScope,'Stan partii'),input('queueTerm','',s.queueTerm||'','search','aria-label="Szukaj" placeholder="Szukaj kampanii, odbiorców…"'),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
+ grid(stack(row(heading((inspecting?'Wyniki ('+filtered.length:'Kolejka wysyłek ('+batches.length)+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','',['Wszystkie','W planie','Wstrzymane'],batchScope,'Stan partii'),input('queueTerm','',s.queueTerm||'','search','aria-label="Szukaj" placeholder="Szukaj kampanii, odbiorców…"'),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){
  delete s.recentSearch

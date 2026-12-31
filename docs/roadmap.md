@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 598 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 prób prototypu, **0/67 identycznych PNG**. [Foundation 7b48eea](https://github.com/Lipskus/MailLido/actions/runs/52929316983) · 9/9 zadań, 604 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2624,7 +2624,7 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
-- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 598/598 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 604/604 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
 
 ### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
 
@@ -2637,3 +2637,10 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52927616665) · 581/581 testów, w tym 503 z rejestru 59 scenariuszy. Po ustabilizowaniu 58/59 par było identycznych. W próbie 13 zmieniło się 8 pikseli na zaokrągleniu przycisku „Bieżące”, maksymalnie o 2 na kanał. W porównaniu z makietami 0/67 identycznych obrazów i 13,90% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
 
 Względem a8d6998 udział dużych różnic spadł na wszystkich 67 ekranach. Średnia spadła z 14,01% do 13,90%. Po odświeżeniu w 59/59 próbach zgadzała się kontrolowana zawartość. Różnice względem makiet pozostają otwarte.
+
+### F2 · 13 i 26 · F3 · przypisanie pracodawcy
+
+[Foundation 7b48eea](https://github.com/Lipskus/MailLido/actions/runs/52929316983) · 9/9. [Backend](https://github.com/Lipskus/MailLido/actions/runs/52929316983/job/163867982083) · 604/604. Trzy rodzaje kampanii sprawdzono przy zmianie uprawnień przed kontrolą i przy zablokowanym wierszu w drugiej transakcji. Usługa publiczna 46/46, CRM 16/16, odzyskiwanie i własność 5/5. Powtórzenie zdarzeń i 15 języków bez prób SMTP.
+
+- 13 · odstępy w porównaniu i wierszach z decyzją. 26 · wyższe wiersze partii i mniejsze odstępy przy skrzynkach. Przejście na inny dzień i powrót do tygodnia zachowują zastosowane filtry. „Wszystkie” czyści zakres. Licznik wyników dotyczy odbiorców widocznych po filtracji.
+- Katalog testowy · wykrycie konfliktu nazwy pracodawcy i powiązania firmy przed zapisem. Kontrola odczytu po zapisie wykrywa telefon lub kraj dodane bez źródła w v1. Dziesięć nowych prób w podglądzie i zapisie.

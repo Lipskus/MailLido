@@ -50,8 +50,11 @@ def _source_records(rows):
 def _verify_assignments(user, assignments, rows):
     """Read back the exact links while the migration transaction is still open."""
     saved = Person.objects.filter(pk__in=assignments, owner=user, merged_into=None, revision=1)
+    # v1 does not provide a personal phone or country. Neither can be
+    # inferred from a company, a mailbox or a different contact.
     people = {
-        person.pk: (person.name, person.language, person.tags, person.custom) for person in saved
+        person.pk: (person.name, person.language, person.tags, person.custom)
+        for person in saved.filter(phone="", country="")
     }
     expected_addresses = set()
     expected_links = set()
@@ -139,11 +142,22 @@ def map_legacy_contacts(user, groups, *, commit=False):
     rows = {row.pk: row for row in contacts}
     if set(rows) != set(revisions):
         raise Conflict()
+    employer_ids = {row.company_record_id for row in rows.values() if row.company_record_id}
+    employers = {
+        item.pk: item
+        for item in Company.objects.select_for_update().filter(pk__in=employer_ids).order_by("pk")
+    }
     for row in rows.values():
         if row.revision != revisions[row.pk] or row.state != "active" or not row.name.strip():
             raise Conflict()
-        if row.company and not row.company_record_id:
-            raise Conflict()
+        employer = employers.get(row.company_record_id)
+        if employer is None:
+            if row.company or row.company_record_id:
+                raise Conflict("Resolve the missing employer before mapping")
+        elif employer.name.strip().casefold() != employer.name_key or (
+            row.company and row.company.strip().casefold() != employer.name_key
+        ):
+            raise Conflict("Resolve the conflicting employer before mapping")
     original = _source_records(rows)
     assignments = {}
     for group in groups:

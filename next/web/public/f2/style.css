@@ -3224,9 +3224,9 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
 @media(min-width:1301px){
  main[data-screen="13"] .mergeDesk .mergeReview>small{font-size:.87em;margin-block:.22em .55em}
  main[data-screen="13"] .mergeDesk .mergeReview table{width:100%;margin-inline:0}
- main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.86em .42em;background:var(--bg)}
- main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.49em .44em}
- main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.35em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding:.67em .42em;background:var(--bg)}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td{padding:.58em .44em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr td:has(button){background:var(--amber);padding-block:.45em}
  main[data-screen="13"] .mergeDesk .mergeReview td button{background:transparent;color:inherit;border:0;display:flex;align-items:center;justify-content:flex-start;gap:.45em;padding:.22em 0;line-height:1.26}
  main[data-screen="13"] .mergeDesk .mergeReview td button:hover{text-decoration:underline}
  main[data-screen="13"] .mergeDesk .mergeReview td button:before{width:1.1em;height:1.1em;margin:0;background:var(--bg)}
@@ -3241,8 +3241,8 @@ main[data-screen="62"]>.auth #codeRetry:not(:empty){display:block;font-size:.92e
  main[data-screen="26"] .dispatch .weekPlan th:not(:first-child){padding:1em .85em;line-height:1.35}
  main[data-screen="26"] .dispatch .weekPlan td{height:6.9em}
  main[data-screen="26"] .dispatch .weekPlan td button{border-left:0;text-align:left;line-height:1.35;min-height:5.2em}
- main[data-screen="26"] .dispatch>section>.stack>.row{padding-block:.65em;border-bottom:1px solid var(--line)}
- main[data-screen="26"] .dispatchMeter{padding-block:.32em}
+ main[data-screen="26"] .dispatch>section>.stack>.row{padding-block:.45em;border-bottom:1px solid var(--line)}
+ main[data-screen="26"] .dispatchMeter{padding-block:.36em}
  main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.28em}
  main[data-screen="26"] .dispatchRows .scroll tr td button{padding-block:.22em}
  main[data-screen="26"] .dispatchRows .scroll tr th{padding-block:.54em}
@@ -3448,10 +3448,10 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  main[data-screen="26"] .dispatchRows [name=queueChoice]{width:1.12em;height:1.12em;margin:0 1.65em 0 .25em;vertical-align:middle;accent-color:var(--accent);cursor:pointer}
  main[data-screen="26"] .dispatchRows>section .scroll td button[data-action^="batch:"]:before{display:none}
  main[data-screen="26"] .dispatchRows>section .scroll:has([data-action^="batch:"]) th:first-child{padding-left:3.85em}
- main[data-screen="26"] .dispatchRows>section .scroll:has([data-action^="batch:"]) td{height:2.48em}
+ main[data-screen="26"] .dispatchRows>section .scroll:has([data-action^="batch:"]) td{height:2.56em}
  main[data-screen="26"] .dispatchRows>aside>.stack:first-child{padding:.75em}
  main[data-screen="26"] .dispatchRows aside>.stack>.stack>.scroll td{padding-block:.27em}
- main[data-screen="26"] .dispatch .weekPlan td{height:7.25em}
+ main[data-screen="26"] .dispatch .weekPlan td{height:6.9em}
 }
 
 @media(min-width:1301px){
