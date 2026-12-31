@@ -2059,3 +2059,7 @@ Tabela PL i DE korzysta z harmonogramu kolejki. Lokalnie 120 pozycji, po wyłąc
 ### F2 · 19, 20, 52 · sprzedaż i spotkania na 29–31
 
 Zmiana opiekuna na karcie EUR pozostawia pozostałe szanse i wybór na liście bez zmian. Wyszukiwanie i sortowanie uwzględniają poprawione dane osoby, a tablica odróżnia dawny kontakt. Na karcie dodano filtr spotkań, najbliższy termin i historię odwołanych zaproszeń. Nowe spotkanie z karty nie edytuje poprzedniego. Lokalnie potwierdzono wybór, odświeżenie, dwie daty i odwołanie wcześniejszego spotkania oraz kontrolę szerokości. Czeka na CI.
+
+### F3 · 31 i 59 · stary link po zatwierdzeniu wiadomości
+
+Sześć prób łączy zatwierdzenie marketingu i newslettera z rzeczywistym scaleniem przez testowe API katalogu, zdarzeniem rezygnacji z atrapy publicznej, dwukrotną synchronizacją oraz ponowieniem zadania. Dla każdej kategorii testujemy sprzeciw przed i po scaleniu oraz osobny adres ogólny firmy. Kontrola pozytywna korzysta tylko z odbiornika SMTP na pętli lokalnej. Oczekuje na Foundation.

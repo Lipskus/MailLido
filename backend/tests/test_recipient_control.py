@@ -12,6 +12,7 @@ from email.parser import BytesParser
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -20,12 +21,20 @@ from accounts.security import cipher
 from campaigns.models import Campaign, RecipientEvent, SendAttempt, SenderSignature, SendIntent
 from campaigns.services import deliver, prepare
 from campaigns.tasks import ready_batch, recover_interrupted
-from contacts.models import Contact, OutboundBlock, RecipientIdentity
+from contacts.models import Company, Contact, OutboundBlock, RecipientIdentity
 from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.contact_review import confirm_subscription, review, revoke_review, withdraw
-from directory.models import Audience, ContactReview, ListSubscription, Person, PersonAddress
+from directory.models import (
+    Affiliation,
+    Audience,
+    CompanyInbox,
+    ContactReview,
+    ListSubscription,
+    Person,
+    PersonAddress,
+)
 from directory.reply_stop import confirm_reply_stop
 from directory.views import Conflict
 from mailboxes import transports
@@ -1217,3 +1226,56 @@ def test_newsletter_reply_keeps_subscription_and_stops_sequence(prepared_review,
     assert not Suppression.objects.exists()
     assert ListSubscription.objects.get(withdrawn_at=None).pk == sub.pk
     assert not ListSubscription.objects.filter(audience=b).exists()
+
+
+@pytest.mark.parametrize("kind", ["promotion", "newsletter"])
+@pytest.mark.parametrize("source", ["before_merge", "after_merge", "company"])
+def test_old_link_after_review_obeys_person_and_office_scope(
+    client, prepared_review, local_receiver, kind, source
+):
+    user, contact, edge, draft = prepared_review
+    target = Person.objects.get(owner=user)
+    previous = RecipientIdentity.objects.create(email="previous@port.example")
+    if source == "company":
+        company = Company.objects.create(name="Port", name_key="port")
+        CompanyInbox.objects.create(identity=previous, company=company)
+        Affiliation.objects.create(company=company, person=target, primary=True)
+    else:
+        original = Person.objects.create(owner=user, name=target.name)
+        PersonAddress.objects.create(person=original, identity=previous, primary=True)
+    old_link = create_link(previous.pk, "pl")
+    provision(edge, old_link)
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    edge.events = [{"sequence": 1, "handle": str(old_link.handle)}]
+    if source == "before_merge":
+        reconcile(edge)
+    if source != "company":
+        path = f"/api/v2/people/{target.pk}/merge/"
+        data = {
+            "source": str(original.pk),
+            "source_revision": original.revision,
+            "target_revision": target.revision,
+            "primary": str(contact.pk),
+            "key": str(uuid.uuid4()),
+        }
+        with override_settings(ROOT_URLCONF="directory.urls"):
+            assert client.post(path, data, content_type="application/json").status_code == 200
+            data["preview"] = False
+            assert client.post(path, data, content_type="application/json").status_code == 200
+        assert target.addresses.get(primary=False).identity_id == previous.pk
+    reconcile(edge)
+    reconcile(edge)
+    assert Suppression.objects.get().recipient_key == previous.pk
+    allowed = source == "company"
+    expected = "accepted" if allowed else "contact_blocked"
+    assert start_reviewed(intent, edge) == expected
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(allowed)
+    assert ListSubscription.objects.count() == int(kind == "newsletter")
+    assert not ListSubscription.objects.filter(identity=previous).exists()
+    assert AuditEvent.objects.filter(action="directory.contact_blocked").count() == int(not allowed)
