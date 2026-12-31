@@ -1,5 +1,7 @@
 # F2 · weryfikacja po odświeżeniu 01–59
 
+**Lokalny przebieg cea6865.** W Chromium przy 1920 × 1080 px przeszło 59/59 prób. W 56 parach po ustabilizowaniu obrazy były identyczne. W próbie 04 różniło się 14 pikseli o jeden poziom RGB, w 10 i 31 odpowiednio 73 i 29 pikseli o najwyżej dwa poziomy kanału.
+
 **Lokalny przebieg f0c3b7d.** Przy 1920 × 1080 px przeszło 59/59 prób. Po ustabilizowaniu 56 par było identycznych. W 04 różniło się 14 pikseli o jeden poziom RGB, w 10 i 31 po 29 pikseli o najwyżej dwa poziomy. W 30 potwierdzono nową firmę i pauzę na osobnym widoku kontaktu. Zmiany po tym przebiegu dotyczyły wyłącznie testów segmentu, archiwum i serii.
 
 **Lokalny przebieg cf27e04.** Przy 1920 × 1080 px przeszło 59/59 prób. Po odświeżeniu i ustabilizowaniu 58 par było identycznych. W próbie 04 różniło się 14 pikseli o jeden poziom RGB w pasie y = 737–742. 
@@ -12,7 +14,7 @@
 
 **Lokalna próba 04 na d193c59.** Przy 1920 × 1080 px po ponownym wczytaniu ekranu 62 różniło się 14 pikseli na górnych zaokrągleniach przycisku „Potwierdź”. Maksymalna różnica wyniosła jeden poziom na kanał RGB. Wynik powtórzył się w trzech dodatkowych uruchomieniach. W artefakcie GitHub Actions ten sam scenariusz po ustabilizowaniu miał zero różnic. Tabela dotyczy GitHub Actions.
 
-[Zakres i luki](f2-proby.md) · [Testy b50eddd](https://github.com/Lipskus/MailLido/actions/runs/53049755434) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy cea6865](https://github.com/Lipskus/MailLido/actions/runs/53052183955) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -88,4 +90,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[b50eddd](https://github.com/Lipskus/MailLido/actions/runs/53049755434) · Po ustabilizowaniu obrazy były identyczne w 57 z 59 prób. W próbach 10 i 31 zmieniły się po 44 piksele o najwyżej dwa poziomy kanału RGBA. Tekst, pola i akcje były zgodne w 59 próbach. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[cea6865](https://github.com/Lipskus/MailLido/actions/runs/53052183955) · Po ustabilizowaniu obrazy były identyczne w 57 z 59 prób. W próbach 10 i 31 zmieniły się po 44 piksele o najwyżej dwa poziomy kanału RGBA. Tekst, pola i akcje były zgodne w 59 próbach. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
