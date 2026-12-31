@@ -10,6 +10,8 @@
 
 **F4 · pilotaż 09–10.** [Próby API](../backend/tests/test_legacy_csv.py) potwierdzają zachowanie zmienionych i powiązanych osób, sprzeciwów oraz blokad. [Dwie karty w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52971353343/job/164007852397) potwierdziły odrzucenie starego podglądu, cofnięcie po ponownym sprawdzeniu, odczyt wyniku po odświeżeniu i odmowę dostępu po zmianie konta. Próba dotyczy dodawania z pominięciem duplikatów. Pozostają mapowanie w interfejsie i korekta istniejących danych. Produkcyjne API v1 pozostaje bez cofania partii.
 
+**F2 · kontrola 13 i 30.** W kadrze 1586 × 992 px źródło importu ma być widoczne nad potwierdzeniem scalenia, a wybór i zapis etapu obok siebie. Lokalnie przeszło 19 prób obu modułów. Trwa kontrola na GitHubie.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

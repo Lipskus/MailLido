@@ -262,3 +262,18 @@ test('31 · po scaleniu rozróżnij wybrane wartości i zachowaną historię',as
  await expect(review).not.toContainText('Wybierz stanowisko')
  await expect(review.locator('tbody tr').last()).toContainText('Blokada marketingowa')
 })
+
+test('09 · źródło importu i blokada widoczne nad potwierdzeniem scalenia',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/#/scalanie-duplikatow')
+ const preview=page.locator('.mergeDesk aside')
+ const source=preview.locator('.event').filter({hasText:'mariny.csv'}).first()
+ const merge=page.locator('[data-action=merge]')
+ await expect(preview.locator('.warning')).toBeInViewport({ratio:1})
+ await expect(source).toBeInViewport({ratio:1})
+ await expect(merge).toBeInViewport({ratio:1})
+ const bottom=await source.evaluate(el=>el.getBoundingClientRect().bottom)
+ expect(bottom).toBeLessThanOrEqual(await merge.evaluate(el=>el.getBoundingClientRect().top))
+ await preview.locator('summary').filter({hasText:'Zachowane wartości'}).click()
+ await expect(preview.locator('details[open]')).toContainText('Kierowniczka zakupów')
+})

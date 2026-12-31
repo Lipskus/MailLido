@@ -4578,3 +4578,22 @@ main[data-screen="64"] .passwordHelp{text-align:left}
  main[data-screen="65"] .steps>aside .contactChannel+button{margin-top:.51em;padding:.79em 2.96em}
  main[data-screen="65"] .steps>aside .row:last-child{margin-top:2.12em}
 }
+/* Pilot panel spacing */
+@media (min-width:1200px){
+ main[data-screen="30"] #pipelinePanel .stack:has(>[data-action^="moveDeal:"]){display:flex;flex-direction:row;align-items:end;gap:.65em;flex-wrap:wrap}
+ main[data-screen="30"] #pipelinePanel .stack:has(>[data-action^="moveDeal:"]) label{flex:1 1 11em;min-width:0}
+ main[data-screen="30"] #pipelinePanel .stack:has(>[data-action^="moveDeal:"]) button{margin:0;width:auto}
+ main[data-screen="30"] #pipelinePanel .stack:has(>h2 + .between) > .between{padding-block:.12em;min-height:0}
+ main[data-screen="13"] .mergeDesk .module>aside details{padding-block:.18em}
+ main[data-screen="13"] .mergeDesk .module>aside details summary{padding-block:.15em;min-height:2em}
+ main[data-screen="13"] .mergeDesk .module>aside>h2{margin-block:.24em;padding-block:.18em}
+ main[data-screen="13"] .mergeDesk .module>aside>.event{padding-block:.1em;margin-block:.1em;min-height:0}
+ main[data-screen="13"] .mergeDesk .module>aside .warning{padding-block:.35em;font-size:.94em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{padding-block:.32em}
+ main[data-screen="13"] .mergeDesk .module>aside>.event p{margin-block:0}
+ main[data-screen="13"] .workspace.mergeDesk{grid-template-columns:23.75% minmax(0,1fr)}
+ main[data-screen="13"] .mergeDesk .grid.module{grid-template-columns:56.2% minmax(0,1fr)}
+ main[data-screen="30"] #pipelinePanel .stack:has(>h2 + .between)>*+*{margin-top:.45em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations .between{padding-block:.08em}
+ main[data-screen="13"] .mergeDesk .module>aside .stack>.between{margin-top:.1em}
+}
