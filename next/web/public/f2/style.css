@@ -3409,3 +3409,28 @@ main[data-screen="8"] [name=segmentMode]{color:var(--ink);background:var(--sel);
  .roleDesk>section hr{margin-block:1.15em}
  .roleDesk>aside #rolePreview:not(.changed){background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding-inline:0}
 }
+
+.keyPath{padding:0 1.25em 1.1em;font-size:.95em}
+.keyPath a{color:inherit;text-decoration:none}
+.keyPath a:hover{text-decoration:underline}
+.apiDesk .scopeCode{display:inline-block;padding:.28em .45em;margin:.2em 0;border-radius:.32em;background:var(--soft);font-size:.92em}
+.apiDesk .keyPermissions{grid-template-columns:1fr;gap:0}
+.apiDesk .keyPermissions label{display:grid;grid-template-columns:1.55em minmax(0,8.65em) minmax(0,1fr);gap:.45em;padding:.22em 0}
+.apiDesk .keyPermissions label span{font-size:.92em}
+.apiDesk .keyPermissions label b{font-weight:650}
+.apiDesk .keyPermissions label input{margin:0;justify-self:center}
+.apiDesk .keyPermissions label:has(:checked){background:var(--sel)}
+@media(min-width:1301px){
+ .apiDesk>aside>.stack>*+*{margin-top:.55em}
+ .apiDesk>aside .keyPermissions label{font-size:.85em;min-height:1.83em}
+ .apiDesk>section .tabs{margin:0 0 1.4em;padding:0}
+ .apiDesk>section .scroll{margin-top:1.4em;border-radius:0}
+ .apiDesk>aside h2:first-child{font-size:1.25em}
+ .apiDesk>aside h2:first-child+small{margin-top:.2em}
+ .apiDesk>aside label:has(input:not([type=checkbox])){font-size:.88em}
+ .apiDesk>aside .warning{font-size:.9em}
+}
+@media(max-width:520px){
+ .apiDesk .keyPermissions label{grid-template-columns:1.55em 1fr}
+ .apiDesk .keyPermissions label span{grid-column:2}
+}

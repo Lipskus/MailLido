@@ -77,3 +77,18 @@ test('22 · wymiana klucza zachowuje zakresy bez dodatkowego odczytu',async({pag
  await expect(panel).toContainText('brak zakresu odczytu')
  await expect(page.locator('main')).not.toContainText(secret)
 })
+
+test('41 · anulowanie wymiany zachowuje aktywny klucz i filtr po kodzie zakresu',async({page})=>{
+ await page.goto('/f2/#/dostep-api')
+ const find=page.locator('[name=keyQuery]')
+ await find.fill('firmy:write')
+ await expect(page.locator('#keyCount')).toContainText('Brak kluczy')
+ await find.fill('kontakty:read')
+ await page.locator('[data-action="replaceKey:0"]').click()
+ await expect(page.locator('[name=read]')).toBeChecked()
+ await page.locator('[data-action=clearKeyForm]').click()
+ await expect(page.locator('[name=name]')).toHaveValue('')
+ await expect(page.locator('.keyPermissions input:checked')).toHaveCount(0)
+ await expect(find).toHaveValue('kontakty:read')
+ await expect(page.locator('.apiDesk section tbody tr:visible')).toContainText('Aktywny')
+})

@@ -2383,3 +2383,7 @@ W Zespole właściciel wybiera osobę i proponuje zmianę. W Sesjach następca s
 ### F2 · 49 · role i uprawnienia
 
 Dodano wyszukiwanie członków po nazwie, adresie i roli, osobną kolumnę obszaru, tabelę dostępu do poczty i ścieżkę powrotu do zespołu. Test 35 sprawdza zachowanie niezapisanej zmiany Ewy podczas filtrowania. Pomiar po zmianie w toku.
+
+### F2 · 41 · zakresy tokenu
+
+Formularz zaczyna się na wysokości zakładek. Każdy z dziesięciu zakresów ma widoczny kod i opis. Szukanie po kodzie działa także w tabeli. Anulowanie wymiany czyści pola bez unieważnienia poprzedniego klucza. Test 22 sprawdza filtr i uprawnienia po anulowaniu. Kodów używa wyłącznie symulacja F2.

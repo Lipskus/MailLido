@@ -4901,6 +4901,11 @@ const keyPermissions={
  mailRead:'Odczyt poczty',campaignRead:'Odczyt kampanii',campaignWrite:'Edycja kampanii',
  salesRead:'Odczyt szans',salesWrite:'Edycja szans',reportsRead:'Odczyt raportów'
 }
+const scopeCodes={
+ read:'kontakty:read',write:'kontakty:write',companyRead:'firmy:read',companyWrite:'firmy:write',
+ mailRead:'poczta:read',campaignRead:'kampanie:read',campaignWrite:'kampanie:write',
+ salesRead:'sprzedaz:read',salesWrite:'sprzedaz:write',reportsRead:'raporty:read'
+}
 function permissionsOf(key){
  return key.permissions||Object.entries(keyPermissions).filter(([,label])=>key.scope.split(', ').includes(label)).map(([id])=>id)
 }
@@ -4919,7 +4924,7 @@ function filterKeys(){
  let count=0
  rows.forEach((tr,i)=>{
   const key=keys[i]
-  tr.hidden=(selected!=='Wszystkie'&&selected!==keyState(key))||![key.label,key.owner,key.scope,key.mask,key.description||''].some(v=>v.toLocaleLowerCase('pl').includes(query))
+  tr.hidden=(selected!=='Wszystkie'&&selected!==keyState(key))||![key.label,key.owner,key.scope,key.mask,key.description||'',...permissionsOf(key).filter(field=>Object.hasOwn(scopeCodes,field)).map(field=>scopeCodes[field])].some(v=>v.toLocaleLowerCase('pl').includes(query))
   if(!tr.hidden)count++
  })
  $('#keyCount').textContent=count?'Widoczne: '+count+' z '+keys.length:'Brak kluczy dla tych filtrów'
@@ -4932,13 +4937,13 @@ function apiDesk(intro,log){
   '<div data-once hidden><p>Skopiuj teraz. Po zamknięciu klucz zniknie.</p><code style="overflow-wrap:anywhere"></code>'+
   '<button type="button">Ukryj klucz</button></div></section>' 
  const keys=apiKeys()
- const rows=keys.map((key,i)=>[stack(row(icon('file'),esc(key.label)),key.description?'<small>'+esc(key.description)+'</small>':''),'••••'+esc(key.mask),esc(key.scope),esc(s.lastKeyUse?.[i]||'—'),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
+ const rows=keys.map((key,i)=>[stack(row(icon('file'),esc(key.label)),key.description?'<small>'+esc(key.description)+'</small>':''),'••••'+esc(key.mask),permissionsOf(key).filter(field=>Object.hasOwn(scopeCodes,field)).map(field=>'<span class="scopeCode" title="'+scopeCodes[field]+'">'+keyPermissions[field]+'</span>').join(' '),esc(s.lastKeyUse?.[i]||'—'),row(ava(key.owner),esc(key.owner)),esc(shortDate(key.expiry)),
   stack(tag(keyState(key)),key.revoked?'':btn(i?'revoke:'+i:'revoke','Unieważnij','flat')),stack(btn('checkKey:'+i,'Sprawdź'),key.revoked?'':btn('replaceKey:'+i,'Wymień','flat'))])
  const filters=row('<input type="search" name="keyQuery" aria-label="Szukaj klucza, właściciela lub zakresu" placeholder="Szukaj klucza, właściciela lub zakresu" value="'+esc(s.keyQuery||'')+'">','<small id="keyCount" aria-live="polite"></small>',select('keyState','Stan',['Wszystkie','Aktywny','Wygasł','Unieważniony'],s.keyState),btn('resetKeys','Wyczyść'))
  const clock=row('Data symulacji · '+shortDate(s.keyDate||'2025-01-21'),btn('keyDay','Następny dzień'))
- return intro+tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']])+grid(stack(filters,select('keyOperation','Próba zakresu · bez zmiany danych',Object.values(keyPermissions),s.keyOperation),table('Nazwa|Klucz|Zakres|Ostatnie użycie|Właściciel|Wygasa|Stan|Próba',rows),log,'<div id="tokenOnce" hidden></div>',clock),
-  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza *','','text','maxlength="80"'),input('description','Opis','','text','maxlength="120"'),heading('Zakres dostępu'),'<div class="keyPermissions">'+Object.entries(keyPermissions).map(([field,label])=>check(field,label)).join('')+'</div>','<small>Edycja nie daje uprawnienia do odczytu. Obowiązują też prawa właściciela.</small>',input('expiry','Wygasa','','date'),
-   '<div class="warning">Token testowy zobaczysz tylko raz. Wygasa na początku wskazanego dnia.</div>',save('Utwórz token testowy'),link(50,'Dziennik audytu')),'module apiDesk')
+ return intro+'<div class="keyPath">'+link(48,'Ustawienia')+' / '+link(40,'Integracje')+' / <b>Klucze API</b></div>'+grid(stack(tabs([[41,'Klucze API'],[40,'Integracje'],[50,'Logi dostępu']]),filters,table('Nazwa|Klucz|Zakres|Ostatnie użycie|Właściciel|Wygasa|Stan|Próba',rows),select('keyOperation','Próba zakresu · bez zmiany danych',Object.values(keyPermissions),s.keyOperation),log,'<div id="tokenOnce" hidden></div>',clock),
+  stack(heading('Wystaw nowy token API'),'<small>Dostęp dla jednej integracji. Dane przykładowe.</small>',input('name','Nazwa klucza *','','text','maxlength="80"'),input('description','Opis','','text','maxlength="120"'),heading('Zakres dostępu'),'<div class="keyPermissions">'+Object.entries(keyPermissions).map(([field,label])=>check(field,'<b>'+scopeCodes[field]+'</b><span>'+label+'</span>',label)).join('')+'</div>','<small>Edycja nie daje uprawnienia do odczytu. Obowiązują też prawa właściciela.</small>',input('expiry','Wygasa','','date'),
+   '<div class="warning">Token testowy zobaczysz tylko raz. Wygasa na początku wskazanego dnia.</div>',between(save('Utwórz token testowy'),btn('clearKeyForm','Anuluj','flat')),link(50,'Dziennik audytu')),'module apiDesk')
 }
 const senderDomains=['zespol.example','port.example','marina.example']
 function domainDesk(intro){
@@ -6953,6 +6958,14 @@ function extra(a,k){
   if(id!==41||limited()||delegate)return
   s.keyDate=shiftDate(s.keyDate||'2025-01-21',1)
   break
+ case 'clearKeyForm':{
+  if(id!==41||policyPilot||limited()||delegate)return
+  for(const name of Object.keys(keyPermissions))field(name).checked=false
+  for(const name of ['name','description','expiry'])field(name).value=''
+  delete s.fields[41]
+  field('name').focus()
+  return
+ }
  case 'replaceKey':{
   const key=apiKeys()[+k]
   if(id!==41||!key||key.owner!==s.role||key.revoked||s.withdrawn||limited()||delegate)return
