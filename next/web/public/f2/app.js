@@ -1118,6 +1118,7 @@ function render(){
  if(el&&el.type==='checkbox')el.checked=value
  else if(el&&el.type!=='password')el.value=value
  }
+ if(id===40&&!denied&&$('#integrationEmpty'))filterIntegrations()
  if(id===45&&!denied)limitPreview()
  if(id===28&&!denied&&field('templateSearch'))filterTemplates()
  if(id===22&&!denied&&!dialog.open)displayCopy()
@@ -1424,7 +1425,7 @@ function navigate(){
  const params=new URLSearchParams(location.hash.split('?')[1])
  const box=params.get('box')
  s.inboxAccount=location.hash.startsWith(url(1))&&box!==null?mailboxes()[Number(box)]||'':''
- taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;if(moveFocus)root.focus({preventScroll:true});window.scrollTo(0,0)
+ taskMode=location.hash===url(66);listMode=false;s.thread=Number(new URLSearchParams(location.hash.split('?')[1]).get('list')||0);if(location.hash===url(1)+'?drafts=1'){s.view='Szkice';listMode=true}else if(location.hash.endsWith('?sent=1')){s.view='Wysłane';listMode=true}else if(location.hash.startsWith(url(1))){if(!mailIds.includes(s.thread))s.thread=0;if(!location.hash.includes('?')||!mailbox(s.view||s.folder).includes(s.thread))s.view=conversation(s.thread).folder};render();reveal(id===1?'.thread':'.networkDesk, .grid, .workspace, .auth, .board');root.tabIndex=-1;if(moveFocus)root.focus({preventScroll:true});window.scrollTo(0,0)
  if(id===62&&s.recovery&&s.usedBackup&&field('code')){
   field('code').setAttribute('aria-invalid','true')
   field('code').focus({preventScroll:true})
@@ -1716,6 +1717,9 @@ function action(a,k){
  case 'deleteLetter':s.archiveFolder=0;c.removedLetter=true;c.removedAddress=contactMail(i);s.archivedKey=i+'-1';notice('Wiadomość w lokalnym koszu.');break
  case 'restoreLetter':conversation(+k).removedLetter=false;delete conversation(+k).removedAddress;break
  case 'archPick':s.archivedKey=k;break
+ case 'archiveTab':
+  s.archiveFolder=+k===1&&!mailIds.some(j=>conversation(j).folder==='Kosz'||conversation(j).removedLetter)?4:+k
+  break
  case 'archFilter':s.archiveFolder=+k;break
  case 'pastPick':s.pastPick=+k;break
  case 'recoverPast':{
@@ -2591,6 +2595,12 @@ function canIncludeHookContact(){
  const key=apiKeys()[0]
  return key.owner===s.role&&key.read&&keyState(key)==='Aktywny'&&!s.withdrawn&&!limited()&&!delegate
 }
+function filterIntegrations(){
+ const query=(s.integrationSearch||'').trim().toLocaleLowerCase('pl')
+ const entries=[...root.querySelectorAll('.integrationOption')]
+ for(const row of entries)row.hidden=!row.textContent.toLocaleLowerCase('pl').includes(query)
+ $('#integrationEmpty').hidden=entries.some(row=>!row.hidden)
+}
 function integrationDesk(intro){
  const event={id:'demo-1',event:'opportunity.created',opportunity:{id:'demo-sale',title:offer,amount:12000,currency:'EUR',stage:'Oferta'}}
  const attempts=s.webhookAttempts||[]
@@ -2601,14 +2611,29 @@ function integrationDesk(intro){
   !attempts.length&&(allowed||s.hookContact)?btn('hookContact',s.hookContact?'Usuń pola kontaktu':'Dodaj kontakt testowy'):'',link(41,'Sprawdź zakres klucza CRM'))
  const state=s.webhook?'Dostarczono':attempts.length?'Błąd 502':'Brak prób'
  const action=s.webhook?'Sprawdź powtórzenie':attempts.length?'Ponów zdarzenie':'Wyślij syntetyczne zdarzenie'
- const side=stack(heading('Integracje'),link(41,'Klucze API'),'<strong class="selected">'+icon('send')+' Webhooki</strong>',between('n8n',tag('Wyłączone')),between('MCP',tag('Wyłączone')),between('Klasyfikacja','Ręczna'),between('Weryfikacja adresów','Wyłączona'),link(42,'Google Calendar i Microsoft 365'),link(50,'Dziennik zmian'))
+ const option=(glyph,label,description,status,target)=>'<div class="integrationOption'+(glyph==='send'?' selected':'')+'">'+
+  icon(glyph)+stack(target?link(target,label):'<b>'+label+'</b>','<small>'+description+'</small>')+(status?tag(status):'')+'</div>'
+ const side=stack(input('integrationSearch','',s.integrationSearch||'','search','aria-label="Szukaj integracji" placeholder="Szukaj integracji…"'),
+  option('secure','Klucze API','Dostęp do danych i operacji','',41),
+  option('send','Webhooki','Powiadomienia o zdarzeniach',s.webhookPaused?'Pauza':'Aktywny'),
+  option('settings','n8n','Automatyzacje i integracje','Wyłączone'),
+  option('database','MCP','Dostęp do narzędzi','Wyłączone'),
+  option('chat','Klasyfikacja','Rozpoznawanie odpowiedzi','Ręczna'),
+  option('shield','Weryfikacja adresów','Kontrola jakości listy','Wyłączona'),
+  option('date','Google Calendar','Terminy i dostępność',s.service0?'Brak dostępu':'',42),
+  option('date','Microsoft 365','Kalendarz i spotkania',s.service1?'Wygasła':'',42),
+  '<small id="integrationEmpty" hidden>Brak pasujących integracji.</small>',link(50,'Dziennik zmian'))
  const meta=table('Zdarzenie|Kierunek|Metoda|Format|Stan',[[event.event,'Wychodzący','POST','application/json',tag(s.webhookPaused?'Pauza':'Aktywny')]])
  const keys=table('Pole|Opis',[['id','Stały identyfikator zdarzenia'],['event','Rodzaj zdarzenia'],['opportunity.id','Identyfikator szansy'],['title','Nazwa szansy'],['amount','Wartość'],['currency','Waluta'],['stage','Etap początkowy'],...(event.contact?[['contact.id','Identyfikator kontaktu'],['contact.email','Adres testowy']]:[])])
  const payload=stack(heading('Treść testowa'),blocked?'Podgląd niedostępny':'<pre class="hookBody">'+esc(JSON.stringify(event,null,2))+'</pre>',blocked?'':btn('test',action,'primary'),'Symulacja lokalna. Żądanie nie opuszcza przeglądarki.')
- const history=table('Próba|ID|Kod|Wynik',attempts.map((item,i)=>[i+1,event.id,item.code,item.result]))
+ const stamp=at=>at?new Date(at).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'}):'—'
+ const history=table('Próba|Data i godzina|ID|Kod|Wynik',attempts.map((item,i)=>[i+1,stamp(item.at),event.id,item.code,item.result]))
+ const latest=attempts.at(-1)
+ const status=stack(heading('Ostatni wynik'),latest?row(icon(latest.code===200?'check':'caution'),esc(latest.result)+' ('+latest.code+')'):tag(state),
+  latest?stamp(latest.at):'Brak zarejestrowanych prób.',latest?'Czas w Warszawie':'')
  const body=stack(between(heading('Webhook · nowa szansa'),btn('pauseHook',s.webhookPaused?'Wznów webhook':'Wstrzymaj webhook')),meta,
   grid(stack(scope,heading('Przekazywane pola'),keys),payload,'hookData'),
-  between(heading('Historia prób dostarczenia'),tag(state)),attempts.length?history:'Brak zarejestrowanych prób.',serviceQueue())
+  '<div class="hookHistory">'+status+stack(between(heading('Historia prób dostarczenia'),tag(state)),history)+'</div>',serviceQueue())
  return intro+'<div class="workspace integrationDesk"><nav class="side stack">'+side+'</nav><section class="stack">'+body+'</section></div>'
 }
 function serviceQueue(){
@@ -3275,11 +3300,11 @@ const pastLetters=[
 ]
 function pastLetter(key){
  const [i,day,subject,text]=pastLetters[key]
- return stack(heading(esc(subject)),'<hr>',row(ava(customer(i)),stack('<b>'+esc(customer(i))+'</b>',esc(i?contactMail(i):'marta@port.example')),spacer,day+' sty'),
+ return stack(heading(esc(subject)),row(icon('mail'),'Wiadomość z lokalnego kosza'),'<hr>',row(ava(customer(i)),stack('<b>'+esc(customer(i))+'</b>',esc(i?contactMail(i):'marta@port.example')),spacer,day+' sty'),
   '<div class="mailtext">Dzień dobry,<br><br>'+esc(text)+'<br><br>Pozdrawiam,<br>'+esc(customer(i))+'</div>')
 }
 function archiveView(){
- const folders=['Wszystkie','Kosz','Archiwum','Odłożone']
+ const folders=['Bieżące','Kosz','Archiwum','Odłożone']
  const items=mailIds.flatMap(i=>{
   const c=conversation(i)
   return [...(folders.slice(1).includes(c.folder)?[{i,folder:c.folder}]:[]),...(c.removedLetter?[{i,folder:'Kosz',single:true}]:[])]
@@ -3288,7 +3313,7 @@ function archiveView(){
  const active=s.archiveFolder??(items.length||!past.length?0:4)
  const visible=items.filter(x=>!active||x.folder===folders[active])
  const selected=visible.find(x=>s.archivedKey===x.i+'-'+Number(!!x.single))||visible[0]
- const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),btn('archFilter:4','Starsze w koszu · '+past.length,active===4?'current':'flat'),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
+ const nav=stack(heading('Foldery poczty'),...folders.map((label,j)=>btn('archFilter:'+j,icon(['mail','bin','archive','clock'][j])+' '+label+' · '+items.filter(x=>!j||x.folder===label).length,j===active?'current':'flat')),btn('archFilter:4','Starsze w koszu · '+past.length,active===4?'current':'flat'),heading('Poczta'),link(1,'Odebrane'),link(17,'Do powiązania'))
  let rows=visible.length?stack(...visible.map(x=>btn('archPick:'+x.i+'-'+Number(!!x.single),row(ava(customer(x.i)),stack(heading(customer(x.i)),people[x.i][2],tag(x.single?'Pojedynczy list':x.folder))),x===selected?'current full':'flat full'))):'Nie ma odłożonych ani usuniętych rozmów.'
  let message=stack(heading('Przywracanie wiadomości'),'Wybierz folder i rozmowę. Przywrócenie pojedynczego listu nie przenosi całego wątku.')
  let action=stack(heading('Po przywróceniu'),'Zadania i notatki pozostają przypisane.',link(1,'Otwórz pocztę'))
@@ -3321,7 +3346,7 @@ function archiveView(){
    list(['Kontakt',recordLink(2,i,i?name:directoryName())],['Firma',i?recordLink(7,i,company):currentEmployer()]),
    heading('Zadania i notatki'),link(32,'Zadania'),tag('Notatki: '+c.notes.length))
  }
- return title('Kosz i archiwum',spacer,link(1,'Skrzynka odbiorcza'),btn('menu','Wszystkie widoki'))+'<div class="archiveGrid module">'+[nav,rows,message,action].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'
+ return title('Kosz i archiwum','<nav class="archiveTabs">'+link(1,'Skrzynka odbiorcza')+'<a href="'+url(1)+'?sent=1">Wysłane</a><a href="'+url(1)+'?drafts=1">Wersje robocze</a>'+[1,2].map(j=>btn('archiveTab:'+j,folders[j],active===j||j===1&&active===4?'current':'flat')).join('')+'</nav>',spacer,btn('menu','Wszystkie widoki'))+'<div class="archiveGrid module">'+[nav,rows,message,action].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'
 }
 function filterMaterials(){
  const rows=[...root.querySelectorAll('.fileRows tbody tr')]
@@ -3816,17 +3841,26 @@ function importLedger(){
  })
  return {rows,errors:rows.filter(r=>r.problem),valid:rows.filter(r=>!r.problem&&!r.duplicate),duplicates}
 }
+function recordTransfer(type,result){
+ s.importEvents??=[]
+ s.importEvents.unshift([type==='Eksport'?'mariny.csv':'mariny.xlsx',type,result,Date.now()])
+}
 function importReview(){
  const {errors,valid,duplicates}=importLedger()
  const changed=(s.importRows||[]).filter(r=>r[4])
  const count=valid.length
- const counts=metrics([['Wiersze',220],['Duplikaty',duplicates.length],['Błędy',errors.length],['Kandydaci',count]])
+ const counts=metrics([['Wiersze',220],['Duplikaty',duplicates.length],['Błędy',errors.length],['Kandydaci',count]],['database','copies','caution','user'])
  const issues=table('Wiersz|Wartość|Problem|Zalecenie',errors.map(r=>[r.line,esc(r.email||'—'),r.line===38?'Język DE?':'Adres',s.imported||s.undone?'Pominięto':btn('correct:'+r.line,'Popraw')]))
  const actions=s.undone?stack(tag('Partia cofnięta'),esc(s.log[10]),s.undoConflict?'Zachowano późniejsze zmiany kontaktu':''):
  stack(heading(s.imported?'Podgląd cofnięcia':'Zastosuj import'),s.imported?'Zapisano '+count+' wpisów':'Brak zapisów',s.imported?list(['Do cofnięcia',count-changed.length],['Z późniejszą zmianą',changed.length]):'Pominięte zostaną błędy i duplikaty.',
  ...changed.map(r=>esc([r[0],r[2],r[6],r[7]?'STOP':''].filter(Boolean).join(' · '))),check('confirm','Potwierdzam zakres'),btn('import',s.imported?'Cofnij bezpieczne zmiany':'Zastosuj '+count+' wpisów','primary'))
- const log=s.importEvents||[]
- const history=stack(heading('Historia importów i eksportów'),select('opFilter','Operacje',['Wszystkie','Import','Eksport'],s.opFilter),btn('filterLog','Pokaż'),table('Plik|Typ|Wynik',[...log,['mariny.xlsx','Import','Rozpoczęto']].filter(r=>!s.opFilter||s.opFilter==='Wszystkie'||r[1]===s.opFilter)),link(9,'Mapowanie kolumn'))
+ const range=s.transferRange||'Cała historia'
+ const cutoff=Date.now()-({'24 godziny':1,'7 dni':7,'30 dni':30}[range]||0)*86400000
+ const log=[...(s.importEvents||[]),['mariny.xlsx','Import','Rozpoczęto',null]]
+  .filter(([,type,,at])=>(!s.opFilter||s.opFilter==='Wszystkie'||type===s.opFilter)&&(range==='Cała historia'||at&&at>=cutoff))
+ const history=stack(heading('Historia importów i eksportów'),
+  '<div class="transferFilters">'+select('opFilter','Operacje',['Wszystkie','Import','Eksport'],s.opFilter)+select('transferRange','Okres',['Cała historia','24 godziny','7 dni','30 dni'],range)+btn('filterLog','Pokaż')+'</div>',
+  log.length?table('Plik|Typ|Wynik|Data',log.map(([file,type,result,at])=>[row(icon('file'),esc(file)),esc(type),esc(result),at?new Date(at).toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'])):'Brak operacji w tym okresie.',link(9,'Mapowanie kolumn'))
  const tabs=row(...['Problemy i korekty','Podgląd danych','Duplikaty'].map((name,i)=>btn('importTab:'+i,name,i===(s.importTab||0)?'current':'flat')))
  const ledger=importLedger()
  const page=s.dataPage||0
@@ -3835,7 +3869,7 @@ function importReview(){
   return [r.line,stack(esc(name),esc(company),'<small>'+esc([country,lang,owner].filter(Boolean).join(' · '))+'</small>'),
    stack(esc(address||'—'),esc(phone)),r.problem?'Błąd':r.duplicate?'Duplikat':s.corrections?.[r.line]?'Poprawiono':'Poprawny']
  }))
- const center=stack(between(heading('mariny.xlsx'),tag(s.undone?'Cofnięto':s.imported?'Zastosowano':'Weryfikacja')),counts,tabs,
+ const center=stack(between(row(icon('file'),stack(heading('mariny.xlsx'),'<small>Import kontaktów · '+esc(s.mapping?.owner||adam)+'</small>')),tag(s.undone?'Cofnięto':s.imported?'Zastosowano':'Weryfikacja')),counts,tabs,
  s.importTab===1?stack(preview,row(page?btn('dataPrev','Wstecz'):'','Strona '+(page+1)+' z 19',page<18?btn('dataNext','Dalej'):'')):
  s.importTab===2?stack(table('Wiersz|Adres',ledger.rows.filter(r=>r.duplicate).map(r=>[r.line,'<a href="'+url(13)+'?line='+r.line+'">'+(r.line===s.duplicateRow?tag(esc(r.email)):esc(r.email))+'</a>'])),'<a href="'+url(13)+(s.duplicateRow?'?line='+s.duplicateRow:'')+'">Porównaj duplikaty</a>'):stack(heading('Wiersze z problemami ('+errors.length+')'),errors.length?issues:tag('Brak błędów')),
  '<hr>',row(stack(heading('Eksport problemów'),'Popraw plik i porównaj wiersze.',btn('exportErrors','Eksportuj problemy')),stack(heading('Zakres eksportu (CSV)'),select('scope','Zakres',['Błędy','Kandydaci','Wszystkie wiersze','Duplikaty']),btn('downloadRows','Pobierz CSV','primary'),btn('planExport','Zaplanuj eksport'),s.exportJob?box(heading(s.exportJob.scope+' · '+s.exportJob.state),s.exportJob.state==='Zaplanowany'?btn('prepareExport','Przygotuj plik'):s.exportJob.state==='Gotowy'?btn('fetchExport','Pobierz gotowy plik'):'Cofnięto delegację. Plik niedostępny.') :'')),
@@ -4024,7 +4058,7 @@ function daily(){
   const phone=task?.number||(!i?s.phone:'')
   const proposed=!task&&current.call
   const status=t(task?.result?'Wykonane':task?'Do wykonania':proposed?'Propozycja':current.group)
-  const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
+  const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',contactMail(i)?'<a class="agendaAddress" href="'+mailURL(i)+'">'+esc(contactMail(i))+'</a>':'—'],['phone','Telefon',phone?btn('contactCall:'+i,esc(phone),'flat agendaNumber'):'—']]
   if(dark){
    facts.push(['user','Właściciel',esc(owner||t('Nieprzypisane'))])
    if(!i)facts.push(['archive','Powiązane',relatedOffer()])
@@ -4044,7 +4078,7 @@ function daily(){
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
-  const identity=row(ava(owner||name),'<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',spacer,link(33,icon('date')+' '+t('Kalendarz')))
+  const identity=row(ava(owner||name),stack('<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',owner?'<small>'+esc(owner===ewa?'ewa@zespol.example':owner===adam?'adam@zespol.example':'')+'</small>':''),spacer,link(33,icon('date')+' '+t('Kalendarz')))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+esc(de&&(task||proposed)?callTitle(i,true):subject)+'</h2>'
   const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
   const ordered=order.flatMap(groupRows)
@@ -5855,9 +5889,10 @@ function extra(a,k){
   if(!/^[a-z0-9][a-z0-9._+-]*@[a-z0-9.-]+\.[a-z]{2,}$/.test(address)||importLedger().rows.some(r=>r.line!==+k&&r.email===address)||[...people.map((_,i)=>contactMail(i)),s.fields[5]?.alternate,...s.contacts.map(r=>r[3])].some(x=>x?.toLowerCase()===address))return notice('Sprawdź adres i duplikaty.')
   s.corrections??={};s.corrections[k]=address
   s.correctedLang??={};s.correctedLang[k]=val('fixedLang')
+  recordTransfer('Import','Korekta · wiersz '+k)
   dialog.close();break
  }
- case 'filterLog':s.opFilter=val('opFilter');break
+ case 'filterLog':s.opFilter=val('opFilter');s.transferRange=val('transferRange');break
  case 'inspectStep':
   if(field('text')&&(s.copyDrafts?.[copyKey()]||val('custom')!==(s.custom||'')))return notice('Zapisz zmiany przed przejściem do innego kroku.')
   s.inspectStep=+k;break
@@ -5874,19 +5909,23 @@ function extra(a,k){
   if(checked('importBlock'))rec[7]=true
   rec[4]=true;break
  }
- case 'process':s.processed=Math.min(220,(s.processed||0)+50);break
+ case 'process':
+  if(s.processed>=220||s.imported||s.undone)return
+  s.processed=Math.min(220,(s.processed||0)+50)
+  recordTransfer('Import','Przetworzono '+s.processed+' / 220')
+  break
  case 'planExport':
   if(s.withdrawn)return notice('Eksport zablokowany.')
-  s.exportJob={scope:val('scope'),state:'Zaplanowany'};shareState();break
+  s.exportJob={scope:val('scope'),state:'Zaplanowany'};recordTransfer('Eksport','Zaplanowano · '+s.exportJob.scope);shareState();break
  case 'prepareExport':
   if(s.withdrawn||s.exportJob?.state!=='Zaplanowany')return notice('Eksport zablokowany.')
-  s.exportJob.rows=exportRowsFor(s.exportJob.scope);s.exportJob.state='Gotowy';shareState();break
+  s.exportJob.rows=exportRowsFor(s.exportJob.scope);s.exportJob.state='Gotowy';recordTransfer('Eksport','Gotowy · '+s.exportJob.rows.length);shareState();break
  case 'fetchExport':case 'exportErrors':case 'downloadRows':{
   if(s.withdrawn)return notice('Eksport zablokowany po cofnięciu uprawnień.')
   if(a==='fetchExport'&&s.exportJob?.state!=='Gotowy')return notice('Plik niedostępny.')
   const scope=a==='fetchExport'?s.exportJob.scope:a==='exportErrors'?'Błędy':val('scope')
   const exportRows=a==='fetchExport'?s.exportJob.rows:exportRowsFor(scope)
-  s.importEvents??=[];s.importEvents.unshift(['mariny.csv','Eksport',scope+' · '+exportRows.length])
+  recordTransfer('Eksport',scope+' · '+exportRows.length)
   const el=document.createElement('a')
   el.href='data:text/csv;charset=utf-8,'+encodeURIComponent('ID;E-mail\n'+exportRows.map(r=>r.line+';'+r.email).join('\n'))
   el.download='mariny.csv';el.click();break
@@ -6773,6 +6812,7 @@ function extra(a,k){
   if(columns[2]!=='E-mail')return notice('Przypisz adres źródłowy do pola E-mail.')
   if(columns.some((x,i)=>x!=='Pomiń'&&x!==importColumns[i]&&!(i<2&&['Imię','Firma'].includes(x))))return notice('Sprawdź zgodność typów kolumn.')
   s.mapping={columns,owner:val('owner'),empty:checked('empty')}
+  recordTransfer('Import','Przypisano kolumny · '+mapped.length)
   location.hash=url(10);break
  }
  case 'import':{
@@ -6784,7 +6824,7 @@ function extra(a,k){
    s.importRows=importLedger().valid.map(mappedContact);s.processed=220
    s.imported=true;msg='Zastosowano '+s.importRows.length+' wpisów'
   }else return notice('Partia już cofnięta.')
-  s.importEvents??=[];s.importEvents.unshift(['mariny.xlsx','Import',msg])
+  recordTransfer('Import',msg)
   break
  }
  case 'readMatch':{
@@ -7048,10 +7088,11 @@ function extra(a,k){
   publishTasks()
   break
  }
+ case 'contactCall':
  case 'agendaCall':{
   const number=conversation(+k).task?.number||(+k?'':s.phone)
   if(!number)return notice('Brak numeru telefonu.')
-  return show(stack(heading(esc(customer(+k))),esc(number),'Symulacja · bez połączenia',area('callSummary','Wynik rozmowy',''),btn('agendaResult:'+k,'Zapisz notatkę','primary')))
+  return show(stack(heading(esc(+k?customer(+k):directoryName())),esc(number),'Symulacja · bez połączenia',area('callSummary','Wynik rozmowy',''),btn('agendaResult:'+k,'Zapisz notatkę','primary')))
  }
  case 'agendaResult':{
   const summary=val('callSummary').trim()
@@ -7324,7 +7365,7 @@ function extra(a,k){
    s.webhookAttempts??=[]
    const failed=!s.webhookAttempts.length&&!s.webhook
    const result=failed?'Błąd bramy · ponów':s.webhook?'Pominięto duplikat':'Dostarczono'
-   s.webhookAttempts.push({code:failed?502:200,result})
+   s.webhookAttempts.push({at:Date.now(),code:failed?502:200,result})
    if(!failed)s.webhook=true
    msg=result+' · symulacja'
    break
@@ -7547,6 +7588,11 @@ document.addEventListener('input',e=>{
  if(id===20&&name==='overviewStatus'){s.overviewStatus=value;s.overviewOffset=0;persist();render();field(name)?.focus();return}
  if(id===28&&!s.workspace&&['name','body'].includes(name))rememberTemplate()
  if(id===28&&name==='body')$('#templatePreview').textContent=value
+ if(id===40&&name==='integrationSearch'){
+  s.integrationSearch=value
+  filterIntegrations()
+  persist()
+ }
  if(id===45&&['limit','reserve','hour'].includes(name))limitPreview()
  if(id===28&&name==='templateSearch'){
   s.templateQuery=value

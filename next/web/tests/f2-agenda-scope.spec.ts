@@ -330,3 +330,17 @@ test('27 · sortowanie zachowuje otwartą sprawę i jej szkic przed pierwszym kl
   await expect(note).toHaveValue('Do rozmowy po sortowaniu')
  }
 })
+
+test('27 · numer w szczegółach agendy otwiera tę samą rozmowę w obu motywach',async({page})=>{
+ for(const route of ['dzisiaj','tryb-ciemny']){
+  await page.goto('/f2/#/'+route)
+  const details=page.locator('.agendaContact')
+  await details.locator('.agendaNumber').click({timeout:5000})
+  await expect(page.locator('dialog')).toContainText('Marta Nowak')
+  await expect(page.locator('dialog')).toContainText('bez połączenia')
+  await page.keyboard.press('Escape')
+  await details.locator('.agendaAddress').click({timeout:5000})
+  await expect(page.locator('.thread')).toHaveAttribute('data-thread','0')
+  await expect(page.locator('.thread')).toContainText('marta@port.example')
+ }
+})

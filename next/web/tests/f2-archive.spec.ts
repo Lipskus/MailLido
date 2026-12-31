@@ -76,3 +76,17 @@ test('13 · starszy list wraca tylko do wybranej rozmowy i zachowuje nadawcę',a
  await page.goto('/f2/#/poczta/marta?list=0')
  await expect(page.locator('.thread .recoveredMail')).toHaveCount(0)
 })
+
+test('13 · przejście z kosza do szkiców i powrót zachowują wybrany list',async({page})=>{
+ await page.goto('/f2/#/kosz-i-archiwum')
+ await page.locator('[data-action="pastPick:2"]').click({timeout:5000})
+ await page.locator('.archiveTabs a[href$="drafts=1"]').click()
+ await expect(page.locator('main')).toHaveAttribute('data-screen','1')
+ await expect(page.locator('[data-action="folder:8"]')).toHaveClass(/current/)
+ await page.goBack()
+ await expect(page.locator('.archiveGrid>section').nth(2)).toContainText('uwagi do programu warsztatów')
+ await page.locator('[data-action="archiveTab:2"]').click()
+ await expect(page.locator('.archiveGrid')).toContainText('Nie ma odłożonych')
+ await page.locator('[data-action="archiveTab:1"]').click()
+ await expect(page.locator('.archiveGrid>section').nth(2)).toContainText('uwagi do programu warsztatów')
+})

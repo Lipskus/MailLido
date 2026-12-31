@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [9c0952d](https://github.com/Lipskus/MailLido/actions/runs/52913603159) · 544/544 prób prototypu, **0/67 identycznych PNG**. [Foundation 9c0952d](https://github.com/Lipskus/MailLido/actions/runs/52913603051) · 9/9 zadań, 527 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [76b4600](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 prób prototypu, **0/67 identycznych PNG**. [Foundation abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801238) · 9/9 zadań, 540 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -14,7 +14,7 @@
 |F0.1 · tekst|Rozstrzygnięcia A0–U8, poprawione 01 i 02, próby 03–40|Przejście tekstowe 01, 02a i 02b ujawniło potrzeby opisane w F0.2.|
 |F0.2 · specyfikacja|[19 decyzji i przypisanie do prób](product-pl/README.md), cztery rodzaje K5, poprawione 01–02 i nowe 41–59|Zakres zaakceptowany. Zachować w F1 próby 01, 02a/b i 59: kolizja kontaktu, przekazanie i powrót zadania, brak odpowiedzi, zwykły tekst bez subskrypcji, sprzeciw. Odbiór produktu pozostaje otwarty.|
 |F1 · kierunek przyjęty|[Galeria i stan ekranów](product-pl/f1/galeria.md). Wzorzec: poczta z zadaniem, relacja z historią i planem, kampania z partiami. 04–13 praca i CRM, 14–28 poczta i kampanie, 29–42 sprzedaż, plan, raporty i integracje, 43–67 ustawienia, dostęp i warianty. [Korekty obowiązujące w F2](product-pl/f1/przeglad.md).|Bez podpowiedzi wskaż adresata i firmę, opiekuna, rodzaj zapisu, kolejny krok i termin lub powód pauzy oraz powrót. Oceń gęstość według A0. Porównaj błędy i powroty z Sekaro.|
-|F2 · w toku · [59 prób, 67 ekranów, 544 testów](https://github.com/Lipskus/MailLido/actions/runs/52913603159) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
+|F2 · w toku · [59 prób, 67 ekranów, 549 testów](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
 |F3 · podstawy sprawdzone w CI · integracja otwarta|[Wyniki i pozostałe prace](product-pl/f3.md) · A0–A3, U4–U6: organizacja, prawa, dziennik, tożsamość osoby i adresu, granica CRM/publiczna, blokady, historia zmian|03–05, 22, 25, podstawy uprawnień i blokad dla 41–42, 59. Dwie sesje, utrata prawa w trakcie, izolacja, wykrycie rozbieżności i ponowienie zdarzeń, bez pełnego odtwarzania hostów. Bez otwierania produkcyjnej wysyłki.|
 |F4 · praca bez kampanii|C1–C9, P1–P5, S1–S4, U1–U3. Przed wysyłką: K9, limity K6, blokady i prawa; marketing niedostępny do F5. SMTP/IMAP, skrzynka wspólna, pliki, sprzedaż i przypomnienia|02, 05–13, 18 dla P3, 19–20, 23, 29, 33, 35, 37, 39, 43–44, 47–48, 50, 52. Delegowanie, kontrola odpowiedzi, aktywności, cofanie importu, zaproszenia, biblioteka P4 i rezerwa U1. Tydzień pracy również bez usługi publicznej, trwałe dane po restarcie i rzeczywisty odbiornik testowy.|
 |F5 · kampanie|K1–K10, R3, U5–U6. Korespondencja, Cold mailing, Marketing i Newsletter. Wersje, skład, języki, testy, wieloskrzynkowa kolejka, kontrola odpowiedzi i rezygnacji|01, 08, 10, 14–19, 25, 30–32, 34, 38, 40–42, 45–46, 51, 53–56, 59. Dwa równoległe procesy, awaria przy wysyłce, zgodność podglądu z listem i wyników z dowodami.|
@@ -2479,3 +2479,19 @@ W F3 kontrola migracji obejmuje rolę w firmie i odczyt historii dla każdej oso
 [Prototyp dce28df](https://github.com/Lipskus/MailLido/actions/runs/52914582660) przeszedł 548/548 testów. W rejestrze 59 scenariuszy jest 470 testów, stabilne powroty są zgodne w 59/59 przypadków. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52914582688) zakończyło się powodzeniem. [Próby backendu abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801238/job/163823892858) przeszły 540/540, w tym 13 nowych przypadków historii powiązań.
 
 W 28 wyszukiwanie obejmuje treść i nazwę szablonu oraz jego szkic. Dodano porządkowanie, kolekcję wersji roboczych i porównanie z wersją zapisaną. W 45 podgląd pokazuje skutek rezerwy jeszcze przed zapisem. Rozróżnia przyznany wgląd w obciążenie i stan odbioru od dostępu do pojedynczej rozmowy. Instrukcja diagnostyki odwołuje się do wybranej skrzynki. Kontrola widoków w toku.
+
+### F2 · pomiar 76b4600
+
+[Chromium](https://github.com/Lipskus/MailLido/actions/runs/52915302865) · 549/549 testów, w tym 471 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,95% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
+
+### F2 · 04, 40 i 67 · F3 · potwierdzenie abb56e1
+
+W obu motywach numer w szczegółach agendy otwiera okno zapisu wyniku bez połączenia, a adres prowadzi do właściwej rozmowy. W 67 zmieniono rozstaw ikon, priorytetów i danych kontaktowych oraz wysokość tytułu, bez zmiany kolejności spraw. W 40 dodano filtrowanie integracji, opis zakresu każdej pozycji i zapis czasu faktycznych prób symulacji w strefie Warszawy. Ostatni wynik pozostaje widoczny oddzielnie od sumy zdarzeń.
+
+[Foundation abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801238) przeszło 9/9. Odczyt historii po przypisaniu osób pozostaje częścią testowej transakcji v2.
+
+### F2 · pomiar i poprawki 10, 16, 30
+
+Przywrócenie starszego listu i korekta CSV przeszły w Chromium. Ponowny przegląd 16 wykazał, że po wypełnieniu kolumn różnica wzrosła z 12,58% do 16,19%. W 30 wzrosła z 19,96% do 20,58%. Zostawiono działający kosz, dodano przejścia między folderami w nagłówku, dostrojono odstępy na liście oraz wysokość wierszy w 30. Te zmiany wymagają kolejnego pomiaru.
+
+Historia w 10 obejmuje wykonane operacje mapowania, przetwarzania, poprawiania danych oraz przygotowania i pobrania eksportu. Filtr czasu rozróżnia ostatnie 24 godziny, 7 i 30 dni. Wpisy bez znanej daty pozostają w pełnej historii.
