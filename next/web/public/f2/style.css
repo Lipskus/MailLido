@@ -4042,3 +4042,49 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="3"] .results .participantTrail>.event{padding-bottom:.65em}
  main[data-screen="3"] .results aside>.stack>h3{margin-top:1em}
 }
+
+@media(min-width:1200px){
+ main[data-screen="4"] .todayDesk>section tbody td{padding-block:.56em}
+ main[data-screen="4"] .todayDesk>aside .agendaContact{padding-block:1.15em}
+ main[data-screen="4"] .todayDesk .agendaPanels [data-agenda-panel]{padding-block:.68em}
+ main[data-screen="5"] .crmList .selectionTools{padding-block:.45em}
+ main[data-screen="5"] .crmList>aside>.stack>*+*:not(:last-child){margin-top:.9em}
+ main[data-screen="6"] .crmList>aside>.stack>*+*:not(:last-child){margin-top:.52em}
+ main[data-screen="7"] .module>section :is(.portStaff,.portDeals) td{padding-block:.32em}
+ main[data-screen="7"] .module>section>.stack>*+*{margin-top:.75em}
+ main[data-screen="7"] .module>aside>.stack>*+*{margin-top:1.12em}
+}
+@media(min-width:1200px){
+ main[data-screen="8"] .segmentRules label{padding-block:.56em}
+ main[data-screen="8"] #segmentCount{padding-block:.9em}
+ main[data-screen="8"] .module>section td{padding-block:.6em}
+ main[data-screen="9"] .importSteps{padding-block:1.8em}
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) td{padding-block:.75em}
+ main[data-screen="10"]>.bar{padding-block:1.63em}
+ main[data-screen="10"] .importDesk td{padding-block:.9em}
+ main[data-screen="10"] .importDesk>section>.stack>*+*{margin-top:1em}
+ main[data-screen="11"]>.bar{padding-block:1.1em}
+ main[data-screen="11"] .definitionDesk td{padding-block:.82em}
+ main[data-screen="11"] .definitionDesk th{padding-block:.98em}
+ main[data-screen="11"] .definitionDesk>aside>.stack>.stack>*+*{margin-top:.63em}
+}
+.definitionDesk :is(th,td){overflow-wrap:anywhere}
+.definitionDesk .row label:has([name=defFilter]){max-width:16em}
+@media(min-width:1200px){
+ main[data-screen="12"]>.bar{padding-block:1.52em}
+ main[data-screen="12"] .module>section{padding-top:1.48em}
+ main[data-screen="13"] .mergeDesk .mergeReview tr th{padding-block:.61em}
+ main[data-screen="13"] .mergeDesk .module>aside .mergeRelations{padding-block:.55em}
+ main[data-screen="14"]>.bar{padding-block:.97em}
+ main[data-screen="15"]>.bar{padding-block:1.3em}
+ main[data-screen="16"] .archiveGrid>section:last-child>.stack>*+*{margin-top:.96em}
+ main[data-screen="17"] .matchDesk .module>aside .stack>*+*{margin-top:.5em}
+}
+.letterPreview{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-block:1px solid var(--line);padding-block:1em}
+@media(min-width:1200px){
+ main[data-screen="14"] .grid.letterDesk>section>.stack>*+*{margin-top:.25em}
+ main[data-screen="14"] .grid.letterDesk textarea{min-height:clamp(10em,34dvh,20em)}
+ main[data-screen="14"] .grid.letterDesk>section{padding-top:1.35em}
+ main[data-screen="14"] .letterHistory{padding-top:.81em}
+ main[data-screen="15"] .triple>section:nth-child(2){padding-top:.4em}
+}

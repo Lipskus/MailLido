@@ -173,19 +173,24 @@ def _apply_page(client, *, paused):
 
 
 def marketing_allowed(client, link):
+    return marketing_clearance(client, link) is not None
+
+
+def marketing_clearance(client, link):
+    """Return a local query tied to the exact public generation and cursor checked."""
     if Suppression.objects.filter(recipient_key=link.recipient_key).exists():
-        return False
+        return None
     try:
         state = SyncState.objects.get(pk=1, paused=False)
         link.refresh_from_db()
         if not link.provisioned or link.expires_at <= timezone.now():
-            return False
+            return None
         reply = client.call(
             "check", {"generation": str(state.generation), "handle": str(link.handle)}
         )
         validate_check(reply, link, state.generation)
         if reply["opted_out"] or reply["expired"]:
-            return False
+            return None
         # The public check may have overlapped a local pause or revocation.
         active = SyncState.objects.filter(pk=1, paused=False, generation=state.generation)
         blocked = Suppression.objects.filter(recipient_key=link.recipient_key)
@@ -197,7 +202,7 @@ def marketing_allowed(client, link):
             provisioned=True,
         )
         if not eligible.filter(expires_at__gt=timezone.now()).exists():
-            return False
+            return None
         # A different handle for this address may already have registered a refusal.
         # Leave pending work queued until the normal sync has consumed the journal.
         latest = client.call("status", {})
@@ -205,9 +210,10 @@ def marketing_allowed(client, link):
         sequence = latest["sequence"]
         if type(sequence) is not int or sequence < state.cursor:
             raise PublicUnavailable("Invalid public sequence before delivery")
-        return eligible.filter(
-            Exists(active.filter(cursor=sequence)), expires_at__gt=timezone.now()
-        ).exists()
+        clearance = eligible.filter(Exists(active.filter(cursor=sequence)))
+        if clearance.filter(expires_at__gt=timezone.now()).exists():
+            return clearance
+        return None
     except Exception:
         pause()
-        return False
+        return None

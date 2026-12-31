@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) · 590/590 prób prototypu, **0/67 identycznych PNG**. [Foundation c3b636b](https://github.com/Lipskus/MailLido/actions/runs/52933616949) · 9/9 zadań, 633 testy backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) · 590/590 prób prototypu, **0/67 identycznych PNG**. [Foundation c709ac4](https://github.com/Lipskus/MailLido/actions/runs/52934463650) · 9/9 zadań, 633 testy backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2685,3 +2685,13 @@ Lokalnie przeszło 21/21 prób listy szans, etapów i reguł wraz z kontrolą wi
 Niezależne przeliczenie PNG dla aafb67d potwierdziło mniejsze różnice na ekranach 05, 06, 13, 18, 21, 26, 27, 32, 45, 48, 55 i 67 względem 809e1bf. [Foundation c3b636b](https://github.com/Lipskus/MailLido/actions/runs/52933616949) zakończyło 9/9 zadań. Sześć przypadków zmiany osoby pod adresem zatrzymało próbę przed SMTP.
 
 W kolejnej zmianie skorygowano odstępy na 01–03 i powrót do edycji reguły na 35. Esc zachowuje filtr i fokus, a odświeżenie umożliwia odzyskanie zmian osobno dla każdego szkicu. Lokalnie 23/23 z kontrolą 268 układów. Druga grupa 39/39 obejmuje wariant 17/34. Po wstrzymaniu dwóch odbiorców z jednym i zerem przyjętych listów, zakończenie wersji dało 199 rozpoczętych udziałów i 347 listów. Stan zakończony nie oferuje już pauzy. Pełny pomiar nowych zmian w CI pozostaje do sprawdzenia.
+
+### 31.12.2026 · Kontakty, import i edytor listu
+
+- [F2 c3b636b](https://github.com/Lipskus/MailLido/actions/runs/52933616801) · 591/591 testów, 513 z rejestru scenariuszy i 63 odnośniki do definicji prób. [Foundation c709ac4](https://github.com/Lipskus/MailLido/actions/runs/52934463650) · 9/9 zadań, w tym 633 testy backendu.
+- 04–07 · poprawiono układ i wyszukiwanie telefonu bez e-maila oraz po zmianie zapisu numeru. Wynik rozmowy z centralą, wykonawca i godzina warszawska trafiają do historii firmy. Sam wpis nie tworzy zadania ani notatki osoby.
+- 08–13 · zmieniono odstępy w segmentach, imporcie, definicjach pól, blokadach i scalaniu. Na 11 można dodać pole kontaktu o stałym kluczu i przefiltrować typy. Zapis wartości u Marty na 05 aktualizuje kartę 02 i licznik użyć na 11. Definicje są częścią danych prototypu.
+- 14–17 · podgląd tekstu z podpisem i DW pomija UDW. Zamykanie podglądu nie wysyła listu. Poprawiono rozmiar edytora, układ materiałów, archiwum i powiązań. W dwóch lokalnych grupach po 36/36 prób przed ostatnim dopasowaniem 14–15.
+- F3 · ponowne sprawdzenie decyzji po zdalnej kontroli śledzenia, przed próbą nadania. Wynik CI do sprawdzenia.
+
+Po korekcie 14–15 kontrola 268 układów nie zgłosiła problemów. W próbie lokalnej 30/34, cztery testy EML nie znalazły pliku odbiornika w kopii roboczej. Po pobraniu z repozytorium `tests/smtp_capture.py` cały zestaw EML przeszedł 15/15 z odbiornikiem na pętli lokalnej.

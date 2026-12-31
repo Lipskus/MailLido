@@ -21,7 +21,7 @@ from mailboxes.transports import submit
 from recipient_control.client import PublicClient
 from recipient_control.locales import LABELS
 from recipient_control.models import Suppression
-from recipient_control.services import create_link, marketing_allowed, provision
+from recipient_control.services import create_link, marketing_clearance, provision
 
 from .html import clean
 from .link_scope import matches_recipient_link, recipient_origin
@@ -274,12 +274,12 @@ def deliver(intent_id, edge=None, transport=submit):
         used = mailbox_usage(mailbox, timezone.now())
         if used + intent.recipient_count > min(campaign.daily_limit, mailbox.daily_limit):
             return "daily_limit"
+        clearance = None
         if campaign.purpose == "marketing":
-            if (
-                not intent.recipient_link_id
-                or intent.recipient_link.recipient_key != intent.contact_id
-                or not marketing_allowed(edge or public_client(), intent.recipient_link)
-            ):
+            link = intent.recipient_link
+            if link and link.recipient_key == intent.contact_id:
+                clearance = marketing_clearance(edge or public_client(), link)
+            if clearance is None:
                 if Suppression.objects.filter(recipient_key=intent.contact_id).exists():
                     intent.state = "suppressed"
                     intent.save(update_fields=["state"])
@@ -293,6 +293,13 @@ def deliver(intent_id, edge=None, transport=submit):
                 intent.trackinglink_set.all(), edge or public_client()
             ):
                 return "tracking_unavailable"
+            # Tracking is another remote round trip after checking consent.
+            current = timezone.now()
+            if clearance is not None and not clearance.filter(expires_at__gt=current).exists():
+                if Suppression.objects.filter(recipient_key=intent.contact_id).exists():
+                    intent.state = "suppressed"
+                    intent.save(update_fields=["state"])
+                return "marketing_blocked"
         # A public check can take longer than a local permission change.
         # Re-read access and all envelope blocks after the last remote call,
         # before creating an attempt. Do not retry the remote operation here.

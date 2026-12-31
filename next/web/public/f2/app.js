@@ -302,6 +302,27 @@ function peerPage(){
  if(id===49&&peerState)return stack(heading('Delegacja Adama'),peerState.blocked?'Delegacja cofnięta · pauza z powodu utraty praw':btn('peerWithdraw','Odbierz delegację'),peerState.exportStatus?'Eksport: '+peerState.exportStatus:'')
  return ''
 }
+const customTypes=['Tekst','Liczba','Data','Tak / Nie','Lista wyboru']
+function definitions(record=s.sharedField||{name:'Liczba miejsc'}){
+  const defs=[['Typ obiektu','facility_type','Lista wyboru',148],['Lokalizacja','location','Tekst',146],[esc(record.name),'berths','Liczba',132],['Region','region','Tekst',112],['Długość maks.','max_length','Liczba',109],['Woda','water','Tak / Nie',106],['Wi-Fi','wifi','Tak / Nie',103],['System rezerwacji','booking','Lista wyboru',99],['Data przeglądu','review','Data',92],['Kapitan portu','manager','Tekst',87],['Akwen','basin','Tekst',86],['Sezon','season','Tekst',74]]
+ for(const d of s.customDefs||[])defs.push([esc(d.label),d.key,d.type,s.fields[5]?.['custom_'+d.key]?1:0])
+ return defs
+}
+function customEditor(d){
+ const name='custom_'+d.key
+ if(d.options)return select(name,esc(d.label),['',...d.options.map(esc)])
+ return input(name,esc(d.label),'',d.type==='Data'?'date':d.type==='Liczba'?'number':'text')
+}
+function newDefinition(){
+ show(stack(heading('Dodaj pole własne'),input('defLabel','Etykieta','','text','maxlength="60"'),
+  input('defKey','Klucz','','text','maxlength="40" placeholder="np. port_macierzysty"'),
+  'Klucz po zapisaniu pozostaje stały.',select('defType','Typ pola',customTypes),
+  '<div class="defChoices" hidden>'+area('defChoices','Opcje · po jednej w wierszu')+'</div>',
+  '<div class="defError" role="alert"></div>',btn('createDefinition','Zapisz pole','primary')))
+}
+document.addEventListener('change',e=>{
+ if(id===11&&dialog.open&&e.target.name==='defType')dialog.querySelector('.defChoices').hidden=e.target.value!=='Lista wyboru'
+})
 function previewBounds(){
  const result=$('#fieldPreview')
  if(!result)return
@@ -793,6 +814,10 @@ function card(){
  const history=sentLetters().filter(l=>l.to===s.mail).map(l=>event('Wiadomość · '+esc(l.subject),esc(l.body))).join('')+(s.messages||[s.sent]).map((body,i)=>body&&event(s.replyAuthors?.[i]===ewa?'Ewa Lis wysłała odpowiedź':s.replyAuthors?.[i]===adam?'Adam Kowalski wysłał odpowiedź':'Wysłano odpowiedź',esc(body),'10:42',false,'send')).reverse().join('')+phoneEvent+event('Marta Nowak odpowiedziała',quote+'<br>'+link(1,'Otwórz wątek ↗'),'10:38',true,'mail')+event('Kampania: Porty – wykonano krok 2','Wysłano e-mail: „Oferta – Marina Keeper”.','10:15',false,'send')+'<b>Wczoraj, 20 stycznia 2025</b>'+event('Dodano plik',btn('openMaterial:0',offerFile[0],'flat')+' ('+offerFile[3]+')','16:27',false,'file')+event('Notatka sprzedażowa','Marta pozytywnie ocenia ofertę. Potrzebuje potwierdzenia terminu wdrożenia i warunków wsparcia.','15:04',false,'file')+'<b>17 stycznia 2025</b>'+event('Kampania: Porty – wykonano krok 1','Wysłano e-mail powitalny.','11:20',false,'send')
  const details=[['mail','E-mail',s.mail],['phone','Telefon',s.phone],['world','Język',s.language],['pin','Lokalizacja','Polska'],['user','Opiekun',personOwner(0)],['send','Źródło','Polecenie']]
  if(s.fields[5]?.alternate)details.splice(1,0,['mail','Dodatkowy e-mail',s.fields[5].alternate])
+ for(const d of s.customDefs||[]){
+  const value=s.fields[5]?.['custom_'+d.key]
+  if(value)details.push(['label',d.label,value])
+ }
  if(s.fields[5]?.street)details.push(['pin','Adres główny',s.fields[5].street])
  const profile=row(ava(directoryName(),'big'),'<div>'+heading(esc(directoryName()))+esc(s.position||'Kierowniczka zakupów')+' · '+esc(s.affiliation||'Port')+'</div>')+
   '<dl>'+details.map(([key,label,value])=>'<dt>'+icon(key)+esc(label)+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl>'+mergedHistory()+
@@ -1120,7 +1145,7 @@ function tasks(){return workQueue()}
 function show(html){dialog.innerHTML=stack(between('<b>MailLido</b>',btn('close',mobileText('Zamknij ×','Schließen ×'))),html);if(!dialog.open)dialog.showModal()}
 let timer
 function notice(msg){
- const live=dialog.open&&dialog.querySelector('.newRecord [role=alert],.ruleError')
+ const live=dialog.open&&dialog.querySelector('.newRecord [role=alert],.ruleError,.defError')
  if(live){live.textContent=msg;return}
  clearTimeout(timer);$('body > [role=status]').textContent=msg;timer=setTimeout(()=>$('body > [role=status]').textContent='',3500)}
 const field=k=>document.querySelector((dialog.open?'dialog ':'main ')+'[name="'+k+'"]')
@@ -1517,6 +1542,23 @@ function action(a,k){
  case 'peerWithdraw':return peerCommand('withdraw')
  case 'refreshPeer':delete s.draftVersion;if(team.remote)return render();team.postMessage({kind:'ready'});return
  case 'cancelDefinition':case 'refreshField':render();return
+ case 'newDefinition':
+  if(id===11&&!limited()&&!delegate&&!s.withdrawn)newDefinition()
+  return
+ case 'createDefinition':{
+  if(id!==11||!dialog.open||limited()||delegate||s.withdrawn)return
+  const label=val('defLabel'),key=val('defKey'),type=val('defType')
+  if(!label||label.length>60)return notice('Wpisz etykietę do 60 znaków.')
+  if(!/^[a-z][a-z0-9_]{0,39}$/.test(key))return notice('Zacznij od małej litery. Użyj liter a–z, cyfr i podkreślenia.')
+  const defs=definitions()
+  if(defs.some(([name,k])=>k===key||name.toLocaleLowerCase('pl')===esc(label).toLocaleLowerCase('pl')))return notice('Ta etykieta lub klucz już istnieje.')
+  if(!customTypes.includes(type))return
+  const options=type==='Tak / Nie'?['Tak','Nie']:type==='Lista wyboru'?val('defChoices').split('\n').map(x=>x.trim()).filter(Boolean):null
+  if(options&&(options.length<2||new Set(options.map(x=>x.toLocaleLowerCase('pl'))).size!==options.length))return notice('Wpisz co najmniej dwie różne opcje bez powtórzeń.')
+  s.customDefs??=[]
+  s.customDefs.push({key,label,type,options})
+  s.defIndex=defs.length;delete s.defFilter;delete s.log[11];dialog.close();break
+ }
  case 'pickDefinition':s.defIndex=+k;delete s.log[11];break
  case 'renameField':{
   const revision=+root.querySelector('[data-revision]').dataset.revision,name=val('sharedName')
@@ -2976,7 +3018,7 @@ function companyOverview(){
   heading('Pracownicy ('+staff.length+')'),'<div class="portStaff">'+table('Osoba|Stanowisko|E-mail|Telefon',staff)+'</div>',
   heading('Szanse sprzedaży ('+rows.length+')'),'<div class="portDeals">'+table('Nazwa|Wartość|Etap|Prawdopodobieństwo|Zamknięcie',rows)+'</div>',
   steps?stack(heading('Następne działania'),steps):'',
-  '<section class="companyEvents">'+heading('Aktywności (ostatnie)')+stack(...(s.portHistory||[]).map(a=>event(esc(a.kind),esc([a.contact,a.memo].filter(Boolean).join(' · ')))),
+  '<section class="companyEvents">'+heading('Aktywności (ostatnie)')+stack(...(s.portHistory||[]).map(a=>event(esc(a.kind),esc([a.contact,a.memo,a.result,a.actor].filter(Boolean).join(' · ')),esc(a.time||''))),
   event('Odpowiedź Marty',link(1,'Prośba o telefon'),'10:38'),
   event('Krok 2',link(3,'Porty'),'10:15'),
   event('Oferta',btn('openMaterial:0','Oferta_Port_v2.pdf','flat'),'20 sty'))+'</section>')
@@ -3396,14 +3438,18 @@ function filterDirectory(){
  const group=id===5?s.manualGroups?.find(g=>g.name===s.directoryGroup):null
  const members=group?new Set(group.members):null
  const rows=root.querySelectorAll('.crmList>section tbody tr')
+ const digits=query.replace(/[^0-9]/g,'')
+ const phoneQuery=digits.length>=3&&/^[+()0-9 .-]+$/.test(query)
+ const added=id===5?[...s.contacts,...(s.importRows||[])]:[]
  let count=0
  rows.forEach(tr=>{
   const i=Number(tr.dataset.source)
-  const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate,s.phone].join(' '):i<people.length?contactMail(i):[...s.contacts,...(s.importRows||[])][i-people.length]?.[3]):''
+  const addedContact=added[i-people.length]
+  const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate].join(' '):i<people.length?contactMail(i):addedContact?.[3]):''
   const detail=id!==6?null:i===0?{general:'biuro@port.example',phone}:s.firmDetails?.['company:'+s.companies[i-people.length]]
-  const digits=query.replace(/[^0-9]/g,'')
-  const matches=[tr.textContent,extra,detail?.general,detail?.phone].join(' ').toLocaleLowerCase('pl').includes(query)||
-   (digits.length>=3&&/^[+()0-9 .-]+$/.test(query)&&detail?.phone?.replace(/[^0-9]/g,'').includes(digits))
+  const number=id===6?detail?.phone:i===0?s.phone:addedContact?.[2]
+  const matches=[tr.textContent,extra,detail?.general,number].join(' ').toLocaleLowerCase('pl').includes(query)||
+   (phoneQuery&&String(number||'').replace(/[^0-9]/g,'').includes(digits))
   const filterValue=tr.querySelector('[data-column="3"]').textContent
   tr.hidden=!matches||(members&&!members.has(directoryIdentity(i)))||(openOnly&&!companies.has(i))||(emptyOnly&&filterValue!=='0')||(lang!=='Wszystkie'&&filterValue!==lang)
   if(!tr.hidden)count++
@@ -3451,7 +3497,7 @@ function directory(crm){
   input('phone','Telefon',s.phone),
   '<div class="directoryEmails">'+input('mail','E-mail',s.mail,'email')+'<span aria-label="Adres główny" role="img" title="Adres główny">★</span>'+
   input('alternate','Dodatkowy e-mail','','email')+'<button type="button" class="flat" data-action="primaryAddress" title="Ustaw jako główny" aria-label="Ustaw dodatkowy adres jako główny">☆</button></div>',
-  input('street','Adres (główny)'),heading('Powiązania'),row('Firma',currentEmployer()),row('Szansa',link(31,offer+' · '+primaryValue())),
+  input('street','Adres (główny)'),...(s.customDefs||[]).map(customEditor),heading('Powiązania'),row('Firma',currentEmployer()),row('Szansa',link(31,offer+' · '+primaryValue())),
   ...((s.employmentLog||[]).map(esc)),row(btn('resetDirectory','Anuluj'),save('Zapisz zmiany')))
  return directoryLayout(title('Kontakty i edycja osoby',spacer,btn('viewManager','Moje widoki'),link(65,'＋ Dodaj kontakt','primary'),btn('menu','Wszystkie widoki')),stack(between(filters,row(link(9,'Import'),link(10,'Eksport'),link(13,'Duplikaty'))),row(input('local','Szukaj kontaktu'),select('directoryLang','Język listy',['Wszystkie','PL','DE','EN']),'<span id="directoryCount" aria-live="polite"></span>',link(6,'Firmy'),link(11,'Pola'),link(12,'Blokady i wykluczenia')),selection,crm,extraPanel(5)),right)
 }
@@ -5739,22 +5785,25 @@ function screen(n){
  case 4:case 67:return daily()
  case 5:return directory(crm)
  case 6:return companyDirectory()
- case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
+ case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),select('activityResult','Wynik',['Nie podano','Ustalono dalsze kroki','Brak odpowiedzi','Zakończono rozmowę']),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),between(heading('Warunki segmentu'),select('segmentMode','Dopasowanie',['Wszystkie warunki','Dowolny warunek'])),
   '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].map((control,index)=>'<div>'+control+btn('clearRule:'+index,'×','flat').replace('<button','<button aria-label="Wyczyść warunek · '+['Kraj','Język','Adres e-mail'][index]+'"')+'</div>').join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
  case 9:return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
  case 10:return importReview()
  case 11:{
   const record=s.sharedField||{name:'Liczba miejsc',revision:0}
-  const defs=[['Typ obiektu','facility_type','Lista wyboru',148],['Lokalizacja','location','Tekst',146],[esc(record.name),'berths','Liczba',132],['Region','region','Tekst',112],['Długość maks.','max_length','Liczba',109],['Woda','water','Tak / Nie',106],['Wi-Fi','wifi','Tak / Nie',103],['System rezerwacji','booking','Lista wyboru',99],['Data przeglądu','review','Data',92],['Kapitan portu','manager','Tekst',87],['Akwen','basin','Tekst',86],['Sezon','season','Tekst',74]]
-  return intro+grid(stack(row(link(9,'Import'),link(5,'Kontakty')),table('Etykieta|Klucz|Typ|Użycia',defs.map(([label,key,type,count],i)=>[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]))),
+  const defs=definitions(record)
+  const filter=s.defFilter||'Wszystkie typy'
+  const extra=s.customDefs?.find(d=>d.key===defs[s.defIndex]?.[1])
+  const entries=defs.flatMap(([label,key,type,count],i)=>filter!=='Wszystkie typy'&&type!==filter?[]:[[btn('pickDefinition:'+i,label,i===(s.defIndex??2)?'current':'flat'),key,type,count]])
+  return intro+grid(stack(row(limited()||delegate||s.withdrawn?'':btn('newDefinition','＋ Dodaj pole własne','primary'),link(9,'Import'),link(5,'Kontakty'),spacer,select('defFilter','',['Wszystkie typy',...customTypes],filter,'Filtr typów pól')),table('Etykieta|Klucz|Typ|Użycia',entries)),
    stack(log,(s.defIndex??2)===2?stack(sharedField(record),input('key','Klucz','berths','text','readonly'),heading('Walidacja · liczba całkowita'),row(input('min','Minimum','0','number'),input('max','Maksimum','10000','number')),check('required','Wymagane w formularzach'),row(input('sampleBerths','Podgląd wartości','120','number'),'<span id="fieldPreview" aria-live="polite"></span>'),
     '<div class="fieldNotice">'+icon('bell')+' <b>Uwaga przed zmianą</b><p>Klucz berths pozostaje stały. Sprawdź wartości w 132 użyciach przed zmianą zakresu. Zapis nie przeliczy istniejących danych.</p></div>',
-    row(spacer,btn('cancelDefinition','Anuluj'),save('Zapisz pole'))):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),panels(11).detail),'definitionDesk')
+    row(spacer,btn('cancelDefinition','Anuluj'),save('Zapisz pole'))):stack(heading(defs[s.defIndex][0]),list(['Klucz',defs[s.defIndex][1]],['Typ',defs[s.defIndex][2]],['Użycia',defs[s.defIndex][3]])),extra?stack('Pole kontaktu · stały klucz',extra.options?esc(extra.options.join(' · ')):'',link(5,'Edytuj wartość w kontakcie')):panels(11).detail),'definitionDesk')
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
- case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(btn('letterTemplates','Szablony'),s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(btn('previewLetter','Podgląd'),btn('letterTemplates','Szablony'),s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
  case 16:return archiveView()
  case 17:{
@@ -7055,7 +7104,9 @@ function extra(a,k){
    if(!val('memo'))return notice('Wpisz przebieg rozmowy.')
    if(val('step')&&(!val('date')||!val('time')))return notice('Wybierz datę i godzinę następnego kroku.')
    s.portHistory??=[]
-   s.portHistory.unshift({kind:val('activityKind'),contact:val('activityContact'),memo:val('memo')})
+   s.portHistory.unshift({kind:val('activityKind'),contact:val('activityContact'),memo:val('memo'),
+    result:val('activityResult')==='Nie podano'?'':val('activityResult'),actor:s.role,
+    time:new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})})
    if(val('step')){
     s.activities??=[]
     s.activities.unshift({step:val('step'),date:val('date'),time:val('time'),owner:val('owner')})
@@ -7388,6 +7439,17 @@ function extra(a,k){
   body.focus()
   body.setSelectionRange(body.value.length,body.value.length)
   return
+ }
+ case 'previewLetter':{
+  if(id!==14||delegate||limited()||s.withdrawn)return notice('Brak dostępu do podglądu.')
+  if(val('type')!=='Korespondencja')return notice('Marketing wymaga osobnej kontroli.')
+  const sender=identity(val('sender'),val('locale'))
+  const copy=val('cc')
+  return show(stack(heading('Podgląd dla odbiorcy'),
+   list(['Od',esc(sender.name+' <'+val('sender')+'>')],['Reply-To',esc(sender.reply)],['Do',esc(val('to')||'—')],...(copy?[['DW',esc(copy)]]:[]),['Temat',esc(val('subject')||'—')]),
+   '<pre class="letterPreview">'+esc([val('body'),sender.signature].filter(Boolean).join('\n\n'))+'</pre>',
+   s.attached?tag('Załącznik · '+esc(libraryFiles()[materialIndex(s)]?.[0]||'Sprawdź materiał')):'',
+   'Zwykły tekst · bez wysyłania'))
  }
  case 'compose':{
   if(!accounts().includes(val('sender'))||inactiveAccount(val('sender')))return notice('Skrzynka jest nieaktywna.')
@@ -8050,6 +8112,11 @@ document.addEventListener('input',e=>{
    root.querySelector('[data-action=deleteMapping]').disabled=true
   }
   persist()
+ }
+ if(id===11&&name==='defFilter'){
+  s.defFilter=value
+  if(value!=='Wszystkie typy'&&definitions()[s.defIndex??2][2]!==value)s.defIndex=definitions().findIndex(d=>d[2]===value)
+  persist();render();field('defFilter')?.focus();return
  }
  if(id===11&&['min','max','required','sampleBerths'].includes(name))previewBounds()
  if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){

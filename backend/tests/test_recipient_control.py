@@ -1595,3 +1595,48 @@ def test_review_does_not_follow_address_to_another_person(
     intent.refresh_from_db()
     assert intent.state == "blocked"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.parametrize("change", ["stop", "pause", "generation", "link", "expire", "unchanged"])
+@pytest.mark.parametrize("kind", ["promotion", "newsletter"])
+def test_tracking_refresh_rechecks_local_consent(prepared_review, local_receiver, kind, change):
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    Campaign.objects.filter(pk=intent.campaign_id).update(tracking_enabled=True)
+    intent.trackinglink_set.create(kind="open", expires_at=timezone.now() + timedelta(days=1))
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="Marina")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    original = edge.call
+    seen = []
+
+    def interrupted(operation, data):
+        seen.append(operation)
+        if operation != "track-check":
+            return original(operation, data)
+        if change == "stop":
+            Suppression.objects.create(recipient_key=contact.pk)
+        elif change == "pause":
+            SyncState.objects.update(paused=True)
+        elif change == "generation":
+            SyncState.objects.update(generation=uuid.uuid4())
+        elif change == "link":
+            RecipientLink.objects.filter(pk=intent.recipient_link_id).update(provisioned=False)
+        elif change == "expire":
+            RecipientLink.objects.filter(pk=intent.recipient_link_id).update(
+                expires_at=timezone.now() - timedelta(seconds=1)
+            )
+        return {"results": [{"handle": h, "available": True} for h in data["handles"]]}
+
+    edge.call = interrupted
+    allowed = change == "unchanged"
+    assert start_reviewed(intent, edge) == ("accepted" if allowed else "marketing_blocked")
+    assert seen == ["check", "status", "track-check"]
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(allowed)
+    if change == "stop":
+        intent.refresh_from_db()
+        assert intent.state == "suppressed"
+        assert deliver(intent.pk, edge) == "not_claimed"
+        assert not SendAttempt.objects.exists()
