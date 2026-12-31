@@ -3728,12 +3728,26 @@ function backupWeekday(){
  day.disabled=field('frequency').value!=='Co tydzień'
  day.closest('label').hidden=day.disabled
 }
+const remoteCopies={
+ S3:['s3.example','Kontrola certyfikatu TLS','Certyfikat niezgodny z nazwą hosta'],
+ 'S3 zgodny':['obiekty.example','Kontrola certyfikatu TLS','Certyfikat niezgodny z nazwą hosta'],
+ SFTP:['archiwum.example','Porównanie odcisku klucza hosta','Niezgodny odcisk klucza hosta'],
+ FTPS:['pliki.example','Kontrola certyfikatu FTPS','Nieprawidłowy certyfikat FTPS']
+}
+function verifiedRemote(storage,path){
+ const probe=s.backupProbe
+ return !remoteCopies[storage]||!!(probe?.ok&&probe.storage===storage&&probe.path===path)
+}
 function backupProbeStatus(){
  const target=$('#backupProbe')
  if(!target)return
+ const remote=remoteCopies[val('storage')]
+ const description=$('#backupEndpoint')
+ description.hidden=!remote
+ description.textContent=remote?remote[0]+' · '+remote[1]+' · symulacja':''
  const result=s.backupProbe
  const match=result&&result.storage===val('storage')&&result.path===val('backupPath')
- target.textContent=!match?'Cel niesprawdzony':result.ok?'Symulacja · zapis, odczyt i usunięcie próbki poprawne':'Symulacja · zapis i odczyt poprawne. Nie usunięto próbki.'
+ target.textContent=!match?'Cel niesprawdzony':result.error|| (result.ok?'Symulacja · zapis, odczyt i usunięcie próbki poprawne':'Symulacja · zapis i odczyt poprawne. Nie usunięto próbki.')
  target.className=match&&result.ok?'mint':match?'warning':''
 }
 function pairTransfer(key,core){
@@ -3771,7 +3785,7 @@ function backupDesk(){
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
- const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS']),input('backupPath','Ścieżka (NAS)','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
  return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function pairEvent(key,level,message){
@@ -5120,16 +5134,24 @@ function extra(a,k){
  case 'testStorage':{
   if(id!==55||limited()||delegate||s.withdrawn)return
   if(!val('backupPath').trim())return notice('Podaj katalog dla symulacji kopii.')
+  const remote=remoteCopies[val('storage')]
   return show(stack(heading('Test celu · symulacja'),esc(val('storage'))+' · '+esc(val('backupPath')),
    'Próba zapisu, odczytu i usunięcia jednego pliku testowego. Kopie i harmonogram pozostaną bez zmian.',
+   remote?stack(remote[0]+' · '+remote[1],check('probeTrust','Symuluj błąd weryfikacji hosta')):'',
+   check('probeWrite','Symuluj brak uprawnienia do zapisu'),check('probeRead','Symuluj błąd odczytu próbki'),
    check('probeDelete','Symuluj brak uprawnienia do usunięcia próbki'),btn('runProbe','Sprawdź cel','primary')))
  }
  case 'runProbe':{
   if(id!==55||!dialog.open||!field('probeDelete')||limited()||delegate||s.withdrawn)return
-  const ok=!checked('probeDelete')
+  const trust=field('probeTrust')?.checked,write=checked('probeWrite'),read=checked('probeRead'),remove=checked('probeDelete')
   dialog.close()
-  s.backupProbe={storage:val('storage'),path:val('backupPath'),ok}
-  recordChange('Test celu kopii',s.backupProbe.storage,'Symulacja',ok?'Próbka usunięta':'Próbka pozostała',ok?'Poprawny':'Błąd usuwania')
+  const storage=val('storage'),path=val('backupPath')
+  const error=trust?remoteCopies[storage][2]+'. Nie zapisano próbki.':
+   write?'Nie zapisano próbki. Pominięto odczyt i usuwanie.':
+   read?'Błąd odczytu. '+(remove?'Nie usunięto próbki.':'Próbka usunięta.'):''
+  const ok=!error&&!remove
+  s.backupProbe={storage,path,ok,error}
+  recordChange('Test celu kopii',storage,'Symulacja',error||(ok?'Próbka usunięta':'Próbka pozostała'),ok?'Poprawny':error?'Błąd testu':'Błąd usuwania')
   persist();backupProbeStatus()
   root.querySelector('[data-action=testStorage]').focus()
   return
@@ -5137,10 +5159,16 @@ function extra(a,k){
  case 'makePair':{
   const saved=s.fields[55]
   if(!saved||(saved.frequency==='Co tydzień'&&saved.backupDay!==val('backupDay'))||['time','retention','storage','frequency','backupPath'].some(name=>saved[name]!==val(name)))return notice('Zapisz ustawienia przed wykonaniem kopii próbnej.')
+  if(!verifiedRemote(saved.storage,saved.backupPath))return notice('Przed utworzeniem pary sprawdź zdalny cel i usuń błędy testu.')
   const key='DEMO-'+String((s.createdPairs?.length||0)+1).padStart(3,'0')
   s.createdPairs??=[];s.createdPairs.unshift(key)
   s.pairDates??={};s.pairDates[key]=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
-  s.pairDest??={};s.pairDest[key]=saved.storage+' · '+saved.backupPath
+  const remote=remoteCopies[saved.storage]
+  if(remote){
+   s.pairRemote??={}
+   s.pairRemote[key]={storage:saved.storage,path:saved.backupPath}
+  }
+  s.pairDest??={};s.pairDest[key]=saved.storage+' · '+(remote?remote[0]+' · ':'')+saved.backupPath
   pairEvent(key,'Info','Utworzono kopie CRM i usługi rezygnacji w symulacji.')
   s.backupKey=key;s.repairGuide=false;msg='Symulacja · utworzono parę '+key+'. Nie sprawdzono odtworzenia.'
   break
@@ -5149,6 +5177,8 @@ function extra(a,k){
  case 'transferPair':{
   const key=s.backupKey
   if(id!==55||!s.createdPairs?.includes(key)||s.pairSent?.[key])return
+  const target=s.pairRemote?.[key]
+  if(target&&!verifiedRemote(target.storage,target.path))return notice('Ponownie sprawdź cel tej pary: '+target.storage+' · '+target.path)
   const sent=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
   s.crmSent??={}
   const resumed=!!s.crmSent[key]

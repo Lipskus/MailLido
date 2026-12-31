@@ -2715,3 +2715,16 @@ main[data-screen="67"] .agendaDate::before{content:'·';margin-right:.72em}
  .searchDesk aside .stack{gap:.68em}
  .searchDesk .noticeLine{padding:.69em}
 }
+.backupDesk #backupEndpoint{overflow-wrap:anywhere;color:var(--ink)}
+@media(min-width:1350px){
+ main[data-screen="55"] .backupDesk aside .pairArchive table{font-size:1.04em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th{height:2.43em;padding-block:.28em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td{height:2.33em;padding-block:.1em}
+ main[data-screen="55"] .backupDesk aside .pairArchive>small{font-size:.94em;margin-left:2.83em}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive{padding-top:.95em;margin-top:1.1em}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div{gap:.15em}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div>*{margin-top:0}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child b{font-weight:600}
+ main[data-screen="55"] .backupDesk .pairSummary{align-items:start}
+ main[data-screen="55"] .backupDesk .pairSummary a.primary{align-self:center}
+}

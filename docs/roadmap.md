@@ -1959,3 +1959,7 @@ Filtr okresu działa z rodzajem i stanem przeczytania. Dziś i wczoraj dotyczą 
 ### F2 · 09 i 18 · porównanie 13 i próba 27
 
 Nieznany wynik wysyłki do Marty lub jawnie wstrzymana decyzja dla innego adresata zatrzymuje scalenie tej pary. Z porównania można sprawdzić właściwą próbę. Wartość pola własnego wybiera się oddzielnie od stanowiska. Zmiana wyboru wymaga ponownego potwierdzenia. W historii pozostają oba źródła. Lokalnie sprawdzono 13 szerokości ekranu 13 oraz powrót z decyzji. Oczekuje na CI.
+
+### F2 · 26 · kopie i test celu na ekranie 55
+
+W symulacji można wybrać S3, magazyn zgodny z S3, SFTP i FTPS. Błędny certyfikat lub odcisk zatrzymuje próbę przed zapisem. Rozróżniono brak zapisu, błąd odczytu i nieusuniętą próbkę. Ponowienie częściowego transferu sprawdza cel zapisany z parą, nie podmienia miejsca archiwum. Cztery ścieżki przeszły lokalnie w Chromium. Bez połączeń z usługodawcami. Pomiar lokalny PNG dla 55 wyniósł 19,27% dużych różnic. Wcześniejsza próba szerokości 159e1c1 bez zmian ekranu 55 objęła 871 widoków i nie wskazała przepełnienia.
