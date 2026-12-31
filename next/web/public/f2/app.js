@@ -35,6 +35,8 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ hiddenEye:'M3 3l18 18M10 5q7-1 12 7l-3 4M6 7l-4 5q6 9 14 6M10 10a3 3 0 0 0 4 4',
  wallet:'M20 7V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-6v4h6',
  star:'M12 2l3.08 6.25L22 9.25l-5 4.86 1.18 6.89L12 17.75 5.82 21 7 14.11 2 9.25l6.92-1z',
  label:'M3 3h9l10 10-9 9L3 12zM7 7h1v1H7z',
@@ -2243,6 +2245,7 @@ document.addEventListener('input',e=>{
   root.querySelector('[data-action=activate]')?.remove()
   const check=root.querySelector('[data-mailcheck]')
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
+  root.querySelector('.protocolResult')?.remove()
  }
  if(name==='peerDraft'){s.peerDraftEdit=(s.peerDraftEdit||0)+1;s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
  if([30,31].includes(id)&&['chance','close'].includes(name)&&!dialog.open){
@@ -2958,7 +2961,10 @@ function extraPanel(n){
 
  case 15:return stack(heading('Wersje oferty'),btn('oldFile','Dołącz v1 do szkicu'),btn('retire','Wycofaj v1'),s.retired?'Wersja 1 wycofana':'Wersja 1 dostępna')
  case 22:return stack(heading('Treść indywidualna · Marta'),area('custom','Wyjątek dla kontaktu',s.custom||''),btn('custom','Zapisz wyjątek'),s.custom?box('Nadpisanie aktywne',esc(s.custom)):'',heading('Kontrola wariantu 2B'),select('version','Język kroku',['PL','DE','IT'],s.version),btn('variantCheck','Sprawdź wariant'),esc(s.versionResult||''),variantSamples(),contentVersions())
- case 44:return stack(heading('Połączenie próbne'),'<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
+ case 44:return stack(heading('Połączenie próbne'),s.mailCheck?'<div class="protocolResult">'+['SMTP','IMAP'].map(key=>{
+  const ok=s.mailCheck.includes(key+' OK')
+  return row(icon(ok?'check':'caution'),'<b>'+key+'</b>',ok?'Połączono':key==='SMTP'?'Sprawdź nazwę hosta i port':'Sprawdź host, port 993 i SSL/TLS')
+ }).join('')+'</div>':'','<p data-mailcheck>'+esc(s.mailCheck?s.checkedMailAt+' · '+s.mailCheck:'Brak bieżącego testu')+'</p>',s.mailCheck==='SMTP OK · IMAP OK'?btn('activate','Aktywuj po teście'):'', 'Przykładowy sprawny host: imap.demo.example')
  case 11:return sharedField(s.sharedField||{name:'Liczba miejsc',revision:0})
  case 49:return stack(team&&!delegate?stack(heading('Skrzynka · Ewa'),btn('grantSchedule',s.shareSchedule?'Odbierz podgląd obciążenia i odbioru':'Udostępnij obciążenie i stan odbioru'),heading('Raport Porty · Ewa'),tag(({all:'Pełny zakres',limited:'Do 20 udziałów'})[s.reportAccess]||'Brak dostępu'),row(btn('grantReport:all','Udostępnij raport'),btn('grantReport:limited','Ogranicz do 20 udziałów'),btn('grantReport:none','Odbierz raport'))):'',heading('Rozmowa z Martą'),btn('grantMail',s.shareMail?'Odbierz dostęp do rozmowy':'Udostępnij rozmowę Ewie'),team?.remote&&s.shareMail&&!s.lockPeer?btn('grantReply',s.allowReply?'Odbierz prawo odpowiedzi':'Zezwól na odpowiedź w symulacji'):'',heading('Delegacja Adama'),btn('withdraw','Odbierz eksport i tworzenie szans'),s.withdrawn?'Delegacja cofnięta':'Dostępna')
 
@@ -3134,6 +3140,11 @@ function lastMailboxSuccess(address){
 }
 function accountLimits(address){
  return (address===email?s.fields[45]:s.otherLimits?.[address])||{limit:50,reserve:10,hour:10}
+}
+function mailboxAddress(){
+ const value=val('address').toLowerCase()
+ if(!field('address').validity.valid||!/^\S+@[^@\s]+\.[^@\s]+$/.test(value))return ''
+ return mailboxes().find(a=>a.toLowerCase()===value)||value
 }
 function mailboxConfig(){
  return Object.fromEntries(['mailboxName','SMTP','IMAP','SMTPport','IMAPport','SMTPtls','IMAPtls','address','provider','SMTPuser','IMAPuser'].map(k=>[k,val(k)]))
@@ -5989,7 +6000,7 @@ function loginForm(){
  const [lang,title,password,showLabel,,forgot,submit,hint]=loginLabels()
  return '<section class="auth stack" lang="'+lang+'"><div class="loginLanguage">'+select('loginLanguage','',['Polski','Deutsch','English','Русский'],s.loginLanguage).replace('aria-label="loginLanguage"','aria-label="Język logowania / Language / Sprache"')+'</div><img alt="MailLido" src="logo.svg"><h1>'+title+'</h1>'+
   input('email',lang==='de'?'E-Mail':'E-mail','adam@zespol.example','email','autocomplete="username"')+
-  '<div class="passwordLine">'+input('password',password,'','password','autocomplete="current-password"')+btn('showPassword',showLabel,'flat small')+'</div>'+
+  '<div class="passwordLine">'+input('password',password,'','password','autocomplete="current-password"')+revealButton('showPassword',showLabel)+'</div>'+
   '<p role="alert" class="warn"></p>'+link(63,forgot)+btn('login',submit,'primary full')+'<small>'+hint+'</small></section>'
 }
 function firstSteps(w){
@@ -6066,8 +6077,11 @@ function resetCountdown(){
  button.textContent=seconds?'Wyślij ponownie za 00:'+String(seconds).padStart(2,'0'):'Wyślij ponownie'
  if(seconds)resetTick=setTimeout(resetCountdown,500)
 }
+function revealButton(action,label){
+ return btn(action,icon('eye')+'<span>'+label+'</span>','flat small revealSecret')
+}
 function passwordInput(label,key='password'){
- return '<div class="passwordLine">'+input(key,label,'','password','autocomplete="'+(id===61?'current-password':'new-password')+'"')+btn(key==='password'?'showPassword':'showRepeat','Pokaż','flat small')+'</div>'
+ return '<div class="passwordLine">'+input(key,label,'','password','autocomplete="'+(id===61?'current-password':'new-password')+'"')+revealButton(key==='password'?'showPassword':'showRepeat','Pokaż')+'</div>'
 }
 function credentials(email='adam@zespol.example'){
  return stack(id===64?'<input type="hidden" name="email" value="'+esc(email)+'">':input('email','Adres e-mail',email,'email'),passwordInput(id===64?'Nowe hasło':'Hasło')+'<span class="passwordHelp">Minimum 12 znaków · tylko dane testowe</span>',passwordInput('Powtórz hasło','repeat'),'<p role="alert" class="warn"></p>')
@@ -6604,7 +6618,9 @@ function extra(a,k){
  }
  case 'activate':{
   if(s.mailCheck!=='SMTP OK · IMAP OK'||!s.checkedMailAt)return notice('Powtórz test.')
-  const address=val('address')
+  const address=mailboxAddress()
+  if(!address||Object.entries(mailboxConfig()).some(([key,value])=>s.fields[44]?.[key]!==value))return notice('Powtórz test.')
+  if(address!==email&&accounts().includes(address))return notice('Skrzynka już istnieje.')
   if(!accounts().includes(address)){s.connected??=[];s.connected.push(address)}
   s.selectedMailbox=address
   s.inactiveAddresses=(s.inactiveAddresses||[]).filter(x=>x!==address)
@@ -7979,14 +7995,19 @@ function extra(a,k){
    msg=found?'Znaleziono rekord DKIM · symulacja':selector?'Brak DKIM · nie znaleziono rekordu':'Brak selektora · nie wykonano kontroli'
    break
   }
-  if(id===52){validateTls(false);break}if(id===44){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('address')))return notice('Sprawdź adres konta.')
-  const outgoing=!!val('SMTP')&&+val('SMTPport')>0&&+val('SMTPport')<=65535
+  if(id===52){validateTls(false);break}
+  if(id===44){
+  const address=mailboxAddress()
+  if(!address)return notice('Sprawdź adres konta.')
+  if(address!==email&&accounts().includes(address))return notice('Skrzynka już istnieje.')
+  const port=Number(val('SMTPport'))
+  const outgoing=!!val('SMTP')&&!/\s/.test(val('SMTP'))&&Number.isInteger(port)&&port>0&&port<=65535
   const incoming=val('IMAP')==='imap.demo.example'&&+val('IMAPport')===993&&val('IMAPtls')==='SSL/TLS'
   s.checkedMailAt=new Date().toLocaleString('pl-PL')
   s.mailCheck=(outgoing&&incoming?'':'Błąd połączenia · ')+(outgoing?'SMTP OK':'SMTP błąd')+' · '+(incoming?'IMAP OK':'IMAP błąd');s.fields[44]=mailboxConfig();break}msg=id===44||id===43&&s.broken?'SMTP działa · błąd IMAP':'Kontrola wykonana · symulacja';break
  case 'inactive':{
-  const address=val('address')
-  if(!address||!field('address').validity.valid)return notice('Sprawdź adres konta.')
+  const address=mailboxAddress()
+  if(!address)return notice('Sprawdź adres konta.')
   if(address!==email&&accounts().includes(address))return notice('Skrzynka już istnieje.')
   if(address===email){s.broken=true;s.approved=false}
   else s.inactiveAddresses=[...new Set([...(s.inactiveAddresses||[]),address])]
@@ -8027,7 +8048,9 @@ function extra(a,k){
  case 'showRepeat':case 'showPassword':{
   const target=field(a==='showRepeat'?'repeat':'password')
   target.type=target.type==='password'?'text':'password'
-  target.closest('.passwordLine').querySelector('button').textContent=id===61?loginLabels()[target.type==='text'?4:3]:target.type==='text'?'Ukryj':'Pokaż'
+  const reveal=target.closest('.passwordLine').querySelector('button')
+  reveal.querySelector('svg').outerHTML=icon(target.type==='text'?'hiddenEye':'eye')
+  reveal.querySelector('span').textContent=id===61?loginLabels()[target.type==='text'?4:3]:target.type==='text'?'Ukryj':'Pokaż'
   return
  }
  case 'register':
@@ -8080,8 +8103,17 @@ function extra(a,k){
   if(s.recovery)s.usedBackup=true
   s.recovery=false;location.hash=url(profileHome());break
  }
- case 'request':if(!val('email')||!field('email').validity.valid)return invalidCredential('email','Sprawdź adres e-mail.');if(s.retryResetAt>Date.now()&&s.lastReset===val('email').toLowerCase()){s.requested=true;s.resetAddress=val('email');break}
-  s.resetAddress=val('email');s.lastReset=s.resetAddress.toLowerCase();s.retryResetAt=Date.now()+45000;s.requested=true;break
+ case 'request':{
+  if(!val('email')||!field('email').validity.valid)return invalidCredential('email','Sprawdź adres e-mail.')
+  const now=Date.now(),address=val('email').toLowerCase()
+  const pending=new Map((s.resetWindows||[]).filter(([,until])=>until>now))
+  if(s.retryResetAt>now&&s.lastReset)pending.set(s.lastReset,s.retryResetAt)
+  if(!pending.has(address))pending.set(address,now+45000)
+  s.resetWindows=[...pending]
+  s.retryResetAt=pending.get(address)
+  s.lastReset=address;s.resetAddress=val('email');s.requested=true
+  break
+ }
  }
  if(msg)s.log[id]=msg
  // Let hashchange mount the new form once, so the first edit survives.

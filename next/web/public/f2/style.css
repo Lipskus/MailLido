@@ -4163,3 +4163,74 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
  main[data-screen="33"] .planner>aside>.box{padding:1.1em}
  main[data-screen="33"] .planner>section .scroll table:not(.monthPlan) thead th{padding-block:.81em}
 }
+
+.protocolResult{display:grid;gap:.45em}
+.protocolResult .row{flex-wrap:wrap}
+.protocolResult svg{width:1.15em;height:1.15em}
+@media(min-width:1200px){
+ main[data-screen="41"]>.bar,main[data-screen="42"]>.bar,main[data-screen="54"]>.bar{padding-block:1.12em}
+ main[data-screen="41"] .apiDesk aside{padding-top:.9em}
+ main[data-screen="41"] .apiDesk .stack>*+*{margin-top:1.1em}
+ main[data-screen="42"] .calendarDesk aside{padding-top:.51em}
+ main[data-screen="43"]>.bar,main[data-screen="44"]>.bar,main[data-screen="46"]>.bar,main[data-screen="47"]>.bar,main[data-screen="50"]>.bar{padding-block:1.26em}
+ main[data-screen="43"] .accountDesk td{padding-block:.64em}
+ main[data-screen="43"] .accountDesk aside{padding-top:1.26em}
+ main[data-screen="43"] .accountDesk .stack>*+*{margin-top:.72em}
+ main[data-screen="45"] .limitsDesk td,main[data-screen="46"] .identities td{padding-block:1em}
+ main[data-screen="45"] .limitsDesk aside{padding-top:1.12em}
+ main[data-screen="46"] .identities aside,main[data-screen="47"] .domainDesk aside{padding-top:1.26em}
+ main[data-screen="47"] .domainDesk .stack>*+*{margin-top:.96em}
+ main[data-screen="48"] .teamDesk aside{padding-top:.51em}
+ main[data-screen="49"] .roleDesk td{padding-block:.64em}
+ main[data-screen="49"] .roleDesk aside{padding-top:1.26em}
+ main[data-screen="49"] .roleDesk .stack>*+*{margin-top:1.1em}
+ main[data-screen="50"] .auditDesk td{padding-block:1.12em}
+ main[data-screen="50"] .auditDesk aside{padding-top:.64em}
+ main[data-screen="51"] .networkDesk .module>section td{padding-block:.78em}
+ main[data-screen="51"] .networkDesk .module>aside{padding-top:.51em}
+ main[data-screen="51"] .networkDesk>section{padding-top:.9em}
+ main[data-screen="53"]>.auth.optOut h1{margin-bottom:1.08em}
+ main[data-screen="53"]>.auth.optOut button{padding-block:.62em}
+ main[data-screen="53"]>.auth.optOut .row{gap:.8em}
+ main[data-screen="52"] .tlsDesk td{padding-block:.9em}
+ main[data-screen="52"] .tlsDesk aside{padding-top:.78em}
+ main[data-screen="52"] .tlsDesk .stack>*+*{margin-top:.84em}
+ main[data-screen="54"] .systemDesk td{padding-block:1.26em}
+ main[data-screen="54"] .systemDesk aside{padding-top:1.26em}
+ main[data-screen="54"] .systemDesk .stack>*+*{margin-top:.36em}
+ main[data-screen="55"] .backupDesk aside{padding-top:1.12em}
+ main[data-screen="56"] .restoreDesk>aside td{padding-block:.5em}
+ main[data-screen="56"] .restoreDesk>aside{padding-top:.64em}
+ main[data-screen="56"] .restoreDesk>section{padding-top:.51em}
+ main[data-screen="57"] .stack td{padding-block:.51em}
+ main[data-screen="57"] .stack .stack>*+*{margin-top:.96em}
+ main[data-screen="58"] .searchDesk td{padding-block:1.26em}
+ main[data-screen="58"] .searchDesk aside{padding-top:.9em}
+ main[data-screen="58"] .searchDesk .stack>*+*{margin-top:1.1em}
+}
+.passwordLine .revealSecret span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.passwordLine .revealSecret svg{width:1.28em;height:1.28em;display:block}
+main>.auth .passwordLine input{padding-right:3.1em}
+@media(min-width:1200px){
+ main[data-screen="59"]>.bar{padding-block:.9em}
+ main[data-screen="59"] section .stack>*+*{margin-top:.84em}
+ main[data-screen="60"] .auth .setup .stack>*+*{margin-top:.41em}
+ main[data-screen="60"] .auth .setup label>input{padding-block:.49em}
+ main[data-screen="62"]>.auth{padding-top:1.4em}
+ main[data-screen="62"]>.auth h1{margin-bottom:.25em}
+ main[data-screen="62"]>.auth button.primary{margin-top:3.2em}
+ main[data-screen="63"]>.auth:not(:has(.mint)){padding-bottom:2.4em}
+ main[data-screen="63"]>.auth img{margin-bottom:1.4em}
+ main[data-screen="63"]>.auth h1{margin-bottom:.64em}
+ main[data-screen="64"]>.auth .inviteInfo{padding-block:.9em}
+ main[data-screen="64"]>.auth>.stack{margin-top:1.18em}
+ main[data-screen="64"]>.auth .primary{margin-top:1.2em}
+ main[data-screen="65"] .stack>*+*{margin-top:1.1em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{padding-block:.19em}
+ main[data-screen="67"] .nightDesk>aside .agendaNavigation button{padding-inline:.61em}
+}
+@media(min-width:761px){
+ main[data-screen="66"] .phoneConversation>.stack>*+*{margin-top:.52em}
+ main[data-screen="66"] .phoneConversation .phoneRelations{font-size:.89em}
+ main[data-screen="66"] .phoneConversation>.stack>.between h2{font-size:1.27em}
+}

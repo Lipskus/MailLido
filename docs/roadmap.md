@@ -2719,3 +2719,13 @@ F3 · [próba przeniesienia CSV](product-pl/f3.md) wymaga zgodności źródeł z
 ### F2 · pomiar 66f901a
 
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 testów, w tym 520 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 13,67% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
+
+### 31.12.2026 · F2 · 41–67 i wynik prób migracji
+
+W symulacji dodawania skrzynki wynik testu wskazuje osobno SMTP i IMAP. Port ułamkowy nie przechodzi kontroli. Duplikat po zmianie wielkości liter nie tworzy drugiego konta. Wynik testu musi odpowiadać konfiguracji aktywowanej skrzynki. Dodano wariant 23.
+
+Odzyskiwanie hasła w prototypie zachowuje osobne 45 sekund dla każdego adresu po zmianie wpisu i odświeżeniu. Zmiana języka ponownie ukrywa hasło, a przyciski z ikoną mają lokalne nazwy dostępności. Dwa nowe warianty 04.
+
+Porównano lokalnie 41–67 i skorygowano odstępy. Po pierwszej zmianie 51 i 56 miały większą różnicę. Ponowne porównanie po poprawce dało odpowiednio 14,53% i 14,71%. Lokalne serie 37/37, 57/57 i 56/56, bez zgłoszeń kontroli widoczności na 360, 390, 1440 i 1920 px. Sprawdzenie na GitHubie w toku.
+
+[Backend aa39ed5](https://github.com/Lipskus/MailLido/actions/runs/52938455419/job/163898385272) · 655/655, w tym 10 wariantów potwierdzenia migracji. Zapis po zmianie danych wymaga ponownego podglądu w katalogu testowym.
