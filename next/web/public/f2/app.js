@@ -4390,6 +4390,9 @@ function agendaPriority(i){
 function agendaSelection(){
  return [...root.querySelectorAll('input[data-agenda]:checked')].map(el=>Number(el.dataset.agenda))
 }
+function agendaSelectionLabel(count){
+ return (agendaDE()?'Ausgewählt: ':'Zaznaczono: ')+count
+}
 function syncAgendaPicker(){
  const picker=root.querySelector('#agendaAll')
  if(!picker)return
@@ -4551,7 +4554,7 @@ function daily(){
  const menu=btn('menu',t('Wszystkie widoki'))
  const head=dark?title(t('Dzisiaj'),stamp,spacer,ownerPicker,dates):title(t('Dzisiaj'),...scopes,spacer,ownerPicker,...health,menu)
  const controls='<div class="agendaControls">'+row(groupPicker,agendaSelect('agendaType','Rodzaj',['Wszystkie','Telefony','Wiadomości'],work),agendaSelect('priorityFilter','Priorytet',['Wszystkie',...levels],s.priorityFilter),agendaSelect('agendaSort','Sortuj w grupie',['Kolejność spraw','Firma','Priorytet','Termin'],s.agendaSort),spacer,tag((de?'Sichtbar: ':'Widoczne: ')+visible.length))+'</div>'
- const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b>'+(de?'Ausgewählt: ':'Zaznaczono: ')+chosen.length+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
+ const bulk='<div class="agendaBulk" '+(chosen.length?'':'hidden')+'>'+row('<b aria-live="polite">'+agendaSelectionLabel(chosen.length)+'</b>',btn('agendaBatch',t('Zmień priorytet')),btn('clearAgenda',t('Wyczyść')))+'</div>'
  const undated=entries.filter(x=>x.group==='Bez terminu'||x.group==='Do ustalenia')
  const emptyMine=filter==='Moje'&&!scoped.some(x=>['Zaległe','Dzisiaj','Do odpowiedzi'].includes(x.group))
  const next=scoped.filter(x=>x.group==='Nadchodzące').sort(agendaByTime)[0]
@@ -4598,16 +4601,22 @@ function daily(){
   const rank=btn('rank:'+i,t('Priorytet')+' · '+t(current.priority),'rank rank'+levels.indexOf(current.priority))
   const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+(de?' Als erledigt markieren':' Oznacz jako wykonane')):''
   const manage=!task&&!s.withdrawn?btn('manageCase:'+i,t('Obsłuż sprawę'),'small'):''
-  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,t('Przejmij'),'primary'):'',phone?btn('agendaCall:'+i,t('Zadzwoń'),'primary'):'','<a href="'+mailURL(i)+'">'+t('Odpowiedz')+'</a>',i?'':link(34,t('Zaplanuj spotkanie')),task?btn('agendaJob:'+i,t('Otwórz zadanie'),'primary'):dark&&!i?'':manage,dark?'':finish)+'</div>'
+  const actionIcon=key=>dark?'':icon(key)
+  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,t('Przejmij'),'primary'):'',phone?btn('agendaCall:'+i,actionIcon('phone')+t('Zadzwoń'),'primary'):'','<a href="'+mailURL(i)+'">'+actionIcon('mail')+t('Odpowiedz')+'</a>',i?'':link(34,actionIcon('date')+t('Zaplanuj spotkanie')),task?btn('agendaJob:'+i,t('Otwórz zadanie'),'primary'):dark&&!i?'':manage,dark?'':finish)+'</div>'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
   const planBox=stack(list([t('Przypisane'),esc(owner||t('Nieprzypisane'))],[t('Termin'),esc(agendaTime(when))],[t('Stan'),status]),link(32,t('Zadania')),link(33,t('Kalendarz')))
-  const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
+  const incoming='<article class="agendaMessage">'+ava(name)+'<div>'+row('<strong>'+esc(name)+'</strong>',contactMail(i)?'<span>&lt;'+esc(contactMail(i))+'&gt;</span>':'',spacer,'<time>'+esc(people[i][3])+'</time>')+
+   '<strong>'+esc(people[i][2])+'</strong>'+(i?'':'<p>'+quote+'</p>')+'</div></article>'
+  const history=stack(incoming,threadHistory(c),thread)
+  const noteList='<div class="agendaNotes">'+stack(
+  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map((_,n)=>agendaNoteRow(c,n,t('Notatka wewnętrzna'),de)),
+  row(input('agendaNote',t('Notatka wewnętrzna'),s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,t('Dodaj notatkę'))))+'</div>'
   const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||proposed?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
-  const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
+  const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+(key==='notes'&&selectedPanel==='notes'?noteList:body)+'</div>').join('')+'</div>'
   const identity=row(ava(owner||name),stack('<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',owner?'<small>'+esc(owner===ewa?'ewa@zespol.example':owner===adam?'adam@zespol.example':'')+'</small>':''),spacer,link(33,icon('date')+' '+t('Kalendarz')))
   const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+esc(de&&(task||proposed)?callTitle(i,true):subject)+'</h2>'
   const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
@@ -4619,8 +4628,7 @@ function daily(){
   dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
   dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
   actions,c.closedReason&&c.folder==='Archiwum'?mint((de?'Geschlossen · ':'Zamknięto · ')+esc(c.closedReason)):'',
-  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map((_,n)=>agendaNoteRow(c,n,t('Notatka wewnętrzna'),de)),
-  row(input('agendaNote',t('Notatka wewnętrzna'),s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,t('Dodaj notatkę'))),task?.result?mint(esc(task.result)):'')
+  dark||selectedPanel!=='notes'?noteList:'',task?.result?mint(esc(task.result)):'')
  }
  return head+(dark?'<div class="grid nightDesk"><section>'+summary+'</section><section>'+nav+left+'</section><aside>'+detail+'</aside></div>':grid(left,detail,'agenda todayDesk'))
 }
@@ -8042,7 +8050,13 @@ function extra(a,k){
    s.agendaView={person:Number(item.dataset.agenda),key:k}
    persist()
   }
-  if(k==='notes')field('agendaNote').focus()
+  const notes=area.querySelector('.agendaNotes')
+  if(k==='notes'){
+   area.querySelector('[data-agenda-panel="notes"]').append(notes)
+   field('agendaNote').focus()
+  }else if(notes.closest('[data-agenda-panel]')){
+   area.querySelector('.agendaActions').after(notes)
+  }
   return
  }
  case 'focusDailyNote':field('agendaNote')?.focus();return
@@ -8447,7 +8461,7 @@ document.addEventListener('input',e=>{
   s.agendaSelection=agendaSelection()
   const bulk=root.querySelector('.agendaBulk')
   bulk.hidden=!s.agendaSelection.length
-  bulk.querySelector('b').textContent='Zaznaczono: '+s.agendaSelection.length
+  bulk.querySelector('b').textContent=agendaSelectionLabel(s.agendaSelection.length)
   persist()
   return
  }

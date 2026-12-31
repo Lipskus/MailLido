@@ -2160,7 +2160,7 @@ main[data-screen="7"] .companyEvents .stack{gap:.15em}
  .nightDesk>section:nth-child(2) table td:nth-child(3) .row{gap:.4em;font-size:.92em}
  .nightDesk>aside .agendaHeadline{max-width:16em}
  .nightDesk tr.chosen .agendaSubject button{font-weight:700}
- .nightDesk .chosen td .avatar{background:#08775e;color:white}
+ .nightDesk .chosen td .agendaPortrait .avatar{background:#08775e;color:white}
  .todayDesk>section tr[data-overdue=true] td:nth-child(3){color:#bb2828;font-weight:650}
 }
 
@@ -2415,7 +2415,6 @@ main[data-screen="55"] .backupDesk aside .box>.between{margin-bottom:.8em}
  .nightDesk>section:nth-child(2) .agendaControls{font-size:.88em}
  .nightDesk>section:nth-child(2) table td:nth-child(2){width:21%}
  .nightDesk>section:nth-child(2) table td:nth-child(3){width:17%}
- .nightDesk>section:nth-child(2) td:nth-child(3) .avatar{background:#08775e;color:white}
  .todayDesk>aside .agendaActions>.row{gap:.75em}
 }
 
@@ -2822,7 +2821,7 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  .nightDesk>section:nth-child(2) table td:first-child{width:36%}
  .nightDesk>section:nth-child(2) table td:nth-child(2){width:26%}
  .nightDesk>section:nth-child(2) .agendaAssignee>.avatar{font-size:1.04em;margin:0}
- .nightDesk>section:nth-child(2) tbody tr:nth-child(even):not(.chosen) .avatar{background:#263647;color:#e6edf5}
+ .nightDesk>section:nth-child(2) tbody tr:nth-child(even):not(.chosen) .agendaPortrait .avatar{background:#263647;color:#e6edf5}
  .nightDesk>aside .agendaActions>.row{gap:.42em}
  .nightDesk>aside .agendaActions>.row>*{padding:.44em .56em}
 }
@@ -4596,4 +4595,18 @@ main[data-screen="64"] .passwordHelp{text-align:left}
  main[data-screen="30"] #pipelinePanel .stack:has(>h2 + .between)>*+*{margin-top:.45em}
  main[data-screen="13"] .mergeDesk .module>aside .mergeRelations .between{padding-block:.08em}
  main[data-screen="13"] .mergeDesk .module>aside .stack>.between{margin-top:.1em}
+}
+
+.agendaMessage{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.8em;border-block:1px solid var(--line);padding-block:.8em}
+.agendaMessage .row{gap:.15em .38em}
+.agendaMessage p{margin:.28em 0 0}
+.agendaMessage .avatar{margin:0}
+.todayDesk .agendaActions>.row>a svg{margin-right:.45em;flex:none}
+.todayDesk .agendaActions>.row button svg,.todayDesk .agendaActions>.row>a svg{width:1.2em;height:1.2em}
+.agendaNotes{min-width:0}
+@media(min-width:1200px){
+ main[data-screen="4"] .todayDesk .agendaPanels .agendaMessage .row:first-child{margin-bottom:.22em}
+ main[data-screen="4"] .todayDesk .agendaPanels [data-agenda-panel=thread]{padding-top:0}
+ main[data-screen="4"] .todayDesk .agendaMessage{line-height:1.32}
+ main[data-screen="4"] .todayDesk .agendaActions>.row>*{padding-block:.64em}
 }
