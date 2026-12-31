@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) · 590/590 prób prototypu, **0/67 identycznych PNG**. [Foundation c709ac4](https://github.com/Lipskus/MailLido/actions/runs/52934463650) · 9/9 zadań, 633 testy backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) · 590/590 prób prototypu, **0/67 identycznych PNG**. [Foundation 66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600757) · 9/9 zadań, 645 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2624,7 +2624,7 @@ W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na
 - [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
 - 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
 - 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
-- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 633/633 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 645/645 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.
 
 ### F2 · opiekun w katalogu · F3 · blokada uprawnienia skrzynki
 
@@ -2701,3 +2701,9 @@ Po korekcie 14–15 kontrola 268 układów nie zgłosiła problemów. W próbie 
 [Chromium c709ac4](https://github.com/Lipskus/MailLido/actions/runs/52934463648) · 591/593. Na 1366 × 768 częściowo znikała akcja wysłania odpowiedzi. Nowe odstępy w wątku zależą od wysokości i proporcji okna. W kampanii przywrócono przyczynę zatrzymania „Po odpowiedzi”. Lokalnie przeszło 37/37 prób z odbiornikiem EML i po ostatecznej korekcie 17/17 prób wątku i kampanii. Nowa próba sprawdza widoczność całego przycisku i treść szkicu w ośmiu rozmiarach od 1280 × 720 do 1920 × 1080.
 
 [Backend 0f188fc](https://github.com/Lipskus/MailLido/actions/runs/52936195493/job/163890847178) · 645/645, w tym ponowne sprawdzenie decyzji po zdalnej kontroli śledzenia dla promocji i newslettera.
+
+### 31.12.2026 · F2 · kampanie i tablica sprzedaży 18–29
+
+W widoku 19 przy rodzaju kampanii widać format i wymóg zapisu. Sprawdzanie nazw obejmuje też katalog demonstracyjny. Po zmianie rodzaju i odrzuceniu zajętej nazwy zostają opis i prowadzący. Kwalifikacja wyświetla opiekuna wybranej osoby po powrocie z karty i po zmianie filtra blokad. Dodano odnośniki do tych prób w 01 i 08.
+
+W lokalnym Chromium na 1586 × 992 udział pikseli z różnicą ponad 32 zmalał we wszystkich 12 parach względem wcześniejszej wersji lokalnej, w tym 21 z 15,09% do 14,63% i 25 z 12,62% do 11,61%. Pozostają różnice w treści i rozmieszczeniu. Lokalne serie 57/57 i 39/39 obejmowały m.in. filtry, szkice, EML, kwalifikację i tablicę. Po nich dopracowano odstępy 21 i 29 i ponownie porównano oba obrazy. Pełny przebieg GitHub Actions dla tej zmiany do sprawdzenia.

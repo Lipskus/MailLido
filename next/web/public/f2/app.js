@@ -35,6 +35,7 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ wallet:'M20 7V4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-6v4h6',
  star:'M12 2l3.08 6.25L22 9.25l-5 4.86 1.18 6.89L12 17.75 5.82 21 7 14.11 2 9.25l6.92-1z',
  label:'M3 3h9l10 10-9 9L3 12zM7 7h1v1H7z',
  caution:'M12 3 2 21h20L12 3zM12 9v5M12 17v1',
@@ -5008,7 +5009,7 @@ function salesDesk(n){
     const caption=r.name.includes(firm)||contact===firm?contact:firm+' · '+contact
     return box(row(icon('building'),'<span class="boardParty">'+esc(caption)+'</span>'),
      '<div class="boardName">'+dealLabel(r)+'</div>',
-     row('<b>'+money(r.value,r.unit)+'</b>',!f.closed&&String(f.chance)!==''?' · '+esc(f.chance)+'%':''),next,
+     row(icon('wallet'),'<b>'+money(r.value,r.unit)+'</b>',!f.closed&&String(f.chance)!==''?' · '+esc(f.chance)+'%':''),next,
      between(row(ava(r.owner,r.owner===ewa?'salesViolet':'salesNavy'),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
    }))
   })
@@ -5815,7 +5816,7 @@ function screen(n){
  }
 
  case 18:return campaignDirectory()
- case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',Object.keys(sampleLanguages)),area('description','Cel i grupa odbiorców',''),s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter',tag('Śledzenie wyłączone'),save('Zapisz szkic'),link(18,'Wróć do kampanii')))
+ case 19:return layout(stack(heading('Wybierz rodzaj'),...types.map((x,i)=>btn('kind:'+i,icon(['mail','send','label','file'][i])+'<b>'+x+'</b><small>'+['Bieżąca sprawa · jeden krok','Pierwszy kontakt · zwykły tekst, STOP i bezpośredni adres rezygnacji','Oferta z rezygnacją i zatwierdzoną stopką','Wydanie dla zapisanych odbiorców'][i]+'</small>','kindChoice '+(s.kind===x?'current':'')))),stack(heading(s.kind),input('name','Nazwa *',s.fields[19]?.name),select('owner','Prowadzący *',[adam,ewa]),select('language','Język domyślny',Object.keys(sampleLanguages)),area('description','Cel i grupa odbiorców',''),'<dl class="draftFormat"><dt>Format wiadomości</dt><dd>'+icon('file')+(richKind(s.kind)?'Tekst lub tekst z HTML':'Czysty tekst')+'</dd><dt>Zapis na newsletter</dt><dd>'+icon('contacts')+(s.kind==='Newsletter'?'Wymagany zapis':'Bez zapisu na newsletter')+'</dd><dt>Śledzenie</dt><dd>'+icon('excluded')+'Śledzenie wyłączone</dd></dl>',save('Zapisz szkic'),link(18,'Wróć do kampanii')))
  case 20:return layout(baseFlow(),stack(heading('Kontrola wersji 2'),['draft','approved'].includes(s.phase)?tag('Gotowi · '+qualifiedBase()+' / 200'):'',link(21,'Sprawdź otwartą szansę'),btn('baseTest','Wyślij próbkę wersji 2'),sampleList()))
  case 21:{
   const excluded=Array.from({length:9},(_,i)=>[i?'adres'+i+'@port.example':'biuro@port.example',i<5?'Sprzeciw':'Inna kampania',i<5?'Blokada':'Wykluczono'])
@@ -5834,7 +5835,7 @@ function screen(n){
   const skip=s.fields[21]?.skipCampaign
   const choose=(key,label,selected)=>'<label><input type="radio" name="campaignChoice" value="'+key+'" '+(!s.exception&&selected?'checked':'')+'> '+label+'</label>'
   const actions='<div class="decisionChoices">'+stack(check('exception','Zezwól na wyjątek dla szansy',!!s.exception),choose('later','Odłóż decyzję',!skip),choose('skip','Pomiń kontakt w tej kampanii',skip))+'</div>'
-  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),list(['Firma',link(2,esc(s.affiliation||'Port')+' · Otwórz kartę')],['E-mail',esc(s.mail||'—')],['Telefon',esc(s.phone||'—')],['Właściciel',adam]),'<hr>',row('<strong>Powód wykluczenia</strong>',tag('Otwarta szansa')),offer,actions,area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),row(save('Zapisz decyzję'),btn('cancelQualification','Anuluj')),log,link(22,'Treść i kroki'))+'</div>'
+  const detail='<div class="ruleDetails" hidden aria-live="polite"></div><div class="opportunity">'+stack(row(ava(directoryName()),heading(esc(directoryName()))),list(['Firma',link(2,esc(s.affiliation||'Port')+' · Otwórz kartę')],['E-mail',esc(s.mail||'—')],['Telefon',esc(s.phone||'—')],['Właściciel',esc(personOwner(0))]),'<hr>',row('<strong>Powód wykluczenia</strong>',tag('Otwarta szansa')),offer,actions,area('reason','Powód',''),check('reviewBase','Sprawdzono dopuszczalność kontaktu dla całej grupy · K5'),row(save('Zapisz decyzję'),btn('cancelQualification','Anuluj')),log,link(22,'Treść i kroki'))+'</div>'
   return intro+row(link(18,'Kampanie'),link(20,'Porty'),link(3,'Odbiorcy'),spacer,'Temat · '+offer)+metrics([['Wczytano',220],['Duplikaty',ledger.duplicates.length],['Błędy',ledger.errors.length],['Kandydaci',ledger.valid.length],['Wykluczenia',4],['Blokady',5]],['upload','copies','invalid','contacts','excluded','shield'])+'<div class="grid qualification"><nav>'+source+'</nav><section>'+conflicts+'</section><aside>'+detail+'</aside></div>'
  }
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
@@ -7117,7 +7118,7 @@ function extra(a,k){
   if(id===19){
    if(!val('name'))return notice('Podaj nazwę kampanii.')
    s.campaignDrafts??=[]
-   if(s.campaignDrafts.some((d,i)=>i!==s.editCampaign&&d.name.toLowerCase()===val('name').toLowerCase())||val('name').toLowerCase()==='porty')return notice('Ta nazwa kampanii jest już używana.')
+   if(campaignEntries().some(d=>(d.edit===undefined||d.edit!==s.editCampaign)&&d.name.trim().toLocaleLowerCase('pl')===val('name').toLocaleLowerCase('pl')))return notice('Ta nazwa kampanii jest już używana.')
    for(const key of ['listChoice','subscription','basis','offline','all','richSample','second','testSender'])delete values[key]
    s.editCampaign??=s.campaignDrafts.length
    s.campaignDrafts[s.editCampaign]={batch:s.campaignDrafts[s.editCampaign]?.batch,...values,name:val('name'),kind:s.kind}

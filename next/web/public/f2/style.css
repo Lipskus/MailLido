@@ -4094,3 +4094,38 @@ main[data-screen="35"] .triple>section:nth-child(2) .box:after{display:none}
 @media(min-width:1301px) and (min-aspect-ratio:13/8){
  main[data-screen="1"] .inbox>.thread{font-size:clamp(14px,1.9dvh,1em)}
 }
+
+.newCampaignDesk .kindChoice>svg{position:absolute;left:1em;top:calc(50% - .72em);width:1.44em;height:1.44em}
+.newCampaignDesk .kindChoice{padding-left:3.55em}
+.newCampaignDesk .draftFormat{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;row-gap:.75em}
+.draftFormat dd{margin:0;display:flex;align-items:center;gap:.65em;border:1px solid var(--line);border-radius:.5em;padding:.6em}
+.draftFormat dt{padding-right:.6em;overflow-wrap:anywhere}
+.draftFormat svg{flex:none}
+@media(max-width:650px){.newCampaignDesk .draftFormat{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1200px){
+ main[data-screen="18"] .campaignDirectory aside{padding:1em}
+ main[data-screen="18"] .campaignDirectory aside>.stack>*+*{margin-top:.84em}
+ main[data-screen="19"]>.bar,main[data-screen="22"]>.bar,main[data-screen="25"]>.bar{padding-block:1.26em}
+ main[data-screen="19"] .newCampaignDesk>section>.stack>*+*{margin-top:1.1em}
+ main[data-screen="20"] .overviewList td{padding-block:.85em}
+ main[data-screen="20"] .overview .module>section>.stack>*+*{margin-top:.84em}
+ main[data-screen="20"] .overview .module>aside>.stack>*+*{margin-top:.61em}
+ main[data-screen="22"] .workspace .module>section textarea[name=text]{min-height:21em}
+ main[data-screen="22"] .copyEnvelope{padding-block:.84em}
+ main[data-screen="23"]>.bar{padding-block:.9em}
+ main[data-screen="23"] .policyDesk .module>aside>.stack>*+*{margin-top:1.1em}
+ main[data-screen="24"]>.bar,main[data-screen="28"]>.bar{padding-block:1.12em}
+ main[data-screen="24"] .scheduleDesk aside td{padding-block:.61em}
+ main[data-screen="25"] .module>section td{padding-block:1em}
+ main[data-screen="25"] .module>aside>.stack>*+*{margin-top:1.1em}
+ main[data-screen="26"] .dispatch>aside,main[data-screen="27"] .attempts>aside{padding-top:1.26em}
+ main[data-screen="28"] .templates .templateEntry button:first-child{padding-block:1.1em}
+ main[data-screen="28"] .templates .module>aside>.stack>*+*{margin-top:.96em}
+}
+@media(min-width:1200px){
+ main[data-screen="21"] .qualificationReview tr td{padding-block:.69em}
+ main[data-screen="21"] .qualification>aside .opportunity>.stack>*+*{margin-top:.61em}
+ main[data-screen="21"] .qualification>nav{padding-inline:1.12em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>.boardName+.row{gap:.5em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{padding-inline:1.14em}
+}
