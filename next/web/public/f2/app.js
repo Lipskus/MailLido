@@ -1939,6 +1939,10 @@ document.addEventListener('click',e=>{
   }
  }
  if(anchor){
+ if(id===29&&anchor.matches('.openPipeline')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  delete s.pipelineHidden
+  persist()
+ }
  if(id===31&&anchor.matches('.newOfferMeeting')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
   delete s.editMeeting;delete s.fields[34];delete s.log[34];persist()
  }
@@ -4727,10 +4731,12 @@ function stageSettings(data){
  const editable=!limited()&&!delegate&&!s.withdrawn
  const rows=stageOrder().map(stage=>{
   const i=salesStages.indexOf(stage)
+  const count=data.filter(d=>d.stage===stage).length
+  const filter=btn('stageScope:'+i,count,'flat stageCount').replace('<button','<button aria-label="Filtruj etap '+esc(stage)+' · '+count+'" aria-pressed="'+(s.salesFilter===stage)+'"')
   const handle=editable&&i<4?' draggable="true"><span class="stageGrip" aria-hidden="true">⠿</span>':'>'
   return '<div class="stageSetting" data-stage="'+i+'"'+handle+'<span class="stageLabel stage'+i+'">'+stage+'</span>'+
    (i>=4?tag(i===4?'Zamykający · 100%':'Zamykający · 0%'):'')+
-   '<b>'+data.filter(d=>d.stage===stage).length+'</b></div>'
+   filter+'</div>'
  })
  return '<div class="stageSettings">'+rows.join('')+'</div>'+(limited()||delegate||s.withdrawn?'':btn('orderStages','Zmień kolejność etapów','flat'))
 }
@@ -4821,10 +4827,12 @@ function salesDesk(n){
   const controls=title('Sprzedaż',row('<b>Portfel</b>',...totals(shown)),spacer,row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
-   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,icon('bullets')+' Lista'),link(30,icon('settings')+' Ustaw etapy','current')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
+   btn('filterBoard','Filtruj'),btn('resetBoard','Wyczyść'),link(30,icon('bullets')+' Lista'),link(30,icon('settings')+' Ustaw etapy','current openPipeline')),tag('Symulacja'),btn('menu','⋯').replace('<button','<button aria-label="Wszystkie widoki"'))
   const columns=stageOrder().filter(stage=>stage!=='Przegrane'||shown.some(d=>d.stage===stage)).map(stage=>{
    const cards=shown.filter(d=>d.stage===stage)
-   return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
+   const count=cards.length
+   const noun=count===1?'szansa':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'szanse':'szans'
+   return stack(between(heading(esc(stage)+'<span class="boardCount"> · '+count+' '+noun+'</span>'),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
     const meeting=r.key==='primary'&&!f.closed&&opportunityMeetings().find(m=>m.date>=agendaDate)
     const next=meeting?btn('meet:'+meeting.key,row(icon('date'),'<span>'+esc(meeting.subject)+' · '+shortDate(meeting.date)+' '+esc(meeting.time)+'</span>'),'flat boardMeeting'):
@@ -4878,7 +4886,7 @@ function salesDesk(n){
   const visible=rows.slice(offset,offset+size)
   const target=visible.find(r=>r.key===s.dealKey)||visible[0]
   const toggle=hide=>btn(hide?'hidePipeline':'showPipeline',hide?'×':'Ustawienia lejka','pipelineToggle'+(hide?' flat':'')).replace('<button','<button aria-controls="pipelinePanel" aria-expanded="'+hide+'" aria-label="'+(hide?'Zamknij':'Pokaż')+' ustawienia lejka"')
-  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'),toggle(false))
+  const controls=row(input('salesText','',s.salesText||'','search','aria-label="Szukaj szansy, firmy lub kontaktu" placeholder="Szukaj szansy, firmy, kontaktu…"'),select('salesFilter','Etap',['Wszystkie',...stageOrder()],s.salesFilter),select('salesOwner','Opiekun',['Wszyscy',adam,ewa],s.salesOwner),select('salesUnit','Waluta',['Wszystkie','EUR','PLN'],s.salesUnit),select('salesBand','Wartość',['Dowolna','Poniżej 5 000','5 000–9 999','Od 10 000'],s.salesBand),select('salesOrigin','Źródło',origins,s.salesOrigin),btn('findDeals','Filtruj'),btn('clearDeals','Wyczyść'),toggle(false))
   const rules=stack(heading('Reguły etapów zamkniętych'),
    '<small>Po zamknięciu szansy prognozę zastępuje wynik.</small>',
    '<div class="stageRule">'+icon('check')+'<span>Wygrana · 100% · data i wartość końcowa lub brak kwoty</span></div>',
@@ -4892,7 +4900,7 @@ function salesDesk(n){
   const entries=visible.map(r=>{
    const info=forecastFor(r)
    const chance=info.chance
-   const owner=row(ava(r.owner),r.owner)
+   const owner=row(ava(r.owner,r.owner===ewa?'salesViolet':'salesNavy'),r.owner)
    const past=!r.i&&s.employerChanged
    const email=past?'Dawny kontakt · Port':contactMail(r.i)
    const phoneLine=!r.i&&!past&&s.phone?'<small>'+esc(s.phone)+'</small>':''
@@ -6726,6 +6734,14 @@ function extra(a,k){
   }
   s.pipelineOrder=order
   dialog.close();msg='Zapisano kolejność etapów';break
+ }
+ case 'stageScope':{
+  if(id!==30||!salesStages[+k])return
+  const stage=salesStages[+k]
+  field('salesFilter').value=s.salesFilter===stage?'Wszystkie':stage
+  action('findDeals')
+  root.querySelector('[data-action="stageScope:'+k+'"]')?.focus({preventScroll:true})
+  return
  }
  case 'findDeals':s.salesOffset=0;s.salesOrigin=val('salesOrigin')==='Wszystkie'?'':val('salesOrigin');s.salesBand=val('salesBand')==='Dowolna'?'':val('salesBand');s.salesOwner=val('salesOwner')==='Wszyscy'?'':val('salesOwner');s.salesUnit=val('salesUnit')==='Wszystkie'?'':val('salesUnit');s.salesFilter=val('salesFilter')==='Wszystkie'?'':val('salesFilter');s.salesText=val('salesText').trim().toLocaleLowerCase('pl');break
  case 'filterBoard':

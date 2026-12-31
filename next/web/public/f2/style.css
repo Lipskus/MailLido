@@ -674,6 +674,7 @@ main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--l
   height:clamp(54px,3.8vw,68px);padding:0 1.15vw;gap:0;align-items:center;font-size:clamp(15px,1.19vw,20px)
  }
  main>header>a{justify-self:center;padding:.32em .45em .42em;font-size:.965em}
+ main>header>a:not(:first-child):not(.active){font-weight:500}
  main>header>a.active{padding-inline:.72em}
  main>header>a:first-child{font-size:1em;justify-self:start;padding-left:.18em}
  main>header img{width:9.44em}
@@ -1229,7 +1230,7 @@ main[data-screen="13"] .mergePair+.mergePair{margin-top:0}
 }
 .dealList .stageLabel:before{content:"";display:inline-block;width:.78em;height:.78em;border-radius:50%;background:#32a9bc;margin-right:.8em}
 .dealList .stageLabel.stage1:before{background:#a17edc}
-.dealList .stageLabel.stage2:before{background:#3290ef}
+.dealList .stageLabel.stage2:before{background:#31ba86}
 .dealList .stageLabel.stage3:before{background:#dfa341}
 .dealList .stageLabel.stage4:before{background:#229667}
 .dealList .stageLabel.stage5:before{background:#dc6877}
@@ -3853,4 +3854,38 @@ main[data-screen="45"]>.bar h1 small svg{width:1.24em;height:1.24em;vertical-ali
  .limitsDesk .syncHelp{list-style:none;padding-left:0;counter-reset:repair}
  .limitsDesk .syncHelp li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:.65em;counter-increment:repair}
  .limitsDesk .syncHelp li::before{content:counter(repair);display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:1.8em;height:1.8em;font-weight:650}
+}
+
+.dealList aside .stageCount{margin-left:auto;justify-content:center;min-width:2.55em;padding:.16em .4em;font-weight:650;font-variant-numeric:tabular-nums}
+.dealList aside .stageCount[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.dealList aside .stageCount:hover{text-decoration:underline}
+.dealList section td .avatar.salesViolet{background:#7047b5;color:white}
+.dealList section td .avatar.salesNavy{background:#203659;color:white}
+@media(min-width:1301px){
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.between{padding:.96em 1.24em .55em;border-radius:.6em .6em 0 0;background:var(--soft)}
+ .salesBoard.fiveStages .boardCount{display:block;font-size:.85em;margin-top:.1em;font-weight:450}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box{padding:.62em .91em;min-height:9.78em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack{min-height:8.52em;gap:.24em}
+ main[data-screen="29"] .salesBoard.fiveStages>.stack>.box>.stack>.between .avatar{width:1.88em;height:1.88em}
+ main[data-screen="30"] #pipelinePanel>.stack>.stack>.between:first-child{padding:0;border-bottom:none;min-height:0}
+ main[data-screen="30"] #pipelinePanel>.stack>.stack>h2{padding-top:.38em;margin-block:.48em .18em}
+ main[data-screen="30"] #pipelinePanel>.stack>.stack>.between:first-child+small{margin-top:.18em}
+ main[data-screen="30"] .dealList .stageSettings .stageCount{line-height:1.04}
+ main[data-screen="30"] .dealList .stageSetting{gap:.93em}
+ main[data-screen="30"] .dealList aside .stageSettings{gap:.34em}
+ main[data-screen="30"] .dealList .stageSetting .stageLabel:before{width:.9em;height:.9em}
+}
+@media(min-width:1301px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{padding-block:1.04em .6em;border-bottom:0}
+ main[data-screen="30"] .dealList section>.stack>.dealSelection[hidden]+.scroll{margin-top:1.13em}
+ main[data-screen="30"] .dealList section :is(td,th)+:is(td,th){border-left:1px solid var(--line)}
+ main[data-screen="30"] .dealList section th{padding-block:.48em}
+ main[data-screen="30"] .dealList section td{height:4.26em;padding-block:.41em}
+ main[data-screen="30"] .dealList section td:first-child .row{gap:1.12em}
+ main[data-screen="30"] .dealList section td:nth-child(4),main[data-screen="30"] .dealList section td:nth-child(6){font-weight:500}
+ main[data-screen="30"] .dealList section .dealStage{border-radius:1em;padding-inline:.7em}
+ main[data-screen="30"] .dealList section .dealStage.stage2{background:#b4f1d4;color:#124a36}
+ main.dark[data-screen="30"] .dealList section .dealStage.stage2{background:var(--sel);color:var(--accent)}
+ main[data-screen="30"] .dealList section [type=checkbox]{width:1.2em;height:1.2em}
+ main[data-screen="30"] .dealList section td:first-child [type=checkbox]{margin-left:.22em}
 }

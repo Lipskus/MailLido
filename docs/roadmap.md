@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [6f67bc9](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · 574/574 prób prototypu, **0/67 identycznych PNG**. [Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493) · 9/9 zadań, 577 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555395) · 577/577 prób prototypu, **0/67 identycznych PNG**. [Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493) · 9/9 zadań, 577 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -14,7 +14,7 @@
 |F0.1 · tekst|Rozstrzygnięcia A0–U8, poprawione 01 i 02, próby 03–40|Przejście tekstowe 01, 02a i 02b ujawniło potrzeby opisane w F0.2.|
 |F0.2 · specyfikacja|[19 decyzji i przypisanie do prób](product-pl/README.md), cztery rodzaje K5, poprawione 01–02 i nowe 41–59|Zakres zaakceptowany. Zachować w F1 próby 01, 02a/b i 59: kolizja kontaktu, przekazanie i powrót zadania, brak odpowiedzi, zwykły tekst bez subskrypcji, sprzeciw. Odbiór produktu pozostaje otwarty.|
 |F1 · kierunek przyjęty|[Galeria i stan ekranów](product-pl/f1/galeria.md). Wzorzec: poczta z zadaniem, relacja z historią i planem, kampania z partiami. 04–13 praca i CRM, 14–28 poczta i kampanie, 29–42 sprzedaż, plan, raporty i integracje, 43–67 ustawienia, dostęp i warianty. [Korekty obowiązujące w F2](product-pl/f1/przeglad.md).|Bez podpowiedzi wskaż adresata i firmę, opiekuna, rodzaj zapisu, kolejny krok i termin lub powód pauzy oraz powrót. Oceń gęstość według A0. Porównaj błędy i powroty z Sekaro.|
-|F2 · w toku · [59 prób, 67 ekranów, 574 testów](https://github.com/Lipskus/MailLido/actions/runs/52922601766) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
+|F2 · w toku · [59 prób, 67 ekranów, 577 testów](https://github.com/Lipskus/MailLido/actions/runs/52924555395) · różnice wizualne pozostają|[Prototyp i stan prób](product-pl/f2.md) · Jeden wspólny zestaw przykładowych rekordów, adresy konkretnych obiektów, powroty, role, stany błędów|Przejść 01–59 w zakresie UI; adaptery, DNS i rozszerzone raporty jako wyraźnie oznaczone symulacje. Powiązać wymaganie → nowa makieta → ekran → test → wynik. Porównać w przeglądarce z nowymi zatwierdzonymi PNG.|
 |F3 · podstawy sprawdzone w CI · integracja otwarta|[Wyniki i pozostałe prace](product-pl/f3.md) · A0–A3, U4–U6: organizacja, prawa, dziennik, tożsamość osoby i adresu, granica CRM/publiczna, blokady, historia zmian|03–05, 22, 25, podstawy uprawnień i blokad dla 41–42, 59. Dwie sesje, utrata prawa w trakcie, izolacja, wykrycie rozbieżności i ponowienie zdarzeń, bez pełnego odtwarzania hostów. Bez otwierania produkcyjnej wysyłki.|
 |F4 · praca bez kampanii|C1–C9, P1–P5, S1–S4, U1–U3. Przed wysyłką: K9, limity K6, blokady i prawa; marketing niedostępny do F5. SMTP/IMAP, skrzynka wspólna, pliki, sprzedaż i przypomnienia|02, 05–13, 18 dla P3, 19–20, 23, 29, 33, 35, 37, 39, 43–44, 47–48, 50, 52. Delegowanie, kontrola odpowiedzi, aktywności, cofanie importu, zaproszenia, biblioteka P4 i rezerwa U1. Tydzień pracy również bez usługi publicznej, trwałe dane po restarcie i rzeczywisty odbiornik testowy.|
 |F5 · kampanie|K1–K10, R3, U5–U6. Korespondencja, Cold mailing, Marketing i Newsletter. Wersje, skład, języki, testy, wieloskrzynkowa kolejka, kontrola odpowiedzi i rezygnacji|01, 08, 10, 14–19, 25, 30–32, 34, 38, 40–42, 45–46, 51, 53–56, 59. Dwa równoległe procesy, awaria przy wysyłce, zgodność podglądu z listem i wyników z dowodami.|
@@ -2592,3 +2592,13 @@ Największe wzrosty względem 76b4600 dotyczą 45 (+2,01 pp.) i 16 (+1,76 pp.). 
 45 · Ścieżka skrzynki nad tytułem, status i pasek obok etykiety, liczba pobranych wiadomości oraz kolejne kroki naprawy. Próba czterech partii po 300 z odświeżeniem po każdej. Lokalnie w Chromium przeszło 37/37 prób w czterech plikach dla 13, 16, 26, 30 i 45. Pełny pomiar 67 ekranów jest liczony w GitHub Actions.
 
 [Foundation ca6dcbf](https://github.com/Lipskus/MailLido/actions/runs/52924555493) · 9/9 zadań i 577/577 testów backendu. Zaliczone konflikty adresu osoby ze skrzynką firmy przed mapowaniem i w jego trakcie.
+
+### F2 · pomiar ca6dcbf
+
+[Chromium](https://github.com/Lipskus/MailLido/actions/runs/52924555395) · 577/577 testów, w tym 499 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 14,03% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
+
+### F2 · wspólna nawigacja i lejek sprzedaży
+
+W nawigacji desktopowej aktywny moduł ma mocniejsze wyróżnienie od pozostałych. Na 29 liczba szans jest pod etapem, a każdy etap ma osobne sumy dla walut. Po zamknięciu panelu na 30 można go ponownie otworzyć z tablicy przez „Ustaw etapy”. Licznik etapu na 30 filtruje listę po zmianie kolejności, z zachowaniem filtra waluty. Po ponownym kliknięciu wracają wszystkie etapy.
+
+Lokalne porównanie w tym samym Chromium obejmuje 67 tras. Udział dużych różnic spadł na 60 ekranach ze wspólną belką. W 53, 60–64 i 66 pozostał bez zmian. W 29 spadł z 17,26% do 15,90%, a w 30 z 19,35% do 19,02%. Lokalny raster fontu różni się od GitHub Actions. Oficjalne liczby w tabeli pochodzą nadal z artefaktu CI.
