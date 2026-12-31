@@ -1,0 +1,51 @@
+import {test,expect} from '@playwright/test'
+
+test('19 · a draft forecast belongs to one deal and stays out of the committed board',async({page})=>{
+ const address='/f2/#/sprzedaz'
+ const open=async(key:string)=>{
+  await page.goto(address)
+  await page.locator('.boardName a[href$="deal='+key+'"]').click()
+ }
+ const chance=page.locator('[name=chance]')
+ const close=page.locator('[name=close]')
+ await open('lead0-0')
+ await chance.fill('66')
+ await close.fill('2025-03-26')
+ await page.reload()
+ await expect(chance).toHaveValue('66')
+ await open('lead0-1')
+ await expect(chance).toHaveValue('20')
+ await open('lead0-0')
+ await expect(close).toHaveValue('2025-03-26')
+ await page.locator('[data-action="resetForecast:lead0-0"]').click()
+ await expect(close).toHaveValue('2025-02-28')
+ await chance.fill('72')
+ await page.goto(address)
+ const card=page.locator('.salesBoard .box:has([data-action="editDeal:lead0-0"])')
+ await expect(card).toContainText('20%')
+ await card.locator('.boardName a').click()
+ await page.locator('[data-action="forecast:lead0-0"]').click()
+ await page.goto(address)
+ await expect(card).toContainText('72%')
+})
+
+test('20 · the scheduled meeting opens from the EUR card and disappears on cancellation',async({page})=>{
+ const board='/f2/#/sprzedaz'
+ await page.goto('/f2/#/szansa-sprzedazy')
+ await page.locator('.newOfferMeeting').click()
+ await page.locator('[name=subject]').fill('Konsultacja')
+ await page.locator('[name=date]').fill('2025-01-23')
+ await page.locator('[data-action=save]').click()
+ await expect(page.locator('main')).toContainText('Status zaproszeń · v1')
+ await page.goto(board)
+ const meeting=page.locator('.boardMeeting')
+ await expect(meeting).toHaveCount(1)
+ await expect(page.locator('.box:has([data-action="editDeal:primary"])')).toContainText('Konsultacja')
+ await meeting.click()
+ await expect(page.locator('[name=subject]')).toHaveValue('Konsultacja')
+ await page.locator('[data-action=invite]').click()
+ await page.locator('[data-action=cancelEvent]').click()
+ await expect(page.locator('main')).toHaveAttribute('data-screen','33')
+ await page.goto(board)
+ await expect(meeting).toHaveCount(0)
+})

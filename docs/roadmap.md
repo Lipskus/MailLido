@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · 502/502 prób prototypu, **0/67 identycznych PNG**. [Foundation 2a4d0da](https://github.com/Lipskus/MailLido/actions/runs/52887345744) · 9/9 zadań, 443 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [2d30b18](https://github.com/Lipskus/MailLido/actions/runs/52887685171) · 502/502 prób prototypu, **0/67 identycznych PNG**. [Foundation ae37968](https://github.com/Lipskus/MailLido/actions/runs/52888940622) · 9/9 zadań, 458 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -2153,3 +2153,11 @@ Formularz oznacza każdy pasujący wiersz i podaje przyczynę zgodności. Nazwa,
 ### F2 · 2d30b18 · ponowne porównanie obrazów
 
 [502/502 w Chromium](https://github.com/Lipskus/MailLido/actions/runs/52887685171/job/163731795020). Sprawdzono komplet 67 porównań z F1, 134 zrzuty widoków i 59 par po powrocie. 35 par zmienia się przed wygaśnięciem komunikatów i odsunięciem kursora. Po ustabilizowaniu 59/59 par jest identycznych piksel po pikselu. Kontrola przycięć przeszła przy 360, 390, 1440 i 1920 px, w tym 27 i 58. Średni udział dużych różnic wynosi 13.85%. Identyczne z F1 pozostaje 0/67 obrazów. Wyniki nie obejmują późniejszych zmian.
+
+### F3 · U4 · sprawdzenie uprawnień po uzyskaniu blokady
+
+[9/9 zadań](https://github.com/Lipskus/MailLido/actions/runs/52888940622), [458/458 Django](https://github.com/Lipskus/MailLido/actions/runs/52888940622/job/163735939790), [15/15 CRM](https://github.com/Lipskus/MailLido/actions/runs/52888940622/job/163735939706) i [2/2 odzyskiwania szkicu](https://github.com/Lipskus/MailLido/actions/runs/52888940622/job/163735939643). Próby zmiany roli lub stanu użytkownika, przekazania własności i zaproszenia objęły pięć zmian po wstępnej kontroli. Każda z 15 prób wymagała odmowy bez zmiany odbiorcy operacji, właściciela, zaproszeń ani dziennika sukcesów.
+
+### F2 · 19 i 20 · 29, 31, 34
+
+Karty pokazują planowane zamknięcie lub wynik. Najbliższe spotkanie szansy EUR prowadzi bezpośrednio do edycji terminu. Prognoza dodatkowej szansy wraca z osobnego szkicu. Rezygnacja z edycji przywraca zatwierdzone dane, a tablica nie pokazuje szkicu jako wyniku. [Dwie próby](../next/web/tests/f2-board-agenda.spec.ts) w kolejce GitHub Actions.

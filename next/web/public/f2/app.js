@@ -1811,6 +1811,14 @@ document.addEventListener('input',e=>{
   if(check)check.textContent='Konfiguracja zmieniona · powtórz test'
  }
  if(name==='peerDraft'){s.peerDraft=value;s.draftVersion=value?+e.target.dataset.version:undefined}
+ if(id===31&&['chance','close'].includes(name)&&!dialog.open){
+  const key=root.querySelector('[data-action^="forecast:"]')?.dataset.action.split(':')[1]
+  if(key&&/^(lead|mail)/.test(key)){
+   s.forecastDrafts??={}
+   s.forecastDrafts[key]={chance:val('chance'),close:val('close')}
+   persist()
+  }
+ }
  if(id===31&&name==='linkedDealNote'){
   const key=root.querySelector('[data-action^="addLinkedNote:"]')?.dataset.action.split(':')[1]
   if(key){s.linkedDealDrafts??={};s.linkedDealDrafts[key]=value;persist()}
@@ -3721,6 +3729,7 @@ function changeStage(key,next,reason='',win=null){
   field('lostReason').focus()
   return false
  }
+ if(s.forecastDrafts&&salesStages.slice(4).includes(next))delete s.forecastDrafts[key]
  if(!win&&s.wins)delete s.wins[key]
  s.stageChanges??={}
  s.stageChanges[key]??=[]
@@ -3773,6 +3782,7 @@ function linkedDealPage(params){
  if(!deal||s.withdrawn)return box(heading('Szansa niedostępna'),link(29,'Lejek sprzedaży'))
  const {key,i,name,owner,unit,stage,value}=deal
  const forecast=forecastFor(deal)
+ const edit=s.forecastDrafts?.[key]||forecast
  const person=dealContactName(deal)
  const former=!i&&s.employerChanged
  const steps=stageOrder()
@@ -3790,7 +3800,7 @@ function linkedDealPage(params){
  const plan=stack(heading('Etap szansy'),select('stage','Etap',steps,stage),btn('moveDeal:'+key,'Zapisz etap','primary'),
   heading(forecast.closed?'Wynik':'Prognoza'),
   forecast.closed?list(['Etap',stage],['Szansa',forecast.chance+'%'],['Wartość',money(value,unit)]):
-   stack(input('chance','Szansa (%)',forecast.chance,'number','min="0" max="100" step="1"'),input('close','Planowane zamknięcie',forecast.close,'date'),btn('forecast:'+key,'Zapisz prognozę')),
+   stack(input('chance','Szansa (%)',edit.chance,'number','min="0" max="100" step="1"'),input('close','Planowane zamknięcie',edit.close,'date'),row(btn('forecast:'+key,'Zapisz prognozę'),btn('resetForecast:'+key,'Anuluj zmiany'))),
   btn('editDeal:'+key,'Pokaż na liście'),link(29,'Lejek sprzedaży'))
  return title('Sprzedaż / '+esc(name),tag(money(value,unit)),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+progress+triple(details,history,plan)
 }
@@ -4255,10 +4265,14 @@ function salesDesk(n){
    const cards=shown.filter(d=>d.stage===stage)
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
+    const meeting=r.key==='primary'&&!f.closed&&opportunityMeetings().find(m=>m.date>=agendaDate)
+    const next=meeting?btn('meet:'+meeting.key,row(icon('date'),'<span>'+esc(meeting.subject)+' · '+shortDate(meeting.date)+' '+esc(meeting.time)+'</span>'),'flat boardMeeting'):
+     f.closed?row(icon('check'),r.stage+(s.wins?.[r.key]?.date?' · '+shortDate(s.wins[r.key].date):'')):
+     row(icon('date'),f.close?'Planowane zamknięcie · '+shortDate(f.close):'Brak daty zamknięcia')
     return box('<div class="boardName">'+row(icon('building'),dealLabel(r))+'</div>',
      row(icon('user'),'<span>'+esc(dealContactName(r))+(!r.i&&s.employerChanged?' · Dawny kontakt':'')+' · '+esc(people[r.i][1])+'</span>'),
-     row('<b>'+money(r.value,r.unit)+'</b>',f.close?row(icon('date'),shortDate(f.close)):''),
-     between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
+     row('<b>'+money(r.value,r.unit)+'</b>',!f.closed&&String(f.chance)!==''?' · '+esc(f.chance)+'%':''),next,
+     between(row(ava(r.owner,r.owner===ewa?'salesViolet':'salesNavy'),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
    }))
   })
   return '<div class="boardTools">'+controls+'</div>'+(shown.length?'':'<p role="status">Brak szans dla tych filtrów.</p>')+
@@ -5879,12 +5893,16 @@ function extra(a,k){
  case 'resendOffer':
   if(resendBlock())return notice(resendBlock())
   s.copies=(s.copies||1)+1;break
+ case 'resetForecast':
+  if(id!==31||!field('chance')||!s.forecastDrafts?.[k]||new URLSearchParams(location.hash.split('?')[1]).get('deal')!==k)return
+  delete s.forecastDrafts[k];render();field('chance').focus();return
  case 'forecast':{
   const deal=pipelineData().find(r=>r.key===k)
   if(!deal||forecastFor(deal).closed||!field('chance'))return notice('Sprawdź etap szansy.')
   const chance=val('chance')
   if(field('chance').validity.badInput||!field('chance').validity.valid||!field('close').validity.valid)return notice('Sprawdź datę i prawdopodobieństwo od 0 do 100%.')
   s.dealInfo??={};s.dealInfo[k]={chance,close:val('close')};s.dealKey=k
+  if(s.forecastDrafts)delete s.forecastDrafts[k]
   msg='Zapisano prognozę';break
  }
  case 'boardSum':{
