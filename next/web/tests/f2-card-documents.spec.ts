@@ -22,5 +22,5 @@ test('02 · contact documents open their own version even after filtering the li
  await page.locator('dialog [data-action=saveTask]').click()
  await page.locator('.contact [data-action="openJob:0"]').click()
  await expect(page.locator('.jobLinks')).toContainText('Marta Nowak')
- await expect(page.locator('[name=owner]')).toHaveValue('Ewa Lis')
+ await expect(page.locator('main aside [name=owner]')).toHaveValue('Ewa Lis')
 })

@@ -2039,3 +2039,11 @@ Przed zapisem mapowania adresów v1 sprawdzamy strukturę planu i każdą parę 
 ### F2 · 32 i 54 · awaria osobnej skrzynki odpowiedzi
 
 Zmiana podpisu i Reply-To nie przenosi awarii na zdrową skrzynkę. Pulpity 04 i 67 pokazują ostatni sukces uszkodzonej skrzynki i otwierają jej diagnostykę. Liczba sprawnych skrzynek i czas sukcesu na 54 uwzględniają awarię osobnego odbioru. Lokalnie potwierdzono 1/2, 10:39, powrót do wiersza i 2/2 po synchronizacji. [15485ce](https://github.com/Lipskus/MailLido/actions/runs/52881498431) przeszedł 483/483 prób, w tym odpowiedź na ekranie 01.
+
+### F2 · 02 · kontrola przypisania
+
+[531b74f](https://github.com/Lipskus/MailLido/actions/runs/52881783857) · 483 zaliczone, jedna nieudana asercja. Kontrola przypisania trafiała jednocześnie w zamknięte okno i panel zadania. Ograniczono odczyt do aktywnego panelu i lokalnie potwierdzono wybór Ewy. Oczekuje na CI.
+
+### F3 · potwierdzenie konfliktów przypisania
+
+[Backend e4e98c4](https://github.com/Lipskus/MailLido/actions/runs/52882583614/job/163714685950) przeszedł 428/428 prób, w tym konflikt dwóch planów i pojawienie się skrzynki firmowej między podglądem a zapisem.
