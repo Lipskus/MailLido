@@ -2829,3 +2829,9 @@ Lokalna seria 37/37 po poprawieniu nagłówka „Użycia” przy 360 i 390 px. O
 Na tle [aafb67d](https://github.com/Lipskus/MailLido/actions/runs/52932534726) średnia zmalała z 13,81% do 13,34%. Udział dużych różnic spadł na wszystkich 67 ekranach. Na 61 ekranach co najmniej jedna z dziewięciu części ma więcej dużych różnic niż w aafb67d. Sprawdzono 160 odnośników w 59 próbach. Pomiary 67 ekranów, 603 obszarów i 59 powrotów przeliczono niezależnie z plików PNG.
 
 [Foundation 88e0fe0](https://github.com/Lipskus/MailLido/actions/runs/52951458033) · 9/9 zadań, w tym 703 testy backendu. Wszystkie dziesięć prób zliczania użyć na 65 definicjach przeszło dla v1 i v2.
+
+### F2 · wspólna nawigacja, kontrola partii i szerokości pośrednie
+
+Menu prowadzi do 67 widoków po numerze lub słowach nazwy. Obsługuje strzałki, Enter i Escape. Ograniczona rola ma nadal dwie dozwolone pozycje. Położenie ośmiu odnośników na szerokim ekranie wynika z widoku 01 zgodnie z F1. Ekran 66 ma osobny układ mobilny. Rezygnacja i pięć stron dostępu nie pokazują menu CRM.
+
+Na ekranie 14 podpis jest pod treścią. Ekran 25 pokazuje liczbę uruchomionych odbiorców i zachowuje cztery zatwierdzone EML po zmianie podpisu. Z kolejki 26 można wrócić do tej próbki. W lokalnym sprawdzeniu 8 ekranów przy 14 szerokościach od 360 do 1920 px po korektach nie wykryto zasłoniętych kontrolek, łamania słów w przyciskach ani nadmiarowej szerokości strony. W CI pozostają próby dla 768 i 1051 px oraz kontrola nagłówków na wszystkich trasach. Wynik geometrii menu nie przesądza o zgodności całego ekranu.

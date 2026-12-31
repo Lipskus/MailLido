@@ -89,3 +89,68 @@ test('27 · etykieta i gwiazdka jednej rozmowy nie zmieniają telefonu ani innyc
  await page.reload()
  await expect(page.locator('.threadMarkText')).toBeEmpty()
 })
+
+test('27 · znak MailLido i brak menu CRM na stronach dostępu oraz rezygnacji',async({page})=>{
+ await page.goto('/f2/#/moje-konto')
+ await page.locator('[name=dark]').check()
+ await page.locator('[data-action=save]').first().click()
+ const main=page.locator('main')
+ await expect(main).toHaveClass(/dark/)
+ await page.locator('header [data-action=menu]').click()
+ const links=await page.locator('#viewResults a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))
+ expect(links).toHaveLength(67)
+ await page.keyboard.press('Escape')
+ for(const n of [53,60,61,62,63,64]){
+  await page.goto('/f2/'+links[n-1])
+  await expect(main).toHaveAttribute('data-screen',String(n))
+  await expect(main.locator('header,[data-action=menu]')).toHaveCount(0)
+  const mark=main.getByRole('img',{name:'MailLido'})
+  await expect(mark).toHaveAttribute('src','logo-dark.svg')
+  expect(await mark.evaluate(async(el:HTMLImageElement)=>{await el.decode();return el.naturalWidth})).toBeGreaterThan(0)
+ }
+})
+
+import {inspectControls} from './f2-controls'
+
+test('27 · położenie menu F1 i znak produktu we wszystkich 67 widokach',async({page})=>{
+ test.setTimeout(120000)
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/')
+ await page.locator('header [data-action=menu]').click()
+ const routes=await page.locator('#viewResults a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')!))
+ expect(new Set(routes).size).toBe(67)
+ await page.keyboard.press('Escape')
+ for(const [index,route] of routes.entries()){
+  const n=index+1
+  await page.goto('/f2/'+route)
+  const main=page.locator('main')
+  await expect(main).toHaveAttribute('data-screen',String(n))
+  const header=main.locator(':scope > header')
+  const standalone=[53,60,61,62,63,64].includes(n)
+  await expect(header).toHaveCount(standalone?0:1)
+  await expect((standalone?main:header).getByRole('img',{name:'MailLido'})).toHaveAttribute('src',n===67?'logo-dark.svg':'logo.svg')
+  if(standalone||n===66)continue
+  const links=header.locator(':scope > a:not(:first-child)')
+  const centers=await links.evaluateAll(nodes=>nodes.map(a=>{const r=a.getBoundingClientRect();return r.x+r.width/2}))
+  expect(centers,'ekran '+n).toHaveLength(8)
+  const reference=[302,421,537,644,773,912,1025,1134]
+  centers.forEach((value,i)=>expect(Math.abs(value-reference[i]),'ekran '+n+' link '+i).toBeLessThanOrEqual(2))
+ }
+})
+
+for(const width of [768,1051])test('27 · czytelne przyciski i listy przy '+width+' px',async({page})=>{
+ await page.setViewportSize({width,height:1000})
+ await page.goto('/f2/')
+ await page.locator('header [data-action=menu]').click()
+ const routes=await page.locator('#viewResults a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')!))
+ await page.keyboard.press('Escape')
+ for(const n of [5,13,14,18,21,25,27,59]){
+  await page.goto('/f2/'+routes[n-1])
+  const main=page.locator('main')
+  await expect(main).toHaveAttribute('data-screen',String(n))
+  const audit=await main.evaluate(inspectControls)
+  expect(audit.flags,'ekran '+n).toEqual([])
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1)
+  if(n===27)expect(await main.locator('[data-action=sortAttempts]').first().evaluate(el=>el.clientWidth)).toBeGreaterThan(70)
+ }
+})

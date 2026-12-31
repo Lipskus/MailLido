@@ -670,18 +670,19 @@ body{--bg:#fefefe;--ink:#0b1325;--soft:#f6f8fa;--line:#dde1e6;--sel:#e0f8ed;--ac
 main.dark .nightDesk,main.dark[data-screen="67"]{--bg:#0f141b;--soft:#141b24;--line:#29313d;--sel:#11382f;background:var(--bg)}
 @media(min-width:1301px){
  main:not([data-screen="66"])>header{
-  display:grid;grid-template-columns:14.6% 6.75% 8.57% 6.2% 7.6% 8.7% 9% 5.9% 7.68% 1fr auto auto auto;
+  display:grid;grid-template-columns:14.92% 6.73% 8.53% 6.42% 7.6% 8.98% 9% 5.63% 8.38% 1fr auto auto auto;
   height:clamp(54px,3.8vw,68px);padding:0 1.15vw;gap:0;align-items:center;font-size:clamp(15px,1.19vw,20px)
  }
  main>header>a{justify-self:center;padding:.32em .45em .42em;font-size:.965em}
- main>header>a:not(:first-child):not(.active){font-weight:500}
+ main>header:not(.restrictedNav)>a:not(:first-child){font-size:1.04em;font-weight:600;letter-spacing:-.02em}
+ main>header:not(.restrictedNav)>a.active{font-weight:700;border-width:5px}
  main>header>a.active{padding-inline:.72em}
  main>header>a:first-child{font-size:1em;justify-self:start;padding-left:.18em}
  main>header img{width:9.44em}
  main>header>button{margin-left:1.24vw;justify-self:end;position:relative;bottom:.11em}
  main>header>button.flat{padding:.32em}
  main>header>button[data-action=menu]{padding-right:.27vw}
- main>header>button.primary{padding:.39em .86em}
+ main>header>button.primary{padding:.37em .98em}
  main>header>button svg{width:1.44em;height:1.44em;display:block}
  main>.bar:first-of-type{padding-inline:1.3vw}
  main>.bar h1{font-size:1.56em;font-weight:700;letter-spacing:-.037em}
@@ -3057,7 +3058,9 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  main[data-screen="27"] .grid.attempts{display:flex;flex-direction:column;font-size:1em}
  main[data-screen="27"] .attempts>section .scroll{max-height:36dvh}
  main[data-screen="27"] .attempts>section table{display:block;width:100%;min-width:0}
- .attempts>section thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .attempts>section thead,.attempts>section thead tr,.attempts>section thead th:first-child{display:block;width:100%;height:auto}
+ .attempts>section thead th:not(:first-child){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .attempts>section thead [data-action=sortAttempts]{display:block;padding:.42em .6em;min-width:max-content;border:1px solid var(--line);white-space:nowrap}
  .attempts>section tbody{display:block}
  .attempts>section tbody tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.3em .6em;border-bottom:1px solid var(--line);padding:.7em}
  .attempts>section tbody tr td:nth-child(n){width:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;border:0;padding:0}
@@ -4348,4 +4351,81 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="11"] .definitionDesk section th button{white-space:nowrap;min-width:max-content}
  main[data-screen="11"] .definitionDesk section table{min-width:34em}
  main[data-screen="11"] .definitionDesk section th:last-child{width:6em}
+}
+
+/* Nawigacja w panelu i edytorach */
+.viewFinder label{display:block;font-weight:600}
+.viewFinder label svg{margin-right:.5em}
+.viewFinder input{width:100%;margin-block:.45em}
+.viewFinder .navList{padding-block:.6em;gap:.24em}
+.viewFinder .navList a{display:flex;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:.45em;line-height:1.32;min-height:2.8em;padding:.6em;overflow-wrap:anywhere;color:var(--ink)}
+.viewFinder .navList a[hidden]{display:none}
+.viewFinder .navList a[aria-current]{background:var(--sel);color:var(--accent);border-color:currentColor;font-weight:650}
+main.dark+dialog{--ink:#edf5fc;--bg:#101822;--soft:#182332;--line:#364559;--sel:#153e33;--accent:#60efbb;--warn:#ffcc78;--amber:#482e04;color:var(--ink);background:var(--bg);color-scheme:dark}
+main.dark+dialog button.primary{color:white;background:#00754a}
+.workspace>.side a.moduleLink{display:flex;align-items:center;gap:.72em;line-height:1.28;text-decoration:none;padding:.62em .7em;border-radius:.42em}
+.workspace>.side a.moduleLink svg{width:1.18em;height:1.18em}
+.workspace>.side a.moduleLink.current{color:var(--accent);background:var(--sel);font-weight:650;box-shadow:inset 3px 0 var(--accent)}
+@media(min-width:1051px){
+ .workspace>.side a.moduleLink{margin-block:0;white-space:normal;overflow-wrap:normal}
+ .workspace>.side:has(.moduleLink){gap:.18em}
+ .workspace>.side a.moduleLink span{overflow-wrap:break-word}
+}
+@media(max-width:1050px){
+ .workspace>.side a.moduleLink{width:auto;white-space:nowrap;min-height:2.75em}
+}
+@media(max-width:620px){
+ .viewFinder .navList{grid-template-columns:1fr}
+}
+.letterDesk .signatureFoot{border:1px solid var(--line);border-left:3px solid var(--accent);padding:.6em 1em;background:var(--soft);border-radius:.35em;line-height:1.4}
+.letterDesk .signatureFoot small{color:inherit}
+.letterDesk #composeSignature{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:.25em}
+.letterDesk .letterHistory .eventIcon{color:var(--accent);background:var(--sel)}
+main[data-screen="25"] .batchChecks tbody tr:has(.good){background:color-mix(in srgb,var(--sel) 65%,var(--bg))}
+main[data-screen="25"] .batchChecks tbody tr:has(.pending){background:var(--bg)}
+main[data-screen="25"] .module .metrics>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:.7em}
+main[data-screen="25"] .module .metrics svg{grid-row:1/span 2;width:1.68em;height:1.68em;color:var(--accent)}
+main[data-screen="25"] .module .metrics strong{grid-row:1;grid-column:2}
+@media(min-width:1200px){
+ main[data-screen="14"] .grid.letterDesk textarea{min-height:clamp(10em,28dvh,18em)}
+ main[data-screen="14"] .grid.letterDesk>section>.stack>.row:last-child{padding-block:.6em}
+ main[data-screen="25"] .batchChecks th{padding-block:.58em}
+ main[data-screen="25"] .module>section .batchChecks td{padding-block:.74em}
+ main[data-screen="25"] .module>section>.stack>.stack>.row:last-child{padding-block:.7em;border-top:1px solid var(--line)}
+}
+
+/* W tabletach tabela przewija się wewnątrz panelu. */
+@media(min-width:761px) and (max-width:1199px){
+ main[data-screen="5"] .crmList>section table{min-width:51em}
+ main[data-screen="5"] .crmList td:first-child a{white-space:nowrap}
+ .campaignDirectory section [data-action^="campaignRow:"]{overflow-wrap:normal;word-break:normal;min-width:min-content}
+ main[data-screen="18"] .campaignDirectory section table{min-width:54em}
+ main[data-screen="59"] [data-action^="endDevice:"]{white-space:nowrap;min-width:max-content}
+ main[data-screen="59"] table:has([data-action^="endDevice:"]) td:last-child{width:7.6em}
+ .qualificationReview [data-action^="qualificationRow:"]{white-space:nowrap;min-width:max-content}
+ .qualificationReview table:has([data-action^="qualificationRow:"]){min-width:46em}
+}
+@media(min-width:1051px) and (max-width:1300px){
+ main[data-screen="13"] .mergeDesk .mergePair>a{display:grid;grid-template-columns:2.55em 1fr;gap:.22em .55em;font-size:.95em}
+ main[data-screen="13"] .mergeDesk .mergePair>a>.avatar+.avatar{display:none}
+ main[data-screen="13"] .mergeDesk .mergePair>a>span:nth-child(3){padding:0}
+ main[data-screen="13"] .mergeDesk .mergePair>a>small{grid-column:2}
+}
+.batchDesk .batchPreview{border:1px solid var(--line);padding:.85em;border-radius:.42em}
+.batchDesk .batchPreview pre{font:inherit;line-height:1.5;margin-bottom:0}
+.batchDesk>aside .between{gap:.65em;align-items:flex-start}
+.batchDesk>aside .between>:last-child{text-align:right}
+.batchDesk .batchChecks td svg{margin-right:.55em;color:var(--accent)}
+.batchDesk .batchChecks td:first-child{width:3.2em}
+.batchDesk .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(min-width:1200px){
+ main[data-screen="25"]>.bar{padding-block:.71em}
+ main[data-screen="25"] .batchDesk{font-size:.87em}
+ main[data-screen="25"] .batchDesk>section .batchChecks td{padding-block:.46em}
+ main[data-screen="25"] .batchDesk>section .metrics{padding-block:.86em;border-bottom:1px solid var(--line)}
+ main[data-screen="25"] .batchDesk>section h2{margin-block:.54em .4em}
+ main[data-screen="25"] .batchDesk>aside>.stack>*+*{margin-top:.75em}
+}
+@media(max-width:1199px){
+ main[data-screen="25"] .batchDesk .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.8em}
 }

@@ -450,6 +450,25 @@ function accountMenu(){
  const more=agendaDE()?'Mehr':'Więcej'
  return btn('menu',ava(s.role,'user')+'<span class="moreLabel">'+more+'</span>','flat').replace('<button','<button aria-haspopup="dialog" aria-label="'+more+' · '+esc(s.role)+'"')
 }
+function screenFinder(){
+ const links=names.map((name,i)=>link(i+1,(i+1)+' · '+name).replace('<a ', '<a data-route="'+(i+1)+'" '+(i+1===id?'aria-current="page" ':''))).join('')
+ return '<section class="viewFinder">'+
+  '<label>'+icon('search')+' Znajdź widok<input type="search" autocomplete="off" id="viewQuery" placeholder="Nazwa lub numer" aria-controls="viewResults"></label>'+
+  '<small id="viewCount" aria-live="polite">Widoki: '+names.length+'</small>'+
+  '<div class="navList" id="viewResults">'+links+'</div></section>'
+}
+function filterScreens(query){
+ const key=text=>text.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ł','l')
+ const words=key(query).trim().split(/\s+/)
+ const items=dialog.querySelectorAll('#viewResults a')
+ let count=0
+ for(const item of items){
+  const n=Number(item.dataset.route)
+  item.hidden=!words.every(word=>/^\d+$/.test(word)?Number(word)===n:key(names[n-1]+' '+routes[n-1]).includes(word))
+  if(!item.hidden)count++
+ }
+ dialog.querySelector('#viewCount').textContent=count?'Widoki: '+count:'Brak widoków. Zmień nazwę lub numer.'
+}
 function pageShortcuts(){
  const pinned=Array.isArray(s.pinnedPages)?s.pinnedPages:[]
  const pages=items=>items.map(([number,label])=>btn('goPage:'+number,esc(label||names[number-1]))).join('')
@@ -472,9 +491,12 @@ function darkPalette(){
  if(accountAppearance)return accountAppearance.theme==='system'?systemPalette.matches:accountAppearance.theme==='dark'
  return id===67||(s.fields[59]?.systemTheme?systemPalette.matches:!!s.dark)
 }
+function productMark(){
+ return '<img alt="MailLido" src="'+(darkPalette()?'logo-dark.svg':'logo.svg')+'">'
+}
 function refreshPalette(){
  root.classList.toggle('dark',darkPalette())
- const logo=root.querySelector('header img[alt="MailLido"]')
+ const logo=root.querySelector('header img[alt="MailLido"],.auth img[alt="MailLido"]')
  if(logo)logo.src=darkPalette()?'logo-dark.svg':'logo.svg'
 }
 systemPalette.addEventListener('change',refreshPalette)
@@ -491,8 +513,8 @@ function notificationButton(){
 }
 function header(){
  if(limited()&&!delegate)return '<button class="skipNavigation" type="button">Przejdź do treści</button><header class="restrictedNav">'+
-  link(32,'<img alt="MailLido" src="'+(darkPalette()?'logo-dark.svg':'logo.svg')+'">')+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+accountMenu()+'</header>'
- return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,'<img alt="MailLido" src="'+(darkPalette()?'logo-dark.svg':'logo.svg')+'">')+ids.map(i=>{
+  link(32,productMark())+link(32,'Moje zadania',id===32?'active':'')+link(59,'Konto',id===59?'active':'')+accountMenu()+'</header>'
+ return '<button class="skipNavigation" type="button">Przejdź do treści</button><header>'+link(4,productMark())+ids.map(i=>{
   const label=agendaText(i===32?'Plan':i===37?'Raporty':i===5?'Kontakty':names[i-1])
   const destination=i===32&&s.lastPlan===33?33:i
   return active(id)===i?'<a class="active" aria-current="'+(destination===id?'page':'location')+'" href="'+url(destination)+'">'+label+'</a>':link(destination,label)
@@ -1051,6 +1073,12 @@ function qualifiedBase(){
  return audience.filter(({i})=>!s.blockedPeople?.includes(i)&&!s.paused?.includes(i)&&(i||s.exception&&s.custom&&!s.personPaused)).length
 }
 function additionalBatch(){
+ // After start, keep the exact sample that was approved. Later edits belong to another draft.
+ if(s.started&&s.batchSamples){
+  const samples=s.batchSamples
+  return {count:s.startedCount??samples.count,samples,current:true,ready:false,
+   receiving:!s.replyDown&&samples.letters.every(p=>!inactiveAccount(p.sender)&&!inactiveAccount(p.reply))}
+ }
  const count=s.translationOmitted?19:20
  const letters=accounts().slice(0,2).flatMap(sender=>['PL','DE'].map(lang=>{
   const profile=identity(sender,lang)
@@ -1064,23 +1092,40 @@ function additionalBatch(){
  return {count,samples,current,receiving,ready}
 }
 function additionalReview(){
- const {count,current,receiving}=additionalBatch()
+ const {count,current,receiving,samples}=additionalBatch()
  const state=s.started?'Partia uruchomiona':s.approved&&current?'Zatwierdzona':'Szkic'
  const status=(ok,yes,no)=>'<span class="batchCheck '+(ok?'good':'pending')+'">'+(ok?'✓ ':'! ')+(ok?yes:no)+'</span>'
  const checks=[
   ['Odbiór odpowiedzi',status(receiving,'OK','Błąd IMAP lub Reply-To')],
   ['Kontrola publiczna',status(!s.edgeOff,'Połączono','Brak połączenia')],
   ['Uprawnienia',status(!s.withdrawn,'Aktywne','Delegacja cofnięta')],
-  ['PL / DE · 3 kroki',status(!s.translationHold,'Gotowe','Brak tłumaczenia')],
+  ['PL / DE · 3 kroki',status(s.started||!s.translationHold,'Gotowe','Brak tłumaczenia')],
   ['Wiadomość testowa',status(current,'Przyjęta · 4/4',s.batchSamples?'Powtórz próbę':'Nie sprawdzono')]
  ]
- return stack(between(heading('Kontrola partii · Porty'),tag(state)),s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),
-  metrics([['Odbiorcy',count],['Języki','PL, DE'],['Kroki','3'],['Maksimum',count*3+' listów']]),
-  list(['Aktywna wersja',cohort().total+'/200 · maks. 600 wiadomości'],['Nowa partia','0/'+count+' · maks. '+count*3+' wiadomości']),
-  heading('Lista gotowości do startu'),'<div class="batchChecks">'+table('Kontrola|Stan',checks)+'</div>',
-  between(heading('Wysyłka testowa'),btn('sample','Wyślij próbkę')),esc(email)+' · dwa konta, dwa języki',
-  current?s.batchSamples.letters.map((letter,i)=>'<details class="batchLetter"><summary>'+esc(letter.lang+' · '+letter.sender)+'</summary>'+stack(esc(letter.subject),'<pre class="source">'+esc(letter.body)+'</pre>',proofFile(letter,i))+'</details>').join(''):'',
-  row(btn('approve','Zatwierdź partię'),btn('start','Uruchom partię','primary'),link(26,'Kolejka')))
+ const sample=samples.letters[0]
+ const details=stack(heading('Szczegóły kampanii'),
+  between(row(icon('file'),'Nazwa'),link(20,'Porty')),
+  between(row(icon('bullets'),'Etap'),s.started?'Realizacja':'Przygotowanie'),
+  between(row(icon('contacts'),'Aktywna wersja'),cohort().total+'/200 · maks. 600 wiadomości'),
+  between(row(icon('mail'),'Nowa partia'),'<strong>'+(s.started?count:0)+'/'+count+' · maks. '+count*3+' wiadomości</strong>'),
+  '<hr>',heading('Odpowiedzialni'),row(ava(adam),stack('<b>'+adam+'</b>','<small>Prowadzący</small>')),
+  '<hr>',heading('Skrzynki nadawcze'),...Array.from(new Set(samples.letters.map(p=>p.sender))).map(sender=>row(icon('mail'),esc(sender))),
+  receiving?link(24,'Sprawdź nadawców'):link(43,'Odbiór niedostępny · sprawdź IMAP'),
+  '<hr>',heading('Start kampanii'),
+  s.started?tag('Uruchomiono · w kolejce'):s.approved&&current?tag('Zatwierdzono'):tag('Oczekuje na decyzję'),
+  s.started?'Zachowano próbkę z momentu zatwierdzenia.':'Zatwierdzenie partii nie uruchamia wysyłki.',
+  row(s.started?'':btn('approve','Zatwierdź partię'),btn('start',s.started?'Sprawdź stan partii':'Uruchom partię',s.started?'flat':'primary'),link(26,'Kolejka',s.started?'primary':'')))
+ const validation=stack(heading('Podsumowanie zatwierdzenia'),
+  metrics([['Odbiorcy',count],['Języki','PL, DE'],['Kroki','3'],['Maksimum',count*3+' listów'],['Próbka',current?'4/4':'0/4']],['contacts','world','bullets','send','mail']),
+  s.started?esc(samples.choice||''):s.translationHold?link(22,'Brak tłumaczenia 2B · sprawdź'):esc(s.translationChoice||''),
+  heading('Lista gotowości do startu'),'<div class="batchChecks">'+table('Lp.|Kontrola|Stan',checks.map(([name,result],i)=>[i+1,icon(['mail','shield','secure','world','send'][i])+' '+name,result]))+'</div>',
+  heading(s.started?'Próbka przy uruchomieniu':'Wysyłka testowa'),
+  row('<span>'+esc(sample.address)+' · dwa konta, dwa języki</span>',s.started?tag('Wersja '+samples.revision):btn('sample','Wyślij próbkę'),current?tag('Przyjęta w symulacji'):''),
+  current?samples.letters.map((letter,i)=>'<details class="batchLetter"><summary>'+esc(letter.lang+' · '+letter.sender)+'</summary>'+stack(esc(letter.subject),'<pre class="source">'+esc(letter.body)+'</pre>',proofFile(letter,i))+'</details>').join(''):'',
+  between(heading(s.started?'Podgląd przy uruchomieniu':'Podgląd · zwykły tekst'),tag('Śledzenie wyłączone')),
+  '<div class="batchPreview"><b>Temat · '+esc(sample.subject)+'</b><pre id="liveText" class="source">'+esc(sample.body)+'</pre></div>')
+ return title(link(20,'←','clean')+' Kontrola i start · Porty',tag(state),spacer,tag('Symulacja'),btn('menu','Wszystkie widoki')).replace('class="clean"','class="clean" aria-label="Wróć do przeglądu Porty"')+
+  grid(validation,details,'module batchDesk')
 }
 function sampleReady(){
  return !!s.baseTest&&!!s.custom&&s.exception&&!s.translationHold&&!s.personPaused&&
@@ -1657,7 +1702,7 @@ function action(a,k){
   return
  }
  case 'menu':if(limited()&&!delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),btn('role','Wróć do widoku Adama')))
- if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(pageShortcuts()+(paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr><div class="navList">'+names.map((n,i)=>link(i+1,(i+1)+' · '+n)).join('')+'</div>')
+ if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(pageShortcuts()+(paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr>'+screenFinder())
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -2172,6 +2217,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
  if(e.target.closest('dialog .newRecord'))return
+ if(e.target.id==='viewQuery'&&dialog.open)return filterScreens(e.target.value)
  if(e.target.id==='roleFilter'){
   const filter=e.target.value.trim().toLocaleLowerCase('pl')
   const list=e.target.closest('.rolePeople')
@@ -2362,6 +2408,25 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.isComposing&&!dialog.open&&e.target.matches('.auth input')){
   const submit={60:'register',61:'login',62:'verify',63:'request',64:'register'}[id]
   if(submit){e.preventDefault();root.querySelector('[data-action="'+submit+'"]')?.click();return}
+ }
+ if(dialog.open&&!e.isComposing&&!e.defaultPrevented&&e.target.closest('.viewFinder')){
+  const input=dialog.querySelector('#viewQuery')
+  const links=[...dialog.querySelectorAll('#viewResults a:not([hidden])')]
+  if(e.key==='Escape'&&input.value){
+   e.preventDefault();input.value='';filterScreens('');input.focus();return
+  }
+  if(e.key==='Enter'&&e.target===input){
+   e.preventDefault()
+   if(!e.repeat&&links.length===1)links[0].click()
+   return
+  }
+  if(['ArrowDown','ArrowUp'].includes(e.key)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+   e.preventDefault()
+   const next=links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)
+   if(next<0)input.focus()
+   else links[next]?.focus()
+   return
+  }
  }
  if(e.key==='Escape'&&!e.isComposing&&dialog.open&&dialog.querySelector('[name=folderQuery]')){
   e.preventDefault()
@@ -2694,7 +2759,7 @@ function optOutView(cancelled=false){
  const actions=mode==='invalid'?'<p>'+esc(hint)+'</p>':mode==='unavailable'?btn('checkOptOut',esc(retry),'primary'):
   done||cancelled?'<p>'+esc(end)+'</p>':row(btn('unsubscribe',confirm,'primary'),btn('cancel',cancel))
  return '<section class="auth stack optOut" lang="'+lang+'"'+(cancelled?' data-cancelled':'')+'>'+
-  '<div class="publicBar"><img alt="MailLido" src="logo.svg">'+selector+'</div>'+
+  '<div class="publicBar">'+productMark()+selector+'</div>'+
   '<h1>'+esc(message)+'</h1>'+actions+'</section>'
 }
 function sharedOptOut(){
@@ -3205,7 +3270,11 @@ function signaturePreview(){
  const panel=$('#selectedIdentity')
  if(!panel)return
  const from=identity(val('sender'),val('locale')||'PL')
- panel.textContent=from.name+' · Reply-To: '+from.reply+' · '+from.signature
+ const sender=from.name+' · Reply-To: '+from.reply
+ const signature=panel.querySelector('#composeSignature')
+ if(!signature){panel.textContent=sender+' · '+from.signature;return}
+ panel.querySelector('#composeFrom').textContent=sender+' · Podpis'
+ signature.textContent=from.signature
 }
 function mailboxes(){
  return [...new Set([...accounts(),...(s.inactiveAddresses||[])])]
@@ -4033,7 +4102,7 @@ function queueView(){
  const alternate=inspecting&&current&&active?weeklyPlan(!s.priority):null
  const comparison=alternate?box(heading('Wpływ pierwszeństwa'),list(['Teraz',s.priority?'Mariny DE':'Porty'],['Po zmianie',alternate.schedule.has(current.i)?days[alternate.schedule.get(current.i)]+' '+(20+alternate.schedule.get(current.i))+' sty, '+alternate.hours.get(current.i):'Poza planem tygodnia']),link(24,'Zmień pierwszeństwo')):''
  return nav+
- grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana')):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
+ grid(side,stack(between(heading('Plan wysyłek · 20–26 sty 2025'),row(counts,tag('Europe/Warsaw'))),plan,s.replyDown?'Pauza · Reply-To':s.replyProcessed?'Marta · odpowiedź · zatrzymano krok 2':'',s.started?mint(between('Nowa partia · '+(s.startedCount??20)+' odbiorców · '+(active?'Oczekuje na nadanie':'Wstrzymana'),link(25,'Zobacz zatwierdzoną próbkę'))):link(25,'Szkic +'+(s.translationOmitted?19:20)+' · sprawdź partię')),'dispatch')+
  grid(stack(row(heading((inspecting?'Wyniki ('+filtered.length:'Kolejka wysyłek ('+batches.length)+')'),spacer,select('queueSender','', ['Wszystkie skrzynki',...accounts().map(esc)],esc(sender),'Skrzynka nadawcza'),select('batchScope','',['Wszystkie','W planie','Wstrzymane'],batchScope,'Stan partii'),input('queueTerm','',s.queueTerm||'','search','aria-label="Szukaj" placeholder="Szukaj kampanii, odbiorców…"'),btn('queueSearch','Filtruj'),btn('queueDay:all','Wszystkie')),directory),!assigned?emptySender:stack(!inspecting?overview:current?box(heading(current.name),list(['Adresat',esc(contactMail(current.i))],['Firma',esc(current.company)],['Kampania','Porty'],['Skrzynka',email],['Termin',when(current)],['Region',current.lang]),recordLink(2,current.i,'Karta klienta')):'',comparison,heading('Planowany limit'),list(['Dziennie',daily],['Rezerwa',reserve],['Na kampanie',limit],['Porty',active?limitPorty:0],['W planie na tydzień',schedule.size+' / '+waiting.length]),link(27,'Problemy · wynik nieznany'),extraPanel(26)),'dispatchRows')
 }
 function revokeDelegation(actor=s.role){
@@ -5926,7 +5995,7 @@ function screen(n){
  if(n===20)return '<div class="campaignPath">'+link(18,'Kampanie')+' / Porty</div>'+title(names[n-1],spacer,tag('Symulacja'),btn('pause',s.campaign?'Wstrzymaj':'Wznów'))+campaignTabs()+'<div class="workspace overview"><section class="stack overviewList">'+overviewRecipients()+'</section>'+grid(left,versionOverview(right,log),'module')+'</div>'
  if(n===19)return intro+grid(stack(left,extraPanel(n)),stack(log,right),'module newCampaignDesk')
  if(n===14)return intro+grid(left+extraPanel(n)+sections.main,detail+log+right+sections.detail,'letterDesk')
- if([25,37].includes(n))sections.side=''
+ if(n===37)sections.side=''
  const content=grid(left+extraPanel(n)+sections.main,log+right+sections.detail,'module')
  return intro+(sections.side?'<div class="workspace"><nav class="side stack">'+sections.side+'</nav>'+content+'</div>':nav+content)
 }
@@ -5968,7 +6037,7 @@ function screen(n){
  }
  case 12:return layout(...restrictionDesk())
  case 13:return mergePerson()===undefined?intro+box(heading('Nie znaleziono pary'),link(10,'Wróć do kontroli')):layout(...mergePreview())
- case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),'<p id="selectedIdentity"></p>',input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),row(btn('previewLetter','Podgląd'),btn('letterTemplates','Szablony'),s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
+ case 14:return layout(stack(row(sender,select('locale','Język podpisu',Object.keys(sampleLanguages))),input('to','Do',s.mail),row(input('cc','DW'),input('bcc','UDW')),input('subject','Temat',s.fields[14]?.to&&s.fields[14].to!==s.mail?'':offer),select('type','Rodzaj',['Korespondencja','Marketing']),area('body','Zwykły tekst',s.compose||''),'<div class="signatureFoot" id="selectedIdentity"><small id="composeFrom"></small><div id="composeSignature"></div></div>',row(btn('previewLetter','Podgląd'),btn('letterTemplates','Szablony'),s.attached?attachmentLink(s):link(15,'Dodaj materiał'),s.attached?btn('detach','Usuń załącznik'):'',btn('compose','Wyślij','primary'))),stack(heading('Przypomnij, jeśli nie odpowiedzą'),dates,save('Ustaw przypomnienie'),btn('afterThree','3 dni od przyjęcia'),s.remind?row(tag(esc(s.remind)),btn('cancelReminder','Usuń przypomnienie')):''))
  case 15:return filesPage()
  case 16:return archiveView()
  case 17:{
@@ -6007,7 +6076,7 @@ function screen(n){
  case 22:return layout(stack(heading('Porty · krok 2 z 3'),row(select('langEdit','Język',['PL','DE']),select('variant','Wariant',['A','B'])),input('subject','Temat',offer),area('text','Zwykły tekst',s.text||plain),'<p>Brak pola personalizacji → zatrzymaj do poprawy</p>',save('Zapisz wersję'),link(23,'Zasady kontaktu')),preview)
  case 23:return intro+contactRules(preview)
  case 24:return layout(senderSchedule(),stack(heading('Brak strefy odbiorcy'),select('zone','Decyzja',['Wstrzymaj','Europe/Warsaw','Europe/Berlin','Europe/London','Asia/Nicosia','America/New_York','Asia/Kathmandu']),save('Zapisz harmonogram'),link(25,'Kontrola i start')))
- case 25:return layout(additionalReview(),preview)
+ case 25:return additionalReview()
  case 26:return queueView()
  case 27:return intro+attemptReview()
  case 28:return templateScreen(intro)
@@ -6120,7 +6189,7 @@ function loginLabels(){
 }
 function loginForm(){
  const [lang,title,password,showLabel,,forgot,submit,hint]=loginLabels()
- return '<section class="auth stack" lang="'+lang+'"><div class="loginLanguage">'+select('loginLanguage','',['Polski','Deutsch','English','Русский'],s.loginLanguage).replace('aria-label="loginLanguage"','aria-label="Język logowania / Language / Sprache"')+'</div><img alt="MailLido" src="logo.svg"><h1>'+title+'</h1>'+
+ return '<section class="auth stack" lang="'+lang+'"><div class="loginLanguage">'+select('loginLanguage','',['Polski','Deutsch','English','Русский'],s.loginLanguage).replace('aria-label="loginLanguage"','aria-label="Język logowania / Language / Sprache"')+'</div>'+productMark()+'<h1>'+title+'</h1>'+
   input('email',lang==='de'?'E-Mail':'E-mail','adam@zespol.example','email','autocomplete="username"')+
   '<div class="passwordLine">'+input('password',password,'','password','autocomplete="current-password"')+revealButton('showPassword',showLabel)+'</div>'+
   '<p role="alert" class="warn"></p>'+link(63,forgot)+btn('login',submit,'primary full')+'<small>'+hint+'</small></section>'
@@ -6209,7 +6278,7 @@ function credentials(email='adam@zespol.example'){
  return stack(id===64?'<input type="hidden" name="email" value="'+esc(email)+'">':input('email','Adres e-mail',email,'email'),passwordInput(id===64?'Nowe hasło':'Hasło')+'<span class="passwordHelp">Minimum 12 znaków · tylko dane testowe</span>',passwordInput('Powtórz hasło','repeat'),'<p role="alert" class="warn"></p>')
 }
 function authView(name,...parts){
- return '<section class="auth stack"><img alt="MailLido" src="logo.svg"><h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
+ return '<section class="auth stack">'+productMark()+'<h1>'+name+'</h1>'+parts.join('')+(id===53?'':'<small>Symulacja · użyj wyłącznie danych testowych.</small>')+'</section>'
 }
 function directHold(address){
  const normalized=address.trim().toLowerCase()
@@ -7666,7 +7735,7 @@ function extra(a,k){
   }
   msg='Próbka przyjęta · symulacja';break
  case 'approve':if(s.translationHold)return notice('Rozstrzygnij brak tłumaczenia w kroku 2B.');if(!additionalBatch().ready)return notice('Sprawdź próbkę, odbiór i stan partii.');s.approved=true;recordCampaignEvent('Zatwierdzono','Partia +'+additionalBatch().count);msg='Partia zatwierdzona';break
- case 'start':if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;recordCampaignEvent('Uruchomiono','Partia +'+s.startedCount);msg='Partia uruchomiona w symulacji';break
+ case 'start':if(s.started)return notice('Partia już uruchomiona · '+s.startedCount+' odbiorców.');if(!additionalBatch().ready||!s.approved||!s.campaign)return notice('Brak zatwierdzenia, blokada lub partia już uruchomiona.');s.started=true;s.startedCount=s.translationOmitted?19:20;recordCampaignEvent('Uruchomiono','Partia +'+s.startedCount);msg='Partia uruchomiona w symulacji';break
  case 'overviewPage':s.overviewOffset=+k;break
  case 'copyAttemptId':{
   const target=root.querySelector('[data-message-id]')
@@ -8527,7 +8596,10 @@ function rememberTemplate(){
 }
 function panels(n){
  let main='',detail='',side=''
- const menu=(title,items)=>heading(title)+items.map(i=>link(i,names[i-1],n===i?'current':'')).join('')
+ const symbols={1:'mail',3:'contacts',5:'contacts',8:'label',9:'upload',10:'file',11:'settings',12:'shield',13:'copies',14:'send',15:'file',16:'archive',17:'mail',20:'bullets',21:'contacts',22:'file',23:'shield',24:'clock',25:'check',26:'date',27:'caution',28:'copies',29:'wallet',32:'check',33:'date',35:'settings',36:'bullets',37:'file',38:'numbers',39:'wallet',40:'world',41:'secure',42:'date',43:'mail',44:'send',45:'clock',46:'user',47:'world',48:'contacts',49:'shield',50:'bullets',51:'world',52:'secure',54:'settings',55:'database',56:'archive',57:'upload',59:'user'}
+ const menu=(title,items)=>heading(title)+items.map(i=>
+  link(i,icon(symbols[i]||'file')+'<span>'+names[i-1]+'</span>',n===i?'moduleLink current':'moduleLink')
+   .replace('<a ',n===i?'<a aria-current="page" ':'<a ')).join('')
  const history=(title,rows)=>'<hr>'+heading(title)+rows.map(([t,v,d])=>event(t,v,d)).join('')
  const accountHistory=history('Ostatnia synchronizacja',[
   ['Odebrane','Sprawdzono 50 wiadomości · 12 nowych','10:42'],
@@ -8553,14 +8625,6 @@ function panels(n){
 
  case 22:main=history('Kolejność kroków',[['1 · Pierwszy kontakt','17 stycznia'],['2 · Oferta','Po 4 dniach'],['3 · Przypomnienie','Tylko przy braku odpowiedzi']]);break
  case 26:main='<hr>'+heading('Przykładowe obciążenie skrzynek')+table('Skrzynka|Pon|Wt|Śr|Czw|Pt',[[email,18,24,30,31,20],['biuro@zespol.example',15,24,28,35,22]])+history('Ograniczenia',[['Rezerwa',esc(s.fields[45]?.reserve||10)+' wiadomości · '+email],['Święta','Polska i Niemcy'],['Brak strefy',esc(s.fields[24]?.zone||'Wstrzymaj')]]);break
- case 25:
-  main=history('Przebieg kontroli',[
-   ['1. Próbka',additionalBatch().current?'Przyjęta w symulacji':'Wyślij próbkę wersji roboczej'],
-   ['2. Kontrola odpowiedzi',!additionalBatch().receiving?link(43,'Odbiór niedostępny · sprawdź IMAP'):'Odbiór działa'],
-   ['3. Zatwierdzenie',s.approved?'Zatwierdzono':'Oczekuje na decyzję'],
-   ['4. Uruchomienie',s.started?link(26,'W kolejce'):'Nie rozpoczęto']
-  ])
-  detail+='<hr>'+link(24,'Sprawdź nadawców');break
  case 35:case 36:main=history(n===35?'Reguły zespołu':'Dziennik wykonań',[['Powrót zadania','Po zakończeniu → powiadom opiekuna'],['Brak odpowiedzi','Zaproponuj przypomnienie'],['Sprzeciw','Zatrzymano udział'],['Błąd odbioru','Pauza kampanii zależnych']]);break
  case 39:main='<hr>'+heading('Oferta · jedna waluta')+table('Szansa|Etap|Kwota',[...[12,10,9,7,5].map((v,i)=>[i?people[i+7][1]:link(31,offer),i?'Oferta':s.stage,v+' 000 EUR'])]);break
  case 40:case 41:detail=history('Ostatnia kontrola',[['Uprawnienia','Sprawdzono zakres','10:42'],['Połączenie','Dostępne','10:41']]);break
