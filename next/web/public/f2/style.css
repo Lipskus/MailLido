@@ -2811,3 +2811,15 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  .results .participantTrail>.event{padding-left:2.08em}
  .results aside>.stack>h3{margin-top:.92em}
 }
+
+@media(min-width:1301px){
+ .nightDesk>section:nth-child(2) .agendaAssignee{justify-content:center}
+ .nightDesk>section:nth-child(2) .agendaAssignee>span:not(.avatar){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .nightDesk>section:nth-child(2) table td:nth-child(3){width:11%}
+ .nightDesk>section:nth-child(2) table td:first-child{width:36%}
+ .nightDesk>section:nth-child(2) table td:nth-child(2){width:26%}
+ .nightDesk>section:nth-child(2) .agendaAssignee>.avatar{font-size:1.04em;margin:0}
+ .nightDesk>section:nth-child(2) tbody tr:nth-child(even):not(.chosen) .avatar{background:#263647;color:#e6edf5}
+ .nightDesk>aside .agendaActions>.row{gap:.42em}
+ .nightDesk>aside .agendaActions>.row>*{padding:.44em .56em}
+}

@@ -3428,7 +3428,7 @@ function refreshReminders(){
  clearTimeout(reminderTimer)
  if(delegate||limited()||s.workspace)return
  let next=Infinity
- for(const c of Object.values(s.threads||{})){
+ for(const c of [s,...Object.values(s.threads||{})]){
   if(c.folder!=='Odłożone'){delete c.remindAt;continue}
   if(!c.remindAt)continue
   if(c.remindAt<=Date.now())wakeConversation(c)
@@ -3447,16 +3447,16 @@ function agendaEntries(){
   const [originalName,originalCompany,subject,time]=people[i],c=conversation(i)
   const name=i?originalName:directoryName(),company=i?originalCompany:s.affiliation||originalCompany
   const task=c.task
-  const proposed=!i&&!task
-  const owner=task?.owner||c.agendaOwner||(proposed?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
-  const group=!task&&c.closedReason&&c.folder==='Archiwum'?'Wykonane':!task&&c.remindAt&&c.folder==='Odłożone'?'Odłożone':task?.result?'Wykonane':task?agendaDeadline(task.when||''):proposed?'Nadchodzące':c.reopened?'Do odpowiedzi':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
+  const proposed=!i&&!task&&!c.reopened&&!c.remindAt&&!c.closedReason&&!c.agendaOwner
+  const owner=task?.owner||c.agendaOwner||(!i?ewa:c.folder==='Nieprzypisane'||i>=9?'':i%2?adam:ewa)
+  const group=!task&&c.closedReason&&c.folder==='Archiwum'?'Wykonane':!task&&c.remindAt&&c.folder==='Odłożone'?'Odłożone':task?.result?'Wykonane':task?agendaDeadline(task.when||''):proposed?'Nadchodzące':c.reopened||!i?'Do odpowiedzi':i>=9?'Bez terminu':i<=2?'Zaległe':'Do odpowiedzi'
   const priority=agendaPriority(i)
   return {i,name,company,priority,subject:task||proposed?callTitle(i):subject,when:task?.when||(c.remindAt?new Date(c.remindAt).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'}):proposed?'Pt, 12:30':i>=9?'—':time),owner,group,task}
  })
 }
 const agendaTeam=entries=>[...new Set([adam,ewa,...entries.map(x=>x.owner).filter(Boolean)])]
 function agendaAssignment(x,dark){
- const owner='<td>'+(x.owner?row(ava(x.owner),esc(x.owner)):'—')+'</td>'
+ const owner='<td>'+(x.owner?'<div class="row agendaAssignee" title="'+esc(x.owner)+'">'+ava(x.owner)+'<span>'+esc(x.owner)+'</span></div>':'—')+'</td>'
  const when='<td title="'+esc(agendaText(x.group))+'">'+esc(agendaTime(x.when))+'</td>'
  return dark?owner+when:when+owner
 }
@@ -3487,7 +3487,7 @@ function daily(){
  const lines=order.map(group=>{
   const batch=groupRows(group)
   const title=dark&&!s.dailyGroup?'':'<tr class="group"><th colspan="'+(dark?5:4)+'">'+t(group)+' · '+batch.length+'</th></tr>'
-  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i?'phone':'mail')+esc(de&&(x.task||!x.i)?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
+  return batch.length?title+batch.map(x=>'<tr data-agenda-group="'+group+'" data-overdue="'+(group==='Zaległe')+'" class="'+(x===current?'chosen':'')+'"><td><div class="agendaSubject"><input type="checkbox" data-agenda="'+x.i+'" aria-label="'+(de?'Vorgang auswählen':'Zaznacz sprawę')+' · '+esc(x.name)+'" '+(chosen.includes(x)?'checked':'')+'>'+btn('agendaItem:'+x.i,icon(x.task||!x.i&&x.group==='Nadchodzące'?'phone':'mail')+esc(de&&(x.task||!x.i&&x.group==='Nadchodzące')?callTitle(x.i,true):x.subject),'flat')+'</div></td><td>'+(dark&&x.name?'<span class="agendaPortrait" aria-hidden="true">'+ava(x.name)+'</span><b class="agendaName">'+esc(x.name)+'</b>':'')+'<span class="agendaCompany">'+esc(x.company)+'</span></td>'+agendaAssignment(x,dark)+(dark?'<td><span class="rank rank'+levels.indexOf(x.priority)+'">'+t(x.priority)+'</span></td>':'')+'</tr>').join(''):''
  }).join('')
  const groups=['Wszystkie',...new Set(scoped.map(x=>x.group))]
  if(!groups.includes('Bez terminu'))groups.push('Bez terminu')
@@ -3538,33 +3538,35 @@ function daily(){
   const person=i?recordLink(2,i,name):link(2,esc(name))
   const companyLink=i?recordLink(7,i,company):currentEmployer()
   const phone=task?.number||(!i?s.phone:'')
-  const status=t(task?.result?'Wykonane':task?'Do wykonania':i?current.group:'Propozycja')
+  const proposed=!task&&!i&&current.group==='Nadchodzące'
+  const status=t(task?.result?'Wykonane':task?'Do wykonania':proposed?'Propozycja':current.group)
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',esc(contactMail(i))],['phone','Telefon',esc(phone||'—')]]
   if(dark){
    facts.push(['date','Termin',esc(agendaTime(when))])
    if(!i)facts.push(['archive','Powiązane',relatedOffer()])
-   facts.push(['archive','Kategoria',t(task||!i?'Telefon':'Wiadomość')],['date','Status',status])
+   facts.push(['archive','Kategoria',t(task||proposed?'Telefon':'Wiadomość')],['date','Status',status])
   }
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+t(label)+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,t('Priorytet')+' · '+t(current.priority),'rank rank'+levels.indexOf(current.priority))
   const finish=task&&!task.result&&task.owner===s.role&&!s.withdrawn?btn('finishCall:'+i,icon('check')+(de?' Als erledigt markieren':' Oznacz jako wykonane')):''
-  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,t('Przejmij'),'primary'):'',phone?btn('agendaCall:'+i,t('Zadzwoń'),'primary'):'','<a href="'+mailURL(i)+'">'+t('Odpowiedz')+'</a>',i?'':link(34,t('Zaplanuj spotkanie')),task?btn('agendaJob:'+i,t('Otwórz zadanie'),'primary'):i&&!s.withdrawn?btn('manageCase:'+i,t('Obsłuż sprawę')):'',dark?'':finish)+'</div>'
+  const manage=!task&&!s.withdrawn?btn('manageCase:'+i,t('Obsłuż sprawę'),'small'):''
+  const actions='<div class="agendaActions">'+row(!owner?btn('takeAgenda:'+i,t('Przejmij'),'primary'):'',phone?btn('agendaCall:'+i,t('Zadzwoń'),'primary'):'','<a href="'+mailURL(i)+'">'+t('Odpowiedz')+'</a>',i?'':link(34,t('Zaplanuj spotkanie')),task?btn('agendaJob:'+i,t('Otwórz zadanie'),'primary'):dark&&!i?'':manage,dark?'':finish)+'</div>'
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
   const planBox=stack(list([t('Przypisane'),esc(owner||t('Nieprzypisane'))],['Termin',esc(agendaTime(when))],[t('Stan'),status]),link(32,t('Zadania')),link(33,t('Kalendarz')))
   const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
-  const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||!i?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
+  const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||proposed?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+body+'</div>').join('')+'</div>'
   const identity=row(ava(owner||name),'<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',spacer,link(33,icon('date')+' '+t('Kalendarz')))
-  const subjectLine='<h2 class="agendaHeadline">'+icon(task||!i?'phone':'mail')+esc(de&&(task||!i)?callTitle(i,true):subject)+'</h2>'
+  const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+esc(de&&(task||proposed)?callTitle(i,true):subject)+'</h2>'
   const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
   const ordered=order.flatMap(groupRows)
   const position=ordered.indexOf(current)
   const navigate=(step,label)=>'<button type="button" class="flat" data-action="agendaMove:'+step+'" aria-label="'+label+'" '+(ordered[position+step]?'':'disabled')+'>'+(step<0?'↑':'↓')+'</button>'
-  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),spacer,navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
+  const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,navigate(-1,t('Poprzednia sprawa')),navigate(1,t('Następna sprawa')))+'</div>'
   detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,icon('date'),esc(agendaTime(when))):subjectLine,dark?identity:timeLine,
   dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
   dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
@@ -6273,33 +6275,33 @@ function extra(a,k){
   break
  case 'manageCase':case 'caseTransfer':case 'caseLater':case 'caseFinish':case 'caseReply':case 'caseReopen':{
   const x=agendaEntries().find(entry=>entry.i===+k)
-  if(!x?.i||x.task||limited()||delegate||s.withdrawn||![4,67].includes(id))return notice('Sprawdź dostęp do sprawy.')
-  const c=conversation(x.i)
+  if(!x||x.task||limited()||delegate||s.withdrawn||![4,67].includes(id))return notice(agendaDE()?'Zugriff auf den Vorgang prüfen.':'Sprawdź dostęp do sprawy.')
+  const c=conversation(x.i),de=agendaDE()
   if(a==='manageCase'){
    const resume=['Odłożone','Wykonane'].includes(x.group)
    return show(stack(heading(esc(x.subject)),esc(x.name)+' · '+esc(x.company),
     '<div role="alert"></div>',
-    resume?row(btn('caseReopen:'+k,'Przywróć do odpowiedzi'),btn('caseReply:'+k,'Symuluj nową odpowiedź')):
-    stack(row(select('caseAssignee','Opiekun',[adam,ewa],x.owner===adam?ewa:adam),btn('caseTransfer:'+k,'Przekaż opiekę')),
-     row(input('caseWhen','Termin lokalny urządzenia','', 'datetime-local'),btn('caseLater:'+k,'Odłóż do terminu')),
-     row(input('caseReason','Powód zamknięcia','','text','maxlength="300"'),btn('caseFinish:'+k,'Zamknij sprawę')))))
+    resume?row(btn('caseReopen:'+k,de?'Wieder zu beantworten':'Przywróć do odpowiedzi'),btn('caseReply:'+k,de?'Neue Antwort simulieren':'Symuluj nową odpowiedź')):
+    stack(row(select('caseAssignee',de?'Zuständig':'Opiekun',[adam,ewa],x.owner===adam?ewa:adam),btn('caseTransfer:'+k,de?'Zuständigkeit übertragen':'Przekaż opiekę')),
+     row(input('caseWhen',de?'Termin in Gerätezeit':'Termin lokalny urządzenia','', 'datetime-local'),btn('caseLater:'+k,de?'Bis zum Termin zurückstellen':'Odłóż do terminu')),
+     row(input('caseReason',de?'Grund für den Abschluss':'Powód zamknięcia','','text','maxlength="300"'),btn('caseFinish:'+k,de?'Vorgang abschließen':'Zamknij sprawę')))))
   }
   if(!dialog.open||!dialog.querySelector('[data-action="'+a+':'+k+'"]'))return
   const error=text=>dialog.querySelector('[role=alert]').textContent=text
   if(a==='caseTransfer'){
    const owner=val('caseAssignee')
-   if(![adam,ewa].includes(owner)||owner===x.owner)return error('Wybierz innego opiekuna.')
+   if(![adam,ewa].includes(owner)||owner===x.owner)return error(de?'Andere Person wählen.':'Wybierz innego opiekuna.')
    c.agendaOwner=owner
    if(c.folder==='Nieprzypisane')c.folder='Do odpowiedzi'
    recordChange('Przekazanie sprawy',x.name,x.owner||'Nieprzypisane',owner)
   }else if(a==='caseLater'){
    const when=new Date(val('caseWhen')).getTime()
-   if(!Number.isFinite(when)||when<=Date.now())return error('Wybierz przyszły termin.')
+   if(!Number.isFinite(when)||when<=Date.now())return error(de?'Termin in der Zukunft wählen.':'Wybierz przyszły termin.')
    c.remindAt=when;c.folder='Odłożone'
    recordChange('Odłożenie sprawy',x.name,x.group,val('caseWhen'))
   }else if(a==='caseFinish'){
    const reason=val('caseReason')
-   if(!reason||reason.length>300)return error('Podaj powód zamknięcia.')
+   if(!reason||reason.length>300)return error(de?'Grund für den Abschluss angeben.':'Podaj powód zamknięcia.')
    c.closedReason=reason;c.folder='Archiwum';c.notes.push('Zamknięto · '+reason)
    recordChange('Zamknięcie sprawy',x.name,x.group,'Archiwum')
   }else{
