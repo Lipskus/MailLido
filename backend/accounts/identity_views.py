@@ -185,9 +185,12 @@ def _locked_admin(request, member):
         .filter(user=request.user, session_key=request.session.session_key, revoked=False)
         .first()
     )
-    if not session or not StoredSession.objects.filter(
-        session_key=session.session_key, expire_date__gt=timezone.now()
-    ).exists():
+    if (
+        not session
+        or not StoredSession.objects.filter(
+            session_key=session.session_key, expire_date__gt=timezone.now()
+        ).exists()
+    ):
         raise PermissionDenied("Session changed")
     require_recent(request)
     return actor
