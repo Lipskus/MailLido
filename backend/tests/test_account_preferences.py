@@ -1,8 +1,11 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.db import connection, connections
 from django.test import Client, override_settings
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -131,3 +134,38 @@ def test_account_api_is_private_and_rejects_replaced_session(sessions):
     with override_settings(ROOT_URLCONF="directory.urls"):
         assert client.put(path, draft, **headers).status_code == 403
         assert client.get(path).json()["theme"] == "system"
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("existing", [False, True])
+def test_simultaneous_profile_writes_commit_one_complete_revision(sessions, existing):
+    if connection.vendor != "postgresql":
+        pytest.skip("Requires PostgreSQL row locks")
+    first, second, other = sessions
+    defaults = read_preferences(first)
+    current = update_preferences(first, {**defaults, "language": "en"}) if existing else defaults
+    changes = [
+        {**current, "first_name": "Adam", "language": "de", "theme": "dark"},
+        {**current, "first_name": "Ada", "language": "ru", "theme": "light"},
+    ]
+    ready = Barrier(2, timeout=10)
+
+    def save(request, body):
+        try:
+            ready.wait()
+            return update_preferences(request, body)
+        except Conflict:
+            return None
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(save, (first, second), changes))
+    assert results.count(None) == 1
+    winner = 1 - results.index(None)
+    version = current["revision"] + 1
+    assert results[winner] == {**changes[winner], "revision": version}
+    assert read_preferences(first) == read_preferences(second) == results[winner]
+    assert read_preferences(other) == defaults
+    assert AccountPreferences.objects.get().revision == version
+    assert AuditEvent.objects.filter(action="account.preferences.updated").count() == version

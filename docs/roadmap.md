@@ -1991,3 +1991,7 @@ W [159e1c1](https://github.com/Lipskus/MailLido/actions/runs/52878946135) przesz
 ### F2 · 19 · kolumny szans i reguły etapów na 30
 
 Szanse można sortować po firmie, kontakcie, wartości, etapie, prawdopodobieństwie i opiekunie. Kwoty w EUR i PLN pozostają w oddzielnych grupach w obu kierunkach. Brak prognozy trafia na koniec. Lokalnie potwierdzono wybór po odświeżeniu, przeciąganie etapów i widoczność dziesięciu wierszy z paginacją przy 1440 × 900. Pomiar lokalny pikseli z różnicą ponad 32 wynosi 19,51%. Trwa weryfikacja na GitHubie.
+
+### F3 · A3 · równoczesna edycja profilu
+
+Dwa połączenia PostgreSQL próbują zapisać tę samą wersję ustawień, zarówno przy pierwszym zapisie, jak i dla istniejącego profilu. Próba wymaga jednego konfliktu, zgodności imienia i preferencji ze zwycięskim zapisem, pojedynczej nowej rewizji i jednego nowego zdarzenia. Weryfikacja w Foundation w toku.
