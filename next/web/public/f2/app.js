@@ -3044,6 +3044,8 @@ function mailboxSettings(n){
  const repair=bad?btn('repairMailbox','Popraw ustawienia'):''
  const count=s.mailHistory?.[selected]||0
  const attempts=s.boxAttempts?.[selected]||[]
+ const batches=s.historyBatches?.[selected]||[]
+ const batchLog=batches.length?'<details class="syncBatches"><summary>Partie historii ('+batches.length+')</summary>'+batches.map(({start,end,at})=>between(start+'–'+end,savedDate(at)+' · '+localClock(at,'Europe/Warsaw').slice(-5)+' · Warszawa')).join('')+'</details>':''
  const details=(...items)=>stack(...items.map(([a,b])=>between(a,b)))
  const checks=stack(heading('Ostatnia próba synchronizacji'),details(['Ostatnia kontrola',esc(last(selected))],['Ostatni sukces',esc(lastMailboxSuccess(selected))],['Pobrane wiadomości',count+' / 1200'],['Stan',statusBadge(state,down)]),
   attempts.length?'<details class="boxChecks"><summary>Historia kontroli ('+attempts.length+')</summary>'+attempts.map(t=>between(esc(t.at),esc(t.result))).join('')+'</details>':'')
@@ -3051,13 +3053,13 @@ function mailboxSettings(n){
  const shared=selected===email&&!s.lockPeer
  const access=[shared&&s.shareSchedule?'Stan odbioru i obciążenie':'',shared&&s.shareMail?'Wątek Marty · '+(s.allowReply?'odczyt i odpowiedź':'odczyt'):''].filter(Boolean)
  if(n===45)return caption+grid(stack(
-  row(ava(selected),heading(esc(selected)),statusBadge(state,down),spacer,check,repair),
+  row(ava(s.boxNames?.[selected]||identity(selected,'PL').name),stack(heading(esc(selected)),'<small>'+esc(s.boxNames?.[selected]||identity(selected,'PL').name)+' · '+esc(lastMailboxSuccess(selected))+'</small>'),spacer,statusBadge(state,down),check,repair),
   '<div class="syncDates">'+between(row(icon('archive'),'Import historii'),'Od 01.01.2024')+between(row(icon('date'),'Tryb aktywny'),'Od 01.03.2024')+'</div>',
   '<div class="syncStatus">'+row(icon('clock'),'Status synchronizacji')+stack(
    between(down?'Pobieranie wstrzymane':count===1200?'Import zakończony':count?'Trwa import historii':'Historia do pobrania',Math.floor(count/12)+'%'),
    '<progress aria-label="Pobieranie historii" max="1200" value="'+count+'"></progress>',
    '<small>'+count+' z 1200 wiadomości · historia bez automatyzacji</small>')+'</div>',
-  table('Folder|Stan|Uwagi',[['Wysłane',bad?'Nieaktywna':'Tylko odczyt','Historia bez wysyłki'],['Reply-To',down?'Nieaktualny':'Monitorowany',down?'Sprawdź połączenie':'Odbiór odpowiedzi']]),
+  table('Folder|Synchronizacja|Stan|Uwagi',[[row(icon('archive'),'Wysłane'),'Tylko odczyt',bad?'Nieaktywna':'Tylko odczyt','Historia bez wysyłki'],[row(icon('mail'),'Reply-To'),esc(identity(selected,'PL').reply),statusBadge(down?'Nieaktualny':'Monitorowany',down),down?'Sprawdź połączenie':'Odbiór odpowiedzi']]),batchLog,
   heading('Limity wysyłki'),'<div class="limitFields">'+input('limit','Dzienny limit',limits.limit,'number')+input('reserve','Rezerwa dzienna',limits.reserve,'number')+input('hour','Na godzinę',limits.hour,'number')+save('Zapisz limity')+'</div>',
   '<p id="capacityPreview" aria-live="polite"></p>',log,'<hr>',extraPanel(45)),stack(
   heading('Uprawnieni użytkownicy'),row(ava(adam),adam,spacer,tag('Zarządzanie')),row(ava(ewa),ewa,spacer,'<span class="syncAccess">'+esc(access.join(' · ')||'Bez dostępu')+'</span>'),link(49,'Zmień uprawnienia'),checks,
@@ -6495,7 +6497,7 @@ function extra(a,k){
   else if(s.reserved&&!s.firstAccepted)s.firstAccepted=true
   break
  }
- case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Import archiwalny · bez tworzenia zadania',esc(historySamples[k])))
+ case 'pastLetter':return show(stack(heading('Historia · '+esc(people[k][2])),esc(people[k][0]),esc(people[k][1]),'Skrzynka · '+esc(selectedMailbox()),'Import archiwalny · bez tworzenia zadania',esc(historySamples[k])))
  case 'slot':scheduleOne();return
  case 'restoreMonday':
   delete s.holiday;delete s.openBatch;delete s.windowResult;s.queuePage=0;s.queueWeekday=null
@@ -6612,7 +6614,14 @@ function extra(a,k){
   const address=selectedMailbox()
   if(inactiveAccount(address))return notice('Najpierw aktywuj skrzynkę.')
   if(address===failedReplyAddress())return notice('Przywróć synchronizację przed pobraniem historii.')
-  s.mailHistory??={};s.mailHistory[address]=Math.min(1200,(s.mailHistory[address]||0)+300);shareState();break
+  s.mailHistory??={}
+  const offset=s.mailHistory[address]||0
+  if(offset>=1200)return
+  const end=Math.min(1200,offset+300)
+  s.historyBatches??={}
+  ;(s.historyBatches[address]??=[]).unshift({start:offset+1,end,at:Date.now()})
+  s.mailHistory[address]=end
+  shareState();break
  }
  case 'edge':
   s.edgeOff=!s.edgeOff;s.approved=false;delete s.log[51]

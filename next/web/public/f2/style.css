@@ -3933,3 +3933,43 @@ main[data-screen="1"] .tools .threadMarks button{min-width:2.1em;min-height:2em;
  main[data-screen="1"] .thread>.tools>button svg{width:1.55em;height:1.55em}
  main[data-screen="1"] .thread>.tools>button:is([data-action=list],[data-action=next]){font-size:1.34em;padding:.1em .2em}
 }
+
+.limitsDesk .syncBatches summary{cursor:pointer;font-weight:600}
+.limitsDesk .syncBatches .between{padding:.68em 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.limitsDesk .syncBatches time{font-variant-numeric:tabular-nums}
+@media(min-width:1200px){
+ main[data-screen="45"]>.bar{min-height:7em;padding-inline:1.55em}
+ main[data-screen="45"] .limitsDesk>section{padding:1.05em 1.4em}
+ main[data-screen="45"] .limitsDesk>aside{padding:1.05em 1.25em}
+ .limitsDesk>section>.stack>.row:first-child{padding-bottom:1em;border-bottom:1px solid var(--line)}
+ .limitsDesk>section>.stack>.row:first-child .stack>*+*{margin-top:.22em}
+ .limitsDesk>section>.stack>.row:first-child button{color:var(--accent);border-color:currentColor}
+ .limitsDesk .syncDates>.between,.limitsDesk .syncStatus{grid-template-columns:33% minmax(0,1fr)}
+ .limitsDesk .syncDates .row,.limitsDesk .syncStatus .row{gap:1.4em;font-weight:550}
+ .limitsDesk .scroll table{width:100%;font-size:.87em;table-layout:fixed}
+ .limitsDesk .scroll :is(td,th){padding:.55em .7em;overflow-wrap:anywhere}
+ .limitsDesk .scroll th:first-child{width:27%}
+ .limitsDesk .scroll th:nth-child(2){width:21%}
+ .limitsDesk .scroll th:nth-child(3){width:16%}
+ .limitsDesk .scroll th{background:color-mix(in srgb,var(--line) 55%,var(--bg))}
+}
+
+@media(min-width:1450px){
+ main[data-screen="55"] .backupDesk aside .pairArchive th{height:2.17em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:first-child{width:20.8%}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:nth-child(2){width:11.4%}
+ main[data-screen="55"] .backupDesk aside .pairArchive :is(td,th):first-child button{padding-left:.88em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td .tag{padding-inline:.43em}
+ main[data-screen="55"] .backupDesk aside .pairArchive:has(+.pairArchive) td{height:2.39em}
+}
+
+@media(min-width:1450px){
+ main[data-screen="67"] .nightDesk>section:nth-child(2)>.row:first-child a{padding:.52em .5em .72em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll th{padding-block:.65em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td{padding-block:.44em}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaName{font-weight:550}
+ main[data-screen="67"] .nightDesk>section:nth-child(2) .scroll td .agendaCompany{font-weight:450}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:10em minmax(0,1fr);padding-block:.27em}
+ main[data-screen="67"] .nightDesk>aside .agendaNavigation button{padding-inline:.72em}
+ main[data-screen="67"] .nightDesk>aside .agendaHeadline{line-height:1.24}
+}

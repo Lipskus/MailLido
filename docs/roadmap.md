@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [a8d6998](https://github.com/Lipskus/MailLido/actions/runs/52925352455) · 579/579 prób prototypu, **0/67 identycznych PNG**. [Foundation a8d6998](https://github.com/Lipskus/MailLido/actions/runs/52925352532) · 9/9 zadań, 577 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [a8d6998](https://github.com/Lipskus/MailLido/actions/runs/52925352455) · 579/579 prób prototypu, **0/67 identycznych PNG**. [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 598 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2618,3 +2618,10 @@ F3 · Dodatkowa kontrola na końcu odczytu katalogu i eksportu. Dodano pięć pr
 [Chromium](https://github.com/Lipskus/MailLido/actions/runs/52925352455) · 579/579 testów, w tym 501 z rejestru 59 scenariuszy. Po ustabilizowaniu 59/59 identycznych powrotów. W porównaniu z makietami 0/67 identycznych obrazów i 14,01% dużych różnic. We wszystkich 268 kontrolowanych układach przyciski i pola przeszły kontrolę widoczności.
 
 W a8d6998 udział dużych różnic spadł na ekranie 16 o 1,83 pp. i wzrósł na 45 o 0,17 pp. [Backend f4721fc](https://github.com/Lipskus/MailLido/actions/runs/52927259538/job/163861249390) · 583/583, w tym cofnięcie dostępu w trakcie odczytu i przeniesienie kontaktów z wycofaniem. W próbie 59 dodano ponowne sprawdzenie uprawnień i blokad adresatów po odpowiedzi usługi publicznej. Piętnaście nowych przypadków z odbiornikiem lokalnym.
+
+### F2 · historia skrzynki i układ 45, 55, 67 · F3 · druga transakcja
+
+- [Prototyp aaf63cb](https://github.com/Lipskus/MailLido/actions/runs/52926286531) · 580/580, w tym 502 testy z rejestru scenariuszy.
+- 45 · nazwa i ostatni udany odbiór przy adresie, osobne kolumny folderów i odbioru Reply-To. Historia partii podaje zakresy oraz czas warszawski. Próba 39 przełącza dwie skrzynki, otwiera list i sprawdza liczniki po odświeżeniu.
+- 55 i 67 · skorygowane rozstawy kolumn, wierszy i nagłówków na dużych ekranach. Pozostają różnice danych i statusów względem PNG, w tym rozbieżność kopii przywracanej w próbie 26.
+- [Foundation 809e1bf](https://github.com/Lipskus/MailLido/actions/runs/52927616691) · 9/9 zadań, 598/598 testów backendu, 46/46 usługi publicznej, 16/16 CRM, 5/5 odzyskiwania. Ponowienie mTLS i 15 języków bez prób SMTP. Dodano trzy osobne próby cofnięcia uprawnienia w drugiej transakcji PostgreSQL.

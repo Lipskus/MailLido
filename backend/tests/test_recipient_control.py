@@ -4,6 +4,7 @@ import socketserver
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from email import policy
 from email.message import EmailMessage
@@ -12,6 +13,7 @@ from email.parser import BytesParser
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
+from django.db import connection, transaction
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -1450,4 +1452,51 @@ def test_local_revocation_during_remote_check_prevents_claim(
     intent.refresh_from_db()
     assert intent.state == ("blocked" if blocked else "queued")
     assert deliver(intent.pk, edge) != "accepted"
+    assert not local_receiver.messages and not SendAttempt.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("kind", ["cold", "promotion", "newsletter"])
+def test_other_connection_commits_grant_change_before_public_response(
+    prepared_review, local_receiver, monkeypatch, kind
+):
+    if connection.vendor != "postgresql":
+        pytest.skip("The competing writer requires PostgreSQL row locks")
+    user, contact, edge, draft = prepared_review
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-59", audience=audience.pk if audience else None)
+    original = edge.call
+    mailbox_id = intent.campaign.mailbox_id
+    changed = []
+
+    def revoke():
+        # Simulate an independent committed change to the grant row, not
+        # grant_access(), which serializes with the directory workspace lock.
+        try:
+            with transaction.atomic(), connection.cursor() as cursor:
+                cursor.execute("SET LOCAL lock_timeout = '3s'")
+                count = MailboxGrant.objects.filter(user_id=user.pk, mailbox_id=mailbox_id).update(
+                    can_send=False
+                )
+            return count
+        finally:
+            connection.close()
+
+    def before_response(operation, data):
+        response = original(operation, data)
+        if operation == "check":
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                changed.append(pool.submit(revoke).result(timeout=8))
+        return response
+
+    monkeypatch.setattr(edge, "call", before_response)
+    assert start_reviewed(intent, edge) == "permission_denied"
+    assert changed == [1]
+    assert not MailboxGrant.objects.get(user=user, mailbox_id=mailbox_id).can_send
+    intent.refresh_from_db()
+    assert intent.state == "queued"
     assert not local_receiver.messages and not SendAttempt.objects.exists()
