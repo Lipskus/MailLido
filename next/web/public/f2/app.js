@@ -1518,7 +1518,7 @@ const detailTargets={
  47:{domainRow:'.domainDesk>aside'},
  50:{auditItem:'.auditDesk>aside'},
  52:{pickTls:'.tlsDesk>section:nth-of-type(2)'},
- 55:{pickPair:'.pairSummary'}
+ 55:{pickPair:'.backupDesk .stack:has(>.pairSummary)'}
 }
 function attachPanelReturn(focus=false){
  if(!panelOrigin)return
@@ -1530,7 +1530,7 @@ function attachPanelReturn(focus=false){
   panelOrigin=null
   return
  }
- const host=selector==='.pairSummary'?panel.parentElement:panel
+ const host=panel
  if(!matchMedia('(max-width:760px)').matches){
   if(focus){
    host.tabIndex=-1
@@ -2092,7 +2092,10 @@ function action(a,k){
   else s.queueHistory[view]={...s.queueHistory[view],page:+k}
   break
  }
- case 'queueOrder':s.queueDescending=!s.queueDescending;s.queuePage=0;break
+ case 'queueOrder':
+  s.queueDescending=!s.queueDescending
+  s.queuePage=s.queueInfo!=null&&root.querySelector('[data-action="queueInfo:'+s.queueInfo+'"]')?'selected':0
+  break
  case 'pickBatch':
  case 'batch':s.batchKey=k;break
  case 'drill':s.openBatch=k;s.queuePage=0;break
@@ -2200,8 +2203,8 @@ document.addEventListener('click',e=>{
   const [name,key]=button.dataset.action.split(':')
   const selector=detailTargets[id]?.[name]
   const source=id===55&&name==='inspectPair'&&dialog.contains(button)&&['CRM','EDGE'].includes(button.dataset.archive)&&backupPairIds().includes(key)?
-   {selector:'.pairSummary',action:'pairInfo:'+button.dataset.archive+'-'+key,index:0}:null
-  const origin=source||(selector&&root.contains(button)&&([11,18,21,28,30,54].includes(id)||matchMedia('(max-width:760px)').matches)?
+   {selector:detailTargets[55].pickPair,action:'pairInfo:'+button.dataset.archive+'-'+key,index:0}:null
+  const origin=source||(selector&&root.contains(button)&&([11,18,21,28,30,54,55].includes(id)||(id===26&&name!=='pickBatch')||matchMedia('(max-width:760px)').matches)?
    {selector,action:button.dataset.action,index:[...root.querySelectorAll('[data-action="'+button.dataset.action+'"]')].indexOf(button)}:null)
   if(origin)panelOrigin=null
   const sortSource=id===55&&name==='sortPairs'?button.dataset.action:null
@@ -2209,7 +2212,7 @@ document.addEventListener('click',e=>{
   if(sortSource)root.querySelector('[data-action="'+sortSource+'"]')?.focus({preventScroll:true})
   if(origin&&(!source||!dialog.open)){
    panelOrigin=origin;attachPanelReturn(true)
-   if(source&&!root.querySelector('.detailBack'))root.querySelector(source.selector)?.scrollIntoView({block:'nearest'})
+   if(id===55&&!root.querySelector('.detailBack'))root.querySelector(origin.selector)?.scrollIntoView({block:'nearest'})
   }
   if(name==='person')reveal('.results aside')
   if(name==='task'&&taskMode){reveal('.inbox .task');field('number')?.focus({preventScroll:true})}
@@ -4073,12 +4076,17 @@ function queueView(){
   return (left-right||hours.get(a.i).localeCompare(hours.get(b.i)))*(s.queueDescending?-1:1)
  }
  filtered.sort(compareTime)
+ if(s.queuePage==='selected')s.queuePage=Math.floor(Math.max(0,filtered.findIndex(r=>r.i===s.queueInfo))/12)
  s.queuePage=Math.min(s.queuePage||0,Math.max(0,Math.ceil(filtered.length/12)-1))
  const offset=s.queuePage*12
  const shown=filtered.slice(offset,offset+12)
  const when=r=>schedule.has(r.i)?days[schedule.get(r.i)]+' '+(20+schedule.get(r.i))+' sty, '+hours.get(r.i):'Oczekuje'
- const rows=shown.map(r=>[when(r),btn('queuePerson:'+r.i,esc(r.name)+'<small class="queuedAddress">'+esc(contactMail(r.i))+'</small>','flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),btn('queueInfo:'+r.i,'Szczegóły')])
  const current=shown.find(r=>r.i===s.queueInfo)||shown[0]
+ const rows=shown.map(r=>{
+  const details=btn('queueInfo:'+r.i,'Szczegóły',r===current?'current':'flat')
+   .replace('<button','<button aria-pressed="'+(r===current)+'" aria-label="Szczegóły · '+esc(contactMail(r.i))+'"')
+  return [when(r),btn('queuePerson:'+r.i,esc(r.name)+'<small class="queuedAddress">'+esc(contactMail(r.i))+'</small>','flat'),email,r.lang,tag(schedule.has(r.i)?'W planie':'Oczekuje'),details]
+ })
  const batches=[]
  for(const d of [0,1,2,3,4,-1])for(const region of ['PL','DE']){
   const members=waiting.filter(r=>(schedule.get(r.i)??-1)===d&&r.lang===region)
@@ -5052,7 +5060,7 @@ function backupDesk(){
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
  const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint(row(icon('secure'),stack('<b>Szyfrowanie kopii · symulacja</b>','Klucz odzyskiwania przechowuj oddzielnie.'))),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'<div>28 rezygnacji do uzgodnienia · 7 prób bez wyniku</div>':historicalPair(key)?'Para archiwalna':'')+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'<div>28 rezygnacji do uzgodnienia · 7 prób bez wyniku</div>':historicalPair(key)?'Para archiwalna':'')+link(56,icon('shield')+'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function pairEvent(key,level,message){
  const time=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})

@@ -14,6 +14,8 @@
 
 **F2 · 04 i 67.** W widoku dnia licznik zaznaczeń używa języka agendy, a kolor opiekuna w ciemnym motywie pozostaje przypisany do osoby. Na 04 nagłówek wiadomości pokazuje nazwę, adres, temat i czas. Zakładka notatek wyświetla ten sam formularz co pod wątkiem. Pasek akcji na 04 mieści się u dołu kadru, a filtry na 67 są nad agendą. Lokalnie przeszły 74 próby, w tym kontrola 12 szerokości. Położenie przycisku telefonu i dostęp do filtrów potwierdził test Chromium na GitHubie.
 
+**F2 · 26 i 55.** Po sortowaniu kolejki widoczny pozostaje odbiorca wybrany do podglądu. Przy braku wyboru sortowanie zaczyna od pierwszej strony. Esc wraca do wiersza odbiorcy albo właściwej kopii w tabeli CRM lub usługi rezygnacji. Zmniejszono odstępy w planie tygodnia i wyróżniono weryfikację pliku. Lokalnie 96/96 prób, w tym 12 szerokości ekranu. Trwa sprawdzenie na GitHubie.
+
 ## Kolejność i warunki przejścia
 
 |Etap|Co ma powstać|Co musi dać się sprawdzić przed przejściem dalej|

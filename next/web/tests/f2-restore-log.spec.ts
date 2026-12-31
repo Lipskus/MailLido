@@ -143,3 +143,25 @@ test('25/26 · awaria synchronizacji, obie kopie i siedem prób bez ponowienia',
  await page.goto('/f2/#/siec-i-uslugi-publiczne')
  await expect(main).toContainText('Wstrzymana')
 })
+
+test('26 · powrót z podglądu pary do wybranego archiwum klawiaturą',async({page})=>{
+ await page.setViewportSize({width:1440,height:800})
+ await page.goto('/f2/#/kopie-zapasowe')
+ const summary=page.locator('.pairSummary')
+ for(const [index,archive] of ['CRM','EDGE'].entries()){
+  const origin=page.locator('[data-action="pickPair:20261226"]').nth(index)
+  await origin.focus()
+  await page.keyboard.press('Enter')
+  await expect(summary).toContainText(archive+'-20261226')
+  await expect(summary.locator('..')).toBeFocused()
+  await expect(summary).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(origin).toBeFocused()
+  const menu=page.locator('[data-action="pairInfo:'+archive+'-20261227"]')
+  await menu.click()
+  await page.getByRole('button',{name:'Pokaż obie kopie'}).click()
+  await expect(summary).toContainText(archive+'-20261227')
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeFocused()
+ }
+})

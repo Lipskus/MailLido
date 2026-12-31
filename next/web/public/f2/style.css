@@ -4625,3 +4625,21 @@ main[data-screen="67"] .bar .agendaScopes button[aria-pressed=true]{color:var(--
  main[data-screen="67"] .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"]){column-gap:.9em}
  main[data-screen="67"] .nightDesk>section:first-child .row:has([data-action^="agendaPerson:"])>.avatar{width:2.55em;height:2.55em}
 }
+/* Queue and backup detail */
+@media (min-width:1200px){
+ main[data-screen="26"] .dispatch>section>.stack>*+*{margin-top:.15em}
+ main[data-screen="26"] .dispatch>aside>.stack>*+*{margin-top:.45em}
+ main[data-screen="26"] .dispatch>aside>.stack>div:empty{display:none}
+ main[data-screen="26"] .dispatch>aside{padding-block:1.04em .6em}
+ main[data-screen="26"] .dispatch .weekPlan td{height:6.5em}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(4){width:9%}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(5){width:14%}
+ main[data-screen="55"] .backupDesk aside .pairSummary{margin-top:0;padding-block:.12em}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div{font-size:.91em}
+ main[data-screen="55"] .backupDesk aside .pairSummary a.primary{padding-inline:1.1em;display:inline-flex;align-items:center;justify-content:center;gap:.55em}
+ main[data-screen="26"] .dispatchRows .scroll:has([name=queueChoice]) th:nth-child(3){width:18%}
+ main[data-screen="26"] .dispatchRows .batchState[data-held=false]:before{color:var(--ink);border-width:1px;background:linear-gradient(currentColor,currentColor) center 25% / 1px 35% no-repeat,linear-gradient(35deg,transparent 42%,currentColor 43% 60%,transparent 61%) 72% 68% / 42% 42% no-repeat}
+ main[data-screen="55"] .backupDesk aside .pairSummary a.primary svg{width:1.2em;height:1.2em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{font-size:.94em;padding:.2em .56em;border-radius:.42em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child .current{border-color:transparent}
+}
