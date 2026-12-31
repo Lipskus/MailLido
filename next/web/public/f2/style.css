@@ -2871,3 +2871,37 @@ main[data-screen="1"] .draftBar .primary{margin-left:auto}
  .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tbody{grid-template-columns:repeat(4,minmax(0,1fr))}
  .scheduleDesk>section>.stack:nth-child(2)>.stack>.scroll table tr:nth-last-child(2){grid-column:auto}
 }
+
+.dealActivity .typedEvent::before{display:none}
+.dealActivity .eventIcon{position:absolute;top:.94em;left:-1em;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--sel);color:var(--accent)}
+.dealActivity .eventIcon svg{width:1.04em;height:1.04em}
+.dealActivity .event>div{border-bottom:1px solid var(--line);border-radius:0}
+.dealActivity .event time{margin-left:.5em}
+.dealActivity .event .flat{padding:.25em 0;color:var(--accent)}
+main[data-screen="31"] .triple>section:last-child>.box{border-left:3px solid var(--accent)}
+main[data-screen="31"] .triple>section:first-child .avatar{background:var(--sel);color:var(--accent)}
+main[data-screen="31"] [data-action=won]{color:var(--accent);border-color:var(--accent)}
+@media(min-width:1200px){
+ .dealActivity>.row button{padding:.66em .44em;font-size:.94em}
+ .dealActivity .event{padding-left:1.55em}
+ .dealActivity .event>div{padding-block:.65em 1em}
+}
+
+.salesBoard .boardName .row{line-height:1.21}
+.salesBoard .box .avatar{background:#203659;color:white}
+.salesBoard .box:nth-of-type(even) .avatar{background:#7047b5}
+.salesBoard .box[aria-current=true]{border-width:2px}
+.salesBoard>.stack>.between>.stack{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.salesBoard>.stack>.between>.stack .boardSum{padding:.12em .22em;white-space:nowrap;margin:0}
+.salesBoard>.stack>.between>.stack .boardSum+.boardSum{font-size:.92em}
+@media(min-width:1200px){
+ .salesBoard.fiveStages>.stack>.between{align-items:flex-start;gap:.24em;min-height:3.55em}
+ .salesBoard.fiveStages>.stack>.box{padding:.72em .74em}
+ .salesBoard.fiveStages>.stack>.box>.stack>.row{font-size:.96em;line-height:1.25}
+ .salesBoard.fiveStages>.stack>.box .between{margin-top:.54em;gap:.22em}
+ .salesBoard.fiveStages>.stack>.box>.stack>.boardName{margin-bottom:.49em}
+ .salesBoard.fiveStages>.stack>.box .between button{font-size:.84em}
+ .salesBoard.fiveStages>.stack{min-height:calc(100dvh - 11.6em)}
+}
+.salesBoard>.stack .box>.stack>.boardName+.row{flex-wrap:nowrap;align-items:flex-start}
+.salesBoard .boardName+.row svg{margin-top:.15em}

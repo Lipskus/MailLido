@@ -1671,6 +1671,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.skipNavigation'))return focusContent()
  const button=e.target.closest('[data-action]'),anchor=e.target.closest('a')
  if(anchor){
+ if(id===31&&anchor.matches('.newOfferMeeting')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  delete s.editMeeting;delete s.fields[34];delete s.log[34];persist()
+ }
  if(anchor.matches('.agendaHealth.offline')&&anchor.hash===url(43)){
   const failed=failedReplyAddress()||mailboxes().find(receivingOffline)
   if(failed){s.selectedMailbox=failed;persist()}
@@ -3670,17 +3673,32 @@ function resendBlock(){
  if(s.employerChanged||!materialRecipientsAllowed(0,s.mail))return 'Oferta Portu wymaga potwierdzonego adresu tej firmy.'
  return ''
 }
+function opportunityMeetings(){
+ // The meeting editor binds these records to the EUR offer. Team events live separately.
+ return [...(s.meetings||[])].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+}
+function meetingEntry(m){
+ const status=m.invited?'Zaproszono · '+esc(m.answers?.[0]||'Brak odpowiedzi'):'Bez zaproszeń'
+ return event('Spotkanie · '+esc(m.subject),
+  stack(shortDate(m.date)+' · '+esc(m.time)+' · '+esc(m.len)+' min',status,btn('meet:'+m.key,'Otwórz termin','flat small')),
+  'v'+m.revision,false,'date')
+}
 function dealActivity(){
  const filter=s.dealActivity||'Wszystkie'
- const filters=['Wszystkie','E-maile','Rozmowy','Notatki']
+ const filters=['Wszystkie','E-maile','Rozmowy','Notatki','Spotkania']
  const matches=kind=>filter==='Wszystkie'||filter===kind
  const events=[]
- if(matches('Notatki'))for(const note of s.dealNotes||[])events.push(event('Notatka · '+esc(note.author),esc(note.text),esc(note.time)))
- if(matches('Rozmowy')&&s.task&&!s.employerChanged)events.push(event(esc(callTitle()),taskLine()+btn('openJob:0','Otwórz zadanie','flat')))
- if(matches('E-maile')){
-  events.push(event('Odpowiedź · Marta Nowak',quote,'10:38'),event('Przesłano ofertę',link(1,'Wątek Marty'),'10:15'))
+ if(matches('Notatki'))for(const note of s.dealNotes||[])events.push(event('Notatka · '+esc(note.author),esc(note.text),esc(note.time),false,'file'))
+ if(matches('Spotkania')){
+  events.push(...opportunityMeetings().map(meetingEntry))
+  for(const item of s.cancelledMeetings||[])events.push(event('Odwołano · '+esc(item.subject),
+   shortDate(item.date)+' · '+esc(item.time),'v'+item.revision,false,'excluded'))
  }
- return '<div class="dealActivity">'+row(...filters.map((kind,i)=>btn('dealActivity:'+i,kind,kind===filter?'current':'flat').replace('<button','<button aria-pressed="'+(kind===filter)+'"')))+
+ if(matches('Rozmowy')&&s.task&&!s.employerChanged)events.push(event(esc(callTitle()),taskLine()+btn('openJob:0','Otwórz zadanie','flat'),'',false,'phone'))
+ if(matches('E-maile')){
+  events.push(event('Odpowiedź · Marta Nowak',quote,'10:38',false,'mail'),event('Przesłano ofertę',link(1,'Wątek Marty'),'10:15',false,'send'))
+ }
+ return '<div class="dealActivity">'+row(...[0,1,2,4,3].map(i=>btn('dealActivity:'+i,filters[i],filters[i]===filter?'current':'flat').replace('<button','<button aria-pressed="'+(filters[i]===filter)+'"')))+
   (events.join('')||'<p>Brak aktywności tego rodzaju.</p>')+
   (filter==='Notatki'?stack(area('opportunityNote','Notatka wewnętrzna',s.dealNoteDraft||''),btn('saveDealNote','Dodaj notatkę')):'')+'</div>'
 }
@@ -3690,9 +3708,10 @@ function dealPage(){
  const head=title('<small>Szansa sprzedaży</small>Sprzedaż / '+offer,'<div class="dealValue"><small>Wartość</small><b>'+primaryValue()+'</b></div>',spacer,salesStages.slice(4).includes(s.stage)?btn('reopenPrimary','Otwórz ponownie szansę w EUR'):btn('won','Oznacz jako wygraną')+btn('lost','Oznacz jako przegraną'),btn('menu','Wszystkie widoki'))
  const step=['Wygrane','Przegrane'].includes(s.stage)?4:phases.indexOf(s.stage)
  const progress='<div class="pipeline">'+phases.map((x,i)=>'<span class="'+(i===step?'now':i<step?'past':'')+'">'+(i<step?'✓ ':'')+(i===4&&step===4?s.stage:x)+'</span>').join('')+'</div>'
- const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],[s.employerChanged?'Dawny kontakt':'Kontakt',link(2,esc(directoryName()))],...(s.employerChanged?[]:[['E-mail',esc(s.mail)],['Telefon',esc(s.phone)]]),['Produkt',offer],['Wartość',primaryValue()],['Opiekun',esc(s.assignedDeals?.primary||adam)],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),s.employerChanged?'':row(ava(directoryName()),link(2,esc(directoryName()))),row(ava(ewa),ewa))
+ const left=stack(heading('Podstawowe informacje'),list(['Firma',link(7,'Port')],[s.employerChanged?'Dawny kontakt':'Kontakt',link(2,esc(directoryName()))],...(s.employerChanged?[]:[['E-mail',esc(s.mail)],['Telefon',esc(s.phone)]]),['Produkt',offer],['Wartość',primaryValue()],['Opiekun',btn('assignPrimary',esc(s.assignedDeals?.primary||adam)+' ▾','full')],['Źródło',s.mainSource==='Mariny DE'?'Mariny DE':link(20,'Porty')]),heading('Uczestnicy'),row(ava(adam),adam),s.employerChanged?'':row(ava(directoryName()),link(2,esc(directoryName()))),row(ava(ewa),ewa))
  const middle=stack(heading('Aktywności sprzedażowe'),dealActivity(),stageHistory('primary'),heading('Materiały'),btn('openMaterial:0','Oferta_Port_v2.pdf','flat'),resendBlock()?'<div class="warning">'+resendBlock()+'</div>':btn('resendOffer','Prześlij ponownie tę ofertę'),tag('Wersja 2 · kopie: '+(s.copies||1)),check('supported','Powiąż również Mariny DE',s.supported),select('mainSource','Źródło główne',['Porty','Mariny DE'],s.mainSource),btn('support','Zapisz źródła'))
- const right=stack(heading('Najbliższa aktywność'),s.employerChanged?'Kontakt zmienił firmę. Sprawdź dane Portu.':taskLine(),row(link(32,'Zadania'),link(34,'Zaplanuj spotkanie')),link(1,'E-mail'),link(33,'Spotkania'),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
+ const meeting=opportunityMeetings().find(m=>m.date>=agendaDate)
+ const right=stack(heading('Najbliższa aktywność'),meeting?box(between(icon('date')+' '+esc(meeting.subject),btn('meet:'+meeting.key,'Edytuj','small')),shortDate(meeting.date)+' · '+esc(meeting.time),meeting.invited?'Zaproszono':'Bez zaproszeń'):'',s.employerChanged?'Kontakt zmienił firmę. Sprawdź dane Portu.':taskLine(),row(link(32,'Zadania'),link(34,'Zaplanuj spotkanie','newOfferMeeting')),row(link(1,'E-mail'),link(33,'Spotkania')),s.log[31]?mint(esc(s.log[31])):'',heading('Druga oferta · Port'),tag('8 000 PLN'),s.otherLost?esc(s.otherLost):'Otwarta',input('loss','Powód utraty'),btn('otherDeal',s.otherLost?'Otwórz ponownie':'Zamknij jako przegraną'),...(s.dealHistory||[]).map(esc))
  return head+progress+triple(left,middle,right)
 }
 function triple(a,b,c){return '<div class="triple module">'+[a,b,c].map(x=>'<section class="stack">'+x+'</section>').join('')+'</div>'}
@@ -4083,6 +4102,9 @@ function pipelineData(){
  }
  return deals.map(r=>({...r,value:s.wins?.[r.key]?s.wins[r.key].value:r.value,owner:s.assignedDeals?.[r.key]||r.owner,stage:s.dealSteps?.[r.key]||r.stage}))
 }
+function dealContactName(r){
+ return r.i?customer(r.i):directoryName()
+}
 function dealLabel(r){
  if(r.key==='primary')return link(31,r.name)
  if(r.key==='second')return '<a href="'+url(31)+'?offer=pln">'+esc(r.name)+'</a>'
@@ -4132,7 +4154,7 @@ function salesDesk(n){
    return stack(between(heading(stage+' · '+cards.length),stack(...totals(cards,salesStages.indexOf(stage)))),...cards.map(r=>{
     const f=forecastFor(r)
     return box('<div class="boardName">'+row(icon('building'),dealLabel(r))+'</div>',
-     row(icon('user'),esc(r.i?customer(r.i):directoryName())+' · '+esc(people[r.i][1])),
+     row(icon('user'),'<span>'+esc(dealContactName(r))+(!r.i&&s.employerChanged?' · Dawny kontakt':'')+' · '+esc(people[r.i][1])+'</span>'),
      row('<b>'+money(r.value,r.unit)+'</b>',f.close?row(icon('date'),shortDate(f.close)):''),
      between(row(ava(r.owner),esc(r.owner)),btn('editDeal:'+r.key,'Zmień etap','small'))).replace('<div class="box"','<div class="box"'+(r.key===(s.dealKey||'primary')?' aria-current="true"':''))
    }))
@@ -4141,13 +4163,13 @@ function salesDesk(n){
    '<div class="board salesBoard '+(columns.length===5?'fiveStages':'')+'">'+columns.join('')+'</div>'
  }
  if(n===30){
-  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+customer(r.i)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
+  const rows=data.filter(r=>(!s.salesFilter||r.stage===s.salesFilter)&&(!s.salesOwner||r.owner===s.salesOwner)&&(!s.salesUnit||r.unit===s.salesUnit)&&(!s.salesText||(r.name+' '+dealContactName(r)+' '+people[r.i][1]+' '+(!r.i&&s.employerChanged?'':contactMail(r.i))).toLowerCase().includes(s.salesText)))
   const sortHead=(key,label)=>btn('sortDeals:'+key,label+(s.dealOrder===key?(s.dealReverse?' ↓':' ↑'):''),'flat')
   if(s.dealOrder){
    const value=r=>{
     switch(s.dealOrder){
      case 'close':return forecastFor(r).close
-     case 'contact':return customer(r.i)
+     case 'contact':return dealContactName(r)
      case 'firm':return people[r.i][1]
      case 'owner':return r.owner
      case 'amount':return r.value
@@ -4194,7 +4216,7 @@ function salesDesk(n){
    const check='<input type="checkbox" data-compare-deal="'+r.key+'" aria-label="Porównaj: '+esc(r.name)+'" '+(s.comparedDeals?.includes(r.key)?'checked':'')+'>'
    return [row(check,btn('pickDeal:'+r.key,esc(r.name),r===target?'current':'flat')),
     row(ava(people[r.i][1]),esc(people[r.i][1])),
-    row(ava(customer(r.i)),stack('<b>'+esc(customer(r.i))+'</b>','<small>'+esc(email||'Brak adresu')+'</small>'+phoneLine)),
+    row(ava(dealContactName(r)),stack('<b>'+esc(dealContactName(r))+'</b>','<small>'+esc(email||'Brak adresu')+'</small>'+phoneLine)),
     money(r.value,r.unit),'<span class="dealStage stage'+salesStages.indexOf(r.stage)+'">'+r.stage+'</span>',
     chance==null||chance===''?'—':esc(chance)+'%',info?.close?esc(shortDate(info.close)):'—',owner]
   })
@@ -5692,8 +5714,8 @@ function extra(a,k){
   s.otherLost=s.otherLost?'':val('loss')
   s.dealHistory??=[];s.dealHistory.unshift(s.otherLost?'Utrata · '+s.otherLost:'Ponownie otwarta');break
  case 'dealActivity':
-  if(id!==31||!['0','1','2','3'].includes(k))return
-  s.dealActivity=['Wszystkie','E-maile','Rozmowy','Notatki'][+k];break
+  if(id!==31||!['0','1','2','3','4'].includes(k))return
+  s.dealActivity=['Wszystkie','E-maile','Rozmowy','Notatki','Spotkania'][+k];break
  case 'saveDealNote':
   if(id!==31||limited()||delegate||s.withdrawn||!field('opportunityNote'))return
   if(!val('opportunityNote'))return notice(agendaDE()?'Notiz eingeben.':'Wpisz treść notatki.')
@@ -5718,19 +5740,21 @@ function extra(a,k){
   return show(stack(heading((index==='all'?'Portfel':salesStages[+index])+' · '+dealSum(rows,unit)),
    table('Szansa|Etap|Opiekun|Wartość',rows.map(d=>[btn('editDeal:'+d.key,esc(d.name),'flat'),d.stage,esc(d.owner),money(d.value,d.unit)]))))
  }
- case 'assignDeals':{
-  if(id!==30||limited()||delegate||s.withdrawn)return notice('Sprawdź uprawnienia do sprzedaży.')
-  const rows=pipelineData().filter(r=>s.comparedDeals?.includes(r.key))
+ case 'assignPrimary':case 'assignDeals':{
+  const single=a==='assignPrimary'
+  if(id!==(single?31:30)||limited()||delegate||s.withdrawn||single&&location.hash.endsWith('?offer=pln'))return notice('Sprawdź uprawnienia do sprzedaży.')
+  const rows=pipelineData().filter(r=>single?r.key==='primary':s.comparedDeals?.includes(r.key))
   if(!rows.length)return
-  return show(stack(heading('Przypisz opiekuna · '+rows.length),'Wszystkie wybrane szanse, także spoza widocznej strony. Etapy i zadania pozostaną bez zmian.',
+  return show(stack(heading('Przypisz opiekuna · '+rows.length),single?'Tylko ta szansa w EUR. Pozostałe szanse, zadania i etap pozostaną bez zmian.':'Wszystkie wybrane szanse, także spoza widocznej strony. Etapy i zadania pozostaną bez zmian.',
    table('Szansa|Etap|Obecny opiekun|Wartość',rows.map(r=>[esc(r.name),r.stage,esc(r.owner),money(r.value,r.unit)])),
-   select('newDealOwner','Nowy opiekun',['Wybierz',adam,ewa]),'<p role="alert"></p>',btn('applyDealOwner','Potwierdź przypisanie','primary')))
+   select('newDealOwner','Nowy opiekun',['Wybierz',adam,ewa]),'<p role="alert"></p>',btn(single?'applyPrimaryOwner':'applyDealOwner','Potwierdź przypisanie','primary')))
  }
- case 'applyDealOwner':{
-  if(id!==30||!dialog.open||!field('newDealOwner')||limited()||delegate||s.withdrawn)return
+ case 'applyPrimaryOwner':case 'applyDealOwner':{
+  const single=a==='applyPrimaryOwner'
+  if(id!==(single?31:30)||single&&location.hash.endsWith('?offer=pln')||!dialog.open||!field('newDealOwner')||limited()||delegate||s.withdrawn)return
   const name=val('newDealOwner')
   if(![adam,ewa].includes(name)){dialog.querySelector('[role=alert]').textContent='Wybierz opiekuna.';return}
-  const rows=pipelineData().filter(r=>s.comparedDeals?.includes(r.key)&&r.owner!==name)
+  const rows=pipelineData().filter(r=>(single?r.key==='primary':s.comparedDeals?.includes(r.key))&&r.owner!==name)
   s.assignedDeals??={}
   for(const r of rows){
    s.assignedDeals[r.key]=name
@@ -5738,7 +5762,7 @@ function extra(a,k){
   }
   dialog.close()
   msg='Zmieniono opiekuna · '+rows.length
-  s.comparedDeals=[]
+  if(!single)s.comparedDeals=[]
   break
  }
  case 'clearCompared':

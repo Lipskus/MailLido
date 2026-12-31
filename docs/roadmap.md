@@ -2055,3 +2055,7 @@ Zmiana podpisu i Reply-To nie przenosi awarii na zdrową skrzynkę. Pulpity 04 i
 ### F2 · 55–56 · prognoza na ekranie 24
 
 Tabela PL i DE korzysta z harmonogramu kolejki. Lokalnie 120 pozycji, po wyłączeniu poniedziałku dla DE 113 i 7 poza planem. Nieznany rok nie nadpisuje decyzji. Obie godziny 01:30 w Nowym Jorku pokazują oddzielne UTC oraz odpowiednio 07:30 i 08:30 na koncie w Nikozji. Użytkownik widzi jeden zapisany termin. Próby na GitHubie w toku.
+
+### F2 · 19, 20, 52 · sprzedaż i spotkania na 29–31
+
+Zmiana opiekuna na karcie EUR pozostawia pozostałe szanse i wybór na liście bez zmian. Wyszukiwanie i sortowanie uwzględniają poprawione dane osoby, a tablica odróżnia dawny kontakt. Na karcie dodano filtr spotkań, najbliższy termin i historię odwołanych zaproszeń. Nowe spotkanie z karty nie edytuje poprzedniego. Lokalnie potwierdzono wybór, odświeżenie, dwie daty i odwołanie wcześniejszego spotkania oraz kontrolę szerokości. Czeka na CI.
