@@ -1867,3 +1867,7 @@ Podsumowanie importu ma sześć ikon, tabela i panel decyzji mieszczą się na w
 ### F3 · 22 · otwarty podgląd klucza
 
 W pilotażu kontrola co dwie sekundy działa tylko podczas jednorazowego wyświetlania. W razie utraty sesji, błędu odczytu lub odwołania w innej karcie panel usuwa wartość. Kontrola pyta o identyfikatory dostępne w sesji. Nie przekazuje ponownie sekretu. Próba w Chromium otwiera drugą kartę i odwołuje klucz bez przeładowania pierwszej.
+
+### F2 · 59 · podpis korespondencji
+
+[8fac071](https://github.com/Lipskus/MailLido/actions/runs/52872448409) wykazał rozbieżność w oczekiwanym oryginale. Dwa dokumenty mają teraz podpis wybranej skrzynki. Test nadal porównuje całą treść i osobno adresy obu odbiorców po wznowieniu. Przed poprawką przeszło 457 z 458 prób.
