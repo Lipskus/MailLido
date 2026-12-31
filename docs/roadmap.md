@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cea6865](https://github.com/Lipskus/MailLido/actions/runs/53052183955) · 721/721 prób prototypu, **0/67 identycznych PNG**, średnio 13,40% dużych różnic. [Foundation cea6865](https://github.com/Lipskus/MailLido/actions/runs/53052183981) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [cea6865](https://github.com/Lipskus/MailLido/actions/runs/53052183955) · 721/721 prób prototypu, **0/67 identycznych PNG**, średnio 13,40% dużych różnic. [Foundation 880f157](https://github.com/Lipskus/MailLido/actions/runs/53055508510) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Dwa pakiety prac
 
