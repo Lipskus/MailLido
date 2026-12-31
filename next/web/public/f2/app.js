@@ -3830,6 +3830,27 @@ function pastedRows(text){
  }
  return quoted?null:out
 }
+function mappingToolbar(){
+ const presets=s.mappingPresets||[]
+ const options=presets.map((entry,i)=>'<option value="'+i+'" '+(entry.name===s.mappingPreset?'selected':'')+'>'+esc(entry.name)+'</option>').join('')
+ return '<div class="mappingBar">'+row(icon('file'),stack('<b>mariny.xlsx</b>','<small>próbka 220 wierszy</small>'))+
+  btn('goPaste','Wklej tabelę')+'<label>Zapisany schemat<select name="mappingPreset"><option value="">Wybierz schemat</option>'+options+'</select></label>'+
+  btn('storeMapping','Zapisz schemat')+btn('deleteMapping',icon('bin'),'flat').replace('<button','<button aria-label="Usuń wybrany schemat" '+(s.mappingPreset?'':'disabled'))+'</div>'
+}
+function refreshMappingToolbar(){
+ const bar=root.querySelector('.mappingBar')
+ if(!bar)return
+ bar.outerHTML=mappingToolbar()
+ field('mappingPreset')?.focus()
+ persist()
+}
+function mappingIssue(columns){
+ const mapped=columns.filter(x=>x!=='Pomiń')
+ if(new Set(mapped).size!==mapped.length)return 'Popraw powtórzone pola.'
+ if(columns[2]!=='E-mail')return 'Przypisz adres źródłowy do pola E-mail.'
+ if(columns.some((x,i)=>x!=='Pomiń'&&x!==importColumns[i]&&!(i<2&&['Imię','Firma'].includes(x))))return 'Sprawdź zgodność typów kolumn.'
+ return ''
+}
 function importLedger(){
  const errors=[12,38,89],duplicates=[102,112,117,127,148,174,197,208]
  const rows=Array.from({length:220},(_,i)=>{
@@ -5437,7 +5458,7 @@ function screen(n){
  case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),between(heading('Warunki segmentu'),select('segmentMode','Dopasowanie',['Wszystkie warunki','Dowolny warunek'])),
   '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].map((control,index)=>'<div>'+control+btn('clearRule:'+index,'×','flat').replace('<button','<button aria-label="Wyczyść warunek · '+['Kraj','Język','Adres e-mail'][index]+'"')+'</div>').join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
- case 9:return layout(stack(heading('mariny.xlsx · próbka 220 wierszy'),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
+ case 9:return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
  case 10:return importReview()
  case 11:{
   const record=s.sharedField||{name:'Liczba miejsc',revision:0}
@@ -6804,13 +6825,48 @@ function extra(a,k){
   msg=({14:'Ustawiono przypomnienie. Nie wysłano wiadomości.',17:'Powiązano z '+val('match')+'. Wysyłka zatrzymana.',19:'Zapisano szkic: '+val('name'),34:'Zapisano termin bez wysyłki zaproszeń.',48:'Utworzono · nie wysłano'})[id]||'Zapisano zmiany'
   break
  }
+ case 'goPaste':field('paste').focus();return
+ case 'storeMapping':{
+  const columns=importColumns.map((_,i)=>val('map'+i))
+  const issue=mappingIssue(columns)
+  if(issue)return notice(issue)
+  show(stack(heading('Zapisz schemat kolumn'),'Tylko przypisanie pól, bez adresów, danych i opiekuna.',
+   input('presetName','Nazwa schematu','','text','maxlength="60"'),'<p role="alert"></p>',btn('saveMapping','Zapisz','primary')))
+  return field('presetName').focus()
+ }
+ case 'saveMapping':{
+  if(id!==9||!dialog.open||!field('presetName'))return
+  const name=val('presetName')
+  const presets=s.mappingPresets??=[]
+  if(!name||presets.some(item=>item.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl'))){
+   dialog.querySelector('[role=alert]').textContent='Podaj inną, niepustą nazwę.'
+   return field('presetName').focus()
+  }
+  dialog.close()
+  const columns=importColumns.map((_,i)=>val('map'+i))
+  const issue=mappingIssue(columns)
+  if(issue)return notice(issue)
+  presets.push({name,columns})
+  s.mappingPreset=name;s.mapDraft=columns
+  refreshMappingToolbar()
+  return notice('Zapisano schemat kolumn.')
+ }
+ case 'deleteMapping':
+  if(!s.mappingPreset)return
+  return show(stack(heading('Usunąć schemat „'+esc(s.mappingPreset)+'”?'),'Dane i bieżące przypisania pozostaną bez zmian.',btn('close','Anuluj'),btn('removeMapping','Usuń schemat')))
+ case 'removeMapping':
+  if(id!==9||!dialog.open||!s.mappingPreset)return
+  s.mappingPresets=s.mappingPresets.filter(item=>item.name!==s.mappingPreset)
+  delete s.mappingPreset
+  dialog.close()
+  refreshMappingToolbar()
+  return notice('Usunięto schemat, zachowano przypisania.')
  case 'map':{
   if(s.imported||s.undone)return notice('Mapowanie zakończonej partii jest stałe.')
   const columns=importColumns.map((_,i)=>val('map'+i))
+  const issue=mappingIssue(columns)
+  if(issue)return notice(issue)
   const mapped=columns.filter(x=>x!=='Pomiń')
-  if(new Set(mapped).size!==mapped.length)return notice('Popraw powtórzone pola.')
-  if(columns[2]!=='E-mail')return notice('Przypisz adres źródłowy do pola E-mail.')
-  if(columns.some((x,i)=>x!=='Pomiń'&&x!==importColumns[i]&&!(i<2&&['Imię','Firma'].includes(x))))return notice('Sprawdź zgodność typów kolumn.')
   s.mapping={columns,owner:val('owner'),empty:checked('empty')}
   recordTransfer('Import','Przypisano kolumny · '+mapped.length)
   location.hash=url(10);break
@@ -7527,10 +7583,28 @@ document.addEventListener('input',e=>{
  if(id===41&&['keyQuery','keyState'].includes(name)&&$('#keyCount')){
   s[name]=value;filterKeys();persist();return
  }
+ if(id===9&&name==='mappingPreset'&&!dialog.open){
+  const preset=value===''?null:s.mappingPresets?.[+value]
+  s.mappingPreset=preset?.name||''
+  s.mapDraft=[...(preset?.columns||importColumns)]
+  s.mapDraft.forEach((column,i)=>{
+   field('map'+i).value=column
+   field('include'+i).checked=column!=='Pomiń'
+  })
+  root.querySelector('[data-action=deleteMapping]').disabled=!preset
+  persist()
+ }
  if(id===9&&/^(include|map)[0-5]$/.test(name)){
   const i=Number(name.at(-1)),choice=field('map'+i),toggle=field('include'+i)
   if(name.startsWith('include'))choice.value=toggle.checked?importColumns[i]:'Pomiń'
   else toggle.checked=choice.value!=='Pomiń'
+  s.mapDraft=importColumns.map((_,j)=>val('map'+j))
+  if(s.mappingPreset){
+   delete s.mappingPreset
+   field('mappingPreset').value=''
+   root.querySelector('[data-action=deleteMapping]').disabled=true
+  }
+  persist()
  }
  if(id===11&&['min','max','required','sampleBerths'].includes(name))previewBounds()
  if((id===4||id===67)&&(e.target.hasAttribute('data-agenda')||e.target.id==='agendaAll')){

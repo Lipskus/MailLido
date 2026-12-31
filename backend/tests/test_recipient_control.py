@@ -26,6 +26,7 @@ from conversations.models import Attachment
 from conversations.services import ingest
 from directory.acquisition import reserve_first_contact
 from directory.contact_review import confirm_subscription, review, revoke_review, withdraw
+from directory.legacy import map_legacy_contacts
 from directory.models import (
     Affiliation,
     Audience,
@@ -825,6 +826,10 @@ def prepared_review(client, settings, local_receiver):
     person = Person.objects.create(owner=user, name=contact.name)
     PersonAddress.objects.create(person=person, identity=contact.identity, primary=True)
 
+    return user, contact, edge, review_draft_factory(user, contact, box, edge)
+
+
+def review_draft_factory(user, contact, box, edge):
     def draft(kind, markup="", *, followup=False):
         variant = {"subject": "Port", "text": "Odpowiedz STOP", "html": markup}
         campaign = Campaign.objects.create(
@@ -842,7 +847,7 @@ def prepared_review(client, settings, local_receiver):
         prepare(campaign.pk, user, edge)
         return campaign.sendintent_set.get(step=0)
 
-    return user, contact, edge, draft
+    return draft
 
 
 def start_reviewed(intent, edge):
@@ -1351,3 +1356,51 @@ def test_followup_rechecks_reviewed_opportunity(prepared_review, local_receiver,
     assert deliver(second.pk, edge) == "not_claimed"
     count = 2 if change == "unchanged" else 1
     assert len(local_receiver.messages) == SendAttempt.objects.count() == count
+
+
+@pytest.mark.parametrize("kind", ["promotion", "newsletter"])
+@pytest.mark.parametrize("linked", [True, False])
+def test_pre_migration_link_rechecked_at_delivery_after_explicit_mapping(
+    client, settings, local_receiver, kind, linked
+):
+    """Same name is neither sufficient for grouping nor a reason to block a different person."""
+    settings.CORE_SENDING_ENABLED = True
+    settings.PUBLIC_RECIPIENT_ORIGIN = "https://preferences.example"
+    edge = Edge()
+    initialize(edge)
+    org, user, contact, encrypted = imported_receiver(client, local_receiver, "pl")
+    Membership.objects.filter(user=user).update(role="admin")
+    old = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="old@port.example"),
+        name=contact.name,
+        language=contact.language,
+        tags=contact.tags,
+        custom=contact.custom,
+    )
+    link = create_link(old.pk, "pl")
+    provision(edge, link)
+    primary = (contact.pk, contact.revision)
+    previous = (old.pk, old.revision)
+    plan = [[primary, previous]] if linked else [[primary], [previous]]
+    preview = map_legacy_contacts(user, plan)
+    assert not Person.objects.exists()
+    assert map_legacy_contacts(user, plan, commit=True) == preview
+    assert preview["people"] == (1 if linked else 2)
+    assert preview["addresses"] == 2
+
+    box = local_box(org, user, "adam@port.example", encrypted, "pl")
+    draft = review_draft_factory(user, contact, box, edge)
+    intent = draft(kind)
+    audience = None
+    if kind == "newsletter":
+        audience = Audience.objects.create(owner=user, name="A")
+        confirm_subscription(user, audience.pk, contact.pk, uuid.uuid4())
+    review(user, intent.pk, "CRM-31", audience=audience.pk if audience else None)
+    edge.events = [{"sequence": 1, "handle": str(link.handle)}]
+    reconcile(edge)
+    reconcile(edge)
+    assert Suppression.objects.get().recipient_key == old.pk
+    assert start_reviewed(intent, edge) == ("contact_blocked" if linked else "accepted")
+    assert deliver(intent.pk, edge) == "not_claimed"
+    assert len(local_receiver.messages) == SendAttempt.objects.count() == int(not linked)
+    assert not ListSubscription.objects.filter(identity=old.identity).exists()

@@ -2495,3 +2495,9 @@ W obu motywach numer w szczegółach agendy otwiera okno zapisu wyniku bez poł�
 Przywrócenie starszego listu i korekta CSV przeszły w Chromium. Ponowny przegląd 16 wykazał, że po wypełnieniu kolumn różnica wzrosła z 12,58% do 16,19%. W 30 wzrosła z 19,96% do 20,58%. Zostawiono działający kosz, dodano przejścia między folderami w nagłówku, dostrojono odstępy na liście oraz wysokość wierszy w 30. Te zmiany wymagają kolejnego pomiaru.
 
 Historia w 10 obejmuje wykonane operacje mapowania, przetwarzania, poprawiania danych oraz przygotowania i pobrania eksportu. Filtr czasu rozróżnia ostatnie 24 godziny, 7 i 30 dni. Wpisy bez znanej daty pozostają w pełnej historii.
+
+### F2 · 09 i 22, F3 · przekrojowe próby 31, 42 i 59
+
+[Prototyp abb56e1](https://github.com/Lipskus/MailLido/actions/runs/52915801247) przeszedł 550/550 prób, w tym 472 z rejestru scenariuszy. Osobne treści PL/DE A/B wróciły po odświeżeniu bez podmiany wspólnej wersji. Na 09 doszedł zapis, wybór i usunięcie nazwanego schematu oraz przejście do pola wklejania. Schemat zawiera jedynie przypisania kolumn. Dane, opiekun oraz zatwierdzenie importu pozostają osobne.
+
+Do CI trafiły cztery próby od importu v1, przez podgląd i zapis mapowania v2, do obsługi sprzeciwu ze starego linku po kontroli kolejki. Dla promocji i newslettera testujemy zarówno dwa adresy jednej osoby, jak i dwie różne osoby o tym samym imieniu. Bez ruchu SMTP poza pętlą lokalną.

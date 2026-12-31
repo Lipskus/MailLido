@@ -3642,3 +3642,18 @@ main[data-screen="22"] .side button.current[data-action^="inspectStep:"]{backgro
  main[data-screen="30"] .dealList section td{height:3.88em}
  main[data-screen="30"] .dealList section th{padding-block:.29em}
 }
+
+.mappingDesk .mappingBar{display:flex;align-items:end;gap:.7em;flex-wrap:wrap;padding-bottom:.6em}
+.mappingDesk .mappingBar label{min-width:9em;flex:1}
+.mappingDesk .mappingBar select{width:100%;margin-top:.35em}
+.mappingDesk .mappingBar button{min-height:2.55em}
+.mappingDesk .mappingBar>.row{align-items:center;padding-right:.8em}
+.mappingDesk .mappingBar>.row svg{width:1.55em;height:1.55em;color:var(--accent)}
+.mappingDesk .mappingBar button svg{width:1.25em;height:1.25em}
+@media(min-width:1350px){
+ main[data-screen="9"] .importSteps{padding-block:1.55em}
+ main[data-screen="9"] .mappingDesk>section{padding:1.55em 1.65em}
+ main[data-screen="9"] .mappingDesk table:has([name=map0]) td{padding:.86em .8em}
+ main[data-screen="9"] .mappingDesk aside>.stack>.stack>label{margin-top:1.3em}
+ main[data-screen="9"] .mappingDesk [data-action=map]{padding-block:.8em;margin-top:1.6em}
+}
