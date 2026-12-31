@@ -163,6 +163,36 @@ def sessions(request, session_id=None):
     )
 
 
+def _locked_admin(request, member):
+    # The request can wait for another administrator after passing middleware.
+    Organization.objects.select_for_update().get(pk=member.organization_id)
+    actor = (
+        Membership.objects.select_for_update()
+        .filter(
+            pk=member.pk,
+            organization_id=member.organization_id,
+            user=request.user,
+            user__is_active=True,
+            active=True,
+        )
+        .first()
+    )
+    if actor is None or actor.security_version != request.session.get("security_version"):
+        raise PermissionDenied("Session changed")
+    require_workspace_admin(actor)
+    session = (
+        LoginSession.objects.select_for_update()
+        .filter(user=request.user, session_key=request.session.session_key, revoked=False)
+        .first()
+    )
+    if not session or not StoredSession.objects.filter(
+        session_key=session.session_key, expire_date__gt=timezone.now()
+    ).exists():
+        raise PermissionDenied("Session changed")
+    require_recent(request)
+    return actor
+
+
 class MembershipEditSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=["admin", "member", "viewer"], required=False)
     active = serializers.BooleanField(required=False)
@@ -198,9 +228,7 @@ def members(request, member_id=None):
         data = MembershipEditSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         with transaction.atomic():
-            Organization.objects.select_for_update().get(pk=actor.organization_id)
-            actor = Membership.objects.select_for_update().get(pk=actor.pk, active=True)
-            require_workspace_admin(actor)
+            actor = _locked_admin(request, actor)
             target = (
                 Membership.objects.select_for_update()
                 .filter(pk=member_id, organization=actor.organization)
@@ -276,13 +304,14 @@ def transfer(request):
     if actor.role != "owner":
         raise PermissionDenied("Owner required")
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=actor.organization_id)
-        actor = Membership.objects.select_for_update().get(pk=actor.pk)
+        actor = _locked_admin(request, actor)
         if actor.role != "owner":
             raise PermissionDenied("Owner required")
         target = (
             Membership.objects.select_for_update()
-            .filter(pk=target_id, active=True, organization=actor.organization)
+            .filter(
+                pk=target_id, active=True, user__is_active=True, organization=actor.organization
+            )
             .exclude(pk=actor.pk)
             .first()
         )
@@ -346,11 +375,7 @@ def invite(request, invitation_id=None):
     actor = membership_for(request.user)
     require_workspace_admin(actor)
     require_recent(request)
-    Organization.objects.select_for_update().get(pk=actor.organization_id)
-    actor = membership_for(request.user)
-    require_workspace_admin(actor)
-    if request.session.get("security_version") != actor.security_version:
-        raise PermissionDenied("Session changed")
+    actor = _locked_admin(request, actor)
     if request.method == "GET":
         return Response(
             list(

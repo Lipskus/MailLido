@@ -2141,3 +2141,7 @@ W artefakcie `prototype-browser-review` raport `f2/journeys.html` i dane `f2/jou
 ### F2 · 21 i 23 · decyzja dla otwartej szansy
 
 Pominięcie w Portach i odłożenie decyzji mają osobne stany. Anulowanie przywraca ostatni zapis. Po zmianie trzeba ponownie sprawdzić próbkę. Blokada i pauza mają pierwszeństwo. Widok pokazuje firmę, adres, telefon i podsumowanie importu. [Próba 21 → 23](../next/web/tests/f2-defer.spec.ts) sprawdza powrót i wynik decyzji. Lokalnie przy wymiarach F1 różnica >32 wyniosła 15,63%. Wiersze zachowują dane scenariusza, w tym 9 wykluczeń i jedną dodatkową decyzję.
+
+### F3 · U4 · zmiana uprawnień w trakcie operacji
+
+Po uzyskaniu blokady organizacji serwer ponownie sprawdza konto, członkostwo, rolę, wersję zabezpieczeń, sesję i czas ostatniego potwierdzenia tożsamości. Dotyczy edycji zespołu, przekazania własności w v1 i zaproszeń. Dodano 15 prób wymuszonej zmiany stanu między kontrolami. Oczekują na wynik Django. Dwuetapowe przyjęcie własności pozostaje w katalogu v2.

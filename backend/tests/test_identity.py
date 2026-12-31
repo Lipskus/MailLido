@@ -444,3 +444,59 @@ def test_owner_email_login_with_localized_workspace_is_one_time():
     response = password_login(client, account.email)
     assert response.status_code == 200
     assert client.get("/api/v1/session/").json()["workspace"] == "Port"
+
+
+@pytest.mark.parametrize("operation", ["member", "transfer", "invite"])
+@pytest.mark.parametrize("change", ["revoked", "version", "inactive", "disabled", "expired"])
+def test_admin_mutation_rechecks_authority_after_initial_authorization(owner, operation, change):
+    from django.contrib.sessions.models import Session
+
+    from accounts.security import require_recent
+
+    client = Client(enforce_csrf_checks=True)
+    assert password_login(client).status_code == 200
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    target = Membership.objects.create(
+        user=get_user_model().objects.create_user(username="next-member"),
+        organization=owner.membership.organization,
+        role="member",
+    )
+    session_key = client.session.session_key
+    events = AuditEvent.objects.count()
+    applied = False
+
+    def change_after_check(request):
+        nonlocal applied
+        require_recent(request)
+        if applied:
+            return
+        applied = True
+        if change == "revoked":
+            LoginSession.objects.filter(session_key=session_key).update(revoked=True)
+        elif change == "version":
+            Membership.objects.filter(user=owner).update(security_version=2)
+        elif change == "inactive":
+            Membership.objects.filter(user=owner).update(active=False)
+        elif change == "disabled":
+            get_user_model().objects.filter(pk=owner.pk).update(is_active=False)
+        else:
+            Session.objects.filter(session_key=session_key).update(expire_date=timezone.now())
+
+    with patch("accounts.identity_views.require_recent", side_effect=change_after_check):
+        options = {"content_type": "application/json", "HTTP_X_CSRFTOKEN": token}
+        if operation == "member":
+            response = client.patch(f"/api/v1/team/{target.pk}/", {"active": False}, **options)
+        elif operation == "transfer":
+            response = client.post("/api/v1/team/transfer/", {"member_id": target.pk}, **options)
+        else:
+            response = client.post(
+                "/api/v1/team/invitations/",
+                {"email": "new@example.test", "role": "member"},
+                **options,
+            )
+    assert applied and response.status_code == 403
+    target.refresh_from_db()
+    assert target.active and target.role == "member" and target.security_version == 1
+    assert Membership.objects.get(user=owner).role == "owner"
+    assert not Invitation.objects.exists()
+    assert AuditEvent.objects.count() == events
