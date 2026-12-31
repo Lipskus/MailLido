@@ -54,5 +54,6 @@ test('14 · wybór pominięcia zamiast wersji zastępczej unieważnia zatwierdzo
  await expect(page.locator('main')).toContainText('Partia uruchomiona')
  await page.reload()
  await expect(page.locator('main')).toContainText('Partia uruchomiona')
- await expect(page.locator('main')).toContainText('0/19')
+ await expect(page.locator('.batchQueued')).toContainText('19/19')
+ await expect(page.locator('.batchSent')).toHaveText('0/19')
 })
