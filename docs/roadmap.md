@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [4ef6573](https://github.com/Lipskus/MailLido/actions/runs/52877955267) · 472/472 prób prototypu, **0/67 identycznych PNG**. [Foundation 1a1db7a](https://github.com/Lipskus/MailLido/actions/runs/52881243767) · 9/9 zadań, 420 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) · 481/481 prób prototypu, **0/67 identycznych PNG**. [Foundation 1a1db7a](https://github.com/Lipskus/MailLido/actions/runs/52881243767) · 9/9 zadań, 420 testów backendu oraz 15 CRM i 2 odzyskiwania szkicu.
 
 ## Kolejność i warunki przejścia
 
@@ -2023,3 +2023,7 @@ Historia kontaktu i dokumenty prowadzą do wskazanej wersji bez odziedziczonego 
 ### F2 · 03 · masowe działania na odbiorcach
 
 Pole w nagłówku zaznacza wyłącznie bieżącą stronę, sygnalizuje częściowy wybór i zachowuje pozostałe strony. Pauza i wznowienie sprawdzają bieżące odpowiedzi, odmowy, sprzeciwy i zakończenie kampanii. Lokalnie 14 zmian i jedno pominięcie w obu kierunkach, 5 osób na ostatniej stronie. [e78f8bc](https://github.com/Lipskus/MailLido/actions/runs/52880526774) przeszedł 481/481 prób przed tym rozszerzeniem.
+
+### F2 · pomiary e78f8bc
+
+Po pobraniu artefaktu potwierdzono ponownym obliczeniem 67 porównań z F1 i 59 par powrotu, 134 kontrole szerokości i brak wskazanych przycięć przy 360, 390, 1440 i 1920 px. Bezpośrednio po akcji różniło się 35 z 59 par. Po zniknięciu komunikatów i odsunięciu kursora wszystkie 59 par było identycznych po odświeżeniu. Żaden cały ekran nie jest identyczny z koncepcyjnym PNG. Późniejsze zmiany 01–03 i 30 wymagają kolejnego pomiaru.
