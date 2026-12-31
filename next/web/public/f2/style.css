@@ -4258,3 +4258,21 @@ main>.auth .passwordLine input{padding-right:3.1em}
  main[data-screen="26"] .dispatchMeter .row{flex-wrap:wrap}
  main[data-screen="26"] .dispatchRows .scroll tr td{padding-block:.36em}
 }
+
+@media(min-width:1200px){
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>small{margin-bottom:1.27em}
+ main[data-screen="55"] .pairArchive td .restoreWarning+.trialTime{display:inline-block;margin-left:.5em}
+}
+.agendaContact .agendaValue{display:inline-block;max-width:100%;font-variant-numeric:tabular-nums}
+@media(min-width:1200px){
+ main[data-screen="4"] .todayDesk>aside .agendaContact{row-gap:.65em;padding-block:1.1em}
+ main[data-screen="4"] .todayDesk>aside .agendaContact>div{column-gap:1.15em}
+ main[data-screen="4"] .todayDesk>aside>.stack>.row:first-of-type{padding-bottom:.64em;padding-top:1.2em}
+ main[data-screen="4"] .todayDesk>aside>.stack>h2:first-of-type{margin-block:1.1em}
+ main[data-screen="4"] .todayDesk>aside .agendaPanels>.row{gap:1.4em}
+ main[data-screen="55"] .backupDesk aside .pairArchive th:first-child{padding-inline:.3em}
+ main[data-screen="55"] .backupDesk aside .pairArchive tr td:nth-child(3){padding-inline:.6em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(5){padding-inline:.4em}
+ main[data-screen="55"] .backupDesk aside .pairArchive :is(td,th):first-child button{padding-left:.95em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{padding-block:.22em}
+}

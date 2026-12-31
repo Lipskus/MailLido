@@ -106,3 +106,13 @@ test('26 · próba pary ma własną godzinę i traci wynik po zmianie dziennika'
  await page.goto('/f2/#/kopie-zapasowe')
  await expect(rows.locator('.trialTime')).toHaveCount(0)
 })
+
+test('26 · ta sama godzina kontroli w obu archiwach i dzienniku odtwarzania',async({page})=>{
+ await page.goto('/f2/#/kopie-zapasowe')
+ const rows=page.locator('.pairArchive tr').filter({hasText:'28.12.2026'})
+ await expect(rows.locator('.trialTime')).toHaveText(['09:21','09:21'])
+ await expect(page.locator('.pairSummary .trialTime')).toHaveText('09:21')
+ await page.getByText('Sprawdź parę kopii').click()
+ await expect(page.locator('.restoreSteps')).toContainText('09:21')
+ await expect(page.getByRole('button',{name:'Wznów kolejkę'})).toBeDisabled()
+})

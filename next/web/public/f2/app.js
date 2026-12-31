@@ -4055,6 +4055,10 @@ function mergePreview(){
  const chosen=records[choice]
  const label=data?.fieldLabel||s.sharedField?.name||'Liczba miejsc'
  const talks=conversation(person)
+ const allBlocked=!!(s.absoluteHolds?.[person]||!person&&s.rules?.all)
+ const liveRestriction=allBlocked?'Zakaz całej wysyłki':!person&&s.unsub?
+  (s.pending?'Rezygnacja · oczekuje na synchronizację':'Rezygnacja z wiadomości'):
+  merged?'Blokada marketingowa · scalenie':restricted?'Sprzeciw':''
  const opportunities=pipelineData().filter(r=>r.i===person&&!['Wygrane','Przegrane'].includes(r.stage))
  const memberships=(s.manualGroups||[]).flatMap((g,index)=>g.members.includes(directoryIdentity(person))?[btn('mergedGroup:'+index,esc(g.name),'flat')]:[])
  const links='<div class="mergeRelations">'+heading('Zachowane powiązania')+
@@ -4094,7 +4098,7 @@ function mergePreview(){
    a.alternate?row(esc(a.alternate),tag('Dodatkowy')):'',a.street?row(icon('pin'),esc(a.street)):'',
    row(tag(a.group),tag(b.group),spacer,'<strong data-capacity>'+esc(label)+' · '+records[capacity].berths+'</strong>'),links,
    '<details><summary>Zachowane wartości</summary>'+stack(...records.map(r=>esc(r.role)+' · '+esc(label)+' '+r.berths))+'</details>',
-   '<div class="warning">Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>'),confirmation
+   '<div class="warning">'+(liveRestriction?'<strong data-current-restriction>Obecnie · '+liveRestriction+'</strong><br>':'')+'Blokada marketingowa pozostaje aktywna. Scalenie nie wznawia wysyłki.</div>'),confirmation
  ]
 }
 function mergedHistory(person=0){
@@ -4419,10 +4423,18 @@ function daily(){
   const proposed=!task&&current.call
   const status=t(task?.result?'Wykonane':task?'Do wykonania':proposed?'Propozycja':current.group)
   const facts=[['user','Kontakt',person],['building','Firma',companyLink],['mail','E-mail',contactMail(i)?'<a class="agendaAddress" href="'+mailURL(i)+'">'+esc(contactMail(i))+'</a>':'—'],['phone','Telefon',phone?btn('contactCall:'+i,esc(phone),'flat agendaNumber'):'—']]
+  const opportunity=!i&&deals.find(r=>r.key==='primary')
+  const former=s.affiliation&&s.affiliation!=='Port'
+  const value=opportunity&&opportunity.value!=null?' · <span class="agendaValue">'+money(opportunity.value,opportunity.unit)+'</span>':''
+  const offerLink=link(31,offer+(former?' · '+t('Port (poprzednia firma)'):'')+value)
   if(dark){
    facts.push(['user','Właściciel',esc(owner||t('Nieprzypisane'))])
-   if(!i)facts.push(['archive','Powiązane',relatedOffer()])
+   if(!i)facts.push(['archive','Powiązane',offerLink])
    facts.push(['archive','Kategoria',t(task||proposed?'Telefon':'Wiadomość')],['date','Status',status])
+  }
+  if(!dark&&!i){
+   if(!former)facts.splice(3,0,['archive','Branża',t('Usługi portowe')])
+   facts.push(['wallet','Szansa',offerLink])
   }
   const contact='<dl class="agendaContact">'+facts.map(([key,label,value])=>'<div><dt>'+icon(key)+t(label)+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
   const rank=btn('rank:'+i,t('Priorytet')+' · '+t(current.priority),'rank rank'+levels.indexOf(current.priority))
@@ -4432,7 +4444,7 @@ function daily(){
   const description=task?esc(task.note||''):i?esc(people[i][2]):quote
   const responses=c.messages||[c.sent].filter(Boolean)
   const related=row(person,companyLink,i?'':relatedOffer())
-  const planBox=stack(list([t('Przypisane'),esc(owner||t('Nieprzypisane'))],['Termin',esc(agendaTime(when))],[t('Stan'),status]),link(32,t('Zadania')),link(33,t('Kalendarz')))
+  const planBox=stack(list([t('Przypisane'),esc(owner||t('Nieprzypisane'))],[t('Termin'),esc(agendaTime(when))],[t('Stan'),status]),link(32,t('Zadania')),link(33,t('Kalendarz')))
   const history=stack(row(ava(name),'<strong>'+esc(name)+'</strong>',spacer,esc(people[i][3])),i?esc(people[i][2]):quote,threadHistory(c),thread)
   const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||proposed?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
@@ -4779,7 +4791,7 @@ function reconcileDecisions(key){
  return {expected,recovered,missing,extra,equal}
 }
 function trialResult(key){
- if(key==='20261228')return '<span class="restoreWarning">36 brakujących usunięć</span>'
+ if(key==='20261228')return '<span class="restoreWarning">36 brakujących usunięć</span><small class="trialTime" title="Godzina kontroli">09:21</small>'
  const result=reconcileDecisions(key)
  if(!result)return 'Nie sprawdzono'
  const check=pairChecks(key)

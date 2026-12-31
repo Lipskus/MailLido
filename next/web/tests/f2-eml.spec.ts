@@ -394,3 +394,25 @@ test('41/59 · bezwzględna blokada wyprzedza wyjątek w zasadach i kwalifikacji
  await page.reload()
  await expect(page.locator('[name=exception]')).not.toBeChecked()
 })
+
+for(const office of [true,false])test('31 · zapisane porównanie a aktualna blokada po rezygnacji, biuro='+office,async({page})=>{
+ const merge='/f2/#/scalanie-duplikatow'
+ await page.goto(merge)
+ await page.locator('[name=confirm]').first().check()
+ await hit(page,'merge')
+ const live=page.locator('[data-current-restriction]')
+ await expect(live).toHaveText('Obecnie · Blokada marketingowa · scalenie')
+ const history=await page.locator('.mergeReview table').innerText()
+ if(office){
+  await page.goto('/f2/#/blokady-i-archiwum')
+  await page.getByText('Stary link · biuro@marina.example').click()
+ }else await page.goto('/f2/#/rezygnacja')
+ await expect(page.locator('main')).toHaveAttribute('data-screen','53')
+ await hit(page,'unsubscribe')
+ await expect(page.locator('main')).toContainText('Rezygnacja zapisana')
+ await page.goto(merge)
+ await page.reload()
+ await expect(live).toHaveText(office?'Obecnie · Blokada marketingowa · scalenie':'Obecnie · Rezygnacja z wiadomości')
+ expect(await page.locator('.mergeReview table').innerText()).toBe(history)
+ await expect(page.locator('[data-action=merge]')).toHaveCount(0)
+})

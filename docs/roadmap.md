@@ -4,7 +4,7 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920856) · 9/9 zadań, 679 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [66f901a](https://github.com/Lipskus/MailLido/actions/runs/52936600730) · 598/598 prób prototypu, **0/67 identycznych PNG**. [Foundation d2e4b16](https://github.com/Lipskus/MailLido/actions/runs/52942156914) · 9/9 zadań, 689 testów backendu, 16 CRM i 5 prób odzyskiwania i przekazania własności.
 
 ## Kolejność i warunki przejścia
 
@@ -2753,3 +2753,9 @@ W 26 plan Porty pokazuje liczbę zaplanowanych wiadomości i pojemność pozosta
 ### F2 · 33–34 i 43 · spotkanie i propozycja telefonu
 
 [28b5db1](https://github.com/Lipskus/MailLido/actions/runs/52940179680) · przeszło 606 z 607 prób. Test otwarcia zapisanego spotkania wskazał również propozycję telefonu. [Test kalendarza](../next/web/tests/f2.spec.ts#L199) rozróżnia przyciski spotkania i propozycji, sprawdza widoczność obu oraz tytuł ponownie otwartego spotkania przed zaproszeniem. Próby kolizji, odrzucenia niezapisanych zmian i przejścia do pustego tygodnia pozostają. Lokalnie 4/4 z dwoma profilami, anulowaniem i wynikiem telefonu. Wcześniejsze uruchomienia f983a05 i 049e7ea zawierają poprzedni selektor.
+
+### F2 · 04, 13, 55, 67 i F3 · potwierdzenie praw do katalogu
+
+[Foundation d2e4b16](https://github.com/Lipskus/MailLido/actions/runs/52942156914) · 9/9. Backend 689/689, w tym 10 nowych prób kontroli dostępu przy zapisie w katalogu v2. Usługa publiczna 46/46, CRM 16/16, odzyskiwanie i przekazanie 5/5, integracja 15 języków i zero prób SMTP. [Prototyp f983a05](https://github.com/Lipskus/MailLido/actions/runs/52940920849) · 607/608, ten sam selektor spotkania poprawiony w d2e4b16.
+
+Na 04 i 67 kwota prowadzi do właściwej szansy, a branża dotyczy aktualnej firmy. Na 13 porównanie zachowuje stan z chwili scalenia. Osobny komunikat pokazuje bieżącą blokadę, także po rezygnacji ze starszej wiadomości. Rezygnacja biura nie zmienia źródła blokady osoby. Na 55 godzina rozbieżności dla pary 20261228 odpowiada kontroli w 56. Próby lokalne 23/23, 31/31 i 11/11, zakresy częściowo się pokrywają. Pełne porównanie w CI pozostaje otwarte.

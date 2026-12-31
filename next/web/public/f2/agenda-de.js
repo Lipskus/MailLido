@@ -1,4 +1,8 @@
 export const agendaGerman={
+ "Branża": "Branche",
+ "Usługi portowe": "Hafendienstleistungen",
+ "Szansa": "Chance",
+ "Port (poprzednia firma)": "Port (vorherige Firma)",
  "Dzisiaj": "Heute",
  "Kontakty": "Kontakte",
  "Firmy": "Firmen",
