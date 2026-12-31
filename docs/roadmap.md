@@ -2215,3 +2215,7 @@ Dzwonek wskazuje nieprzeczytane pozycje i otwiera nagłówek powiadomień. Lupa 
 W 0ef0e73 wszystkie 59 prób odwiedziło łącznie 67 ekranów. Niezależny odczyt PNG potwierdził 59 identycznych powrotów po ustaniu komunikatów i animacji. W pierwszej klatce różniły się 34 pary. Na tablicy 29 po dodaniu prognozy udział dużych różnic wzrósł z 18,44% do 19,25%. Układ kart wymaga korekty.
 
 W [907f99e](https://github.com/Lipskus/MailLido/actions/runs/52893670820) backend przeszedł 476 testów. W przeglądarce zmiana hasła zwróciła 204, ale ponowne logowanie nie otworzyło kontaktów. Próbę przeniesiono do zadania odzyskiwania z osobnym procesem Django i kontrolą obu odpowiedzi logowania. Limity logowania pozostają bez zmian.
+
+### F2 · 19 i F3 · A3
+
+Na 29 karta oddziela kontrahenta od tytułu i nie powtarza firmy z nazwy szansy. Na 30 można wybrać przedział wartości w walucie każdej szansy. Przejście z tablicy zeruje przedział, aby filtr nie ukrył wskazanej karty. W e12b582 polecenie CI wybrało tylko dwa testy z konkretnego pliku. Próbę A3 przeniesiono bezpośrednio do tego pliku z wyłączonymi nagraniami i śladami. Wynik dwóch prób nie obejmował zmiany hasła.

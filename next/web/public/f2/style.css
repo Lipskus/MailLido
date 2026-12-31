@@ -3148,3 +3148,15 @@ header button[data-action="notify"][data-unread]:not([data-unread="0"])::after{
  border-radius:50%;background:#ffbb16;border:1px solid var(--bg);pointer-events:none
 }
 .searchDesk aside h2[tabindex="-1"]:focus-visible{outline-offset:3px}
+
+.salesBoard .boardName a{font-weight:750;color:inherit;line-height:1.22;overflow-wrap:anywhere}
+.salesBoard .boardName a:hover{text-decoration:underline}
+.salesBoard .box>.stack>.row:has(.boardParty){gap:.5em;align-items:flex-start;flex-wrap:nowrap}
+.salesBoard .boardParty{font-size:.94em;line-height:1.22;font-weight:600}
+.salesBoard.fiveStages>.stack>.box>.stack>.boardName{margin:.19em 0 .24em}
+.salesBoard .box>.stack>.boardName+.row{font-size:.98em}
+@media(min-width:1400px){
+ main[data-screen="30"] .dealList section>.stack>.row:first-child{gap:.44em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child select{padding-inline:.26em}
+ main[data-screen="30"] .dealList section>.stack>.row:first-child label:has([name=salesText]){flex:1 1 13em;min-width:12em}
+}
