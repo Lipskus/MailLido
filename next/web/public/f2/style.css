@@ -2939,3 +2939,25 @@ main.roomy [data-profile-pilot] :is(select,input:not([type=checkbox])){padding-b
  .scheduleDesk>section>.stack:first-child tbody td:nth-child(6)::before{content:"Maksimum"}
  .scheduleDesk>section>.stack:first-child button.flat{max-width:100%;padding-block:.55em}
 }
+
+.backupDesk>section .mint .row{align-items:flex-start;flex-wrap:nowrap}
+.backupDesk>section .mint .stack>div{margin-top:.25em}
+.backupDesk>section .mint svg,.restoreDesk aside>.stack>.between svg{color:var(--accent)}
+.restoreDesk aside .row .box h2 svg{color:var(--warn)}
+.restoreDesk aside .row .box [data-action=repairGuide]{margin-top:auto}
+@media(min-width:1200px){
+ main[data-screen="55"] .backupDesk aside .pairArchive:has(+.pairArchive)>.scroll{margin-top:.6em}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive{padding-top:.82em;margin-top:1.55em}
+ main[data-screen="55"] .backupDesk aside .pairArchive+.pairArchive>.scroll{margin-top:1.19em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child b{font-weight:500}
+ main[data-screen="55"] .backupDesk aside .pairArchive td button.current b{font-weight:700}
+ main[data-screen="55"] .backupDesk aside .pairArchive td .tag{background:color-mix(in srgb,var(--sel) 75%,var(--bg));font-weight:650}
+ main[data-screen="55"] .backupDesk aside .pairSummary>div{gap:.23em}
+ main[data-screen="56"] .restoreDesk>aside{padding-top:.65em}
+ main[data-screen="56"] .restoreDesk>aside>.stack>.between:first-child h2{font-size:1.55em}
+ main[data-screen="56"] .restoreDesk>aside>.stack>.stack>.row>.box:last-child>.stack{display:flex;flex-direction:column;height:100%;gap:.35em}
+ main[data-screen="56"] .restoreDesk>section>.stack{gap:.25em}
+ main[data-screen="56"] .restoreDesk .restoreSteps{margin-top:1em}
+ main[data-screen="56"] .restoreDesk .restoreSteps .event{padding-block:.12em}
+ main[data-screen="56"] .restoreDesk .restoreSteps .event>div{padding-block:.46em}
+}

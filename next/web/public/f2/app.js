@@ -35,6 +35,8 @@ const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+(Array.isArra
 const grid=(a,b,c='')=>'<div class="grid '+c+'"><section class="stack">'+a+'</section><aside class="stack">'+b+'</aside></div>'
 const ava=(name,c='')=>'<span class="avatar '+c+'">'+esc(name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</span>'
 const paths={
+ caution:'M12 3 2 21h20L12 3zM12 9v5M12 17v1',
+ secure:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  upload:'M4 16v4h16v-4M12 16V3m-6 6 6-6 6 6',
  bullets:'M4 5h1M4 12h1M4 19h1M9 5h12M9 12h12M9 19h12',
  numbers:'M3 4l2-1v6M3 9h4M3 15a2 2 0 1 1 4 0l-4 5h4M11 6h10M11 17h10',
@@ -3782,9 +3784,13 @@ function automation(){
  const right=stack(heading('Ustawienia'),extraPanel(35),heading('Kontrola przed wykonaniem'),list(['Kontakt',esc(directoryName())],['Firma',currentEmployer()],['Wynik',esc(ruleSummary())]),heading('Propozycja dla Ewy'),taskLine(),s.rejected?'Odrzucono propozycję':s.ruleApplied?link(32,'Przejdź do zadań'):row(s.task?link(32,'Powiąż istniejące zadanie'):btn('task','Przygotuj zadanie'),btn('reject','Odrzuć propozycję')))
  return head+triple(left,middle,right)
 }
+const historicalPair=key=>['20261227','20261226','20261225'].includes(key)
+function transferredPair(key){
+ return historicalPair(key)||!!s.pairSent?.[key]
+}
 function pairChecks(key){
  const trial=s.pairChecks?.[key]
- if(!trial||!s.pairSent?.[key])return null
+ if(!trial||!transferredPair(key))return null
  const decisions=reconcileDecisions(key)
  const removed=trial.expected.filter(x=>!trial.removed.includes(x))
  const unknown=trial.attempts.filter(x=>x.state==='unknown')
@@ -3792,6 +3798,7 @@ function pairChecks(key){
 }
 function releaseBlock(key){
  if(s.badRelease)return 'Niezgodne wersje usług.'
+ if(historicalPair(key))return 'Para archiwalna. Przygotuj bieżącą kopię obu usług przed aktualizacją.'
  if(!pairChecks(key)?.ok)return 'Wymagana pełna próba odtworzenia przesłanej pary.'
  if(s.spaceCheck?.key!==key)return 'Brak potwierdzenia wolnego miejsca.'
  if(s.spaceCheck.free<s.spaceCheck.required)return 'Brakuje '+(s.spaceCheck.required-s.spaceCheck.free)+' GB na aktualizację.'
@@ -3901,11 +3908,13 @@ function trialDetails(key){
  if(!result)return box(heading('Brak wyniku próby dla tej pary'),'Nie można wznowić wysyłki bez uzgodnienia dzienników.',controls,link(55,'Wybierz inną parę'))
  const {expected,recovered,missing,extra,equal}=result
  const checked=pairChecks(key)
- const checks=equal&&key.startsWith('DEMO-')?box(heading('Kontrola pary · izolacja'),
-  !s.pairSent?.[key]?'Najpierw prześlij obie kopie.':stack(
+ const checks=equal&&(historicalPair(key)||key.startsWith('DEMO-'))?box(heading('Kontrola pary · izolacja'),
+  !transferredPair(key)?'Najpierw prześlij obie kopie.':stack(
    row(btn('pairCheck:loss','Symuluj rozbieżności'),btn('pairCheck:clean','Porównaj zgodne kopie')),
    checked?stack('Brakujące usunięcia: '+checked.removed.length,'Nierozliczone próby: '+checked.unknown.length,
-    checked.ok?tag('Próba zgodna · izolacja'):'Porównaj wpisy z dziennikiem źródłowym. Nie ponawiaj wysyłek.',link(57,'Sprawdź wydania')):'')):''
+    checked.ok?tag('Próba zgodna · izolacja'):stack('Porównaj wpisy z dziennikiem źródłowym. Nie ponawiaj wysyłek.',
+    'Uzupełnij usunięcia: '+esc(checked.removed.join(', '))+'. Sprawdź u dostawcy próby: '+esc(checked.unknown.map(item=>item.id).join(', '))+'. Powtórz kontrolę w izolacji.'),
+    historicalPair(key)?'Archiwum · do aktualizacji potrzebna jest bieżąca para.':'',link(57,'Sprawdź wydania')):'')):''
  const rows=[...new Set([...expected,...recovered])].map(code=>[esc(code),expected.includes(code)?'Tak':'Nie',recovered.includes(code)?'Tak':'Nie',missing.includes(code)?'Brak':extra.includes(code)?'Poza zakresem':'Zgodna'])
  return stack(heading('Porównanie decyzji w izolacji · '+esc(key)),
   'Oczekiwano: '+expected.length+' · odczytano: '+recovered.length,
@@ -3979,8 +3988,8 @@ function backupDesk(){
   return stack(heading(label),'<small>'+prefix+'-'+key+'</small>',between('Utworzono',esc(created)),between('Rozmiar',size),between('Przesłano',esc(sent)),between('Weryfikacja',verification))
  }
  const pending='<div id="pendingBackup" class="warning" '+(s.backupDraft?'':'hidden')+'>'+backupDraftActions()+'</div>'
- const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint('Szyfrowanie kopii · symulacja<br>Klucz odzyskiwania przechowuj oddzielnie.'),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
- return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Prywatny CRM','5 GB')+summary('EDGE','Usługa rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'))+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
+ const settings=stack(heading('Harmonogram kopii zapasowych'),pending,select('frequency','Częstotliwość',['Codziennie','Co tydzień']),select('backupDay','Dzień tygodnia',['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']),input('time','Godzina uruchomienia','02:00','time'),heading('Przechowywanie'),input('retention','Okres przechowywania kopii (dni)','90','number'),heading('Miejsce docelowe'),select('storage','Typ magazynu',['Lokalny NAS','Drugi magazyn NAS',...Object.keys(remoteCopies)]),'<small id="backupEndpoint" hidden></small>',input('backupPath','Ścieżka kopii','/backup/maillido'),'<div class="probeRow">'+btn('testStorage','Testuj cel')+'<small id="backupProbe" aria-live="polite"></small></div>',mint(row(icon('secure'),stack('<b>Szyfrowanie kopii · symulacja</b>','Klucz odzyskiwania przechowuj oddzielnie.'))),'<div class="pairCommands">'+btn('save','Zapisz harmonogram')+btn('makePair','Wykonaj kopię próbnie','primary')+'</div>',s.log[55]?tag(esc(s.log[55])):'',link(54,'Stan systemu'))
+ return grid(settings,stack(archive('CRM','Kopie prywatnego CRM','5 GB'),archive('EDGE','Kopie usługi rezygnacji','2 MB'),box(between(heading(icon('database')+' Szczegóły wybranej pary · '+esc(key.startsWith('DEMO-')?key:pairTransfer(key,true).created.split(' ')[0])),'<small>Ostatni pełny transfer · '+esc(verified)+' · '+esc(transfer)+'</small>'),key.startsWith('DEMO-')&&!s.pairSent?.[key]?row(btn('transferPair',s.crmSent?.[key]?'Ponów transfer usługi rezygnacji':'Symuluj transfer pary'),s.crmSent?.[key]?'':btn('partialTransfer','Symuluj błąd transferu usługi rezygnacji')):'','<div class="pairSummary">'+summary('CRM','Kopia prywatnego CRM','5 GB')+summary('EDGE','Kopia usługi rezygnacji','2 MB')+stack(heading(icon('shield')+' Próba odtworzenia'),trialResult(key),esc(s.pairDest?.[key]||'Magazyn NAS'),key==='20261228'?'28 rezygnacji do uzgodnienia · 7 prób bez wyniku':historicalPair(key)?'Para archiwalna':'')+link(56,'Sprawdź parę kopii','primary')+'</div>')),'backupDesk')
 }
 function pairEvent(key,level,message){
  const time=new Date().toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})
@@ -4021,8 +4030,8 @@ function restoreDesk(){
  const filtered=s.restoreIssuesOnly?entries.filter(entry=>entry[1]!=='Info'):entries
  const log=!filtered.length?'<p>Brak rozbieżności w dzienniku tej pary.</p>':table('Czas|Poziom|Zdarzenie',filtered.map(([time,level,event])=>[time,level==='Info'?'<span class="infoLevel">Info</span>':level,event]))
  const logTitle=between(heading('Dziennik odtwarzania · izolacja'),btn('restoreIssues',s.restoreIssuesOnly?'Pokaż wszystkie ('+entries.length+')':'Tylko rozbieżności ('+entries.filter(entry=>entry[1]!=='Info').length+')','flat'))
- const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading('28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)+(entries.length?'<section class="pairHistory">'+stack(logTitle,log)+'</section>':'')
- return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag('Izolacja')),results),'backupDesk restoreDesk')
+ const results=known?stack('<small>Porównanie dzienników obu usług w środowisku izolowanym.</small>',checks,row(box(heading('Lista kontrolna'),'✓ Izolacja aktywna','✓ Prywatny CRM odtworzony','✓ Usługa rezygnacji bez adresów','✓ Kolejka wstrzymana','✓ Połączenia zewnętrzne wyłączone'),box(heading(icon('caution')+' 28 rezygnacji do uzgodnienia'),'Porównaj decyzje po identyfikatorach.','<a href="'+url(27)+'?restore=20261228">7 nieznanych wyników wysyłki</a>',btn('repairGuide',s.repairGuide?'Ukryj plan naprawy':'Pokaż plan naprawy','primary'))),s.repairGuide?mint('Porównaj dziennik usunięć z nowszą kopią, uzupełnij 36 braków i uzgodnij 28 decyzji po ID. Sprawdź 7 prób u dostawcy bez ponawiania. Powtórz kontrolę w izolacji.'):'' ,logTitle,log):trialDetails(key)+(entries.length?'<section class="pairHistory">'+stack(logTitle,log)+'</section>':'')
+ return grid(source,stack(between(heading('Weryfikacja odtwarzania · CRM-'+key+' ↔ EDGE-'+key),tag(icon('secure')+' Izolacja')),results),'backupDesk restoreDesk')
 
 }
 const salesStages=['Kontakt','Rozmowa','Oferta','Negocjacje','Wygrane','Przegrane']
@@ -5439,7 +5448,7 @@ function extra(a,k){
  case 'repairGuide':s.repairGuide=!s.repairGuide;break
  case 'pairCheck':{
   const key=s.backupKey
-  if(id!==56||!s.pairSent?.[key]||!reconcileDecisions(key)?.equal||!['loss','clean'].includes(k))return
+  if(id!==56||!transferredPair(key)||!reconcileDecisions(key)?.equal||!['loss','clean'].includes(k))return
   const loss=k==='loss'
   s.pairChecks??={}
   s.pairChecks[key]={expected:['D1','D2'],removed:loss?['D1']:['D1','D2'],attempts:[{id:'P1',state:loss?'unknown':'accepted'}]}

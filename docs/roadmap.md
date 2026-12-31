@@ -2079,3 +2079,7 @@ Testowy ekran 59 stosuje motyw i gęstość po odpowiedzi serwera. Pokazuje przy
 ### F2 · 24 · adresy nadawców na telefonach
 
 [489/489](https://github.com/Lipskus/MailLido/actions/runs/52883378277) oraz [491/491](https://github.com/Lipskus/MailLido/actions/runs/52883855761) prób funkcjonalnych przeszło, oba zadania przerwała kontrola wyglądu. Przy 360 i 390 px tekst przycisków dwóch skrzynek dzielił się wewnątrz adresu. Teraz do 850 px karta pokazuje pełny wiersz konta, limit z rezerwą i maksimum, osobno Reply-To i stan synchronizacji. Sprawdzono lokalnie tekst obu kont przy 320, 360, 390, 768, 851 i 900 px. Ponowny pomiar na GitHubie w toku.
+
+### F2 · 26 · kopie i odtwarzanie 55–57
+
+Archiwalne pary z 25–27 grudnia pozwalają po uzgodnieniu decyzji osobno sprawdzić usunięcia i nierozliczone próby. Plan naprawy wskazuje identyfikatory brakujących wpisów. Próba lokalna objęła każdą parę, błąd, ponowną kontrolę i przeładowanie. Archiwum nie odblokowuje kolejki ani aktualizacji. Uzupełniono [powiązania prób z testami](product-pl/f2-proby.md). Trwa kontrola GitHub Actions.

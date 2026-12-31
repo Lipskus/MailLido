@@ -61,3 +61,26 @@ test('26 · an isolated pair keeps transfer errors and earlier conflicts after a
  await expect(rows).toHaveCount(7)
  await expect(page.getByRole('button',{name:'Wznów kolejkę'})).toBeDisabled()
 })
+
+test('26 · verify each historical pair independently without releasing the queue or scheduling updates',async({page})=>{
+ const hit=(key:string)=>page.locator('[data-action="'+key+'"]').first().click()
+ const result=page.locator('.restoreDesk aside')
+ await page.goto('/f2/#/odtwarzanie')
+ for(const key of ['20261227','20261226','20261225']){
+  await page.selectOption('[name=restorePair]',key)
+  await expect(result).toContainText('Brak wyniku próby')
+  await hit('trialDecision:full')
+  await hit('pairCheck:loss')
+  await expect(result).toContainText('Uzupełnij usunięcia: D2')
+  await expect(result).toContainText('Sprawdź u dostawcy próby: P1')
+  await hit('pairCheck:clean')
+  await page.reload()
+  await expect(result).toContainText('Próba zgodna · izolacja')
+  await expect(page.getByRole('button',{name:'Wznów kolejkę'})).toBeDisabled()
+  await page.getByText('Sprawdź wydania').click()
+  await hit('checkSpace')
+  await expect(page.locator('#releaseGate')).toContainText('Para archiwalna')
+  await expect(page.locator('[data-action=scheduleDemo]')).toBeDisabled()
+  await page.goto('/f2/#/odtwarzanie')
+ }
+})
