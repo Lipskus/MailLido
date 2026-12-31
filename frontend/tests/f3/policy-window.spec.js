@@ -306,3 +306,60 @@ test('A3 · private settings reject stale changes and switched accounts',async({
   expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain('Pierwszy profil')
  }finally{server.kill()}
 })
+
+test('09–10 · CSV, stale preview and reload on the Django pilot',async({page,context})=>{
+ test.setTimeout(90000)
+ const password=randomUUID()
+ const server=spawn('../backend/.venv/bin/python',['tests/f3/policy_fixture.py'],{
+  env:{...process.env,PILOT_PASSWORD:password},stdio:['ignore','pipe','inherit']
+ })
+ try{
+  let origin
+  for await(const line of createInterface({input:server.stdout})){
+   if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+  }
+  expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+  const auth=async(action,username)=>{
+   const {csrfToken}=await (await context.request.get(origin+'/api/v1/auth/csrf/')).json()
+   const response=await context.request.post(origin+'/api/v1/auth/'+action+'/',{
+    headers:{'X-CSRFToken':csrfToken},data:username?{username,password}:{}
+   })
+   expect(response.ok()).toBeTruthy()
+  }
+  await auth('login','owner')
+  await page.goto(origin+'/f2/#/import-i-mapowanie')
+  const panel=page.locator('[data-csv-pilot]')
+  const status=panel.getByRole('status')
+  const csv='email,name,company,language\npilotcsv@port.example,Ewa,Port,pl\n'
+  await panel.locator('textarea').fill(csv)
+  await panel.locator('[data-import]').click()
+  await expect(status).toHaveText('Dodano 1 · pominięto 0.')
+  await expect(panel.locator('textarea')).toHaveValue('')
+  expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain('pilotcsv@')
+  await panel.locator('a').click()
+  const check=panel.locator('[data-preview]')
+  const confirm=panel.locator('[data-confirm]')
+  await check.click()
+  await expect(status).toHaveText('Do kosza 1 · pozostanie 0.')
+  const popup=page.waitForEvent('popup')
+  await page.evaluate(()=>{window.open(location.href,'_blank')})
+  const peer=await popup
+  await peer.locator('[data-preview]').click()
+  await expect(peer.locator('[data-confirm]')).toBeEnabled()
+  await confirm.click()
+  await expect(status).toContainText('Podgląd wygasł')
+  await expect(confirm).toBeDisabled()
+  await check.click()
+  await confirm.click()
+  await expect(status).toHaveText('Przeniesiono do kosza 1 · zachowano 0.')
+  await page.reload()
+  await check.click()
+  await expect(status).toHaveText('Przeniesiono do kosza 1 · zachowano 0.')
+  await expect(confirm).toBeDisabled()
+  await auth('logout')
+  await auth('login','viewer')
+  await page.reload()
+  await check.click()
+  await expect(status).toContainText('Brak uprawnień')
+ }finally{server.kill()}
+})

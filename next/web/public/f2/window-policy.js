@@ -371,3 +371,101 @@ export function connectPreferences(host,applyAppearance){
  reload.onclick=()=>{save.disabled=false;request(false)}
  request(false)
 }
+
+export function connectCsv(host,screen,entry,review){
+ if(!host||!policyPilot)return
+ const slot='pilot.csv.batch'
+ const base='/api/v2/legacy-csv/'
+ let key=sessionStorage.getItem(slot)
+ let preview
+ let pending=false
+ const importing=screen===9
+ host.innerHTML=importing?
+  '<h2>Dodaj osoby z CSV</h2><label>Wklej tabelę z nagłówkiem email,name,company,language<textarea rows="8" autocomplete="off" spellcheck="false" maxlength="500000"></textarea></label><p>Do 1000 wierszy. Istniejące adresy pomijamy. Użyj danych testowych.</p><div><button type="button" class="primary" data-import>Dodaj osoby</button></div>':
+  '<h2>Cofnij import</h2><p>Do kosza trafią tylko nowe osoby bez zmian i powiązań. Zachowamy też osoby objęte blokadą lub rezygnacją.</p><div><button type="button" data-preview>Sprawdź partię</button> <button type="button" data-confirm disabled>Przenieś do kosza</button></div>'
+ const status=document.createElement('p')
+ status.setAttribute('role','status')
+ const link=document.createElement('a')
+ link.href=importing?review:entry
+ link.textContent=importing?'Przejdź do kontroli partii':'Wróć do importu'
+ link.hidden=importing&&!key
+ host.append(status,link)
+ const field=host.querySelector('textarea')
+ const submit=host.querySelector('[data-import]')
+ const check=host.querySelector('[data-preview]')
+ const confirm=host.querySelector('[data-confirm]')
+ const count=n=>Number.isSafeInteger(n)&&n>=0
+ function busy(value){
+  pending=value
+  if(field)field.disabled=submit.disabled=value
+  if(check){
+   check.disabled=value||!key
+   confirm.disabled=value||!preview
+  }
+ }
+ if(!key&&!importing)status.textContent='W tej karcie nie ma partii do sprawdzenia.'
+ if(key&&importing){
+  busy(true)
+  status.textContent='W tej karcie zapisano numer partii. Nowy import zastąpi skrót do poprzedniej partii.'
+  const reset=document.createElement('button')
+  reset.type='button'
+  reset.textContent='Rozpocznij nową partię'
+  reset.onclick=()=>{
+   sessionStorage.removeItem(slot)
+   connectCsv(host,screen,entry,review)
+  }
+  host.append(reset)
+ }
+ async function run(action){
+  if(pending||!host.isConnected)return
+  if(importing&&!field.value.trim()){status.textContent='Wklej dane CSV.';return}
+  if(!key){
+   key=crypto.randomUUID()
+   sessionStorage.setItem(slot,key)
+  }
+  const body=importing?{csv:field.value,request_key:key,duplicate_policy:'skip'}:
+   action==='confirm'?{action,preview}:{action}
+  preview=undefined
+  busy(true)
+  status.textContent='Trwa sprawdzanie…'
+  try{
+   const token=await readToken()
+   if(!host.isConnected)return
+   const response=await fetch(importing?base:base+key+'/undo/',{
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':token},body:JSON.stringify(body)
+   })
+   if(!response.ok)throw new Error(String(response.status))
+   const data=await response.json()
+   if(!host.isConnected)return
+   if(importing&&count(data.created)&&count(data.skipped)){
+    field.value=''
+    status.textContent='Dodano '+data.created+' · pominięto '+data.skipped+'.'
+    link.hidden=false
+    return
+   }
+   if(!count(data.kept))throw new Error()
+   if(count(data.trashed)){
+    status.textContent='Przeniesiono do kosza '+data.trashed+' · zachowano '+data.kept+'.'
+    return
+   }
+   if(!count(data.eligible)||typeof data.preview!=='string')throw new Error()
+   if(data.eligible)preview=data.preview
+   status.textContent='Do kosza '+data.eligible+' · pozostanie '+data.kept+'.'
+  }catch(error){
+   status.textContent=({
+    400:'Sprawdź nagłówek i dane CSV.',
+    403:'Brak uprawnień. Sprawdź konto.',
+    404:'Nie znaleziono partii na tym koncie.',
+    409:importing?'Partia już istnieje. Sprawdź jej stan.':'Podgląd wygasł. Sprawdź partię ponownie.'
+   })[error.message]||'Nie udało się potwierdzić wyniku. Sprawdź partię lub ponów próbę.'
+   if(importing)link.hidden=false
+  }
+  busy(false)
+ }
+ if(importing)submit.onclick=()=>run('import')
+ else{
+  check.onclick=()=>run('preview')
+  confirm.onclick=()=>run('confirm')
+  busy(false)
+ }
+}

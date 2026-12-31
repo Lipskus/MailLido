@@ -4,7 +4,9 @@
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
-[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068719) · 648/648 prób prototypu, **0/67 identycznych PNG**, średnio 13,51% dużych różnic. [Foundation 5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068519) · 9/9 zadań, 703 testy backendu, 46 usługi publicznej, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+[Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [5a351e5](https://github.com/Lipskus/MailLido/actions/runs/52967068719) · 648/648 prób prototypu, **0/67 identycznych PNG**, średnio 13,51% dużych różnic. [Foundation 19f0107](https://github.com/Lipskus/MailLido/actions/runs/52970174435) · 9/9 zadań, 706 testów backendu, 46 usługi publicznej, 16 CRM i 5 prób odzyskiwania i przekazania własności.
+
+**F4 · pilotaż 09–10.** [Próby API](../backend/tests/test_legacy_csv.py) potwierdzają zachowanie zmienionych i powiązanych osób, sprzeciwów oraz blokad. Dodano interfejs do osobnej bazy testowej i próbę dwóch kart. Wynik przeglądarkowy w trakcie weryfikacji. Produkcyjne API v1 pozostaje bez cofania partii.
 
 ## Kolejność i warunki przejścia
 
@@ -2836,7 +2838,7 @@ Menu prowadzi do 67 widoków po numerze lub słowach nazwy. Obsługuje strzałki
 
 Na ekranie 14 podpis jest pod treścią. Ekran 25 pokazuje liczbę uruchomionych odbiorców i zachowuje cztery zatwierdzone EML po zmianie podpisu. Z kolejki 26 można wrócić do tej próbki. W lokalnym sprawdzeniu 8 ekranów przy 14 szerokościach od 360 do 1920 px po korektach nie wykryto zasłoniętych kontrolek, łamania słów w przyciskach ani nadmiarowej szerokości strony. W CI pozostają próby dla 768 i 1051 px oraz kontrola nagłówków na wszystkich trasach. Wynik geometrii menu nie przesądza o zgodności całego ekranu.
 
-[Próba 28de849](https://github.com/Lipskus/MailLido/actions/runs/52955333742) · 639/640. Po pominięciu adresu IT ekran 25 pokazywał liczbę osób dodanych do kolejki bez odrębnego licznika wysyłki. Dla tej symulacji rozdzielono 19/19 w kolejce i 0/19 wysłanych w pierwszym kroku. Test 14 sprawdza obie liczby po odświeżeniu. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52955333780) · 9/9, w tym 703/703 testów backendu.
+[Próba 28de849](https://github.com/Lipskus/MailLido/actions/runs/52955333742) · 639/640. Po pominięciu adresu IT ekran 25 pokazywał liczbę osób dodanych do kolejki bez odrębnego licznika wysyłki. Dla tej symulacji rozdzielono 19/19 w kolejce i 0/19 wysłanych w pierwszym kroku. Test 14 sprawdza obie liczby po odświeżeniu. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/52955333780) · 9/9, w tym 706/706 testów backendu.
 
 ### F2 · pomiar f3d3f47
 

@@ -1,6 +1,6 @@
 import {openWorkspace} from './session-store.js'
 import {agendaGerman} from './agenda-de.js'
-import {connectPreferences,connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
+import {connectCsv,connectPreferences,connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -1324,6 +1324,7 @@ function render(){
  if(id===14&&!denied)signaturePreview()
  if([44,46].includes(id)&&!denied)syncMailboxChoice()
  if(id===46&&!denied)previewSender()
+ if(policyPilot&&!denied&&[9,10].includes(id))connectCsv(root.querySelector("[data-csv-pilot]"),id,url(9),url(10))
  if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
  if(policyPilot&&!denied&&id===59)connectPreferences(root.querySelector("[data-profile-pilot]"),applyAccountAppearance)
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
@@ -6062,8 +6063,11 @@ function screen(n){
  case 7:return layout(companyOverview(),stack(heading('Dodaj aktywność'),tag('Aktywność dotyczy tylko firmy Port'),select('activityKind','Typ aktywności',['Telefon wychodzący','Telefon przychodzący','Spotkanie','Notatka']),input('activityContact','Numer / osoba','Centrala'),area('memo','Notatka'),select('activityResult','Wynik',['Nie podano','Ustalono dalsze kroki','Brak odpowiedzi','Zakończono rozmowę']),input('step','Kolejny krok'),row(input('date','Data','2025-01-24','date'),input('time','Godzina','12:30','time')),select('owner','Wykonawca',[adam,ewa]),save('Zapisz aktywność')))
  case 8:return layout(stack(between(heading(esc(s.fields[8]?.name||'Segmenty · Marina')),tag('Segment dynamiczny')),between(heading('Warunki segmentu'),select('segmentMode','Dopasowanie',['Wszystkie warunki','Dowolny warunek'])),
   '<div class="segmentRules">'+[select('country','Kraj',['Wszystkie','PL','DE']),select('language','Język',['Wszystkie','DE','PL','EN']),select('addressFilter','Adres e-mail',['Wszystkie','Z adresem','Bez adresu'])].map((control,index)=>'<div>'+control+btn('clearRule:'+index,'×','flat').replace('<button','<button aria-label="Wyczyść warunek · '+['Kraj','Język','Adres e-mail'][index]+'"')+'</div>').join('')+'</div>','<h2 id="segmentCount" aria-live="polite"></h2>',crm),stack(heading('Podsumowanie segmentu'),'<div id="segmentBreakdown" aria-live="polite"></div>',heading('Przykładowe osoby'),'<div id="segmentSample" class="stack"></div>',heading('Zapisz segment'),input('name','Nazwa','Marina PL i DE'),save('Zapisz segment'),link(21,'Sprawdź kwalifikację')))
- case 9:return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
- case 10:return importReview()
+ case 9:case 10:
+  if(policyPilot)return title(names[n-1],spacer,tag('Baza testowa'))+nav+'<section class="stack box" data-csv-pilot></section>'
+  if(n===10)return importReview()
+  return layout(stack(mappingToolbar(),table('Kolumna w pliku|Przykładowe wartości|Pole MailLido',importColumns.map((x,i)=>[check('include'+i,x,(s.mapDraft?.[i]||s.mapping?.columns[i]||x)!=='Pomiń'),[1,2,3].map(n=>importSource(n,'test'+n+'@port.example')[i]).join(', '),select('map'+i,'',[...importColumns,'Pomiń'],s.mapDraft?.[i]||s.mapping?.columns[i]||x,'Pole docelowe: '+x)]))),stack(heading('Ustawienia importu'),check('empty','Aktualizuj tylko puste pola',s.mapping?.empty??true),select('owner','Opiekun',[adam,ewa],s.mapping?.owner),btn('map','Sprawdź mapowanie','primary')))
+
  case 11:{
   const record=s.sharedField||{name:'Liczba miejsc',revision:0}
   const defs=definitions(record)
