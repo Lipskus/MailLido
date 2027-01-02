@@ -1,6 +1,6 @@
 # Pierwsze użycie MailLido · wyniki 59 prób
 
-2 stycznia 2027 · [Kod 20b28df](https://github.com/Lipskus/MailLido/commit/20b28df1184f7d53e78788b59b063777340110e7) · [Pierwsza próba](pierwsze-uzycie.md) · [Zadania dla uczestników](pierwsze-uzycie-plan.md) · [Zakres i wyłączenia](f2-proby.md) · [Roadmapa](../roadmap.md)
+2 stycznia 2027 · [Kod 8ab8a54](https://github.com/Lipskus/MailLido/commit/8ab8a54a989e0770586fdb15b42b532c8f0ca661) · [Pierwsza próba](pierwsze-uzycie.md) · [Zadania dla uczestników](pierwsze-uzycie-plan.md) · [Zakres i wyłączenia](f2-proby.md) · [Roadmapa](../roadmap.md)
 
 **Wszystkie 59 podstawowych prób interfejsu osiągnęło oczekiwany skutek.** W 52 nie użyłem numerowanego katalogu. W siedmiu katalog posłużył do wejścia w stany demonstracyjne. Wcześniejszy błąd zapisu stanowiska u innej osoby nie wystąpił po poprawce. Odbiór przez początkujących użytkowników pozostaje otwarty.
 
@@ -8,24 +8,27 @@
 
 Pracowałem na lokalnym prototypie z fikcyjnymi danymi w Chromium. Każda próba zaczynała się w nowej sesji w Poczcie. Zastąpiłem bezpośrednie otwieranie docelowych adresów w lokalnej kopii prób przejściami przez interfejs. Szukałem widocznego odnośnika, przycisku, modułu lub skrótu. Gdy nie znalazłem drogi, korzystałem z katalogu demonstracyjnego i oznaczałem to w wynikach. Po zakończeniu sprawdzałem widok po odświeżeniu i zapisany wynik tam, gdzie scenariusz go określał.
 
-To symulacja ekspercka wsparta Playwright. Znałem projekt i cele prób. Skrypt znał docelowe ekrany, nazwy pól oraz identyfikatory działań. Weryfikował też wynik po przejściu. Czas przebiegu, kolejność i liczba kliknięć automatu nie mierzą szybkości ani samodzielności człowieka. Odtworzone są podstawowe ścieżki F2, bez pełnego zakresu wariantów serwerowych i zewnętrznych usług. [Dziesięć dodatkowych testów](../../next/web/tests/f2-first-use.spec.ts) pozostaje w CI. Przejścia opisane w tabeli dotyczą oddzielnego przebiegu lokalnego.
+To symulacja ekspercka wsparta Playwright. Znałem projekt i cele prób. Skrypt znał docelowe ekrany, nazwy pól oraz identyfikatory działań. Weryfikował też wynik po przejściu. Czas przebiegu, kolejność i liczba kliknięć automatu nie mierzą szybkości ani samodzielności człowieka. Odtworzone są podstawowe ścieżki F2, bez pełnego zakresu wariantów serwerowych i zewnętrznych usług. [Trzynaście dodatkowych prób](../../next/web/tests/f2-first-use.spec.ts) pozostaje w CI. Przejścia opisane w tabeli dotyczą oddzielnego przebiegu lokalnego.
 
 |Wersja|Zaliczone próby UI|Punkty nawigacji|Użycia katalogu|Próby z katalogiem|
 |---|---:|---:|---:|---:|
 |3ddb069|59/59|166|25|21|
 |d3e6749|59/59|166|13|10|
 |20b28df|59/59|165|10|7|
+|1ad0851|59/59|165|10|7|
+|8ab8a54|59/59|165|10|7|
 
 Punkt nawigacji oznacza kontrolę dotarcia do ekranu, także gdy otworzył się automatycznie. W ostatnim przebiegu 86 punktów osiągnięto bezpośrednio lub przez automatyczne przejście, 49 przez moduły, 20 przez skróty, 10 przez katalog. W próbie 08 zamiast otwierania ekranu pierwszego dnia dodałem osobę przez Nowe → Kontakt. W pięciu miejscach osobno otworzyłem prywatny panel po wyjściu na stronę rezygnacji lub zaproszenia. Z publicznego widoku nie dodano odnośnika do panelu. Różnice wynikają ze zmian w programie oraz poznania dostępnych ścieżek.
 
-## Gdzie nadal łatwo się pomylić
+## Co się zmieniło i co sprawdzić z ludźmi
 
-W grupie 193 kliknięć wykonywanych przez wspólną funkcję testową 185 przycisków dało się jednoznacznie wskazać przez nazwę dostępną dla czytnika ekranu. W ośmiu przypadkach użyłem dodatkowego identyfikatora. Wynik nie obejmuje pól formularzy, wszystkich odnośników ani przycisków poza tą funkcją.
+W wersji 20b28df przy 185 ze 193 kliknięć wspólna funkcja mogła wybrać przycisk po jego jednoznacznej nazwie dostępnej dla czytnika ekranu. Po poprawkach w 8ab8a54 udało się to przy 193 ze 193 kliknięć. Funkcja odczytywała nazwę z docelowego przycisku i sprawdzała, czy pasuje wyłącznie do niego. Nie badano obsługi rzeczywistym czytnikiem. Wynik nie obejmuje pól formularzy, wszystkich odnośników ani przycisków poza tą funkcją.
 
-- **05 i 19.** Nazwa odbiorcy zawiera inicjały, a kwota na tablicy potrzebuje kontekstu etapu. W dalszej próbie trzeba sprawdzić, czy użytkownik rozpoznaje właściwy wiersz i walutę.
-- **52 i 58.** Akceptacja i odmowa powtarzają się przy uczestnikach. Polecenia eksportu i odłączenia powtarzają się przy różnych dostawcach. Do rozpoznania właściwej akcji potrzebny jest sąsiedni opis.
-- **Dane i uprawnienia.** Lokalna archiwizacja zachowuje dodaną osobę. Importowany wpis obsługuje korektę telefonu, nie pełną zmianę tożsamości. Dla nowego zadania przypisanie Ewie sprawdzono w jednej sesji. Między oddzielnymi profilami ten rodzaj zadania można zapisać tylko dla siebie. Nie dodano trwałego usuwania danych ani nowych uprawnień.
-- **Zakres dalszego badania.** Sprawdzić bez podpowiedzi wycofanie nowej firmy, usuwanie ostatniej osoby z grupy oraz przekazanie zadania drugiej osobie. Kryterium krytyczne pozostaje niezmienne. Każda zmiana innego rekordu niż wskazany blokuje odbiór.
+- **05 i 19.** Nazwa przycisku odbiorcy zawiera firmę zamiast zlepionych z nazwą inicjałów. Kwota na tablicy wskazuje portfel albo konkretny etap. W próbie 19 była to „8 000 PLN · Oferta”.
+- **52 i 58.** Akceptacja i odmowa wskazują uczestnika i adres. Pobranie zajętości, eksport i odłączenie wskazują dostawcę. Tę samą informację pokazują podpowiedzi po najechaniu.
+- **02 i 10.** Ręcznie dodany, jeszcze nieużywany kontakt można trwale usunąć po potwierdzeniu. Próba objęła anulowanie, usunięcie, zachowanie sąsiedniej osoby i odmowę usunięcia członka grupy. Nową firmę można zarchiwizować i przywrócić. W obu przypadkach dla adresu w archiwum sprawdzono blokadę wysyłki ręcznej.
+- **Dane i uprawnienia.** Lokalna archiwizacja zachowuje dodaną osobę. Importowany wpis obsługuje korektę telefonu, nie pełną zmianę tożsamości. Dla nowego zadania przypisanie Ewie sprawdzono w jednej sesji. Między oddzielnymi profilami ten rodzaj zadania można zapisać tylko dla siebie. Usuwanie w prototypie dotyczy lokalnej listy. Nie sprawdzano kasowania danych na serwerze.
+- **Zakres dalszego badania.** Sprawdzić z nowymi osobami bez podpowiedzi, czy odróżniają archiwizację od usunięcia, a także przećwiczyć wycofanie nowej firmy, usuwanie ostatniej osoby z grupy oraz przekazanie zadania drugiej osobie. Kryterium krytyczne pozostaje niezmienne. Każda zmiana innego rekordu niż wskazany blokuje odbiór.
 
 ## Przebieg zadanie po zadaniu
 

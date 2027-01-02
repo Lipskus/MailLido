@@ -10,11 +10,12 @@
 
 ## Priorytet od 02.01.2027 · pierwsze użycie
 
-**Aktualny wynik [20b28df](product-pl/pierwsze-uzycie-wyniki.md).** 59/59 lokalnych prób UI osiągnęło oczekiwany skutek. W 52 próbach wystarczyła nawigacja bez katalogu demonstracyjnego. Pozostałe siedem wykorzystywało go do logowania, pierwszego uruchomienia, zaproszeń, rezygnacji lub specjalnych widoków. Dziesięć dodatkowych testów przeszło zarówno na lokalnym serwerze, jak i w pliku offline. To symulacja ekspercka. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53291672030) i [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53291672109) w CI są sprawdzane oddzielnie.
+**[Wyniki 59 prób krok po kroku](product-pl/pierwsze-uzycie-wyniki.md) · [kod 8ab8a54](https://github.com/Lipskus/MailLido/commit/8ab8a54a989e0770586fdb15b42b532c8f0ca661).** W symulacji pierwszego użycia przeszło 59/59 prób. W 52 wystarczyła zwykła nawigacja. W siedmiu (03, 04, 16, 25, 27, 31, 35) użyto katalogu do wejścia w stany demonstracyjne. Po doprecyzowaniu informacji o odbiorcy, etapie, uczestniku i dostawcy kalendarza 193/193 sprawdzane kliknięcia dało się wykonać po jednoznacznej nazwie przycisku. Wcześniej było to 185/193.
 
-Trwa ponowna próba 59 scenariuszy po dodaniu usuwania omyłkowo utworzonego kontaktu, ochrony powiązań i archiwum nowych firm. Trzy dodatkowe próby lokalne przeszły, w tym blokada wysyłki na adres z archiwum.
-
-Dla prób 05, 19, 52 i 58 dodano do nazw i podpowiedzi przycisków firmę odbiorcy, etap sprzedaży, uczestnika oraz dostawcę kalendarza. Osobna próba sprawdza, czy odłączenie Google pozostawia Microsoft 365 dostępny.
+- **Kontakty i grupy.** Edycja nowej osoby zachowuje właściwy rekord po wyszukaniu i odświeżeniu. Sprawdzono szerokości 390 i 1366 px, korektę telefonu z importu, pustą grupę i wypisanie osoby bez usuwania kontaktu. Trwałe usunięcie omyłkowo dodanego, nieużywanego kontaktu wymaga potwierdzenia. Powiązania blokują usunięcie.
+- **Archiwum i zadania.** Sprawdzono przywrócenie nowej firmy i osoby, blokadę wysyłki do archiwum, powrót do rozmowy i zakończenie zadania dla nowej osoby w jednej sesji. Między oddzielnymi profilami ten typ zadania można przypisać tylko sobie.
+- **Weryfikacja.** Lokalnie przeszły 62 testy, w tym 13 prób pierwszego użycia powtórzonych również w samodzielnym HTML. [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53292811067) 9/9. Raporty JUnit zawierają 719 testów backendu i 46 usługi publicznej, bez ubytków wobec 20b28df. Dodatkowo przeszło 17 prób CRM, 5 odzyskiwania i 3 interfejsu produktu. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53292811052) w toku.
+- **Do odbioru z użytkownikami.** [Próba bez podpowiedzi](product-pl/pierwsze-uzycie-plan.md) z naciskiem na usunięcie i archiwizację, ostatnią osobę w grupie oraz przekazywanie zadania. Osobno pozostają warianty serwerowe F3 i odbiór wizualny F2.
 
 ### Historia zmian
 
