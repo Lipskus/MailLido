@@ -12,7 +12,7 @@
 
 - UX1. Przebudowano wyszukiwanie, zaznaczenia, sortowanie i filtry bieżącej strony. Statusy blokad i sprzeciwów są nadal widoczne. Zachowano pierwotne uprawnienia.
 - UX2. Na otwartej karcie skrócono nawigację. Konto rozwija motyw, sesje i dostępne opcje administracyjne. Firmy są w zakładce nad tabelą. Zmieniono ikony, kolumny, odstępy i pola obu motywów.
-- UX3. Animacje menu, filtrów, zaznaczenia i panelu respektują ograniczenie ruchu. Próba lokalna obejmuje też zamknięcie menu przez Escape, powrót ze szkicem, sortowanie dat i zapis telefonu. [Pomiary UX1–UX3](product-pl/motywy.md) po korekcie szerokości tabeli i menu w 9 rozmiarach. Udział pikseli przekraczających próg spadł z 10,46% do 7,28% dla jasnego i z 14,54% do 8,60% dla ciemnego. Weryfikacja CI w toku, odbiór 1:1 otwarty.
+- UX3. Animacje menu, filtrów, zaznaczenia i panelu respektują ograniczenie ruchu. Próba lokalna obejmuje też zamknięcie menu przez Escape, powrót ze szkicem, sortowanie dat i zapis telefonu. [Pomiary UX1–UX3](product-pl/motywy.md) po korekcie szerokości tabeli i menu w 9 rozmiarach. Udział pikseli przekraczających próg spadł z 10,46% do 7,28% dla jasnego i z 14,54% do 8,60% dla ciemnego. Pierwszy przebieg wykazał nieaktualną nazwę przycisku dodawania w próbie CRM. Zaktualizowano też ścieżki do dziennika i wylogowania. Ponowna weryfikacja CI w toku, odbiór 1:1 otwarty.
 
 ## F3 · wygląd konta · 02.01.2027
 
