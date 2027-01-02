@@ -10,7 +10,11 @@
 
 ## UX10 · Plan i terminy · 02.01.2027
 
-[6 makiet UX10](product-pl/ux10/) · wdrożenie w toku. Zadania 32, kalendarz 33 i spotkanie 34 wykorzystują istniejące terminy, zakres widoczności skrzynek i kontrole wersji. Bez migracji.
+[Galeria UX10](product-pl/ux10/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux10) · [Foundation 3747067](https://github.com/Lipskus/MailLido/actions/runs/53325350893) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53325350895)
+
+- Pilot CRM obejmuje zadania 32 pod `/crm/#plan`, kalendarz 33 pod `/crm/#calendar` i szczegóły wpisu 34. Użytkownik może zmieniać wykonawcę i termin, sprawdzić widoczne kolizje, pobrać ICS i przygotować osobną wiadomość w Poczcie. Bez migracji.
+- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości w obu motywach, zmianę kolorów systemowych, ograniczenie ruchu oraz regresje UX5–UX9. [Foundation API](https://github.com/Lipskus/MailLido/actions/runs/53324181867) przeszło 9/9 kontroli.
+- Odbiór 1:1 otwarty. Duże różnice RGB przy progu 40 zajmują 5,74–15,65% pikseli. Najwięcej w ciemnym miesiącu. [Dalsze prace S3 i S4](product-pl/ux10/README.md#zakres-odbioru) obejmują m.in. odpowiedzi uczestników i historię zmian zaproszeń. Nowe pary makiet ma 27 z 67 ekranów. Następny etap UX11 obejmuje automatyzacje i raporty 35–39.
 
 ## UX9 · sprzedaż · 02.01.2027
 
@@ -18,7 +22,7 @@
 
 - Pilot `/crm/#sales` obejmuje tablicę 29, listę 30 i kartę szansy 31. Działa przeciąganie kart, wybór etapu z menu, przejście z sumy do listy dla etapu i waluty, zmiana wyniku, zadania z osobnym wykonawcą oraz odświeżenie po konflikcie edycji. UX9 nie wymaga migracji.
 - 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusze sprzedaży. Przeszły regresje UX5–UX8. Foundation dla kodu 86a85ff przeszło 9/9 kontroli. Osobna próba prototypu trwała podczas zapisu.
-- Odbiór 1:1 pozostaje otwarty. Różnice RGB przy progu 40 wynoszą 6,83–12,29%. W inwentaryzacji 24 z 67 ekranów mają pary nowych makiet. [Ograniczenia pilota i dalsze próby](product-pl/ux9/README.md#zakres-odbioru). Kolejny etap UX10 obejmuje plan i terminy 32–34.
+- Odbiór 1:1 pozostaje otwarty. Różnice RGB przy progu 40 wynoszą 6,83–12,29%. Po UX9 pary nowych makiet miały 24 z 67 ekranów. [Ograniczenia pilota i dalsze próby](product-pl/ux9/README.md#zakres-odbioru). Plan i terminy opisuje UX10 powyżej.
 
 ## UX8 · kreator kampanii · 02.01.2027
 
