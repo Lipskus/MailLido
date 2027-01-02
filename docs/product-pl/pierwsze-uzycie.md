@@ -2,6 +2,8 @@
 
 2 stycznia 2027 · [prototyp 2dadbbb](https://github.com/Lipskus/MailLido/commit/2dadbbb4d9f9942830ec2aa6683a223860abd55e) · [Plan prób](pierwsze-uzycie-plan.md) · [Roadmapa](../roadmap.md)
 
+> [Ponowna próba po poprawkach i wyniki 01–59](pierwsze-uzycie-wyniki.md). Poniższe obserwacje dotyczą wersji sprzed zmian.
+
 **Wstrzymać odbiór edycji kontaktów.** Można znaleźć właściwą osobę, kliknąć jej nazwisko i zapisać stanowisko komuś innemu. To najważniejszy problem przed dalszym dopracowaniem wyglądu.
 
 ## Co sprawdziłem

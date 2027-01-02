@@ -10,6 +10,10 @@
 
 ## Priorytet od 02.01.2027 · pierwsze użycie
 
+**Aktualny wynik [20b28df](product-pl/pierwsze-uzycie-wyniki.md).** 59/59 lokalnych prób UI osiągnęło oczekiwany skutek. W 52 próbach wystarczyła nawigacja bez katalogu demonstracyjnego. Pozostałe siedem wykorzystywało go do logowania, pierwszego uruchomienia, zaproszeń, rezygnacji lub specjalnych widoków. Dziesięć dodatkowych testów przeszło zarówno na lokalnym serwerze, jak i w pliku offline. To symulacja ekspercka. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53291672030) i [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53291672109) w CI są sprawdzane oddzielnie.
+
+### Historia zmian
+
 [Wyniki symulacji na 2dadbbb](product-pl/pierwsze-uzycie.md) · [Plan zadań bez instrukcji dla 59 scenariuszy](product-pl/pierwsze-uzycie-plan.md)
 
 Wstrzymujemy dalsze dopasowanie pikseli na czas oceny użyteczności. Po kliknięciu nowej osoby edytor pozwolił zmienić stanowisko Marty. Błędne otwarcie karty powtórzono przy szerokości 390 px. Najpierw zabezpieczyć tożsamość osoby przy zapisie i porównać obie karty po odświeżeniu. Następnie sprawdzić wycofanie kontaktu, usuwanie pojedynczej osoby z grupy i zlecanie zadania dla nowego kontaktu. Badanie z nowymi użytkownikami pozostaje do wykonania. Dotychczasowe CI dotyczy działania prototypu, nie samodzielności użytkowników.
