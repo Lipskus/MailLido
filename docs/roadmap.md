@@ -8,6 +8,12 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## Priorytet od 02.01.2027 · pierwsze użycie
+
+[Wyniki symulacji na 2dadbbb](product-pl/pierwsze-uzycie.md) · [Plan zadań bez instrukcji dla 59 scenariuszy](product-pl/pierwsze-uzycie-plan.md)
+
+Wstrzymujemy dalsze dopasowanie pikseli na czas oceny użyteczności. Po kliknięciu nowej osoby edytor pozwolił zmienić stanowisko Marty. Błędne otwarcie karty powtórzono przy szerokości 390 px. Najpierw zabezpieczyć tożsamość osoby przy zapisie i porównać obie karty po odświeżeniu. Następnie sprawdzić wycofanie kontaktu, usuwanie pojedynczej osoby z grupy i zlecanie zadania dla nowego kontaktu. Badanie z nowymi użytkownikami pozostaje do wykonania. Dotychczasowe CI dotyczy działania prototypu, nie samodzielności użytkowników.
+
 ## Dwa pakiety prac
 
 1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. Poprawki obejmują wybór źródła danych na 13, zmianę partii na 26, wyszukiwanie telefonu na 30, odróżnianie kopii z tej samej sekundy na 55 i przechodzenie między sprawami na 67.
