@@ -81,12 +81,13 @@ export function RecordPage({
   const page = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const trigger = opener.current;
+    const record = page.current;
     const top = window.scrollY;
     page.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     return () => {
       queueMicrotask(() => {
-        if (trigger?.isConnected) {
+        if (!record?.isConnected && trigger?.isConnected) {
           trigger.focus({ preventScroll: true });
           window.scrollTo(0, top);
         }

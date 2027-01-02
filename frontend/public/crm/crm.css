@@ -45,3 +45,87 @@ tr.picked{background:#e5f7ef;box-shadow:inset 3px 0 var(--green)}
 aside>a[target]{font-size:14px;justify-self:start}
 
 .taskList,.taskRow{display:grid;gap:8px}.taskRow{padding:10px 12px;border-left:3px solid var(--green);background:#f4f8f6}.taskRow button{justify-self:start}.taskList summary{cursor:pointer;color:var(--green);font-weight:600}
+
+/* Account theme. Keep real CRM controls and all permission-dependent sections. */
+body{--paper:#fff;--rail:#f5f8fb;--card:#fff;--field:#fff;--sub:#f1f5f9;--edge:#98a6b8;--active:#d3f8e5;--mint:#005431;--pick:#e3faf3;--soft:#435269;--ink:#0d1421;--line:#d4dce6;--green:#007347;background:var(--paper);color:var(--ink)}
+html[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body{--paper:#0d151f;--rail:#09121d;--card:#172433;--field:#111c29;--sub:#1b2b3c;--edge:#70879f;--active:#004332;--mint:#a6fbd1;--pick:#0a342f;--soft:#bdd1e5;--ink:#f4f7fc;--line:#3b4e62;--green:#70efb0}
+[data-theme=dark] [role=alert]{color:#ffabb2}
+header{background:var(--rail)}
+button,input,textarea,select{background:var(--field);border-color:var(--edge)}
+input[readonly],article,.taskRow{background:var(--sub)}
+button:hover,tr:hover,tr.picked{background:var(--pick)}
+.primary{background:#007c4e}
+.primary:hover{background:#006840}
+aside{background:var(--card)}
+th{color:var(--soft);background:var(--paper);font-weight:550}
+.record{color:var(--ink);font-weight:700}
+:focus-visible{outline:2px solid var(--green)}
+.theme{gap:4px;color:var(--soft)}
+.theme select{color:var(--ink)}
+.initials{display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;width:42px;height:42px;flex:none;margin-right:12px;background:var(--active);color:var(--mint);font-weight:600}
+tr:nth-child(3n+1):not(.picked) .initials{background:#daebff;color:#123963}
+tr:nth-child(3n+2):not(.picked) .initials{background:#e8e4fa;color:#413963}
+[data-theme=dark] tr:nth-child(3n+1):not(.picked) .initials{background:#17395c;color:#cfe7ff}
+[data-theme=dark] tr:nth-child(3n+2):not(.picked) .initials{background:#382960;color:#efeaff}
+main[data-section=contacts] td:first-child{min-width:190px}
+main[data-section=contacts] .record{max-width:calc(100% - 55px);vertical-align:middle}
+.person,.shortcuts{display:flex;align-items:center}
+.person .initials{width:clamp(46px,5vw,78px);height:clamp(46px,5vw,78px);font-size:clamp(17px,1.8vw,27px)}
+.person h2{font-size:clamp(21px,1.9vw,30px);letter-spacing:-.03em}
+.person small{color:var(--soft);font-size:16px}
+.person [data-do=cancel]{margin-left:auto;align-self:start;border:none;background:none;font-size:0;flex:none}
+.person [data-do=cancel]::after{content:'×';font-size:26px;line-height:1;color:var(--soft)}
+.shortcuts{border-bottom:1px solid var(--line);gap:10px}
+.shortcuts button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-size:17px}
+.shortcuts button[aria-current]{color:var(--green);border-color:currentColor;font-weight:650}
+#edit label{font-size:16px}
+#edit :is(input,select){min-height:44px;font-size:17px}
+#edit .primary{min-height:50px;font-size:17px}
+header img{width:150px;height:auto}
+[data-theme=dark] header img{display:none}
+[data-theme=dark] header a::before{content:"MailLido";color:var(--ink);font-weight:700;font-size:26px}
+[data-theme=dark] header a{text-decoration:none;display:flex;align-items:center;gap:9px}
+[data-theme=dark] header a::after{content:"";order:-1;background:linear-gradient(145deg,#55f2c4,#008554);width:36px;height:26px;clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%)}
+@media(min-width:1100px){
+ main:has(>header){--rail-width:clamp(196px,14.8vw,245px);padding-left:var(--rail-width)}
+ header{position:fixed;inset:0 auto 0 0;width:var(--rail-width);border-right:1px solid var(--line);padding:24px 10px 14px;flex-flow:column nowrap;align-items:stretch;overflow:auto;gap:7px;overflow-wrap:anywhere}
+ header a{margin:0 12px 30px}
+ header button{background:transparent;text-align:left;font-size:17px;min-height:46px;font-weight:500;display:flex;align-items:center;gap:16px}
+ header button.active{background:var(--active);color:var(--mint);box-shadow:none;border-radius:7px;font-weight:700}
+ header :is(.theme,strong,span:not(.space)){margin-inline:10px}
+ header strong{padding-top:16px;border-top:1px solid var(--line)}
+ main[data-section=contacts]{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,35vw,640px);align-items:start;grid-template-rows:auto auto auto 1fr}
+ main[data-section=contacts]>:not(header,.layout){grid-column:1}
+ main[data-section=contacts] .layout{display:contents}
+ main[data-section=contacts] .layout>section{grid-column:1;padding-inline:16px}
+ main[data-section=contacts] aside{grid-area:1/2/12/3;position:sticky;top:0;height:100dvh;overflow:auto;padding:28px 20px;gap:18px}
+ main[data-section=contacts] h1{width:100%;letter-spacing:-.04em;font-size:36px;margin-block:8px}
+ main[data-section=contacts] .bar{align-items:flex-end;border:none}
+ main[data-section=contacts] #search{align-items:flex-end;flex:1;min-width:min(100%,440px)}
+ main[data-section=contacts] #search label:first-child{flex:1}
+ main[data-section=contacts] td{padding:12px 9px;font-size:15px}
+ main[data-section=contacts] th{padding:12px 9px}
+}
+@media(max-width:600px){.shortcuts{gap:2px}.shortcuts button{font-size:15px;padding:8px}aside{padding:14px}header{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:no-preference){
+ body,header,aside,tr,td,th,button,input,select,textarea,article,.taskRow{transition:background-color .18s,color .16s,border-color .18s,box-shadow .16s}
+ aside .person,#edit{animation:open-card .22s ease-out}
+ header button.active,.shortcuts [aria-current]{animation:choose .16s ease-out}
+ tr.picked{animation:highlight .22s ease-out}
+}
+@keyframes open-card{from{opacity:.55;transform:translateX(12px)}}
+@keyframes choose{from{transform:scale(.94)}}
+@keyframes highlight{from{box-shadow:inset 0 0 transparent}}
+.directory-tabs{width:100%;margin-bottom:8px}
+.directory-tabs button{font-size:19px;padding:8px 18px}
+header button svg{flex:none}
+@media(max-width:1099px){header button svg{display:none}}
+@media(min-width:1100px){
+ main[data-section=contacts] .bar{padding:14px 20px;gap:12px}
+ main[data-section=contacts] h1{margin-block:6px 0}
+ main[data-section=contacts] #search label:first-child{min-width:120px}
+ main[data-section=contacts] .bar :is(select,input,button:not(.shortcuts button)){min-height:44px}
+ main[data-section=contacts] td{font-size:16px}
+ main[data-section=contacts] .record{font-size:17px}
+}

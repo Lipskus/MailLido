@@ -297,6 +297,7 @@ export function Contacts({
             setScope("");
             setAdding(false);
           }
+          setSelected("");
           setSection(value);
           history.replaceState(null, "", `#contacts?section=${value}`);
           setOffset(0);
@@ -905,7 +906,7 @@ export function Contacts({
                 {contacts.data?.results.map((contact) => (
                   <tr
                     key={contact.id}
-                    data-current={contact.id === person?.id}
+                    data-current={contact.id === (selected || person?.id)}
                     onClick={() => focusRow(contact.id)}
                     onFocus={() => focusRow(contact.id)}
                   >

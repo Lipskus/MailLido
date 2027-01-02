@@ -1,3 +1,4 @@
+import {navIcons,picker,syncTheme,clearAppearance} from './appearance.js'
 const root=document.querySelector('main')
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(a,t,cls='')=>'<button type="button" class="'+cls+'" data-do="'+a+'">'+esc(t)+'</button>'
@@ -63,6 +64,7 @@ function resumePreview(){
  return focused
 }
 function reset(){
+ clearAppearance()
  resumePreview()
  sessionVersion++
  parentList=null
@@ -137,6 +139,9 @@ async function session(){
  if(result.mfa_required)return auth(true)
  if(!result.username)throw Error('session')
  user=result
+ let themeError=''
+ await syncTheme(api,text=>{themeError=text})
+ if(token!==epoch)return
  const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
  if(location.hash==='#tasks'){section='tasks';recoverTaskOrigin()}
  else if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
@@ -155,6 +160,7 @@ async function session(){
   }
  }
  await directory()
+ if(themeError&&user===result)tell(themeError)
  if(route){
   try{await openRecord(route[2])}
   catch(e){if(e.code!==404)throw e;tell('Rekord niedostępny.')}
@@ -162,8 +168,27 @@ async function session(){
 }
 function shell(content){
  const nav=[['contacts','Kontakty'],['companies','Firmy'],['tasks','Zadania'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
- root.innerHTML='<header><a href="/">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
- '<span class="space"></span><strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
+ root.dataset.section=section
+ root.innerHTML='<header><a href="/" aria-label="MailLido">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
+ '<span class="space"></span>'+picker()+'<strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
+ navIcons(root.querySelector('header'))
+ if(['contacts','companies'].includes(section)){
+  const heading=root.querySelector('.bar h1')
+  const tabs=document.createElement('nav')
+  tabs.className='shortcuts directory-tabs'
+  tabs.setAttribute('aria-label','Rodzaj kontaktu')
+  for(const [key,label] of [['contacts','Osoby'],['companies','Firmy']]){
+   const tab=document.createElement('button')
+   tab.type='button'
+   tab.textContent=label
+   tab.setAttribute('aria-label',label+' w katalogu')
+   if(section===key)tab.setAttribute('aria-current','page')
+   else tab.dataset.do=key
+   tabs.append(tab)
+  }
+  heading.after(tabs)
+ }
+
 }
 async function recipientPanel(retry){
  const panel=root.querySelector('#recipientState')
@@ -295,6 +320,7 @@ async function directory(message=''){
   const cells=sessions?[date(r.created_at),r.current?'Bieżąca':'Inna sesja',r.current?'—':btn('revoke:'+i,'Odwołaj')]:
   audit?[date(r.created_at),esc(r.actor__username),esc(r.action),esc(r.target_id)]:
   [btn('open:'+i,r.name||r.email,'record'),...(companies?[esc(r.website),esc(r.industry),r.contacts]:[esc(r.company),esc(r.email),esc(r.language.toUpperCase()),r.outbound_blocked?'Blokada':r.suppressed?'Sprzeciw':'—'])]
+  if(section==='contacts')cells[0]='<span class="initials" aria-hidden="true">'+initials(r.name||r.email)+'</span>'+cells[0]
   return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
@@ -343,6 +369,9 @@ let taskRows=[]
 function companyTasks(tasks){
  return list('Zadania',tasks.map(d=>'<p>'+esc(d.title)+'</p>'))
 }
+function initials(name){
+ return esc(String(name||'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase())
+}
 function detail(r={},history){
  selected=r.id;revision=r.revision;dirty=false
  const company=section==='companies'
@@ -371,6 +400,41 @@ function detail(r={},history){
  if(hash)side.insertAdjacentHTML('afterbegin','<a href="'+hash+'" target="_blank" rel="noopener">Otwórz w nowej karcie ↗</a>')
  for(const form of side.querySelectorAll('form')){
   if(canWrite()&&!form.querySelector('[type=reset]'))form.insertAdjacentHTML('beforeend','<button type="reset" hidden>Wycofaj zmiany</button>')
+ }
+ if(!company&&r.id){
+  const heading=side.querySelector('h2')
+  heading.insertAdjacentHTML('beforebegin','<div class="person"><span class="initials" aria-hidden="true">'+initials(r.name||r.email)+'</span><div></div></div>')
+  const title=side.querySelector('.person')
+  title.lastChild.append(heading)
+  if(r.company)heading.insertAdjacentHTML('afterend','<small>'+esc(r.company)+'</small>')
+  const close=side.querySelector('[data-do=cancel]')
+  close.setAttribute('aria-label','Zamknij')
+  title.append(close)
+  side.prepend(title)
+  const links=document.createElement('nav')
+  links.className='shortcuts'
+  links.setAttribute('aria-label','Karta kontaktu')
+  for(const [text,selector] of [['Dane','#edit'],['Historia','#contactEvents'],['Zadania','.taskList']]){
+   const destination=side.querySelector(selector)
+   if(!destination)continue
+   const jump=document.createElement('button')
+   jump.type='button'
+   jump.setAttribute('aria-label',text+' kontaktu')
+   jump.textContent=text
+   if(text==='Dane')jump.setAttribute('aria-current','location')
+   jump.onclick=()=>{
+    links.querySelector('[aria-current]')?.removeAttribute('aria-current')
+    jump.setAttribute('aria-current','location')
+    destination.tabIndex=-1
+    destination.focus({preventScroll:true})
+    destination.scrollIntoView({block:'nearest'})
+   }
+   links.append(jump)
+  }
+  title.after(links)
+  const edit=side.querySelector('#edit')
+  links.after(edit)
+  side.scrollTop=0
  }
  side.scrollIntoView({block:'nearest'})
 }
@@ -831,6 +895,9 @@ root.addEventListener('reset',e=>{
  if(reset)reset.hidden=true
  dirty=!!root.querySelector('form[data-dirty]')
  if(!root.querySelector('[data-do=reload]'))tell('')
+})
+root.addEventListener('change',e=>{
+ if(e.target.id==='theme-picker')void syncTheme(api,tell,e.target.value)
 })
 root.addEventListener('input',e=>{
  const form=e.target.form
