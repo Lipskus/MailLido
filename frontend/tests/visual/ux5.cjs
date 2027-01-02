@@ -16,14 +16,14 @@ fs.mkdirSync(dir,{recursive:true})
  const titles=['Termin prezentacji','Oddzwonić do klienta','Wysłać wycenę','Omówienie oferty','Prezentacja','Telefon','Pytanie o wdrożenie','Aktualizacja umowy','Status realizacji','Materiały marketingowe','Spotkanie podsumowujące','Dostęp do panelu']
  const previews=['Dzień dobry, czy możemy przesunąć prezentację…','Proszę o kontakt w sprawie finalizacji oferty…','W załączeniu przesyłam aktualną wycenę dla…','Czy możemy spotkać się w przyszłym tygodniu…','Przesyłam finalną wersję prezentacji do wglądu…','Proszę o krótki telefon w sprawie współpracy…','Czy możecie potwierdzić dostępne terminy wdrożenia?','Czy możemy nanieść drobne zmiany w umowie?','Jaki jest obecny status zamówienia?','Przesyłam nowe materiały do kampanii…','Proponuję spotkanie podsumowujące projekt…','Proszę o nadanie dostępu do panelu dla nowego…']
  const data=names.map((name,i)=>({id:String(i),mailbox_id:'b',revision:1,assignee_id:1,subject:titles[i],summary:{name,company:firms[i],sender:name.split(' ')[0].toLowerCase()+'@'+firms[i].toLowerCase()+'.pl',text:previews[i],time:'2025-01-16T'+'09:08 08:55 08:49 08:32 08:24 08:17 08:10 08:05 07:58 07:52 07:46 07:39'.split(' ')[i]}}))
- let theme='dark',folder,fail=false,patches=[],sent=[]
+ let theme='dark',folder,fail=false,patches=[],sent=[],uploads=[],query
  page.on('dialog',d=>d.accept())
  await page.route('**/*',async r=>{
   const u=new URL(r.request().url()),path=u.pathname.slice(8)
   if(u.pathname.startsWith('/crm/'))return r.fulfill({path:'public'+u.pathname+(u.pathname.endsWith('/')?'index.html':'')})
   if(path==='account/theme/'&&r.request().method()==='PUT')theme=r.request().postDataJSON().theme
   if(path==='conversations/'){
-   folder=u.searchParams.get('desk')
+   query=u.searchParams;folder=query.get('desk')
    const count=folder==='unlinked'?6:24
    return r.fulfill({json:{results:data.slice(0,count).map(x=>({...x,state:folder==='unlinked'?'active':folder})),count,active_count:24,unlinked_count:6}})
   }
@@ -40,6 +40,12 @@ fs.mkdirSync(dir,{recursive:true})
    {sender,direction:'inbound',to_recipients:['kontakt@maillido.pl'],received_at:row.summary.time,text:'Dzień dobry,\nczy możemy przesunąć prezentację na piątek na 11:00? Proszę o potwierdzenie.\n\nPozdrawiam,\nMarta Nowak',attachments:[{id:'a',name:'Agenda.pdf'}]}].slice(folder==='unlinked'?2:0)
    return r.fulfill({json:{thread,messages,message_count:messages.length,latest_inbound_sender:sender}})
   }
+  if(path.startsWith('drafts/')){
+   uploads.push(r.request().postDataJSON())
+   return r.fulfill({json:{revision:uploads.length}})
+  }
+  if(path==='companies/')return r.fulfill({json:[{id:'c',name:'Portico'}]})
+  if(path==='sales/opportunities/')return r.fulfill({json:{results:[{id:'d',title:'Szansa testowa'}]}})
   if(path==='correspondence/'){sent.push(r.request().postDataJSON());return r.fulfill({status:202,json:{}})}
   const json={'session/':user,'account/theme/':{theme},'auth/csrf/':{csrfToken:'test'},'mailboxes/':[{id:'b',email:'kontakt@maillido.pl'}],'mailboxes/b/assignees/':[{id:1,username:user.username}],'contacts/':{results:[{name:names[0],company:firms[0],email:data[0].summary.sender,id:'x'},{name:'Marta Lis',company:'Portico',email:'marta@portico.pl',id:'y'}]}}[path]
   if(!json)errors.push(path)
@@ -88,10 +94,34 @@ fs.mkdirSync(dir,{recursive:true})
    assert.equal(patches.at(-1).person_id,'x')
   }
  }
+ await click('.mtabs a[href="#archive"]')
+ await loc('.tools5 [data-op=active]').waitFor()
+ assert.equal(await page.locator('.editor5').count(),0)
+ await click('.mrow .more5');await click('[data-op=star]')
+ await page.getByText('★',{exact:true}).waitFor()
+ assert.equal(patches.at(-1).starred,true)
+ await click('[data-op=filter]');await click('[name=files]')
+ await loc('.tools5').waitFor()
+ assert.equal(query.get('files'),'1')
+ for(const [index,key,id] of [[2,'company_id','c'],[3,'deal_id','d']]){
+  if(index===2)await click('.mtabs a[href="#unlinked"]')
+  await click('.types5 button:nth-child('+index+')')
+  await click('.results5 input');await click('.send5 .go')
+  await loc('.types5').waitFor()
+  assert.equal(patches.at(-1)[key],id)
+ }
+ await click('.mtabs a[href="#mail"]')
+ await loc('textarea').fill('Plik')
+ await loc('[type=file]').setInputFiles({name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('test')})
+ await click('.send5 .go');await page.getByText('Przekazano do wysyłki.').waitFor()
+ assert.equal(uploads[1].data,'dGVzdA==')
+ assert.equal(sent.at(-1).draft_revision,2)
+ await click('.mtabs a[href="#trash"]');await loc('.warn5').waitFor()
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.setViewportSize({width:320,height:710})
  await click('.mtabs a[href="#mail"]');await click('.pick5');await loc('textarea').waitFor()
  await check()
+ assert.equal(await loc('[open] .body5').evaluate(el=>getComputedStyle(el).animationName),'none')
  await click('.back5');await click('[data-op=filter]');await check()
  await click('.write5');await loc('[type=email]').waitFor();await check()
  user.role='viewer';await page.reload();await click('.pick5');await loc('[open] .body5').waitFor()

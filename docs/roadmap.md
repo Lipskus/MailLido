@@ -12,7 +12,10 @@
 
 [01 jasny](product-pl/ux5/01-light.png) · [01 ciemny](product-pl/ux5/01-dark.png) · [16 jasny](product-pl/ux5/16-light.png) · [16 ciemny](product-pl/ux5/16-dark.png) · [17 jasny](product-pl/ux5/17-light.png) · [17 ciemny](product-pl/ux5/17-dark.png)
 
-Sześć makiet w dwóch motywach. Lista i rozmowa dzielą jeden widok. Kosz, archiwum i powiązania korzystają z tego samego układu. API otrzymało widok stronicowany, osobiste oznaczenia oraz powiązania z osobą, firmą lub szansą. Migracja maildesk. Próby UI i odbiór wizualny w toku.
+Sześć makiet w dwóch motywach. Lista i rozmowa dzielą jeden widok. Kosz, archiwum i powiązania korzystają z tego samego układu. API otrzymało widok stronicowany, osobiste oznaczenia oraz powiązania z osobą, firmą lub szansą. Przed uruchomieniem zastosować migrację maildesk.
+
+- [Pilot UX5, porównania i instrukcja testów](product-pl/ux5/README.md) · [kod](https://github.com/Lipskus/MailLido/commit/5fdf438f6b3797e0d2693ee3a5fbd7804a124df5) · [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53313445830) · [próby prototypu](https://github.com/Lipskus/MailLido/actions/runs/53313445826).
+- 01, 16 i 17 działają w pilocie /crm/. Lokalnie przeszło 60 kombinacji widoku, motywu i szerokości na danych testowych. Zapisano 12 zrzutów. Odbiór 1:1 otwarty, różnice 9,50–13,59% przy progu RGB 40. Do sprawdzenia na trwałych danych pozostają dostępy, szkice, dostarczenie i powiązania. Kolejny zakres to UX6, edytor, pliki i szablony.
 
 ## UX4 · pilot CRM · 02.01.2027
 
@@ -21,7 +24,7 @@ Sześć makiet w dwóch motywach. Lista i rozmowa dzielą jeden widok. Kosz, arc
 - 04 · w `/crm/#today` działa kolejka A z edytorem C. 58 · `/crm/#search` łączy wyszukiwanie i przypomnienia. 65 · `/crm/#first` prowadzi przez cztery kroki konfiguracji. Po uwadze o gęstości 58 i 65 otwierają się w panelach nad działającym pulpitem, w tej samej karcie.
 - Chromium 131 z atrapami API · 60 kombinacji widoku, motywu i szerokości bez poziomego przepełnienia. Sprawdzono powrót do szkicu, ograniczenie ruchu, jedną próbną wysyłkę do atrapy, widok obserwatora i utratę dostępu. Regresja Kontaktów przeszła.
 - [Foundation 54086e6](https://github.com/Lipskus/MailLido/actions/runs/53309582351) · 9/9 zadań zakończonych powodzeniem, w tym frontend CRM i odzyskiwanie dostępu. [Osobna kontrola prototypu F2](https://github.com/Lipskus/MailLido/actions/runs/53309582235) trwała w chwili zapisu. Zrzuty UX4 i sprawdzenie interakcji w panelach wykonano lokalnie.
-- Odbiór 1:1 otwarty. Powyżej progu RGB 40 pozostało 9,98–11,75% pikseli. Do sprawdzenia na trwałych danych są m.in. odpowiedzi i załączniki, konfiguracja skrzynek i zespół. Do uzupełnienia pozostają pełne liczniki, historia powiadomień i procesy poza wysyłkami. Kolejny zakres to UX5 · poczta.
+- Odbiór 1:1 otwarty. Powyżej progu RGB 40 pozostało 9,98–11,75% pikseli. Do sprawdzenia na trwałych danych są m.in. odpowiedzi i załączniki, konfiguracja skrzynek i zespół. Do uzupełnienia pozostają pełne liczniki, historia powiadomień i procesy poza wysyłkami. Pocztę opisuje UX5 powyżej.
 
 ## UX1–UX13 · inwentaryzacja · 02.01.2027
 
@@ -30,7 +33,7 @@ Sześć makiet w dwóch motywach. Lista i rozmowa dzielą jeden widok. Kosz, arc
 - Przypisano 67/67 numerów F1, z powiązaniami do 59 scenariuszy F2. Spis obejmuje 22 grupy stanów wspólnych i 9 profili ruchu oraz responsywności. Numeracja F1 pozostaje bez zmian.
 - UX1–UX3 obejmują 10 widoków CRM. Pilot 05 ma pomiary obu motywów. Pozostaje odbiór pozostałych funkcji i nowych wariantów. UX4 obejmuje 04, 58 i 65.
 - UX5–UX6 obejmują pocztę i edycję, UX7–UX8 kampanie, UX9–UX10 sprzedaż i plan, UX11 reguły i raporty. UX12 obejmuje 24 pozycje w pięciu częściach od integracji po logowanie. UX13 prowadzi 66 i 67 oraz powtórkę wszystkich 67 pozycji.
-- Nowe pary makiet są udokumentowane dla 04, 05, 58 i 65. Dla pozostałych 63 potwierdzić wzorce obu motywów. Odbiór 1:1 wszystkich ekranów otwarty. Etapy UX porządkują prace wizualne i nie zmieniają statusów F2–F8.
+- Nowe pary makiet są udokumentowane dla 01, 04, 05, 16, 17, 58 i 65. Dla pozostałych 60 potwierdzić wzorce obu motywów. Odbiór 1:1 wszystkich ekranów otwarty. Etapy UX porządkują prace wizualne i nie zmieniają statusów F2–F8.
 
 ## Dzisiaj · A2 · 02.01.2027
 

@@ -36,8 +36,9 @@ Podział służy planowaniu odbioru. UX1–UX3 zachowują dotychczasowe prace na
 - **04** ma [jasną](dzisiaj/dzisiaj-jasny.png) i [ciemną](dzisiaj/dzisiaj-ciemny.png) makietę A+C. Wariant działa w pilocie. Granicę panelu przyjąć z ciemnej wersji, skorygować przesunięcie około 22 px. Pasek formatowania schować przy zwykłym tekście. Szczegóły w [opisie edytora](dzisiaj/README.md).
 - **05** ma [jasny](makieta-jasna.png) i [ciemny](makieta-ciemna.png) wzorzec oraz działający pilot. [Pomiar Kontaktów](motywy.md) przy progu RGB 40 wykazał odpowiednio 7,28% i 8,60% różniących się pikseli. Próby objęły dziewięć rozmiarów i ograniczenie ruchu. **59** ma potwierdzony mechanizm preferencji konta. Nie oznacza to odbioru całego profilu.
 - **58 i 65** mają [wzorce i zrzuty](dzisiaj/ux4/README.md) w obu motywach. Oba panele otwierają się nad 04.
-- **Pozostałe 63** ma referencje F1. W przejrzanej dokumentacji nie potwierdzono dla nich oddzielnych par nowych makiet. W tym 67 pokazuje ciemną agendę. Dla powtarzalnego układu można wskazać zaakceptowany komponent w obu kolorach i dołączyć dwa zrzuty konkretnego stanu. Osobną makietę przygotować przy zmianie układu, sposobu pracy lub istotnej decyzji.
-- **Zgodność 1:1 otwarta dla 67 pozycji.** Kolumna „F2” podaje udział pikseli z różnicą ponad 32 w dowolnym kanale RGBA w historycznym porównaniu [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) z F1. Identycznych par było 0/67. To nie jest miara ukończenia. Pomiar 04, 05, 58 i 65 dotyczy starych wzorców. Nie porównywać go bezpośrednio z progiem 40 ani nie przenosić na nowe motywy. Obowiązują [korekty F1](f1/przeglad.md) i [specyfikacja](README.md).
+- **01, 16 i 17** mają [makiety i zrzuty UX5](ux5/README.md) w obu motywach. Pilot łączy listę i podgląd od 900 px. Na telefonie widoki zmieniają się w bieżącej karcie.
+- **Pozostałe 60 ekranów** ma referencje F1. W przejrzanej dokumentacji nie potwierdzono dla nich oddzielnych par nowych makiet. W tym 67 pokazuje ciemną agendę. Dla powtarzalnego układu można wskazać zaakceptowany komponent w obu kolorach i dołączyć dwa zrzuty konkretnego stanu. Osobną makietę przygotować przy zmianie układu, sposobu pracy lub istotnej decyzji.
+- **Zgodność 1:1 otwarta dla 67 pozycji.** Kolumna „F2” podaje udział pikseli z różnicą ponad 32 w dowolnym kanale RGBA w historycznym porównaniu [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) z F1. Identycznych par było 0/67. To nie jest miara ukończenia. Pomiar 01, 04, 05, 16, 17, 58 i 65 dotyczy starych wzorców. Nie porównywać go bezpośrednio z progiem 40 ani nie przenosić na nowe motywy. Obowiązują [korekty F1](f1/przeglad.md) i [specyfikacja](README.md).
 - **Próby** to numery [scenariuszy](scenariusze.md) z jawnym sprawdzeniem adresu F2. Przypadek 02 wymaga obu gałęzi. Wykonanie próby nie potwierdza wszystkich stanów w wierszu. Poniższe przejścia, wyjątki i profile są zakresem kontroli. Późniejsze próby UX4 opisano osobno.
 
 ## Motywy, ruch i szerokości
@@ -132,7 +133,7 @@ Etap w tabeli odpowiada za wzorzec. Każdy ekran z daną funkcją przejmuje jego
 
 ## UX5
 
-**Poczta i rozmowy** · [Wróć do etapów](#zakres-etapów)
+**Poczta i rozmowy** · [Pilot i pomiary UX5](ux5/README.md) · [Wróć do etapów](#zakres-etapów)
 
 |F1 i wymaganie|Stan wejścia|Wariant lub akcja|Wyjątek lub powrót|Układ|Próby|F2|
 |---|---|---|---|---|---|---:|
