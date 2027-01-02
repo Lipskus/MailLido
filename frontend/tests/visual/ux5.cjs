@@ -47,7 +47,7 @@ fs.mkdirSync(dir,{recursive:true})
   if(path==='companies/')return r.fulfill({json:[{id:'c',name:'Portico'}]})
   if(path==='sales/opportunities/')return r.fulfill({json:{results:[{id:'d',title:'Szansa testowa'}]}})
   if(path==='correspondence/'){sent.push(r.request().postDataJSON());return r.fulfill({status:202,json:{}})}
-  const json={'session/':user,'account/theme/':{theme},'auth/csrf/':{csrfToken:'test'},'mailboxes/':[{id:'b',email:'kontakt@maillido.pl'}],'mailboxes/b/assignees/':[{id:1,username:user.username}],'contacts/':{results:[{name:names[0],company:firms[0],email:data[0].summary.sender,id:'x'},{name:'Marta Lis',company:'Portico',email:'marta@portico.pl',id:'y'}]}}[path]
+  const json={'drafts/':{count:0,results:[]},'session/':user,'account/theme/':{theme},'auth/csrf/':{csrfToken:'test'},'mailboxes/':[{id:'b',email:'kontakt@maillido.pl'}],'mailboxes/b/assignees/':[{id:1,username:user.username}],'contacts/':{results:[{name:names[0],company:firms[0],email:data[0].summary.sender,id:'x'},{name:'Marta Lis',company:'Portico',email:'marta@portico.pl',id:'y'}]}}[path]
   if(!json)errors.push(path)
   return r.fulfill({json:json||{}})
  })
@@ -124,7 +124,7 @@ fs.mkdirSync(dir,{recursive:true})
  assert.equal(await loc('[open] .body5').evaluate(el=>getComputedStyle(el).animationName),'none')
  await click('.back5');await click('[data-op=filter]');await check()
  await click('.write5');await loc('[type=email]').waitFor();await check()
- user.role='viewer';await page.reload();await click('.pick5');await loc('[open] .body5').waitFor()
+ user.role='viewer';await page.goto('http://localhost/crm/#mail');await page.reload();await click('.pick5');await loc('[open] .body5').waitFor()
  assert.equal(await page.locator('.write5,.editor5,.tools5').count(),0)
  assert.deepEqual(errors,[])
  console.log('UX5 OK')

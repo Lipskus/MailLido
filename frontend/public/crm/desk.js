@@ -1,4 +1,5 @@
 import {paths,picker} from './appearance.js'
+import {studio,studioPages} from './studio.js'
 import {mail,folders} from './mail.js'
 import {queue} from './queue.js'
 
@@ -7,7 +8,7 @@ const icons={...paths,trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',u
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
-const pages={...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
+const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
 export const inDesk=()=>Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
@@ -33,7 +34,8 @@ export function startDesk(root,user,api,esc){
   dialog?.close()
   dialog=null
   dispose?.()
-  const isMail=Object.hasOwn(folders,page)
+  const isStudio=Object.hasOwn(studioPages,page)
+  const isMail=isStudio||Object.hasOwn(folders,page)
   base=isMail?page:'#today'
   const title=pages[base]
   document.title=title+' · MailLido'
@@ -71,7 +73,7 @@ export function startDesk(root,user,api,esc){
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj w poczcie" placeholder="Szukaj w poczcie" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
    if(add)add.outerHTML='<button class="go write5">'+icon('plus')+'Napisz</button>'
-   dispose=mail(area,self,folders[base])
+   dispose=isStudio?studio(area,self,base):mail(area,self,folders[base])
   }else dispose=queue(area,self)
   overlay()
  }

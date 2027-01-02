@@ -266,13 +266,7 @@ export function mail(area,s,folder){
  }
  search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{saved.term=search.value;load(0)},250)}
  const add=fields.querySelector('.write5')
- if(add)add.disabled=true
- if(add)add.onclick=()=>{
-  ++opened
-  grid.classList.add('reading')
-  panel.innerHTML='<button data-op="back">‹ Wróć do listy</button><h2>Nowa wiadomość</h2><div class="end5"></div>'
-  compose($('.end5'),s,null,null,boxes)
- }
+ if(add)add.onclick=()=>{location.hash='compose'}
  api('mailboxes/').then(list=>{if(!disposed){boxes=list;if(add)add.disabled=!boxes.some(b=>b.active!==false);load()}}).catch(()=>{if(!disposed){report('Nie można pobrać skrzynek.');load()}})
  return ()=>{disposed=true;clearTimeout(searchTimer)}
 }
