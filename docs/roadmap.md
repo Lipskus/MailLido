@@ -10,7 +10,7 @@
 
 ## UX10 · Plan i terminy · 02.01.2027
 
-W toku. Zadania 32, kalendarz 33 i spotkanie 34 wykorzystują istniejące terminy, zakres widoczności skrzynek i kontrole wersji. Bez migracji.
+[6 makiet UX10](product-pl/ux10/) · wdrożenie w toku. Zadania 32, kalendarz 33 i spotkanie 34 wykorzystują istniejące terminy, zakres widoczności skrzynek i kontrole wersji. Bez migracji.
 
 ## UX9 · sprzedaż · 02.01.2027
 
