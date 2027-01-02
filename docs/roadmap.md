@@ -10,7 +10,12 @@
 
 ## UX12a · Integracje i API · 02.01.2027
 
-[6 makiet](product-pl/ux12a/) · wdrożenie w toku. Webhooki 40, klucze 41 i kalendarze 42.
+[Makiety i zrzuty UX12a](product-pl/ux12a/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12a) · [Foundation e31aeff](https://github.com/Lipskus/MailLido/actions/runs/53331064476) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53331064396)
+
+- W pilocie CRM pod `/crm/#integrations`, `/crm/#api-keys` i `/crm/#external-calendars` działają połączenia 40, klucze 41 i zewnętrzne kalendarze 42. Dodano 6 wzorców i 12 zrzutów. Schemat nowej aplikacji Django powstaje przy instalacji, bez przenoszenia danych.
+- Test webhooka używa fikcyjnego licznika. Rzeczywista wysyłka jest ręczna. Adresy HTTPS konfiguruje operator. Klucze dają odczyt wybranych liczników szans i kontaktów, bez dostępu do sesji panelu. Widok kalendarzy importuje zajętość z ICS i pokazuje kolizje między źródłami użytkownika. [Dalszy zakres R4](product-pl/ux12a/README.md#testy-i-granice-etapu) obejmuje automatyczną obsługę zdarzeń oraz synchronizację w tle.
+- W Chromium na danych syntetycznych przeszły 72 kombinacje widoków, szerokości i motywów, tryb systemowy, ograniczenie ruchu oraz ponowne przebiegi UX5–UX11. Testy parsera przeszły w UTC i Europe/Warsaw. W Foundation przeszło 9/9 zadań, w tym 757 testów backendu, 46 usługi publicznej, 19 CRM oraz 5 odzyskiwania i przekazania własności.
+- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 5,30–7,25% obrazu. Największe występują w ciemnym widoku kluczy. Pary nowych makiet ma 35 z 67 ekranów. Następny etap UX12b obejmuje skrzynki i domeny 43–47.
 
 ## UX11 · Automatyzacje i raporty · 02.01.2027
 
@@ -19,7 +24,7 @@
 - W pilocie CRM działają 35 Automatyzacje, 36 Decyzje i wykonania, 37 Raport kampanii, 38 Raporty operacyjne i 39 Raport sprzedaży. Dodano 10 makiet oraz 20 zrzutów z Chromium. Wspólne menu prowadzi do `/crm/#rules` i `/crm/#reports`. Bez migracji bazy.
 - Administrator lub właściciel włącza regułę, sprawdza zdarzenia i decyduje o zadaniu dla opiekuna. Raporty korzystają z danych serwera, kontrolują dostęp do skrzynek i eksportu, rozdzielają waluty oraz oznaczają niepełny okres wysyłek. [Zakres i dalsze prace R1–R3](product-pl/ux11/README.md#zakres-odbioru) obejmują m.in. skanowanie w tle i dodatkowe źródła zdarzeń.
 - Lokalnie przeszło 120 kombinacji szerokości i motywów od 320 do 3840 px, 10 zmian kolorów systemu, próby interakcji UX11 i ponowne przebiegi UX5–UX10. W teście widoków użyto danych syntetycznych. GitHub wykrył przejściowy spadek kontrastu w Kontaktach. Zachowano przesunięcie panelu bez zanikania. Foundation 7299b30 zakończyło się powodzeniem w 9/9 zadaniach. Przeszły 754 testy backendu, 46 usługi publicznej, 19 CRM i 5 odzyskiwania oraz przekazania własności. Osobny przebieg prototypu F2 ma własny wynik pod linkiem powyżej.
-- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 7,15–14,79% obrazu. Największe występują w ciemnym raporcie operacyjnym. Oba nowe wzorce mają 32 z 67 ekranów. Następny etap UX12a obejmuje integracje i API, ekrany 40–42.
+- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 7,15–14,79% obrazu. Największe występują w ciemnym raporcie operacyjnym. Po UX11 nowe wzorce miały 32 z 67 ekranów.
 
 ## UX10 · Plan i terminy · 02.01.2027
 

@@ -43,8 +43,9 @@ Podział służy planowaniu odbioru. UX1–UX3 zachowują dotychczasowe prace na
 - **29, 30 i 31** mają [makiety i zrzuty UX9](ux9/README.md) w obu motywach. Odbiór wizualny pozostaje otwarty.
 - **32, 33 i 34** mają [makiety i zrzuty UX10](ux10/README.md) w obu motywach. Odbiór wizualny pozostaje otwarty.
 - **35–39** mają [makiety i zrzuty UX11](ux11/README.md) w obu motywach. Odbiór wizualny pozostaje otwarty.
-- **Pozostałych 35 ekranów** ma referencje F1. W przejrzanej dokumentacji nie potwierdzono dla nich oddzielnych par nowych makiet. W tym 67 pokazuje ciemną agendę. Dla powtarzalnego układu można wskazać zaakceptowany komponent w obu kolorach i dołączyć dwa zrzuty konkretnego stanu. Osobną makietę przygotować przy zmianie układu, sposobu pracy lub istotnej decyzji.
-- **Zgodność 1:1 otwarta dla 67 pozycji.** Kolumna „F2” podaje udział pikseli z różnicą ponad 32 w dowolnym kanale RGBA w historycznym porównaniu [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) z F1. Identycznych par było 0/67. To nie jest miara ukończenia. Pomiar 01, 03, 04, 05, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 58 i 65 dotyczy starych wzorców. Nie porównywać go bezpośrednio z progiem 40 ani nie przenosić na nowe motywy. Obowiązują [korekty F1](f1/przeglad.md) i [specyfikacja](README.md).
+- **40–42** mają [makiety i zrzuty UX12a](ux12a/README.md) w obu motywach. Odbiór wizualny pozostaje otwarty.
+- **Pozostałych 32 ekranów** ma referencje F1. W przejrzanej dokumentacji nie potwierdzono dla nich oddzielnych par nowych makiet. W tym 67 pokazuje ciemną agendę. Dla powtarzalnego układu można wskazać zaakceptowany komponent w obu kolorach i dołączyć dwa zrzuty konkretnego stanu. Osobną makietę przygotować przy zmianie układu, sposobu pracy lub istotnej decyzji.
+- **Zgodność 1:1 otwarta dla 67 pozycji.** Kolumna „F2” podaje udział pikseli z różnicą ponad 32 w dowolnym kanale RGBA w historycznym porównaniu [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) z F1. Identycznych par było 0/67. To nie jest miara ukończenia. Pomiar 01, 03, 04, 05, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 58 i 65 dotyczy starych wzorców. Nie porównywać go bezpośrednio z progiem 40 ani nie przenosić na nowe motywy. Obowiązują [korekty F1](f1/przeglad.md) i [specyfikacja](README.md).
 - **Próby** to numery [scenariuszy](scenariusze.md) z jawnym sprawdzeniem adresu F2. Przypadek 02 wymaga obu gałęzi. Wykonanie próby nie potwierdza wszystkich stanów w wierszu. Poniższe przejścia, wyjątki i profile są zakresem kontroli. Późniejsze próby UX4 opisano osobno.
 
 ## Motywy, ruch i szerokości
@@ -216,7 +217,7 @@ Etap w tabeli odpowiada za wzorzec. Każdy ekran z daną funkcją przejmuje jego
 
 ## UX12a
 
-**Integracje i API** · [Wróć do etapów](#zakres-etapów)
+**Integracje i API** · [Pilot i wyniki UX12a](ux12a/README.md) · [Wróć do etapów](#zakres-etapów)
 
 |F1 i wymaganie|Stan wejścia|Wariant lub akcja|Wyjątek lub powrót|Układ|Próby|F2|
 |---|---|---|---|---|---|---:|
