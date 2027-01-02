@@ -1,4 +1,5 @@
 import {paths,picker} from './appearance.js'
+import {dispatch,isDispatch} from './dispatch.js'
 import {studio,studioPages} from './studio.js'
 import {mail,folders} from './mail.js'
 import {queue} from './queue.js'
@@ -9,7 +10,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
 const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
-export const inDesk=()=>Object.hasOwn(pages,location.hash)
+export const inDesk=()=>isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
@@ -36,12 +37,13 @@ export function startDesk(root,user,api,esc){
   dispose?.()
   const isStudio=Object.hasOwn(studioPages,page)
   const isMail=isStudio||Object.hasOwn(folders,page)
-  base=isMail?page:'#today'
-  const title=pages[base]
+  const campaign=isDispatch(page)
+  base=campaign||isMail?page:'#today'
+  const title=campaign?'Kampanie':pages[base]
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('/#campaigns','campaigns','Kampanie')+link('/#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('/#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
@@ -66,8 +68,15 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  wrap.querySelector('.rail a[href="'+(isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
-  if(isMail){
+  wrap.querySelector('.rail a[href="'+(campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
+  if(campaign){
+   wrap.classList.add('mail5','dispatch7')
+   wrap.querySelector('.title4 div').remove()
+   wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
+   const add=wrap.querySelector('.new4')
+   if(add)add.outerHTML='<a class="go" href="/#campaigns?new=1">'+icon('plus')+' Nowa kampania</a>'
+   dispose=dispatch(area,self,base)
+  }else if(isMail){
    wrap.classList.add('mail5')
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj w poczcie" placeholder="Szukaj w poczcie" maxlength="160"></label>'
@@ -82,7 +91,7 @@ export function startDesk(root,user,api,esc){
   disposePanel=null
   if(dialog){dialog.close();dialog.remove();dialog=null}
   const page=location.hash
-  document.title=pages[page]+' · MailLido'
+  document.title=(isDispatch(page)?'Kampanie':pages[page])+' · MailLido'
   if(page===base)return
   const menu=wrap.querySelector('details[open] .pop')
   if(menu){menu.parentNode.open=false;menu.parentNode.firstChild.focus()}
@@ -182,7 +191,7 @@ function search(area,s){
    if(version!==token||!area.isConnected)return
    const rows=pages.flatMap((page,i)=>page.status==='rejected'?[]:page.value.results.slice(0,5).map(x=>{
     const title=x.name||x.subject||x.email||'Bez tematu'
-    const href=['#contacts/'+encodeURIComponent(x.id),'/#conversations?thread='+encodeURIComponent(x.id),'/#campaigns?q='+encodeURIComponent(title)][i]
+    const href=['#contacts/'+encodeURIComponent(x.id),'/#conversations?thread='+encodeURIComponent(x.id),'#campaign/'+encodeURIComponent(x.id)][i]
     return `<a href="${esc(href)}"><i>${i?icon(i===1?'today':'campaigns'):esc(initials(title))}</i><span><b>${esc(title)}</b><small>${esc(!i&&x.email||kinds[i+1])}</small></span>•••</a>`
    }))
    const error=pages.some(p=>p.status==='rejected')
@@ -207,7 +216,7 @@ function search(area,s){
    if(!background)$('#alerts4 span').textContent=data.count
    if(background){
     const labels={accepted:'Przyjęte',queued:'W kolejce',blocked:'Zablokowane',failed:'Błąd',unknown:'Nieznany wynik',rejected:'Odrzucone',submitting:'Przekazywanie'}
-    notes.innerHTML='<h3>Kolejka wysyłek</h3>'+data.results.map(x=>'<p>'+esc(x.subject)+' · '+esc(labels[x.state]||x.state)+'</p>').join('')+'<a href="/#campaigns">Otwórz kampanie</a>'
+    notes.innerHTML='<h3>Kolejka wysyłek</h3>'+data.results.map(x=>'<p>'+esc(x.subject)+' · '+esc(labels[x.state]||x.state)+'</p>').join('')+'<a href="#queue">Otwórz kolejkę</a>'
     return
    }
    const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1)

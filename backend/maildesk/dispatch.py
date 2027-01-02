@@ -40,7 +40,7 @@ def stats(campaign, now):
         started=Count("contact", distinct=True, filter=Q(sendattempt__isnull=False)),
         accepted=Count("contact", distinct=True, filter=Q(sendattempt__state="accepted")),
         waiting=Count("contact", distinct=True, filter=Q(state="queued")),
-        issues=Count("id", filter=Q(state__in=PROBLEMS)),
+        issues=Count("contact", distinct=True, filter=Q(state__in=PROBLEMS)),
     )
     replies = RecipientEvent.objects.filter(intent__campaign=campaign, kind="replied")
     cursor = SyncCursor.objects.filter(mailbox=campaign.mailbox, folder="INBOX").first()
@@ -79,6 +79,10 @@ def recipients(campaign):
             "state": "draft",
             "step": 0,
             "last": None,
+            "accepted": False,
+            "issues": False,
+            "queued": False,
+            "pending_since": None,
         }
     for i in campaign.sendintent_set.select_related("sendattempt").order_by("step"):
         person = people.get(i.contact_id)
@@ -86,7 +90,13 @@ def recipients(campaign):
             continue
         attempt = getattr(i, "sendattempt", None)
         if attempt:
-            person["last"] = attempt.started_at
+            person["accepted"] |= attempt.state == "accepted"
+            if not person["last"] or attempt.started_at > person["last"]:
+                person["last"] = attempt.started_at
+        person["issues"] |= i.state in PROBLEMS
+        if i.state == "queued" and not person["queued"]:
+            person["queued"] = True
+            person["pending_since"] = i.created_at
         if person["state"] in PROBLEMS or person["state"] == "queued":
             continue
         person.update(state=i.state, step=i.step + 1, language=i.language, email=i.recipient)
