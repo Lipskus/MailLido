@@ -13,7 +13,7 @@
 [Galeria UX8](product-pl/ux8/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux8) · [Foundation edf8769](https://github.com/Lipskus/MailLido/actions/runs/53321038513) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53321038520)
 
 - Pilot `/crm/#wizard` obejmuje rodzaj 19, kwalifikację 21, treść 22, zasady 23, nadawców i czas 24 oraz kontrolę 25. Przed uruchomieniem potrzebna jest migracja `maildesk.0004_campaignplan`. Szkic roboczy jest prywatny. Test i przygotowanie synchronizują wersję z kampanią. Zatwierdzenie i start to odrębne operacje.
-- 12 makiet, 24 zrzuty. Chromium z symulowanym API przeszło 144 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusz do startu. Przeszły regresje UX5–UX7 i [Foundation 50cea4f](https://github.com/Lipskus/MailLido/actions/runs/53320235529) 9/9 dla wcześniejszego etapu API.
+- 12 makiet, 24 zrzuty. Chromium z symulowanym API przeszło 144 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusz do startu. Przeszły regresje UX5–UX7 oraz Foundation 9/9 dla kodu edf8769. Wśród 751 zaliczonych testów backendu jest próba blokady odbiorcy po zatwierdzeniu oraz powtórzenia startu. Osobna kontrola prototypu trwała podczas zapisu.
 - Odbiór 1:1 otwarty. Różnice RGB przy progu 40 wynoszą 5,49–8,62%. Pilot korzysta z jednej skrzynki i dwóch celów dostawcy. Pozostają m.in. wybór innego prowadzącego, wyjątki dla szans, subskrypcje, rezerwa nadawców i próby z dostawcą. [Pełny zakres odbioru](product-pl/ux8/README.md#zakres-odbioru). Kolejny etap UX9 obejmuje sprzedaż.
 
 ## UX7 · kampanie i kolejka · 02.01.2027
