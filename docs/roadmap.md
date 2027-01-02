@@ -14,6 +14,7 @@
 
 - 04 · w `/crm/#today` działa kolejka A z edytorem C. 58 · `/crm/#search` łączy wyszukiwanie i przypomnienia. 65 · `/crm/#first` prowadzi przez cztery kroki konfiguracji. Po uwadze o gęstości 58 i 65 otwierają się w panelach nad działającym pulpitem, w tej samej karcie.
 - Chromium 131 z atrapami API · 60 kombinacji widoku, motywu i szerokości bez poziomego przepełnienia. Sprawdzono powrót do szkicu, ograniczenie ruchu, jedną próbną wysyłkę do atrapy, widok obserwatora i utratę dostępu. Regresja Kontaktów przeszła.
+- [Foundation 54086e6](https://github.com/Lipskus/MailLido/actions/runs/53309582351) · 9/9 zadań zakończonych powodzeniem, w tym frontend CRM i odzyskiwanie dostępu. [Osobna kontrola prototypu F2](https://github.com/Lipskus/MailLido/actions/runs/53309582235) trwała w chwili zapisu. Zrzuty UX4 i sprawdzenie interakcji w panelach wykonano lokalnie.
 - Odbiór 1:1 otwarty. Powyżej progu RGB 40 pozostało 9,98–11,75% pikseli. Do sprawdzenia na trwałych danych są m.in. odpowiedzi i załączniki, konfiguracja skrzynek i zespół. Do uzupełnienia pozostają pełne liczniki, historia powiadomień i procesy poza wysyłkami. Kolejny zakres to UX5 · poczta.
 
 ## UX1–UX13 · inwentaryzacja · 02.01.2027
