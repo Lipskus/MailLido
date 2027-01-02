@@ -936,7 +936,8 @@ function card(){
   '<hr>'+row(icon('building'),'<div>Firma<br><b>'+link(7,'Port ↗')+'</b><br><small>Zarządzanie portami i marinami</small></div>')+
   '<dl><dt>'+icon('user')+'Wielkość</dt><dd>51–200 pracowników</dd><dt>'+icon('archive')+'Branża</dt><dd>Usługi portowe</dd></dl>')+
   '<hr>'+row('<b>Tagi</b>',tag('Marina'),tag('PL'),tag('B2B'))+
-  '<hr><b>Akcje</b><div class="stack actions">'+link(5,icon('user')+' Edytuj kontakt')+link(34,icon('date')+' Zaplanuj spotkanie')+link(21,icon('send')+' Dodaj do kampanii')+'</div>'+
+  '<hr><b>Akcje</b><div class="stack actions">'+link(5,icon('user')+' Edytuj kontakt')+link(34,icon('date')+' Zaplanuj spotkanie')+link(21,icon('send')+' Dodaj do kampanii')+
+  (limited()||delegate||s.withdrawn?'':'<a href="'+url(12)+'?contact=0">'+icon('archive')+(s.archived?' Przywracanie kontaktu':' Archiwizacja kontaktu')+'</a>')+'</div>'+
   (moved?'<hr>Poprzednie powiązania<br>'+link(7,'Port ↗'):'<hr><b>Inne kontakty w firmie (2)</b><br><br>'+row(ava('Tomasz Lewandowski'),'Tomasz Lewandowski')+'<br>'+row(ava('Ewa Przybylska'),'Ewa Przybylska'))
  const navigation=tabs([[2,'Przegląd'],[1,'Poczta'],[3,'Kampanie'],[15,'Pliki']]).replace('</div>',btn('contactLog','Historia','flat')+'</div>')
  const timeline=navigation+row('<input class="grow" name="memo" value="'+esc(s.cardMemo||'')+'" placeholder="Dodaj notatkę…" aria-label="Notatka">',btn('note',icon('file')+' Zapisz notatkę'))+
@@ -2755,7 +2756,7 @@ function meetingEditor(){
   heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
   m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
   s.log[34]?mint(esc(s.log[34])):'',row(save('Zapisz termin'),btn('ics','Pobierz ICS'),btn('invite','Wyślij zaproszenia')))
- return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie',m&&[0,1].some(k=>s['busy'+k])?link(42,'Sprawdź konflikty'):'')+grid(left,right,'meeting')
+ return title('Spotkanie i zaproszenia',spacer,tag('Symulacja'),btn('menu','Wszystkie widoki'))+row(link(33,'Wróć do kalendarza'),' / Spotkanie',link(42,m&&[0,1].some(k=>s['busy'+k])?'Sprawdź konflikty':'Kalendarze zewnętrzne'))+grid(left,right,'meeting')
 }
 function cleanMeeting(){
  return s.fields[34]&&!field('replaceGuest')?.checked&&field('extraGuest').checked===!!s.fields[34].extraGuest&&meetingFields.every(k=>field(k).value===(s.fields[34][k]??''))
@@ -4010,7 +4011,7 @@ function directory(crm){
   const count=g?g.members.filter(k=>known.has(k)).length:known.size
   const label=g?esc(g.name):'Wszystkie'
   return btn('directoryGroup:'+(index-1),label+' ('+count+')','flat').replace('<button','<button aria-pressed="'+(active===index-1)+'"')
- }).join('')+link(8,'Grupy i segmenty')+(s.localArchive?.length?btn('localArchiveList','Archiwum kontaktów ('+s.localArchive.length+')'):'')+'</div>'
+ }).join('')+link(8,'Grupy i segmenty')+(s.imported||s.undone?link(10,'Historia importu'):'')+(s.localArchive?.length?btn('localArchiveList','Archiwum kontaktów ('+s.localArchive.length+')'):'')+'</div>'
  const selection='<div class="row selectionTools"><label><input id="chooseVisible" type="checkbox"> Widoczne</label><span id="selectedCount" aria-live="polite"></span>'+btn('selectionGroup','＋ Dodaj do grupy')+(limited()||delegate||s.withdrawn?'':btn('selectionOwner',icon('user')+' Zmień opiekuna'))+btn('selectionClear','Odznacz')+'</div>'
  const right=stack(between(heading('Edytuj kontakt'),link(2,'Karta osoby')),
   row(input('firstName','Imię','Marta'),input('lastName','Nazwisko','Nowak')),

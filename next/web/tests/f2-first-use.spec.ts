@@ -84,7 +84,7 @@ test('36 · zlecenie dla nowej osoby z listy kontaktów',async({page})=>{
  await expect(page.getByText('Wykonano',{exact:true})).toBeVisible()
 })
 
-test('05 · wynik globalny wskazuje osobę także po zmianie kolejności',async({page})=>{
+test('05 · wynik globalny i archiwizacja rozróżniają dwie osoby',async({page})=>{
  await page.goto('/f2/')
  const d=page.getByRole('dialog')
  for(const name of ['Iga Testowa','Ada Testowa']){
@@ -127,7 +127,7 @@ test('50 · korekta telefonu z listy zachowuje właściwą osobę przy cofnięci
  const d=page.getByRole('dialog')
  await d.getByLabel('Telefon').fill('600123496')
  await d.getByRole('button',{name:'Zapisz zmiany'}).click()
- await page.getByText('Eksport',{exact:true}).first().click()
+ await page.getByText('Historia importu',{exact:true}).first().click()
  await apply()
  await contacts.click()
  await page.reload()
@@ -147,4 +147,35 @@ test('13 · przywrócenie rozmowy i dojście do archiwum z menu',async({page})=>
  await page.getByText('Poczta i administracja',{exact:true}).click()
  await page.getByRole('button',{name:'Kosz i archiwum',exact:true}).click()
  await expect(page.locator('main')).toHaveAttribute('data-screen','16')
+})
+
+test('10 · z karty osoby do archiwizacji i przywrócenia bez wznowienia',async({page})=>{
+ await page.goto('/f2/')
+ await page.getByRole('link',{name:'Kontakty',exact:true}).first().click()
+ await page.getByRole('link',{name:'Marta Nowak',exact:true}).first().click()
+ await page.getByRole('link',{name:'Archiwizacja kontaktu'}).click()
+ await expect(page.locator('main')).toContainText('marta@port.example')
+ await page.getByRole('button',{name:'Archiwizuj kontakt'}).click()
+ await page.getByRole('link',{name:'Karta kontaktu'}).click()
+ await page.getByRole('link',{name:'Przywracanie kontaktu'}).click()
+ await page.getByRole('button',{name:'Przywróć kontakt'}).click()
+ await page.reload()
+ await expect(page.getByRole('button',{name:/Wznów udział/})).toHaveCount(2)
+})
+
+test('58 · ustawienia zewnętrzne z poziomu spotkania',async({page})=>{
+ await page.goto('/f2/')
+ for(const name of ['Plan','Kalendarz','Spotkanie i zaproszenia','Kalendarze zewnętrzne']){
+  await page.getByRole('link',{name,exact:true}).first().click()
+ }
+ await expect(page.locator('main')).toHaveAttribute('data-screen','42')
+})
+
+test('59 · nowa kampania bez katalogu ekranów',async({page})=>{
+ await page.goto('/f2/')
+ await page.getByRole('link',{name:'Kampanie',exact:true}).first().click()
+ await page.getByRole('button',{name:'＋ Nowa kampania'}).click()
+ for(const kind of ['Korespondencja','Cold mailing','Marketing','Newsletter']){
+  await expect(page.getByRole('button',{name:new RegExp('^'+kind)})).toBeVisible()
+ }
 })

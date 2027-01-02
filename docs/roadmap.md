@@ -18,6 +18,8 @@ Wstrzymujemy dalsze dopasowanie pikseli na czas oceny użyteczności. Po klikni�
 
 **02.01.2027 · kontakty, import i nawigacja.** Dla [3ddb069](https://github.com/Lipskus/MailLido/actions/runs/53290449403) Foundation zakończyło się wynikiem 9/9. Kolejne trzy testy lokalne potwierdziły wybór osoby z wyszukiwarki, ochronę ręcznej zmiany przy cofnięciu 209 wierszy oraz przywrócenie rozmowy. W menu Więcej dodano bezpośrednie przejścia przez „Poczta i administracja”. Numery ekranów pozostają w oddzielnie podpisanym katalogu demonstracyjnym. Ostatnie wyniki CI i przegląd dojścia do funkcji będą odnotowane po zakończeniu przebiegów.
 
+**02.01.2027 · próby 01–59.** Dwa lokalne przejścia po 59 prób UI zakończone. Na 166 punktów nawigacji z katalogu demonstracyjnego skorzystano 25 razy w pierwszym i 13 razy w drugim przejściu. Poza zmianami programu znaczenie miało też poznanie ścieżek. [Foundation d3e6749](https://github.com/Lipskus/MailLido/actions/runs/53291096911) przeszło 9/9. Dodano powrót do historii importu, archiwizację na karcie Marty oraz dostęp do kalendarzy z formularza spotkania. Przeszło 10/10 lokalnych testów regresji. Trwa ostatnia próba nawigacji i CI.
+
 ## Dwa pakiety prac
 
 1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. Poprawki obejmują wybór źródła danych na 13, zmianę partii na 26, wyszukiwanie telefonu na 30, odróżnianie kopii z tej samej sekundy na 55 i przechodzenie między sprawami na 67.
