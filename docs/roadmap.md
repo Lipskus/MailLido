@@ -13,7 +13,7 @@
 [Galeria UX9](product-pl/ux9/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux9) · [Foundation 86a85ff](https://github.com/Lipskus/MailLido/actions/runs/53323154723) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53323154646)
 
 - Pilot `/crm/#sales` obejmuje tablicę 29, listę 30 i kartę szansy 31. Działa przeciąganie kart, wybór etapu z menu, przejście z sumy do listy dla etapu i waluty, zmiana wyniku, zadania z osobnym wykonawcą oraz odświeżenie po konflikcie edycji. UX9 nie wymaga migracji.
-- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusze sprzedaży. Przeszły regresje UX5–UX8. Wyniki kontroli kodu są dostępne w GitHub Actions powyżej.
+- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusze sprzedaży. Przeszły regresje UX5–UX8. Foundation dla kodu 86a85ff przeszło 9/9 kontroli. Osobna próba prototypu trwała podczas zapisu.
 - Odbiór 1:1 pozostaje otwarty. Różnice RGB przy progu 40 wynoszą 6,83–12,29%. W inwentaryzacji 24 z 67 ekranów mają pary nowych makiet. [Ograniczenia pilota i dalsze próby](product-pl/ux9/README.md#zakres-odbioru). Kolejny etap UX10 obejmuje plan i terminy 32–34.
 
 ## UX8 · kreator kampanii · 02.01.2027
