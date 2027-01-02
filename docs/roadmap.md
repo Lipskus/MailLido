@@ -10,13 +10,19 @@
 
 ## UX12c · Zespół i audyt · 02.01.2027
 
-W toku. Przygotowano sześć makiet ekranów 48–50.
+[Porównaj makiety z pilotem](product-pl/ux12c/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12c) · [Foundation 76cf561](https://github.com/Lipskus/MailLido/actions/runs/53336582340) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53336582307)
+
+- W pilocie CRM pod `/crm/#people`, `/crm/#roles` i `/crm/#audit-log` właściciel lub administrator otwiera osoby 48, prawa 49 i dziennik 50. Dodano 6 wzorców i 12 zrzutów. Pary nowych makiet mają **43 z 67 ekranów**. Następny etap UX12d obejmuje usługi i utrzymanie 51–57.
+- Panel umożliwia tworzenie, ponawianie i cofanie zaproszeń, zmianę stanu konta, wspólny zapis przydziałów skrzynek i podgląd praw wynikających z roli oraz eksportu. Dziennik umożliwia filtrowanie po dacie, kodzie, wykonawcy i identyfikatorze. Wersja danych chroni przed zapisem nieaktualnej roli. Bez migracji bazy.
+- Kod zaproszenia przekazuje się ręcznie. Przed wyłączeniem konta można sprawdzić liczbę otwartych zadań i szans. Przekazanie spraw odbywa się w sprzedaży. Definiowanie własnych ról pozostaje w U4.
+- W Chromium na danych syntetycznych przeszły 72 kombinacje widoków, szerokości i motywów, tryb systemowy przy ograniczonym ruchu i wcześniejsze scenariusze UX5–UX12b. Pierwsza kontrola wykryła kolejność wpisów API. Skorygowano schemat i klienta. Po wykryciu problemu z kontrastem w ustawieniach zsynchronizowano przełączanie tekstu i tła. Lokalnie przeszło 48 kontroli klatek. Wszystkie 9 zadań Foundation przeszło dla 76cf561. Oddzielny przebieg prototypu F2 był w toku podczas zapisu.
+- **Odbiór 1:1 otwarty.** Przy progu 40 w dowolnym kanale RGB różnice obejmują 5,25–6,64% pikseli. Największa różnica dotyczy ciemnego widoku osób. Do porównania pozostają typografia, odstępy w panelach i wysokości wierszy.
 
 ## UX12b · Skrzynki i domeny · 02.01.2027
 
 [Porównaj makiety z pilotem](product-pl/ux12b/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12b) · [Foundation 2afd256](https://github.com/Lipskus/MailLido/actions/runs/53333997934) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53333998202)
 
-- Pięć ekranów pilota CRM od 43 do 47 jest dostępnych w menu **Skrzynki** pod `/crm/#boxes` dla administratora lub właściciela. Dodano 10 makiet oraz 20 zrzutów z komputera i telefonu. Pary nowych makiet ma **40 z 67 ekranów**. Następny etap UX12c obejmuje zespół i audyt 48–50.
+- Pięć ekranów pilota CRM od 43 do 47 jest dostępnych w menu **Skrzynki** pod `/crm/#boxes` dla administratora lub właściciela. Dodano 10 makiet oraz 20 zrzutów z komputera i telefonu. Po UX12b pary nowych makiet miało 40 z 67 ekranów.
 - Działają testy połączeń przed zapisem i po nim, diagnostyka zbiorcza, osobna aktywacja, zlecenie synchronizacji, limit dobowy, stopki językowe oraz pomiar obecności SPF, DKIM, DMARC i MX. Zmiana limitu zachowuje stan konta. Dla DNS przebuduj obraz backendu z programem dig. Bez migracji bazy.
 - Do dalszej realizacji U1–U3 pozostają między innymi OAuth, rezerwa wysyłek i harmonogram, HTML stopki, import S/MIME i domeny linków. Próby na danych syntetycznych nie obejmowały rzeczywistych dostawców ani wysyłki.
 - Chromium przeszedł 120 kombinacji widoków, szerokości i motywów oraz przełączanie systemowe z ograniczonym ruchem przy 320 px. Bez poziomego przepełnienia. Regresja UX5–UX12a przeszła. Wszystkie 9 zadań Foundation przeszło dla 2afd256. Odrębny przebieg prototypu F2 był w toku podczas zapisu.
