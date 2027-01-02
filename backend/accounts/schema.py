@@ -30,6 +30,8 @@ def auth_contract(result, generator, request, public):
         ("csrf", "get", "auth_csrf"),
         ("login", "post", "auth_login"),
         ("logout", "post", "auth_logout"),
+        ("recovery", "post", "auth_recovery"),
+        ("recovery/confirm", "post", "auth_recovery_confirm"),
     ]:
         entry = {
             "operationId": operation,
@@ -41,7 +43,7 @@ def auth_contract(result, generator, request, public):
                     "content": {
                         "application/json": {
                             "schema": token
-                            if route != "logout"
+                            if route in {"csrf", "login"}
                             else {"type": "object", "properties": {"status": {"type": "string"}}}
                         }
                     },
@@ -72,6 +74,30 @@ def auth_contract(result, generator, request, public):
                     "503": {"description": "Authentication temporarily unavailable"},
                 }
             )
+        if route.startswith("recovery"):
+            confirm = route.endswith("confirm")
+            fields = ["uid", "token", "password", "repeat"] if confirm else ["email"]
+            entry["requestBody"] = {
+                "required": True,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "required": fields,
+                            "properties": {
+                                key: {"type": "string", "writeOnly": True} for key in fields
+                            },
+                        }
+                    }
+                },
+            }
+            responses = entry["responses"]
+            responses["400"] = {"description": "Invalid request or link"}
+            if confirm:
+                responses["422"] = {"description": "Password rejected"}
+                responses["429"] = {"description": "Rate limited"}
+            else:
+                responses["202"] = {**responses["200"], "description": "Request received"}
         if method == "post":
             entry["parameters"] = [
                 {

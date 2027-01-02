@@ -68,7 +68,7 @@ export function compactAccount(header,initials){
  workspace.remove()
  trigger.append(avatar,caption)
  const options=document.createElement('div')
- options.append(...header.querySelectorAll('.theme,[data-do=sessions],[data-do=team],[data-do=audit],[data-do=logout]'))
+ options.append(...header.querySelectorAll('.theme,.profileLinkE,[data-do=sessions],[data-do=team],[data-do=audit],[data-do=logout]'))
  menu.append(trigger,options)
  menu.addEventListener('toggle',()=>{
   if(menu.open)menu.scrollIntoView({block:'nearest'})

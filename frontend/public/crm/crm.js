@@ -1,3 +1,4 @@
+import {guest,setup} from './access.js'
 import {startDesk,inDesk} from './desk.js'
 let stopDesk,deskBoxes
 import {compactAccount,decorateFields,directoryUI} from './directory-ui.js'
@@ -130,14 +131,13 @@ function recoverTaskOrigin(){
  if(agenda)filter=restored
  else parentList={section:'tasks',taskId:entry.taskId,filter:restored}
 }
+let resetLink=location.hash.match(/^#reset\/([0-9]{1,10})\/([a-zA-Z0-9_-]{1,130})$/)
+if(location.hash.startsWith('#reset/'))history.replaceState(null,'',location.pathname)
 function auth(mfa=false,message=''){
  history.replaceState(null,'',location.pathname+location.hash)
  pendingTask(null)
  reset()
- root.innerHTML='<section class="auth">'+logo+'<h1>'+(mfa?'Weryfikacja dwuetapowa':'Logowanie')+'</h1><form id="'+(mfa?'mfa':'login')+'">'+
- (mfa?input('token','Kod weryfikacyjny','','type="password" maxlength="128" required autocomplete="one-time-code"')+'<label><input type="checkbox" name="recovery"> Kod zapasowy</label>':
- input('username','Nazwa użytkownika','','placeholder="E-mail lub login" required autocomplete="username"')+input('password','Hasło','','required type="password" autocomplete="current-password"'))+
- error+submit(mfa?'Potwierdź':'Zaloguj się')+'</form>'+(mfa?btn('logout','Wyloguj'):'<a href="/">Wróć do MailLido</a>')+'</section>'
+ guest(root,mfa?'mfa':resetLink?'reset':location.hash==='#invite'?'invite':'login')
  tell(message)
 }
 async function session(){
@@ -147,9 +147,15 @@ async function session(){
  if(result.mfa_required)return auth(true)
  if(!result.username)throw Error('session')
  user=result
+ resetLink=null
  let themeError=''
  await syncTheme(api,text=>{themeError=text})
  if(token!==epoch)return
+ if(location.hash==='#setup'&&user.role==='owner'){
+  const org=await api('workspace/')
+  if(token===epoch)setup(root,{user,esc},org)
+  return
+ }
  if(inDesk()){
   section='desk'
   stopDesk=startDesk(root,user,async (...args)=>{
@@ -188,7 +194,7 @@ function shell(content){
  const nav=[['contacts','Kontakty'],['companies','Firmy'],['tasks','Zadania'],['sessions','Sesje'],...(admin()?[['team','Zespół'],['audit','Dziennik']]:[])]
  root.dataset.section=section
  root.innerHTML='<header><a href="/" aria-label="MailLido">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
- '<span class="space"></span>'+picker()+'<strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
+ '<span class="space"></span>'+picker()+'<strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+'<a class="profileLinkE" href="#account">Moje konto</a>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
  const header=root.querySelector('header')
  header.querySelector('a').insertAdjacentHTML('beforeend','<img class="night-brand" src="./logo-dark.svg" alt="">')
  navIcons(header)
@@ -701,6 +707,38 @@ async function perform(action,form){
   return '[data-do="readThread:'+preview.dataset.id+'"]'
  }
  if(key==='readRecipient'||key==='retryRecipient')return recipientPanel(key==='retryRecipient')
+ if(['recover','invite','backLogin'].includes(key)){
+  resetLink=null
+  if(location.hash==='#invite')history.replaceState(null,'',location.pathname)
+  guest(root,key)
+  return
+ }
+ if(key==='workspaceE'){
+  await api('workspace/','PATCH',values)
+  location.hash='today'
+  return
+ }
+ if(key==='requestLink'){
+  const result=await api('auth/recovery/','POST',values)
+  form.reset()
+  return tell(result.status==='operator'?'Poczta techniczna nie jest skonfigurowana. Skontaktuj się z administratorem.':'Jeśli adres jest przypisany do aktywnego konta, otrzymasz link ważny przez 30 minut.')
+ }
+ if(key==='savePassword'||key==='join'){
+  form.elements.password.value=form.elements.repeat.value=''
+  if(values.password!==values.repeat)return tell('Hasła różnią się. Wpisz je ponownie.')
+  if(key==='join'){
+   const {token,username,password}=values
+   form.elements.token.value=''
+   const data=await api('auth/invitations/accept/','POST',{token,username,password})
+   csrf=data.csrfToken
+   history.replaceState(null,'',location.pathname+'#today')
+   return session()
+  }
+  if(!resetLink)return tell('Poproś o nowy link.')
+  await api('auth/recovery/confirm/','POST',{...values,uid:resetLink[1],token:resetLink[2]})
+  resetLink=null
+  return auth(false,'Hasło zmienione. Zaloguj się ponownie.')
+ }
  if(key==='login'){
   csrf=null
   const result=await api('auth/login/','POST',values)
@@ -710,7 +748,7 @@ async function perform(action,form){
  }
  if(key==='mfa'){
   form.elements.token.value=''
-  await api('auth/mfa/verify/','POST',{token:values.token,recovery:!!values.recovery})
+  await api('auth/mfa/verify/','POST',{token:values.recovery?values.token.trim():values.token.replace(/\s/g,''),recovery:!!values.recovery})
   return session()
  }
  if(key==='changePassword'){
@@ -932,6 +970,15 @@ async function run(action,form){
  try{focusTarget=await perform(action,form)}
  catch(e){
   if(e.message==='stale')return
+  if(action==='savePassword'&&e.code===422)return tell('Wybierz inne, silniejsze hasło.')
+  if(action==='savePassword'&&e.code===400)return tell('Link wygasł lub został użyty. Poproś o nowy link.')
+  if(action==='join'&&e.code===400)return tell('Sprawdź nazwę i hasło. Jeśli kod wygasł lub został użyty, poproś o nowe zaproszenie.')
+  if(action==='workspaceE'&&e.code===400)return tell('Sprawdź nazwę organizacji i strefę czasową.')
+  if(root.querySelector('.accessE')&&e.code!==401&&e.code!==403&&e.code!==429){
+   const password=form?.elements.password
+   if(password)password.value=''
+   return tell('Nie udało się potwierdzić operacji. Sprawdź połączenie i spróbuj ponownie.')
+  }
   if(e.message==='reauthenticate'){
    tell(action.startsWith('transfer')?'Potwierdź tożsamość. Własność nie została zmieniona.':'Potwierdź tożsamość. Żadna sesja nie została odwołana.')
    root.querySelector('#confirmIdentity')?.remove()
@@ -1030,4 +1077,4 @@ addEventListener('pagehide',reset)
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 run('init')
 
-addEventListener('hashchange',()=>{if(!stopDesk&&user&&inDesk())location.reload()})
+addEventListener('hashchange',()=>{if(!stopDesk&&user&&(inDesk()||location.hash==='#setup'||root.querySelector('#workspaceE')))location.reload()})

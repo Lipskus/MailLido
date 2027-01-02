@@ -3,6 +3,10 @@ const labels={system:'Systemowy',light:'Jasny',dark:'Ciemny'}
 let preference='system', pending=false, generation=0
 function paint(){
  document.documentElement.dataset.theme=preference==='system'?(media.matches?'dark':'light'):preference
+ document.querySelectorAll('[data-theme-choice]').forEach(button=>{
+  button.disabled=pending
+  button.setAttribute('aria-pressed',String(button.dataset.themeChoice===preference))
+ })
  const picker=document.querySelector('#theme-picker')
  if(picker){picker.value=preference;picker.disabled=pending}
 }

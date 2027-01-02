@@ -1,0 +1,107 @@
+.accessE{--bgE:#f2f7fb;--paperE:#fff;--lineE:#d6e0e9;--edgeE:#b7c8d8;--linkE:#007547;position:relative;display:grid;place-items:center;min-height:100dvh;background:var(--bgE);color:#0a1326;padding:4em 1em;font:clamp(16px,1.32vw,21px)/1.32 Arial,sans-serif;overflow-wrap:anywhere}
+[data-theme=dark] .accessE{--bgE:#04111d;--paperE:#091e2b;--lineE:#50758a;--edgeE:#62869b;--linkE:#57efaf;color:#f8fafc}
+.themeE{position:absolute;top:1em;right:1.35em}
+.accessE .themeE label{display:flex;align-items:center;gap:.7em;font:inherit}
+.accessE .themeE select{padding:.44em 1em;min-width:9em;border-radius:.45em;font-size:.94em}
+.cardE{display:grid;align-content:center;gap:1.22em;background:var(--paperE);border:1px solid var(--lineE);border-radius:.78em;padding:1.64em 2em;width:min(30.2em,100%);box-shadow:0 .28em .8em #132e4c0c}
+.cardE>img{width:9em;max-width:100%}
+.cardE>img+img,[data-theme=dark] .cardE img:first-child{display:none}
+[data-theme=dark] .cardE>img+img{display:block}
+.cardE h1{font-size:1.79em;letter-spacing:-.03em;line-height:1.13}
+.accessE .cardE form:not(#search){gap:1.19em}
+.cardE label,.passwordE{display:grid;gap:.4em;font-size:1em;font-weight:600;letter-spacing:-.02em}
+.accessE :is(select,input){width:100%;border:1px solid var(--edgeE);border-radius:.46em;min-height:2.9em;background:var(--paperE);color:inherit;padding:.45em .95em;font-weight:400}
+.cardE input::placeholder{color:var(--soft)}
+.cardE .checkE{display:flex;align-items:center;gap:.65em}
+.cardE .checkE input{margin:0;width:1.3em;min-height:1.3em;accent-color:#008451}
+.cardE .primary{min-height:2.6em;background:#00804e;color:#fff;font-size:1.11em;border-radius:.46em}
+.cardE .primary:hover{background:#006840}
+.cardE :is(.linkE,a){color:var(--linkE);background:transparent;text-decoration:none;text-align:center;font-weight:600;border:0;padding:0}
+.cardE :is(.linkE,a):hover{text-decoration:underline}
+.cardE form .linkE{text-align:left}
+.cardE #login+.linkE{border-top:1px solid var(--lineE);padding-top:1.2em;border-radius:0}
+.passwordE{position:relative}
+.passwordE input{padding-right:3em}
+.passwordE button{position:absolute;right:.25em;bottom:.22em;padding:.52em;background:none;border:none;color:inherit}
+.passwordE svg{display:block;width:1.38em;height:1.38em}
+.screen62 .cardE,.screen63 .cardE{width:min(31.8em,100%);gap:1em;padding-block:2em}
+.screen62 .cardE form p,.screen63 .cardE form p{font-size:1.1em}
+.screen60 .cardE,.screen64 .cardE{gap:1.2em;font-size:.95em;width:min(31.6em,100%)}
+.screen60 .cardE form:not(#search),.screen64 .cardE form:not(#search){gap:1.1em}
+.screen60 .cardE :is(select,input),.screen64 .cardE input{min-height:2.6em}
+.screen64 small{margin-top:-.95em}
+.switchE,.optionsE div{display:flex;border:1px solid var(--edgeE,var(--edge));border-radius:.66em;overflow:hidden}
+.switchE>*{padding:.6em .2em;text-align:center;flex:1}
+.switchE b,.ux .uxE .optionsE button[aria-pressed=true]{background:var(--active);color:var(--mint)}
+.ux .desk:has(.uxE) .mtabs{height:auto;min-height:42px;flex-wrap:wrap}
+.ux .desk:has(.uxE) .mtabs a{min-height:42px}
+.uxE .view12 .cols11 .field11,.uxE .view12 .cols11 aside.info9 .field11{display:grid;grid-template-columns:45% 1fr;border-bottom:1px solid var(--line);font-size:1.05em;min-height:2.55em;align-items:center;padding:.5em .4em}
+.uxE .optionsE,.uxE .shortcutE{display:flex;align-items:center;justify-content:space-between;padding:.8em .55em;gap:.6em;border-bottom:1px solid var(--line)}
+.ux .uxE .optionsE button{border:0;padding:.52em .45em;flex:1;font-size:1em;background:transparent}
+.optionsE div{width:71%}
+.uxE kbd{font:600 .94em Arial,sans-serif;border:1px solid var(--edge);border-radius:.36em;padding:.22em .55em}
+.uxE .view12 .buttons10{display:flex;flex-wrap:wrap}
+.uxE .buttons10 button{flex:1}
+.ux.dispatch7 .uxE .info9 .buttons10 button.go,[data-theme=dark] .ux .uxE .optionsE button[aria-pressed=true]{background:#007c4e;color:white}
+.accountDialog textarea{width:100%;font:16px/1.5 monospace}
+.ux.roomE{--unit:clamp(16px,1.39vw,23px)}
+.ux.roomE .uxE .field11,.ux.roomE .uxE .shortcutE{padding-block:.8em}
+@media(min-width:1101px){
+ [data-theme=light] .uxE .view12 .cols11{grid-template-columns:51.5% minmax(0,1fr)}
+ .uxE .view12 .buttons10 button{min-height:2.45em}
+}
+@media(max-width:1100px){
+ .uxE .optionsE{display:grid;grid-template-columns:1fr}
+ .optionsE div{width:100%}
+ .ux .uxE .optionsE button{min-height:44px}
+}
+@media(max-width:600px){
+ .accessE{padding:4.7em .7em 1em;align-items:start}
+ .accessE .cardE{padding:1.4em 1.15em;font-size:16px;gap:1em}
+ .accessE .themeE{right:.75em}
+ .cardE h1{font-size:1.45em}
+ .accessE .cardE :is(button,input:not([type=checkbox]),select,a){min-height:44px}
+ .accessE .cardE .passwordE button{bottom:.08em}
+ .accessE .cardE form:not(#search){gap:.88em}
+ .cardE small{margin-top:-.55em}
+ .ux .uxE .optionsE button{padding-inline:.1em;font-size:.93em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .accessE .cardE,.uxE .cols11{animation:enterE .18s ease-out}
+ .accessE button,.optionsE button{transition:background-color .16s ease,color .16s ease}
+}
+@keyframes enterE{from{transform:translateY(5px);opacity:.5}}
+
+.themeE .theme{white-space:nowrap;overflow-wrap:normal}
+.accessE .themeE .theme select{width:auto}
+.accessE .cardE :is(input,select){font-size:1em}
+.accessE .cardE .checkE input{min-height:1.32em}
+.profileLinkE{padding:.52em .7em;font-weight:600;text-decoration:none}
+.profileLinkE:hover{background:var(--pick)}
+@media(min-width:1101px){
+ .uxE .view12 section .field11{grid-template-columns:42% 1fr;padding-left:.8em}
+ .uxE .optionsE{justify-content:flex-start;display:grid;grid-template-columns:29% 1fr}
+ .uxE .optionsE div{width:100%}
+ .uxE .optionsE:last-child div{width:74%}
+ .uxE .view12 .cols11 aside.info9 .field11{grid-template-columns:52% 1fr}
+ .uxE .view12 .cols11 h3{margin-top:1.72em}
+ .screen61 .cardE{padding-block:1.88em;gap:1.36em}
+ .screen61 .cardE form:not(#search){gap:1.3em}
+ .screen63 .cardE form:not(#search),.screen62 .cardE form:not(#search){gap:1.45em}
+ .screen64 .cardE{gap:1.38em}
+ .screen60 .cardE form:not(#search){gap:1.2em}
+ [data-theme=light] .screen61 .cardE{width:min(31.5em,100%)}
+ [data-theme=light] .screen60 .cardE{width:min(30.4em,100%)}
+}
+
+@media(min-width:1101px){
+ .screen60 .cardE form:not(#search){gap:1.04em}
+ .screen60 .cardE{gap:1em}
+ [data-theme=dark] .switchE{border:0;border-bottom:1px solid var(--lineE);border-radius:0}
+ [data-theme=dark] .switchE b{background:none;color:var(--linkE);border-bottom:.16em solid var(--linkE)}
+ [data-theme=dark] .switchE a{color:inherit}
+ [data-theme=dark] .ux.dispatch7 .uxE .info9 .buttons10 button{background:#007c4e;color:white;flex:none;min-width:40%}
+ [data-theme=dark] .uxE .view12 .cols11 aside.info9 h3{margin-top:1.26em}
+ [data-theme=dark] .uxE .view12 .cols11 section h2{margin-bottom:1.42em}
+ [data-theme=dark] .uxE .view12 section .optionsE{padding-block:.98em}
+}
