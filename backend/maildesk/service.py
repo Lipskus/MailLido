@@ -49,8 +49,9 @@ def listing(request, threads, start, describe):
         )
         threads = threads.exclude(Exists(read))
     rows = list(
-        threads.select_related("contact", "binding__company", "binding__deal")
-        .order_by("-updated_at", "-id")[start : start + 12]
+        threads.select_related("contact", "binding__company", "binding__deal").order_by(
+            "-updated_at", "-id"
+        )[start : start + 12]
     )
     flags = {f.thread_id: f for f in Flag.objects.filter(user=request.user, thread__in=rows)}
     results = []
