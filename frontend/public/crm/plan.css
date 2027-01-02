@@ -1,0 +1,141 @@
+.plan10{--task:#d9eeff;--meet:#d4fae6}
+[data-theme=dark] .plan10{--task:#91d0ff;--meet:#95f8c3}
+.plan10 .tools9{min-height:4.3em;gap:.8em}
+.plan10 .tools9 button{margin:0}
+.plan10 .tools9>button:last-child{margin-left:auto}
+.plan10 .segment10,.plan10 .buttons10{display:flex;align-items:center}
+.plan10 .buttons10{gap:.55em;flex-wrap:wrap}
+.plan10 .segment10 button{border-radius:0;margin-left:-1px;min-width:6.4em}
+.plan10 .segment10 button:first-child{border-radius:.4em 0 0 .4em;margin-left:0}
+.plan10 .segment10 button:last-child{border-radius:0 .4em .4em 0}
+.plan10 .segment10 [aria-pressed=true]{background:var(--pick);color:var(--mint);border-color:var(--green);font-weight:bold;z-index:1}
+[data-theme=dark] .plan10 .segment10 [aria-pressed=true],.plan10 .cal10 [aria-pressed=true]{background:#008350;color:white}
+.plan10 .line10{display:grid;align-items:center;grid-template-columns:3.3% 36% 16.7% 19% 16% 9%;padding:0 .75em;min-height:3.04em;border-bottom:1px solid var(--line)}
+.plan10 .head10{min-height:2.9em;border-top:1px solid var(--edge)}
+.plan10 .head10 b:first-child{grid-column:2}
+.plan10 .line10:nth-child(2),.plan10 .line10:not(.head10):is(:hover,:focus-within),.plan10 .slot10.chosen10{background:var(--pick)}
+.plan10 .line10 .text10{background:none;border:0;text-align:left;display:block;padding:.18em .6em .18em 0;line-height:1.13}
+.plan10 .text10 b{display:block;font-size:1.07em;letter-spacing:-.02em}
+.plan10 .text10 small{font-size:.87em}
+.plan10 .late10{color:var(--alert);font-weight:bold}
+.plan10 .task10{background:#b18bff12;color:var(--purple);border-color:currentColor}
+[data-theme=dark] .plan10 .task10{color:#c4def4}
+.plan10 .line10 .buttons10 button{padding:0;justify-content:center;width:2.45em}
+.plan10 .pager7{margin-top:2.4em;min-height:3.5em}
+.plan10 .tools9.cal10{min-height:4.6em;gap:.5em}
+.plan10 .cal10 h2{font-size:1.48em;margin:0 .55em}
+.plan10 .cal10 .segment10{margin:auto}
+.plan10 .cal10 .segment10 button{min-width:6em}
+.plan10 .cal10 select{max-width:12em}
+.plan10 .month10{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--edge);border-left:1px solid var(--edge)}
+.plan10 .month10>*{border-bottom:1px solid var(--edge);border-right:1px solid var(--edge)}
+.plan10 .month10>b{text-align:center;font-size:1.13em;padding:.85em .1em}
+.plan10 .grid10 section{position:relative;padding:.26em .55em}
+.plan10 .month10 section{min-height:7.45em;cursor:pointer}
+.plan10 .grid10 .date10,.plan10 .grid10 .add10,.plan10 .more10{border:none;background:none;min-height:1.85em;padding:0 .2em;font-weight:600;justify-content:center}
+.plan10 .outside10 .date10{color:var(--soft)}
+.plan10 .month10 .date10{width:1.85em;border-radius:50%;font-size:1.04em}
+.plan10 .now10 .date10{background:#008350;color:white}
+.plan10 .grid10 .add10{position:absolute;right:.3em;top:.2em;color:var(--mint);width:1.9em}
+.plan10 .month10 section:not(:hover,:focus-within) .add10{opacity:0}
+.plan10 .month10 section:hover{background:var(--pick)}
+.ux .plan10 .chip10{display:block;width:100%;margin-top:.31em;background:var(--task);color:#071524;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.94em;font-weight:550;letter-spacing:-.025em;min-height:1.87em;padding:.18em .46em;text-align:left;border:none}
+.ux .plan10 .green10{background:var(--meet)}
+.plan10 .agenda10 section{border-top:1px solid var(--edge);padding:.5em 0}
+.plan10 .foot10{border:0;margin-top:1.2em}
+.plan10 .slot10,.plan10 .meta10{width:100%;display:grid;align-items:center;grid-template-columns:18% 55% 27%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:3.4em;padding:.5em .7em}
+.plan10 .meta10{grid-template-columns:38% 62%}
+.plan10 .meta10>span{display:flex;align-items:center;gap:.65em}
+.plan10 .info9 label{font:inherit;display:grid;gap:.5em}
+.plan10 .info9 input{width:100%}
+.plan10 .info9 p{margin:1.25em 0}
+.plan10 .finish10{border-top:1px solid var(--line);padding-top:1em;margin-top:1.5em}
+@media(prefers-reduced-motion:no-preference){
+ .plan10 :is(.grid10,.tasks10,.info9,.chip10){animation:mailIn .17s ease-out}
+ .plan10 .chip10{transition:transform .14s}
+ .plan10 .chip10:hover{transform:translateY(-2px)}
+}
+@media(max-width:1250px){
+ .plan10 .line10{grid-template-columns:4% 29% 18% 18% 16% 15%}
+ .plan10 .line10 .av9{display:none}
+ .plan10 .cal10 .segment10 button{min-width:4em}
+ .plan10 .cal10 h2{font-size:1.2em}
+ .plan10 .grid10 section{padding:.25em}
+}
+@media(max-width:899px){
+ .plan10 .tools9>*{flex:0 1 auto}
+ .plan10 .segment10{flex:1 1 100%;width:100%}
+ .plan10 .segment10 button,.plan10 .cal10 .segment10 button{min-width:0;flex:1;padding-inline:.15em;min-height:42px}
+ .plan10 .line10{grid-template-columns:2em 1fr auto;gap:.38em;padding:.64em .25em}
+ .plan10 .head10{display:none}
+ .plan10 .line10 .person9{grid-column:2;font-size:.92em}
+ .plan10 .buttons10 button{min-height:42px}
+ .plan10 .line10 .buttons10{grid-column:3;grid-row:2/4}
+ .plan10 .line10 .pill7{grid-column:2}
+ .plan10 .line10>span:nth-child(3){font-size:.88em;max-width:8em;text-align:right}
+ .plan10 .cal10 h2{flex:1 1 9em}
+ .plan10 .pager7{margin-top:.7em}
+ .plan10 .numbers7>div{overflow-wrap:anywhere}
+ .plan10 .slot10{grid-template-columns:24% 76%}
+ .plan10 .slot10 small{grid-column:2}
+ .plan10 .meta10{grid-template-columns:48% 52%;padding-inline:.1em}
+}
+@media(max-width:680px){
+ .plan10 .grid10.month10 section{padding:.1em;min-height:5.2em;text-align:center}
+ .plan10 .month10>b{font-size:.85em}
+ .plan10 .month10 .add10{display:none}
+ .plan10 .month10 .date10{min-height:36px;width:100%;max-width:36px}
+ .ux .plan10 .month10 .chip10{display:inline-block;width:.82em;height:.82em;padding:0;min-height:0;line-height:3em;color:transparent;pointer-events:none;border-radius:50%;background:#3596ed;margin:.12em}
+ .ux .plan10 .month10 .green10{background:#14ad78}
+ .plan10 .month10 .more10{display:block;margin:auto}
+ .plan10 .tools9{gap:.4em}
+ .plan10 .tools9 select{max-width:100%;flex:1}
+ .plan10 .tools9 .segment10{flex-basis:100%}
+ .plan10 .tools9 h2{font-size:1.03em;margin:0}
+ .plan10 .tools9.cal10>button{padding-inline:.55em}
+ .plan10 .numbers7>div{padding:.4em}
+ .plan10 .foot10 input{max-width:100%}
+ .plan10 .info9{padding-bottom:1em}
+ .ux.dispatch7 .edit10{padding:.75em}
+ .edit10 form{min-width:0}
+}
+.plan10 .info9 h2{justify-content:flex-start;gap:.6em;margin-bottom:.6em}
+.plan10 .info9 .buttons10 button{flex:1;justify-content:center;min-width:max-content}
+.plan10 .info9{border:1px solid var(--line);border-radius:.5em}
+@media(min-width:900px){
+ .plan10 .crumb7{min-height:3.85em;border-bottom:0}
+ .plan10 .title9{min-height:5.1em}
+ .plan10 .title9 h2{font-size:2.33em}
+ .plan10 .numbers7{min-height:4.9em}
+ .plan10 .numbers7 b{font-size:1.28em}
+ .plan10 .split9{margin-top:1.85em}
+ .plan10 .info9{padding:1em 1.25em}
+ .plan10 .meta10{grid-template-columns:33% 67%;min-height:2.85em}
+ .plan10 .meta10+h2{margin:1.03em 0 .4em}
+ .plan10 .slot10{min-height:2.85em}
+}
+.ux.dispatch7 .plan10 .slot10{display:grid;border:none;border-bottom:1px solid var(--line);border-radius:0;gap:0;min-height:2.86em}
+.ux.dispatch7 .plan10 .more10{position:absolute;top:.23em;right:2.2em;min-height:1.75em;font-size:.88em;color:var(--mint);padding:0 .22em}
+.plan10 .info9 p{display:flex;align-items:center;gap:.6em}
+.ux .plan10 .segment10 button{justify-content:center}
+@media(min-width:900px){
+ .plan10 .month10 section{min-height:7.39em}
+ [data-theme=dark] .plan10 .tools9.cal10{min-height:4.48em}
+ .plan10 .line10{min-height:3.03em}
+ .plan10 .info9 p{margin:1.55em 0}
+ .plan10 .split9>section:first-child{padding-bottom:.8em}
+}
+@media(max-width:680px){
+ .ux.dispatch7 .plan10 .more10{position:static}
+}
+@media(min-width:900px){
+ .plan10 .month10>b{padding:.75em .1em}
+ .plan10 .month10 section{min-height:7.6em}
+ .plan10 .tools9.cal10{min-height:4.9em}
+ [data-theme=dark] .plan10 .month10 section{min-height:7.38em}
+ [data-theme=dark] .plan10 .month10 section:nth-child(-n+21){min-height:7.56em}
+ [data-theme=dark] .plan10 .month10 section:nth-child(n+22){min-height:7.18em}
+ .ux .plan10 .month10.six10 section{min-height:6.1em}
+ .ux .plan10 .month10.six10 .chip10{margin-top:.14em;min-height:1.55em;padding:.05em .4em}
+ .plan10 .foot10{margin-top:2em}
+}

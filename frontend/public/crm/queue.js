@@ -51,7 +51,7 @@ export function queue(area,s){
     (scope===2||t.assignee__username===user.username)&&!(s.held.get(t.id)>Date.now()))
    if(linked&&new Date(x.due_at)>=date&&day.tasks.some(t=>t.id===x.id))continue
    const d=new Date(x.due_at),person=people.get(x.contact_id),late=d<date
-   items.push({group:late?0:2,key:'t'+x.id,title:x.title,name:person?.name||'',company:person?.company,time:late?past(d):clock(d),url:'#tasks',x})
+   items.push({group:late?0:2,key:'t'+x.id,title:x.title,name:person?.name||'',company:person?.company,time:late?past(d):clock(d),url:'#meeting/'+encodeURIComponent(x.id),x})
   }
   for(const x of day.unanswered){
    if(scope===0&&x.assignee__username!==user.username||scope===1&&x.assignee__username)continue

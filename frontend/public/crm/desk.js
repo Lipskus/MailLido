@@ -1,3 +1,4 @@
+import {isPlan,plan} from './plan.js'
 import {isSales,sales} from './sales.js'
 import {paths,picker} from './appearance.js'
 import {dispatch,isDispatch} from './dispatch.js'
@@ -11,7 +12,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
 const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
-export const inDesk=()=>isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
+export const inDesk=()=>isPlan(location.hash)||isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
@@ -39,20 +40,20 @@ export function startDesk(root,user,api,esc){
   dispose?.()
   const isStudio=Object.hasOwn(studioPages,page)
   const isMail=isStudio||Object.hasOwn(folders,page)
-  const sale=isSales(page),campaign=isDispatch(page)
-  base=sale||campaign||isMail?page:'#today'
-  const title=sale?'Sprzedaż':campaign?'Kampanie':pages[base]
+  const planning=isPlan(page),sale=isSales(page),campaign=isDispatch(page)
+  base=planning||sale||campaign||isMail?page:'#today'
+  const title=planning?'Plan':sale?'Sprzedaż':campaign?'Kampanie':pages[base]
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#plan','tasks','Plan')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
    <div class="title4"><h1>${title}</h1><div>${new Date().toLocaleDateString('pl-PL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div>
    <a class="find4" href="#search" aria-label="Szukaj">${icon('search')}<span>Szukaj</span></a>
    <button class="notify" aria-label="Powiadomienia">${icon('bell')}</button>
-   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="#mail">Poczta</a><a href="#wizard">Kampania</a><a href="#tasks">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
+   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="#mail">Poczta</a><a href="#wizard">Kampania</a><a href="#plan">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
   </div><div role="alert"></div><div class="work4"><p role="status">Ładowanie…</p></div></div></div>`
   wrap=root.firstElementChild
   const area=wrap.querySelector('.work4')
@@ -70,14 +71,15 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  wrap.querySelector('.rail a[href="'+(sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
-  if(campaign||sale){
+  wrap.querySelector('.rail a[href="'+(planning?'#plan':sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
+  if(planning||campaign||sale){
    wrap.classList.add('mail5','dispatch7')
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
    if(add)add.outerHTML='<a class="go" href="#wizard">'+icon('plus')+' Nowa kampania</a>'
-   if(sale){
+   if(planning)dispose=plan(area,self,base)
+   else if(sale){
     const create=wrap.querySelector('.top4 .go')
     if(create)create.outerHTML='<button class="go create9">'+icon('plus')+' Nowa szansa</button>'
     dispose=sales(area,self,base)
