@@ -432,8 +432,11 @@ def task(request, task_id):
             if item.owner_id != item.created_by_id and item.thread_id is None:
                 if request.user.pk not in (item.owner_id, item.created_by_id):
                     raise PermissionDenied()
+                # The CRM editor includes the current assignee even for a date-only edit.
                 if "owner_id" in data and request.user.pk != item.created_by_id:
-                    raise PermissionDenied()
+                    if data["owner_id"] != item.owner_id:
+                        raise PermissionDenied()
+                    del data["owner_id"]
             if CallOutcome.objects.filter(task=item).exists():
                 return Response({"error": {"code": "call_closed"}}, status=409)
         if item.thread_id:

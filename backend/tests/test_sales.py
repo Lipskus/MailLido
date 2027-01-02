@@ -547,3 +547,65 @@ def test_sales_write_rechecks_requester_after_validation(
     assert response.status_code == 403
     assert b"Call" not in response.content
     assert records() == before
+
+
+def test_delegated_call_edit_and_handoff_between_independent_accounts(setup):
+    author, member, contact, _, thread = setup
+    accounts = []
+    for name in ("first-assignee", "next-assignee"):
+        user = get_user_model().objects.create_user(username=name)
+        Membership.objects.create(user=user, organization=member.organization, role="member")
+        session = Client()
+        session.force_login(user)
+        accounts.append((user.pk, session))
+    (first_id, first), (next_id, successor) = accounts
+    now = timezone.now()
+    payload = {
+        "request_key": str(uuid.uuid4()),
+        "title": "Call the buyer",
+        "contact_id": str(contact.pk),
+        "owner_id": first_id,
+        "due_at": now.isoformat(),
+    }
+    created = post(author, "/api/v1/tasks/", payload)
+    assert created.status_code == 201
+    key = created.json()["id"]
+    path = f"/api/v1/tasks/{key}/"
+    result = f"/api/v2/calls/{key}/outcome/"
+    assert first.get("/api/v1/today/").json()["due_count"] == 1
+    edit = {
+        "revision": 1,
+        "title": payload["title"],
+        "owner_id": first_id,
+        "duration_minutes": 0,
+        "location": "",
+        "due_at": (now + timedelta(hours=2)).isoformat(),
+    }
+
+    def patch(session, data):
+        return session.patch(path, data, content_type="application/json")
+
+    assert patch(first, edit | {"owner_id": next_id}).status_code == 403
+    assert patch(successor, edit).status_code == 403
+    saved = patch(first, edit)
+    assert saved.status_code == 200
+    assert saved.json()["owner_id"] == first_id
+    assert saved.json()["revision"] == 2
+    change = {"revision": 1, "owner_id": next_id}
+    assert patch(author, change).status_code == 409
+    assert patch(author, change | {"revision": 2}).status_code == 200
+    assert first.get("/api/v1/today/").json()["due_count"] == 0
+    assert successor.get("/api/v1/today/").json()["due_count"] == 1
+    assert patch(first, edit | {"revision": 3}).status_code == 403
+    assert successor.get(f"/api/v1/conversations/{thread.pk}/").status_code == 403
+    decision = {"state": "completed", "revision": 3, "note": "Spoke to buyer"}
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        assert first.get(result).status_code == 403
+        assert post(first, result, decision).status_code == 403
+        assert post(successor, result, decision).status_code == 200
+        assert post(successor, result, decision).status_code == 409
+        assert author.get(result).json() == decision | {"revision": 4}
+        assert first.get(result).status_code == 403
+    assert successor.get("/api/v1/today/").json()["due_count"] == 0
+    assert Activity.objects.filter(task_id=key, action="task.updated").count() == 2
+    assert CallOutcome.objects.filter(task_id=key).count() == 1

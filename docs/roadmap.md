@@ -8,6 +8,10 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## F3 · niezależne konta · 02.01.2027
+
+Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. Trwa weryfikacja w CI i przygotowanie próby przez oddzielne sesje przeglądarki.
+
 ## Priorytet od 02.01.2027 · pierwsze użycie
 
 **[Wyniki 59 prób krok po kroku](product-pl/pierwsze-uzycie-wyniki.md) · [kod 8ab8a54](https://github.com/Lipskus/MailLido/commit/8ab8a54a989e0770586fdb15b42b532c8f0ca661).** W symulacji pierwszego użycia przeszło 59/59 prób. W 52 wystarczyła zwykła nawigacja. W siedmiu (03, 04, 16, 25, 27, 31, 35) użyto katalogu do wejścia w stany demonstracyjne. Po doprecyzowaniu informacji o odbiorcy, etapie, uczestniku i dostawcy kalendarza 193/193 sprawdzane kliknięcia dało się wykonać po jednoznacznej nazwie przycisku. Wcześniej było to 185/193.
