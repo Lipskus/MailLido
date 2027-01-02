@@ -38,6 +38,7 @@ export const paths={
  playB:'M6 4l13 8-13 8z',
  pencilB:'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
  copyB:'M8 8h12v13H8zM4 16V4h11',
+ powerC:'M12 2v10M6 5a9 9 0 1 0 12 0',
  server:'M3 3h18v7H3zM3 14h18v7H3zM6 6h2m-2 11h2',
  plug:'M8 3v6m8-6v6M5 9h14v3a7 7 0 0 1-14 0zM12 19v3',
  today:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',

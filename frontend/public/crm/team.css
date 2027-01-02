@@ -1,0 +1,103 @@
+.uxC .view12 *,.teamDialog *{min-width:0;overflow-wrap:anywhere}
+.uxC .view12 .cols11{gap:1.55em}
+.uxC .view12 .cols11 aside.info9{padding:1.15em;min-height:calc(100dvh - 11.6em)}
+.uxC .view12 h2{display:flex;align-items:center;justify-content:space-between;margin:.45em 0 1em;font-size:1.65em}
+.uxC .view12 .cols11 aside.info9 h2{margin:.06em 0 .78em}
+.uxC .view12 h3{font-size:1.52em;margin:1.3em 0 .8em}
+.uxC .view12 .cols11 .info9 .field11{grid-template-columns:41% 1fr;min-height:2.28em;padding:.35em 0;font-size:1.08em}
+.uxC .view12 .cols11 .info9 h2+.field11,.uxC .headC,.uxC .info9 h2+.rightsC,.uxC h3+.boxC{border-top:1px solid var(--line)}
+.uxC .view12 .buttons10{padding:1em 0;gap:1em}
+.uxC .view12 .buttons10 button{min-width:0;padding-inline:1.1em}
+.ux.dispatch7 .uxC .view12 .rowC,.uxC .boxC,.uxC .rightsC,.uxC .inviteC{display:grid;align-items:center;grid-template-columns:47% 31% 22%;gap:0;min-height:3em;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.33em .68em;text-align:left;font-size:1.08em;font-weight:400}
+.ux.dispatch7 .uxC .view12 .rowC.active11,.uxC .plusC{background:var(--pick);color:var(--ink)}
+.uxC .rowC>*{padding-right:.4em}
+.uxC.people .rowC b{font-weight:600}
+.uxC.people .headC b:first-child{padding-left:2.2em}
+.uxC.people button.rowC b{display:flex;align-items:center;gap:.88em}
+.uxC .rowC i{display:grid;place-items:center;flex:none;width:2.5em;height:2.5em;background:#d1dfed;border-radius:50%;font-style:normal;font-size:.88em;color:#14253b}
+.uxC .view12 .pill7{display:inline-flex;justify-self:start;justify-content:center;min-width:6em;padding:.35em .66em;font-size:.9em;border-radius:2em}
+.uxC .boxC{grid-template-columns:62% 38%;padding:.46em 0}
+.uxC .boxC b{padding-right:.45em}
+.uxC .rightsC{grid-template-columns:49% 28% 23%;padding:.4em 0;min-height:2.75em}
+.uxC .rightsC .pill7{min-width:5.2em}
+.uxC .inviteC{grid-template-columns:1fr auto auto;gap:.35em;padding:.65em 0}
+.uxC select,.teamDialog select,.teamDialog textarea{width:100%;border:1px solid var(--edge);background:var(--field);color:inherit;border-radius:.42em;padding:.5em .78em;font:inherit}
+.uxC .view12 .pickC{margin:.4em 0 1.05em;font-size:1.16em}
+.uxC .roleC,.uxC .checkC{display:grid;gap:.55em;font-size:1.12em}
+.uxC .checkC{display:flex;align-items:center;margin:1.1em 0 1.6em}
+.uxC .checkC input{accent-color:var(--green);width:1.35em;height:1.35em;margin:0}
+.uxC .changesC:not(:empty){border-top:1px solid var(--line)}
+.uxC .changesC h3{margin:.8em 0}
+.uxC .changesC p{color:var(--soft);margin:1em 0}
+.uxC .plusC,.uxC .minusC{padding:.68em .85em;font-size:1.1em;border-radius:.4em;margin:.25em 0}
+.uxC .minusC{background:#e4922326}
+.ux.dispatch7 .uxC.audit-log .rowC{grid-template-columns:30% 43% 27%;min-height:2.6em;padding:.4em 1em}
+.uxC.audit-log h2 button{font-size:.65em}
+.uxC.audit-log code{font-size:1.1em}
+.uxC .view12[aria-busy=true]{cursor:progress;opacity:.76}
+.uxC .info9:focus{outline:none}
+.uxC .info9:focus-visible{outline:2px solid var(--green)}
+[data-theme=light] .ux.dispatch7 .uxC .view12 .info9 button[data-team=grants]{background:#00834f;color:white}
+[data-theme=light] .ux.dispatch7 .uxC [data-team=invitations],[data-theme=light] .ux.dispatch7 .uxC.audit-log .info9 button{background:var(--field);color:#006d40;border:1px solid #007749}
+[data-theme=dark] .uxC .rowC i{background:#233e5d;color:white}
+[data-theme=dark] .uxC .roleC{grid-template-columns:29% 1fr;align-items:center;padding-top:.7em;border-top:1px solid var(--line)}
+[data-theme=dark] .uxC .view12 h2{font-size:1.52em}
+[data-theme=dark] .uxC .plusC{border:1px solid #0e896e}
+[data-theme=dark] .uxC .view12 .cols11 .info9 .buttons10+h3{padding-top:.75em;border-top:1px solid var(--line)}
+@media(max-width:1150px){
+ .uxC .view12 .cols11{gap:1em}
+ .uxC .view12 .pill7,.uxC .rightsC .pill7{min-width:0}
+ .ux.dispatch7 .uxC .view12 .rowC,.uxC .rightsC,.uxC .boxC{font-size:.97em}
+}
+@media(max-width:899px){
+ .uxC .view12 .cols11 aside.info9{min-height:0;padding:.9em}
+ .uxC .view12 button,.uxC select,.teamDialog button{min-height:44px}
+ .ux .desk:has(.uxC) .mtabs{height:auto;flex-wrap:wrap}
+ .ux .desk:has(.uxC) .mtabs a{padding:0 .55em;min-height:42px}
+ .uxC .view12 .cols11 .info9 .field11{font-size:1em;grid-template-columns:42% 1fr}
+ .uxC .view12 .buttons10{gap:.55em;flex-wrap:wrap}
+ .uxC .view12 .cols11 h2,.uxC .view12 .cols11 h3{font-size:1.34em}
+ .uxC .view12 .cols11 h2 button{font-size:.72em}
+}
+@media(max-width:530px){
+ .ux.dispatch7 .uxC .view12 .rowC{grid-template-columns:39% 35% 26%;padding:.42em .12em}
+ .uxC .rowC i{display:none}
+ .uxC.people .headC b:first-child{padding:0}
+ .ux.dispatch7 .uxC.audit-log .view12 .rowC{grid-template-columns:25% 44% 31%}
+ .uxC .inviteC{grid-template-columns:1fr 1fr}
+ .uxC .inviteC span{grid-column:1/-1}
+ .uxC .view12 .buttons10 button{padding-inline:.6em}
+ .uxC .rightsC{grid-template-columns:46% 26% 28%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .uxC .rowC,.uxC .view12{transition:background-color .16s ease,opacity .16s ease}
+ .uxC .plusC,.uxC .minusC,.uxC .inviteC,.uxC .rightsC .pill7{animation:panel12 .18s ease-out}
+}.uxC .view12 .cols11 .info9 .buttons10+h3{margin-top:.55em}
+.uxC .view12 .cols11 .info9 label.boxC{gap:0}
+.uxC .view12 .cols11 .info9 .boxC select,.uxC .roleC select{font-weight:400}
+.uxC .view12 .cols11 .info9 .boxC select{padding-block:.38em}
+.uxC .view12 .changesC h3{margin:.72em 0 .8em}
+.uxC .view12 .changesC p{margin-bottom:.55em}
+.uxC .view12 .changesC{padding-top:.02em}
+.uxC.roles .view12 .cols11 h2{margin-bottom:.72em}
+.uxC .view12 .rowC.headC{border-top:1px solid var(--line);min-height:2.7em}
+.uxC.audit-log .view12 code{background:var(--panel)}
+[data-theme=dark] .uxC.audit-log .view12 code{color:#77f2b1}
+[data-theme=dark] .uxC .view12 .rightsC{min-height:2.5em;padding-block:.3em}
+@media(min-width:1200px){
+ .uxC.roles .view12 .cols11,[data-theme=light] .uxC.audit-log .view12 .cols11{grid-template-columns:51% minmax(0,1fr)}
+ .uxC .view12 .cols11 aside.info9{padding-top:1em}
+ .uxC .view12 .cols11 .buttons10 button{font-size:1.05em}
+ .uxC.roles .view12 .cols11 .buttons10 button{min-height:2.65em}
+ .uxC.audit-log .view12 .cols11 h2{margin-bottom:.74em}
+ [data-theme=light] .ux.dispatch7 .uxC.audit-log .view12 .rowC:not(.headC){min-height:2.45em}
+}
+.uxC .view12 .changesC h3{border:0;padding:0}
+.uxC .view12 .changesC .plusC{padding:.52em .9em}
+.uxC .view12 .changesC p{margin-bottom:.22em}
+.uxC.roles .view12 .checkC{margin-bottom:1.28em}
+.uxC .rightsC:first-of-type{min-height:2.22em}
+[data-theme=dark] .uxC.roles .view12 .rightsC{min-height:2.36em;padding:.26em 0}
+[data-theme=dark] .uxC.roles .view12 .rightsC+.rightsC{border-color:var(--edge)}
+[data-theme=dark] .uxC.roles .view12 .info9 h3{border-top:1px solid var(--line);margin:1.4em 0 .76em;padding-top:.7em}
+[data-theme=dark] .uxC.roles .view12 .info9 .boxC{grid-template-columns:54% 46%;min-height:2.4em;padding:.45em 0}

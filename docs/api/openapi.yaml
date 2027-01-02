@@ -2736,6 +2736,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/TaskOutput'
           description: ''
+  /api/v1/team/:
+    get:
+      operationId: team_list
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
   /api/v1/team-control/:
     get:
       operationId: team_control_read
@@ -2778,22 +2794,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
-          description: ''
-  /api/v1/team/:
-    get:
-      operationId: team_list
-      tags:
-      - team
-      security:
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Member'
           description: ''
   /api/v1/team/{member_id}/:
     patch:
