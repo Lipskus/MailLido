@@ -15,7 +15,7 @@
 - Wykonawca zleconego telefonu może zmienić termin bez zmiany właściciela. Autor może przekazać zadanie. Wynik i anulowanie mają jedną wspólną decyzję także przy dwóch jednoczesnych zapisach.
 - W pilotażowym Planie sprawdzono trzy sesje Django. Wylogowanie usuwa treść otwartej karty autora. Druga osoba może kontynuować pracę. Dostęp do zadania nie nadaje dostępu do prywatnej poczty.
 - Przy zapisie kontaktów i grup oraz zastosowaniu CSV backend ponownie sprawdza aktualne uprawnienia. Osiem operacji przetestowano przy trzech rodzajach zmiany dostępu. Sprawdzono także edycję wspólnego kontaktu i usunięcie grupy przez różnych użytkowników.
-- [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53297562991). Backend 746/746, w tym 27 nowych, bez ubytków wobec 8ab8a54. Usługa publiczna 46/46, CRM 18/18, odzyskiwanie 5/5, interfejs produktu 3/3. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53297562843) w toku.
+- [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53297562991). Backend 746/746, w tym 27 nowych, bez ubytków wobec 8ab8a54. Usługa publiczna 46/46, CRM 18/18, odzyskiwanie 5/5, interfejs produktu 3/3. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53297562843) 741/741, w tym 663 testy z plików wariantów. Rejestr sprawdzony dla 59 scenariuszy.
 
 Nadal otwarte pozostają wybór dowolnego kontaktu do zlecenia w pilotażu, powiadomienia i przełączenie katalogu. Środowisko testowe z Django działa oddzielnie od demonstracji offline.
 
