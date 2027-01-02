@@ -1,10 +1,12 @@
 # MailLido — aktualna roadmapa produktu
 
-01.01.2027 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 · 59 prób przeszło, odbiór wizualny otwarty. F3 · podstawy potwierdzone w CI, przełączenie katalogu pozostaje otwarte.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
+02.01.2027 · **F0.2 zaakceptowane. F1 — kierunek przyjęty. F2 · 59 prób przeszło, odbiór wizualny otwarty. F3 · podstawy potwierdzone w CI, przełączenie katalogu pozostaje otwarte.** Odbiór tekstu, makiet, kodu i wydania to osobne decyzje. Nie obowiązuje odtwarzanie starych 60 widoków.
 
 [Specyfikacja PL](product-pl/README.md) · [Bilans Sekaro](product-pl/porownanie.md) · [Scenariusze 01–59](product-pl/scenariusze.md) · [Indeks kodu](product-pl/indeks.md)
 
 [Pomiary i uwagi do 67 ekranów](product-pl/f2-pomiary.md) · [59 prób podstawowych i ich warianty](product-pl/f2-proby.md) · [Wyniki 59 powrotów](product-pl/f2-powroty.md) · Ostatni przeliczony zestaw PNG [880f157](https://github.com/Lipskus/MailLido/actions/runs/53055508518) · 726/726 prób prototypu, **0/67 identycznych PNG**, średnio 13,41% dużych różnic. [Foundation 880f157](https://github.com/Lipskus/MailLido/actions/runs/53055508510) · 9/9 zadań, 719 testów backendu, 46 usługi publicznej, 17 CRM i 5 prób odzyskiwania i przekazania własności.
+
+**02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. Do kodu trafiają widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Pełny przebieg CI w toku.
 
 ## Dwa pakiety prac
 

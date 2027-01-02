@@ -4160,7 +4160,7 @@ function weeklyPlan(priority=s.priority){
   const finish=batch.length?hours.get(batch.at(-1).i):''
   const range=finish&&finish!==start?start+'–'+finish:start
   const description=day+' '+(20+d)+' sty · '+(past?'Doba zamknięta':batch.length?'Porty · '+batch.length+' · '+range:'Brak zaplanowanych wysyłek')
-  return btn('queueDay:'+d,'<b>'+start+'</b><br>Porty · '+batch.length+'<progress aria-label="Porty · '+day+' '+(20+d)+' sty" value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
+  return btn('queueDay:'+d,'<b class="planHours">'+range+'</b><br>Porty · '+batch.length+'<progress aria-label="Porty · '+day+' '+(20+d)+' sty" value="'+batch.length+'" max="'+(budget||1)+'"></progress>',s.queueWeekday===d?'primary':'flat')
    .replace('<button','<button aria-pressed="'+(s.queueWeekday===d)+'" aria-description="'+description+'" title="'+description+'"')
  })
  return {daily,reserve,limit,active,waiting,limitPorty,schedule,hours,days,slots}
@@ -4872,13 +4872,14 @@ function daily(){
    '<strong>'+esc(people[i][2])+'</strong>'+(i?'':'<p>'+quote+'</p>')+'</div></article>'
   const history=stack(incoming,threadHistory(c),thread)
   const noteList='<div class="agendaNotes">'+stack(
-  (dark?between(heading(t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map((_,n)=>agendaNoteRow(c,n,t('Notatka wewnętrzna'),de)),
+  (dark?between(heading(icon('file')+t('Notatki')+' ('+c.notes.length+')'),btn('focusDailyNote','＋','flat').replace('<button','<button aria-label="'+(de?'Neue Notiz zum Vorgang':'Nowa notatka w sprawie')+'" ')):heading(t('Notatki')+' ('+c.notes.length+')')),...c.notes.map((_,n)=>agendaNoteRow(c,n,t('Notatka wewnętrzna'),de)),
   row(input('agendaNote',t('Notatka wewnętrzna'),s.dailyDrafts?.[i]||''),btn('agendaNote:'+i,t('Dodaj notatkę'))))+'</div>'
   const sections=[['thread',t('Wątek')+' ('+(1+responses.length)+')',history],['plan',t('Plan działania'),planBox],['details',t('Szczegóły'),list([t('Rodzaj'),t(task||proposed?'Telefon':'Wiadomość')],[t('Priorytet'),t(current.priority)],[t('Grupa'),t(current.group)])],['links',t('Powiązania'),related],['notes',t('Notatki'),'']]
   const selectedPanel=s.agendaView?.person===i?s.agendaView.key:'thread'
   const buttons=sections.map(([key,label])=>btn('agendaPanel:'+key,label,key===selectedPanel?'current':'flat').replace('<button','<button aria-pressed="'+(key===selectedPanel)+'"'))
   const tabs='<div class="agendaPanels">'+row(...buttons)+sections.map(([key,,body])=>'<div data-agenda-panel="'+key+'" '+(key===selectedPanel?'':'hidden')+'>'+(key==='notes'&&selectedPanel==='notes'?noteList:body)+'</div>').join('')+'</div>'
-  const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+esc(de&&(task||proposed)?callTitle(i,true):subject)+'</h2>'
+  const context=dark&&proposed&&opportunity&&!former?'<span class="agendaOffer">'+esc(offer)+'</span>':''
+  const subjectLine='<h2 class="agendaHeadline">'+icon(task||proposed?'phone':'mail')+'<span>'+esc(de&&(task||proposed)?callTitle(i,true):subject)+context+'</span></h2>'
   const timeLine=row(tag(esc(agendaTime(when))),tag(status),rank)
   const ordered=order.flatMap(groupRows)
   const position=ordered.indexOf(current)
@@ -4887,8 +4888,8 @@ function daily(){
   const identity=row(ava(owner||name),stack('<strong>'+esc(owner||t('Nieprzypisane'))+'</strong>',owner?'<small>'+esc(owner===ewa?'ewa@zespol.example':owner===adam?'adam@zespol.example':'')+'</small>':''),spacer,link(33,icon('date')+' '+t('Kalendarz')),steps)
   const toolbar='<div class="agendaNavigation">'+row(finish||tag(status),!i?manage:'',spacer,steps)+'</div>'
   detail=stack(dark?toolbar+subjectLine:identity,dark?row(rank,link(33,icon('date')+' '+esc(agendaTime(when))).replace('<a ','<a aria-label="'+t('Kalendarz')+' · '+esc(agendaTime(when))+'" ')):subjectLine,...(dark?[]:[timeLine]),
-  dark?contact:description,dark?row(thread,link(32,t('Plan działania'))):contact,
-  dark?stack(heading(t('Opis')),description,threadHistory(c)):tabs,
+  dark?contact:description,dark?'<div class="agendaDescription">'+heading(icon('file')+t('Opis'))+'<div>'+description+threadHistory(c)+'</div></div>':contact,
+  dark?row(thread,link(32,t('Plan działania'))):tabs,
   actions,c.closedReason&&c.folder==='Archiwum'?mint((de?'Geschlossen · ':'Zamknięto · ')+esc(c.closedReason)):'',
   dark||selectedPanel!=='notes'?noteList:'',task?.result?mint(esc(task.result)):'')
  }

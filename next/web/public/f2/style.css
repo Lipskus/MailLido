@@ -5187,3 +5187,24 @@ main[data-screen="43"] .accountDesk [data-action^="boxLimits:"]{white-space:nowr
 .decisionDesk h2 svg,.decisionDesk .ruleEffect svg{vertical-align:middle}
 .decisionDesk .ruleEffect{padding:.75em 1em;border:1px solid var(--line);border-radius:.45em;background:var(--soft)}
 @media(max-width:980px){.ruleViews label:has([name=rulePeriod]){margin:.5em 0}}
+
+.nightDesk .agendaOffer{display:block;font-size:.92em;line-height:1.26}
+.nightDesk .agendaDescription{border-bottom:1px solid var(--line);padding-bottom:1em;overflow-wrap:anywhere}
+main[data-screen="67"] .nightDesk>aside :is(.agendaNotes,.agendaDescription) h2:first-child{display:flex;align-items:center;font-size:1.08em;gap:.92em}
+.nightDesk :is(.agendaNotes,.agendaDescription) h2 svg{width:1.23em;height:1.23em;flex:none;color:var(--ink)}
+.nightDesk .agendaDescription>div{padding-inline-start:2.35em;margin-top:.32em;line-height:1.35}
+.dispatch .weekPlan td button .planHours{font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.dispatch .weekPlan table{min-width:calc(12em + 7 * 7.6em)}
+@media(min-width:1301px){
+ main[data-screen="26"] .dispatch .weekPlan td button b.planHours{font-size:.92em}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:first-child button:not(.current) b{font-weight:500}
+ main[data-screen="55"] .backupDesk aside .pairArchive td:nth-child(4) .tag{font-weight:650;word-spacing:.28em}
+ main[data-screen="30"]:not(.dark) .dealList section td .dealOwner .avatar.salesViolet{background:#e2d4ff;color:#4e227e}
+ main[data-screen="50"] .auditDesk>section th{padding-block:.58em}
+ main[data-screen="67"] .nightDesk>aside{padding-inline:1.47em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact>div{grid-template-columns:11.2em minmax(0,1fr);padding-block:.18em}
+ main[data-screen="67"] .nightDesk>aside .agendaContact{padding-block:.85em}
+ main[data-screen="67"] .nightDesk>aside .agendaHeadline+.row{padding-inline-start:2em;gap:1.45em;border-bottom:0}
+ main[data-screen="67"] .nightDesk>aside .agendaHeadline+.row .rank:before{content:"";display:inline-block;width:.68em;height:.68em;border-radius:50%;background:currentColor;margin-right:.45em}
+ main[data-screen="67"] .nightDesk>aside .agendaDescription{margin-top:.75em}
+}

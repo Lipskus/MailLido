@@ -512,3 +512,41 @@ test('07 · history displays Warsaw time across the year boundary after reload',
  await expect(time).toContainText('01.01.2026')
  await expect(time).toContainText('00:15')
 })
+
+test('38 · pełny przedział godzin planu jest widoczny bez podpowiedzi także na telefonie',async({page})=>{
+ await page.goto('/f2/#/kolejka-wysylek')
+ const hours=page.locator('.weekPlan .planHours')
+ for(const width of [320,390,720,980,1051,1200,1301,1440,1586,1920]){
+  await page.setViewportSize({width,height:992})
+  await expect(hours).toHaveText([...Array(4).fill('09:00–11:00'),'09:00–10:00'])
+  const overflow=await hours.evaluateAll(nodes=>nodes.filter(node=>{
+   const range=node.getBoundingClientRect(),box=node.closest('button')!.getBoundingClientRect()
+   return range.left<box.left||range.right>box.right||range.bottom>box.bottom
+  }).map(node=>node.textContent))
+  expect(overflow,String(width)).toEqual([])
+ }
+ await page.goto('/f2/#/nadawcy-i-czas')
+ await page.locator('[data-action=advanceDay]').click()
+ await page.goto('/f2/#/kolejka-wysylek')
+ await page.reload()
+ await expect(hours.first()).toHaveText('—')
+ await expect(hours.nth(1)).toHaveText('09:00–11:00')
+})
+
+test('27 · kontekst propozycji i opis dotyczą tylko bieżącej sprawy agendy',async({page})=>{
+ await page.setViewportSize({width:1586,height:992})
+ await page.goto('/f2/#/tryb-ciemny')
+ const details=page.locator('.nightDesk>aside')
+ const offer=details.locator('.agendaOffer')
+ await expect(offer).toHaveText('Wdrożenie Marina Keeper')
+ await expect(details.locator('.agendaContact')).toContainText('Ewa Lis')
+ await expect(details.locator('.agendaDescription')).toContainText('piątek')
+ await page.locator('[data-action="agendaItem:1"]').click()
+ await page.reload()
+ await expect(offer).toHaveCount(0)
+ await expect(details.locator('.agendaDescription')).not.toContainText('piątek po 12:00')
+ await page.locator('[data-action="agendaItem:0"]').click()
+ await expect(offer).toHaveText('Wdrożenie Marina Keeper')
+ await details.locator('[data-action=focusDailyNote]').click()
+ await expect(details.locator('[name=agendaNote]')).toBeFocused()
+})
