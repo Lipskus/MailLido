@@ -316,3 +316,32 @@ def test_maildesk_link_and_private_flags(mailbox_fixture):
     assert client.get(listing).json()["count"] == 0
     assert client.get("/api/v1/conversations/?desk=active").json()["count"] == 1
     assert client.get("/api/v1/conversations/").json()["count"] == 1
+
+
+def test_library_editions_and_access(mailbox_fixture):
+    mailbox, client = mailbox_fixture
+    url = "/api/v1/library/"
+    data = {"kind": "file", "name": "a.txt", "language": "pl", "data": "YWJj"}
+    assert client.post(url, dict(data, shared=True), "application/json").status_code == 403
+    original = client.post(url, data, "application/json").json()
+    update = dict(data, series=original["series"], previous=1, data="ZGVm")
+    assert client.post(url, update, "application/json").json()["number"] == 2
+    assert client.post(url, update, "application/json").status_code == 409
+    link = url + "?download=" + str(original["id"])
+    assert client.get(link).json()["data"] == "YWJj"
+    second = get_user_model().objects.create_user(username="other-editor")
+    Membership.objects.create(user=second, organization=mailbox.organization, role="member")
+    other = Client()
+    other.force_login(second)
+    assert other.get(link).status_code == 404
+    assert other.get(url + "?kind=file").json()["count"] == 0
+    draft = "/api/v1/drafts/11111111-1111-4111-8111-111111111111/"
+    body = {"mailbox_id": str(mailbox.pk), "revision": 0, "purpose": "correspondence"}
+    assert client.put(draft, dict(body, language="pl"), "application/json").status_code == 200
+    add = {"revision": 1, "library_id": original["id"]}
+    result = client.post(draft + "files/", add, "application/json")
+    assert result.json()["attachments"][0]["size"] == 3
+    client.post(url, {"withdraw": original["series"]}, "application/json")
+    assert client.get(link).status_code == 404
+    add["revision"] = 2
+    assert client.post(draft + "files/", add, "application/json").status_code == 404

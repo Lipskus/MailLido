@@ -15,6 +15,7 @@ from conversations import drafts, files
 from conversations import views as conversations
 from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
+from maildesk.library import library
 from recipient_control import views as recipient_controls
 from sales import reminders, reports
 from sales import views as sales
@@ -24,6 +25,7 @@ urlpatterns = [
     path("api/v1/system/demo/", demo.dataset),
     path("api/v1/contact-imports/", import_sessions.collection),
     path("api/v1/contact-imports/<uuid:session_id>/", import_sessions.detail),
+    path("api/v1/library/", library),
     path("api/v1/drafts/", drafts.collection),
     path("api/v1/drafts/<uuid:draft_id>/files/", files.mutate),
     path("api/v1/drafts/<uuid:draft_id>/", drafts.detail),

@@ -28,6 +28,7 @@ class FileInput(serializers.Serializer):
     revision = serializers.IntegerField(min_value=1)
     name = serializers.CharField(max_length=200, required=False)
     data = serializers.CharField(max_length=7 * 1024 * 1024, required=False, trim_whitespace=False)
+    library_id = serializers.IntegerField(min_value=1, required=False)
     source_id = serializers.UUIDField(required=False)
     remove_id = serializers.UUIDField(required=False)
 
@@ -53,7 +54,8 @@ def mutate(request, draft_id):
     serializer = FileInput(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
-    if sum(key in data for key in ("data", "source_id", "remove_id")) != 1:
+    choices = ("data", "source_id", "library_id", "remove_id")
+    if sum(key in data for key in choices) != 1:
         raise ValidationError("Choose one attachment operation")
     written = None
     try:
@@ -68,7 +70,17 @@ def mutate(request, draft_id):
             if "remove_id" in data:
                 get_object_or_404(draft.attachment_set, pk=data["remove_id"]).delete()
             else:
-                if "source_id" in data:
+                from maildesk.library import visible
+                from maildesk.models import Edition, Enclosure
+
+                edition = None
+                if "library_id" in data:
+                    edition = get_object_or_404(
+                        visible(request.user), pk=data["library_id"], kind="file"
+                    )
+                    payload = bytes(edition.payload)
+                    name = edition.name
+                elif "source_id" in data:
                     source = get_object_or_404(
                         Attachment.objects.select_related("message"),
                         pk=data["source_id"],
@@ -91,6 +103,7 @@ def mutate(request, draft_id):
                     raise ValidationError("File must be between 1 byte and 5 MiB")
                 own = draft.attachment_set.aggregate(total=Sum("size"))["total"] or 0
                 used = Attachment.objects.aggregate(total=Sum("size"))["total"] or 0
+                used += Edition.objects.aggregate(n=Sum("size"))["n"] or 0
                 if draft.attachment_set.count() >= 20 or own + size > MAX_TOTAL:
                     raise ValidationError("At most 20 files and 7 MiB per message")
                 if used + size > policy.attachment_limit_mb * 1024 * 1024:
@@ -101,6 +114,8 @@ def mutate(request, draft_id):
                 item.file.save(name, ContentFile(payload), save=False)
                 written = item.file
                 item.save()
+                if edition:
+                    Enclosure.objects.create(attachment=item, edition=edition)
             draft.revision += 1
             draft.save(update_fields=["revision", "updated_at"])
             return Response(describe(draft))

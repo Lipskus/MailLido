@@ -130,6 +130,9 @@ def queue_correspondence(user, data):
             intent.pk,
         )
         if saved_draft:
+            from maildesk.library import check_files
+
+            check_files(user, saved_draft)
             saved_draft.attachment_set.update(draft=None, intent=intent)
             saved_draft.delete()
         return intent

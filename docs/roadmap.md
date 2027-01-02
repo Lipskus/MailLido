@@ -8,6 +8,10 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## UX6 · edytor, materiały i szablony · 02.01.2027
+
+14, 15, 28 · W toku. Biblioteka prywatna i zespołowa, kontrola wersji i załączanie kopii do prywatnego szkicu. Wymaga migracji maildesk 0002. Odbiór wizualny otwarty.
+
 ## UX5 · poczta · 02.01.2027
 
 [01 jasny](product-pl/ux5/01-light.png) · [01 ciemny](product-pl/ux5/01-dark.png) · [16 jasny](product-pl/ux5/16-light.png) · [16 ciemny](product-pl/ux5/16-dark.png) · [17 jasny](product-pl/ux5/17-light.png) · [17 ciemny](product-pl/ux5/17-dark.png)

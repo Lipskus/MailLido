@@ -22,3 +22,34 @@ class Flag(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["thread", "user"], name="maildesk_thread_user")
         ]
+
+
+class Edition(models.Model):
+    """Immutable content. Access and withdrawal apply to the entire series."""
+
+    series = models.UUIDField(db_index=True)
+    number = models.PositiveIntegerField()
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=12)
+    name = models.CharField(max_length=200)
+    language = models.CharField(max_length=8)
+    shared = models.BooleanField(default=False)
+    withdrawn = models.BooleanField(default=False)
+    subject = models.CharField(max_length=200, blank=True)
+    text = models.TextField(blank=True)
+    size = models.PositiveIntegerField(default=0)
+    payload = models.BinaryField(null=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["series", "number"], name="maildesk_edition_number")
+        ]
+
+
+class Enclosure(models.Model):
+    attachment = models.OneToOneField(
+        "conversations.Attachment", on_delete=models.CASCADE, primary_key=True
+    )
+    edition = models.ForeignKey(Edition, on_delete=models.PROTECT)
