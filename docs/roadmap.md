@@ -8,6 +8,10 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## UX11 · Automatyzacje i raporty · 02.01.2027
+
+W toku. Reguły zmian etapów i decyzje 35–36 korzystają z dziennika sprzedaży bez zmian schematu. Raporty 37–39 obejmują kampanie, wysyłki i sprzedaż.
+
 ## UX10 · Plan i terminy · 02.01.2027
 
 [Galeria UX10](product-pl/ux10/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux10) · [Foundation 3747067](https://github.com/Lipskus/MailLido/actions/runs/53325350893) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53325350895)

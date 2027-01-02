@@ -631,6 +631,7 @@ def today(request):
     )
     changes = (
         Activity.objects.filter(Q(task__isnull=True) | Q(task__in=task_scope(request.user)))
+        .exclude(action__startswith="rule.")
         .order_by("-created_at", "-pk")
         .values(
             "action",

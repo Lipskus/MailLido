@@ -20,6 +20,7 @@ from maildesk.library import library
 from recipient_control import views as recipient_controls
 from sales import reminders, reports
 from sales import views as sales
+from sales.insights import insights
 
 urlpatterns = [
     path("api/v1/account/theme/", theme),
@@ -27,6 +28,7 @@ urlpatterns = [
     path("api/v1/contact-imports/", import_sessions.collection),
     path("api/v1/contact-imports/<uuid:session_id>/", import_sessions.detail),
     path("api/v1/dispatch/", dispatch),
+    path("api/v1/insights/", insights),
     path("api/v1/library/", library),
     path("api/v1/drafts/", drafts.collection),
     path("api/v1/drafts/<uuid:draft_id>/files/", files.mutate),
