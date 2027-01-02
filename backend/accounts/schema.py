@@ -82,4 +82,29 @@ def auth_contract(result, generator, request, public):
                 }
             ]
         result["paths"][f"/api/v1/auth/{route}/"] = {method: entry}
+    result["components"]["securitySchemes"]["summaryBearer"] = {"type": "http", "scheme": "bearer"}
+    result["paths"]["/api/v1/summary/"] = {
+        "get": {
+            "operationId": "summary_read",
+            "tags": ["summary"],
+            "security": [{"summaryBearer": []}],
+            "responses": {
+                "200": {
+                    "description": "Scoped counts",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "deals": {"type": "integer"},
+                                    "contacts": {"type": "integer"},
+                                },
+                            }
+                        }
+                    },
+                },
+                "401": {"description": "Invalid or expired key"},
+            },
+        }
+    }
     return result

@@ -42,6 +42,10 @@ def test_summary(client, member):
     next_key = command(client, "keys", "rotate", item, days=3, scopes=["deals"]).json()["secret"]
     assert read(next_key).json() == {"deals": 0}
     assert read(key).status_code == 200
+    assert command(client, "keys", "rotate", item, days=3, scopes=["deals"]).status_code == 409
+    item = next(
+        i for i in client.get(URL, {"kind": "keys"}).json()["items"] if i["id"] == item["id"]
+    )
     assert command(client, "keys", "revoke", item).status_code == 200
     assert read(key).status_code == 401
     assert read(next_key).status_code == 200

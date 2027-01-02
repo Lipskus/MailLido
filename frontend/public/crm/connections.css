@@ -1,0 +1,111 @@
+.ux12 .view12{border-top:1px solid var(--line)}
+.ux12 .cols11{grid-template-columns:53% minmax(0,1fr);gap:1.35em;margin-top:1em}
+.ux12 .cols11 aside.info9{display:block;min-height:calc(100dvh - 10em);padding:1.15em 1.25em;background:var(--panel)}
+.ux12 .cols11 h2{margin:.5em 0 .95em;font-size:1.68em}
+.ux12 .cols11 aside h2{margin:.05em 0 .9em}
+.ux12 h3{margin:1.18em 0 .65em;letter-spacing:-.025em;font-size:1.43em}
+.ux12 section h3{margin:1.5em 0 1em;font-size:1.6em}
+.ux.dispatch7 .ux12 .entry11{grid-template-columns:53% 26% 21%;padding:.28em .62em;min-height:3.34em}
+.ux.dispatch7 .ux12 .heads11{border-top:1px solid var(--line);min-height:3em}
+.ux12 .heads11 b:first-child{padding-left:2.2em}
+.ux.dispatch7 .ux12 .entry11>span:first-child{grid-template-columns:2.2em 1fr}
+.ux12 .entry11>span:first-child:before{border-radius:.2em;width:1em;height:1em}
+.ux12 .entry11.active11{box-shadow:none}
+.ux12 .entry11 .pill7,.ux12 .slot12 .pill7{justify-self:start;min-width:3em;justify-content:center;text-align:center;padding:.3em .72em}
+.ux12 .entry11 small{font-size:.87em}
+.ux12 aside .field11{grid-template-columns:37% 1fr;min-height:2.58em;padding:.5em 0}
+.ux12 .info9 code{display:block;border:1px solid var(--edge);background:var(--field);border-radius:.4em;font:.94em/1.35 monospace;padding:.72em .95em;margin-top:1em}
+.ux12 .buttons10{gap:1em;padding:1.55em 0;margin:0}
+.ux12 .buttons10+h3{margin-top:.65em}
+.ux12 .info9 .buttons10:last-child{border:0}
+.ux12 .buttons10 button{min-width:7.7em}
+.ux12 .log12,.ux12 .slot12,.ux12 .scope12{display:grid;align-items:center;gap:.45em;grid-template-columns:37% 35% 1fr;border-bottom:1px solid var(--line);min-height:2.55em;padding:.46em 0}
+.ux12 .slot12{grid-template-columns:16% 31% 29% 1fr;padding-inline:.6em}
+.ux12 .slot12 span,.ux12 .scope12{display:flex;align-items:center;gap:.65em}
+.ux12 .slot12 svg,.ux12 .scope12 b{color:var(--green)}
+.ux12 .scope12 :is(span,b){width:1.7em;text-align:center}
+.ux12 .warn12{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid var(--gold);border-radius:.45em;padding:.75em 1em}
+.ux12 .info9 p.warn12{margin:.55em 0 0}
+.ux.dispatch7 .dialog12 :is(input,fieldset,select,form,label){min-width:0;max-width:100%}
+.ux.dispatch7 .dialog12 form:not(#search){margin-top:1em}
+.ux.dispatch7 .dialog12 label.check12,.dialog12 .buttons10{display:flex;gap:.8em;align-items:center;flex-wrap:wrap}
+.dialog12 .buttons10{justify-content:flex-end;margin-top:.85em}
+.dialog12 [role=alert]{color:var(--alert)}
+.dialog12 .check12 input{width:1.22em;height:1.22em;accent-color:var(--green)}
+.ux12 button:focus-visible,.ux12 aside:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+@media(min-width:900px){
+ [data-theme=dark] .ux12 .cols11{grid-template-columns:53.5% minmax(0,1fr);gap:1.6em;margin-top:.78em}
+ [data-theme=dark] .ux12 .cols11 h2{font-size:1.49em}
+ [data-theme=dark] .ux12 .cols11 aside.info9{padding:1em 1.15em}
+ [data-theme=dark] .ux12 .entry11{min-height:3.12em}
+ [data-theme=dark] .ux12 .heads11{min-height:2.84em}
+ .ux12 .calendars .entry11{min-height:3em}
+ .ux12 .keys .entry11:not(.heads11){min-height:3.58em}
+}
+@media(min-width:900px) and (max-width:1240px){
+ .ux12 .cols11{font-size:.93em}
+ .ux.dispatch7 .ux12 .entry11{grid-template-columns:47% 27% 26%}
+ .ux12 .buttons10 button{min-width:0}
+ .ux12 .slot12{grid-template-columns:15% 34% 26% 1fr;gap:.2em;padding-inline:0}
+}
+@media(max-width:899px){
+ .ux12 .cols11 aside.info9{min-height:0;padding:1em}
+ .ux.dispatch7 .ux12 .entry11{grid-template-columns:46% 28% 26%;padding:.36em .15em;min-height:44px}
+ .ux.dispatch7 .ux12 .entry11>span:first-child{display:block}
+ .ux12 .entry11>span:first-child:before{display:none}
+ .ux12 .heads11 b:first-child{padding:0}
+ .ux12 .slot12{grid-template-columns:15% 32% 26% 1fr;font-size:.93em;padding-inline:0;gap:.25em}
+ .ux12 .slot12 span{gap:.22em}
+ .ux12 .buttons10{gap:.5em}
+ .ux12 .buttons10 button{min-width:6em;min-height:44px}
+ .ux12 .info9{scroll-margin-top:6em}
+ .ux12 .cols11 h2,.ux12 section h3{font-size:1.35em}
+}
+@media(max-width:540px){
+ .ux .desk:has(.ux12) .mtabs a{font-size:.95em;padding:0 .47em}
+ .ux12 .entry11 .pill7,.ux12 .slot12 .pill7{font-size:.86em;padding:.3em .4em}
+ .ux12 .log12{grid-template-columns:41% 24% 1fr;font-size:.92em}
+ .ux12 aside .field11{grid-template-columns:42% 1fr}
+ .ux12 .cols11 aside.info9{padding:.75em}
+ .ux12 .slot12 svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ux12 .entry11{transition:background-color .16s ease}
+ .ux12 .info9,.ux12 .warn12,.dialog12[open]{animation:panel12 .18s ease-out}
+ .ux12 .log12:first-of-type{animation:panel12 .16s ease-out}
+ @keyframes panel12{from{transform:translateY(5px)}}
+}
+.ux12 .endpoint12 h3{margin:.75em 0}
+.ux12 .buttons10{border-bottom:0}
+.ux12 .hooks h3{border-top:1px solid var(--line);padding-top:.75em;margin-top:0}
+.ux12 .grants12 h3{margin-bottom:.55em}
+.ux12 .scope12:last-child{border-bottom:0}
+.ux12 .info9 .buttons10 button{font-weight:600}
+[data-theme=light] .ux.dispatch7 .ux12 .info9 button.go{background:var(--field);color:#006d40;border:1px solid #007749}
+@media(min-width:900px){
+ .ux12 .entry11 b,.ux12 .entry11>span:nth-child(2),.ux12 .field11{font-size:1.07em}
+ .ux12 .cols11 aside.info9{padding-top:1.2em}
+ .ux12 .cols11 .info9 .field11{min-height:2.39em}
+ .ux12 .entry11 .pill7{font-size:.92em;min-width:5.7em}
+ .ux12 .calendars .entry11 .pill7{min-width:3.6em}
+ .ux12 .calendars .info9 h3{margin-top:1.65em}
+ .ux12 .cols11 .buttons10{gap:1.18em}
+ .ux12 .cols11 .entry11 small{font-size:.92em}
+ .ux12 .entry11>span:first-child:before{border-radius:4px}
+ [data-theme=dark] .ux12 .keys aside.info9{display:flex;flex-direction:column;gap:0}
+ [data-theme=dark] .ux12 .keys .buttons10{border-bottom:1px solid var(--line)}
+ [data-theme=dark] .ux12 .grants12{order:1;border-bottom:1px solid var(--line);padding-bottom:.8em}
+ [data-theme=dark] .ux12 .grants12 h3{margin:.6em 0}
+ [data-theme=dark] .ux12 .endpoint12{order:2}
+ [data-theme=dark] .ux12 .cols11 h2{margin-bottom:.77em}
+ [data-theme=dark] .ux12 .cols11 aside.info9 h2{margin-bottom:1.02em}
+ [data-theme=dark] .ux.dispatch7 .ux12 .entry11{min-height:3.12em}
+ [data-theme=dark] .ux.dispatch7 .ux12 .keys .entry11:not(.heads11){min-height:3.38em}
+ [data-theme=dark] .ux.dispatch7 .ux12 .calendars .entry11{min-height:2.96em}
+ [data-theme=dark] .ux12 .cols11 .field11{min-height:2.48em}
+ [data-theme=dark] .ux12 .calendars h3{margin-top:1.05em}
+ [data-theme=dark] .ux12 .cols11 .buttons10 button{font-weight:500}
+}
+@media(min-width:900px) and (max-width:1240px){
+ .ux12 .entry11 .pill7{font-size:.84em;min-width:0}
+}

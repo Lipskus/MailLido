@@ -304,6 +304,7 @@ def integrations(request):
             if kind == "keys" and action == "revoke":
                 item.digest = ""
             elif kind == "keys" and action == "rotate" and active_key(item, member):
+                item.save(update_fields=["revision"])
                 item = Connection(kind=kind, owner=request.user, name=item.name)
                 token = setup(item, data, member)
             elif kind == "calendars" and action == "replace":
