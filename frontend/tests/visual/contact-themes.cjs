@@ -111,11 +111,13 @@ fs.mkdirSync('test-results/themes', {
     });
     await p.locator('#edit input[name=name]').fill('draft');
     for (let mode of ['dark', 'light', 'system']) {
+      await p.locator('.account-menu summary').click();
       await p.selectOption('#theme-picker', mode);
       await p.waitForFunction(mode => document.querySelector('#theme-picker').value === mode && !document.querySelector('#theme-picker').disabled, mode, {
         timeout: 2000
       });
       assert.equal(await p.locator('#edit input[name=name]').inputValue(), 'draft');
+      await p.locator('.account-menu summary').click();
       if (mode === 'dark') {
         await p.waitForTimeout(350);
         await p.locator('#edit button[type=reset]').click();
@@ -127,6 +129,29 @@ fs.mkdirSync('test-results/themes', {
         await p.locator('#edit input[name=name]').fill('draft');
       }
     }
+    const filters = p.locator('#search [aria-controls="page-filters"]');
+    await filters.click();
+    await p.locator('tbody input[type=checkbox]').first().check();
+    assert.equal(await p.locator('thead input').evaluate(el=>el.indeterminate), true);
+    await p.locator('#page-filters input').check();
+    assert.equal(await p.locator('tbody tr:visible').count(), 1);
+    await p.locator('#page-filters input').uncheck();
+    await p.locator('thead input').check();
+    assert.equal(await p.locator('tbody input:checked').count(), 10);
+    await p.locator('thead input').uncheck();
+    await filters.click();
+    await p.locator('th .sort').last().click();
+    assert.equal(await p.locator('tbody .record').first().textContent(), 'Justyna Dąbrowska');
+    await p.locator('th .sort').first().click();
+    assert.equal(await p.locator('tbody .record').first().textContent(), 'Anna Lis');
+    await p.locator('tr.picked .more').click();
+    assert.equal(await p.locator('tr.picked .row-extra a').getAttribute('href'), '#contacts/3');
+    await p.locator('tr.picked .more').click();
+    await p.locator('.account-menu summary').click();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.account-menu').evaluate(el=>el.open), false);
+    assert.equal(await p.locator('#edit input[name=name]').inputValue(), 'draft');
+    console.log('Page filters, sorting, row actions and account keyboard controls OK');
     await p.emulateMedia({
       colorScheme: 'dark',
       reducedMotion: 'reduce'

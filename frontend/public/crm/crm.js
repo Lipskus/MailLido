@@ -1,3 +1,4 @@
+import {compactAccount,decorateFields,directoryUI} from './directory-ui.js'
 import {navIcons,picker,syncTheme,clearAppearance} from './appearance.js'
 const root=document.querySelector('main')
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -341,7 +342,7 @@ async function directory(message=''){
   return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
- shell('<div class="bar"><h1>'+title+'</h1>'+controls+(sessions&&shown.some(r=>!r.current)?btn('revokeOthers','Wyloguj pozostałe sesje'):'')+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj kontakt','primary'):'')+'</div>'+
+ shell('<div class="bar"><h1>'+title+'</h1>'+controls+(sessions&&shown.some(r=>!r.current)?btn('revokeOthers','Wyloguj pozostałe sesje'):'')+(!sessions&&!audit&&canWrite()?btn('new',companies?'＋ Dodaj firmę':'＋ Dodaj osobę','primary'):'')+'</div>'+
  (sessions?handoverPanel()+'<details class="bar"><summary>Zmiana hasła</summary><form id="changePassword">'+
   '<p>Użyj co najmniej 12 znaków. Po zapisaniu zaloguj się ponownie na wszystkich urządzeniach.</p>'+
   input('current','Obecne hasło','','type="password" maxlength="1024" required autocomplete="current-password"')+
@@ -351,6 +352,7 @@ async function directory(message=''){
  (audit&&admin()?'<div class="bar">'+btn('readRecipient','Sprawdź synchronizację sprzeciwów')+'<span id="recipientState" aria-live="polite"></span></div>':'')+
  (section==='contacts'&&parentList?.section==='tasks'?'<p>'+btn('backTasks','← Wróć do zadań')+'</p>':'')+
  (filter.company?'<p>'+btn('backCompany','← Wróć do firmy')+' Kontakty firmy: '+esc(filter.label)+'</p>':'')+(audit||sessions?data:'<div class="layout"><section>'+data+'</section><aside>Wybierz rekord z listy.</aside></div>'))
+ if(section==='contacts')directoryUI(root,shown)
  status(message)
 }
 let taskOffset=0
@@ -465,6 +467,8 @@ function detail(r={},history){
   title.after(links)
   const edit=side.querySelector('#edit')
   links.after(edit)
+  decorateFields(edit)
+  compactAccount(root.querySelector('header'),user.username.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase())
   const save=edit.querySelector('.primary')
   if(save){
    const actions=document.createElement('div')
@@ -942,6 +946,7 @@ root.addEventListener('keydown',e=>{
 })
 root.addEventListener('reset',e=>{
  const form=e.target
+ if(form.id==='edit'&&form.closest('aside')?.querySelector('.person'))form.closest('aside').scrollTop=0
  if(!form.dataset.dirty)return
  delete form.dataset.dirty
  const reset=form.querySelector('[type=reset]')
