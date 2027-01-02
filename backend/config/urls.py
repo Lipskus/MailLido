@@ -16,6 +16,7 @@ from conversations import views as conversations
 from integrations.views import integrations, summary
 from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
+from mailboxes.control import control
 from maildesk.dispatch import dispatch
 from maildesk.library import library
 from recipient_control import views as recipient_controls
@@ -92,6 +93,7 @@ urlpatterns = [
     path("api/v1/contacts/import/xlsx/", workbooks.workbook),
     path("api/v1/contacts/import/<str:operation>/", contacts.import_contacts),
     path("api/v1/contacts/<uuid:contact_id>/", contacts.detail),
+    path("api/v1/mailbox-control/", control),
     path("api/v1/mailboxes/", mailboxes.collection),
     path("api/v1/mailboxes/draft/test/<str:protocol>/", mailboxes.draft_test),
     path("api/v1/mailboxes/<uuid:mailbox_id>/", mailboxes.update),

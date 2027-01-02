@@ -1536,6 +1536,49 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/mailbox-control/:
+    get:
+      operationId: mailbox_control_read
+      tags:
+      - mailbox-control
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: mailbox_control_write
+      tags:
+      - mailbox-control
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/mailboxes/:
     get:
       operationId: mailboxes_list
