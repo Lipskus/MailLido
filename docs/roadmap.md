@@ -12,6 +12,8 @@
 
 **Aktualny wynik [20b28df](product-pl/pierwsze-uzycie-wyniki.md).** 59/59 lokalnych prób UI osiągnęło oczekiwany skutek. W 52 próbach wystarczyła nawigacja bez katalogu demonstracyjnego. Pozostałe siedem wykorzystywało go do logowania, pierwszego uruchomienia, zaproszeń, rezygnacji lub specjalnych widoków. Dziesięć dodatkowych testów przeszło zarówno na lokalnym serwerze, jak i w pliku offline. To symulacja ekspercka. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53291672030) i [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53291672109) w CI są sprawdzane oddzielnie.
 
+Trwa ponowna próba 59 scenariuszy po dodaniu usuwania omyłkowo utworzonego kontaktu, ochrony powiązań i archiwum nowych firm. Trzy dodatkowe próby lokalne przeszły, w tym blokada wysyłki na adres z archiwum.
+
 ### Historia zmian
 
 [Wyniki symulacji na 2dadbbb](product-pl/pierwsze-uzycie.md) · [Plan zadań bez instrukcji dla 59 scenariuszy](product-pl/pierwsze-uzycie-plan.md)
