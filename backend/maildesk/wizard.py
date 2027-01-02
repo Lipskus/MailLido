@@ -1,20 +1,20 @@
 """User-owned working copies and version-bound campaign decisions for the CRM."""
 
-from campaigns.models import Campaign
-from campaigns.serializers import CampaignInput
-from campaigns.services import prepare
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from mailboxes.access import require_mailbox, visible_mailboxes
-from recipient_control.models import Suppression
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from accounts.permissions import lock_writer, membership_for
 from accounts.security import audit
+from campaigns.models import Campaign
+from campaigns.serializers import CampaignInput
+from campaigns.services import prepare
 from contacts.models import Contact, OutboundBlock
+from mailboxes.access import require_mailbox, visible_mailboxes
+from recipient_control.models import Suppression
 
 from .models import CampaignPlan
 

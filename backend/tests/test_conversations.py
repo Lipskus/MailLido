@@ -4,16 +4,16 @@ from contextlib import contextmanager
 from email.message import EmailMessage
 
 import pytest
-from conversations.models import Attachment, Message, RemoteMessage, SyncCursor, Thread
-from conversations.services import ingest
-from conversations.sync import synchronize
 from django.contrib.auth import get_user_model
 from django.test import Client, override_settings
-from mailboxes.access import grant_access
-from mailboxes.models import Mailbox, MailboxGrant
 
 from accounts.models import Membership, Organization
 from accounts.security import cipher
+from conversations.models import Attachment, Message, RemoteMessage, SyncCursor, Thread
+from conversations.services import ingest
+from conversations.sync import synchronize
+from mailboxes.access import grant_access
+from mailboxes.models import Mailbox, MailboxGrant
 
 pytestmark = pytest.mark.django_db
 
@@ -349,7 +349,6 @@ def test_library_editions_and_access(mailbox_fixture):
 
 def test_dispatch_scoped_batches_and_evidence(mailbox_fixture):
     from campaigns.models import Campaign, SendAttempt, SendIntent
-
     from contacts.models import Contact, RecipientIdentity
 
     box, client = mailbox_fixture
@@ -395,7 +394,6 @@ def test_wizard_private_revision_and_start(mailbox_fixture):
     import uuid
 
     from campaigns.models import Campaign
-
     from contacts.models import Contact, RecipientIdentity
 
     box, client = mailbox_fixture
