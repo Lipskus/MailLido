@@ -10,7 +10,12 @@
 
 ## UX11 · Automatyzacje i raporty · 02.01.2027
 
-[10 makiet UX11](product-pl/ux11/) · wdrożenie w toku. Reguły zmian etapów i decyzje 35–36 korzystają z dziennika sprzedaży bez zmian schematu. Raporty 37–39 obejmują kampanie, wysyłki i sprzedaż.
+[Galeria UX11](product-pl/ux11/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux11) · [Foundation 7299b30](https://github.com/Lipskus/MailLido/actions/runs/53328039580) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53328039623)
+
+- W pilocie CRM działają 35 Automatyzacje, 36 Decyzje i wykonania, 37 Raport kampanii, 38 Raporty operacyjne i 39 Raport sprzedaży. Dodano 10 makiet oraz 20 zrzutów z Chromium. Wspólne menu prowadzi do `/crm/#rules` i `/crm/#reports`. Bez migracji bazy.
+- Administrator lub właściciel włącza regułę, sprawdza zdarzenia i decyduje o zadaniu dla opiekuna. Raporty korzystają z danych serwera, kontrolują dostęp do skrzynek i eksportu, rozdzielają waluty oraz oznaczają niepełny okres wysyłek. [Zakres i dalsze prace R1–R3](product-pl/ux11/README.md#zakres-odbioru) obejmują m.in. skanowanie w tle i dodatkowe źródła zdarzeń.
+- Lokalnie przeszło 120 kombinacji szerokości i motywów od 320 do 3840 px, 10 zmian kolorów systemu, próby interakcji UX11 i ponowne przebiegi UX5–UX10. W teście widoków użyto danych syntetycznych. GitHub wykrył przejściowy spadek kontrastu w Kontaktach. Zachowano przesunięcie panelu bez zanikania. Foundation 7299b30 zakończyło się powodzeniem w 9/9 zadaniach. Przeszły 754 testy backendu, 46 usługi publicznej, 19 CRM i 5 odzyskiwania oraz przekazania własności. Osobny przebieg prototypu F2 ma własny wynik pod linkiem powyżej.
+- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 7,15–14,79% obrazu. Największe występują w ciemnym raporcie operacyjnym. Oba nowe wzorce mają 32 z 67 ekranów. Następny etap UX12a obejmuje integracje i API, ekrany 40–42.
 
 ## UX10 · Plan i terminy · 02.01.2027
 
@@ -18,7 +23,7 @@
 
 - Pilot CRM obejmuje zadania 32 pod `/crm/#plan`, kalendarz 33 pod `/crm/#calendar` i szczegóły wpisu 34. Użytkownik może zmieniać wykonawcę i termin, sprawdzić widoczne kolizje, pobrać ICS i przygotować osobną wiadomość w Poczcie. Bez migracji.
 - 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości w obu motywach, zmianę kolorów systemowych, ograniczenie ruchu oraz regresje UX5–UX9. [Foundation API](https://github.com/Lipskus/MailLido/actions/runs/53324181867) oraz Foundation dla kodu 3747067 przeszły po 9/9 kontroli. Osobny test prototypu trwał w chwili zapisu.
-- Odbiór 1:1 otwarty. Duże różnice RGB przy progu 40 zajmują 5,74–15,65% pikseli. Najwięcej w ciemnym miesiącu. [Dalsze prace S3 i S4](product-pl/ux10/README.md#zakres-odbioru) obejmują m.in. odpowiedzi uczestników i historię zmian zaproszeń. Nowe pary makiet ma 27 z 67 ekranów. Następny etap UX11 obejmuje automatyzacje i raporty 35–39.
+- Odbiór 1:1 otwarty. Duże różnice RGB przy progu 40 zajmują 5,74–15,65% pikseli. Najwięcej w ciemnym miesiącu. [Dalsze prace S3 i S4](product-pl/ux10/README.md#zakres-odbioru) obejmują m.in. odpowiedzi uczestników i historię zmian zaproszeń. Po UX10 nowe pary makiet miało 27 z 67 ekranów.
 
 ## UX9 · sprzedaż · 02.01.2027
 
