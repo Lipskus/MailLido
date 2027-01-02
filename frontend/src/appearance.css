@@ -69,7 +69,8 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   body,.app :is(.sidebar,.workspace,header,main,.panel,.record-page,button,input,textarea,select,nav a,tr,td,th) {
-    transition:background-color .18s ease,color .16s ease,border-color .18s ease,box-shadow .16s ease;
+    /* Theme text and surfaces must change in the same frame, including inherited text. */
+    transition:border-color .18s ease,box-shadow .16s ease;
   }
   .app .sidebar nav a[aria-current=page] svg,.theme-options [aria-pressed=true] {animation:ml-select .2s ease-out}
   .contacts-page .record-page,.contacts-page .record-bar {animation:ml-enter .22s ease-out}
