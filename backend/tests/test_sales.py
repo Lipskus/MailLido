@@ -1,8 +1,11 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Barrier
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import Client, override_settings
 from django.utils import timezone
 
@@ -609,3 +612,48 @@ def test_delegated_call_edit_and_handoff_between_independent_accounts(setup):
     assert successor.get("/api/v1/today/").json()["due_count"] == 0
     assert Activity.objects.filter(task_id=key, action="task.updated").count() == 2
     assert CallOutcome.objects.filter(task_id=key).count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_delegated_call_completion_and_cancellation_have_one_winner(setup):
+    if connection.vendor != "postgresql":
+        pytest.skip("Concurrent decisions require PostgreSQL row locks")
+    author, member, contact, _, _ = setup
+    caller = get_user_model().objects.create_user(username="caller")
+    Membership.objects.create(user=caller, organization=member.organization, role="member")
+    assignee = Client()
+    assignee.force_login(caller)
+    task = post(
+        author,
+        "/api/v1/tasks/",
+        {
+            "request_key": str(uuid.uuid4()),
+            "title": "Call",
+            "contact_id": str(contact.pk),
+            "owner_id": caller.pk,
+            "due_at": timezone.now().isoformat(),
+        },
+    ).json()
+    path = f"/api/v2/calls/{task['id']}/outcome/"
+    start = Barrier(2, timeout=10)
+
+    def decide(session, state):
+        try:
+            start.wait()
+            body = {"revision": task["revision"], "state": state, "note": state}
+            return post(session, path, body).status_code
+        finally:
+            connection.close()
+
+    with override_settings(ROOT_URLCONF="directory.urls"):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            cancel = pool.submit(decide, author, "cancelled")
+            finish = pool.submit(decide, assignee, "completed")
+            statuses = [cancel.result(), finish.result()]
+        assert sorted(statuses) == [200, 409]
+        winner = "cancelled" if statuses[0] == 200 else "completed"
+        expected = {"revision": task["revision"] + 1, "state": winner, "note": winner}
+        assert author.get(path).json() == assignee.get(path).json() == expected
+    assert CallOutcome.objects.filter(task_id=task["id"]).count() == 1
+    actions = ["directory.call_completed", "directory.call_cancelled"]
+    assert AuditEvent.objects.filter(action__in=actions).count() == 1

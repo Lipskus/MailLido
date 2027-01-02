@@ -473,6 +473,7 @@ export function connectCsv(host,screen,entry,review){
 // Only the loopback Django pilot supplies a callScope. Never copy results to F2 storage.
 export async function connectCalls(panel){
  if(!policyPilot||!panel)return
+ panel.disposeCalls?.()
  const tasks='/api/v1/tasks/'
  const outcome=id=>'/api/v2/calls/'+id+'/outcome/'
  const node=(type,text)=>{
@@ -485,9 +486,29 @@ export async function connectCalls(panel){
  const body=node('div','')
  body.className='stack'
  panel.replaceChildren(status,body)
- for(const event of ['input','change','click'])panel.addEventListener(event,e=>e.stopPropagation())
+ let timer,closed=false
+ const current=()=>!closed&&panel.isConnected&&panel.contains(body)
+ const dispose=()=>{
+  closed=true
+  clearTimeout(timer)
+  window.removeEventListener('pagehide',dispose)
+  body.replaceChildren()
+  status.textContent='Sesja wygasła lub zmieniło się konto. Odśwież stronę.'
+ }
+ panel.disposeCalls=dispose
+ window.addEventListener('pagehide',dispose,{once:true})
+ for(const event of ['input','change','click'])body.addEventListener(event,e=>e.stopPropagation())
+ const session=async()=>{
+  const response=await fetch('/api/v2/preferences/',{
+   headers:{'X-Profile-Check':'1'},cache:'no-store',signal:AbortSignal.timeout(4000)
+  })
+  const scope=response.headers.get('X-Profile-Scope')
+  if(response.status!==204||!scope)throw new Error('403')
+  return scope
+ }
  const fail=error=>{
-  if(!panel.isConnected)return
+  if(!current())return
+  clearTimeout(timer)
   body.replaceChildren()
   status.textContent=error.message==='409'?'Zadanie już się zmieniło. Pobierz aktualny wynik.':
    ['401','403'].includes(error.message)?'Brak dostępu. Sprawdź konto.':
@@ -498,9 +519,19 @@ export async function connectCalls(panel){
   body.append(refresh)
   refresh.focus()
  }
+ const identity=await session().catch(fail)
+ if(!identity||!current())return
  const token=await readToken().catch(fail)
- if(!token)return
+ if(!token||!current())return
+ const check=async()=>{
+  if(!current())return dispose()
+  try{
+   if(await session()!==identity||!current())return dispose()
+   timer=setTimeout(check,2000)
+  }catch{dispose()}
+ }
  const request=async(url,data,method='POST')=>{
+  if(!current())throw new Error('403')
   const response=await fetch(url,{cache:'no-store',...(!data?{}:{
    method,headers:{'X-CSRFToken':token,'Content-Type':'application/json'},body:JSON.stringify(data)
   })})
@@ -518,7 +549,7 @@ export async function connectCalls(panel){
    const button=node('button',text)
    button.type='button'
    button.onclick=async()=>{
-    if(button.disabled||!panel.isConnected)return
+    if(button.disabled||!current())return
     for(const input of inputs){
      if(!input.value.trim()||!input.checkValidity()){
       status.textContent='Uzupełnij wymagane pole.'
@@ -529,8 +560,9 @@ export async function connectCalls(panel){
     for(const item of body.querySelectorAll('button,input,textarea,select'))item.disabled=true
     status.textContent='Aktualizuję zadania…'
     try{
+     if(await session()!==identity||!current())return dispose()
      await run()
-     if(panel.isConnected)await connectCalls(panel)
+     if(current())await connectCalls(panel)
     }catch(error){fail(error)}
    }
    parent.append(button)
@@ -589,7 +621,8 @@ export async function connectCalls(panel){
    }else card.append(node('p',(result.state==='completed'?'Wykonano · ':'Anulowano · ')+result.note))
    content.append(card)
   }
-  if(!panel.isConnected)return
+  if(!current()||await session()!==identity||!current())return dispose()
+  timer=setTimeout(check,2000)
   status.textContent='Konto · '+username+' · Zadania · '+list.count
   body.replaceChildren(content)
  }catch(error){fail(error)}

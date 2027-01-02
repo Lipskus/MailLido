@@ -437,6 +437,17 @@ test('43 · independent accounts reschedule, finish and cancel delegated calls',
    expect(task.completed_at).toBeTruthy()
    expect((await third.request.get(origin+'/api/v2/calls/'+task.id+'/outcome/')).status()).toBe(403)
   }
+  const draft=author.getByLabel('Opis zadania')
+  await draft.fill('Prywatny szkic telefonu')
+  const {csrfToken}=await (await context.request.get(origin+'/api/v1/auth/csrf/')).json()
+  const logout=await context.request.post(origin+'/api/v1/auth/logout/',{headers:{'X-CSRFToken':csrfToken},data:{}})
+  expect(logout.ok()).toBeTruthy()
+  await expect(author.getByRole('status')).toContainText('Sesja wygasła',{timeout:10000})
+  await expect(draft).toHaveCount(0)
+  await expect(author).not.toContainText('Kontakt potwierdzony')
+  expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain('Prywatny szkic telefonu')
+  await refresh(assignee)
+  await expect(assignee).toContainText('Wykonano · Kontakt potwierdzony')
  }finally{
   server.kill()
   await second.close()
