@@ -10,7 +10,7 @@
 
 ## UX7 · kampanie i kolejka · 02.01.2027
 
-W toku · 03, 18, 20, 26 i 27. Widoki korzystają z uprawnień skrzynek. Partia jest osobnym szkicem. Wymagana migracja maildesk 0003. Weryfikacja wyniku nie zleca wysyłki.
+[Makiety obu motywów](product-pl/ux7/) · 03, 18, 20, 26 i 27. W toku. Widoki korzystają z uprawnień skrzynek. Partia jest osobnym szkicem. Wymagana migracja maildesk 0003. Weryfikacja wyniku nie zleca wysyłki.
 
 ## UX6 · edytor, materiały i szablony · 02.01.2027
 
