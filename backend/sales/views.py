@@ -157,6 +157,8 @@ class OpportunityChange(serializers.Serializer):
 def opportunities(request):
     if request.method == "GET":
         query = Opportunity.objects.all().order_by("-updated_at", "id")
+        if term := request.query_params.get("q", "").strip():
+            query = query.filter(title__icontains=term[:100])
         if stage := request.query_params.get("stage"):
             if stage not in STAGES:
                 raise ValidationError("Invalid stage")

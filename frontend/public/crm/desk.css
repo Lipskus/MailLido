@@ -23,7 +23,7 @@
 .brand4 img{width:7.8em;max-width:100%}
 .brand4 img+img,[data-theme=dark] .brand4 img:first-child{display:none}
 [data-theme=dark] .brand4 img+img{display:block}
-.rail a[href="#today"]{background:var(--active);color:var(--mint);font-weight:bold}
+.rail a[aria-current=page]{background:var(--active);color:var(--mint);font-weight:bold}
 .ux .who{margin-top:auto;position:relative;font-size:.88em;border-top:1px solid var(--line);padding:.9em .4em 0}
 .who span,.person4 span,.step4 span,.results-list span{flex:1}
 .ux .who i{background:var(--sub);color:inherit}

@@ -1,18 +1,19 @@
 import {paths,picker} from './appearance.js'
+import {mail,folders} from './mail.js'
 import {queue} from './queue.js'
 
-const icons={...paths,bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+const icons={...paths,trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',undo:'M4 10l5-5M4 10l5 5M4 10h10a5 5 0 0 1 0 10H9',link:'M10 14l4-4M7 10l-3 3a5 5 0 0 0 7 7l4-4M9 8l4-4a5 5 0 0 1 7 7l-3 3',shield:'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6',bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',next:'M9 5l7 7-7 7',close:'M5 5l14 14M19 5L5 19',plus:'M4 12h16M12 4v16',check:'M3 13l6 6L21 5',info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.5',warn:'M12 2L1 22h22zM12 10v5M12 18v.5',filter:'M2 4h20l-8 9v8l-4-2v-6z',menu:'M3 6h18M3 12h18M3 18h18',sync:'M21 11a9 9 0 0 0-16-5L3 9m0-6v6h6M3 13a9 9 0 0 0 16 5l2-3m0 6v-6h-6',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7z',box:'M2 14l4-9h12l4 9v6H2zM2 14h6l2 3h4l2-3h6',pause:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M10 8v8M14 8v8',clip:'M21 10L11 20a6 6 0 0 1-8-8L13 2a4 4 0 1 1 6 6L9 18a2 2 0 0 1-3-3l9-9'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
-const pages={'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
+const pages={...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
 export const inDesk=()=>Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
  const self={user,api,esc,icon,clock,initials,admin,history:[],drafts:new Map(),held:new Map(),checked:new Set()}
- let closed=false,dispose,disposePanel,wrap,dialog
+ let base,closed=false,dispose,disposePanel,wrap,dialog
  const link=(href,k,name)=>'<a href="'+href+'">'+icon(k)+name+'</a>'
  function render(){
   if(closed)return
@@ -25,26 +26,34 @@ export function startDesk(root,user,api,esc){
    location.reload();return
   }
   self.page=location.hash
-  if(wrap){overlay();return}
-  const title=pages['#today']
+  const page=location.hash
+  if(wrap&&(page===base||page==='#first'||page==='#search')){overlay();return}
+  disposePanel?.()
+  disposePanel=null
+  dialog?.close()
+  dialog=null
+  dispose?.()
+  const isMail=Object.hasOwn(folders,page)
+  base=isMail?page:'#today'
+  const title=pages[base]
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('/#conversations','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('/#campaigns','campaigns','Kampanie')+link('/#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('/#campaigns','campaigns','Kampanie')+link('/#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
    <div class="title4"><h1>${title}</h1><div>${new Date().toLocaleDateString('pl-PL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div>
    <a class="find4" href="#search" aria-label="Szukaj">${icon('search')}<span>Szukaj</span></a>
    <button class="notify" aria-label="Powiadomienia">${icon('bell')}</button>
-   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="/#conversations">Poczta</a><a href="/#campaigns?new=1">Kampania</a><a href="#tasks">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
+   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="#mail">Poczta</a><a href="/#campaigns?new=1">Kampania</a><a href="#tasks">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
   </div><div role="alert"></div><div class="work4"><p role="status">Ładowanie…</p></div></div></div>`
   wrap=root.firstElementChild
   const area=wrap.querySelector('.work4')
   const toggle=wrap.querySelector('.toggle')
   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(wrap.classList.toggle('expanded')))
   wrap.onclick=e=>{
-   if(e.target.closest('.rail a[href="#today"]')&&wrap.classList.contains('expanded'))toggle.click()
+   if(e.target.closest('.rail a')&&wrap.classList.contains('expanded'))toggle.click()
    for(const el of wrap.querySelectorAll('.pop'))if(!el.parentNode.contains(e.target))el.parentNode.open=false
    if(wrap.classList.contains('expanded')&&!e.target.closest('.rail,.toggle'))toggle.click()
   }
@@ -55,7 +64,15 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  dispose=queue(area,self)
+  wrap.querySelector('.rail a[href="'+(isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
+  if(isMail){
+   wrap.classList.add('mail5')
+   wrap.querySelector('.title4 div').remove()
+   wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj w poczcie" placeholder="Szukaj w poczcie" maxlength="160"></label>'
+   const add=wrap.querySelector('.new4')
+   if(add)add.outerHTML='<button class="go write5">'+icon('plus')+'Napisz</button>'
+   dispose=mail(area,self,folders[base])
+  }else dispose=queue(area,self)
   overlay()
  }
  function overlay(){
@@ -64,7 +81,7 @@ export function startDesk(root,user,api,esc){
   if(dialog){dialog.close();dialog.remove();dialog=null}
   const page=location.hash
   document.title=pages[page]+' · MailLido'
-  if(page==='#today')return
+  if(page===base)return
   const menu=wrap.querySelector('details[open] .pop')
   if(menu){menu.parentNode.open=false;menu.parentNode.firstChild.focus()}
   if(wrap.classList.contains('expanded'))wrap.querySelector('.toggle').click()
@@ -74,7 +91,7 @@ export function startDesk(root,user,api,esc){
   dialog.innerHTML=`<div class="line4"><h2 id="panelTitle4">${pages[page]}</h2><button aria-label="Zamknij">${icon('close')}</button></div><div class="panelBody4">Ładowanie…</div>`
   wrap.append(dialog)
   const close=()=>{
-   history.replaceState(null,'','#today')
+   history.replaceState(null,'',base)
    render()
   }
   dialog.oncancel=e=>{e.preventDefault();close()}

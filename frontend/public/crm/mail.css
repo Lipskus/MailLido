@@ -1,0 +1,126 @@
+.ux.mail5 .desk{padding:0}
+.mail5 .top4,.mail5 .work4{font-size:clamp(14px,1.135vw,18px)}
+.ux.mail5 .top4{height:4.55em;padding:0 .6em 0 1.4em}
+.mail5 :is(.find5,.mtabs,.mbar,.mrow,.mpage,.tools5,.send5,.types5,.warn5,.restore5,.owner5,.mfilters,.mfilters label,.mailStatus,.results5 label){display:flex;align-items:center;gap:.8em}
+.mail5 :is(.find5,.work4 button,.work4 input,.work4 select,.work4 textarea,.tools5 a,.file5,.editor5,.restore5,.results5){background:transparent;color:inherit;border:1px solid var(--edge);border-radius:7px;padding:.32em .8em;min-height:2.16em;font:inherit}
+.mail5 select option,.mail5 .menu5{background:var(--card)}
+.mail5 .find5{width:min(35%,18.5em)}
+.mail5 .find5 input{padding:0;min-height:0;border:0;background:none;flex:1}
+.mail5 input::placeholder,.mail5 textarea::placeholder{color:inherit;opacity:.85}
+.ux.mail5 .go,.mail5 .mpage [aria-current]{background:#008653;color:white;border-color:#00ae6d;font-weight:600}
+.mail5 .work4 :is(button,a,summary,.results5 label){transition:background .16s,color .16s}
+.mail5 .work4 :is(button,a,summary,.results5 label):hover{background:var(--pick);color:var(--green)}
+.mail5 .work4 .go:hover{background:#006b44;color:white}
+.mail5 .mtabs{height:1.98em;margin:0 .65em .9em 1.45em;border-bottom:1px solid var(--edge);gap:2.35em}
+.mail5 .mtabs a{padding:0 .7em;height:100%;font-size:1.12em}
+.mail5 .mtabs a[aria-current]{box-shadow:0 3px var(--green);font-weight:bold;color:var(--green)}
+.mail5 .mtabs strong:empty,.mail5 .mailStatus:empty,.mail5 .work4 .back5{display:none}
+.mail5 .mailStatus{padding:.5em 1em;color:var(--mint);background:var(--pick);flex-wrap:wrap}
+.mail5 .mgrid{display:grid;grid-template-columns:48.3% 51.7%;border-top:1px solid var(--line);min-height:calc(100dvh - 7.5em)}
+.mail5 .mlist,.mail5 .reader{display:flex;flex-direction:column}
+.mail5 .mbar,.mail5 .tools5{min-height:3.72em;flex-wrap:wrap;padding:.45em 0;gap:.65em}
+.mail5 .mbar{padding-inline:1.42em .8em}
+.mail5 .mbar select{max-width:54%}
+.mail5 [data-op=filter],.mail5 .mpage span{margin-left:auto}
+.mail5 .mfilters{flex-wrap:wrap;padding:.55em 1em;background:var(--field);font-size:.92em}
+.mail5 .work4 input:is([type=checkbox],[type=radio]){margin:0;padding:0;width:1.12em;height:1.12em;min-height:0;flex:none;accent-color:#008653;cursor:pointer}
+.mail5 .mrows{padding:0 .36em;flex:1}
+.mail5 .mrow{position:relative;padding:0 .24em 0 1.06em;gap:1.22em;height:clamp(3.08em,5.6dvh,3.55em);border-bottom:1px solid var(--line)}
+.mail5 .mrow:has([aria-pressed=true]),.mail5 .mrow:has(:checked){background:var(--pick);box-shadow:inset 4px 0 var(--green)}
+.mail5 .mrow:has(:checked){background:var(--active)}
+.mail5 .work4 :is(.pick5,.more5,.menu5 button){border:none;padding:0}
+.mail5 .work4 .pick5{display:grid;grid-template-columns:2.3em 30% minmax(0,1fr);flex:1;text-align:left;gap:.8em;height:100%;line-height:1.18}
+.mail5 .more5{justify-content:center;min-width:1.9em;font-size:.94em}
+.mail5 .subject5{display:flex;align-items:center;gap:.4em;justify-content:space-between}
+.mail5 time{font-size:.91em;flex:none}
+.mail5 .pick5 :is(b,small),.mail5 summary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail5 .seen b{font-weight:400}
+.mail5 .pick5 small{font-size:.86em;margin-top:.12em}
+.mail5 .pick5>span:last-child small{font-size:.78em}
+.mail5 .work4 i{background:#007747;color:white;font-size:.89em}
+.mail5 i:is(.color1,.color3,.color6){background:#305782}
+.mail5 i:is(.color2,.color7){background:#56458b}
+.mail5 i.color4{background:#83405e}
+.mail5 i.color5{background:#79622e}
+.mail5 .menu5{position:absolute;right:1em;top:80%;border:1px solid var(--edge);padding:.6em 1em;z-index:2;border-radius:8px;box-shadow:0 6px 22px #0003}
+.mail5 .mpage{border-top:1px solid var(--line);padding:.9em 1.7em 1.65em;gap:.34em;font-size:.93em;margin-top:1em}
+.mail5 .mpage button{border:0;justify-content:center;width:2em;padding:0}
+.mail5 .reader{background:var(--field);border-left:1px solid var(--edge);padding:0 1em 1.4em 1.45em;outline-offset:-3px}
+.mail5 .reader h2{margin:.65em 0 .4em;font-size:1.65em}
+.mail5 .tools5+h2{margin-top:0}
+.mail5 .tools5{gap:.65em}
+.mail5 .tools5 :is(a,button){padding-inline:1.15em}
+.mail5 .owner5{font-size:.9em;margin-bottom:.75em}
+.mail5 .owner5 select{min-width:10em;max-width:75%}
+.mail5 .letter5{border-top:1px solid var(--edge);padding:.46em .1em}
+.mail5 .letter5:last-child{border-bottom:1px solid var(--edge)}
+.mail5 .letter5 summary{gap:1em}
+.mail5 .letter5 summary>span{flex:1}
+.mail5 .letter5 summary time{align-self:flex-start}
+.mail5 .letter5:not([open]) summary span span,.mail5 .letter5[open] summary :is(small,svg){display:none}
+.mail5 .letter5[open]{padding:.68em .1em .95em}
+.mail5 .letter5[open] i{font-size:1.2em}
+.mail5 .letter5[open] b{font-size:1.2em}
+.mail5 .recipients5{margin:-.2em 0 0 4.3em}
+.mail5 .body5{margin:.92em 0;white-space:pre-wrap;line-height:1.28}
+.mail5 .file5{width:fit-content;font-size:.96em}
+.mail5 .editor5{padding:.42em .6em .7em;display:grid;gap:.48em;margin-top:.85em}
+.mail5 .editor5 textarea{resize:vertical;min-height:5.7em}
+.mail5 .send5{justify-content:flex-end;flex-wrap:wrap;margin-top:.4em}
+.mail5 .send5 span{flex:1}
+.mail5 .warn5{border:1px solid var(--gold);color:var(--gold);background:#ffa90017;border-radius:8px;padding:.5em 1em}
+.mail5 .warn5 span{border-left:1px solid;padding-left:1em}
+.mail5 .reader:has(.restore5) .end5{margin-top:auto;padding:1em 0 2.5em}
+.mail5 .restore5{padding:.65em 1em}
+.mail5 .reader:has(.types5) .letter5{border-top:none;padding-top:.3em}
+.mail5 .end5 h3{margin:.7em 0 .5em;font-size:1.5em}
+.mail5 .types5{gap:.3em}
+.mail5 .types5 button{justify-content:center;min-width:6em}
+.mail5 .end5 .find5,.mail5 .work4 .results5{width:100%;margin:1.15em 0}
+.mail5 .work4 .results5{padding:0;max-height:12em;overflow:auto}
+.mail5 .results5 label{font:inherit;padding:.45em 1em;cursor:pointer;gap:1.45em}
+.mail5 .results5 label+label{border-top:1px solid var(--line)}
+.mail5 .end5 em{font-size:.9em;display:block;margin-bottom:1.45em}
+@keyframes mailIn{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:no-preference){
+ .mail5 :is(.body5,.menu5,.editor5,.results5 label,.mailStatus,.mfilters){animation:mailIn .16s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.mail5 .work4 *{transition:none!important;animation:none!important}}
+@media(max-width:1200px){
+ .mail5 .mbar,.mail5 .tools5,.mail5 .reader{padding-inline:.6em;gap:.4em}
+ .mail5 .mrow{padding-left:.24em;gap:.35em}
+ .mail5 .tools5 :is(a,button),.mail5 .mbar :is(select,button){padding-inline:.54em}
+ .mail5 .work4 .pick5{gap:.4em}
+}
+@media(max-width:899px){
+ .ux.mail5 .top4{height:auto;padding:.65em;gap:.45em}
+ .mail5 .top4 .title4{display:none}
+ .mail5 .top4 .find5{flex:1;padding:.42em;min-height:44px;gap:.3em}
+ .mail5 .top4 :is(.toggle,.notify,.write5){padding-inline:.52em}
+ .mail5 .mtabs{gap:.5em;margin:0 .5em .5em;overflow:auto;height:3.4em;white-space:nowrap}
+ .mail5 .mtabs a{flex:none;padding:0 .3em;font-size:1em;gap:.35em}
+ .mail5 .mtabs a[aria-current]{box-shadow:inset 0 -3px var(--green)}
+ .mail5 .mgrid{display:block}
+ .mail5 .mgrid.reading .mlist,.mail5 .mgrid:not(.reading) .reader{display:none}
+ .mail5 .reader{border:none;gap:0}
+ .mail5 .work4 .back5{display:flex;border:none;color:var(--green)}
+ .mail5 .work4 :is(button,select,a,.find5){min-height:42px}
+ .mail5 .mrow{height:4.4em}
+ .mail5 .work4 input:is([type=checkbox],[type=radio]){width:20px;height:20px}
+ .mail5 .more5{min-width:32px}
+ .mail5 .tools5{padding:0;margin:.35em 0}
+}
+@media(max-width:520px){
+ .mail5 .work4 .pick5{grid-template-columns:2.3em 1fr;gap:0 .55em}
+ .mail5 .pick5 i{grid-row:span 2}
+ .mail5 .pick5 small{display:none}
+ .mail5 .pick5>span:nth-child(2){align-self:end}
+ .mail5 .pick5>span:last-child{align-self:start}
+ .mail5 .subject5 b{font-weight:400}
+ .mail5 .send5,.mail5 .tools5{gap:.28em}
+ .mail5 .send5 button{padding-inline:.5em}
+ .mail5 .types5 button{min-width:0;flex:1}
+ .mail5 .work4 .mpage{padding-inline:.45em}
+}
+.mail5 .work4 input[type=checkbox]:not(:checked):not(:indeterminate){appearance:none;border:1.5px solid currentColor;border-radius:4px}
+.mail5 .work4 input[type=checkbox]:indeterminate{accent-color:var(--green)}
