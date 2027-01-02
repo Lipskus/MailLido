@@ -63,7 +63,7 @@ export function queue(area,s){
     if(!scope&&x.creator!==user.username)continue
     items.push({group:3,key:'c'+x.id,name:x.name,title:waiting(x)?waiting(x)+' wstrzymanych':'Wstrzymana',url:'/#campaigns?q='+encodeURIComponent(x.name),x})
    }
-   for(const x of deals)items.push({group:3,key:'o'+x.id,name:x.title,title:'Brak kolejnego kroku',url:'/#sales?deal='+encodeURIComponent(x.id),x})
+   for(const x of deals)items.push({group:3,key:'o'+x.id,name:x.title,title:'Brak kolejnego kroku',url:'#deal/'+encodeURIComponent(x.id),x})
   }
   const partial=day.unanswered_count>day.unanswered.length||camps?.count>all.length||offers?.count>5||(scope===2?tasks?.count>tasks?.results.length:day.due_count>day.tasks.length)
   area.innerHTML=`<div class="tabs4 scopes4">${['Moje','Nieprzypisane  '+unassigned,'Zespół'].map((l,i)=>'<button aria-pressed="'+(i===scope)+'">'+l+'</button>').join('')}</div>

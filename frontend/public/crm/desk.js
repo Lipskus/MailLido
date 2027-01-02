@@ -1,3 +1,4 @@
+import {isSales,sales} from './sales.js'
 import {paths,picker} from './appearance.js'
 import {dispatch,isDispatch} from './dispatch.js'
 import {studio,studioPages} from './studio.js'
@@ -10,7 +11,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
 const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
-export const inDesk=()=>isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
+export const inDesk=()=>isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
@@ -38,13 +39,13 @@ export function startDesk(root,user,api,esc){
   dispose?.()
   const isStudio=Object.hasOwn(studioPages,page)
   const isMail=isStudio||Object.hasOwn(folders,page)
-  const campaign=isDispatch(page)
-  base=campaign||isMail?page:'#today'
-  const title=campaign?'Kampanie':pages[base]
+  const sale=isSales(page),campaign=isDispatch(page)
+  base=sale||campaign||isMail?page:'#today'
+  const title=sale?'Sprzedaż':campaign?'Kampanie':pages[base]
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('/#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#tasks','tasks','Plan')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
@@ -69,14 +70,18 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  wrap.querySelector('.rail a[href="'+(campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
-  if(campaign){
+  wrap.querySelector('.rail a[href="'+(sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
+  if(campaign||sale){
    wrap.classList.add('mail5','dispatch7')
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
    if(add)add.outerHTML='<a class="go" href="#wizard">'+icon('plus')+' Nowa kampania</a>'
-   dispose=dispatch(area,self,base)
+   if(sale){
+    const create=wrap.querySelector('.top4 .go')
+    if(create)create.outerHTML='<button class="go create9">'+icon('plus')+' Nowa szansa</button>'
+    dispose=sales(area,self,base)
+   }else dispose=dispatch(area,self,base)
   }else if(isMail){
    wrap.classList.add('mail5')
    wrap.querySelector('.title4 div').remove()
@@ -92,7 +97,7 @@ export function startDesk(root,user,api,esc){
   disposePanel=null
   if(dialog){dialog.close();dialog.remove();dialog=null}
   const page=location.hash
-  document.title=(isDispatch(page)?'Kampanie':pages[page])+' · MailLido'
+  document.title=(isSales(page)?'Sprzedaż':isDispatch(page)?'Kampanie':pages[page])+' · MailLido'
   if(page===base)return
   const menu=wrap.querySelector('details[open] .pop')
   if(menu){menu.parentNode.open=false;menu.parentNode.firstChild.focus()}

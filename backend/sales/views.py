@@ -295,7 +295,15 @@ def opportunity(request, opportunity_id):
             task_scope(request.user)
             .filter(opportunity=deal, completed_at__isnull=True)
             .order_by("due_at", "id")
-            .values("id", "title", "due_at", "owner__username", "location", "duration_minutes")[:10]
+            .values(
+                "id",
+                "title",
+                "due_at",
+                "owner__username",
+                "location",
+                "duration_minutes",
+                "revision",
+            )[:10]
         )
         result["history"] = list(
             Activity.objects.filter(opportunity=deal)

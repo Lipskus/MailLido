@@ -50,7 +50,7 @@ export function navIcons(header){
  for(const [id,title] of [['today','Dzisiaj'],['conversations','Poczta'],['campaigns','Kampanie'],['sales','Sprzedaż']]){
   const link=document.createElement('a')
   link.className='module-link'
-  link.href=id==='today'?'#today':id==='conversations'?'#mail':id==='campaigns'?'#campaigns':'/#'+id
+  link.href=id==='today'?'#today':id==='conversations'?'#mail':id==='campaigns'?'#campaigns':'#'+id
   link.dataset.module=id
   link.textContent=title
   header.insertBefore(link,['today','conversations'].includes(id)?contacts:header.querySelector('[data-do=companies]'))
