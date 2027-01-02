@@ -31,7 +31,7 @@ Pomiar obejmuje wspólny obszar obrazów bez skalowania. Piksel liczy się raz, 
 - **26** · Otwórz `#queue` lub `#queue/<id>`. Filtr dnia korzysta ze strefy Europe/Warsaw. Wiersz pokazuje czas próby lub utworzenia zlecenia. Okno wysyłki obowiązuje w strefie kampanii. Lista obejmuje zlecenia dostępnych kampanii. Sprawdź również komunikaty pauzy, odbioru poczty i limitu.
 - **27** · Wybierz „Sprawdź” przy nieznanym wyniku. „Nadal nie wiem” pozostawia sprawę otwartą. Administrator lub właściciel podaje decyzję i dowód, a po wygaśnięciu potwierdzenia tożsamości ponownie się uwierzytelnia. Zapis dodaje notatkę weryfikacji. Nie zmienia historycznego wyniku dostawcy i nie ponawia wysyłki.
 
-„Nowa kampania” i „Przygotowanie” prowadzą do dotychczasowego kreatora. Jego sześć widoków należy do UX8.
+„Nowa kampania” i „Przygotowanie” dostępnego szkicu otwierają [kreator UX8](../ux8/README.md). Dla działających kampanii zachowano poprzednią kartę.
 
 ## Powtarzalna kontrola
 

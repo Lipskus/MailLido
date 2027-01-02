@@ -10,7 +10,11 @@
 
 ## UX8 · kreator kampanii · 02.01.2027
 
-[12 makiet](product-pl/ux8/) · 19 i 21–25. W toku. Rozdzielamy prywatny szkic, przygotowanie, zatwierdzenie i start.
+[Galeria UX8](product-pl/ux8/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux8) · [Foundation edf8769](https://github.com/Lipskus/MailLido/actions/runs/53321038513) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53321038520)
+
+- Pilot `/crm/#wizard` obejmuje rodzaj 19, kwalifikację 21, treść 22, zasady 23, nadawców i czas 24 oraz kontrolę 25. Przed uruchomieniem potrzebna jest migracja `maildesk.0004_campaignplan`. Szkic roboczy jest prywatny. Test i przygotowanie synchronizują wersję z kampanią. Zatwierdzenie i start to odrębne operacje.
+- 12 makiet, 24 zrzuty. Chromium z symulowanym API przeszło 144 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusz do startu. Przeszły regresje UX5–UX7 i [Foundation 50cea4f](https://github.com/Lipskus/MailLido/actions/runs/53320235529) 9/9 dla wcześniejszego etapu API.
+- Odbiór 1:1 otwarty. Różnice RGB przy progu 40 wynoszą 5,49–8,62%. Pilot korzysta z jednej skrzynki i dwóch celów dostawcy. Pozostają m.in. wybór innego prowadzącego, wyjątki dla szans, subskrypcje, rezerwa nadawców i próby z dostawcą. [Pełny zakres odbioru](product-pl/ux8/README.md#zakres-odbioru). Kolejny etap UX9 obejmuje sprzedaż.
 
 ## UX7 · kampanie i kolejka · 02.01.2027
 
@@ -18,7 +22,7 @@
 
 - W pilocie `/crm/#campaigns` dostępne są lista 18, przegląd 20, odbiorcy 03, kolejka 26 i dialog 27. Dostęp zależy od uprawnień skrzynek. Nowa partia powstaje jako osobny szkic. Weryfikacja próby nie ponawia wysyłki. Przed uruchomieniem wymagana migracja `maildesk.0003_batch`.
 - 10 makiet i 20 zrzutów. Lokalnie przeszło 100 kontroli szerokości w obu motywach na danych testowych, próby interakcji i regresje UX5–UX6. Foundation dla [pierwszej wersji API](https://github.com/Lipskus/MailLido/actions/runs/53316995505) oraz dla kodu pilota d3d1782 przeszło po 9/9. Odrębna kontrola prototypu trwała podczas zapisu.
-- Odbiór 1:1 pozostaje otwarty. Różnice przy progu RGB 40 wynoszą 8,73–13,78%. Do sprawdzenia na trwałych danych pozostają m.in. duże listy odbiorców, terminy pierwszej i ostatniej wysyłki, limity oraz potwierdzenia dostawcy. Obecny przegląd podaje najwcześniejszy możliwy termin kampanii. Kolejny zakres to UX8 · sześć ekranów kreatora.
+- Odbiór 1:1 pozostaje otwarty. Różnice przy progu RGB 40 wynoszą 8,73–13,78%. Do sprawdzenia na trwałych danych pozostają m.in. duże listy odbiorców, terminy pierwszej i ostatniej wysyłki, limity oraz potwierdzenia dostawcy. Obecny przegląd podaje najwcześniejszy możliwy termin kampanii. Kreator opisuje UX8 powyżej.
 
 ## UX6 · edytor, materiały i szablony · 02.01.2027
 
@@ -52,7 +56,7 @@ Sześć makiet w dwóch motywach. Lista i rozmowa dzielą jeden widok. Kosz, arc
 - Przypisano 67/67 numerów F1, z powiązaniami do 59 scenariuszy F2. Spis obejmuje 22 grupy stanów wspólnych i 9 profili ruchu oraz responsywności. Numeracja F1 pozostaje bez zmian.
 - UX1–UX3 obejmują 10 widoków CRM. Pilot 05 ma pomiary obu motywów. Pozostaje odbiór pozostałych funkcji i nowych wariantów. UX4 obejmuje 04, 58 i 65.
 - UX5–UX6 obejmują pocztę i edycję, UX7–UX8 kampanie, UX9–UX10 sprzedaż i plan, UX11 reguły i raporty. UX12 obejmuje 24 pozycje w pięciu częściach od integracji po logowanie. UX13 prowadzi 66 i 67 oraz powtórkę wszystkich 67 pozycji.
-- Nowe pary makiet są udokumentowane dla 01, 03, 04, 05, 14, 15, 16, 17, 18, 20, 26, 27, 28, 58 i 65. Dla pozostałych 52 potwierdzić wzorce obu motywów. Odbiór 1:1 wszystkich ekranów otwarty. Etapy UX porządkują prace wizualne i nie zmieniają statusów F2–F8.
+- Nowe pary makiet są udokumentowane dla 01, 03, 04, 05, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 58 i 65. Dla pozostałych 46 potwierdzić wzorce obu motywów. Odbiór 1:1 wszystkich ekranów otwarty. Etapy UX porządkują prace wizualne i nie zmieniają statusów F2–F8.
 
 ## Dzisiaj · A2 · 02.01.2027
 
