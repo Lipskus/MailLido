@@ -8,6 +8,8 @@ Mały zespół prowadzi w jednym miejscu bazę osób i firm, zwykłą pocztę or
 
 [F1 · Galeria wszystkich widoków](f1/galeria.md) — zaakceptowany kierunek 01–03 i kolejne projekty.
 
+[Spis 67 ekranów i stanów UX](ux-ekrany.md) · [Tabela CSV](ux-ekrany.csv)
+
 ## Gdzie czego szukać
 
 |Miejsce w programie i opis|Co tu załatwisz|

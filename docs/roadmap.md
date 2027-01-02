@@ -8,6 +8,15 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## UX1–UX13 · inwentaryzacja · 02.01.2027
+
+[Spis ekranów i stanów](product-pl/ux-ekrany.md) · [CSV do filtrowania](product-pl/ux-ekrany.csv)
+
+- Przypisano 67/67 numerów F1, z powiązaniami do 59 scenariuszy F2. Spis obejmuje 22 grupy stanów wspólnych i 9 profili ruchu oraz responsywności. Numeracja F1 pozostaje bez zmian.
+- UX1–UX3 obejmują 10 widoków CRM. Pilot 05 ma pomiary obu motywów. Pozostaje odbiór pozostałych funkcji i nowych wariantów. Najbliższy UX4 obejmuje 04, 58 i 65.
+- UX5–UX6 obejmują pocztę i edycję, UX7–UX8 kampanie, UX9–UX10 sprzedaż i plan, UX11 reguły i raporty. UX12 obejmuje 24 pozycje w pięciu częściach od integracji po logowanie. UX13 prowadzi 66 i 67 oraz powtórkę wszystkich 67 pozycji.
+- Nowe pary makiet są udokumentowane dla 04 i 05. Dla pozostałych 65 potwierdzić wzorce obu motywów. Odbiór 1:1 wszystkich ekranów otwarty. Etapy UX porządkują prace wizualne i nie zmieniają statusów F2–F8.
+
 ## Dzisiaj · A2 · 02.01.2027
 
 Adam wybrał **A + C**. Gotowe są finalne makiety do oceny w [ciemnym](product-pl/dzisiaj/dzisiaj-ciemny.png) i [jasnym](product-pl/dzisiaj/dzisiaj-jasny.png) motywie. Kolejka A pozostaje widoczna podczas pisania odpowiedzi w prawym panelu C. [Opis interakcji i pierwotne koncepcje](product-pl/dzisiaj/README.md).
