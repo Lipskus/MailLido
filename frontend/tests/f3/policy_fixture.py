@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory() as folder:
     from django.views.static import serve
     from accounts import views
     from accounts.models import Membership, Organization
+    from contacts.models import Contact, RecipientIdentity
+    from directory import calls
+    from sales import views as sales
     from directory.policy import contact_window
     from directory import departure, legacy_csv, ownership, preferences, read_api
     from directory.models import MailboxReadKey
@@ -55,6 +58,10 @@ with tempfile.TemporaryDirectory() as folder:
                 "mailbox": box.pk, "thread": thread.pk,
                 "keys": list(active.values("id", "label")),
             } if permitted else None,
+            "callScope": {
+                "user": actor.user_id, "username": actor.user.username,
+                "contact": contact.pk, "name": contact.name,
+            } if contact and actor.role in ("owner", "admin", "member") else None,
             "member": actor.pk, "owner": is_owner,
             "successor": target.pk if target else None,
         })
@@ -76,6 +83,10 @@ with tempfile.TemporaryDirectory() as folder:
         path("api/v2/legacy-csv/", legacy_csv.create),
         path("api/v2/legacy-csv/<uuid:key>/undo/", legacy_csv.undo),
         path("api/v2/preferences/", preferences.account_preferences),
+        path("api/v1/sales/assignees/", sales.assignees),
+        path("api/v1/tasks/", sales.tasks),
+        path("api/v1/tasks/<uuid:task_id>/", sales.task),
+        path("api/v2/calls/<uuid:task_id>/outcome/", calls.outcome),
         path("api/v2/contact-window/", contact_window),
         path("api/v2/ownership/", ownership.offers),
         path("api/v2/ownership/resolve/", ownership.decision),
@@ -94,6 +105,11 @@ with tempfile.TemporaryDirectory() as folder:
     MailboxGrant.objects.create(user=get_user_model().objects.get(username="owner"), mailbox=box, can_send=False)
     thread = Thread.objects.create(mailbox=box, subject="Raport testowy")
     Person.objects.create(owner=get_user_model().objects.get(username="ewa"), name="Private directory entry")
+    contact = None
+    if os.environ.get("PILOT_CALLS") == "1":
+        contact = Contact.objects.create(
+            identity=RecipientIdentity.objects.create(email="iga@example.test"), name="Iga Testowa"
+        )
     with make_server("127.0.0.1", 0, get_wsgi_application()) as server:
         print("PILOT_URL=http://127.0.0.1:" + str(server.server_port), flush=True)
         server.serve_forever()

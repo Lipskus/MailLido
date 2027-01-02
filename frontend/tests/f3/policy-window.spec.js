@@ -363,3 +363,83 @@ test('09–10 · CSV, stale preview and reload on the Django pilot',async({page,
   await expect(status).toContainText('Brak uprawnień')
  }finally{server.kill()}
 })
+
+test('43 · independent accounts reschedule, finish and cancel delegated calls',async({browser,page,context})=>{
+ test.setTimeout(90000)
+ const password=randomUUID()
+ const server=spawn('../backend/.venv/bin/python',['tests/f3/policy_fixture.py'],{
+  env:{...process.env,PILOT_PASSWORD:password,PILOT_CALLS:'1'},stdio:['ignore','pipe','inherit']
+ })
+ const second=await browser.newContext()
+ const third=await browser.newContext()
+ try{
+  let origin
+  for await(const line of createInterface({input:server.stdout})){
+   if(line.startsWith('PILOT_URL=')){origin=line.slice(10);break}
+  }
+  expect(origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
+  const open=async(tab,username)=>{
+   const api=tab.context().request
+   const {csrfToken}=await (await api.get(origin+'/api/v1/auth/csrf/')).json()
+   const auth=await api.post(origin+'/api/v1/auth/login/',{
+    headers:{'X-CSRFToken':csrfToken},data:{username,password}
+   })
+   expect(auth.ok()).toBeTruthy()
+   await tab.goto(origin+'/f2/#/zadania')
+   return tab.locator('[data-call-pilot]')
+  }
+  const author=await open(page,'owner')
+  const ewa=await second.newPage()
+  const assignee=await open(ewa,'ewa')
+  const button=(panel,name)=>panel.getByRole('button',{name,exact:true})
+  const refresh=async panel=>button(panel,'Odśwież zadania').click()
+  const create=async(title,n)=>{
+   await author.getByLabel('Opis zadania').fill(title)
+   await author.getByRole('combobox').selectOption({label:'ewa'})
+   await author.getByLabel('Termin',{exact:true}).first().fill('2030-07-12T10:00')
+   await button(author,'Zleć telefon').click()
+   await expect(author.getByRole('status')).toContainText('Zadania · '+n)
+   await refresh(assignee)
+   await expect(assignee.getByRole('heading',{name:title})).toBeVisible()
+  }
+  await expect(assignee.getByRole('status')).toContainText('Zadania · 0')
+  await create('Uzgodnij termin',1)
+  await expect(assignee).not.toContainText('Raport testowy')
+  const item=assignee.locator('section').filter({hasText:'Uzgodnij termin'})
+  await item.getByLabel('Termin').fill('2030-07-13T11:00')
+  await button(item,'Zmień termin').click()
+  await expect(assignee.getByRole('status')).toContainText('Zadania · 1')
+  await author.getByLabel('Powód anulowania').fill('Nieaktualna wersja')
+  await button(author,'Anuluj zlecenie').click()
+  await expect(author.getByRole('status')).toContainText('Zadanie już się zmieniło')
+  await refresh(author)
+  await expect(author.locator('section').getByLabel('Termin')).toHaveValue('2030-07-13T11:00')
+  await button(item,'Zapisz wynik').click()
+  await expect(item.getByLabel('Wynik rozmowy')).toBeFocused()
+  await item.getByLabel('Wynik rozmowy').fill('Kontakt potwierdzony')
+  await button(item,'Zapisz wynik').click()
+  await expect(item).toContainText('Wykonano · Kontakt potwierdzony')
+  await page.reload()
+  await expect(author).toContainText('Wykonano · Kontakt potwierdzony')
+  await create('Drugi telefon',2)
+  await author.getByLabel('Powód anulowania').fill('Klient przełożył spotkanie')
+  await button(author,'Anuluj zlecenie').click()
+  await expect(author).toContainText('Anulowano · Klient przełożył spotkanie')
+  await ewa.reload()
+  await expect(assignee).toContainText('Anulowano · Klient przełożył spotkanie')
+  await expect(button(assignee,'Zapisz wynik')).toHaveCount(0)
+  const viewer=await open(await third.newPage(),'viewer')
+  await expect(viewer.getByRole('status')).toContainText('Brak dostępu')
+  await expect(viewer).not.toContainText('Kontakt potwierdzony')
+  const records=await (await context.request.get(origin+'/api/v1/tasks/?completed=all')).json()
+  expect(records.count).toBe(2)
+  for(const task of records.results){
+   expect(task.completed_at).toBeTruthy()
+   expect((await third.request.get(origin+'/api/v2/calls/'+task.id+'/outcome/')).status()).toBe(403)
+  }
+ }finally{
+  server.kill()
+  await second.close()
+  await third.close()
+ }
+})

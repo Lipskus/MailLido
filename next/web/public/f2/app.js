@@ -1,6 +1,6 @@
 import {openWorkspace} from './session-store.js'
 import {agendaGerman} from './agenda-de.js'
-import {connectCsv,connectPreferences,connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
+import {connectCalls,connectCsv,connectPreferences,connectReadKeys,connectPeriod,connectOwnership,policyPilot} from './window-policy.js'
 import {beginProfiles,localTeam} from './local-team.js'
 import {pairedDrafts} from './paired-drafts.js'
 import {workspace} from './workspace.js'
@@ -1281,7 +1281,10 @@ function results(){
  '<div class="bar stats"><b>Wersja 2　·　200 odbiorców</b><div>Rozpoczęto　'+stats.started+' / 200<progress value="'+stats.started+'" max="200"></progress></div><span>Odpowiedziało　'+stats.rate+'</span>'+link(25,'Szkic zmian +20　Sprawdź partię →','warning')+'</div>'+
  grid('<div class="tools"><input class="grow" type="search" aria-label="Szukaj odbiorcy" placeholder="Szukaj odbiorcy" name="search" value="'+esc(s.filter)+'">'+select('status','',['Wszystkie stany','Odpowiedź','Zaplanowano','Wysłano','Zwrot','Pauza','Automat','Sprzeciw','Odmowa'],s.status,'Stan odbiorcy')+select('lang','',['PL + DE','PL','DE'],s.lang,'Język odbiorców')+btn('clear','Wyczyść')+'</div>'+(visible.length?data.replaceAll('<tr><td><label><input name="bulk'+x.i+'"','<tr class="selected"><td><label><input name="bulk'+x.i+'"'):'Brak wyników')+between('<span>'+(visible.length?(s.page-1)*15+1+'–'+((s.page-1)*15+visible.length):0)+' z '+rows.length+' · Wybrano '+s.bulk.length+'</span>',row(s.bulk.length?btn('hold','Wstrzymaj wybór'):'',s.bulk.length?btn('resume','Wznów wybór'):'',pager)),detail,'results')
 }
-function tasks(){return workQueue()}
+function tasks(){
+ if(policyPilot)return title('Zadania',spacer,tag('Baza testowa'))+'<section class="stack box" data-call-pilot></section>'
+ return workQueue()
+}
 function show(html){dialog.innerHTML=stack(between('<b>MailLido</b>',btn('close',mobileText('Zamknij ×','Schließen ×'))),html);if(!dialog.open)dialog.showModal()}
 let timer
 function notice(msg){
@@ -1388,6 +1391,7 @@ function render(){
  if(id===46&&!denied)previewSender()
  if(policyPilot&&!denied&&[9,10].includes(id))connectCsv(root.querySelector("[data-csv-pilot]"),id,url(9),url(10))
  if(policyPilot&&!denied&&[48,59].includes(id))connectOwnership(root.querySelector('[data-owner-pilot]'))
+ if(policyPilot&&!denied&&id===32)connectCalls(root.querySelector('[data-call-pilot]'))
  if(policyPilot&&!denied&&id===59)connectPreferences(root.querySelector("[data-profile-pilot]"),applyAccountAppearance)
  if($('#access')){$('#access').hidden=field('owner')?.value!==ewa;$('#access').parentElement.lang=s.taskLanguage==='Deutsch'?'de':'pl'}
  root.lang=agendaDE()?'de':'pl'

@@ -469,3 +469,128 @@ export function connectCsv(host,screen,entry,review){
   busy(false)
  }
 }
+
+// Only the loopback Django pilot supplies a callScope. Never copy results to F2 storage.
+export async function connectCalls(panel){
+ if(!policyPilot||!panel)return
+ const tasks='/api/v1/tasks/'
+ const outcome=id=>'/api/v2/calls/'+id+'/outcome/'
+ const node=(type,text)=>{
+  const el=document.createElement(type)
+  el.textContent=text
+  return el
+ }
+ const status=node('p','Sprawdzanie dostępu…')
+ status.setAttribute('role','status')
+ const body=node('div','')
+ body.className='stack'
+ panel.replaceChildren(status,body)
+ for(const event of ['input','change','click'])panel.addEventListener(event,e=>e.stopPropagation())
+ const fail=error=>{
+  if(!panel.isConnected)return
+  body.replaceChildren()
+  status.textContent=error.message==='409'?'Zadanie już się zmieniło. Pobierz aktualny wynik.':
+   ['401','403'].includes(error.message)?'Brak dostępu. Sprawdź konto.':
+   'Nie potwierdzono operacji. Przed ponowieniem sprawdź listę.'
+  const refresh=node('button','Odśwież zadania')
+  refresh.type='button'
+  refresh.onclick=()=>connectCalls(panel)
+  body.append(refresh)
+  refresh.focus()
+ }
+ const token=await readToken().catch(fail)
+ if(!token)return
+ const request=async(url,data,method='POST')=>{
+  const response=await fetch(url,{cache:'no-store',...(!data?{}:{
+   method,headers:{'X-CSRFToken':token,'Content-Type':'application/json'},body:JSON.stringify(data)
+  })})
+  if(!response.ok)throw new Error(String(response.status))
+  return response.json()
+ }
+ try{
+  const {callScope:scope}=await request('/pilot/member/')
+  if(!scope)throw new Error('403')
+  const {user,username,contact,name}=scope
+  const members=(await request('/api/v1/sales/assignees/')).results
+  const list=await request(tasks+'?completed=all&contact='+contact)
+  if(!panel.isConnected)return
+  const action=(parent,text,run,inputs=[])=>{
+   const button=node('button',text)
+   button.type='button'
+   button.onclick=async()=>{
+    if(button.disabled||!panel.isConnected)return
+    for(const input of inputs){
+     if(!input.value.trim()||!input.checkValidity()){
+      status.textContent='Uzupełnij wymagane pole.'
+      input.focus()
+      return
+     }
+    }
+    for(const item of body.querySelectorAll('button,input,textarea,select'))item.disabled=true
+    status.textContent='Aktualizuję zadania…'
+    try{
+     await run()
+     if(panel.isConnected)await connectCalls(panel)
+    }catch(error){fail(error)}
+   }
+   parent.append(button)
+  }
+  const field=(parent,caption,input)=>{
+   const label=node('label',caption)
+   label.append(input)
+   parent.append(label)
+   return input
+  }
+  const dateField=(parent,value)=>{
+   const input=field(parent,'Termin',node('input',''))
+   input.type='datetime-local'
+   input.required=true
+   if(value){
+    const d=new Date(value)
+    input.value=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+   }
+   return input
+  }
+  const content=node('div','')
+  content.className='stack'
+  action(content,'Odśwież zadania',async()=>{})
+  const form=node('div','')
+  form.className='stack box'
+  form.append(node('b','Zleć telefon · '+name),node('p','Wykonawca otrzyma opis zadania bez dostępu do Twojej poczty.'))
+  const title=field(form,'Opis zadania',node('input',''))
+  title.maxLength=200
+  const who=field(form,'Wykonawca',node('select',''))
+  for(const person of members)if(person.user_id!==user)who.add(new Option(person.user__username,person.user_id))
+  const due=dateField(form)
+  const key=crypto.randomUUID()
+  if(who.options.length)action(form,'Zleć telefon',()=>request(tasks,{
+   request_key:key,owner_id:Number(who.value),contact_id:contact,title:title.value.trim(),due_at:new Date(due.value).toISOString()
+  }),[title,who,due])
+  else form.append(node('p','Brak innego aktywnego wykonawcy.'))
+  content.append(form)
+  for(const task of list.results){
+   const result=await request(outcome(task.id))
+   if(result.revision!==task.revision)throw new Error('409')
+   const mine=task.owner_id===user
+   const card=node('section','')
+   card.className='stack box'
+   const assignee=members.find(m=>m.user_id===task.owner_id)?.user__username||'Nieaktywny'
+   card.append(node('h3',task.title),node('p',name+' · '+assignee+' · '+new Date(task.due_at).toLocaleString('pl-PL')))
+   if(result.state==='pending'){
+    const date=dateField(card,task.due_at)
+    action(card,'Zmień termin',()=>request(tasks+task.id+'/',{
+     revision:task.revision,owner_id:task.owner_id,due_at:new Date(date.value).toISOString()
+    },'PATCH'),[date])
+    const note=field(card,mine?'Wynik rozmowy':'Powód anulowania',node('textarea',''))
+    note.maxLength=500
+    action(card,mine?'Zapisz wynik':'Anuluj zlecenie',()=>request(outcome(task.id),{
+     revision:task.revision,state:mine?'completed':'cancelled',note:note.value.trim()
+    }),[note])
+   }else card.append(node('p',(result.state==='completed'?'Wykonano · ':'Anulowano · ')+result.note))
+   content.append(card)
+  }
+  if(!panel.isConnected)return
+  status.textContent='Konto · '+username+' · Zadania · '+list.count
+  body.replaceChildren(content)
+ }catch(error){fail(error)}
+}

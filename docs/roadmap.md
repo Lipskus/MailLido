@@ -10,7 +10,7 @@
 
 ## F3 · niezależne konta · 02.01.2027
 
-Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. Trwa weryfikacja w CI i przygotowanie próby przez oddzielne sesje przeglądarki.
+Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. [Backend dfbef51](https://github.com/Lipskus/MailLido/actions/runs/53296408784/job/165052153082) zaliczył 720 prób. W odizolowanym środowisku testowym Django dodano [ścieżkę w Planie](../frontend/tests/f3/policy-window.spec.js) dla autora, wykonawcy i obserwatora. Trwa weryfikacja w Chromium.
 
 ## Priorytet od 02.01.2027 · pierwsze użycie
 
