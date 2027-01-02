@@ -33,18 +33,17 @@
 .sales9 .move9{position:absolute;right:.4em;top:.25em;width:2em;height:2.1em;display:grid;place-items:center;cursor:pointer;font:inherit;font-weight:bold}
 .sales9 .move9:focus-within,.sales9 .move9:hover{outline:2px solid var(--green);border-radius:.35em}
 .ux .sales9 .stage9{width:max-content;max-width:95%;border-radius:2em;color:var(--tone);border:1px solid currentColor;background:color-mix(in srgb,var(--bar) 12%,transparent);min-height:1.85em;font-size:.92em;padding:.16em .7em;font-weight:600;cursor:pointer}
-.sales9 .stage9 option{color:#141f29;background:white}
 .ux .sales9 .move9 select{position:absolute;inset:0;opacity:0;width:100%;height:100%;max-width:none;padding:0}
 .ux .sales9 .av9{background:var(--ava);color:inherit;display:grid;place-items:center;flex:none;border-radius:50%;font:600 .85em Arial;width:2.3em;height:2.3em}
 .sales9 .list9{border-top:1px solid var(--edge)}
-.sales9 .row9{display:grid;align-items:center;grid-template-columns:26% 15.5% 12.5% 16% 12.5% 15.5% 2%;padding:0 .7em 0 .92em;min-height:3.12em;border-bottom:1px solid var(--line)}
+.sales9 .row9{display:grid;align-items:center;grid-template-columns:25.8% 15.4% 12.5% 16% 12.65% 15.65% 2%;padding:0 .7em 0 .92em;min-height:3.12em;border-bottom:1px solid var(--line)}
 .sales9 .row9>*:not(select){padding-right:.4em}
-.sales9 .row9.head9{min-height:2.8em}
+.sales9 .row9.head9{min-height:3.05em}
 .sales9 .row9 a:first-child{display:block;line-height:1.18;padding-block:.3em}
 .sales9 .row9 a:first-child b{font-size:1.06em}
 .sales9 .row9:is(:hover,:focus-within):not(.head9),.sales9 .list9:not(:has(:focus-within)) .row9:nth-child(2){background:var(--pick)}
 .sales9 .row9 .missing9{border:1px solid currentColor;width:max-content;max-width:100%;padding:.17em .88em;border-radius:2em;background:#f8bf2816}
-.sales9 .pager7{min-height:4.5em;margin-top:1.55em;border-top:1px solid var(--line)}
+.sales9 .pager7{min-height:3.55em;margin-top:1.55em;border-top:1px solid var(--line)}
 .sales9 .title9{min-height:4.45em;gap:1.4em;border-bottom:1px solid var(--line);padding:.6em 0;flex-wrap:wrap}
 .sales9 .title9 h2{font-size:2.1em}
 .sales9 .title9>div{margin-left:auto}
@@ -112,3 +111,11 @@
  .sales9 .info9 .job9{padding:.65em 0}
 }
 @media(min-width:2050px){.dispatch7 .sales9{max-width:95em;margin-inline:auto;padding-inline:1em}}
+.sales9 .pager7 button:not([aria-current]){border-color:var(--edge)}
+.ux .sales9 .stage9.proposal{background:#352600;color:#ffcf56;border-color:#ad7500;color-scheme:dark}
+.ux .sales9 .stage9 option{background:white;color:#141f29}
+@media(min-width:1100px){
+ .ux .sales9 .stage9:not(.qualified,.negotiation){width:7.6em}
+ .sales9 .row9 a:first-child{line-height:1.1}
+ .sales9 .row9 a:first-child b{letter-spacing:-.02em}
+}

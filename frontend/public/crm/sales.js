@@ -78,7 +78,7 @@ export function sales(area,s,page){
  function details(){
   const d=deal,metric=(t,v)=>`<div>${t}<b>${e(v)}</b></div>`
   return `<div class="crumb7"><a href="${s.salesBack||'#opportunities'}">‹　Szanse</a> / <b>${e(d.company||d.contact_name)}</b>${write?btn('edit','✎　Edytuj'):''}</div>
-  <div class="title9"><h2>${e(d.title)}</h2>${pill(d)}${write?`<div>${active.includes(d.stage)?btn('won','Wygrana')+btn('lost',icon('close')+'Przegrana'):btn('reopen','Otwórz ponownie')}</div>`:''}</div>
+  <div class="title9"><h2>${e(d.title)}</h2>${pill(d)}${write?`<div>${active.includes(d.stage)?btn('won','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 3v7m-5 0h10"/></svg>Wygrana')+btn('lost',icon('close')+'Przegrana'):btn('reopen','Otwórz ponownie')}</div>`:''}</div>
   ${d.lost_reason?'<p>Powód przegranej · '+e(d.lost_reason)+'</p>':''}
   <div class="numbers7">${metric('Wartość',money(d))+metric('Zamknięcie',short(d.expected_close))+metric('Opiekun',d.owner_name)+metric('Następny krok',time(d.next_tasks[0]?.due_at))}</div>
   <div class="split9"><section><h2>Przebieg</h2>${d.history.map(event).join('')||'Brak historii.'}</section>
