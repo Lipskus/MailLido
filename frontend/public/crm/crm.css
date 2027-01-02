@@ -87,7 +87,7 @@ header img{width:150px;height:auto}
  main:has(>header){--rail-width:clamp(196px,14.8vw,245px);padding-left:var(--rail-width)}
  header{position:fixed;inset:0 auto 0 0;width:var(--rail-width);border-right:1px solid var(--line);padding:24px 10px 14px;flex-flow:column nowrap;align-items:stretch;overflow:auto;gap:7px;overflow-wrap:anywhere}
  header a:first-child{margin:0 12px 30px}
- header button{background:transparent;text-align:left;font-size:17px;min-height:46px;min-width:163px;font-weight:500;display:flex;align-items:center;gap:16px}
+ header button{background:transparent;text-align:left;font-size:17px;min-height:46px;font-weight:500;display:flex;align-items:center;gap:16px}
  header button.active{background:var(--active);color:var(--mint);box-shadow:none;border-radius:7px;font-weight:700}
  header :is(.theme,strong,span:not(.space)){margin-inline:10px}
  header strong{padding-top:16px;border-top:1px solid var(--line)}
@@ -313,4 +313,72 @@ main[data-section=contacts] .layout input[type=checkbox]:indeterminate:before{co
  main[data-section=contacts] .bar h1{padding-left:7px}
  main[data-section=contacts] .layout td:first-child{padding-left:10px}
  main[data-section=contacts] .layout .identity .initials{font-size:17px;font-weight:500}
+}
+.account-menu summary>span:nth-child(2){flex:1}
+.account-menu summary:after{flex:none}
+.account-menu summary .initials{margin-right:10px}
+.account-menu summary>span:nth-child(2) small{overflow-wrap:anywhere}
+@media(min-width:1100px){
+ header .account-menu>div{padding-block:5px}
+ header .account-menu[open]{position:sticky;bottom:0;max-height:calc(100dvh - 24px);overflow:auto;border-radius:8px;box-shadow:0 -8px 18px -14px #0006}
+ header .account-menu[open] summary{padding-block:10px}
+ header .account-menu[open] button[data-do]{min-height:40px;padding-block:6px}
+}
+@media(min-width:1100px) and (max-width:1399px){
+ main[data-section=contacts] .bar{padding-inline:12px;gap:10px}
+ main[data-section=contacts] #search.directory-search{min-width:min(100%,372px);gap:8px}
+ main[data-section=contacts] #search.directory-search label:first-child{min-width:110px}
+ main[data-section=contacts] #search.directory-search label:nth-child(2){flex:0 0 157px}
+ main[data-section=contacts] #search.directory-search button[aria-controls]{flex:0 0 auto;padding-inline:8px;gap:5px}
+ main[data-section=contacts] #search.directory-search :is(input,button,select){font-size:14px}
+ main[data-section=contacts] #search.directory-search select{padding-inline:5px}
+ main[data-section=contacts] .bar [data-do=new]{min-width:0;font-size:15px;padding-inline:9px}
+ main[data-section=contacts] .layout table{min-width:555px}
+ main[data-section=contacts] .layout th,main[data-section=contacts] .layout td{padding-inline:5px;font-size:14px}
+ main[data-section=contacts] .layout th .sort{font-size:14px;gap:5px}
+ main[data-section=contacts] .layout .relation{font-size:14px;padding:3px 6px}
+ main[data-section=contacts] .layout .identity .record{font-size:15px}
+ main[data-section=contacts] .layout .identity small{font-size:13px}
+ main[data-section=contacts] .layout .identity .initials{width:34px;height:34px;margin-right:8px;font-size:14px}
+ main[data-section=contacts] .layout td:nth-child(4){min-width:82px}
+ main[data-section=contacts] .layout :is(th,td):first-child{width:34px}
+ main[data-section=contacts] .layout :is(th,td):last-child{width:36px}
+}
+@media(max-width:1099px){
+ main[data-section=contacts] .layout .relation{font-size:14px;padding:3px 6px}
+ main[data-section=contacts] .layout td:nth-child(4){min-width:100px}
+ main[data-section=contacts] .layout .identity .initials{width:35px;height:35px;margin-right:8px}
+ main[data-section=contacts] .layout .identity small{font-size:13px}
+}
+@media(max-width:680px){
+ main[data-section=contacts] .layout .scroll table{min-width:0;table-layout:fixed;width:100%}
+ main[data-section=contacts] .layout table :is(thead,tbody){display:block}
+ main[data-section=contacts] .layout tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding:9px 5px}
+ main[data-section=contacts] .layout tr :is(td,th){border:0;width:auto;min-width:0;padding:2px 6px;background:none}
+ main[data-section=contacts] .layout tr :is(td,th):first-child{grid-row:1;grid-column:1;padding-inline:1px}
+ main[data-section=contacts] .layout tr :is(td,th):nth-child(2){grid-row:1;grid-column:2}
+ main[data-section=contacts] .layout tr :is(td,th):last-child{grid-column:3;grid-row:1}
+ main[data-section=contacts] .layout tr td:nth-child(3){grid-column:2;grid-row:2;padding-left:49px}
+ main[data-section=contacts] .layout tr td:nth-child(4){grid-column:3;grid-row:2;max-width:90px}
+ main[data-section=contacts] .layout tr td:nth-child(5){grid-column:2;grid-row:3;padding-left:49px;color:var(--soft)}
+ main[data-section=contacts] .layout tr th:nth-child(n+3){display:none}
+ main[data-section=contacts] .layout tr.marked{background:var(--sub)}
+ main[data-section=contacts] .layout tr.picked{background:var(--pick)}
+ main[data-section=contacts] .layout .more{min-height:40px}
+}
+@media(min-width:1100px){
+ .account-menu{flex:none}
+ header .account-menu summary span{margin-inline:0}
+ header .account-menu summary .initials{margin-right:10px}
+ header .account-menu[open]{overscroll-behavior:contain}
+}
+@media(min-width:1100px) and (max-width:1210px){
+ main[data-section=contacts]:has(>header){--rail-width:175px}
+ main[data-section=contacts]{grid-template-columns:minmax(0,1fr) 342px}
+ main[data-section=contacts] header img{width:135px;margin:0}
+ main[data-section=contacts] header:has(.account-menu) :is(.module-link,button){padding-left:6px;gap:12px;font-size:16px}
+ main[data-section=contacts] .layout aside{padding-inline:13px}
+ main[data-section=contacts] .layout .shortcuts button{font-size:16px;padding-inline:12px}
+ main[data-section=contacts] .layout .person>.initials{width:48px;height:48px;margin-right:10px}
+ main[data-section=contacts] .layout .edit-actions button{font-size:15px}
 }

@@ -165,6 +165,10 @@ fs.mkdirSync('test-results/themes', {
         height: 900
       });
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      for (const selector of ['header', '.layout .scroll']) {
+        const overflow = await p.locator(selector).evaluate(el => el.scrollWidth - el.clientWidth);
+        assert.equal(overflow, 0, selector + ' overflow at ' + width);
+      }
       assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
     }
     await p.locator('#edit button[type=reset]').click();
