@@ -10,7 +10,7 @@
 
 ## UX11 · Automatyzacje i raporty · 02.01.2027
 
-W toku. Reguły zmian etapów i decyzje 35–36 korzystają z dziennika sprzedaży bez zmian schematu. Raporty 37–39 obejmują kampanie, wysyłki i sprzedaż.
+[10 makiet UX11](product-pl/ux11/) · wdrożenie w toku. Reguły zmian etapów i decyzje 35–36 korzystają z dziennika sprzedaży bez zmian schematu. Raporty 37–39 obejmują kampanie, wysyłki i sprzedaż.
 
 ## UX10 · Plan i terminy · 02.01.2027
 
