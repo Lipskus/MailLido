@@ -14,7 +14,9 @@ Każda próba dotyczy części scenariusza na osobnym stanie. Numer nie oznacza 
 
 Raport `evidence/f2/journeys.html` wyróżnia przy każdej z 59 prób konkretny test dodatkowy z drugiej kolumny. CI sprawdza jego plik, linię definicji oraz wynik. Kontrola całych plików obejmuje też odnośniki spoza tabeli i testy opisane w ostatniej kolumnie. Ten sam plik może dotyczyć kilku prób. Nie sumuj liczb z wierszy. Pliki `executed.json` i `variants.json` zawierają wyniki i przypisania. Kontrola odrzuca brak wykonania, pominięcie i niestabilny wynik. Testy API i dalsze etapy opisuje ostatnia kolumna.
 
-[Raport](../../next/web/journey-report.mjs) dla [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) w CI potwierdził 275 odnośników. Po uzupełnieniu rejestru ponownie sprawdzono 277 odnośników w 59 scenariuszach na pobranym artefakcie z tego przebiegu. Po usunięciu powtórzeń rejestr obejmuje 275 definicji i 311 wykonań z parametrami. W 113 plikach z rejestru potwierdzono 650 udanych testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
+**02.01.2027 · [8ab8a54](https://github.com/Lipskus/MailLido/actions/runs/53292811052).** Przeszło 741 testów prototypu. Rejestr wskazuje 288 odnośników w 59 scenariuszach. W 114 plikach wariantów przeszły 663 testy, wliczone w wynik ogólny. [Oddzielny raport z prób pierwszego użycia](pierwsze-uzycie-wyniki.md) wskazuje, kiedy potrzebny był katalog demonstracyjny.
+
+**Wcześniejszy pomiar.** [Raport](../../next/web/journey-report.mjs) dla [2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) w CI potwierdził 275 odnośników. Po uzupełnieniu rejestru ponownie sprawdzono 277 odnośników w 59 scenariuszach na pobranym artefakcie z tego przebiegu. Po usunięciu powtórzeń rejestr obejmuje 275 definicji i 311 wykonań z parametrami. W 113 plikach z rejestru potwierdzono 650 udanych testów. Jeden test może obejmować kilka scenariuszy, więc liczby się nie sumują.
 
 Dodatkowo [wybór odbiorców na dwóch stronach i pominięcie odpowiedzi](../../next/web/tests/f2-recipient-groups.spec.ts#L3) dotyczy ekranu 03 kampanii. Próba 03 w poniższej tabeli sprawdza pierwszą instalację.
 
