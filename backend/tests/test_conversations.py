@@ -393,8 +393,11 @@ def test_dispatch_scoped_batches_and_evidence(mailbox_fixture):
 def test_wizard_private_revision_and_start(mailbox_fixture):
     import uuid
 
+    from django.utils import timezone
+
     from campaigns.models import Campaign
-    from contacts.models import Contact, RecipientIdentity
+    from contacts.models import Contact, OutboundBlock, RecipientIdentity
+    from mailboxes.models import ConnectionTest
 
     box, client = mailbox_fixture
     contact = Contact.objects.create(
@@ -450,5 +453,27 @@ def test_wizard_private_revision_and_start(mailbox_fixture):
     c.revision += 1
     c.save()
     assert post(5, "sync").status_code == 409
+    c.revision -= 1
+    c.save()
+    box.active = True
+    box.save()
+    for protocol in ["smtp", "imap"]:
+        ConnectionTest.objects.create(
+            mailbox=box,
+            protocol=protocol,
+            status="passed",
+            checked_at=timezone.now(),
+            configuration_version=box.configuration_version,
+        )
+    assert client.get(url + "&plan=" + key).json()["people"][0]["email"] == "test@example.org"
+    assert post(5, "prepare").json()["state"] == "prepared"
+    assert post(6, "start").status_code == 409
+    assert post(6, "approve").json()["approved"]
+    block = OutboundBlock.objects.create(identity=contact.identity, note="STOP")
+    assert post(7, "start").status_code == 400
+    block.delete()
+    assert post(7, "start").json()["state"] == "running"
+    assert post(7, "start").status_code == 409
+    assert c.sendintent_set.count() == 1
     box.mailboxgrant_set.all().delete()
     assert client.get(url + "&plan=" + key).status_code == 404

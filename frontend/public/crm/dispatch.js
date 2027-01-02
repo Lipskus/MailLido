@@ -1,6 +1,7 @@
+import {wizard} from "./wizard.js"
 import {batch,review} from './dispatch-dialogs.js'
 
-export const isDispatch=h=>/^#(campaigns|queue|(?:queue|campaign|audience)\/[a-f0-9-]{1,36})$/.test(h)
+export const isDispatch=h=>/^#(wizard|campaigns|queue|(?:plan|wizard|queue|campaign|audience)\/[a-f0-9-]{1,36})$/.test(h)
 const phases={running:'Aktywna',draft:'Szkic',paused:'Wstrzymana',prepared:'Gotowa',completed:'Zakończona',cancelled:'Anulowana'}
 const states={queued:'Oczekuje',accepted:'Przyjęto',submitting:'Przekazywanie',unknown:'Nieznany wynik',replied:'Odpowiedź',blocked:'Blokada',suppressed:'Pominięto',rejected:'Odrzucono',failed:'Błąd',bounced:'Zwrot',cancelled:'Anulowano'}
 const issues=['failed','unknown','rejected','bounced','blocked']
@@ -29,6 +30,7 @@ function pager(count,offset,limit){
 }
 
 export function dispatch(area,s,page){
+ if(/^#(wizard|plan)/.test(page))return wizard(area,s,page)
  const [route,id]=page.split('/'),queue=route==='#queue',audience=route==='#audience',home=route==='#campaigns'
  const {api,esc,icon,initials}=s,write=s.user.role!=='viewer'
  const memory=s.dispatchState??=new Map()
@@ -78,7 +80,7 @@ export function dispatch(area,s,page){
  function header(c){
   const action=c.state==='running'?'Wstrzymaj':c.state==='paused'?'Wznów':''
   return `<div class="crumb7"><a href="#campaigns">‹　Kampanie</a> / <b>${esc(c.name)}</b>${pill(c.state)}<span>${esc(c.owner)}</span><span>Wersja ${c.revision}</span>${write&&action?button('transition',(c.state==='running'?icon('pause'):'▷ ')+action):''}</div>
-  <div class="tabs7"><a href="#campaign/${id}" ${audience?'':'aria-current="page"'}>Przegląd</a><a href="#audience/${id}" ${audience?'aria-current="page"':''}>Odbiorcy　${c.total}</a><a href="#queue/${id}">Realizacja</a><a href="/#campaigns?campaign=${id}">Przygotowanie</a></div>${notice(c)}`
+  <div class="tabs7"><a href="#campaign/${id}" ${audience?'':'aria-current="page"'}>Przegląd</a><a href="#audience/${id}" ${audience?'aria-current="page"':''}>Odbiorcy　${c.total}</a><a href="#queue/${id}">Realizacja</a><a href="${write&&['draft','prepared'].includes(c.state)?'#wizard/'+id:'/#campaigns?campaign='+id}">Przygotowanie</a></div>${notice(c)}`
  }
  function overview(c){
   const next=data.people.filter(p=>p.state==='queued'&&p.step===1&&matches(p)).sort((a,b)=>String(a.pending_since).localeCompare(String(b.pending_since))).slice(0,7)

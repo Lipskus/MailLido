@@ -1,7 +1,7 @@
 """User-owned working copies and version-bound campaign decisions for the CRM."""
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -13,6 +13,7 @@ from campaigns.models import Campaign
 from campaigns.serializers import CampaignInput
 from campaigns.services import prepare
 from contacts.models import Contact, OutboundBlock
+from contacts.serializers import LANGUAGES
 from mailboxes.access import require_mailbox, visible_mailboxes
 from recipient_control.models import Suppression
 
@@ -47,6 +48,21 @@ class WorkingCopy(serializers.Serializer):
     language_mode = serializers.ChoiceField(choices=["contact", "fixed"], default="contact")
     fixed_language = serializers.CharField(default="pl", max_length=8)
     fallback_language = serializers.CharField(default="", max_length=8, allow_blank=True)
+
+    def validate(self, data):
+        for step in [{"variants": data["variants"]}, *data["steps"]]:
+            variants = step.get("variants")
+            if not isinstance(variants, dict) or not isinstance(step.get("delay_days", 1), int):
+                raise ValidationError("Invalid step")
+            for language, v in variants.items():
+                if (
+                    language not in LANGUAGES
+                    or not isinstance(v, dict)
+                    or not all(isinstance(v.get(k), str) for k in ("subject", "text"))
+                    or not isinstance(v.get("html", ""), str)
+                ):
+                    raise ValidationError("Invalid variant")
+        return data
 
 
 def snapshot(plan):
@@ -98,6 +114,36 @@ def wizard(request):
         )
         if p and p.campaign.revision == p.revision:
             result["plan"] = snapshot(p)
+    if "plan" in result:
+        ids = result["plan"]["payload"]["contact_ids"]
+    elif campaign:
+        c = get_object_or_404(
+            Campaign,
+            pk=serializers.UUIDField().run_validation(campaign),
+            mailbox__in=boxes,
+            kind="campaign",
+        )
+        ids = c.audience.values_list("pk", flat=True)
+    else:
+        ids = []
+    result["people"] = [
+        {
+            "id": p.pk,
+            "name": p.name,
+            "email": p.identity.email,
+            "company": p.company,
+            "language": p.language,
+            "state": p.state,
+            "outbound_blocked": p.blocked,
+            "suppressed": p.suppressed,
+        }
+        for p in Contact.objects.filter(pk__in=ids)
+        .select_related("identity")
+        .annotate(
+            blocked=Exists(OutboundBlock.objects.filter(identity_id=OuterRef("pk"), active=True)),
+            suppressed=Exists(Suppression.objects.filter(recipient_key=OuterRef("pk"))),
+        )
+    ]
     return Response(result)
 
 

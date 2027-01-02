@@ -19,6 +19,7 @@ export function startDesk(root,user,api,esc){
  const link=(href,k,name)=>'<a href="'+href+'">'+icon(k)+name+'</a>'
  function render(){
   if(closed)return
+  if(self.guard&&location.hash!==base&&location.hash!=="#search"&&!self.guard()){history.replaceState(null,"",base);return}
   if(!inDesk()){
    if(self.drafts.size&&!confirm('Opuścić pulpit i porzucić lokalne szkice?')){
     history.replaceState(null,'',self.page)
@@ -50,7 +51,7 @@ export function startDesk(root,user,api,esc){
    <div class="title4"><h1>${title}</h1><div>${new Date().toLocaleDateString('pl-PL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div>
    <a class="find4" href="#search" aria-label="Szukaj">${icon('search')}<span>Szukaj</span></a>
    <button class="notify" aria-label="Powiadomienia">${icon('bell')}</button>
-   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="#mail">Poczta</a><a href="/#campaigns?new=1">Kampania</a><a href="#tasks">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
+   ${user.role==='viewer'?'':`<details class="new4"><summary class="go">${icon('plus')}Nowe</summary><div class="pop"><a href="#contacts">Kontakty</a><a href="#mail">Poczta</a><a href="#wizard">Kampania</a><a href="#tasks">Plan</a><a href="#first">Pierwszy dzień</a></div></details>`}
   </div><div role="alert"></div><div class="work4"><p role="status">Ładowanie…</p></div></div></div>`
   wrap=root.firstElementChild
   const area=wrap.querySelector('.work4')
@@ -74,7 +75,7 @@ export function startDesk(root,user,api,esc){
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
-   if(add)add.outerHTML='<a class="go" href="/#campaigns?new=1">'+icon('plus')+' Nowa kampania</a>'
+   if(add)add.outerHTML='<a class="go" href="#wizard">'+icon('plus')+' Nowa kampania</a>'
    dispose=dispatch(area,self,base)
   }else if(isMail){
    wrap.classList.add('mail5')
@@ -117,7 +118,7 @@ export function startDesk(root,user,api,esc){
   // The dialog is a sibling of the live queue, never a replacement for it.
   disposePanel=(page==='#first'?first:search)(dialog.lastElementChild,self)
  }
-  function leave(e){if(self.drafts.size){e.preventDefault();e.returnValue=true}}
+  function leave(e){if(self.drafts.size||self.guard){e.preventDefault();e.returnValue=true}}
  window.addEventListener('beforeunload',leave)
  window.addEventListener('hashchange',render)
  render()
