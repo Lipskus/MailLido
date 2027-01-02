@@ -86,8 +86,8 @@ def task_description(task):
     }
 
 
-def describe(opportunity, user):
-    result = {
+def opportunity_fields(opportunity):
+    return {
         key: getattr(opportunity, key)
         for key in [
             "id",
@@ -102,6 +102,10 @@ def describe(opportunity, user):
             "revision",
         ]
     }
+
+
+def describe(opportunity, user):
+    result = opportunity_fields(opportunity)
     # Shared sales records do not disclose the source mailbox or its message subject.
     result["source_thread_id"] = None
     if (
@@ -112,6 +116,45 @@ def describe(opportunity, user):
     ):
         result["source_thread_id"] = opportunity.source_thread_id
     return result
+
+
+def board_page(request, query):
+    """One visible next step per opportunity, with stable paging across stage changes."""
+    visible = Thread.objects.filter(
+        pk=OuterRef("source_thread_id"), mailbox__in=visible_mailboxes(request.user)
+    )
+    pending = (
+        task_scope(request.user)
+        .filter(opportunity_id=OuterRef("pk"), completed_at__isnull=True)
+        .order_by("due_at", "id")
+    )
+    batch = list(
+        page(
+            request,
+            query.select_related("contact__identity", "owner")
+            .annotate(can_open=Exists(visible), next_id=Subquery(pending.values("pk")[:1]))
+            .order_by("-created_at", "id"),
+        )
+    )
+    tasks = {
+        row["id"]: row
+        for row in task_scope(request.user)
+        .filter(pk__in=[o.next_id for o in batch if o.next_id], completed_at__isnull=True)
+        .values("id", "title", "due_at", "owner__username")
+    }
+    results = []
+    for item in batch:
+        row = opportunity_fields(item)
+        row.update(
+            source_thread_id=item.source_thread_id if item.can_open else None,
+            contact_name=item.contact.name or item.contact.identity.email,
+            company=item.contact.company,
+            owner_name=item.owner.username,
+            created_at=item.created_at,
+            next_tasks=[tasks[item.next_id]] if item.next_id in tasks else [],
+        )
+        results.append(row)
+    return Response({"count": query.count(), "results": results})
 
 
 def page(request, queryset):
@@ -163,6 +206,8 @@ def opportunities(request):
             if stage not in STAGES:
                 raise ValidationError("Invalid stage")
             query = query.filter(stage=stage)
+        if request.query_params.get("board") == "1":
+            return board_page(request, query)
         return Response(
             {
                 "count": query.count(),

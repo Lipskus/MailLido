@@ -8,6 +8,10 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## UX9 · sprzedaż · 02.01.2027
+
+29–31 · tablica, lista i karta szansy. W toku. Wspólne dane z istniejących szans, zadań i kontaktów, bez zmian schematu bazy.
+
 ## UX8 · kreator kampanii · 02.01.2027
 
 [Galeria UX8](product-pl/ux8/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux8) · [Foundation edf8769](https://github.com/Lipskus/MailLido/actions/runs/53321038513) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53321038520)

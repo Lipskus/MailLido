@@ -657,3 +657,40 @@ def test_delegated_call_completion_and_cancellation_have_one_winner(setup):
     assert CallOutcome.objects.filter(task_id=task["id"]).count() == 1
     actions = ["directory.call_completed", "directory.call_cancelled"]
     assert AuditEvent.objects.filter(action__in=actions).count() == 1
+
+
+def test_board_limits_private_task_and_thread_visibility(setup):
+    client, member, contact, mailbox, thread = setup
+    deal = Opportunity.objects.create(
+        request_key=uuid.uuid4(),
+        created_by=member.user,
+        contact=contact,
+        owner=member.user,
+        title="Porty",
+        source_thread=thread,
+        value="249.99",
+        currency="PLN",
+    )
+    for i, source in enumerate([thread, None, None]):
+        Task.objects.create(
+            request_key=uuid.uuid4(),
+            created_by=member.user,
+            owner=member.user,
+            contact=contact,
+            opportunity=deal,
+            thread=source,
+            title=f"Call {i}",
+            due_at=timezone.now() + timedelta(days=i),
+        )
+    url = "/api/v1/sales/opportunities/?board=1"
+    result = client.get(url).json()
+    assert result["count"] == 1
+    row = result["results"][0]
+    assert row["contact_name"] == "Buyer" and row["owner_name"] == "seller"
+    assert row["source_thread_id"] is None
+    assert [t["title"] for t in row["next_tasks"]] == ["Call 1"]
+    assert client.get(url + "&offset=1").json() == {"count": 1, "results": []}
+    MailboxGrant.objects.create(user=member.user, mailbox=mailbox, can_send=False)
+    row = client.get(url).json()["results"][0]
+    assert row["source_thread_id"] == str(thread.pk)
+    assert row["next_tasks"][0]["title"] == "Call 0"
