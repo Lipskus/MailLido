@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from accounts import certificates, demo, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
+from accounts.team_control import team_control
 from appearance.views import theme
 from campaigns import operations, review, test_sending
 from campaigns import views as campaigns
@@ -105,6 +106,7 @@ urlpatterns = [
     path("api/v1/security/other-sessions/", identity.other_sessions),
     path("api/v1/security/sessions/", identity.sessions),
     path("api/v1/security/sessions/<int:session_id>/", identity.sessions),
+    path("api/v1/team-control/", team_control),
     path("api/v1/team/", identity.members),
     path("api/v1/team/<int:member_id>/", identity.members),
     path("api/v1/team/transfer/", identity.transfer),

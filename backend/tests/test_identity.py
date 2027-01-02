@@ -746,3 +746,51 @@ def test_revoke_others_requires_fresh_login_and_preserves_sessions_on_refusal(ow
     assert second.get("/api/v1/session/").status_code == 200
     assert first.delete(endpoint).status_code == 204
     assert second.get("/api/v1/session/").status_code == 403
+
+
+def test_team_control_scope_and_atomic_changes(owner):
+    from mailboxes.models import Mailbox, MailboxGrant
+
+    client, _, _ = enrolled(owner)
+    organization = owner.membership.organization
+    user = get_user_model().objects.create_user(username="reader", password="test-password-only")
+    target = Membership.objects.create(user=user, organization=organization, role="viewer")
+    a, b, hidden = [
+        Mailbox.objects.create(organization=organization, name=n) for n in ("A", "B", "Hidden")
+    ]
+    for box in (a, b):
+        MailboxGrant.objects.create(user=owner, mailbox=box, can_send=True)
+    url = "/api/v1/team-control/"
+    params = {"member_id": target.pk}
+    detail = client.get(url, params).json()
+    assert [r["email"] for r in detail["boxes"]] == ["A", "B"]
+    guest = Client()
+    password_login(guest, "reader")
+    for path in (url, "/api/v1/team/", "/api/v1/security/audit/"):
+        assert guest.get(path, params).status_code == 403
+    first = {"mailbox": str(a.pk), "previous": "none", "access": "read"}
+    data = {
+        **params,
+        "version": detail["version"],
+        "changes": [first, {**first, "mailbox": str(hidden.pk)}],
+    }
+    assert post(client, url, data).status_code == 403
+    data["changes"][1].update(mailbox=str(b.pk), access="send")
+    assert post(client, url, data).status_code == 400
+    assert not MailboxGrant.objects.filter(user=user).exists()
+    data["changes"][1]["access"] = "read"
+    assert post(client, url, data).status_code == 200
+    assert post(client, url, data).status_code == 409
+    assert MailboxGrant.objects.filter(user=user, can_send=False).count() == 2
+    token = client.get("/api/v1/auth/csrf/").json()["csrfToken"]
+    assert (
+        client.patch(
+            f"/api/v1/team/{target.pk}/",
+            {"version": 99, "role": "member"},
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        ).status_code
+        == 409
+    )
+    target.refresh_from_db()
+    assert target.role == "viewer"

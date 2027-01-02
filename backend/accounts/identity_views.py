@@ -283,6 +283,7 @@ def change_password(request):
 
 
 class MembershipEditSerializer(serializers.Serializer):
+    version = serializers.IntegerField(min_value=1, required=False)
     role = serializers.ChoiceField(choices=["admin", "member", "viewer"], required=False)
     active = serializers.BooleanField(required=False)
     can_export = serializers.BooleanField(required=False)
@@ -325,6 +326,11 @@ def members(request, member_id=None):
             )
             if not target or target.role == "owner" or target.user_id == request.user.pk:
                 raise PermissionDenied("Membership change denied")
+            if (
+                data.validated_data.get("version", target.security_version)
+                != target.security_version
+            ):
+                return Response({"error": "stale"}, status=409)
             role = data.validated_data.get("role", target.role)
             if actor.role != "owner" and (target.role == "admin" or role == "admin"):
                 raise PermissionDenied("Only owner can manage administrators")
