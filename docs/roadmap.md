@@ -10,7 +10,13 @@
 
 ## UX12b · Skrzynki i domeny · 02.01.2027
 
-Wdrożenie w toku. Konta, formularz, synchronizacja, podpisy i DNS 43–47.
+[Porównaj makiety z pilotem](product-pl/ux12b/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12b) · [Foundation 2afd256](https://github.com/Lipskus/MailLido/actions/runs/53333997934) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53333998202)
+
+- Pięć ekranów pilota CRM od 43 do 47 jest dostępnych w menu **Skrzynki** pod `/crm/#boxes` dla administratora lub właściciela. Dodano 10 makiet oraz 20 zrzutów z komputera i telefonu. Pary nowych makiet ma **40 z 67 ekranów**. Następny etap UX12c obejmuje zespół i audyt 48–50.
+- Działają testy połączeń przed zapisem i po nim, diagnostyka zbiorcza, osobna aktywacja, zlecenie synchronizacji, limit dobowy, stopki językowe oraz pomiar obecności SPF, DKIM, DMARC i MX. Zmiana limitu zachowuje stan konta. Dla DNS przebuduj obraz backendu z programem dig. Bez migracji bazy.
+- Do dalszej realizacji U1–U3 pozostają między innymi OAuth, rezerwa wysyłek i harmonogram, HTML stopki, import S/MIME i domeny linków. Próby na danych syntetycznych nie obejmowały rzeczywistych dostawców ani wysyłki.
+- Chromium przeszedł 120 kombinacji widoków, szerokości i motywów oraz przełączanie systemowe z ograniczonym ruchem przy 320 px. Bez poziomego przepełnienia. Regresja UX5–UX12a przeszła. Wszystkie 9 zadań Foundation przeszło dla 2afd256. Odrębny przebieg prototypu F2 był w toku podczas zapisu.
+- **Odbiór 1:1 otwarty.** Przy progu 40 w dowolnym kanale RGB różnice obejmują 6,26–12,00% pikseli. Najwięcej zmian wymaga ciemny formularz 44. Zachować czytelne etykiety, stany błędów i dostępność na wąskich ekranach.
 
 ## UX12a · Integracje i API · 02.01.2027
 
@@ -19,7 +25,7 @@ Wdrożenie w toku. Konta, formularz, synchronizacja, podpisy i DNS 43–47.
 - W pilocie CRM pod `/crm/#integrations`, `/crm/#api-keys` i `/crm/#external-calendars` działają połączenia 40, klucze 41 i zewnętrzne kalendarze 42. Dodano 6 wzorców i 12 zrzutów. Schemat nowej aplikacji Django powstaje przy instalacji, bez przenoszenia danych.
 - Test webhooka używa fikcyjnego licznika. Rzeczywista wysyłka jest ręczna. Adresy HTTPS konfiguruje operator. Klucze dają odczyt wybranych liczników szans i kontaktów, bez dostępu do sesji panelu. Widok kalendarzy importuje zajętość z ICS i pokazuje kolizje między źródłami użytkownika. [Dalszy zakres R4](product-pl/ux12a/README.md#testy-i-granice-etapu) obejmuje automatyczną obsługę zdarzeń oraz synchronizację w tle.
 - W Chromium na danych syntetycznych przeszły 72 kombinacje widoków, szerokości i motywów, tryb systemowy, ograniczenie ruchu oraz ponowne przebiegi UX5–UX11. Testy parsera przeszły w UTC i Europe/Warsaw. W Foundation przeszło 9/9 zadań, w tym 757 testów backendu, 46 usługi publicznej, 19 CRM oraz 5 odzyskiwania i przekazania własności.
-- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 5,30–7,25% obrazu. Największe występują w ciemnym widoku kluczy. Pary nowych makiet ma 35 z 67 ekranów. Następny etap UX12b obejmuje skrzynki i domeny 43–47.
+- **Odbiór 1:1 otwarty.** Przy progu 40 różnice RGB zajmują 5,30–7,25% obrazu. Największe występują w ciemnym widoku kluczy. Po UX12a pary nowych makiet miało 35 z 67 ekranów.
 
 ## UX11 · Automatyzacje i raporty · 02.01.2027
 
