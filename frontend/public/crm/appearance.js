@@ -33,6 +33,8 @@ export async function syncTheme(api,report,next){
 }
 
 export const paths={
+ rules:'M3 3h7v6H3z M14 15h7v6h-7z M6 9v9h8 M14 6h7 M18 3l3 3-3 3',
+ reports:'M3 3v18h18 M7 17v-6 M12 17V5 M17 17V8',
  today:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',
  conversations:'M2 5h20v14H2z M2 6l10 8L22 6',
  campaigns:'M2 10L22 2l-8 20-3-9z M11 13L22 2',

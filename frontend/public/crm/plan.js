@@ -264,6 +264,7 @@ export function plan(area,s,page){
  else search.onfocus=()=>{location.hash='search'}
  const create=desk.querySelector('.create10')
  if(create)create.onclick=()=>edit(null,list?today():id&&find(id)?z.day(find(id).due_at):f.date)
- load()
+ if(s.newTask11&&list){s.newTask11=false;load().then(()=>{if(!dead&&team.length)edit(null,today())})}
+ else load()
  return ()=>{dead=true;dialog?.close()}
 }

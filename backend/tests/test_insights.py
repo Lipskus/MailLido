@@ -105,6 +105,10 @@ def test_reply_cohort_and_scope(client, setup):
     assert r["open"] is None and r["click"] is None
     assert client.get(URL, query | {"step": 2}).json()["accepted"] == 1
     assert client.get(URL, query | {"view": "operations"}).json()["daily"][0]["attempts"] == 2
+    ops = query | {"view": "operations", "author": m.user.pk}
+    assert client.get(URL, ops).json()["accepted"] == 2
+    assert client.get(URL, ops).json()["partial"]
+    assert client.get(URL, ops | {"author": m.user.pk + 1}).json()["attempts"] == 0
     grant.delete()
     assert not client.get(URL, query).json()["campaigns"]
     assert client.get(URL, query | {"mailbox": str(mailbox.pk)}).status_code == 403

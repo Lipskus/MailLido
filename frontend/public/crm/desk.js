@@ -1,3 +1,4 @@
+import {section11,insights} from './insights.js'
 import {isPlan,plan} from './plan.js'
 import {isSales,sales} from './sales.js'
 import {paths,picker} from './appearance.js'
@@ -12,7 +13,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
 const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
-export const inDesk=()=>isPlan(location.hash)||isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
+export const inDesk=()=>!!section11(location.hash)||isPlan(location.hash)||isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
@@ -40,13 +41,13 @@ export function startDesk(root,user,api,esc){
   dispose?.()
   const isStudio=Object.hasOwn(studioPages,page)
   const isMail=isStudio||Object.hasOwn(folders,page)
-  const planning=isPlan(page),sale=isSales(page),campaign=isDispatch(page)
-  base=planning||sale||campaign||isMail?page:'#today'
-  const title=planning?'Plan':sale?'Sprzedaż':campaign?'Kampanie':pages[base]
+  const module11=section11(page),planning=isPlan(page),sale=isSales(page),campaign=isDispatch(page)
+  base=module11||planning||sale||campaign||isMail?page:'#today'
+  const title=module11|| (planning?'Plan':sale?'Sprzedaż':campaign?'Kampanie':pages[base])
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#plan','tasks','Plan')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#plan','tasks','Plan')+link('#rules','rules','Automatyzacje')+link('#reports','reports','Raporty')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
@@ -71,14 +72,15 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  wrap.querySelector('.rail a[href="'+(planning?'#plan':sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
-  if(planning||campaign||sale){
+  wrap.querySelector('.rail a[href="'+(module11?(module11==='Raporty'?'#reports':'#rules'):planning?'#plan':sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]').setAttribute('aria-current','page')
+  if(module11||planning||campaign||sale){
    wrap.classList.add('mail5','dispatch7')
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
    if(add)add.outerHTML='<a class="go" href="#wizard">'+icon('plus')+' Nowa kampania</a>'
-   if(planning)dispose=plan(area,self,base)
+   if(module11)dispose=insights(area,self,base)
+   else if(planning)dispose=plan(area,self,base)
    else if(sale){
     const create=wrap.querySelector('.top4 .go')
     if(create)create.outerHTML='<button class="go create9">'+icon('plus')+' Nowa szansa</button>'

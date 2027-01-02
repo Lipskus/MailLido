@@ -227,6 +227,7 @@ def command(request, member):
 
 
 class Range(serializers.Serializer):
+    author = serializers.IntegerField(min_value=1, max_value=2147483647, required=False)
     start = serializers.DateField()
     end = serializers.DateField()
     mailbox = serializers.UUIDField(required=False)
@@ -257,6 +258,16 @@ def metrics(request, view):
     )
     if view == "campaign":
         attempts = attempts.filter(intent__campaign__kind="campaign")
+    authors = []
+    if view == "operations":
+        authors = list(
+            attempts.order_by()
+            .values("intent__campaign__created_by_id", "intent__campaign__created_by__username")
+            .distinct()
+            .order_by("intent__campaign__created_by__username")
+        )
+        if data.get("author"):
+            attempts = attempts.filter(intent__campaign__created_by_id=data["author"])
     if data.get("campaign"):
         attempts = attempts.filter(
             intent__campaign_id=data["campaign"], intent__campaign__kind="campaign"
@@ -289,6 +300,10 @@ def metrics(request, view):
     days = [start + timedelta(days=i) for i in range((finish - start).days + 1)]
     response = {
         **totals,
+        "authors": authors,
+        "partial": upper > datetime.now(tz.utc)
+        or totals["unknown"] > 0
+        or attempts.filter(state="submitting").exists(),
         "start": start,
         "end": finish,
         "steps": [i + 1 for i in steps],
