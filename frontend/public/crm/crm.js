@@ -65,6 +65,7 @@ function resumePreview(){
 }
 function reset(){
  clearAppearance()
+ delete root.dataset.section
  resumePreview()
  sessionVersion++
  parentList=null
@@ -171,7 +172,12 @@ function shell(content){
  root.dataset.section=section
  root.innerHTML='<header><a href="/" aria-label="MailLido">'+logo+'</a>'+nav.map(([key,label])=>btn(key,label,key===section?'active':'')).join('')+
  '<span class="space"></span>'+picker()+'<strong>'+esc(user.workspace)+'</strong><span>'+esc(user.username)+'</span>'+btn('logout','Wyloguj')+'</header><div class="feedback">'+error+'<span role="status"></span></div>'+content
- navIcons(root.querySelector('header'))
+ const header=root.querySelector('header')
+ header.querySelector('a').insertAdjacentHTML('beforeend','<img class="night-brand" src="./logo-dark.svg" alt="">')
+ navIcons(header)
+ header.addEventListener('click',event=>{
+  if(dirty&&event.target.closest('a')&&!confirm('Odrzucić niezapisane zmiany?'))event.preventDefault()
+ })
  if(['contacts','companies'].includes(section)){
   const heading=root.querySelector('.bar h1')
   const tabs=document.createElement('nav')
@@ -315,12 +321,23 @@ async function directory(message=''){
   input('end','Do dnia włącznie',filter.end,'type="date" min="0002-01-01" max="9998-12-31"'):''
  const controls=sessions?'':'<form id="search">'+input('q','Szukaj',filter.q,section==='contacts'?'maxlength="254"':'maxlength="160"')+(section==='contacts'?language(filter.language,true):'')+auditFields+submit('Szukaj')+btn('clear','Wyczyść')+'</form>'
  const pager=sessions?'':'<footer>'+(offset?btn('prev','Wstecz'):'')+'<span>'+ (shown.length?offset+1+'–'+(offset+shown.length):'0')+(result.count!=null?' z '+result.count:'')+'</span>'+((result.count!=null?offset+shown.length<result.count:shown.length===100)?btn('next','Dalej'):'')+'</footer>'
- const heads=sessions?['Początek','Urządzenie','Dostęp']:audit?['Czas','Użytkownik','Czynność','Identyfikator']:companies?['Firma','Strona WWW','Branża','Kontakty']:['Kontakt','Firma','E-mail','Język','Wysyłka']
+ const relationship=section==='contacts'&&shown.some(r=>r.custom?.relationship)
+ const lastContact=section==='contacts'&&shown.some(r=>r.custom?.last_contact)
+ const heads=sessions?['Początek','Urządzenie','Dostęp']:audit?['Czas','Użytkownik','Czynność','Identyfikator']:companies?['Firma','Strona WWW','Branża','Kontakty']:['Osoba','Firma',relationship?'Relacja':'E-mail',lastContact?'Ostatni kontakt':'Język','Wysyłka']
  const rows=shown.map((r,i)=>{
   const cells=sessions?[date(r.created_at),r.current?'Bieżąca':'Inna sesja',r.current?'—':btn('revoke:'+i,'Odwołaj')]:
   audit?[date(r.created_at),esc(r.actor__username),esc(r.action),esc(r.target_id)]:
   [btn('open:'+i,r.name||r.email,'record'),...(companies?[esc(r.website),esc(r.industry),r.contacts]:[esc(r.company),esc(r.email),esc(r.language.toUpperCase()),r.outbound_blocked?'Blokada':r.suppressed?'Sprzeciw':'—'])]
-  if(section==='contacts')cells[0]='<span class="initials" aria-hidden="true">'+initials(r.name||r.email)+'</span>'+cells[0]
+  if(section==='contacts'){
+   const job=r.custom?.position
+   cells[0]='<div class="identity"><span class="initials" aria-hidden="true">'+initials(r.name||r.email)+'</span><div>'+cells[0]+(job?'<small>'+esc(job)+'</small>':'')+'</div></div>'
+   if(relationship){
+    const value=r.custom?.relationship
+    const tone=value==='Klient'?'customer':value==='Partner'?'partner':'other'
+    cells[2]=value?'<span class="relation '+tone+'">'+esc(value)+'</span>':'—'
+   }
+   if(lastContact)cells[3]=esc(r.custom?.last_contact||'—')
+  }
   return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'
  }).join('')
  const data='<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(rows?'':'<p>Brak wyników w tym widoku.</p>')+pager
@@ -372,11 +389,24 @@ function companyTasks(tasks){
 function initials(name){
  return esc(String(name||'').trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase())
 }
+// Only render existing text and list definitions. Ownership and grants never come from labels.
+function contactField(record,definitions,key){
+ const spec=definitions.find(item=>item.key===key)
+ if(!spec)return ''
+ const name='extra-'+key
+ const value=record.custom?.[key]??''
+ if(spec.kind==='text')return input(name,esc(spec.label),value,'maxlength="2000" '+(key==='phone'?'type="tel"':''))
+ if(spec.kind!=='choice')return ''
+ return '<label>'+esc(spec.label)+'<select name="'+name+'"><option value="">—</option>'+
+  spec.options.map(option=>'<option '+(option===value?'selected':'')+' value="'+esc(option)+'">'+esc(option)+'</option>').join('')+'</select></label>'
+}
 function detail(r={},history){
  selected=r.id;revision=r.revision;dirty=false
  const company=section==='companies'
+ const extra=key=>contactField(r,history?.fields||[],key)
  const fields=company?input('website','Strona WWW',r.website,'type="url"')+input('industry','Branża',r.industry,'maxlength="160"')+'<label>Notatki<textarea name="notes" maxlength="10000">'+esc(r.notes)+'</textarea></label>':
- input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+input('company','Firma',r.company,'maxlength="160"')+language(r.language||'pl')
+ input('company','Firma',r.company,'maxlength="160"')+extra('position')+
+ input('email','E-mail',r.email,'type="email" required '+(r.id?'readonly':''))+extra('phone')+language(r.language||'pl')+extra('owner_label')
  const side=root.querySelector('aside')
  const hash=r.id?'#'+section+'/'+encodeURIComponent(r.id):''
  window.history.replaceState(taskOrigin(hash)||(hash?directoryOrigin(hash):null),'',location.pathname+hash)
@@ -406,7 +436,8 @@ function detail(r={},history){
   heading.insertAdjacentHTML('beforebegin','<div class="person"><span class="initials" aria-hidden="true">'+initials(r.name||r.email)+'</span><div></div></div>')
   const title=side.querySelector('.person')
   title.lastChild.append(heading)
-  if(r.company)heading.insertAdjacentHTML('afterend','<small>'+esc(r.company)+'</small>')
+  const subtitle=[r.company,r.custom?.position].filter(Boolean).join(' · ')
+  if(subtitle)heading.insertAdjacentHTML('afterend','<small>'+esc(subtitle)+'</small>')
   const close=side.querySelector('[data-do=cancel]')
   close.setAttribute('aria-label','Zamknij')
   title.append(close)
@@ -434,6 +465,15 @@ function detail(r={},history){
   title.after(links)
   const edit=side.querySelector('#edit')
   links.after(edit)
+  const save=edit.querySelector('.primary')
+  if(save){
+   const actions=document.createElement('div')
+   actions.className='edit-actions'
+   save.before(actions)
+   save.textContent='Zapisz zmiany'
+   actions.append(save)
+   actions.insertAdjacentHTML('beforeend',btn('cancel','Anuluj'))
+  }
   side.scrollTop=0
  }
  side.scrollIntoView({block:'nearest'})
@@ -609,10 +649,10 @@ async function openRecord(id,offset=0){
  if(token!==epoch)return
  let history=null
  if(section==='contacts'){
-  const [events,tasks,operators]=await Promise.all([api('contacts/'+id+'/history/'),api('tasks/?completed=all&contact='+id+'&offset='+offset),api('sales/assignees/')])
+  const [fields,events,tasks,operators]=await Promise.all([api('contacts/fields/').catch(error=>{if(error.code>=500)return [];throw error}),api('contacts/'+id+'/history/'),api('tasks/?completed=all&contact='+id+'&offset='+offset),api('sales/assignees/')])
   if(token!==epoch)return
   taskOffset=offset
-  history={...events,tasks,operators}
+  history={...events,tasks,operators,fields}
  }
  if(token===epoch)detail(item,history)
 }
@@ -731,6 +771,19 @@ async function perform(action,form){
  }
  if(key==='edit'){
   if(selected)values.revision=revision
+  if(selected&&section==='contacts'){
+   const record=shown.find(item=>item.id===selected)
+   for(const key of ['position','phone','owner_label']){
+    const name='extra-'+key
+    if(!Object.hasOwn(values,name))continue
+    const value=values[name]
+    delete values[name]
+    if(value===(record.custom?.[key]??''))continue
+    values.custom??={...record.custom}
+    if(value)values.custom[key]=value
+    else delete values.custom[key]
+   }
+  }
   const saved=await api(url()+(selected?selected+'/':''),selected?'PATCH':'POST',values)
   dirty=false
   if(!selected)filter=filter.company?{company:filter.company,label:filter.label,q:saved.email}:{q:section==='contacts'?saved.email:saved.name}

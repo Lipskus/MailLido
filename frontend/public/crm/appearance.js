@@ -33,6 +33,10 @@ export async function syncTheme(api,report,next){
 }
 
 const paths={
+ today:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',
+ conversations:'M2 5h20v14H2z M2 6l10 8L22 6',
+ campaigns:'M2 10L22 2l-8 20-3-9z M11 13L22 2',
+ sales:'M2 18l7-7 5 5 8-10 M16 6h6v6',
  contacts:'M3 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2z M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M19 15q3 1 3 5',
  companies:'M4 21V3h12v18M16 9h5v12H2 M8 7h1m3 0h1M8 11h1m3 0h1M8 15h1m3 0h1',
  tasks:'M9 5H4v16h16V5h-5 M9 3h6v4H9z M8 14l3 3 5-6',
@@ -42,8 +46,17 @@ const paths={
  logout:'M10 3H4v18h6 M10 12h12l-5-5 M22 12l-5 5'
 }
 export function navIcons(header){
- for(const button of header.querySelectorAll('button[data-do]')){
-  const path=paths[button.dataset.do]
+ const contacts=header.querySelector('[data-do=contacts]')
+ for(const [id,title] of [['today','Dzisiaj'],['conversations','Poczta'],['campaigns','Kampanie'],['sales','Sprzedaż']]){
+  const link=document.createElement('a')
+  link.className='module-link'
+  link.href='/#'+id
+  link.dataset.module=id
+  link.textContent=title
+  header.insertBefore(link,['today','conversations'].includes(id)?contacts:header.querySelector('[data-do=companies]'))
+ }
+ for(const button of header.querySelectorAll('button[data-do],.module-link')){
+  const path=paths[button.dataset.do||button.dataset.module]
   if(path)button.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>')
  }
 }

@@ -11,7 +11,8 @@
 ## F3 · wygląd konta · 02.01.2027
 
 - Panel główny ma motywy jasny, ciemny i systemowy. Preferencję przechowuje Django na koncie. Nowe konta korzystają z ustawień urządzenia. Wymagana migracja appearance.0001_initial.
-- Dodano przejścia kolorów, animowane zaznaczenie i wejście karty oraz obsługę ograniczenia ruchu. Weryfikacja w CI, integracja pilota /crm/ i porównanie z makietami w toku.
+- Dodano przejścia kolorów, animowane zaznaczenie i wejście karty oraz obsługę ograniczenia ruchu. Panel główny i pilot /crm/ współdzielą ustawienie. Poprawiono powrót fokusu po zamknięciu karty przez Escape. [Testy produktu po poprawce](https://github.com/Lipskus/MailLido/actions/runs/53300229286) przeszły.
+- [Porównanie obu motywów](product-pl/motywy.md) obejmuje dane demonstracyjne i 9 szerokości od 320 do 1920 px. Odbiór wizualny 1:1 pozostaje otwarty.
 
 ## F3 · niezależne konta · 02.01.2027
 

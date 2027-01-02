@@ -83,14 +83,10 @@ main[data-section=contacts] .record{max-width:calc(100% - 55px);vertical-align:m
 #edit :is(input,select){min-height:44px;font-size:17px}
 #edit .primary{min-height:50px;font-size:17px}
 header img{width:150px;height:auto}
-[data-theme=dark] header img{display:none}
-[data-theme=dark] header a::before{content:"MailLido";color:var(--ink);font-weight:700;font-size:26px}
-[data-theme=dark] header a{text-decoration:none;display:flex;align-items:center;gap:9px}
-[data-theme=dark] header a::after{content:"";order:-1;background:linear-gradient(145deg,#55f2c4,#008554);width:36px;height:26px;clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%)}
 @media(min-width:1100px){
  main:has(>header){--rail-width:clamp(196px,14.8vw,245px);padding-left:var(--rail-width)}
  header{position:fixed;inset:0 auto 0 0;width:var(--rail-width);border-right:1px solid var(--line);padding:24px 10px 14px;flex-flow:column nowrap;align-items:stretch;overflow:auto;gap:7px;overflow-wrap:anywhere}
- header a{margin:0 12px 30px}
+ header a:first-child{margin:0 12px 30px}
  header button{background:transparent;text-align:left;font-size:17px;min-height:46px;font-weight:500;display:flex;align-items:center;gap:16px}
  header button.active{background:var(--active);color:var(--mint);box-shadow:none;border-radius:7px;font-weight:700}
  header :is(.theme,strong,span:not(.space)){margin-inline:10px}
@@ -128,4 +124,40 @@ header button svg{flex:none}
  main[data-section=contacts] .bar :is(select,input,button:not(.shortcuts button)){min-height:44px}
  main[data-section=contacts] td{font-size:16px}
  main[data-section=contacts] .record{font-size:17px}
+}
+.identity{display:flex;align-items:center}
+.identity small{display:block;color:var(--soft);font-size:14px}
+main[data-section=contacts] .identity .record{max-width:100%;overflow-wrap:anywhere}
+.relation{display:inline-block;border-radius:8px;padding:2px 11px;background:#d9ebff;color:#11335b}
+.relation.customer{color:var(--mint);background:var(--active)}
+.relation.partner{color:#2c205c;background:#e6e2ff}
+[data-theme=dark] .relation.other{background:#17395c;color:#cfe7ff}
+[data-theme=dark] .relation.partner{background:#382960;color:#efeaff}
+#edit fieldset{gap:14px}
+@media(min-width:1100px){
+ main[data-section=contacts] .identity small{line-height:1.2}
+ main[data-section=contacts] td{padding-block:11px}
+ main[data-section=contacts] .identity{min-height:44px}
+ main[data-section=contacts] .person{margin-bottom:6px}
+ .shortcuts button{font-size:19px}
+}
+header .night-brand,[data-theme=dark] header img:not(.night-brand){display:none}
+[data-theme=dark] header .night-brand{display:block}
+header .module-link{display:none}
+.edit-actions{display:grid;grid-template-columns:2.3fr 1fr;gap:12px;padding-top:20px;border-top:1px solid var(--line);margin-top:12px}
+.edit-actions .primary::before{content:'✓';margin-right:10px}
+#edit :is(input,select):focus{outline-offset:0}
+@media(min-width:1100px){
+ header .module-link{display:flex;align-items:center;gap:16px;padding:8px 12px;min-height:46px;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none;border-radius:6px}
+ header .module-link:hover{background:var(--pick)}
+ header{padding-top:22px}
+ header a:first-child{margin-bottom:26px}
+ main[data-section=contacts] aside{padding-top:34px}
+ main[data-section=contacts] #edit fieldset{gap:15px}
+ main[data-section=contacts] #edit:has([name=extra-owner_label]) .edit-actions{margin-top:clamp(8px,calc(100dvh - 921px),85px)}
+}
+@media(min-width:1100px) and (max-width:1199px){
+ main[data-section=contacts] :is(th,td){padding-inline:5px;font-size:14px}
+ main[data-section=contacts] td:first-child{min-width:145px}
+ .identity .initials{width:34px;height:34px;margin-right:6px}
 }
