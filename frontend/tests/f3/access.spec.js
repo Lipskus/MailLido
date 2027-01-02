@@ -10,7 +10,7 @@ test('F3: downgrade invalidates open editor; viewer cannot update through API',a
   await p.goto('/crm/')
   await p.locator('[name=username]').fill(username)
   await p.locator('[name=password]').fill(password)
-  await p.locator('#login button').click()
+  await p.getByRole('button',{name:'Zaloguj się',exact:true}).click()
   await expect(p.locator('header')).toBeVisible()
  }
  await login(owner,admin.name,admin.secret)

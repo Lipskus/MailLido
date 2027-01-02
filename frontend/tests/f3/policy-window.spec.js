@@ -202,7 +202,7 @@ test.describe('03 · pusta instalacja',()=>{
    await page.goto(origin+'/crm/')
    await page.locator('#login [name=username]').fill('owner@port.example')
    await page.locator('#login [name=password]').fill(password)
-   await page.locator('#login button').click()
+   await page.getByRole('button',{name:'Zaloguj się',exact:true}).click()
    for(const width of [1440,360]){
     await page.setViewportSize({width,height:810})
     await expect(page.locator('header strong')).toHaveText('Port')
