@@ -13,7 +13,7 @@
 [Galeria UX10](product-pl/ux10/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux10) · [Foundation 3747067](https://github.com/Lipskus/MailLido/actions/runs/53325350893) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53325350895)
 
 - Pilot CRM obejmuje zadania 32 pod `/crm/#plan`, kalendarz 33 pod `/crm/#calendar` i szczegóły wpisu 34. Użytkownik może zmieniać wykonawcę i termin, sprawdzić widoczne kolizje, pobrać ICS i przygotować osobną wiadomość w Poczcie. Bez migracji.
-- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości w obu motywach, zmianę kolorów systemowych, ograniczenie ruchu oraz regresje UX5–UX9. [Foundation API](https://github.com/Lipskus/MailLido/actions/runs/53324181867) przeszło 9/9 kontroli.
+- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości w obu motywach, zmianę kolorów systemowych, ograniczenie ruchu oraz regresje UX5–UX9. [Foundation API](https://github.com/Lipskus/MailLido/actions/runs/53324181867) oraz Foundation dla kodu 3747067 przeszły po 9/9 kontroli. Osobny test prototypu trwał w chwili zapisu.
 - Odbiór 1:1 otwarty. Duże różnice RGB przy progu 40 zajmują 5,74–15,65% pikseli. Najwięcej w ciemnym miesiącu. [Dalsze prace S3 i S4](product-pl/ux10/README.md#zakres-odbioru) obejmują m.in. odpowiedzi uczestników i historię zmian zaproszeń. Nowe pary makiet ma 27 z 67 ekranów. Następny etap UX11 obejmuje automatyzacje i raporty 35–39.
 
 ## UX9 · sprzedaż · 02.01.2027
