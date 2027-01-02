@@ -33,7 +33,7 @@ export function plan(area,s,page){
   const n=filtered.length,last=Math.max(0,Math.ceil(n/11)-1)
   f.offset=Math.min(last,f.offset)
   const pager=(i,label)=>action('page:'+i,label,i===f.offset?'aria-current="page"':i<0||i>last?'disabled':'')
-  return '<div class="tools9">'+group('scope',{mine:'Moje',delegated:'Zlecone',team:'Zespołu'})+select('status','Stan',{open:'Otwarte',done:'Zakończone',all:'Wszystkie'})+select('when','Termin',{all:'Wszystkie terminy',late:'Zaległe',today:'Dzisiaj',future:'Od jutra'})+action('reload',icon('sync')+'Odśwież')+'</div>'+
+  return '<div class="tools9">'+group('scope',{mine:'Moje',delegated:'Zlecone',team:'Zespołu'})+select('status','Stan',{open:'Otwarte',done:'Zakończone',all:'Wszystkie'})+select('when','Termin',{all:'Wszystkie terminy',late:'Zaległe',today:'Dzisiaj',future:'Od jutra'})+action('reload',icon('sync')+'Odśwież','aria-label="Odśwież"')+'</div>'+
    '<div class="tasks10"><div class="line10 head10"><b>Zadanie</b><b>Termin</b><b>Wykonawca</b><b>Rodzaj</b><b>Akcje</b></div>'+
    (filtered.slice(f.offset*11,f.offset*11+11).map(t=>{
     const day=z.day(t.due_at)
@@ -74,7 +74,7 @@ export function plan(area,s,page){
       (items.length>2?action('day:'+d,'+'+(items.length-2),'class="more10"'):''):items.map(t=>agendaItem(t,d)).join(''))+
      (write?action('new:'+d,'+','class="add10" aria-label="Dodaj spotkanie '+pretty(d)+'"'):'')+'</section>'
    }).join('')+(mode==='agenda'&&![...byDay.keys()].some(d=>d>=start&&d<shift(start,30))?'<p>Brak terminów przez 30 dni.</p>':'')+
-   '</div><div class="tools9 foot10"><input type="date" aria-label="Wybierz dzień" data-key="date" value="'+date+'">'+select('kind','Typ',{'':'Wszystkie wpisy',meeting:'Spotkania',task:'Zadania'})+select('zone','Strefa',Object.fromEntries(zones.map(v=>[v,v])))+action('reload',icon('sync')+'Odśwież')+'</div>'
+   '</div><div class="tools9 foot10"><input type="date" aria-label="Wybierz dzień" data-key="date" value="'+date+'">'+select('kind','Typ',{'':'Wszystkie wpisy',meeting:'Spotkania',task:'Zadania'})+select('zone','Strefa',Object.fromEntries(zones.map(v=>[v,v])))+action('reload',icon('sync')+'Odśwież','aria-label="Odśwież"')+'</div>'
  }
  function detail(t){
   if(!t)return '<p>Brak dostępu do wpisu.</p><a href="#calendar">Wróć do kalendarza</a>'

@@ -139,3 +139,10 @@
  .ux .plan10 .month10.six10 .chip10{margin-top:.14em;min-height:1.55em;padding:.05em .4em}
  .plan10 .foot10{margin-top:2em}
 }
+@media(max-width:680px){
+ .plan10 .tools9:has([data-key=status]){display:grid;grid-template-columns:34% 1fr auto}
+ .plan10 .tools9:has([data-key=status]) .segment10{grid-column:1/-1}
+ .plan10 .tools9 :is([data-key=status],[data-key=when]){width:100%;padding-inline:.34em;font-size:.92em}
+ .plan10 .tools9:has([data-key=status])>button{font-size:0;width:40px;padding:0}
+ .plan10 .tools9:has([data-key=status])>button svg{width:18px;height:18px}
+}
