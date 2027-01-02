@@ -10,7 +10,11 @@
 
 ## UX9 · sprzedaż · 02.01.2027
 
-[6 makiet UX9](product-pl/ux9/) · 29–31 · tablica, lista i karta szansy. W toku. Wspólne dane z istniejących szans, zadań i kontaktów, bez zmian schematu bazy.
+[Galeria UX9](product-pl/ux9/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux9) · [Foundation 86a85ff](https://github.com/Lipskus/MailLido/actions/runs/53323154723) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53323154646)
+
+- Pilot `/crm/#sales` obejmuje tablicę 29, listę 30 i kartę szansy 31. Działa przeciąganie kart, wybór etapu z menu, przejście z sumy do listy dla etapu i waluty, zmiana wyniku, zadania z osobnym wykonawcą oraz odświeżenie po konflikcie edycji. UX9 nie wymaga migracji.
+- 6 makiet i 12 zrzutów. Chromium z symulowanym API przeszło 72 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusze sprzedaży. Przeszły regresje UX5–UX8. Wyniki kontroli kodu są dostępne w GitHub Actions powyżej.
+- Odbiór 1:1 pozostaje otwarty. Różnice RGB przy progu 40 wynoszą 6,83–12,29%. W inwentaryzacji 24 z 67 ekranów mają pary nowych makiet. [Ograniczenia pilota i dalsze próby](product-pl/ux9/README.md#zakres-odbioru). Kolejny etap UX10 obejmuje plan i terminy 32–34.
 
 ## UX8 · kreator kampanii · 02.01.2027
 
@@ -18,7 +22,7 @@
 
 - Pilot `/crm/#wizard` obejmuje rodzaj 19, kwalifikację 21, treść 22, zasady 23, nadawców i czas 24 oraz kontrolę 25. Przed uruchomieniem potrzebna jest migracja `maildesk.0004_campaignplan`. Szkic roboczy jest prywatny. Test i przygotowanie synchronizują wersję z kampanią. Zatwierdzenie i start to odrębne operacje.
 - 12 makiet, 24 zrzuty. Chromium z symulowanym API przeszło 144 kontrole szerokości od 320 do 3840 px w obu motywach, próbę ograniczenia animacji i scenariusz do startu. Przeszły regresje UX5–UX7 oraz Foundation 9/9 dla kodu edf8769. Wśród 751 zaliczonych testów backendu jest próba blokady odbiorcy po zatwierdzeniu oraz powtórzenia startu. Osobna kontrola prototypu trwała podczas zapisu.
-- Odbiór 1:1 otwarty. Różnice RGB przy progu 40 wynoszą 5,49–8,62%. Pilot korzysta z jednej skrzynki i dwóch celów dostawcy. Pozostają m.in. wybór innego prowadzącego, wyjątki dla szans, subskrypcje, rezerwa nadawców i próby z dostawcą. [Pełny zakres odbioru](product-pl/ux8/README.md#zakres-odbioru). Kolejny etap UX9 obejmuje sprzedaż.
+- Odbiór 1:1 otwarty. Różnice RGB przy progu 40 wynoszą 5,49–8,62%. Pilot korzysta z jednej skrzynki i dwóch celów dostawcy. Pozostają m.in. wybór innego prowadzącego, wyjątki dla szans, subskrypcje, rezerwa nadawców i próby z dostawcą. [Pełny zakres odbioru](product-pl/ux8/README.md#zakres-odbioru). Sprzedaż opisuje UX9 powyżej.
 
 ## UX7 · kampanie i kolejka · 02.01.2027
 

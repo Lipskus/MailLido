@@ -21,7 +21,8 @@ fs.mkdirSync(dir,{recursive:true})
  const tasks=['Telefon do Marty','Wysłać ofertę','Omówić warunki umowy'].map((title,i)=>({id:String(i+1),title,revision:1,owner__username:i===1?'Marta Nowak':'Adam Lis',due_at:['2027-01-29T14:00','2027-01-30T10:00','2027-01-31T11:00'][i]}))
  const history=['29T10:42','29T10:15','28T16:27','28T12:03','27T14:20','27T09:17'].map((t,i)=>({created_at:'2027-01-'+t,actor__username:i===1||i===3?'Marta Nowak':'Adam Lis',action:['opportunity.updated','task.created','opportunity.updated','task.created','opportunity.updated','opportunity.created'][i],changes:[{stage:{before:'qualified',after:'proposal'}},{},{value:{before:'18 000 PLN',after:'24 000 PLN'}},{},{stage:{before:'new',after:'qualified'}},{}][i],task__title:i===1?'Telefon do Marty':i===3?'Przygotować ofertę':null}))
  const rows=titles.map((title,i)=>({id:String(i+1),title,owner_id:owner[i],owner_name:team[owner[i]-1].user__username,contact_id:'c1',contact_name:contacts[company[i]],company:company[i],revision:1,stage:stages[[0,1,2,3,1,2,0,3,1,2,0,3,1,0][i]],value:amount[i]*1000,currency:[7,8,9,13].includes(i)?'EUR':'PLN',expected_close:i?'2027-02-'+String(i+10):'2027-01-30',next_tasks:i===0?tasks:[5,6,7,10].includes(i)?[]:[{title:'Telefon',due_at:i<5?'2027-01-29T'+[14,10,11,16,12][i]+':00':'2027-02-02T10:00'}],history,source_thread_id:'abc'}))
- let theme='dark',conflict=false,posts=[]
+ const mobile=process.env.UX9_MOBILE==='1'
+ let theme=mobile?'system':'dark',conflict=false,posts=[]
  page.on('dialog',d=>d.accept())
  await page.route('**/*',async r=>{
   const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(8),q=u.searchParams,send=json=>r.fulfill({json})
@@ -50,7 +51,16 @@ fs.mkdirSync(dir,{recursive:true})
  })
  page.setDefaultTimeout(5000)
  const loc=q=>page.locator(q).first(),click=q=>loc(q).click()
+ async function systemTest(id){
+  for(const colorScheme of ['dark','light']){
+   await page.emulateMedia({colorScheme,reducedMotion:'reduce'})
+   await page.waitForFunction(t=>document.documentElement.dataset.theme===t,colorScheme)
+   assert.equal(await loc('#theme-picker').inputValue(),'system')
+   console.log(id,colorScheme,'system OK')
+  }
+ }
  async function shot(id){
+  if(mobile)return systemTest(id)
   for(const t of ['dark','light']){
    const {width:desktop,height}=require('pngjs').PNG.sync.read(fs.readFileSync('../docs/product-pl/ux9/'+id+'-'+t+'.png'))
    await page.evaluate(t=>{const el=document.querySelector('#theme-picker');el.value=t;el.dispatchEvent(new Event('change',{bubbles:true}))},t)
@@ -73,6 +83,7 @@ fs.mkdirSync(dir,{recursive:true})
  }
  const act=a=>click('[data-do9="'+a+'"]')
  const stage=k=>loc('[data-stage="'+k+'"]')
+ if(mobile)await page.setViewportSize({width:320,height:740})
  await page.goto('http://localhost/crm/#sales')
  await loc('.tile9').waitFor()
  assert.equal(await page.locator('.tile9').count(),14)
@@ -87,6 +98,7 @@ fs.mkdirSync(dir,{recursive:true})
  await page.emulateMedia({reducedMotion:'reduce'})
  assert.equal(await loc('.split9').evaluate(n=>getComputedStyle(n).animationName),'none')
  await act('task')
+ assert.equal(await loc('dialog').evaluate(n=>n.scrollWidth-n.clientWidth),0)
  const set=(k,v)=>loc('dialog [name="'+k+'"]').fill(v)
  await set('title','Spotkanie');await set('due_at','2027-02-02T10:00')
  await click('dialog .go');assert.equal(posts.length,0)
@@ -100,7 +112,8 @@ fs.mkdirSync(dir,{recursive:true})
  await act('won');await click('dialog .go');await loc('[data-do9=reopen]').waitFor()
  await click('.mtabs [href="#sales"]');await loc('.tile9').waitFor()
  const tile=loc('[data-id="2"]')
- await tile.dragTo(loc('.lane9.qualified h2'))
+ if(mobile)await stage(2).selectOption('qualified')
+ else await tile.dragTo(loc('.lane9.qualified h2'))
  await loc('.qualified [data-id="2"]').waitFor()
  conflict=true;await stage(2).selectOption('proposal')
  await loc('.negotiation [data-id="2"]').waitFor()
