@@ -10,9 +10,14 @@
 
 ## F3 · niezależne konta · 02.01.2027
 
-Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. [Backend dfbef51](https://github.com/Lipskus/MailLido/actions/runs/53296408784/job/165052153082) zaliczył 720 prób. W odizolowanym środowisku testowym Django dodano [ścieżkę w Planie](../frontend/tests/f3/policy-window.spec.js) dla autora, wykonawcy i obserwatora. Dodano kontrolę wylogowania przy otwartej karcie oraz równoczesnego anulowania przez autora i zapisu wyniku przez wykonawcę. [Foundation cb80a20](https://github.com/Lipskus/MailLido/actions/runs/53297057689) 9/9. Potwierdzono 721 testów backendu i 18 CRM, w tym zlecenie, zmianę terminu, konflikt wersji, wynik, anulowanie, wylogowanie i jedną decyzję przy dwóch równoczesnych zapisach.
+**[Próby na osobnych kontach](product-pl/f3.md#02012027--niezależne-konta-w-crm) · [kod bdf49e1](https://github.com/Lipskus/MailLido/commit/bdf49e115019ccf60c1d06f90f98f296506b11fd).** Scenariusze 05, 22, 35 i 43 w zakresie opisanym w raporcie.
 
-**Kontakty i grupy.** Wspólna kontrola wykonawcy pod blokadą przed zapisem. Nowe próby obejmują trzy konta przy jednym kontakcie i grupie oraz odebranie uprawnień w trakcie ośmiu operacji. Weryfikacja w toku.
+- Wykonawca zleconego telefonu może zmienić termin bez zmiany właściciela. Autor może przekazać zadanie. Wynik i anulowanie mają jedną wspólną decyzję także przy dwóch jednoczesnych zapisach.
+- W pilotażowym Planie sprawdzono trzy sesje Django. Wylogowanie usuwa treść otwartej karty autora. Druga osoba może kontynuować pracę. Dostęp do zadania nie nadaje dostępu do prywatnej poczty.
+- Przy zapisie kontaktów i grup oraz zastosowaniu CSV backend ponownie sprawdza aktualne uprawnienia. Osiem operacji przetestowano przy trzech rodzajach zmiany dostępu. Sprawdzono także edycję wspólnego kontaktu i usunięcie grupy przez różnych użytkowników.
+- [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53297562991). Backend 746/746, w tym 27 nowych, bez ubytków wobec 8ab8a54. Usługa publiczna 46/46, CRM 18/18, odzyskiwanie 5/5, interfejs produktu 3/3. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53297562843) w toku.
+
+Nadal otwarte pozostają wybór dowolnego kontaktu do zlecenia w pilotażu, powiadomienia i przełączenie katalogu. Środowisko testowe z Django działa oddzielnie od demonstracji offline.
 
 ## Priorytet od 02.01.2027 · pierwsze użycie
 
