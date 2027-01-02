@@ -10,7 +10,7 @@
 
 ## UX9 · sprzedaż · 02.01.2027
 
-29–31 · tablica, lista i karta szansy. W toku. Wspólne dane z istniejących szans, zadań i kontaktów, bez zmian schematu bazy.
+[6 makiet UX9](product-pl/ux9/) · 29–31 · tablica, lista i karta szansy. W toku. Wspólne dane z istniejących szans, zadań i kontaktów, bez zmian schematu bazy.
 
 ## UX8 · kreator kampanii · 02.01.2027
 
