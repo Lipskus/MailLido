@@ -4739,6 +4739,19 @@ components:
           type: integer
           minimum: 1
           nullable: true
+        personal_read:
+          type: boolean
+        starred:
+          type: boolean
+        person_id:
+          type: string
+          format: uuid
+        company_id:
+          type: string
+          format: uuid
+        deal_id:
+          type: string
+          format: uuid
     PatchedWorkspace:
       type: object
       properties:
@@ -5562,6 +5575,9 @@ components:
         updated_at:
           type: string
           format: date-time
+        summary:
+          type: object
+          additionalProperties: {}
       required:
       - assignee_id
       - contact_id
@@ -5581,6 +5597,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ThreadOutput'
+        active_count:
+          type: integer
+        unlinked_count:
+          type: integer
       required:
       - count
       - results

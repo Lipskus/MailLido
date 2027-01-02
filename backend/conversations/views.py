@@ -11,10 +11,11 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Membership
-from accounts.permissions import membership_for, require_workspace_admin
+from accounts.permissions import lock_writer, membership_for, require_workspace_admin
 from accounts.security import audit
 from mailboxes.access import require_mailbox, visible_mailboxes
 from mailboxes.models import MailboxGrant
+from maildesk import service
 
 from .models import Attachment, Message, Thread, Tombstone
 
@@ -29,6 +30,7 @@ class ThreadOutput(serializers.Serializer):
     revision = serializers.IntegerField()
     assignee_id = serializers.IntegerField(allow_null=True)
     updated_at = serializers.DateTimeField()
+    summary = serializers.DictField(required=False)
 
 
 def describe(thread):
@@ -51,6 +53,8 @@ def describe(thread):
 class ThreadPage(serializers.Serializer):
     count = serializers.IntegerField()
     results = ThreadOutput(many=True)
+    active_count = serializers.IntegerField(required=False)
+    unlinked_count = serializers.IntegerField(required=False)
 
 
 def offset(request):
@@ -69,7 +73,10 @@ def collection(request):
     state = request.query_params.get("state", "active")
     if state not in {"active", "archived", "trash"}:
         raise ValidationError("Invalid conversation state")
-    threads = Thread.objects.filter(mailbox__in=visible_mailboxes(request.user), state=state)
+    threads = Thread.objects.filter(mailbox__in=visible_mailboxes(request.user))
+    desk = request.query_params.get("desk")
+    if not desk:
+        threads = threads.filter(state=state)
     if mailbox := request.query_params.get("mailbox"):
         import uuid
 
@@ -81,7 +88,9 @@ def collection(request):
     query = request.query_params.get("q", "").strip()
     if len(query) > 160:
         raise ValidationError("Search is too long")
-    if query:
+    if query and desk:
+        threads = service.search(threads, query)
+    elif query:
         threads = threads.filter(Q(subject__icontains=query) | Q(contact__name__icontains=query))
     assigned = request.query_params.get("assigned", "all")
     if assigned == "me":
@@ -91,6 +100,8 @@ def collection(request):
     elif assigned != "all":
         raise ValidationError("Invalid assignment filter")
     start = offset(request)
+    if desk:
+        return service.listing(request, threads, start, describe)
     return Response(
         {
             "count": threads.count(),
@@ -106,6 +117,11 @@ class ThreadChange(serializers.Serializer):
     state = serializers.ChoiceField(choices=["active", "archived", "trash"], required=False)
     unread = serializers.BooleanField(required=False)
     assignee_id = serializers.IntegerField(min_value=1, allow_null=True, required=False)
+    personal_read = serializers.BooleanField(required=False)
+    starred = serializers.BooleanField(required=False)
+    person_id = serializers.UUIDField(required=False)
+    company_id = serializers.UUIDField(required=False)
+    deal_id = serializers.UUIDField(required=False)
 
 
 @extend_schema(
@@ -186,7 +202,9 @@ def detail(request, thread_id):
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
     with transaction.atomic():
+        lock_writer(membership_for(request.user))
         thread = Thread.objects.select_for_update().get(pk=thread.pk)
+        require_mailbox(request.user, thread.mailbox_id, write=True)
         if data.pop("revision") != thread.revision:
             return Response({"error": {"code": "revision_conflict"}}, status=409)
         if request.method == "DELETE":
@@ -211,6 +229,8 @@ def detail(request, thread_id):
                 transaction.on_commit(lambda file=file: file.delete(save=False))
             audit(request.user, "conversation.deleted", thread_id)
             return Response(status=204)
+        if service.update(request, thread, data):
+            return Response(describe(thread))
         if data.get("assignee_id") is not None:
             user = get_object_or_404(get_user_model(), pk=data["assignee_id"], is_active=True)
             if (

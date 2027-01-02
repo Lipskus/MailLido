@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     *(["directory"] if ENVIRONMENT == "test" else []),
     "campaigns",
     "conversations",
+    "maildesk",
     "sales",
 ]
 MIDDLEWARE = [

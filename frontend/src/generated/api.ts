@@ -2191,6 +2191,14 @@ export interface components {
             state?: components["schemas"]["StateEnum"];
             unread?: boolean;
             assignee_id?: number | null;
+            personal_read?: boolean;
+            starred?: boolean;
+            /** Format: uuid */
+            person_id?: string;
+            /** Format: uuid */
+            company_id?: string;
+            /** Format: uuid */
+            deal_id?: string;
         };
         PatchedWorkspace: {
             name?: string;
@@ -2528,10 +2536,15 @@ export interface components {
             assignee_id: number | null;
             /** Format: date-time */
             updated_at: string;
+            summary?: {
+                [key: string]: unknown;
+            };
         };
         ThreadPage: {
             count: number;
             results: components["schemas"]["ThreadOutput"][];
+            active_count?: number;
+            unlinked_count?: number;
         };
         /**
          * @description * `implicit` - implicit

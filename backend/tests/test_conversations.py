@@ -280,3 +280,39 @@ def test_attachment_rechecks_open_file(mailbox_fixture, monkeypatch, change):
     assert not response.streaming
     assert b"fixture" not in response.content.lower()
     assert len(files) == 1 and files[0].closed
+
+
+def test_maildesk_link_and_private_flags(mailbox_fixture):
+    from contacts.models import Company
+    from maildesk.models import Binding
+
+    box, client = mailbox_fixture
+    message = ingest(box.pk, "INBOX", 1, 1, raw_message())
+    thread = message.thread
+    Thread.objects.filter(pk=thread.pk).update(contact=None)
+    url = f"/api/v1/conversations/{thread.pk}/"
+    listing = "/api/v1/conversations/?desk=unlinked"
+    result = client.get(listing).json()
+    assert result["unlinked_count"] == 1
+    assert result["results"][0]["summary"]["sender"] == "sender@example.test"
+    payload = {"revision": thread.revision, "personal_read": True, "starred": True}
+    assert client.patch(url, payload, content_type="application/json").status_code == 200
+    assert client.get(listing + "&unread=1").json()["count"] == 0
+    assert client.get(listing + "&starred=1").json()["count"] == 1
+    peer = get_user_model().objects.create_user(username="desk-peer")
+    Membership.objects.create(user=peer, organization=box.organization, role="member")
+    other = Client()
+    other.force_login(peer)
+    assert other.get(listing).json()["count"] == 0
+    MailboxGrant.objects.create(user=peer, mailbox=box, can_send=False)
+    assert other.get(listing + "&unread=1").json()["count"] == 1
+    assert other.get(listing + "&starred=1").json()["count"] == 0
+    company = Company.objects.create(name="Port", name_key="port")
+    link = {"revision": thread.revision, "company_id": str(company.pk)}
+    assert other.patch(url, link, content_type="application/json").status_code == 403
+    assert client.patch(url, link, content_type="application/json").status_code == 200
+    assert client.patch(url, link, content_type="application/json").status_code == 409
+    assert Binding.objects.get(thread=thread).company == company
+    assert client.get(listing).json()["count"] == 0
+    assert client.get("/api/v1/conversations/?desk=active").json()["count"] == 1
+    assert client.get("/api/v1/conversations/").json()["count"] == 1
