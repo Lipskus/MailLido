@@ -16,7 +16,7 @@
 
 **Lokalna próba 04 na d193c59.** Przy 1920 × 1080 px po ponownym wczytaniu ekranu 62 różniło się 14 pikseli na górnych zaokrągleniach przycisku „Potwierdź”. Maksymalna różnica wyniosła jeden poziom na kanał RGB. Wynik powtórzył się w trzech dodatkowych uruchomieniach. W artefakcie GitHub Actions ten sam scenariusz po ustabilizowaniu miał zero różnic. Tabela dotyczy GitHub Actions.
 
-[Zakres i luki](f2-proby.md) · [Testy 880f157](https://github.com/Lipskus/MailLido/actions/runs/53055508518) · [Pomiary 67 ekranów](f2-pomiary.md)
+[Zakres i luki](f2-proby.md) · [Testy 2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) · [Pomiary 67 ekranów](f2-pomiary.md)
 
 Dla 59 prób podstawowych CI sprawdziło ten sam adres, numer i widoczność ekranu, brak błędów JavaScript podczas powrotu oraz wskazane niżej elementy. Cudzysłów oznacza szukany fragment tekstu. W 04 i 35 próba zawiera ponowienie akcji. Numer prowadzi do kodu próby. Numer ekranu wynika z końcowego adresu w artefakcie.
 
@@ -54,7 +54,7 @@ W katalogu evidence/scenarios otwórz odpowiednią parę, np. 11.png i 11-reload
 |[28](../../next/web/tests/f2-scenarios.spec.ts#L840)|Awarie integracji|40|„Zdarzenia webhooka: 1”|0%|
 |[29](../../next/web/tests/f2-scenarios.spec.ts#L862)|List zewnętrzny|02|„Dopasowano do poczty”|0%|
 |[30](../../next/web/tests/f2-scenarios.spec.ts#L882)|Zmiana pracodawcy|12|„Udział wstrzymany”|0%|
-|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|8.555%|
+|[31](../../next/web/tests/f2-scenarios.spec.ts#L904)|Scalenie i stary link|12|„Udział wstrzymany”|8.554%|
 |[32](../../next/web/tests/f2-scenarios.spec.ts#L930)|Awaria odbioru|43|„Połączona”|1.010%|
 |[33](../../next/web/tests/f2-scenarios.spec.ts#L966)|Próba po restarcie|27|„#P-1042” · Ponów niedostępne|0%|
 |[34](../../next/web/tests/f2-scenarios.spec.ts#L993)|Zatwierdzenie partii|26|„20 odbiorców”|0%|
@@ -92,4 +92,4 @@ Przed ponowieniem czynności w 04 i 35 porównujemy tekst wewnątrz ekranu, wido
 
 ## Dodatkowy pomiar po wygaśnięciu komunikatu
 
-[880f157](https://github.com/Lipskus/MailLido/actions/runs/53055508518) · Po ustabilizowaniu identyczne były 57 z 59 par obrazów. W próbach 10 i 31 zmieniły się po 22 piksele, maksymalnie o dwa poziomy kanału RGBA. Tekst, pola i akcje były zgodne w 59 próbach. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
+[2dadbbb](https://github.com/Lipskus/MailLido/actions/runs/53285786183) · Po ustabilizowaniu identycznych par było 57 z 59. Liczba zmienionych pikseli i największa różnica w kanale RGBA wyniosły w próbie 10 odpowiednio 22 i 2, w próbie 31 odpowiednio 8 i 1. Tekst, pola i akcje były zgodne w 59 próbach. W każdej próbie porównano całe obrazy NN-settled-before.png i NN-settled-after.png bez masek, po odsunięciu kursora i wygaśnięciu komunikatu. Ponowne obliczenia RGBA potwierdziły wszystkie pliki NN-settled.json. To sprawdza powrót do tego samego stanu, a zgodność z F1 ma osobny [pomiar](f2-pomiary.md).
