@@ -10,13 +10,19 @@
 
 ## UX12d · Usługi i utrzymanie · 02.01.2027
 
-W toku. Przygotowano 14 makiet ekranów 51–57.
+[Makiety i porównania](product-pl/ux12d/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12d) · [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53339462311) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53339462638)
+
+- Pilot CRM od `/crm/#network` udostępnia administratorowi i właścicielowi sieć, TLS, rezygnację, stan systemu, kopie, odtwarzanie i aktualizacje. Dodano 14 makiet i 28 zrzutów. Pary nowych makiet ma **50 z 67 ekranów**. Kolejny etap UX12e obejmuje konto i dostęp, ekrany 59–64.
+- Panel korzysta z istniejących API. Obsługuje m.in. sprawdzanie odbiornika, zadania TLS, prywatny podgląd tekstów, diagnostykę i globalną pauzę po potwierdzeniu. Bez migracji bazy.
+- Manifesty kopii są sprawdzane lokalnie. Eksport planu aktualizacji nie uruchamia instalacji. Tworzenie kopii, próba przywrócenia, odtworzenie i aktualizacja pozostają po stronie operatora. Dalsze prace U5–U8 opisano w porównaniu.
+- Chromium na danych syntetycznych zaliczył 168 kombinacji, tryb systemowy przy ograniczonym ruchu oraz regresję UX5–UX12c. Skrypt manifestów odrzucił zmienione archiwum. Dla kodu d36208b przeszło 9/9 zadań Foundation. Wynik osobnego przebiegu prototypu pod linkiem powyżej.
+- **Odbiór 1:1 otwarty.** Przy progu 40 w dowolnym kanale RGB różnice obejmują 6,09–9,02% pikseli. Największa dotyczy ciemnego widoku kopii. Pozostają różnice typografii, kontrolek, położenia kolumn i oznaczeń stanu. Wspólna akcja „Odśwież” zastępuje przypadkowe zaproszenie osoby na trzech ciemnych makietach.
 
 ## UX12c · Zespół i audyt · 02.01.2027
 
 [Porównaj makiety z pilotem](product-pl/ux12c/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12c) · [Foundation 76cf561](https://github.com/Lipskus/MailLido/actions/runs/53336582340) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53336582307)
 
-- W pilocie CRM pod `/crm/#people`, `/crm/#roles` i `/crm/#audit-log` właściciel lub administrator otwiera osoby 48, prawa 49 i dziennik 50. Dodano 6 wzorców i 12 zrzutów. Pary nowych makiet mają **43 z 67 ekranów**. Następny etap UX12d obejmuje usługi i utrzymanie 51–57.
+- W pilocie CRM pod `/crm/#people`, `/crm/#roles` i `/crm/#audit-log` właściciel lub administrator otwiera osoby 48, prawa 49 i dziennik 50. Dodano 6 wzorców i 12 zrzutów. Po UX12c pary nowych makiet miały **43 z 67 ekranów**.
 - Panel umożliwia tworzenie, ponawianie i cofanie zaproszeń, zmianę stanu konta, wspólny zapis przydziałów skrzynek i podgląd praw wynikających z roli oraz eksportu. Dziennik umożliwia filtrowanie po dacie, kodzie, wykonawcy i identyfikatorze. Wersja danych chroni przed zapisem nieaktualnej roli. Bez migracji bazy.
 - Kod zaproszenia przekazuje się ręcznie. Przed wyłączeniem konta można sprawdzić liczbę otwartych zadań i szans. Przekazanie spraw odbywa się w sprzedaży. Definiowanie własnych ról pozostaje w U4.
 - W Chromium na danych syntetycznych przeszły 72 kombinacje widoków, szerokości i motywów, tryb systemowy przy ograniczonym ruchu i wcześniejsze scenariusze UX5–UX12b. Pierwsza kontrola wykryła kolejność wpisów API. Skorygowano schemat i klienta. Po wykryciu problemu z kontrastem w ustawieniach zsynchronizowano przełączanie tekstu i tła. Lokalnie przeszło 48 kontroli klatek. Wszystkie 9 zadań Foundation przeszło dla 76cf561. Oddzielny przebieg prototypu F2 był w toku podczas zapisu.
