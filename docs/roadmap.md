@@ -8,6 +8,12 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## Dzisiaj · A2 · 02.01.2027
+
+[Trzy ciemne makiety i kryteria porównania](product-pl/dzisiaj/README.md) są gotowe do oceny. Wariant A pokazuje kolejkę z podglądem, B plan godzinowy, C rozmowę z edytorem. Wszystkie korzystają ze stylistyki Kontaktów. Rekomendacja do UX4 to A z edytorem z C. Wybór należy do Adama.
+
+Po wyborze przygotować jasny odpowiednik i sprawdzić w prototypie powrót ze szkicem, wąski ekran oraz ograniczenie ruchu. A2 pozostaje otwarte. Bez zmian w aplikacji i statusach F2 oraz F3.
+
 ## UX1–UX3 · Kontakty w /crm/ · 02.01.2027
 
 - UX1. Przebudowano wyszukiwanie, zaznaczenia, sortowanie i filtry bieżącej strony. Statusy blokad i sprzeciwów są nadal widoczne. Zachowano pierwotne uprawnienia.
