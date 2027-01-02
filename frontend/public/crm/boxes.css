@@ -1,0 +1,107 @@
+.uxB .view12 *{min-width:0;overflow-wrap:anywhere}
+.uxB .view12 input:not([type=checkbox],[type=radio]),.uxB .view12 select,.uxB textarea{width:100%;padding:.55em .75em;background:var(--field);color:inherit;border:1px solid var(--edge);border-radius:.4em;font:inherit}
+.uxB .view12 label,.uxB .editorB,.uxB form.accountB:not(#search),.uxB .panelB{display:grid;align-content:start;gap:.55em}
+.uxB form.accountB:not(#search){margin:1em auto;padding:1.35em;gap:1.3em;background:var(--panel);border-radius:.5em;border:1px solid var(--line);max-width:92em}
+.uxB .accountB h2,.uxB .view12 .panelB h3{margin:0;border:0;padding:0}
+.uxB .accountB h2{font-size:1.65em}
+.uxB .pairB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25em}
+.uxB .panelB{border:1px solid var(--edge);border-radius:.55em;padding:1.1em;background:var(--field);gap:1em}
+.uxB .panelB h3,.uxB .info9 h2,.uxB .dnsRow,.uxB .lineB,.uxB .lineB label,.uxB .dnsRow summary{display:flex;align-items:center;gap:1em;justify-content:space-between;flex-wrap:wrap}
+.uxB .lineB{justify-content:start;padding:.65em 0;gap:1.2em}
+.uxB .lineB label{gap:.65em}
+.uxB .lineB label:first-child:has(#selectorB),.uxB .lineB progress,.uxB .dnsRow details{flex:1}
+.uxB .lineB #selectorB{flex:1}
+.uxB .lineB:has([name=same]){border-top:1px solid var(--line);padding-top:1.4em}
+.uxB [name=same]{margin:0}
+.uxB .lineB [data-op=both]{margin-left:auto}
+.uxB .view12 .chooseB{margin-top:1em}
+.uxB .editorB{gap:1.25em}
+.uxB .editorB textarea{resize:vertical}
+.uxB .paperB{background:white;color:#101927;border:1px solid var(--line);border-radius:.5em;margin-top:1em;padding:1.4em;white-space:pre-wrap;line-height:1.45}
+.uxB progress,.uxB input{accent-color:var(--green)}
+.uxB .dnsRow{border-bottom:1px solid var(--line);padding:.32em 0}
+.uxB .dnsRow summary{cursor:pointer;min-height:2em}
+.uxB .info9 code{white-space:pre-wrap}
+.uxB .rowB{position:relative}
+.uxB .rowB input{position:absolute;left:.55em;top:50%;transform:translateY(-50%);margin:0;width:1em;height:1em}
+.ux.dispatch7 .uxB .rowB .entry11>span:first-child{display:block;padding-left:2.2em}
+.uxB .rowB .entry11>span:first-child:before{display:none}
+.uxB .field11 svg{width:1.3em}
+.uxB .log12 .pill7{justify-self:start}
+.uxB .info9 h3 small,.uxB h2 .pill7,.uxB h3 .pill7{font-size:.64em;letter-spacing:0}
+.uxB .view12 .cols11 aside.info9{min-height:0}
+.uxB .view12 .cols11{min-height:calc(100dvh - 11em)}
+.uxB .view12:has(.chooseB) .cols11{min-height:calc(100dvh - 15em)}
+.uxB .view12 .field11{display:grid;grid-template-columns:37% 1fr;align-items:center;border-bottom:1px solid var(--line);padding:.62em 0}
+.uxB .view12[aria-busy=true]{cursor:progress;opacity:.76}
+@media(min-width:1100px){
+ .uxB .view12 .panelB label,.uxB .panelB .pairB label{display:grid;grid-template-columns:5.2em 1fr;align-items:center}
+ [data-theme=dark] .uxB .view12 .panelB label,[data-theme=dark] .uxB .accountB>.pairB:first-of-type label{display:grid;grid-template-columns:1fr;gap:.25em}
+ [data-theme=dark] .uxB .view12 .panelB{gap:.7em}
+}
+@media(max-width:899px){
+ .uxB .accountB>.pairB{grid-template-columns:1fr}
+ .uxB form.accountB:not(#search){padding:.8em}
+ .uxB .lineB [data-op=both]{margin-left:0}
+ .uxB .view12 .cols11{min-height:0}
+ .uxB .view12 button,.uxB .view12 input:not([type=checkbox],[type=radio]),.uxB select{min-height:44px}
+ .uxB .rowB input{left:.2em;width:1.25em;height:1.25em}
+ .ux .desk:has(.uxB) .mtabs{display:flex;flex-wrap:wrap;height:auto;gap:0}
+ .ux .desk:has(.uxB) .mtabs a{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .uxB .panelB,.uxB .dnsRow code,.uxB .paperB,.uxB output:not(:empty){animation:panel12 .2s ease-out}
+ .uxB .view12{transition:opacity .15s ease}
+}
+.uxB .matchB{outline:2px solid var(--green)}
+.uxB .mailB{display:flex;gap:1em;align-items:center;padding:.7em;border-bottom:1px solid var(--line);font-weight:600}
+.uxB .mailB svg{width:1.2em;flex:none}
+.uxB .dnsRow summary{display:grid;grid-template-columns:45% 1fr}
+.uxB .dnsRow .pill7,.uxB .log12 .pill7{justify-self:start;min-width:5.2em;text-align:center;justify-content:center;padding:.27em .6em;font-size:.92em;border-radius:1em}
+.uxB .view12 [data-op^=copy]{border:0;background:transparent;min-width:2.5em;padding:.35em}
+.uxB .view12 .info9 h3 small{background:var(--sub);padding:.32em .7em;border-radius:1em;font-size:.57em}
+.uxB .view12 output .pill7{padding:.32em .8em;border-radius:1em}
+.uxB .panelB output[title]:not([title=""]){cursor:help}
+.uxB .view12 .info9 .buttons10{padding:1em 0}
+.uxB .view12 .info9 .buttons10+h3{margin-top:.55em}
+.uxB .view12 .info9:has([data-op=test]) [data-op=message]{border:0;background:transparent;color:var(--green);padding-inline:0;margin-top:.85em}
+[data-theme=light] .uxB form.accountB:not(#search){background:none;border:none;padding-inline:0}
+[data-theme=light] .uxB .lineB label:has([name=preset]){padding:.55em .85em;border:1px solid var(--line);border-radius:.5em}
+[data-theme=light] .uxB .lineB label:has(:checked){color:#006d40;border-color:#1aa16b}
+[data-theme=light] .ux.dispatch7 .uxB .panelB .go,[data-theme=light] .ux.dispatch7 .uxB .editorB .go{background:white;border:1px solid #008747;color:#006e3e}
+[data-theme=dark] .uxB form.accountB:not(#search){background:#071d2b;padding:1.12em;gap:.92em}
+[data-theme=dark] .uxB .accountB>.lineB:first-of-type span,[data-theme=dark] .uxB .lineB:has([name=preset]) span{display:none}
+[data-theme=dark] .uxB .lineB:has([name=preset]){border-bottom:1px solid var(--line);padding:.18em 0 1em}
+@media(min-width:900px){
+ .uxB .view12 .cols11 aside.info9{padding:1.05em}
+ .uxB .view12 .cols11 aside.info9 h2{margin-bottom:.72em}
+ .uxB .view12 .cols11 .info9 .field11{min-height:2.25em;padding:.45em 0}
+ .uxB .editorB label,.uxB .panelB label,.uxB .accountB>.pairB:first-of-type label{font-size:1.1em;font-weight:600}
+ .uxB .view12 label input,.uxB .view12 label select,.uxB .view12 label textarea{font-weight:400}
+ .uxB .view12 .panelB h3{font-size:1.44em}
+ .uxB .view12 .panelB{gap:1.15em}
+ .uxB .paperB{font-size:1.06em;min-height:14em}
+ .uxB .editorB textarea{min-height:10em}
+ .uxB .editorB .buttons10{padding:.6em 0}
+ .uxB .log12,.uxB .dnsRow{font-size:1.07em}
+ [data-theme=dark] .uxB .view12 .cols11{gap:1.8em}
+ [data-theme=dark] .uxB .info9{background:#091e2b}
+ [data-theme=dark] .uxB .view12 .panelB label{font-size:1em}
+ [data-theme=dark] .uxB .view12 .panelB{gap:.65em}
+ [data-theme=dark] .uxB .view12 .panelB input,[data-theme=dark] .uxB .view12 .panelB select{padding-block:.42em}
+ [data-theme=dark] .uxB .view12 .info9 h2{font-size:1.48em}
+ [data-theme=dark] .uxB .editorB select{max-width:14em}
+ [data-theme=dark] .uxB .paperB{min-height:0;padding:1.05em}
+ [data-theme=dark] .uxB .editorB textarea{min-height:0}
+}
+
+.uxB .accountB .lineB label,.uxB .accountB .lineB>span{font-size:1.04em}
+.uxB .accountB>.pairB:first-of-type label{display:grid;grid-template-columns:1fr;gap:.28em}
+.uxB .panelB:has(output:not(:empty)) h3{margin:0;padding:0;border:0}
+.uxB .view12 .panelB .pairB label:last-child{grid-template-columns:1fr}
+@media(min-width:1100px){
+ [data-theme=light] .uxB .view12 .panelB .pairB label:last-child{grid-template-columns:6em 1fr}
+ [data-theme=light] .uxB .view12 .panelB{gap:1em}
+ [data-theme=light] .uxB .panelB h3{background:var(--panel);padding:.55em .75em;margin:-.75em -.75em 0}
+ .uxB .view12 .accountB button{min-height:2.8em;padding-inline:1.8em}
+}

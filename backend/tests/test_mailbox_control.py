@@ -80,3 +80,16 @@ def test_test_does_not_activate(client, box):
         check.return_value = Response({})
         assert run(client, box, "test", protocol="smtp").status_code == 200
         assert check.call_args.kwargs["automatic"] is False
+
+
+def test_manual_probe_preserves_active_until_failure(client, box):
+    box.active = True
+    box.save()
+    with patch("mailboxes.views.cipher") as key, patch("mailboxes.views.run_check") as check:
+        key.return_value.decrypt.return_value = b'{"smtp": {}}'
+        check.return_value = {"status": "passed", "code": "ok"}
+        assert run(client, box, "test", protocol="smtp").json()["active"]
+        check.return_value = {"status": "failed", "code": "failed"}
+        assert not run(client, box, "test", protocol="smtp").json()["active"]
+        check.return_value = {"status": "passed", "code": "ok"}
+        assert not run(client, box, "test", protocol="smtp").json()["active"]

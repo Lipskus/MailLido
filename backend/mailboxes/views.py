@@ -130,13 +130,17 @@ def record_test(request, mailbox_id, protocol, *, automatic):
             configuration_version=revision,
             defaults={**result, "checked_at": timezone.now()},
         )
-        mailbox.active = (automatic or mailbox.active) and (
-            mailbox.connectiontest_set.filter(
-                configuration_version=revision,
-                status="passed",
-                checked_at__gte=timezone.now() - timedelta(hours=24),
-            ).count()
-            == 2
+        mailbox.active = (
+            (
+                mailbox.connectiontest_set.filter(
+                    configuration_version=revision,
+                    status="passed",
+                    checked_at__gte=timezone.now() - timedelta(hours=24),
+                ).count()
+                == 2
+            )
+            if automatic
+            else mailbox.active and result["status"] == "passed"
         )
         mailbox.save(update_fields=["active"])
         audit(request.user, "mailbox.connection_tested", mailbox.pk)

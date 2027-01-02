@@ -34,7 +34,7 @@ async function api(path,method='GET',data){
  const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
  if(requestEpoch!==sessionVersion)throw new Error('stale')
  if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
- if(res.status===403&&((method==='DELETE'&&path.startsWith('security/'))||path.startsWith('team/transfer/'))){
+ if(res.status===403&&(path.endsWith('/test-message/')||(method==='DELETE'&&path.startsWith('security/'))||path.startsWith('team/transfer/'))){
   const denied=await res.json().catch(()=>null)
   if(requestEpoch!==sessionVersion)throw new Error('stale')
   if(denied?.error?.code==='recent_authentication_required')throw new Error('reauthenticate')
@@ -154,7 +154,7 @@ async function session(){
   section='desk'
   stopDesk=startDesk(root,user,async (...args)=>{
    const response=await api(...args)
-   if(args[0]==='mailboxes/')deskBoxes=mailboxIds(response)
+   if(args[0]==='mailboxes/'&&Array.isArray(response))deskBoxes=mailboxIds(response)
    return response
   },esc)
   if(themeError)tell(themeError)
