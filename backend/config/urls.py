@@ -2,7 +2,7 @@ from django.urls import path
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAuthenticated
 
-from accounts import certificates, demo, setup, views
+from accounts import certificates, demo, recovery, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
 from accounts.team_control import team_control
@@ -118,6 +118,8 @@ urlpatterns = [
     path("health/live/", views.live),
     path("health/ready/", views.ready),
     path("api/v1/auth/csrf/", views.csrf),
+    path("api/v1/auth/recovery/", recovery.request_link),
+    path("api/v1/auth/recovery/confirm/", recovery.confirm),
     path("api/v1/auth/login/", views.sign_in),
     path("api/v1/auth/logout/", views.sign_out),
     path("api/v1/session/", views.session),

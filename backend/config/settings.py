@@ -208,3 +208,11 @@ CELERY_BEAT_SCHEDULE["tracking-sync"] = {
     "task": "campaigns.tasks.synchronize_tracking",
     "schedule": 30.0,
 }
+
+# The reset URL is never inferred from an incoming Host header.
+PASSWORD_RESET_TIMEOUT = 1800
+RESET_ORIGIN = os.environ.get("CORE_RESET_ORIGIN", "").rstrip("/")
+RESET_SMTP_HOST = os.environ.get("CORE_RESET_SMTP_HOST", "")
+RESET_FROM = os.environ.get("CORE_RESET_FROM", "")
+RESET_SMTP_USER = os.environ.get("CORE_RESET_SMTP_USER", "")
+RESET_SMTP_PASSWORD = os.environ.get("CORE_RESET_SMTP_PASSWORD", "")
