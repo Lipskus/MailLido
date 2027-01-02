@@ -10,9 +10,9 @@
 
 ## Dzisiaj · A2 · 02.01.2027
 
-[Trzy ciemne makiety i kryteria porównania](product-pl/dzisiaj/README.md) są gotowe do oceny. Wariant A pokazuje kolejkę z podglądem, B plan godzinowy, C rozmowę z edytorem. Wszystkie korzystają ze stylistyki Kontaktów. Rekomendacja do UX4 to A z edytorem z C. Wybór należy do Adama.
+Adam wybrał **A + C**. Gotowe są finalne makiety do oceny w [ciemnym](product-pl/dzisiaj/dzisiaj-ciemny.png) i [jasnym](product-pl/dzisiaj/dzisiaj-jasny.png) motywie. Kolejka A pozostaje widoczna podczas pisania odpowiedzi w prawym panelu C. [Opis interakcji i pierwotne koncepcje](product-pl/dzisiaj/README.md).
 
-Po wyborze przygotować jasny odpowiednik i sprawdzić w prototypie powrót ze szkicem, wąski ekran oraz ograniczenie ruchu. A2 pozostaje otwarte. Bez zmian w aplikacji i statusach F2 oraz F3.
+UX4 · po odbiorze makiet wdrożyć wspólny układ, animację edytora z obsługą ograniczenia ruchu i powrót ze szkicem. Sprawdzić wąski ekran i przełączanie motywu bez przesunięcia panelu. Implementacja i odbiór 1:1 pozostają otwarte. Statusy F2 i F3 bez zmian.
 
 ## UX1–UX3 · Kontakty w /crm/ · 02.01.2027
 
