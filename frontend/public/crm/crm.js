@@ -34,7 +34,7 @@ async function api(path,method='GET',data){
  const res=await fetch('/api/v1/'+path,{method,headers,body:data?JSON.stringify(data):undefined,credentials:'same-origin',cache:'no-store',redirect:'error'})
  if(requestEpoch!==sessionVersion)throw new Error('stale')
  if(res.ok&&method==='POST'&&path==='contacts/'&&res.status===200)throw Object.assign(new Error('duplicate'),{code:422})
- if(res.status===403&&(path.endsWith('/test-message/')||(method==='DELETE'&&path.startsWith('security/'))||path.startsWith('team/')||path==='team-control/')){
+ if(res.status===403&&(path.startsWith('system/')||path.startsWith('recipient-service/')||path.startsWith('certificates/')||path.endsWith('/test-message/')||(method==='DELETE'&&path.startsWith('security/'))||path.startsWith('team/')||path==='team-control/')){
   const denied=await res.json().catch(()=>null)
   if(requestEpoch!==sessionVersion)throw new Error('stale')
   if(denied?.error?.code==='recent_authentication_required')throw new Error('reauthenticate')

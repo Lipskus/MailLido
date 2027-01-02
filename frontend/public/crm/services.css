@@ -1,0 +1,84 @@
+.ux .desk:has(.uxD) .mtabs{height:auto;min-height:42px;flex-wrap:wrap}
+.ux .desk:has(.uxD) .mtabs a{min-height:42px}
+.ux.dispatch7 .uxD .view12 [hidden]{display:none}
+.ux.dispatch7 .uxD .view12 .rowC{grid-template-columns:42% 33% 25%;min-height:2.86em}
+.uxD .view12 .headC{font-weight:600}
+.uxD .view12 .pill7{min-width:0;white-space:normal;padding-inline:.96em}
+.uxD .view12 .alertD{color:#80520a;background:#fff2cf;border:1px solid #eabb54}
+[data-theme=dark] .uxD .view12 .alertD{color:#ffd886;background:#443416;border-color:#946519}
+.uxD p.alertD{display:flex;align-items:center;gap:.6em;border-radius:.42em;padding:.65em}
+.uxD .alertD svg{width:1.3em;height:1.3em;flex:none}
+.uxD .choiceD,.uxD .inputD,.uxD .meterD{display:flex;align-items:center;gap:.75em;min-height:3em;border-bottom:1px solid var(--line);padding:.38em 0;cursor:pointer}
+.uxD .inputD{display:grid;grid-template-columns:43% 1fr}
+.uxD .inputD :is(select,input){width:100%;max-width:100%;font:inherit}
+.uxD .choiceD input{width:1.3em;height:1.3em;accent-color:#008855}
+.uxD progress{flex:1;accent-color:#009661;height:1em}
+.uxD .view12 .buttons10{flex-wrap:wrap;display:flex}
+.uxD .view12 .buttons10 a{display:inline-flex;align-items:center;padding:.5em 1em;text-decoration:none;border-radius:.38em}
+.uxD .previewD{background:#fff;color:#142235;border:1px solid #dfe6ea;border-radius:.6em;margin:3.5em 1.5em 1.4em;padding:2.3em 1em 1em;text-align:center}
+.uxD .previewD strong{font-size:1.3em}
+.uxD .previewD .buttons10,.uxD center .buttons10{justify-content:center}
+.uxD details{padding:1em 0;line-height:1.6}
+.uxD summary{cursor:pointer;font-weight:600}
+.uxD code,.teamDialog code{display:block;white-space:pre-wrap;padding:.6em 0;overflow-wrap:anywhere}
+.uxD .planD{gap:0}
+@media(prefers-reduced-motion:no-preference){
+ .uxD .cols11,.uxD .previewD,.uxD .alertD{animation:appearD .19s ease-out}
+ .uxD .choiceD,.uxD button{transition:background-color .15s}
+ .uxD .choiceD:hover{background:var(--pick)}
+}
+@keyframes appearD{from{opacity:.55;transform:translateY(4px)}}
+@media(max-width:1100px){
+ .uxD .view12 .pill7{padding-inline:.45em;font-size:.84em}
+ .uxD .view12 .previewD{margin:1em 0}
+ .uxD .inputD{grid-template-columns:1fr;gap:.4em}
+}
+@media(max-width:540px){
+ .ux.dispatch7 .uxD .view12 .rowC{grid-template-columns:38% 32% 30%;font-size:.94em;padding:.45em .2em}
+ .uxD .view12 .buttons10 :is(button,a){min-height:44px}
+ .uxD .view12 .boxC{grid-template-columns:54% 46%}
+}
+
+.uxD .view12 label.choiceD,.uxD .view12 label.meterD{display:flex;font:inherit;gap:.8em}
+.uxD .view12 label.inputD{font-size:1.04em;font-weight:600}
+.uxD .view12 .inputD :is(input,select){min-height:2.4em;font-weight:400}
+.uxD .view12 .choiceD input{flex:none;width:1.35em;height:1.35em}
+.uxD .view12 .fileD{position:relative;text-align:center;border:1px solid var(--line);border-radius:.45em;padding:.6em;font-weight:400}
+.uxD .view12 .fileD:focus-within{outline:2px solid #009661}
+.uxD .view12 .fileD input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.uxD .view12 .cols11 aside.info9 .buttons10 :is(button,a){font-size:1em;padding-inline:1.35em}
+.ux.dispatch7 .uxD .view12 .info9 .buttons10 .go{background:#00864f;color:white;border:1px solid #007749}
+.ux.dispatch7 .uxD .view12 .info9 .buttons10 .go:hover{background:#006b40}
+.uxD .view12 .info9 .previewD button:not(.go){color:#142235;background:white;border-color:#cdd6dc}
+.uxD .view12 .rowC .badD{color:#a11625;background:#fff0ee;border-color:#d54859}
+[data-theme=dark] .uxD .view12 .rowC .badD{background:#421921;color:#ffb5b5}
+@media(min-width:1101px){
+ .uxD.health .view12 .cols11,.uxD.unsubscribe .view12 .cols11,.uxD.backups .view12 .cols11{grid-template-columns:50.5% minmax(0,1fr)}
+ .uxD.restore .view12 .cols11{grid-template-columns:50% minmax(0,1fr)}
+ .uxD .view12 .info9 .field11{grid-template-columns:44% 1fr}
+ .uxD .view12 section .boxC{grid-template-columns:49% 51%}
+ .uxD.backups .view12 section .boxC{grid-template-columns:69% 31%}
+ .uxD .view12 section h2{margin-bottom:1.22em}
+ .uxD .view12 .cols11 .info9 label.inputD{grid-template-columns:39% 61%;gap:0}
+ .uxD .view12 p.alertD{font-size:1.07em}
+ .uxD .view12 section .choiceD{font-size:1.06em}
+}
+
+.uxD.unsubscribe .previewD h3{margin:0 0 .7em;font-size:1.75em;color:#142235}
+.uxD.unsubscribe .previewD[lang=pl] strong{font:inherit}
+.uxD.unsubscribe .view12 details{font-size:.94em;padding:.35em 0}
+.uxD.unsubscribe .view12 section h3{margin:.85em 0 .45em}
+.uxD.unsubscribe .view12 section .choiceD{min-height:2.55em}
+.uxD .view12 .meterD progress::-webkit-progress-bar{background:var(--field);border-radius:1em;border:1px solid var(--line)}
+.uxD .view12 .meterD progress::-webkit-progress-value{background:#00874d;border-radius:1em}
+[data-theme=dark] .uxD .view12 .meterD progress::-webkit-progress-value{background:#00d99e}
+@media(min-width:1101px){
+ .uxD.unsubscribe .view12 .previewD{margin:4em 2.4em 2em;padding:2.65em 1em 1.6em}
+ .uxD.unsubscribe .view12 .previewD .buttons10{padding-top:1.6em}
+ [data-theme=dark] .uxD:is(.unsubscribe,.backups) .view12 .cols11{grid-template-columns:53% minmax(0,1fr)}
+ .uxD.health .view12 .rowC,.uxD.backups .view12 .rowC{grid-template-columns:42% 38% 20%}
+ .uxD .view12 .cols11 .info9 label.inputD:has(.fileD){grid-template-columns:53% 47%}
+ .uxD .view12 .info9 .buttons10{gap:1em}
+ .uxD .view12 .info9 p.alertD{margin-bottom:1em}
+ .uxD .view12 section h3{margin:1em 0 .6em}
+}

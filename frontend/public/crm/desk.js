@@ -1,3 +1,4 @@
+import {services,sectionD} from './services.js'
 import {team,sectionC} from './team.js'
 import {boxes,sectionB} from './boxes.js'
 import {connections,section12} from "./connections.js"
@@ -10,13 +11,13 @@ import {studio,studioPages} from './studio.js'
 import {mail,folders} from './mail.js'
 import {queue} from './queue.js'
 
-const icons={...paths,trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',undo:'M4 10l5-5M4 10l5 5M4 10h10a5 5 0 0 1 0 10H9',link:'M10 14l4-4M7 10l-3 3a5 5 0 0 0 7 7l4-4M9 8l4-4a5 5 0 0 1 7 7l-3 3',shield:'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6',bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
+const icons={...paths,download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',undo:'M4 10l5-5M4 10l5 5M4 10h10a5 5 0 0 1 0 10H9',link:'M10 14l4-4M7 10l-3 3a5 5 0 0 0 7 7l4-4M9 8l4-4a5 5 0 0 1 7 7l-3 3',shield:'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6',bell:'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2',
  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',next:'M9 5l7 7-7 7',close:'M5 5l14 14M19 5L5 19',plus:'M4 12h16M12 4v16',check:'M3 13l6 6L21 5',info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.5',warn:'M12 2L1 22h22zM12 10v5M12 18v.5',filter:'M2 4h20l-8 9v8l-4-2v-6z',menu:'M3 6h18M3 12h18M3 18h18',sync:'M21 11a9 9 0 0 0-16-5L3 9m0-6v6h6M3 13a9 9 0 0 0 16 5l2-3m0 6v-6h-6',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7z',box:'M2 14l4-9h12l4 9v6H2zM2 14h6l2 3h4l2-3h6',pause:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M10 8v8M14 8v8',clip:'M21 10L11 20a6 6 0 0 1-8-8L13 2a4 4 0 1 1 6 6L9 18a2 2 0 0 1-3-3l9-9'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 const initials=s=>String(s||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()
 const clock=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
 const pages={...studioPages,...Object.fromEntries(Object.keys(folders).map(key=>[key,'Poczta'])),'#today':'Dzisiaj','#search':'Wyszukiwanie i powiadomienia','#first':'Pierwszy dzień'}
-export const inDesk=()=>!!sectionC(location.hash)||!!sectionB(location.hash)||!!section12(location.hash)||!!section11(location.hash)||isPlan(location.hash)||isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
+export const inDesk=()=>!!sectionD(location.hash)||!!sectionC(location.hash)||!!sectionB(location.hash)||!!section12(location.hash)||!!section11(location.hash)||isPlan(location.hash)||isSales(location.hash)||isDispatch(location.hash)||Object.hasOwn(pages,location.hash)
 
 export function startDesk(root,user,api,esc){
  const admin=['admin','owner'].includes(user.role)
@@ -44,13 +45,13 @@ export function startDesk(root,user,api,esc){
   dispose?.()
   const isStudio=Object.hasOwn(studioPages,page)
   const isMail=isStudio||Object.hasOwn(folders,page)
-  const module11=sectionC(page)||sectionB(page)||section12(page)||section11(page),planning=isPlan(page),sale=isSales(page),campaign=isDispatch(page)
+  const module11=sectionD(page)||sectionC(page)||sectionB(page)||section12(page)||section11(page),planning=isPlan(page),sale=isSales(page),campaign=isDispatch(page)
   base=module11||planning||sale||campaign||isMail?page:'#today'
   const title=module11|| (planning?'Plan':sale?'Sprzedaż':campaign?'Kampanie':pages[base])
   document.title=title+' · MailLido'
   root.innerHTML=`<div class="ux"><nav class="rail" aria-label="Nawigacja główna">
    <a class="brand4" href="/"><img src="./logo.svg" alt="MailLido"><img src="./logo-dark.svg" alt="MailLido"></a>
-   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#plan','tasks','Plan')+link('#rules','rules','Automatyzacje')+link('#reports','reports','Raporty')+link('#integrations','plug','Integracje')+(admin?link('#boxes','server','Skrzynki')+link('#people','team','Zespół'):'')}
+   ${link('#today','today','Dzisiaj')+link('#mail','conversations','Poczta')+link('#contacts','contacts','Kontakty')+link('#campaigns','campaigns','Kampanie')+link('#sales','sales','Sprzedaż')+link('#plan','tasks','Plan')+link('#rules','rules','Automatyzacje')+link('#reports','reports','Raporty')+link('#integrations','plug','Integracje')+(admin?link('#boxes','server','Skrzynki')+link('#people','team','Zespół')+link('#network','server','Usługi'):'')}
    <details class="who"><summary><i>${esc(initials(user.username))}</i><span><b>${esc(user.username)}</b><small>${esc(user.workspace)}</small></span>⌄</summary>
    <div class="pop">${picker()}<a href="#first">Pierwszy dzień</a><a href="/#settings">Ustawienia</a><a href="/#reports">Raporty</a><button data-do="logout">Wyloguj</button></div></details>
   </nav><div class="desk"><div class="top4"><button class="toggle" aria-label="Menu" aria-expanded="false">${icon('menu')}</button>
@@ -75,14 +76,15 @@ export function startDesk(root,user,api,esc){
    else if(wrap.classList.contains('expanded')){toggle.click();toggle.focus()}
   }
   wrap.querySelector('.notify').onclick=()=>{self.bell=true;location.hash='search'}
-  wrap.querySelector('.rail a[href="'+(module11?(sectionC(page)?'#people':sectionB(page)?'#boxes':module11==='Integracje'?'#integrations':module11==='Raporty'?'#reports':'#rules'):planning?'#plan':sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]')?.setAttribute('aria-current','page')
+  wrap.querySelector('.rail a[href="'+(module11?(sectionD(page)?'#network':sectionC(page)?'#people':sectionB(page)?'#boxes':module11==='Integracje'?'#integrations':module11==='Raporty'?'#reports':'#rules'):planning?'#plan':sale?'#sales':campaign?'#campaigns':isMail?'#mail':'#today')+'"]')?.setAttribute('aria-current','page')
   if(module11||planning||campaign||sale){
    wrap.classList.add('mail5','dispatch7')
    wrap.querySelector('.title4 div').remove()
    wrap.querySelector('.find4').outerHTML='<label class="find5">'+icon('search')+'<input type="search" aria-label="Szukaj" placeholder="Szukaj" maxlength="160"></label>'
    const add=wrap.querySelector('.new4')
    if(add)add.outerHTML='<a class="go" href="#wizard">'+icon('plus')+' Nowa kampania</a>'
-   if(sectionC(base))dispose=team(area,self,base)
+   if(sectionD(base))dispose=services(area,self,base)
+   else if(sectionC(base))dispose=team(area,self,base)
    else if(sectionB(base))dispose=boxes(area,self,base)
    else if(section12(base))dispose=connections(area,self,base)
    else if(module11)dispose=insights(area,self,base)
