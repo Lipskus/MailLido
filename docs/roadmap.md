@@ -8,6 +8,10 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## UX12a · Integracje i API · 02.01.2027
+
+[6 makiet](product-pl/ux12a/) · wdrożenie w toku. Webhooki 40, klucze 41 i kalendarze 42.
+
 ## UX11 · Automatyzacje i raporty · 02.01.2027
 
 [Galeria UX11](product-pl/ux11/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux11) · [Foundation 7299b30](https://github.com/Lipskus/MailLido/actions/runs/53328039580) · [Prototyp F2](https://github.com/Lipskus/MailLido/actions/runs/53328039623)
