@@ -387,9 +387,22 @@ def tasks(request):
                 query = query.filter(**{lookup: field.run_validation(request.query_params[param])})
         if request.query_params.get("completed") != "all":
             query = query.filter(completed_at__isnull=True)
-        return Response(
-            {"count": query.count(), "results": [task_description(t) for t in page(request, query)]}
-        )
+        plan = request.query_params.get("plan") == "1"
+        if plan:
+            query = query.select_related("contact", "owner")
+        results = []
+        for item in page(request, query):
+            row = task_description(item)
+            if plan:
+                row.update(
+                    mine=item.owner_id == request.user.pk,
+                    delegated=item.created_by_id == request.user.pk
+                    and item.owner_id != request.user.pk,
+                    owner_name=item.owner.username,
+                    client=(item.contact.company or item.contact.name) if item.contact_id else "",
+                )
+            results.append(row)
+        return Response({"count": query.count(), "results": results})
     member = writable(request.user)
     serializer = TaskInput(data=request.data)
     serializer.is_valid(raise_exception=True)

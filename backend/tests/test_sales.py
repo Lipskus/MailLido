@@ -349,7 +349,12 @@ def test_meeting_duration_and_location_are_thread_scoped(setup):
     }
     result = post(client, "/api/v1/tasks/", data)
     assert result.status_code == 201 and result.json()["duration_minutes"] == 45
-    assert client.get("/api/v1/tasks/").json()["results"][0]["location"] == "Room 4"
+    original = client.get("/api/v1/tasks/").json()["results"][0]
+    assert original["location"] == "Room 4" and "mine" not in original
+    plan = client.get("/api/v1/tasks/?plan=1").json()["results"][0]
+    assert plan["mine"] and not plan["delegated"]
+    assert plan["client"] == contact.name and plan["owner_name"] == member.user.username
+    assert "PRIVATE SUBJECT" not in str(plan)
     assert (
         client.patch(
             "/api/v1/tasks/" + result.json()["id"] + "/",
@@ -359,6 +364,7 @@ def test_meeting_duration_and_location_are_thread_scoped(setup):
         == 400
     )
     grant.delete()
+    assert client.get("/api/v1/tasks/?plan=1").json()["count"] == 0
     assert client.get("/api/v1/tasks/").json()["count"] == 0
 
 
