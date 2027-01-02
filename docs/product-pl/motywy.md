@@ -16,6 +16,8 @@ Pozostają różnice względem makiet w logo, kroju pisma, pozycjach nawigacji, 
 
 ## UX1–UX3
 
+[Podgląd animacji w Chromium](MailLido-UX1-UX3.mp4) · 11,92 s · 1586 × 992 · dane przykładowe. Film złożono z klatek przeglądarki z kontrolowanym czasem animacji. Nie służy do pomiaru czasu reakcji serwera.
+
 Wpisz frazę lub wybierz język i użyj lupy albo klawisza Enter w polu wyszukiwania. Kliknięcie nagłówka sortuje aktualną stronę. Drugie kliknięcie odwraca kierunek. W wąskim widoku dostępne jest sortowanie po osobie. Funkcja **Filtry** pozwala zawęzić stronę do zaznaczonych osób oraz sprawdzić blokady i sprzeciwy. Pole nad listą zaznacza widoczne wiersze. Zaznaczenie wygasa z ponownym pobraniem listy. Przycisk **•••** pokazuje adres, język i odnośnik do osobnej karty.
 
 W otwartej karcie osoby pozycja **Plan** prowadzi do zadań. Sesje, opcje administracyjne i motyw znajdziesz po rozwinięciu konta. Escape zamyka najpierw to menu. Skróty nad formularzem przenoszą fokus między sekcjami. Zmiana motywu zachowuje wprowadzone dane. Ograniczenie ruchu wyłącza efekty przejścia.
