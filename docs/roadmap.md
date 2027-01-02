@@ -13,7 +13,7 @@
 [Galeria UX7 i instrukcja](product-pl/ux7/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux7) · [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53318002058) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53318002144)
 
 - W pilocie `/crm/#campaigns` dostępne są lista 18, przegląd 20, odbiorcy 03, kolejka 26 i dialog 27. Dostęp zależy od uprawnień skrzynek. Nowa partia powstaje jako osobny szkic. Weryfikacja próby nie ponawia wysyłki. Przed uruchomieniem wymagana migracja `maildesk.0003_batch`.
-- 10 makiet i 20 zrzutów. Lokalnie przeszło 100 kontroli szerokości w obu motywach na danych testowych, próby interakcji i regresje UX5–UX6. [Kontrola pierwszej wersji API](https://github.com/Lipskus/MailLido/actions/runs/53316995505) zakończona wynikiem 9/9.
+- 10 makiet i 20 zrzutów. Lokalnie przeszło 100 kontroli szerokości w obu motywach na danych testowych, próby interakcji i regresje UX5–UX6. Foundation dla [pierwszej wersji API](https://github.com/Lipskus/MailLido/actions/runs/53316995505) oraz dla kodu pilota d3d1782 przeszło po 9/9. Odrębna kontrola prototypu trwała podczas zapisu.
 - Odbiór 1:1 pozostaje otwarty. Różnice przy progu RGB 40 wynoszą 8,73–13,78%. Do sprawdzenia na trwałych danych pozostają m.in. duże listy odbiorców, terminy pierwszej i ostatniej wysyłki, limity oraz potwierdzenia dostawcy. Obecny przegląd podaje najwcześniejszy możliwy termin kampanii. Kolejny zakres to UX8 · sześć ekranów kreatora.
 
 ## UX6 · edytor, materiały i szablony · 02.01.2027
