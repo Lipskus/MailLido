@@ -59,6 +59,8 @@ import {
 } from "./api";
 import "./styles.css";
 import "./workspaces.css";
+import "./appearance.css";
+import { useAppearance } from "./appearance";
 import { AcceptInvitation } from "./team";
 import { MFA } from "./security";
 
@@ -334,9 +336,8 @@ function Shell({
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement | null>(null);
   const navigation = useRef<HTMLElement | null>(null);
-  const [dark, setDark] = useState(
-    localStorage.getItem("maillido-theme") === "dark",
-  );
+  const appearance = useAppearance();
+  const { dark } = appearance;
   const [error, setError] = useState("");
   useEffect(() => {
     const update = () => {
@@ -346,10 +347,6 @@ function Shell({
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    localStorage.setItem("maillido-theme", dark ? "dark" : "light");
-  }, [dark]);
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape" && menu) {
@@ -466,7 +463,8 @@ function Shell({
               aria-label={
                 dark ? t("Włącz jasny motyw") : t("Włącz ciemny motyw")
               }
-              onClick={() => setDark(!dark)}
+              disabled={appearance.busy}
+              onClick={() => void appearance.save(dark ? "light" : "dark")}
             >
               {dark ? <Sun size={19} /> : <Moon size={19} />}
             </button>
@@ -534,6 +532,11 @@ function Shell({
               {error}
             </p>
           )}
+          {appearance.failed && (
+            <p role="alert" className="error">
+              {t("Nie udało się zsynchronizować motywu. Wybierz go ponownie.")}
+            </p>
+          )}
           <ScreenBoundary key={route}>
             {current.id === "reports" ? (
               <Suspense fallback={<p role="status">{t("Ładowanie…")}</p>}>
@@ -571,7 +574,7 @@ function Shell({
                 <Mailboxes role={session.role} />
               </Suspense>
             ) : current.id === "settings" ? (
-              <SettingsPage session={session} dark={dark} setDark={setDark}>
+              <SettingsPage session={session} appearance={appearance}>
                 <Workspace session={session} />
               </SettingsPage>
             ) : (
@@ -731,7 +734,7 @@ function App() {
     );
   return (
     <Shell
-      key={accessRevision}
+      key={JSON.stringify([accessRevision, session.data?.username])}
       session={session.data as Session}
       onLogout={signOut}
     />

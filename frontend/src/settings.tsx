@@ -1,3 +1,4 @@
+import type { useAppearance } from "./appearance";
 import { formatDateTime } from "./i18n";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -122,14 +123,17 @@ function Audit() {
 const selection = () =>
   new URLSearchParams(location.hash.split("?")[1] || "").get("section") ||
   "general";
+const themeNames = {
+  light: "Jasny",
+  dark: "Ciemny",
+  system: "Systemowy",
+};
 export default function Settings({
   session,
   children,
-  dark,
-  setDark,
+  appearance,
 }: {
-  dark: boolean;
-  setDark: (value: boolean) => void;
+  appearance: ReturnType<typeof useAppearance>;
   session: Session;
   children: ReactNode;
 }) {
@@ -208,18 +212,21 @@ export default function Settings({
                       <option value="en">English</option>
                     </select>
                   </label>
-                  <div className="member-actions">
-                    {[false, true].map((choice) => (
+                  <fieldset className="theme-options">
+                    <legend>{t("Motyw")}</legend>
+                    {(["light", "dark", "system"] as const).map((choice) => (
                       <button
+                        type="button"
                         className="text-button"
-                        key={String(choice)}
-                        aria-pressed={dark === choice}
-                        onClick={() => setDark(choice)}
+                        key={choice}
+                        disabled={appearance.busy}
+                        aria-pressed={appearance.theme === choice}
+                        onClick={() => void appearance.save(choice)}
                       >
-                        {t(choice ? "Ciemny" : "Jasny")}
+                        {t(themeNames[choice])}
                       </button>
                     ))}
-                  </div>
+                  </fieldset>
                   <p>{t("Język panelu nie zmienia języka korespondencji.")}</p>
                 </section>
                 {admin && <CustomFields role={session.role} />}

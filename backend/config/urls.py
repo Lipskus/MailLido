@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from accounts import certificates, demo, setup, views
 from accounts import identity_views as identity
 from accounts import maintenance as operations_admin
+from appearance.views import theme
 from campaigns import operations, review, test_sending
 from campaigns import views as campaigns
 from contacts import import_sessions, search, workbooks
@@ -19,6 +20,7 @@ from sales import reminders, reports
 from sales import views as sales
 
 urlpatterns = [
+    path("api/v1/account/theme/", theme),
     path("api/v1/system/demo/", demo.dataset),
     path("api/v1/contact-imports/", import_sessions.collection),
     path("api/v1/contact-imports/<uuid:session_id>/", import_sessions.detail),

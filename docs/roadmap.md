@@ -8,6 +8,11 @@
 
 **02.01.2027 · próba lokalna.** Adam pozytywnie ocenił kierunek prototypu offline. Odbiór poszczególnych ekranów pozostaje otwarty. W kodzie są widoczne godziny pierwszej i ostatniej wysyłki na 26, kontekst wybranej sprawy w agendzie 67 i korekty wyglądu 30, 50 i 55. W Chromium 131 sprawdzono 10 szerokości planu od 320 do 1920 px, zmianę dnia, zmianę sprawy po odświeżeniu i fokus pola notatki. Przeszło 129 testów lokalnych oraz 11 kontroli układu i kontrastu. W CI sprawdzono 59 scenariuszy i ponownie porównano 67 ekranów.
 
+## F3 · wygląd konta · 02.01.2027
+
+- Panel główny ma motywy jasny, ciemny i systemowy. Preferencję przechowuje Django na koncie. Nowe konta korzystają z ustawień urządzenia. Wymagana migracja appearance.0001_initial.
+- Dodano przejścia kolorów, animowane zaznaczenie i wejście karty oraz obsługę ograniczenia ruchu. Weryfikacja w CI, integracja pilota /crm/ i porównanie z makietami w toku.
+
 ## F3 · niezależne konta · 02.01.2027
 
 **[Próby na osobnych kontach](product-pl/f3.md#02012027--niezależne-konta-w-crm) · [kod bdf49e1](https://github.com/Lipskus/MailLido/commit/bdf49e115019ccf60c1d06f90f98f296506b11fd).** Scenariusze 05, 22, 35 i 43 w zakresie opisanym w raporcie.
@@ -15,7 +20,7 @@
 - Wykonawca zleconego telefonu może zmienić termin bez zmiany właściciela. Autor może przekazać zadanie. Wynik i anulowanie mają jedną wspólną decyzję także przy dwóch jednoczesnych zapisach.
 - W pilotażowym Planie sprawdzono trzy sesje Django. Wylogowanie usuwa treść otwartej karty autora. Druga osoba może kontynuować pracę. Dostęp do zadania nie nadaje dostępu do prywatnej poczty.
 - Przy zapisie kontaktów i grup oraz zastosowaniu CSV backend ponownie sprawdza aktualne uprawnienia. Osiem operacji przetestowano przy trzech rodzajach zmiany dostępu. Sprawdzono także edycję wspólnego kontaktu i usunięcie grupy przez różnych użytkowników.
-- [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53297562991). Backend 746/746, w tym 27 nowych, bez ubytków wobec 8ab8a54. Usługa publiczna 46/46, CRM 18/18, odzyskiwanie 5/5, interfejs produktu 3/3. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53297562843) 741/741, w tym 663 testy z plików wariantów. Rejestr sprawdzony dla 59 scenariuszy.
+- [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53297562991). Backend 746/746, w tym 27 nowych, bez ubytków wobec 8ab8a54. Usługa publiczna 46/46, CRM 18/18, odzyskiwanie 5/5, interfejs produktu 3/3. [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53297562843) w toku.
 
 Nadal otwarte pozostają wybór dowolnego kontaktu do zlecenia w pilotażu, powiadomienia i przełączenie katalogu. Środowisko testowe z Django działa oddzielnie od demonstracji offline.
 

@@ -1,0 +1,81 @@
+:root:not([data-theme=dark]) {
+  color-scheme: light;
+  --canvas:#fff; --surface:#fff; --text:#0d1421; --muted:#465262;
+  --border:#d4dce6; --input:#8996a9; --subtle:#f3f6fa;
+  --action:#007347; --on-action:white; --focus:#007849;
+  --rail:#f5f8fb; --selected:#e2faf3; --active:#d3f8e5;
+  --active-text:#005431; --avatar:#d0deec; --editor:#fff;
+}
+:root[data-theme=dark] {
+  --canvas:#0d151f; --surface:#111c29; --text:#f4f7fc; --muted:#bdd1e5;
+  --border:#3b4e62; --input:#70879f; --subtle:#1b2b3c;
+  --action:#70efb0; --on-action:#08241c; --focus:#76f6b6;
+  --rail:#09121d; --selected:#0a342f; --active:#004332;
+  --active-text:#a6fbd1; --avatar:#253e56; --editor:#172433;
+}
+.app .sidebar {
+  color:var(--text); background:var(--rail); border-right:1px solid var(--border);
+  overflow-y:auto; padding-inline:10px;
+}
+.app .sidebar :is(nav a,.brand) {color:var(--text)}
+.app .sidebar nav a:hover {background:var(--avatar)}
+.app .sidebar nav a[aria-current=page],
+.personal-options .theme-options button[aria-pressed=true] {
+  color:var(--active-text); background:var(--active); font-weight:700;
+}
+.app .sidebar .profile {display:flex; border-color:var(--border)}
+.app .sidebar .avatar {background:var(--avatar); border-radius:50%; width:44px; height:44px; flex:none}
+.app .sidebar :is(.profile small,.workspace-label) {color:var(--muted)}
+.app .sidebar .settings-link {border-color:var(--border)}
+.app .primary {background:#007c4e; color:white}
+.app .primary:hover {background:#006840}
+.theme-options {display:flex; flex-wrap:wrap; gap:6px; border:none; margin:0; padding:0; min-width:0}
+.theme-options legend {font-weight:600; margin-bottom:6px}
+.theme-options button {flex:1}
+.workspace main .contacts-table th {background:var(--canvas);color:var(--muted)}
+.workspace main .contacts-table tbody tr[data-current=true] {background:var(--selected)}
+.workspace main .contacts-table tr[data-current=true] td:first-child {box-shadow:inset 4px 0 var(--action)}
+.workspace main .contacts-table strong {color:var(--text);font-size:15px}
+.workspace main .record-page .monogram {background:var(--active);color:var(--active-text)}
+.workspace main .record-page :is(input,select,textarea):focus {outline:2px solid var(--focus);outline-offset:0}
+@media(min-width:1280px) {
+  .app {grid-template-columns:235px minmax(0,1fr)}
+  .app .sidebar nav a {min-height:46px;font-size:17px}
+  .app .sidebar nav svg {width:23px;height:23px}
+  .workspace main:has(.contacts-page > .record-page) > .page-heading {display:flex}
+  .workspace main .contacts-page:has(> .record-page) {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(420px,35vw,640px);
+    gap:0 16px;align-items:start;
+  }
+  .workspace main .contacts-page:has(> .record-page) > div:not([hidden]) {
+    display:block;grid-column:1;min-width:0;
+  }
+  .workspace main .contacts-page:has(> .record-page) > .directory {display:grid}
+  .contacts-page:has(> .record-page) .directory {grid-template-columns:minmax(0,1fr)}
+  .contacts-page:has(> .record-page) .directory .inspector {display:none}
+  .workspace main .contacts-page > .record-page {
+    grid-area:1/2/5/3;position:sticky;top:80px;max-height:calc(100dvh - 92px);
+    overflow:auto;background:var(--editor);border-left:1px solid var(--border);padding:16px 20px;
+  }
+  .workspace main .contacts-page .record-columns {display:block}
+  .workspace main .contacts-page .record-columns > div {
+    border:0;border-top:1px solid var(--border);background:transparent;padding:16px 0;border-radius:0;
+  }
+  .workspace main .contacts-page .record-bar h1 {font-size:26px}
+  .workspace main .contacts-page .monogram {width:64px;height:64px;font-size:22px}
+  .workspace main .contacts-page .record-page :is(input:not([type=checkbox]),select) {min-height:44px;font-size:16px}
+  .workspace main .record-page .mailbox-grid {gap:14px}
+  .workspace main .contacts-page .record-page fieldset > .primary {width:100%;min-height:46px;font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  body,.app :is(.sidebar,.workspace,header,main,.panel,.record-page,button,input,textarea,select,nav a,tr,td,th) {
+    transition:background-color .18s ease,color .16s ease,border-color .18s ease,box-shadow .16s ease;
+  }
+  .app .sidebar nav a[aria-current=page] svg,.theme-options [aria-pressed=true] {animation:ml-select .2s ease-out}
+  .contacts-page .record-page,.contacts-page .record-bar {animation:ml-enter .22s ease-out}
+  .contacts-table tr[data-current=true] td:first-child {animation:ml-mark .24s ease-out}
+  .app .primary:active {transform:translateY(1px)}
+}
+@keyframes ml-enter {from{opacity:.55;transform:translateX(12px)}}
+@keyframes ml-select {from{transform:scale(.94)}}
+@keyframes ml-mark {from{box-shadow:inset 0 0 transparent}}
