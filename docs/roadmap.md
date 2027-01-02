@@ -13,6 +13,8 @@
 - Panel główny ma motywy jasny, ciemny i systemowy. Preferencję przechowuje Django na koncie. Nowe konta korzystają z ustawień urządzenia. Wymagana migracja appearance.0001_initial.
 - Dodano przejścia kolorów, animowane zaznaczenie i wejście karty oraz obsługę ograniczenia ruchu. Panel główny i pilot /crm/ współdzielą ustawienie. Poprawiono powrót fokusu po zamknięciu karty przez Escape. [Testy produktu po poprawce](https://github.com/Lipskus/MailLido/actions/runs/53300229286) przeszły.
 - [Porównanie obu motywów](product-pl/motywy.md) obejmuje dane demonstracyjne i 9 szerokości od 320 do 1920 px. Odbiór wizualny 1:1 pozostaje otwarty.
+- [Kod 08ae55b](https://github.com/Lipskus/MailLido/commit/08ae55b5414b14e6cdc34d949ead65429394fbec) · [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53300633055). Przeszło 747 testów backendu, 19 CRM, 5 odzyskiwania i 3 interfejsu. [Osobna kontrola prototypu](https://github.com/Lipskus/MailLido/actions/runs/53300633047) trwała w chwili zapisu.
+- [Próba porównawcza](../frontend/tests/visual/contact-themes.cjs) w Chromium 131. Różnice powyżej 40/255 w co najmniej jednym kanale RGB obejmują 10,46% pikseli jasnego widoku i 14,54% ciemnego.
 
 ## F3 · niezależne konta · 02.01.2027
 

@@ -13,3 +13,14 @@ Zrzuty z Chromium, 1586 × 992, pilot z symulowanymi odpowiedziami API i przykł
 W pilocie tekst lub lista wyboru o kluczu `position`, `phone` albo `owner_label` uzupełnia kartę istniejącej osoby. Opiekun jest etykietą i nie nadaje uprawnień. Jeżeli rekordy na stronie zawierają `relationship` lub `last_contact`, lista pokazuje te wartości zamiast e-maila lub języka. Data pochodzi z pola użytkownika. Nie jest wyliczana z poczty. Uruchomienie funkcji nie tworzy definicji ani danych kontaktów. W głównym panelu nadal obowiązuje pełna lista skonfigurowanych pól.
 
 Pozostają różnice względem makiet w logo, kroju pisma, pozycjach nawigacji, filtrach i kolumnie blokad wysyłki. Skróty Dane, Historia i Zadania przewijają do sekcji tej samej karty. Zmiana wyglądu zachowuje szkic. Włączone ograniczenie ruchu wyłącza nowe przejścia i animacje.
+
+## Powtórzenie pomiaru
+
+Po instalacji zależności frontendu i Chromium uruchom w katalogu `frontend` polecenie `node tests/visual/contact-themes.cjs`. Skrypt dostarcza przykładowe dane bez połączenia z serwerem i zapisuje obrazy w `test-results/themes/`. Sprawdza szkic po zmianie motywu, preferencję systemu, ograniczenie ruchu, szerokość dokumentu, treść PATCH przy zmianie telefonu, powrót z historii przez Escape i wylogowanie. Osobny test `tests/zz-theme.spec.js` korzysta z Django w CI.
+
+| Wariant | Wzorzec | Render | Wspólny obszar | Piksele powyżej progu |
+| --- | --- | --- | --- | --- |
+| Jasny | [Makieta](makieta-jasna.png) | [Chromium](motyw-jasny.png) | 1585 × 992 | 10,46% |
+| Ciemny | [Makieta](makieta-ciemna.png) | [Chromium](motyw-ciemny.png) | 1586 × 992 | 14,54% |
+
+Pomiar z 2 stycznia 2027 porównuje piksele od lewego górnego rogu bez skalowania. Piksel przekracza próg, gdy przynajmniej jeden kanał RGB różni się o więcej niż 40 w skali 0–255. Wliczono tekst i inne dane przykładowe. Wynik nie określa procentu wykonanych funkcji. Wzorce i zrzuty pozostają oddzielne od aplikacji.
