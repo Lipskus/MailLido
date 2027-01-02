@@ -169,6 +169,13 @@ test('58 · ustawienia zewnętrzne z poziomu spotkania',async({page})=>{
   await page.getByRole('link',{name,exact:true}).first().click()
  }
  await expect(page.locator('main')).toHaveAttribute('data-screen','42')
+ for(const provider of ['Google Calendar','Microsoft 365']){
+  for(const action of ['Pobierz zajętość','Odłącz','Eksportuj termin']){
+   await expect(page.getByRole('button',{name:action+' · '+provider,exact:true})).toBeVisible()
+  }
+ }
+ await page.getByRole('button',{name:'Odłącz · Google Calendar',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Odłącz · Microsoft 365',exact:true})).toBeVisible()
 })
 
 test('59 · nowa kampania bez katalogu ekranów',async({page})=>{

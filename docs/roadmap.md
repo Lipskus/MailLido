@@ -14,6 +14,8 @@
 
 Trwa ponowna próba 59 scenariuszy po dodaniu usuwania omyłkowo utworzonego kontaktu, ochrony powiązań i archiwum nowych firm. Trzy dodatkowe próby lokalne przeszły, w tym blokada wysyłki na adres z archiwum.
 
+Dla prób 05, 19, 52 i 58 dodano do nazw i podpowiedzi przycisków firmę odbiorcy, etap sprzedaży, uczestnika oraz dostawcę kalendarza. Osobna próba sprawdza, czy odłączenie Google pozostawia Microsoft 365 dostępny.
+
 ### Historia zmian
 
 [Wyniki symulacji na 2dadbbb](product-pl/pierwsze-uzycie.md) · [Plan zadań bez instrukcji dla 59 scenariuszy](product-pl/pierwsze-uzycie-plan.md)

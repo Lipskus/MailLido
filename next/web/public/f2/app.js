@@ -16,7 +16,8 @@ const $=q=>document.querySelector(q), root=$('main'), dialog=$('dialog')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const url=n=>'#/'+routes[n-1]
 const link=(n,label=names[n-1],cls='')=>'<a class="'+cls+'" href="'+url(n)+'">'+label+'</a>'
-const btn=(a,t,c='')=>'<button type="button" class="'+c+'" data-action="'+a+'">'+t+'</button>'
+const btn=(a,t,c='',label='')=>'<button type="button" class="'+c+'" data-action="'+a+'"'+
+ (label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':'')+'>'+t+'</button>'
 const input=(k,t,v='',type='text',attrs='')=>'<label>'+t+'<input name="'+k+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>'
 const area=(k,t,v)=>'<label>'+t+'<textarea name="'+k+'">'+esc(v)+'</textarea></label>'
 const select=(k,t,items,val,label)=>'<label>'+t+'<select name="'+k+'" aria-label="'+esc(label||t||k)+'">'+items.map(x=>'<option '+(x===val?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
@@ -1273,7 +1274,7 @@ function results(){
  }
  const chosen=visible.filter(r=>s.bulk.includes(r.i)).length
  const picker=check('selectRecipientPage','',chosen>0&&chosen===visible.length,'Zaznacz odbiorców na tej stronie')
- const data=table(picker+'|Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat'),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',nextSlot(r)]))
+ const data=table(picker+'|Odbiorca|Firma|Język|Krok|Stan|Następna akcja',visible.map(r=>[check('bulk'+r.i,'',s.bulk.includes(r.i),'Wybierz odbiorcę: '+r.name+' · '+r.company),btn('person:'+r.i,ava(r.name)+r.name,'flat',r.name+' · '+r.company),r.company,r.lang,r.sent+'/3','<span class="stateDot state-'+(['Wysłano','Odpowiedź','Zaplanowano','Pauza'].indexOf(r.status)+1)+'">'+r.status+'</span>',nextSlot(r)]))
  const detail=!x?'Brak wyników':stack(row(ava(x.name,'big'),stack(heading(x.name),'<small>'+esc(x.company)+'</small>','<small>'+esc(contactMail(x.i))+'</small>'),spacer,x.i?recordLink(2,x.i,'Karta klienta ↗'):link(2,'Karta klienta ↗')),'<hr><h3>Przebieg wysyłki</h3>',!x.sent?stack(tag(x.status),between('Następna akcja',nextSlot(x)),link(26,'Plan wysyłek')):x.i?stack(tag(x.status),between('Następna akcja',nextSlot(x)),x.status==='Zwrot'?link(27,'Sprawdź zwrot'):x.status==='Sprzeciw'?link(12,'Sprawdź blokady'):'',x.i<12?'<a class="primary" href="'+mailURL(x.i)+'">Otwórz rozmowę ↗</a>':x.sent?recordLink(1,x.i,'Otwórz rozmowę ↗'):'',x.i<12?threadHistory(conversation(x.i)):''):'<div class="participantTrail">'+event('Krok 1 — Wysłano','17.01.2025 · 11:20')+event('Krok 2 — Wysłano','21.01.2025 · 10:15')+event('Odpowiedź','10:38<br>„'+quote+'”')+event('Krok 3 — Zatrzymano','Po odpowiedzi')+'</div>','<hr><p>'+icon('file')+' Zwykły tekst</p><p>'+icon('excluded')+' Śledzenie wyłączone</p>',x.i?'':icon('date')+' '+taskLine(),x.i?'':link(1,'Otwórz rozmowę ↗','primary'),disposition(x))
  const versionState=({draft:'Szkic',approved:'Zatwierdzona',complete:'Zakończona'})[stats.phase]
  return title(link(18,'← Kampanie','clean')+' / Porty',tag(versionState||(s.campaign?'Aktywna':'Wstrzymana')),'Cold mailing　 ·　 Adam Kowalski',spacer,versionState?link(20,'Przegląd wersji'):btn('pause',s.campaign?'Ⅱ Wstrzymaj':'Wznów'),link(21,'＋ Nowa partia','primary'))+campaignTabs()+
@@ -2791,7 +2792,7 @@ function meetingEditor(){
  const changed=m&&guest.address.toLowerCase()!==s.mail.toLowerCase()
  const right=stack(between(heading('Uczestnicy <span id="guestTotal">('+(extra?3:2)+')</span>'),check('extraGuest','Dodaj Ewę Lis',extra)),
   ...guests.map(([name,addr],k)=>'<div class="guest" '+(k===2&&!extra?'hidden':'')+'>'+ava(name)+stack('<b>'+esc(name)+'</b>','<small>'+esc(addr)+'</small>')+spacer+
-   stack(tag(esc(m?.answers?.[k]||'Brak odpowiedzi')),m?.invited?row(btn('accept:'+k,'Akceptacja','small'),btn('decline:'+k,'Odmowa','small')):'')+'</div>'),
+   stack(tag(esc(m?.answers?.[k]||'Brak odpowiedzi')),m?.invited?row(btn('accept:'+k,'Akceptacja','small','Akceptacja · '+name+' · '+addr),btn('decline:'+k,'Odmowa','small','Odmowa · '+name+' · '+addr)):'')+'</div>'),
   changed?'<div class="warning guestChange">Adres kontaktu zmienił się. '+(s.mail?check('replaceGuest','Zapisz nową wersję z adresem '+esc(s.mail)):'Uzupełnij adres kontaktu przed zaproszeniem.')+'</div>':'',
   heading('Powiadomienie o aktualizacji'),'<p>Zapis zmienia termin w kalendarzu. Zaproszenia wyślij osobno.</p>',
   m?stack(heading('Status zaproszeń · v'+m.revision),m.invited?'Wysłano · symulacja':'Nie wysłano',m.previousInvite?btn('staleInvite','Symuluj zgodę na v'+m.previousInvite):'',m.late?tag('Pominięto spóźnioną zgodę'):'',m.snoozed?tag('Alert odłożony do '+esc(m.snoozed)):btn('snoozeMeeting','Odłóż alert o 10 minut'),btn('cancelEvent','Odwołaj spotkanie')):'',
@@ -5702,7 +5703,7 @@ function salesDesk(n){
  const line=r=>[btn('pickDeal:'+r.key,esc(r.name),r.key===(s.dealKey||'primary')?'current':'flat'),tag(r.stage),row(ava(customer(r.i)),customer(r.i)),money(r.value,r.unit),r.owner]
  if(n===29){
   const shown=boardScope(data)
-  const totals=(items,index='all')=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>btn('boardSum:'+unit+'-'+index,'<b>'+sum(items,unit)+'</b>','flat boardSum'))
+  const totals=(items,index='all')=>['EUR','PLN'].filter(unit=>items.some(d=>d.unit===unit)).map(unit=>btn('boardSum:'+unit+'-'+index,'<b>'+sum(items,unit)+'</b>','flat boardSum',sum(items,unit)+' · '+(index==='all'?'Portfel':salesStages[index])))
   const controls=title('Sprzedaż',row('<b>Portfel</b>',...totals(shown)),spacer,row(
    select('boardOwner','Opiekun',['Wszyscy',adam,ewa],s.boardOwner),
    select('boardUnit','Waluta',['Wszystkie','EUR','PLN'],s.boardUnit),
@@ -6500,9 +6501,9 @@ function calendarAccounts(intro,log){
  const controls=providers.map((name,k)=>{
   const count=Object.keys(s.calendarCopies?.[k]||{}).length
   return '<section class="calendarProvider" data-provider="'+k+'">'+box(row(heading(name),state(k)),
-   s['disconnect'+k]?'Wymiana zablokowana':stack(row(btn('availability:'+k,'Pobierz zajętość'),btn('disconnect:'+k,'Odłącz')),
+   s['disconnect'+k]?'Wymiana zablokowana':stack(row(btn('availability:'+k,'Pobierz zajętość','','Pobierz zajętość · '+name),btn('disconnect:'+k,'Odłącz','','Odłącz · '+name)),
     s['busy'+k]?tag('Zajęty · '+s['busy'+k]):'Bez tytułów prywatnych wydarzeń',
-    row(btn('sync:'+k,'Eksportuj termin'),tag('Bez zaproszeń'))),
+    row(btn('sync:'+k,'Eksportuj termin','','Eksportuj termin · '+name),tag('Bez zaproszeń'))),
    'Wpisy: '+count)+'</section>'
  })
  const meetings=s.meetings||[]
