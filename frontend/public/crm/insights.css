@@ -4,9 +4,9 @@
 .ux11 *{min-width:0;overflow-wrap:anywhere}
 .ux11 .view11{border-top:1px solid var(--line)}
 .ux11 .cols11{display:grid;grid-template-columns:53% minmax(0,1fr);gap:1.55em;margin-top:1.3em}
-.ux11 .dec11{margin-top:.25em}
+.ux11 .dec11{margin-top:.95em}.ux11 .dec11 .info9{gap:.75em}
 .ux11 .cols11 h2,.ux11 .view11>h2{font-size:1.55em;letter-spacing:-.035em;margin:.4em 0 .85em}
-.ux11 .cols11 .info9{border:1px solid var(--line);border-radius:.5em;padding:.95em 1.3em 1.4em;background:var(--panel)}
+.ux11 .cols11 .info9{gap:.44em;border:1px solid var(--line);border-radius:.5em;padding:.95em 1.3em 1.4em;background:var(--panel)}
 .ux11 .info9 h2{justify-content:space-between;margin:.15em 0 .75em;flex-wrap:wrap}
 .ux11 .info9 .pill7{font-size:.53em;letter-spacing:0}
 .ux11 .info9 .line7{gap:.75em}
@@ -113,15 +113,22 @@
  .ux11 .bars11 button:nth-of-type(5n+1) small{display:block}
  .ux .desk:has(.ux11) .mtabs a{font-size:1em;padding:0 .6em}
 }
-.ux.dispatch7 .sales9.ux11 form.filters11{display:flex!important;flex-flow:row wrap;align-items:center;gap:.72em}
+.ux.dispatch7 .sales9.ux11 form.filters11:not(#search){display:flex;min-height:4.65em;border-bottom:1px solid var(--line);padding:.55em 0;flex-flow:row wrap;align-items:center;gap:.72em}
 .ux.dispatch7 .ux11 .tools9>button:last-child,.ux.dispatch7 .ux11 .chosen11{background:#007a4c;color:white}
 .ux.dispatch7 .ux11 .tools9>button:last-child:hover{filter:brightness(.92)}
 .ux.dispatch7 .ux11 .numbers7 b{color:inherit}
+[data-theme=light] .ux11 .view11:has(.accepted11,.pipeline11) .numbers7 b{color:#00794a}
 .ux.dispatch7 .ux11 .entry11>span:first-child{display:grid;grid-template-columns:1.55em 1fr}
 .ux11 .entry11>span:first-child::before{content:'';grid-row:1/3;align-self:center;border:1px solid var(--soft);border-radius:50%;width:.86em;height:.86em}
 .ux11 .active11>span:first-child::before{background:var(--green);box-shadow:inset 0 0 0 2px var(--pick)}
 @media(min-width:900px){
- .ux11 .field11{min-height:2.24em;padding:.35em 0;grid-template-columns:32% 1fr}
+ .ux11 .bars11{height:12em}
+ .ux11 .view11:has(.bars11:not(.accepted11)) table td{padding:.32em .72em;height:1.9em}
+ .ux11 .view11:has(.pipeline11) table td{padding:.29em .72em;height:2.24em}
+ .ux11 .pipeline11 svg{height:1.32em}
+ .ux.dispatch7 .ux11 .pipeline11 button{min-height:2.22em;grid-template-columns:11% 1fr 16%}
+ .ux11 .view11:has(.pipeline11) h2{margin-bottom:.55em}
+ .ux11 .field11{min-height:2.1em;padding:.35em 0;grid-template-columns:32% 1fr}
  .ux11 .info9>a{margin:1em 0}
  .ux11 .dec11 .buttons10 button{flex:1}
  .ux11 .cols11 aside.info9{min-height:40em}
@@ -132,4 +139,15 @@
  .ux.dispatch7 .ux11 .tools9 .segment10{flex:1 0 100%}
  .ux.dispatch7 .ux11 .tools9 .segment10 button{white-space:nowrap;font-size:.94em}
  .ux.dispatch7 .ux11 form.filters11>*{flex:1 1 43%;max-width:100%}
+}
+
+.ux.dispatch7 .ux11 table td button:is(.won,.lost,.new,.qualified,.proposal,.negotiation){
+ font-size:.94em;font-weight:600;background:color-mix(in srgb,var(--bar) 15%,transparent);
+ border:1px solid var(--bar);color:var(--tone);border-radius:1em;padding:.1em .66em
+}
+.ux11 table td .won{--bar:#36bb71}
+@media(min-width:1200px){
+ .ux11 .view11:has(.accepted11) .numbers7 b{font-size:2.32em}
+ .ux11 .view11:has(.bars11) .numbers7{min-height:5.55em}
+ .ux11 .view11:has(.pipeline11) .numbers7{min-height:5.35em}
 }

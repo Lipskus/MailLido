@@ -75,7 +75,7 @@ export function reports({area,s,page,view,main,search,button,options,note}){
   if(!rows.length)return totals+'<p class="empty9">Brak szans w tym zakresie.</p>'
   const cur=currencies[0],amounts=keys.map(k=>subset(k,cur).reduce((a,t)=>a+Number(t.value),0)),max=Math.max(1,...amounts)
   return totals+'<h2>Wartość szans · '+e(cur)+'</h2><div class="pipeline11">'+keys.map((k,i)=>button('deals:'+k+':'+cur,'<span>'+stages[k]+'</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="'+100*amounts[i]/max+'" height="10"/></svg><span>'+money(subset(k,cur))+' '+e(cur)+'</span>',k)).join('')+'</div>'+
-  table(['Etap','Szanse',...currencies.map(c=>'Wartość '+c)],keys.map(k=>[button('deals:'+k,stages[k]),subset(k).length,...currencies.map(c=>button('deals:'+k+':'+c,money(subset(k,c))+' '+e(c)+'　›'))]))+
+  table(['Etap','Szanse',...currencies.map(c=>'Wartość '+c)],keys.map(k=>[button('deals:'+k,stages[k],k),subset(k).length,...currencies.map(c=>button('deals:'+k+':'+c,money(subset(k,c))+' '+e(c)+'　›'))]))+
   '<p class="caption11">Stan bieżący. Każda szansa jest liczona raz. Wykres pokazuje jedną walutę. Wybierz inną w filtrze.</p>'
  }
  function show(title,html){
