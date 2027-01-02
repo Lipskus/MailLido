@@ -3,6 +3,11 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from campaigns.models import Campaign, RecipientEvent, SendIntent
+from campaigns.operations import state
+from campaigns.review import earliest_slot
+from campaigns.services import mailbox_usage
+from conversations.models import SyncCursor
 from django.db import transaction
 from django.db.models import Count, Q
 from django.db.models.functions import Coalesce
@@ -10,6 +15,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
+from mailboxes.access import require_mailbox, visible_mailboxes
 from rest_framework import serializers
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
@@ -17,15 +23,10 @@ from rest_framework.response import Response
 
 from accounts.permissions import lock_writer, membership_for
 from accounts.security import audit
-from campaigns.models import Campaign, RecipientEvent, SendIntent
-from campaigns.operations import state
-from campaigns.review import earliest_slot
-from campaigns.services import mailbox_usage
 from contacts.models import Contact
-from conversations.models import SyncCursor
-from mailboxes.access import require_mailbox, visible_mailboxes
 
 from .models import Batch
+from .wizard import wizard
 
 PROBLEMS = ("unknown", "failed", "blocked", "bounced", "rejected")
 
@@ -245,6 +246,8 @@ def change(request):
 )
 @api_view(["GET", "POST"])
 def dispatch(request):
+    if request.query_params.get("wizard"):
+        return wizard(request)
     if request.method == "POST":
         return change(request)
     params = request.query_params

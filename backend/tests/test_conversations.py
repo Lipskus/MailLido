@@ -4,16 +4,16 @@ from contextlib import contextmanager
 from email.message import EmailMessage
 
 import pytest
-from django.contrib.auth import get_user_model
-from django.test import Client, override_settings
-
-from accounts.models import Membership, Organization
-from accounts.security import cipher
 from conversations.models import Attachment, Message, RemoteMessage, SyncCursor, Thread
 from conversations.services import ingest
 from conversations.sync import synchronize
+from django.contrib.auth import get_user_model
+from django.test import Client, override_settings
 from mailboxes.access import grant_access
 from mailboxes.models import Mailbox, MailboxGrant
+
+from accounts.models import Membership, Organization
+from accounts.security import cipher
 
 pytestmark = pytest.mark.django_db
 
@@ -349,6 +349,7 @@ def test_library_editions_and_access(mailbox_fixture):
 
 def test_dispatch_scoped_batches_and_evidence(mailbox_fixture):
     from campaigns.models import Campaign, SendAttempt, SendIntent
+
     from contacts.models import Contact, RecipientIdentity
 
     box, client = mailbox_fixture
@@ -388,3 +389,68 @@ def test_dispatch_scoped_batches_and_evidence(mailbox_fixture):
     box.mailboxgrant_set.all().delete()
     assert client.get(detail).status_code == 404
     assert client.get(url).json()["count"] == 0
+
+
+def test_wizard_private_revision_and_start(mailbox_fixture):
+    import uuid
+
+    from campaigns.models import Campaign
+
+    from contacts.models import Contact, RecipientIdentity
+
+    box, client = mailbox_fixture
+    contact = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="test@example.org")
+    )
+    url = "/api/v1/dispatch/?wizard=1"
+    key = str(uuid.uuid4())
+    payload = dict(
+        name="Porty",
+        category="correspondence",
+        contact_ids=[],
+        mailbox_id=None,
+        variants={},
+        steps=[],
+        timezone="Europe/Warsaw",
+        daily_limit=20,
+        window_start=9,
+        window_end=17,
+    )
+
+    def post(version, action="save"):
+        return client.post(
+            url, dict(id=key, version=version, action=action, payload=payload), "application/json"
+        )
+
+    assert post(0).json()["version"] == 1
+    assert post(0).status_code == 409
+    assert not Campaign.objects.exists()
+    assert post(1, "sync").status_code == 400
+    assert client.get(url + "&plan=" + key).json()["plan"]["payload"]["name"] == "Porty"
+    other = get_user_model().objects.create_user(username="other-planner")
+    Membership.objects.create(user=other, organization=box.organization, role="member")
+    stranger = Client()
+    stranger.force_login(other)
+    assert stranger.get(url + "&plan=" + key).status_code == 404
+    payload.update(
+        mailbox_id=str(box.pk),
+        contact_ids=[str(contact.pk)],
+        confirmed=True,
+        basis="Documents",
+        variants={"en": {"subject": "Test", "text": "Hello"}},
+    )
+    assert post(1).status_code == 200
+    assert post(2, "sync").status_code == 200
+    c = Campaign.objects.get()
+    assert c.state == "draft" and c.audience.count() == 1
+    assert not c.sendintent_set.exists()
+    assert post(3, "start").status_code == 409
+    assert post(3).status_code == 200
+    assert post(4, "prepare").status_code == 409
+    assert post(4, "sync").status_code == 200
+    c.refresh_from_db()
+    c.revision += 1
+    c.save()
+    assert post(5, "sync").status_code == 409
+    box.mailboxgrant_set.all().delete()
+    assert client.get(url + "&plan=" + key).status_code == 404

@@ -63,3 +63,19 @@ class Batch(models.Model):
         "campaigns.Campaign", on_delete=models.PROTECT, related_name="batches"
     )
     source_revision = models.PositiveIntegerField()
+
+
+class CampaignPlan(models.Model):
+    """Private, incomplete wizard state. Never consumed by delivery workers."""
+
+    id = models.UUIDField(primary_key=True)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    organization = models.ForeignKey("accounts.Organization", on_delete=models.CASCADE)
+    mailbox = models.ForeignKey("mailboxes.Mailbox", null=True, on_delete=models.CASCADE)
+    campaign = models.ForeignKey("campaigns.Campaign", null=True, on_delete=models.CASCADE)
+    version = models.PositiveIntegerField(default=0)
+    revision = models.PositiveIntegerField(default=0)
+    approved = models.BooleanField(default=False)
+    synced = models.BooleanField(default=False)
+    payload = models.JSONField(default=dict)
+    updated = models.DateTimeField(auto_now=True)
