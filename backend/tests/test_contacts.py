@@ -2,9 +2,10 @@ import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client
 
-from accounts.models import Membership, Organization
-from contacts.models import Company, Contact, CustomField, RecipientIdentity
+from accounts.models import AuditEvent, Membership, Organization
+from contacts.models import Company, Contact, CustomField, RecipientIdentity, Segment
 from recipient_control.models import Suppression
 
 pytestmark = pytest.mark.django_db
@@ -299,8 +300,6 @@ def test_company_casefold_expansion_fits_index(member_client):
 
 
 def test_bulk_failure_rolls_back_every_contact_and_history(member_client):
-    from accounts.models import AuditEvent
-
     client = member_client
     first = post(client, "/api/v1/contacts/", {"email": "first@example.test"}).json()
     second = post(client, "/api/v1/contacts/", {"email": "second@example.test"}).json()
@@ -624,3 +623,102 @@ def test_contact_reference_cannot_drop_or_change_company(member_client):
     assert post(member_client, path, ref | {"company": str(firms[1].pk)}).status_code == 404
     assert post(member_client, path, {"phrase": "x" * 254}).status_code == 200
     assert post(member_client, path, {"phrase": "x" * 255}).status_code == 400
+
+
+def test_contact_and_manual_group_across_three_accounts(member_client):
+    def account(role):
+        user = get_user_model().objects.create_user(username=role)
+        Membership.objects.create(user=user, organization=Organization.objects.get(), role=role)
+        session = Client()
+        session.force_login(user)
+        return session
+
+    editor = account("member")
+    reader = account("viewer")
+    contacts = "/api/v1/contacts/"
+    groups = contacts + "segments/"
+    person = post(member_client, contacts, {"name": "Iga", "email": "iga@example.test"}).json()
+    path = contacts + person["id"] + "/"
+    group = post(editor, groups, {"name": "Port", "manual": True}).json()
+    group_path = groups + group["id"] + "/"
+    members = group_path + "members/"
+    selected = contacts + "?segment=" + group["id"]
+    add = {"operation": "add", "ids": [person["id"]]}
+    assert post(member_client, members, add).status_code == 204
+    old = editor.get(path).json()
+    patch = {"name": "Iga Nowak", "revision": old["revision"]}
+    assert member_client.patch(path, patch, content_type="application/json").status_code == 200
+    assert editor.patch(path, patch, content_type="application/json").status_code == 409
+    assert reader.get(selected).json()["results"][0]["name"] == "Iga Nowak"
+    remove = add | {"operation": "remove"}
+    assert post(reader, members, remove).status_code == 403
+    assert reader.delete(group_path).status_code == 403
+    assert editor.get(selected).json()["count"] == 1
+    assert post(editor, members, remove).status_code == 204
+    assert member_client.get(selected).json()["count"] == 0
+    assert member_client.delete(group_path).status_code == 204
+    assert post(editor, members, add).status_code == 404
+    assert editor.get(path).json()["name"] == "Iga Nowak"
+
+
+@pytest.mark.parametrize("change", ["viewer", "inactive", "version"])
+@pytest.mark.parametrize(
+    "operation", ["create", "edit", "delete", "import", "group", "drop", "add", "remove"]
+)
+def test_contact_write_rechecks_access_at_commit(member_client, monkeypatch, change, operation):
+    from contacts import views
+
+    person = Contact.objects.create(
+        identity=RecipientIdentity.objects.create(email="original@example.test"),
+        name="Original",
+        state="trash" if operation == "delete" else "active",
+    )
+    group = Segment.objects.create(name="Port", manual=True)
+    if operation == "remove":
+        group.members.add(person)
+    contacts = "/api/v1/contacts/"
+    path = f"{contacts}{person.pk}/"
+    groups = contacts + "segments/"
+    target = f"{groups}{group.pk}/"
+    original = views.writable
+
+    def change_after_check(request):
+        member = original(request)
+        changes = {
+            "viewer": {"role": "viewer"},
+            "inactive": {"active": False},
+            "version": {"security_version": member.security_version + 1},
+        }
+        Membership.objects.filter(pk=member.pk).update(**changes[change])
+        return member
+
+    def snapshot():
+        return (
+            list(Contact.objects.values_list("pk", "name", "state", "revision")),
+            list(Segment.objects.values_list("pk", "name")),
+            list(group.members.values_list("pk", flat=True)),
+            RecipientIdentity.objects.count(),
+            AuditEvent.objects.count(),
+        )
+
+    monkeypatch.setattr(views, "writable", change_after_check)
+    before = snapshot()
+    client = member_client
+    if operation == "create":
+        response = post(client, contacts, {"email": "new@example.test"})
+    elif operation == "edit":
+        response = client.patch(path, {"name": "Other"}, content_type="application/json")
+    elif operation == "delete":
+        response = client.delete(path)
+    elif operation == "import":
+        payload = {"request_key": str(uuid.uuid4()), "csv": "email\nnew@example.test\n"}
+        response = post(client, contacts + "import/apply/", payload)
+    elif operation == "group":
+        response = post(client, groups, {"name": "New", "manual": True})
+    elif operation == "drop":
+        response = client.delete(target)
+    else:
+        payload = {"operation": operation, "ids": [str(person.pk)]}
+        response = post(client, target + "members/", payload)
+    assert response.status_code == 403
+    assert snapshot() == before

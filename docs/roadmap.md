@@ -10,7 +10,9 @@
 
 ## F3 · niezależne konta · 02.01.2027
 
-Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. [Backend dfbef51](https://github.com/Lipskus/MailLido/actions/runs/53296408784/job/165052153082) zaliczył 720 prób. W odizolowanym środowisku testowym Django dodano [ścieżkę w Planie](../frontend/tests/f3/policy-window.spec.js) dla autora, wykonawcy i obserwatora. Dodano kontrolę wylogowania przy otwartej karcie oraz równoczesnego anulowania przez autora i zapisu wyniku przez wykonawcę. Trwa weryfikacja w Chromium i PostgreSQL.
+Weryfikacja 35 i 43. Wykonawca ma móc przesunąć termin, kiedy edytor przesyła również jego bieżący identyfikator. Zmiana wykonawcy zleconego telefonu pozostaje po stronie autora. Dodano [próbę na trzech kontach](../backend/tests/test_sales.py) obejmującą zmianę terminu, nieaktualną wersję, przekazanie, utratę dostępu do wyniku i jednorazowe zakończenie. [Backend dfbef51](https://github.com/Lipskus/MailLido/actions/runs/53296408784/job/165052153082) zaliczył 720 prób. W odizolowanym środowisku testowym Django dodano [ścieżkę w Planie](../frontend/tests/f3/policy-window.spec.js) dla autora, wykonawcy i obserwatora. Dodano kontrolę wylogowania przy otwartej karcie oraz równoczesnego anulowania przez autora i zapisu wyniku przez wykonawcę. [Foundation cb80a20](https://github.com/Lipskus/MailLido/actions/runs/53297057689) 9/9. Potwierdzono 721 testów backendu i 18 CRM, w tym zlecenie, zmianę terminu, konflikt wersji, wynik, anulowanie, wylogowanie i jedną decyzję przy dwóch równoczesnych zapisach.
+
+**Kontakty i grupy.** Wspólna kontrola wykonawcy pod blokadą przed zapisem. Nowe próby obejmują trzy konta przy jednym kontakcie i grupie oraz odebranie uprawnień w trakcie ośmiu operacji. Weryfikacja w toku.
 
 ## Priorytet od 02.01.2027 · pierwsze użycie
 

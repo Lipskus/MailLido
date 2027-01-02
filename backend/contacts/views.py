@@ -9,8 +9,12 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from accounts.models import Organization
-from accounts.permissions import membership_for, require_export, require_workspace_admin
+from accounts.permissions import (
+    lock_writer,
+    membership_for,
+    require_export,
+    require_workspace_admin,
+)
 from accounts.security import audit
 from recipient_control.models import Suppression
 
@@ -34,8 +38,10 @@ from .services import (
 
 
 def writable(request):
-    if membership_for(request.user).role == "viewer":
+    member = membership_for(request.user)
+    if member.role == "viewer":
         raise PermissionDenied("Read-only role")
+    return member
 
 
 def filtered(request, *, phrase=None):
@@ -136,11 +142,11 @@ def collection(request):
                 "count": query.count(),
             }
         )
-    writable(request)
+    member = writable(request)
     serializer = ContactInput(data=request.data)
     serializer.is_valid(raise_exception=True)
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=1)
+        lock_writer(member)
         contact, action = save_contact(serializer.validated_data)
         audit(request.user, "contact." + action, contact.pk)
     return Response(describe(contact), status=201 if action == "created" else 200)
@@ -152,9 +158,9 @@ def detail(request, contact_id):
     contact = get_object_or_404(Contact.objects.select_related("identity"), pk=contact_id)
     if request.method == "GET":
         return Response(describe(contact))
-    writable(request)
+    member = writable(request)
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=1)
+        lock_writer(member)
         contact = get_object_or_404(
             Contact.objects.select_related("identity").select_for_update(), pk=contact_id
         )
@@ -250,7 +256,7 @@ def correct_row(request):
 )
 @api_view(["POST"])
 def import_contacts(request, operation):
-    writable(request)
+    member = writable(request)
     serializer = ImportInput(data=request.data)
     serializer.is_valid(raise_exception=True)
     if operation == "columns":
@@ -312,8 +318,10 @@ def import_contacts(request, operation):
         return Response({"rows": rows, "errors": errors})
     if operation != "apply":
         return Response(status=404)
-    result = apply_import(serializer.validated_data)
-    audit(request.user, "contacts.imported", serializer.validated_data["request_key"])
+    with transaction.atomic():
+        lock_writer(member)
+        result = apply_import(serializer.validated_data)
+        audit(request.user, "contacts.imported", serializer.validated_data["request_key"])
     return Response(result)
 
 
@@ -419,9 +427,9 @@ class SegmentData(serializers.ModelSerializer):
 def segments(request):
     if request.method == "GET":
         return Response(SegmentData(Segment.objects.order_by("name"), many=True).data)
-    writable(request)
+    member = writable(request)
     with transaction.atomic():
-        Organization.objects.select_for_update().get(pk=1)
+        lock_writer(member)
         serializer = SegmentData(data=request.data)
         serializer.is_valid(raise_exception=True)
         row = serializer.save()
@@ -432,9 +440,10 @@ def segments(request):
 @extend_schema(responses={204: None})
 @api_view(["DELETE"])
 def remove_segment(request, segment_id):
-    writable(request)
+    member = writable(request)
     with transaction.atomic():
-        get_object_or_404(Segment, pk=segment_id).delete()
+        lock_writer(member)
+        get_object_or_404(Segment.objects.select_for_update(), pk=segment_id).delete()
         audit(request.user, "segment.deleted", segment_id)
     return Response(status=204)
 
@@ -447,12 +456,13 @@ class GroupChange(serializers.Serializer):
 @extend_schema(request=GroupChange, responses={204: None})
 @api_view(["POST"])
 def group_members(request, segment_id):
-    writable(request)
+    member = writable(request)
     payload = GroupChange(data=request.data)
     payload.is_valid(raise_exception=True)
     ids = set(payload.validated_data["ids"])
     adding = payload.validated_data["operation"] == "add"
     with transaction.atomic():
+        lock_writer(member)
         group = get_object_or_404(Segment.objects.select_for_update(), pk=segment_id, manual=True)
         rows = Contact.objects.select_for_update().filter(pk__in=ids).order_by("pk")
         if adding:

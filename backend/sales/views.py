@@ -16,8 +16,8 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from accounts.models import Membership, Organization
-from accounts.permissions import membership_for
+from accounts.models import Membership
+from accounts.permissions import lock_writer, membership_for
 from accounts.security import audit
 from campaigns.models import Campaign, SendIntent
 from contacts.models import Contact
@@ -43,27 +43,6 @@ def writable(user):
     if member.role == "viewer":
         raise PermissionDenied("Read-only workspace access")
     return member
-
-
-def lock_writer(member):
-    """Match the organization-first order of role changes and delegated call outcomes."""
-    Organization.objects.select_for_update().get(pk=member.organization_id)
-    current = (
-        Membership.objects.select_for_update()
-        .select_related("user")
-        .filter(
-            pk=member.pk,
-            organization_id=member.organization_id,
-            user_id=member.user_id,
-            active=True,
-            user__is_active=True,
-            role=member.role,
-            security_version=member.security_version,
-        )
-        .first()
-    )
-    if not current:
-        raise PermissionDenied("Workspace access changed")
 
 
 def owner(identifier):
