@@ -10,7 +10,7 @@
 
 ## UX6 · edytor, materiały i szablony · 02.01.2027
 
-14, 15, 28 · W toku. Biblioteka prywatna i zespołowa, kontrola wersji i załączanie kopii do prywatnego szkicu. Wymaga migracji maildesk 0002. Odbiór wizualny otwarty.
+14, 15, 28 · [Makiety obu motywów](product-pl/ux6/). [Foundation 9/9](https://github.com/Lipskus/MailLido/actions/runs/53314676439). W toku. Biblioteka prywatna i zespołowa, kontrola wersji i załączanie kopii do prywatnego szkicu. Wymaga migracji maildesk 0002. Odbiór wizualny otwarty.
 
 ## UX5 · poczta · 02.01.2027
 
