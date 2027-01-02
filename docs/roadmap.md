@@ -10,13 +10,20 @@
 
 ## UX12e · Konto i dostęp · 02.01.2027
 
-W toku. Wygenerowano 12 makiet dla ekranów 59–64.
+[12 makiet i 24 zrzuty](product-pl/ux12e/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12e) · [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53344878855) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53344878900)
+
+- Pilot CRM obsługuje konto 59, pierwsze uruchomienie 60, logowanie 61, drugi składnik 62, odzyskanie hasła 63 i zaproszenie 64. Wejście przez menu konta, `/crm/#account` lub ekran logowania. Motyw zapisuje się na koncie, gęstość pulpitu w przeglądarce dla danego użytkownika.
+- Właściciel z instalatora konfiguruje organizację w `/crm/#setup`. Można włączyć 2FA, odebrać kody zapasowe, zmienić hasło i odwołać inne sesje. Reset hasła korzysta z osobnej konfiguracji poczty technicznej, bez niej wskazuje kontakt z administratorem. Nie zmieniano bazy ani konfiguracji produkcji.
+- Otwarte w A1–A3 pozostają wybór języka organizacji, podgląd danych zapraszającego przed akceptacją kodu, dołączenie istniejącego konta i wymiana kodów zapasowych. Wysyłka SMTP była testowana z podstawionym połączeniem.
+- Chromium na danych syntetycznych zaliczył 144 kombinacje i tryb systemowy przy ograniczonym ruchu. Powtórzono UX5–UX12d. Po doprecyzowaniu przycisku logowania w dwóch próbach F3 przeszło 9/9 zadań Foundation dla a3c90f5. Wynik osobnego przebiegu prototypu pod linkiem powyżej.
+- **Odbiór 1:1 otwarty.** Przy progu 40 w dowolnym kanale RGB różnice obejmują 2,11–7,51% pikseli. Największa dotyczy ciemnego profilu, przede wszystkim nawigacji, odstępów i kontrolek.
+- **56 z 67 ekranów** ma pary nowych makiet. Do uzupełnienia w UX1–UX3 pozostają 02 i 06–13. UX13 obejmuje 66, 67 i przekrojową kontrolę 67 ekranów.
 
 ## UX12d · Usługi i utrzymanie · 02.01.2027
 
 [Makiety i porównania](product-pl/ux12d/README.md) · [Inwentaryzacja](product-pl/ux-ekrany.md#ux12d) · [Foundation](https://github.com/Lipskus/MailLido/actions/runs/53339462311) · [Prototyp](https://github.com/Lipskus/MailLido/actions/runs/53339462638)
 
-- Pilot CRM od `/crm/#network` udostępnia administratorowi i właścicielowi sieć, TLS, rezygnację, stan systemu, kopie, odtwarzanie i aktualizacje. Dodano 14 makiet i 28 zrzutów. Pary nowych makiet ma **50 z 67 ekranów**. Kolejny etap UX12e obejmuje konto i dostęp, ekrany 59–64.
+- Pilot CRM od `/crm/#network` udostępnia administratorowi i właścicielowi sieć, TLS, rezygnację, stan systemu, kopie, odtwarzanie i aktualizacje. Dodano 14 makiet i 28 zrzutów. Po UX12d pary nowych makiet miało **50 z 67 ekranów**.
 - Panel korzysta z istniejących API. Obsługuje m.in. sprawdzanie odbiornika, zadania TLS, prywatny podgląd tekstów, diagnostykę i globalną pauzę po potwierdzeniu. Bez migracji bazy.
 - Manifesty kopii są sprawdzane lokalnie. Eksport planu aktualizacji nie uruchamia instalacji. Tworzenie kopii, próba przywrócenia, odtworzenie i aktualizacja pozostają po stronie operatora. Dalsze prace U5–U8 opisano w porównaniu.
 - Chromium na danych syntetycznych zaliczył 168 kombinacji, tryb systemowy przy ograniczonym ruchu oraz regresję UX5–UX12c. Skrypt manifestów odrzucił zmienione archiwum. Dla kodu d36208b przeszło 9/9 zadań Foundation. Wynik osobnego przebiegu prototypu pod linkiem powyżej.
