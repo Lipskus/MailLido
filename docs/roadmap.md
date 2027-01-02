@@ -16,6 +16,8 @@ Wstrzymujemy dalsze dopasowanie pikseli na czas oceny użyteczności. Po klikni�
 
 **02.01.2027 · pierwsze poprawki użyteczności.** Lokalne próby edycji na 390 i 1366 px, utworzenia pustej grupy, wyjęcia jednej osoby oraz zlecenia zadania dla nowego kontaktu przeszły. Formularz sprawdza duplikat, archiwizacja zachowuje kontakt, przywrócenie nie uruchamia wysyłki. Zlecenie Ewie sprawdzono przez zmianę roli w jednej sesji. Między osobnymi profilami ten nowy rodzaj zadania można zapisać tylko dla siebie. Trwa przegląd dojścia do 59 scenariuszy i sprawdzenie CI. [Testy regresji](../next/web/tests/f2-first-use.spec.ts)
 
+**02.01.2027 · kontakty, import i nawigacja.** Dla [3ddb069](https://github.com/Lipskus/MailLido/actions/runs/53290449403) Foundation zakończyło się wynikiem 9/9. Kolejne trzy testy lokalne potwierdziły wybór osoby z wyszukiwarki, ochronę ręcznej zmiany przy cofnięciu 209 wierszy oraz przywrócenie rozmowy. W menu Więcej dodano bezpośrednie przejścia przez „Poczta i administracja”. Numery ekranów pozostają w oddzielnie podpisanym katalogu demonstracyjnym. Ostatnie wyniki CI i przegląd dojścia do funkcji będą odnotowane po zakończeniu przebiegów.
+
 ## Dwa pakiety prac
 
 1. **F2.** Wspólna poprawa układu 67 ekranów według makiet i korekt F1 oraz obsługi wariantów 59 scenariuszy. Poprawki obejmują wybór źródła danych na 13, zmianę partii na 26, wyszukiwanie telefonu na 30, odróżnianie kopii z tej samej sekundy na 55 i przechodzenie między sprawami na 67.

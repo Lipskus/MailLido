@@ -510,6 +510,7 @@ function pageShortcuts(){
  return '<section class="pageShortcuts"><h2>'+agendaText('Wszystkie widoki')+'</h2>'+
   '<div class="compactNav">'+pages(primary)+'</div>'+
   '<div class="toolNav">'+pages([[28,'Szablony'],[35,'Automatyzacje'],[9,'Importy'],[48,'Ustawienia'],[59,'Moje konto']])+'</div>'+
+  '<details><summary>Poczta i administracja</summary><div class="toolNav">'+pages([[16,'Kosz i archiwum'],[17,'Do powiązania'],[43,'Skrzynki'],[46,'Nadawca i podpis'],[47,'Domeny'],[40,'Integracje'],[41,'Dostęp API'],[51,'Sieć i usługi publiczne'],[55,'Kopie zapasowe']])+'</div></details>'+
   btn('pinPage',selected?'Odepnij ten widok':'Przypnij ten widok','flat').replace('<button','<button aria-pressed="'+selected+'"')+
   (pinned.length?'<h2>Przypięte</h2><div class="pinnedNav">'+pages(pinned.map(n=>[n]))+'</div>':'')+'</section>'
 }
@@ -1410,8 +1411,28 @@ function render(){
 }
 // Local contacts are append-only. Sorting, filtering and archiving never change their keys.
 function archivedLocal(i){return i>=people.length&&i<people.length+s.contacts.length&&s.localArchive?.includes(i-people.length)}
+function directoryButton(index,name){
+ if(limited()||delegate||s.withdrawn)return '<span class="directoryName">'+esc(name)+'</span>'
+ const action=index<s.contacts.length?'openLocal:'+index:'openImported:'+(index-s.contacts.length)
+ return btn(action,esc(name),'directoryName flat')
+}
 function localDirectoryAction(action,key){
- if(id!==5||limited()||delegate||s.withdrawn)return
+ if(![5,58].includes(id)||limited()||delegate||s.withdrawn)return
+ if(action==='openImported'||action==='saveImported'){
+  const rec=s.importRows?.[Number(key)]
+  if(!rec)return
+  if(action==='openImported')return show('<div class="stack newRecord" data-imported="'+esc(rec[3])+'">'+
+   heading('Kontakt z importu · '+esc(rec[0]))+row(esc(rec[1]),esc(rec[3]),rec[7]?tag('STOP'):'')+
+   input('importedPhone','Telefon',rec[2],'tel')+'<small>Po zmianie telefonu kontakt pozostanie w bazie także po cofnięciu importu.</small>'+
+   row(btn('close','Anuluj'),btn('saveImported:'+key,'Zapisz zmiany','primary'))+'</div>')
+  if(!dialog.open||dialog.querySelector('[data-imported]')?.dataset.imported!==rec[3])return
+  if(val('importedPhone')!==rec[2]){
+   rec[2]=val('importedPhone')
+   rec[4]=true
+   notice('Zapisano telefon · '+rec[0])
+  }
+  dialog.close();return render()
+ }
  const index=Number(key),entry=s.contacts[index]
  const label=esc(entry?.[0]||'')
  if(action==='localArchiveList'){
@@ -1821,7 +1842,7 @@ function action(a,k){
   return
  }
  case 'menu':if(limited()&&!delegate)return show(stack(link(32,'Moje zadania'),link(59,'Konto'),btn('role','Wróć do widoku Adama')))
- if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(pageShortcuts()+(paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr>'+screenFinder())
+ if(delegate)return show(stack(team?.remote?btn('closeProfiles','Opuść próbę'):'',link(32,'Moje zadania'),link(59,'Konto'),link(1,'Rozmowa'),link(11,'Etykiety'),link(49,'Delegacja')));return show(pageShortcuts()+(paired||team?.remote?btn('profiles','Dwa profile przeglądarki'):'')+(team?.remote?'':btn('pair','Otwórz zadania Ewy w drugiej karcie'))+btn('role','Widok: '+s.role)+' '+btn('reset','Resetuj symulację')+([4,67].includes(id)?btn('agendaLocale',agendaDE()?'Agenda · Polski':'Agenda · Deutsch'):'')+'<hr><small>Katalog demonstracyjny · 67 ekranów</small>'+screenFinder())
  case 'pair':{
   const token=shared?room:crypto.randomUUID()
   const address=location.pathname+'?room='+token
@@ -3858,7 +3879,7 @@ function companyDirectory(){
  const items=[...people.map(x=>x[1]),...s.companies]
  const firmRows=items.map((name,i)=>{
   const details=s.firmDetails?.['company:'+name]||{}
-  const co=i<people.length?recordLink(7,i,esc(name)):btn('firm:'+i,esc(name),'flat')
+  const co=i<people.length?recordLink(7,i,name):btn('firm:'+i,esc(name),'flat')
   return [row(ava(name),co),'<span class="firmDomain">'+esc(details.domain||(i<people.length?directoryDomain(i):'—'))+'</span>',esc(details.country||(i<people.length?i%2?'DE':'PL':'—')),i<people.length?(i?1:portStaff().length):0,i<people.length?people[i][3]:'—',row(ava(details.firmOwner||adam),esc(details.firmOwner||adam))]
  })
  const chosen=items[s.firmIndex],details=chosen?s.firmDetails?.['company:'+chosen]:null
@@ -3941,7 +3962,7 @@ function filterDirectory(){
  rows.forEach(tr=>{
   const i=Number(tr.dataset.source)
   const addedContact=added[i-people.length]
-  const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate].join(' '):i<people.length?contactMail(i):addedContact?.[3]):''
+  const extra=id===5?(i===0?[s.mail,s.fields[5]?.alternate].join(' '):i<people.length?contactMail(i):[addedContact?.[3],s.localRoles?.[i-people.length]].join(' ')):''
   const detail=id!==6?null:i===0?{general:'biuro@port.example',phone}:s.firmDetails?.['company:'+s.companies[i-people.length]]
   const number=id===6?detail?.phone:i===0?s.phone:addedContact?.[2]
   const matches=[tr.textContent,extra,detail?.general,number].join(' ').toLocaleLowerCase('pl').includes(query)||
@@ -5950,7 +5971,7 @@ function recentResults(){
     identity=+index>drafts?'sample:'+(+index-drafts):'campaign:'+index
    }else if(action==='letter')identity='letter:'+(sentLetters().length-Number(index))
    else if(action==='agendaJob')identity+=':'+conversation(+index).task.key
-   else if(!['foundTemplate','foundFirm'].includes(action))continue
+   else if(!['foundTemplate','foundFirm','openLocal'].includes(action))continue
   }
   const key=group+'|'+identity
   if(available.has(key)){available.set(key,null);continue}
@@ -5989,7 +6010,10 @@ function searchDesk(log){
   esc(i?contactMail(i):[s.mail,s.fields[5]?.alternate].filter(Boolean).join(' · ')),
   i?'—':esc(s.phone),i?'—':esc(s.position||'Kierowniczka zakupów')
  ])
- for(const [name,company,phone,address] of [...s.contacts,...(s.importRows||[])])contacts.push([link(5,esc(name)),esc(company),esc(address),esc(phone),'—'])
+ for(const [index,[name,company,phone,address]] of [...s.contacts,...(s.importRows||[])].entries()){
+  if(archivedLocal(people.length+index))continue
+  contacts.push([directoryButton(index,name),esc(company),esc(address),esc(phone),esc(s.localRoles?.[index]||'—')])
+ }
  const groups=[
   ['Firmy','Nazwa|Domena|Kontakt|E-mail|Telefon',companies],
   ['Kontakty','Osoba|Firma|Adres|Telefon|Stanowisko',contacts],
@@ -6535,7 +6559,7 @@ function screen(n){
  const crm=table(n===8?'Kontakt|Firma|Kraj|Język|E-mail|Telefon':'Kontakt|Firma|Kraj|Język|Opiekun|Następny krok',[...people,...s.contacts,...(s.importRows||[])].map(([name,co,phoneValue,mailValue,,importLang,callLog,blocked,importCountry],i)=>{
   const country=i>=people.length?importCountry||'—':[1,4,6,8,11].includes(i)?'DE':'PL'
   const lang=i>=people.length?importLang||'—':i?i%2?'DE':'PL':({Polski:'PL',Niemiecki:'DE',Angielski:'EN'})[s.language]
-  return [row(n===5?groupPicker(i,i?name:directoryName()):'',ava(i?name:directoryName()),i?(i<people.length?recordLink(2,i,name):(n===5&&i<people.length+s.contacts.length&&!limited()&&!delegate&&!s.withdrawn?btn('openLocal:'+(i-people.length),esc(name),'directoryName flat'):'<span class="directoryName">'+esc(name)+'</span>')+'<small>'+esc([n===8?'':phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,esc(directoryName()))),!i?currentEmployer():i<people.length?recordLink(7,i,co):esc(co),country,lang,
+  return [row(n===5?groupPicker(i,i?name:directoryName()):'',ava(i?name:directoryName()),i?(i<people.length?recordLink(2,i,name):(n===5?directoryButton(i-people.length,name):'<span class="directoryName">'+esc(name)+'</span>')+'<small>'+esc([n===8?'':phoneValue||mailValue,callLog,blocked?'STOP':''].filter(Boolean).join(' · '))+'</small>'):link(2,esc(directoryName()))),!i?currentEmployer():i<people.length?recordLink(7,i,co):esc(co),country,lang,
    n===8?esc(segmentAddress(i)||'—')+(s.manualGroups?.[s.manualGroup]&&!limited()&&!delegate&&!s.withdrawn?btn('detachMember:'+i,'Usuń z grupy','flat'):''):row(ava(personOwner(i)),esc(personOwner(i))),
    n===8?esc((!i?s.phone:i>=people.length?phoneValue:'')||'—'):i&&i<people.length?people[i][2]:i?'—':esc(s.task?.when||'Odpowiedź')]
  }))
@@ -6888,7 +6912,7 @@ function extra(a,k){
  case 'viewManager':case 'viewAdd':case 'viewLoad':case 'viewPin':case 'viewRemove':
  case 'viewDelete':case 'viewApply':case 'viewEdit':case 'viewCopy':case 'viewChange':
  case 'viewDuplicate':return savedDirectoryView(a,k)
- case 'openLocal':case 'archiveLocal':case 'restoreLocal':case 'updateLocal':case 'localArchiveList':
+ case 'openImported':case 'saveImported':case 'openLocal':case 'archiveLocal':case 'restoreLocal':case 'updateLocal':case 'localArchiveList':
   return localDirectoryAction(a,k)
  case 'createManual':
   if(id!==8||limited()||delegate||s.withdrawn)return
