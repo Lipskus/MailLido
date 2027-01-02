@@ -52,7 +52,9 @@ export function Mailboxes({ role }: { role: string }) {
   });
   const [config, setConfig] = useState(initial);
   const [stage, setStage] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(
+    () => editable && location.hash === "#mailboxes?new=1",
+  );
   const [editing, setEditing] = useState<{
     id: string;
     configuration_version: number;

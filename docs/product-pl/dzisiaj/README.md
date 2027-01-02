@@ -2,6 +2,8 @@
 
 02.01.2027 · [A2 w specyfikacji](../praca.md) · [Roadmapa](../../roadmap.md) · [Kontakty ciemne](../makieta-ciemna.png) · [Kontakty jasne](../makieta-jasna.png)
 
+[Pilot UX4 · makiety, zrzuty i próby](ux4/README.md)
+
 Adam wybrał kolejkę A z edytorem C. Oba obrazy pokazują stan po wybraniu „Odpowiedz”. Widać wszystkie dziewięć spraw, zaznaczoną wiadomość od Marty i niewysłany szkic. Dane są przykładowe.
 
 ## Motyw ciemny
@@ -12,7 +14,7 @@ Adam wybrał kolejkę A z edytorem C. Oba obrazy pokazują stan po wybraniu „O
 
 ![Dzisiaj z jasnym menu i tym samym szkicem](dzisiaj-jasny.png)
 
-## Zachowanie do wdrożenia w UX4
+## Zachowanie i kryteria odbioru UX4
 
 - Po wybraniu sprawy pokazać podgląd jak w A. „Odpowiedz” rozwija edytor w panelu, zwija historię i przenosi fokus do treści. „Wyślij odpowiedź” jest wtedy jedyną główną akcją.
 - Rozwinąć edytor w 180 ms bez przesuwania kolejki. Przy ograniczeniu ruchu zmienić stan od razu. Powrót do podglądu przywraca fokus na „Odpowiedz”. Przed odrzuceniem zmienionego szkicu poprosić o potwierdzenie.
@@ -49,4 +51,4 @@ Warto wybrać ten układ, gdy większość pracy to obsługa poczty. Adam pisze 
 - Otworzyć wiadomość, zacząć pisać, przejść do zaległości i wrócić. Szkic, pozycja listy i zaznaczenie mają pozostać. Sam odczyt nie zamyka sprawy.
 - Na telefonie otworzyć szczegóły na całym ekranie i po powrocie przywrócić fokus. Zaznaczenie i panel animować jak w Kontaktach, z wyłączeniem ruchu przy prefers-reduced-motion.
 
-To kryteria przyszłego prototypu. Odbiór makiet i sprawdzenie działającego widoku pozostają otwarte.
+Wykonane próby pilota opisuje raport UX4. Odbiór 1:1 pozostaje otwarty.

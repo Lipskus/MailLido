@@ -1,3 +1,5 @@
+import {startDesk,inDesk} from './desk.js'
+let stopDesk,deskBoxes
 import {compactAccount,decorateFields,directoryUI} from './directory-ui.js'
 import {navIcons,picker,syncTheme,clearAppearance} from './appearance.js'
 const root=document.querySelector('main')
@@ -45,6 +47,7 @@ async function api(path,method='GET',data){
 let suspended=null
 function suspendPreview(){
  if(suspended)return
+ root.querySelector('dialog[open]')?.close()
  const notice=document.createElement('section')
  notice.className='auth'
  notice.innerHTML='<p role="alert">Nie udało się potwierdzić dostępu. Dane ukryto. Szkic pozostaje w tej karcie.</p>'+btn('retry','Sprawdź dostęp ponownie')+btn('leave','Porzuć szkic i zamknij widok')
@@ -62,9 +65,12 @@ function resumePreview(){
  suspended=null
  notice.remove()
  root.style.display=''
+ const panel=root.querySelector('dialog')
+ if(panel&&!panel.open)panel.showModal()
  return focused
 }
 function reset(){
+ stopDesk?.();stopDesk=null;deskBoxes=null
  clearAppearance()
  delete root.dataset.section
  resumePreview()
@@ -144,6 +150,16 @@ async function session(){
  let themeError=''
  await syncTheme(api,text=>{themeError=text})
  if(token!==epoch)return
+ if(inDesk()){
+  section='desk'
+  stopDesk=startDesk(root,user,async (...args)=>{
+   const response=await api(...args)
+   if(args[0]==='mailboxes/')deskBoxes=mailboxIds(response)
+   return response
+  },esc)
+  if(themeError)tell(themeError)
+  return
+ }
  const route=/^#(companies|contacts)\/([0-9a-f-]{1,64})$/i.exec(location.hash)
  if(location.hash==='#tasks'){section='tasks';recoverTaskOrigin()}
  else if(route){section=route[1].toLowerCase();recoverTaskOrigin()}
@@ -564,6 +580,12 @@ setInterval(checkPreview,15000)
 function changedSession(fresh,active){
  return !fresh||fresh.mfa_required||fresh.username!==active.username||fresh.workspace!==active.workspace||fresh.role!==active.role
 }
+const mailboxIds=boxes=>boxes.map(box=>box.id).sort().join(',')
+async function deskAccessChanged(){
+ if(!stopDesk||deskBoxes==null)return false
+ const fresh=await api('mailboxes/')
+ return stopDesk&&deskBoxes!==mailboxIds(fresh)
+}
 let pollingSession=false
 async function checkOpenSession(){
  if(pollingSession||!user||busy||verifying||document.hidden||suspended)return
@@ -572,7 +594,7 @@ async function checkOpenSession(){
  pollingSession=true
  try{
   const fresh=await api('session/')
-  if(current()&&changedSession(fresh,active))endLocalSession()
+  if(current()&&(changedSession(fresh,active)||await deskAccessChanged())&&current())endLocalSession()
  }catch(e){
   if(current()){
    if(e instanceof TypeError||e.code===429||e.code>=500)suspendPreview()
@@ -978,7 +1000,7 @@ async function verifySession(){
  root.style.visibility='hidden'
  try{
   const fresh=await api('session/')
-  if(active===user&&changedSession(fresh,active))endLocalSession()
+  if(active===user&&(changedSession(fresh,active)||await deskAccessChanged())&&active===user)endLocalSession()
   else if(active===user)focusTarget=section==='tasks'?await refreshAgenda(focused):await refreshMail()
   if(active===user&&suspended){
    resumePreview()
@@ -986,7 +1008,7 @@ async function verifySession(){
   }
  }catch(e){
   if(active===user){
-   if((suspended||root.querySelector('#mailPreview'))&&(e instanceof TypeError||e.code===429||e.code>=500))suspendPreview()
+   if((suspended||stopDesk||root.querySelector('#mailPreview'))&&(e instanceof TypeError||e.code===429||e.code>=500))suspendPreview()
    else endLocalSession()
   }
  }finally{
@@ -1007,3 +1029,5 @@ addEventListener('focus',verifySession)
 addEventListener('pagehide',reset)
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 run('init')
+
+addEventListener('hashchange',()=>{if(!stopDesk&&user&&inDesk())location.reload()})

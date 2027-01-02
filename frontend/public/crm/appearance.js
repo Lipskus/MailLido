@@ -32,7 +32,7 @@ export async function syncTheme(api,report,next){
  }
 }
 
-const paths={
+export const paths={
  today:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',
  conversations:'M2 5h20v14H2z M2 6l10 8L22 6',
  campaigns:'M2 10L22 2l-8 20-3-9z M11 13L22 2',
@@ -50,7 +50,7 @@ export function navIcons(header){
  for(const [id,title] of [['today','Dzisiaj'],['conversations','Poczta'],['campaigns','Kampanie'],['sales','Sprzedaż']]){
   const link=document.createElement('a')
   link.className='module-link'
-  link.href='/#'+id
+  link.href=id==='today'?'#today':'/#'+id
   link.dataset.module=id
   link.textContent=title
   header.insertBefore(link,['today','conversations'].includes(id)?contacts:header.querySelector('[data-do=companies]'))
