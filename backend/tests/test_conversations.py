@@ -345,3 +345,46 @@ def test_library_editions_and_access(mailbox_fixture):
     assert client.get(link).status_code == 404
     add["revision"] = 2
     assert client.post(draft + "files/", add, "application/json").status_code == 404
+
+
+def test_dispatch_scoped_batches_and_evidence(mailbox_fixture):
+    from campaigns.models import Campaign, SendAttempt, SendIntent
+    from contacts.models import Contact, RecipientIdentity
+
+    box, client = mailbox_fixture
+    owner = get_user_model().objects.get(username="inbox-owner")
+    contacts = [
+        Contact.objects.create(identity=RecipientIdentity.objects.create(email=f"p{i}@example.org"))
+        for i in range(3)
+    ]
+    campaign = Campaign.objects.create(
+        name="Porty", mailbox=box, purpose="correspondence", state="running", created_by=owner
+    )
+    campaign.audience.add(contacts[0])
+    item = SendIntent.objects.create(
+        campaign=campaign, contact=contacts[0], recipient="p0@example.org", state="unknown"
+    )
+    SendAttempt.objects.create(intent=item, state="unknown", code="timeout")
+    url = "/api/v1/dispatch/"
+    assert client.get(url).json()["results"][0]["started"] == 1
+    assert client.get(url + "?queue=1&state=issues").json()["count"] == 1
+    detail = url + f"?queue=1&intent={item.pk}"
+    assert client.get(detail).json()["item"]["code"] == "timeout"
+    data = {
+        "campaign": str(campaign.pk),
+        "revision": 1,
+        "action": "batch",
+        "ids": [str(c.pk) for c in contacts[1:]],
+    }
+    result = client.post(url, data, "application/json")
+    draft = Campaign.objects.get(pk=result.json()["id"])
+    assert draft.state == "draft" and draft.audience.count() == 2
+    assert campaign.audience.count() == 1 and not draft.sendintent_set.exists()
+    assert client.post(url, data, "application/json").status_code == 400
+    data.update(campaign=str(draft.pk), action="exclude", ids=[str(contacts[1].pk)])
+    assert client.post(url, data, "application/json").status_code == 200
+    assert client.post(url, data, "application/json").status_code == 409
+    assert client.get(url + f"?campaign={campaign.pk}").json()["batches"][0]["total"] == 1
+    box.mailboxgrant_set.all().delete()
+    assert client.get(detail).status_code == 404
+    assert client.get(url).json()["count"] == 0

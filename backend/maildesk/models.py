@@ -53,3 +53,13 @@ class Enclosure(models.Model):
         "conversations.Attachment", on_delete=models.CASCADE, primary_key=True
     )
     edition = models.ForeignKey(Edition, on_delete=models.PROTECT)
+
+
+class Batch(models.Model):
+    draft = models.OneToOneField(
+        "campaigns.Campaign", on_delete=models.CASCADE, primary_key=True, related_name="origin"
+    )
+    source = models.ForeignKey(
+        "campaigns.Campaign", on_delete=models.PROTECT, related_name="batches"
+    )
+    source_revision = models.PositiveIntegerField()
