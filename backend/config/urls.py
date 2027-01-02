@@ -13,6 +13,7 @@ from contacts import records as contact_records
 from contacts import views as contacts
 from conversations import drafts, files
 from conversations import views as conversations
+from integrations.views import integrations, summary
 from mailboxes import settings_views as mailbox_settings
 from mailboxes import views as mailboxes
 from maildesk.dispatch import dispatch
@@ -29,6 +30,8 @@ urlpatterns = [
     path("api/v1/contact-imports/<uuid:session_id>/", import_sessions.detail),
     path("api/v1/dispatch/", dispatch),
     path("api/v1/insights/", insights),
+    path("api/v1/integrations/", integrations),
+    path("api/v1/summary/", summary),
     path("api/v1/library/", library),
     path("api/v1/drafts/", drafts.collection),
     path("api/v1/drafts/<uuid:draft_id>/files/", files.mutate),

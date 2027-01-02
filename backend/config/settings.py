@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "accounts",
     "appearance",
+    "integrations",
     "mailboxes",
     "recipient_control",
     "contacts",
